@@ -28,9 +28,7 @@ app.get("/get-entreprises", async (req, res, next) => {
 });
 
 app.post("/add-entreprise", async (req, res, next) => {
-
     const { name, email, phone, description, address } = req.body;
-
     try {
         const newEntre = new Entreprise({name, email, phone, description, address});
         await newEntre.save();
@@ -43,7 +41,10 @@ app.post("/add-entreprise", async (req, res, next) => {
             "message": error.message
         });
     }
+
+    next();
 });
+
 
 const PORT = process.env.PORT;
 
@@ -53,4 +54,3 @@ mongoose.connect(process.env.DATA_BASE_URL).then(() => {
 }).catch((error) => {
     console.log("error");
 });
-
