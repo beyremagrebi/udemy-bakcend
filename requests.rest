@@ -1,16 +1,36 @@
 
 
 # GET REQUEST
-GET https://square-backend.vercel.app/get-entreprises
+GET http://127.0.0.1:4000/get-entreprises
 
 ### POST REQUEST
-POST https://square-backend.vercel.app/add-entreprise
+POST http://127.0.0.1:4000/api/add-entreprise-admin
 Content-Type: application/json
 
 {
-    "name": "vercel",
-    "email": "vercel@mail.com",
-    "phone": "+216 31558273",
-    "description": "vercle... Training Company est une école de formations professionnelles et cabinet de consulting en Tunisie agréé par le ministère de la formation professionnelle et de l’emploi N° 12 / 877 / 22. Notre cabinet est présent sur le marché des formations professionnelles depuis 2018.",
-    "address": "America"
+    "firstName": "taher",
+    "lastName": "belakhther",
+    "email": "taher_belakhther@esprit.tn",
+    "phoneNumber": "70 111 222",
+    "address": "technopole",
+    "imageUrl": "random-image-url.com/picture.png",
+    "password": "randompassword",
+    "stateZip": "8745745",
+    "siteWeb": "https://www.esprit.tn",
+    "datePaiement": "04-05-2023",
+    "dateProchainPaiment": "05-05-2023",
+    "montant": "25 000 DT",
+    "referenceFacture": "facture-reference",
+    "matriculeFiscal": "78875415424",
+    "etat": "random-etat"
+}
+
+
+### LOGIN
+POST http://127.0.0.1:4000/api/login
+Content-Type: application/json
+
+{
+    "email": "taher.belakhther@esprit.tn",
+    "password": "randompassword"
 }
