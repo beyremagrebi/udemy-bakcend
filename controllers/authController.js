@@ -22,9 +22,8 @@ const login = async (req, res, next) => {
     try {
         const payload = { ...existingUser['_doc'] };
         delete payload['password'];
-        payload['exp'] = new Date(new Date().getTime() + 1000 * 60 * 60 * 48 ).getTime();
         console.log(payload);
-        token = jwt.sign(payload, process.env.JWT_KEY); // 2 days in the future 1000milliseconds * 60 = 1seconde * 60 = 1hour * 48 = 2days
+        token = jwt.sign(payload, process.env.JWT_KEY, { expiresIn: '48h'});
 
         res.status(200).json({
             message: 'user logedin successfully',
