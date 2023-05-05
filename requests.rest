@@ -32,5 +32,24 @@ Content-Type: application/json
 
 {
     "email": "taher.belakhther@esprit.tn",
-    "password": "randompassword"
+    "password": "randompassword",
+    "stayConnected": true
+}
+
+
+### reset password link request
+POST http://127.0.0.1:4000/api/reset-password
+Content-Type: application/json
+
+{
+    "email": "firas.djebbi@proservices-training-company.com"
+}
+
+
+### reset password (three main informations: userId, token, newPassword )
+POST http://127.0.0.1:4000/api/reset-password/64539c8337245ef01c5ffdd1/46099b04d21d4d3090ba4f132bbbcdc5bf598f7fd0fd7b1173682e2ff927d258
+Content-Type: application/json
+
+{
+    "newPassword": "my-new-password-rahma...."
 }

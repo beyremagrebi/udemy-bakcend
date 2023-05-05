@@ -2,7 +2,13 @@ const express = require("express");
 require("dotenv").config();
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
+const swaggerJsdoc = require("swagger-jsdoc");
+const swaggerUi = require("swagger-ui-express");
 const app = express();
+
+
+
+
 
 
 const entrepriseRoutes = require('./routes/entrepriseRoutes.js');
@@ -37,6 +43,28 @@ app.use((req, res, next) => {
 
 app.use("/api", entrepriseRoutes); //----------------------------------------------------------------- POST => /api/add-entreprise-admin
 app.use('/api', authRoutes); //----------------------------------------------------------------------- POST => /api/login
+
+
+
+//---------------------------------------------------------------------------------------------------------swagger
+const options = {
+  definition: {
+    openapi: "3.0.0",
+    info: {
+      title: "square",
+      version: "1.0.0",
+      description: "square erp project backend endpoint api",
+    },
+    servers: [
+      {
+        url: "http://127.0.0.1:4000"
+      }
+    ]
+  },
+  apis: ["./routes/*.js"],
+};
+const specs = swaggerJsdoc(options);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
 
 
 
