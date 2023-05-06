@@ -31,10 +31,14 @@ POST http://127.0.0.1:4000/api/login
 Content-Type: application/json
 
 {
-    "email": "taher.belakhther@esprit.tn",
-    "password": "randompassword",
+    "email": "firas.djebbi@proservices-training-company.com",
+    "password": "my-new-password",
     "stayConnected": true
 }
+
+### refresh token
+GET http://127.0.0.1:4000/api/refresh-token
+Authorization: Barear invalid-refresh-token...
 
 
 ### reset password link request
@@ -47,9 +51,9 @@ Content-Type: application/json
 
 
 ### reset password (three main informations: userId, token, newPassword )
-POST http://127.0.0.1:4000/api/reset-password/64539c8337245ef01c5ffdd1/46099b04d21d4d3090ba4f132bbbcdc5bf598f7fd0fd7b1173682e2ff927d258
+POST http://127.0.0.1:4000/api/reset-password/64539c8337245ef01c5ffdd1/c9a7916fdd13d2a3cc1f469c62138605dde9b41a18d298d69fd49976d6ebac7e
 Content-Type: application/json
 
 {
-    "newPassword": "my-new-password-rahma...."
+    "newPassword": "my-new-password"
 }
