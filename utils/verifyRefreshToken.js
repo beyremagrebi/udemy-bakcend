@@ -6,23 +6,33 @@ const verifyRefreshToken = (refreshToken) => {
 
     return new Promise((resolve, reject) => {
 
-        // error to be fixed : MongooseError: Model.findOne() no longer accepts a callback...
-        UserRefreshToken.findOne({ refreshToken: refreshToken }, (error, doc) => {
-            if(!doc) {
-                return reject({ error: true, message: "Invalid refresh token "});
+        UserRefreshToken.findOne({ refreshToken: refreshToken })
+        .then((userRefreshToken) => {
+
+            if(!userRefreshToken) {
+                return reject({ error: true, message: "Invalid refresh token"});
             }
 
-            jwt.verify(refreshToken, privateKey, (error, tokenDetails) => {
+            jwt.verify(userRefreshToken['refreshToken'], privateKey, (error, tokenDetails) => {
                 if (error) {
                     return reject({ error: true, message: "Invalid refresh token"});
                 }
+
+                const payload = { ...tokenDetails };
+                delete payload['iat'];
+                delete payload['exp'];
+
                 resolve({
-                    tokenDetails,
+                    payload,
                     error: false,
                     message: "Valid refresh token"
                 })
-            })
-        })
+            });
+
+        }).catch((error) => {
+            console.log(error.message);
+            return reject({ message: 'Internal Server Error' });
+        });
     })
 }
 

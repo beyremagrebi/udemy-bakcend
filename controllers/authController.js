@@ -39,57 +39,31 @@ const login = async (req, res, next) => {
         });
     }
 
-    
-
-
-    // credentials are valid => token generation part...
-    //**************************************************************************************************** */
-    // let token = undefined;
-    // try {
-    //     const payload = { ...existingUser['_doc'] };
-    //     delete payload['password'];
-        
-    //     token = jwt.sign(payload, process.env.JWT_ACCESS_KEY, { expiresIn: '48h'});
-
-    //     res.status(200).json({
-    //         message: 'user logedin successfully',
-    //         accessToken: token
-    //     });
-
-    // } catch (error) {
-    //     console.log('token generation error...');
-    //     console.log(error.message);
-    //     return res.status(500).json({
-    //         message: error.message,
-    //     });
-    // }
-
-    //**************************************************************************************************** */
-
 };
 
 
 //------------------------------------------------------------------------------------------------------------------------------------------ GET => /api/refresh-token
 const refreshAccessToken = (req, res, next) => {
+    // refreshing the access token endpoint
     try {
         const refreshToken = req.headers['authorization'] && req.headers['authorization'].split(' ')[1];
         if(!refreshToken) {
-            return res.status(400).json({
-                message: 'please provide a token in the header'
+            return res.status(401).json({
+                message: 'you are unauthenticated'
             });
         }
 
-        verifyRefreshToken(refreshToken).then(({ tokenDetails }) => {
-            console.log('refresh token details: ', tokenDetails);
-            const accessToken = jwt.sign(tokenDetails, process.env.JWT_ACCESS_KEY, { expiresIn: '15m'});
+        verifyRefreshToken(refreshToken).then(({ payload }) => {
+            
+            const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_KEY, { expiresIn: '15m'});
             res.status(200).json({
                 accessToken,
-                message: 'acess token refreshed successfully', 
+                message: 'access token refreshed successfully',
             })
         }).catch(error => {
             console.log('invalid refresh token', error);
             res.status(400).json(error);
-        })
+        });
         
         
     } catch (error) {
