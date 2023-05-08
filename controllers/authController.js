@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const User = require('../models/User.js');
 const Token = require('../models/Token.js');
 const generateTokens = require('../utils/generateTokens.js');
@@ -54,7 +55,6 @@ const refreshAccessToken = (req, res, next) => {
         }
 
         verifyRefreshToken(refreshToken).then(({ payload }) => {
-            
             const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_KEY, { expiresIn: '15m'});
             res.status(200).json({
                 accessToken,
@@ -64,8 +64,6 @@ const refreshAccessToken = (req, res, next) => {
             console.log('invalid refresh token', error);
             res.status(400).json(error);
         });
-        
-        
     } catch (error) {
         console.log(error.message);
         return res.status(500).json({
@@ -74,8 +72,6 @@ const refreshAccessToken = (req, res, next) => {
         });
     }
 }
-
-
 
 //------------------------------------------------------------------------------------------------------------------------------------------ POST => /api/reset-password
 const resetPasswordRequest = async (req, res, next) => {
@@ -88,7 +84,7 @@ const resetPasswordRequest = async (req, res, next) => {
             return res.status(400).json({ message: "user with given email doesn't exist" });
         }
 
-        let token = await Token.findOne({ userId: user['_id']});
+        let token = await Token.findOne({ userId: user['_id'] });
 
         if(!token) {
             token = await new Token({
@@ -117,6 +113,14 @@ const resetPasswordRequest = async (req, res, next) => {
 const resetPasswordVerification = async (req, res, next) => {
     // reset user password verification
     try {
+        
+        // check the if the comming userId is valid as a MongoDB ObjectId
+        if(!mongoose.isValidObjectId(req.params['userId'])) {
+            console.log('invalid userId: ', req.params['userId']);
+            return res.status(400).json({message: 'invalid link'});
+        }
+
+
         const user = await User.findById(req.params['userId']);
         if(!user) {
             return res.status(400).json({message: 'invalid link'});

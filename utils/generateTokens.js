@@ -6,12 +6,15 @@ const generateTokens = async (user) => {
         const payload = { ...user['_doc'] };
         delete payload['password'];
         const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_KEY, { expiresIn: '15m'});
-        const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_KEY, { expiresIn: '30d'});
+        const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_KEY);
 
         const userRefreshToken = await UserRefreshToken.findOne({ userId: user['_id']});
-        // the user is trying to loggin with an other session so we should log him out from the old device
-        // to garante that always only one device at a time is connected to the system
-        if (userRefreshToken) await UserRefreshToken.deleteOne({ _id: userRefreshToken['_id'] });
+
+        if (userRefreshToken) {
+            // in case that the user for any reasean relogin we should check if he have alrady an active refresh token
+            // and if this is the case we should invalid the old refresh token by deleting him and recreate a new refresh token
+            await UserRefreshToken.deleteOne({ _id: userRefreshToken['_id'] });
+        }
 
         await new UserRefreshToken({ userId: user['_id'], refreshToken: refreshToken }).save();
         return Promise.resolve({ accessToken, refreshToken });
