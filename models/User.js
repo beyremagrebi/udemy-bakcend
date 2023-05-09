@@ -30,7 +30,6 @@ const userSchema = new Schema({
     dateProchainPaiment: {type: Date},
     montant: { type: String },
     referenceFacture: { type: String },
-    matriculeFiscal: { type: String },
     etat: { type: String },
 });
 

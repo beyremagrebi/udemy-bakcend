@@ -1,24 +1,27 @@
-// const mongoose = require("mongoose");
-// const Schema = mongoose.Schema;
+const mongoose = require("mongoose");
+const Schema = mongoose.Schema;
 
 
-// const entrepriseSchema = new Schema({
-//     name: { type: String, },
-//     email: {type: String, },
-//     phone: { type: String },
-//     description: { type: String, minlength: 10 },
-//     address: { type: String, },
-//     imageUrl: { type: String },
-//     siteWeb : { type: String },
-//     datePaiement: {type: Date },
-//     dateProchainPaiment: {type: Date},
-//     montant: { type: Number },
-//     referenceFacture: { type: String },
-//     matriculeFiscal: { type: String },
-//     etat: { type: String },
-//     addressPhysique: { type: String },
-//     codePostal: { type: String },
+const entrepriseSchema = new Schema({
+    name: { type: String, },
+    email: {type: String, },
+    phone: { type: String },
+    description: { type: String, minlength: 10 },
+    physiqualAddress: { type: String, },
+    logoUrl: { type: String },
+    siteWeb : { type: String },
+    datePaiement: {type: String },
+    dateProchainPaiment: {type: String},
+    montant: { type: String },
+    referenceFacture: { type: String },
+    matriculeFiscal: { type: String },
+    etat: { type: String },
+    codePostal: { type: String },
+    ville: { type: String },
+    users: [{ type : mongoose.Types.ObjectId, }]
 
-// });
+    // services: { array of services }
 
-// module.exports = mongoose.model("Entreprise", entrepriseSchema);
+});
+
+module.exports = mongoose.model("Entreprise", entrepriseSchema);

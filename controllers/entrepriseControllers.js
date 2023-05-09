@@ -1,7 +1,8 @@
 const User = require('../models/User.js');
+const Entreprise = require('../models/Enterprise.js');
 
 
-const addEntreprise = async (req, res, next) => {
+const addEntrepriseAdmin = async (req, res, next) => {
     const { firstName, lastName, email, phoneNumber, address, imageUrl, password, stateZip, entreprise, role, siteWeb,
               datePaiement, dateProchainPaiment, montant, referenceFacture, matriculeFiscal, etat, } = req.body;
 
@@ -61,4 +62,33 @@ const addEntreprise = async (req, res, next) => {
 
 
 
-module.exports = { addEntreprise };
+const addEntreprise = async (req, res, next) => {
+
+  const { name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment,
+          montant, referenceFacture, matriculeFiscal, etat, codePostal, ville } = req.body;
+
+  console.log('add entreprise endpoint...', name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment,
+          montant, referenceFacture, matriculeFiscal, etat, codePostal, ville);
+
+  try {
+    const newEntreprise = new Entreprise({ name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment, montant, referenceFacture, matriculeFiscal, etat, codePostal, ville });
+    await newEntreprise.save();
+    res.status(201).json({
+      message: 'new entreprise added successfully...'
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      message: error['message']
+    })
+  }
+      
+  return res.status(200).json({message: 'entreprise added'});
+
+}
+
+
+
+
+module.exports = { addEntrepriseAdmin, addEntreprise };

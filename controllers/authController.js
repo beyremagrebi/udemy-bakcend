@@ -45,8 +45,9 @@ const login = async (req, res, next) => {
 
 //------------------------------------------------------------------------------------------------------------------------------------------ GET => /api/refresh-token
 const refreshAccessToken = (req, res, next) => {
-    // refreshing the access token endpoint
+    // get a new access token endpoint
     try {
+
         const refreshToken = req.headers['authorization'] && req.headers['authorization'].split(' ')[1];
         if(!refreshToken) {
             return res.status(401).json({
