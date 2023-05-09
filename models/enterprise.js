@@ -24,4 +24,4 @@ const entrepriseSchema = new Schema({
 
 });
 
-module.exports = mongoose.model("Entreprise", entrepriseSchema);
+module.exports = mongoose.model("Enterprise", entrepriseSchema);

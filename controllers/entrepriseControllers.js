@@ -1,5 +1,5 @@
 const User = require('../models/User.js');
-const Entreprise = require('../models/Enterprise.js');
+const Enterprise = require('../models/Enterprise.js');
 
 
 const addEntrepriseAdmin = async (req, res, next) => {
@@ -71,7 +71,7 @@ const addEntreprise = async (req, res, next) => {
           montant, referenceFacture, matriculeFiscal, etat, codePostal, ville);
 
   try {
-    const newEntreprise = new Entreprise({ name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment, montant, referenceFacture, matriculeFiscal, etat, codePostal, ville });
+    const newEntreprise = new Enterprise({ name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment, montant, referenceFacture, matriculeFiscal, etat, codePostal, ville });
     await newEntreprise.save();
     res.status(201).json({
       message: 'new entreprise added successfully...'
@@ -83,8 +83,6 @@ const addEntreprise = async (req, res, next) => {
       message: error['message']
     })
   }
-      
-  return res.status(200).json({message: 'entreprise added'});
 
 }
 

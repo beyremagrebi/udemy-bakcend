@@ -10,7 +10,7 @@ Content-Type: application/json
 {
     "firstName": "taher",
     "lastName": "belakhther",
-    "email": "taher_belakhther@esprit.tn",
+    "email": "firas.djebbi@proservices-training-company.com",
     "phoneNumber": "70 111 222",
     "address": "technopole",
     "imageUrl": "random-image-url.com/picture.png",
@@ -58,7 +58,7 @@ Content-Type: application/json
 
 {
     "email": "firas.djebbi@proservices-training-company.com",
-    "password": "randompassword-",
+    "password": "randompassword",
     "stayConnected": true
 }
 
