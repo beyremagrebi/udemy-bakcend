@@ -1,5 +1,6 @@
 const User = require('../models/User.js');
-const Enterprise = require('../models/Enterprise.js');
+
+// const Enterprise = require('../models/Enterprise.js');
 
 
 const addEntrepriseAdmin = async (req, res, next) => {
@@ -64,25 +65,25 @@ const addEntrepriseAdmin = async (req, res, next) => {
 
 const addEntreprise = async (req, res, next) => {
 
-  const { name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment,
-          montant, referenceFacture, matriculeFiscal, etat, codePostal, ville } = req.body;
+  // const { name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment,
+  //         montant, referenceFacture, matriculeFiscal, etat, codePostal, ville } = req.body;
 
-  console.log('add entreprise endpoint...', name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment,
-          montant, referenceFacture, matriculeFiscal, etat, codePostal, ville);
+  // console.log('add entreprise endpoint...', name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment,
+  //         montant, referenceFacture, matriculeFiscal, etat, codePostal, ville);
 
-  try {
-    const newEntreprise = new Enterprise({ name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment, montant, referenceFacture, matriculeFiscal, etat, codePostal, ville });
-    await newEntreprise.save();
-    res.status(201).json({
-      message: 'new entreprise added successfully...'
-    });
+  // try {
+  //   const newEntreprise = new Enterprise({ name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment, montant, referenceFacture, matriculeFiscal, etat, codePostal, ville });
+  //   await newEntreprise.save();
+  //   res.status(201).json({
+  //     message: 'new entreprise added successfully...'
+  //   });
 
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({
-      message: error['message']
-    })
-  }
+  // } catch (error) {
+  //   console.log(error);
+  //   res.status(500).json({
+  //     message: error['message']
+  //   })
+  // }
 
 }
 
