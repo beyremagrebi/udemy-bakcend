@@ -1,7 +1,9 @@
+const mongoose = require('mongoose');
+
 const User = require('../models/User.js');
 const Enterprise = require('../models/Enterprise.js');
 
-
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
 const addEnterpriseAdmin = async (req, res, next) => {
     const { firstName, lastName, email, phoneNumber, address, imageUrl, password, stateZip, entreprise, role, siteWeb,
               datePaiement, dateProchainPaiment, montant, referenceFacture, matriculeFiscal, etat, } = req.body;
@@ -37,7 +39,7 @@ const addEnterpriseAdmin = async (req, res, next) => {
         password,
         stateZip,
         entreprise,
-        role: "entreprise-admin",
+        role: "enterprise-admin",
         siteWeb,
         datePaiement,
         dateProchainPaiment,
@@ -58,17 +60,16 @@ const addEnterpriseAdmin = async (req, res, next) => {
     }
   
     next();
-}
+};
 
 
-
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 const addEnterprise = async (req, res, next) => {
+
+  // only the super admin is authorized to add a new entreprise... (todo : authorization part...)
 
   const { name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment,
           montant, referenceFacture, matriculeFiscal, etat, codePostal, ville } = req.body;
-
-  console.log('add entreprise endpoint...', name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment,
-          montant, referenceFacture, matriculeFiscal, etat, codePostal, ville);
 
   try {
     const newEntreprise = new Enterprise({ name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment, montant, referenceFacture, matriculeFiscal, etat, codePostal, ville });
@@ -84,9 +85,74 @@ const addEnterprise = async (req, res, next) => {
     })
   }
 
-}
+};
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprises
+const getAllEnterprises = async (req, res, next) => {
+  // only the super admin is authorized to get all the enterprises... (todo : authorization part...)
+
+  try {
+    
+    const enterprises = await Enterprise.find();
+    res.status(200).json(enterprises);
+
+  } catch (error) {
+    console.log(error['message']);
+    res.status(500).json({message: 'internal server error'});
+  }
+  
+};
+
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise/:id
+const getEnterpriseById = async (req, res, next) => {
+  
+  try {
+    // only the super admin is authorized and the entreprise admin... (todo: authorization part...)
+    
+    if(!mongoose.isValidObjectId(req.params['id'])) {
+      return res.status(400).json({message: 'invalid enterprise id'});
+    }
+
+    const enterprise = await Enterprise.findById(req.params['id']);
+
+    if(enterprise) {
+      return res.status(200).json(enterprise);
+    } else {
+      return res.status(400).json({message: 'there is no enterprise with the given id'});
+    }
+
+
+  } catch (error) {
+    console.log(error['message']);
+    res.status(500).json({message: 'internal server error'});
+  }
+};
+
+
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
+const updateEnterpriseById = async (req, res, next) => {
+
+  try {
+
+    if(!mongoose.isValidObjectId(req.params['id']) || !(await Enterprise.findById(req.params['id']))) {
+      // if the sent id is not valid or if it does not exist in our documents of entreprises...
+      return res.status(400).json({message: 'invalid enterprise id'});
+    }
+
+    const query = await Enterprise.findByIdAndUpdate(req.params['id'], req.body);
+
+    res.status(200).json({message: 'enterprise updated successfully'});
+
+  } catch (error) {
+    console.log(error['message']);
+    res.status(500).json({message: 'Internal server error'});
+  }
+
+};
 
 
 
 
-module.exports = { addEnterpriseAdmin, addEnterprise };
+
+module.exports = { addEnterpriseAdmin, addEnterprise, getAllEnterprises, getEnterpriseById, updateEnterpriseById };

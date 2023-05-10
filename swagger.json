@@ -29,6 +29,7 @@
     }
   ],
   "paths": {
+    "_comment": "login endpoint",
     "/login": {
       "post": {
         "tags": [ "authentification"],

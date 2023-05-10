@@ -4,7 +4,6 @@ const mongoose = require("mongoose");
 const swaggerUi = require("swagger-ui-express");
 require("dotenv").config();
 
-
 const entrepriseRoutes = require('./routes/enterpriseRoutes.js');
 const authRoutes = require('./routes/authRoutes.js');
 const swaggerDocument = require('./swagger.json');
@@ -12,7 +11,15 @@ const swaggerDocument = require('./swagger.json');
 const app = express();
 
 
-app.use(bodyParser.json());
+app.use((req, res, next) => {
+  bodyParser.json()(req, res, (error) => {
+    if(error) {
+      console.log(error['message']);
+      return res.status(400).json({message: error['message']});
+    }
+    next();
+  })
+});
 
 
 app.use((req, res, next) => {
@@ -24,19 +31,6 @@ app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
   next();
 });
-
-// app.get("/get-entreprises", async (req, res, next) => {
-//   console.log("GET request get-entreprises list");
-
-//   try {
-//     const entreprises = await Entreprise.find();
-//     res.status(200).json(entreprises);
-//   } catch (error) {
-//     res.status(500).json({
-//       message: error.message,
-//     });
-//   }
-// });
 
 
 app.use("/api", entrepriseRoutes); //----------------------------------------------------------------- POST => /api/add-entreprise-admin

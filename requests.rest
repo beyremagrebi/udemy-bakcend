@@ -26,27 +26,6 @@ Content-Type: application/json
 }
 
 
-### POST ADD ENTREPRISE
-POST http://127.0.0.1:4000/api/add-entreprise
-Content-Type: application/json
-
-{
-    "name": "esprit",
-    "email": "esprit@esprit.tn",
-    "phone": "70 000 000",
-    "description": "some description about esprit",
-    "physiqualAddress": "ariana",
-    "logoUrl": "some-url.com/esprit.png",
-    "siteWeb": "esprit.tn",
-    "datePaiement": "08-05-2023",
-    "dateProchainPaiment": "08-06-2023",
-    "montant": "3000dt",
-    "referenceFacture": "facture-reference",
-    "matriculeFiscal": "matricule-fiscal-value",
-    "etat": "valeur etat",
-    "codePostal": "879652",
-    "ville": "tunisia"
-}
 
 
 
