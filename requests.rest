@@ -8,13 +8,13 @@ POST http://127.0.0.1:4000/api/add-entreprise-admin
 Content-Type: application/json
 
 {
-    "firstName": "taher",
-    "lastName": "belakhther",
-    "email": "firas.djebbi@proservices-training-company.com",
+    "firstName": "nizar",
+    "lastName": "ferchichi",
+    "email": "nizar.ferchichi@esprit.com",
     "phoneNumber": "70 111 222",
     "address": "technopole",
     "imageUrl": "random-image-url.com/picture.png",
-    "password": "randompassword",
+    "password": "Password10",
     "stateZip": "8745745",
     "siteWeb": "https://www.esprit.tn",
     "datePaiement": "04-05-2023",

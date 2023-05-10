@@ -5,7 +5,7 @@ const swaggerUi = require("swagger-ui-express");
 const ErrorHandler = require("./middlewares/error");
 require("dotenv").config();
 
-const entrepriseRoutes = require("./routes/entrepriseRoutes.js");
+const entrepriseRoutes = require("./routes/enterpriseRoutes.js");
 const authRoutes = require("./routes/authRoutes.js");
 const swaggerDocument = require("./swagger.json");
 

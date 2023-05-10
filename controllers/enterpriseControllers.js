@@ -1,9 +1,8 @@
 const User = require('../models/User.js');
+const Enterprise = require('../models/Enterprise.js');
 
-// const Enterprise = require('../models/Enterprise.js');
 
-
-const addEntrepriseAdmin = async (req, res, next) => {
+const addEnterpriseAdmin = async (req, res, next) => {
     const { firstName, lastName, email, phoneNumber, address, imageUrl, password, stateZip, entreprise, role, siteWeb,
               datePaiement, dateProchainPaiment, montant, referenceFacture, matriculeFiscal, etat, } = req.body;
 
@@ -38,7 +37,7 @@ const addEntrepriseAdmin = async (req, res, next) => {
         password,
         stateZip,
         entreprise,
-        role: "entreprise",
+        role: "entreprise-admin",
         siteWeb,
         datePaiement,
         dateProchainPaiment,
@@ -49,7 +48,7 @@ const addEntrepriseAdmin = async (req, res, next) => {
       });
       await newUser.save();
       res.status(201).json({
-        message: "new entreprise added succussfully...",
+        message: "new entreprise admin added succussfully...",
       });
     } catch (error) {
       console.log(error.message);
@@ -63,31 +62,31 @@ const addEntrepriseAdmin = async (req, res, next) => {
 
 
 
-const addEntreprise = async (req, res, next) => {
+const addEnterprise = async (req, res, next) => {
 
-  // const { name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment,
-  //         montant, referenceFacture, matriculeFiscal, etat, codePostal, ville } = req.body;
+  const { name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment,
+          montant, referenceFacture, matriculeFiscal, etat, codePostal, ville } = req.body;
 
-  // console.log('add entreprise endpoint...', name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment,
-  //         montant, referenceFacture, matriculeFiscal, etat, codePostal, ville);
+  console.log('add entreprise endpoint...', name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment,
+          montant, referenceFacture, matriculeFiscal, etat, codePostal, ville);
 
-  // try {
-  //   const newEntreprise = new Enterprise({ name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment, montant, referenceFacture, matriculeFiscal, etat, codePostal, ville });
-  //   await newEntreprise.save();
-  //   res.status(201).json({
-  //     message: 'new entreprise added successfully...'
-  //   });
+  try {
+    const newEntreprise = new Enterprise({ name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment, montant, referenceFacture, matriculeFiscal, etat, codePostal, ville });
+    await newEntreprise.save();
+    res.status(201).json({
+      message: 'new entreprise added successfully...'
+    });
 
-  // } catch (error) {
-  //   console.log(error);
-  //   res.status(500).json({
-  //     message: error['message']
-  //   })
-  // }
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      message: error['message']
+    })
+  }
 
 }
 
 
 
 
-module.exports = { addEntrepriseAdmin, addEntreprise };
+module.exports = { addEnterpriseAdmin, addEnterprise };

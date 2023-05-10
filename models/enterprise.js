@@ -1,8 +1,7 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
-
-const entrepriseSchema = new Schema({
+const enterpriseSchema = new Schema({
     name: { type: String, },
     email: {type: String, },
     phone: { type: String },
@@ -24,4 +23,4 @@ const entrepriseSchema = new Schema({
 
 });
 
-module.exports = mongoose.model("Enterprise", entrepriseSchema);
+module.exports = mongoose.model("Enterprise", enterpriseSchema);
