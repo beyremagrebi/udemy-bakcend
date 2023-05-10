@@ -2,6 +2,7 @@ const express = require("express");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 const swaggerUi = require("swagger-ui-express");
+const ErrorHandler = require("./middlewares/error");
 require("dotenv").config();
 
 const entrepriseRoutes = require('./routes/enterpriseRoutes.js');
@@ -21,7 +22,6 @@ app.use((req, res, next) => {
   })
 });
 
-
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader(
@@ -34,12 +34,9 @@ app.use((req, res, next) => {
 
 
 app.use("/api", entrepriseRoutes); //----------------------------------------------------------------- POST => /api/add-entreprise-admin
-app.use('/api', authRoutes); //----------------------------------------------------------------------- POST => /api/login
+app.use("/api", authRoutes); //----------------------------------------------------------------------- POST => /api/login
 
-
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-
-
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 const PORT = process.env.PORT;
 mongoose
@@ -51,5 +48,8 @@ mongoose
     );
   })
   .catch((error) => {
-    console.log(error['message']);
+    console.log(error["message"]);
   });
+
+// for handling Error
+app.use(ErrorHandler);
