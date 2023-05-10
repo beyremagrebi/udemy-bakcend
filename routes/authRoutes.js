@@ -4,14 +4,16 @@ const router = express.Router();
 const { login, resetPasswordRequest, resetPasswordVerification, refreshAccessToken } = require('../controllers/authController.js');
 
 
+//------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 router.post('/login', login);
 
-
-// https://dev.to/cyberwolves/jwt-authentication-with-access-tokens-refresh-tokens-in-node-js-5aa9
+//------------------------------------------------------------------------------------------------------------------------------------------GET /api/refresh-token
 router.get('/refresh-token', refreshAccessToken);
 
+//------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password
 router.post('/reset-password', resetPasswordRequest);
 
+//------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password/:userId/:token
 router.post('/reset-password/:userId/:token', resetPasswordVerification);
 
 

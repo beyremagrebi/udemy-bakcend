@@ -65,20 +65,103 @@
         }
       }
     },
-    "/api/refresh-token": {
+    "/refresh-token": {
       "get": {
         "tags": ["authentification"],
         "summary": "get a new access token via the refresh token",
-        "parameters": {
-          "name": "authentification",
-          "in": "header",
-          "schema": {
-            "type": "string"
+        "responses": {
+          "200": {
+            "description": "success case and getting the access json web token"
+          },
+          "400": {
+            "description": "in case that the given json web token is invalid"
+          },
+          "401": {
+            "description": "incase you does not provide a token"
           }
         },
-        "security": {
-          "bearerAuth": []
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/reset-password": {
+      "post": {
+        "tags": ["authentification"],
+        "summary": "send a request to reset your password",
+        "requestBody": {
+          "description": "put your email and get a link for resetting your password",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/password-reset-request"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "password reset link sent to your email account"
+          },
+          "400": {
+            "description": "user with given email doesn't exist"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
         }
+      }
+    },
+    "/reset-password/{userId}/{token}": {
+      "post": {
+        "tags": ["authentification"],
+        "summary": "send the new password to replace it with the forgotten one",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "description": "the user id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "path",
+            "description": "the user id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "put your email and get a link for resetting your password",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/new-password"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "password reset sucessfully"
+          },
+          "400": {
+            "description": "invalid link or expired"
+          },
+          "422": {
+            "description": "invalid new password"
+          }
+        }
+
       }
     }
   },
@@ -95,6 +178,26 @@
           "password": {
             "type": "string",
             "example": "some-random-password..."
+          }
+        }
+      },
+      "password-reset-request": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "firas.djebbi@proservices-training-company.com"
+          }
+        }
+      },
+      "new-password": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "newPassword": {
+            "type": "string",
+            "example": "New-Password-Value-100"
           }
         }
       }

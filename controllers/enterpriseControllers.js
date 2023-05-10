@@ -68,23 +68,6 @@ const addEnterprise = async (req, res, next) => {
 
   // only the super admin is authorized to add a new entreprises... (todo : authorization part...)
 
-  // const { name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment,
-  //         montant, referenceFacture, matriculeFiscal, etat, codePostal, ville } = req.body;
-
-  // try {
-  //   const newEntreprise = new Enterprise({ name, email, phone, description, physiqualAddress, logoUrl, siteWeb, datePaiement, dateProchainPaiment, montant, referenceFacture, matriculeFiscal, etat, codePostal, ville });
-  //   await newEntreprise.save();
-  //   res.status(201).json({
-  //     message: 'new entreprise added successfully...'
-  //   });
-
-  // } catch (error) {
-  //   console.log(error);
-  //   res.status(500).json({
-  //     message: error['message']
-  //   })
-  // }
-
   try {
     const enterprises = req.body;
     console.log(enterprises);

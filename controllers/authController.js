@@ -9,8 +9,10 @@ const verifyRefreshToken = require('../utils/verifyRefreshToken.js');
 const sendEmail = require('../utils/nodemailer.js');
 
 
-//------------------------------------------------------------------------------------------------------------------------------------------ POST => /api/login
+//------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res, next) => {
+    // https://dev.to/cyberwolves/jwt-authentication-with-access-tokens-refresh-tokens-in-node-js-5aa9
+
     const { email, password, stayConnected } = req.body; // to do ( handle the stayConnected variable )
     try {
 
@@ -43,12 +45,10 @@ const login = async (req, res, next) => {
 };
 
 
-//------------------------------------------------------------------------------------------------------------------------------------------ GET => /api/refresh-token
+//------------------------------------------------------------------------------------------------------------------------------------------GET /api/refresh-token
 const refreshAccessToken = (req, res, next) => {
     // get a new access token endpoint
     try {
-
-        console.log('the refresh access token endpoint...');
 
         const refreshToken = req.headers['authorization'] && req.headers['authorization'].split(' ')[1];
         if(!refreshToken) {
@@ -64,7 +64,6 @@ const refreshAccessToken = (req, res, next) => {
                 message: 'access token refreshed successfully',
             })
         }).catch(error => {
-            console.log('invalid refresh token', error);
             res.status(400).json(error);
         });
     } catch (error) {
@@ -76,7 +75,7 @@ const refreshAccessToken = (req, res, next) => {
     }
 }
 
-//------------------------------------------------------------------------------------------------------------------------------------------ POST => /api/reset-password
+//------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password
 const resetPasswordRequest = async (req, res, next) => {
     // send the password reset link
 
@@ -105,14 +104,13 @@ const resetPasswordRequest = async (req, res, next) => {
     } catch (error) {
         console.log(error.message);
         res.status(500).json({
-            message: "An error occured"
+            message: "Internal Server Error"
         });
     }
 
 };
 
-//------------------------------------------------------------------------------------------------------------------------------------------ POST => /api/reset-password/:userId/:token
-
+//------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password/:userId/:token
 const resetPasswordVerification = async (req, res, next) => {
     // reset user password verification
     try {
@@ -123,16 +121,16 @@ const resetPasswordVerification = async (req, res, next) => {
             return res.status(400).json({message: 'invalid link'});
         }
 
-        // check if the value of req.body.newPassword is empty...
-        if(req.body['newPassword'] && req.body['newPassword'].length > 8) {
-
-        }
-
-
         const user = await User.findById(req.params['userId']);
         if(!user) {
             return res.status(400).json({message: 'invalid link'});
         }
+
+        // check if the value of req.body.newPassword is empty...
+        if(req.body['newPassword'] && req.body['newPassword'].length > 8) {
+            return res.status(422).json({message: 'the length of the new password is under the minimum required length'});
+        }
+
         const token = await Token.findOne({
             userId: user['_id'],
             token: req.params['token']
@@ -146,7 +144,7 @@ const resetPasswordVerification = async (req, res, next) => {
         user['password'] = req.body['newPassword'];
         await user.save(); // save the new password changes
         await Token.deleteOne({ _id: token['_id']}); // delete the token document in the database
-        res.status(201).json({message: 'password reset sucessfully.'});
+        res.status(200).json({message: 'password reset sucessfully.'});
 
     } catch (error) {
         console.log(error.message);
