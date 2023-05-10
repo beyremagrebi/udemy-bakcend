@@ -1,0 +1,274 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Swagger Petstore - OpenAPI 3.0",
+    "description": "This is a sample Pet Store Server based on the OpenAPI 3.0 specification.  You can find out more about\nSwagger at [https://swagger.io](https://swagger.io). In the third iteration of the pet store, we've switched to the design first approach!\nYou can now help us improve the API whether it's by making changes to the definition itself or to the code.\nThat way, with time, we can improve the API in general, and expose some of the new features in OAS3.\n\n_If you're looking for the Swagger 2.0/OAS 2.0 version of Petstore, then click [here](https://editor.swagger.io/?url=https://petstore.swagger.io/v2/swagger.yaml). Alternatively, you can load via the `Edit > Load Petstore OAS 2.0` menu option!_\n\nSome useful links:\n- [The Pet Store repository](https://github.com/swagger-api/swagger-petstore)\n- [The source API definition for the Pet Store](https://github.com/swagger-api/swagger-petstore/blob/master/src/main/resources/openapi.yaml)",
+    "termsOfService": "http://swagger.io/terms/",
+    "contact": {
+      "email": "apiteam@swagger.io"
+    },
+    "license": {
+      "name": "Apache 2.0",
+      "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "version": "1.0.11"
+  },
+  "externalDocs": {
+    "description": "Find out more about Swagger",
+    "url": "http://swagger.io"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4000/api"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Enterprise",
+      "description": "CRUD Enterprise"
+    }
+  ],
+  "paths": {
+    "/add-entreprise-admin": {
+      "post": {
+        "tags": ["Add entreprise"],
+        "summary": "Add new entreprise",
+        "requestBody": {
+          "description": "Add and get the result",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#components/schemas/Add_entreprise"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "entreprise added successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/entreprise"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid credentials"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/update-enterprise/:id": {
+      "patch": {
+        "tags": ["update entreprise"],
+        "summary": "update entreprise with id",
+        "requestBody": {
+          "description": "update an existent entreprise in the DB",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/update_entreprise"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "entreprise updated successfully"
+          },
+          "400": {
+            "description": "Resources not found with this id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/get-enterprises": {
+      "get": {
+        "tags": ["get all enterprises"],
+        "summary": "get enterprises",
+        "requestBody": {
+          "description": "get all enterprises in the Db"
+        },
+        "parameters": {
+          "schema": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "/get-enterprise/:id": {
+      "get": {
+        "tags": ["get one entreprise"],
+        "summary": "get enterprise",
+        "parameters": "entreprise_Id"
+      }
+    },
+    "/delete-enterprise/:id": {
+      "delete": {
+        "tags": ["delete enterprise"],
+        "summary": "delete enterprise with id",
+        "requestBody": {
+          "description": "delete an existent enterprise in the DB"
+        },
+        "responses": {
+          "200": {
+            "description": "the enterprise deleted successfully"
+          },
+          "400": {
+            "description": "Resources not found with this id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Add_entreprise": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "proservices"
+          },
+          "email": {
+            "type": "string",
+            "example": "proservices@proservices.tn"
+          },
+          "phone": {
+            "type": "string",
+            "example": "70 000 000"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "example": "some description about proservices"
+          },
+          "physiqualAddress": {
+            "type": "string",
+            "example": "ariana"
+          },
+          "logoUrl": {
+            "type": "string",
+            "example": "some-url.com/proservices.png"
+          },
+          "siteWeb": {
+            "type": "string",
+            "example": "proservices.tn"
+          },
+          "datePaiement": {
+            "type": "string",
+            "example": "08-05-2023"
+          },
+          "dateProchainPaiment": {
+            "type": "string",
+            "example": "08-06-2023"
+          },
+          "montant": {
+            "type": "string",
+            "example": "3000dt"
+          },
+          "referenceFacture": {
+            "type": "string",
+            "example": "acture-reference"
+          },
+          "matriculeFiscal": {
+            "type": "string",
+            "example": "matricule-fiscal-value"
+          },
+          "etat": {
+            "type": "string",
+            "example": "valeur etat"
+          },
+          "codePostal": {
+            "type": "string",
+            "example": "879652"
+          },
+          "ville": {
+            "type": "string",
+            "example": "tunisia"
+          }
+        }
+      },
+      "update_entreprise": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "update name"
+          },
+          "email": {
+            "type": "string",
+            "example": "update email"
+          },
+          "phone": {
+            "type": "string",
+            "example": "update phone"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "example": "update description"
+          },
+          "physiqualAddress": {
+            "type": "string",
+            "example": "update physiqualAddress"
+          },
+          "logoUrl": {
+            "type": "string",
+            "example": "update logo url"
+          },
+          "siteWeb": {
+            "type": "string",
+            "example": "update siteWeb"
+          },
+          "datePaiement": {
+            "type": "string",
+            "example": "update datePaiment"
+          },
+          "dateProchainPaiment": {
+            "type": "string",
+            "example": "update dateProchainPaiment"
+          },
+          "montant": {
+            "type": "string",
+            "example": "update montant"
+          },
+          "referenceFacture": {
+            "type": "string",
+            "example": "update referenceFacture"
+          },
+          "matriculeFiscal": {
+            "type": "string",
+            "example": "update matriculeFiscal"
+          },
+          "etat": {
+            "type": "string",
+            "example": "update etat"
+          },
+          "codePostal": {
+            "type": "string",
+            "example": "update codePostal"
+          },
+          "ville": {
+            "type": "string",
+            "example": "update ville"
+          }
+        }
+      }
+    }
+  }
+}
