@@ -75,6 +75,9 @@
           "schema": {
             "type": "string"
           }
+        },
+        "security": {
+          "bearerAuth": []
         }
       }
     }
@@ -94,6 +97,13 @@
             "example": "some-random-password..."
           }
         }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }
