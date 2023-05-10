@@ -10,7 +10,7 @@ const userSchema = new Schema({
     imageUrl: { type: String },
     password: { type: String },
     stateZip: { type: String },
-    entreprise: { type: mongoose.Types.ObjectId }, // it represent a reference to the entreprise that this user belongs to
+    enterprise: { type: mongoose.Types.ObjectId }, // it represent a reference to the entreprise that this user belongs to
     /**
      * the most important field that will identifiy the role of the user
      * it should take one of those values : 

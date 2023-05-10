@@ -94,7 +94,7 @@ const resetPasswordRequest = async (req, res, next) => {
             }).save();
         }
 
-        const link = `${process.env.FRONT_BASE_URL}/reset-password/${user['_id']}/${token['token']}`;
+        const link = `${process.env.FRONT_BASE_URL}reset-password/${token['userId']}/${token['token']}`;
         sendEmail(email, 'link for reseting your password', `<h3> <a href="${link}"> click here to reset your password: ${link} </a> </h3>`);
         res.status(200).json({
             message: 'password reset link sent to your email account'
@@ -114,11 +114,16 @@ const resetPasswordRequest = async (req, res, next) => {
 const resetPasswordVerification = async (req, res, next) => {
     // reset user password verification
     try {
-        
+    
         // check the if the comming userId is valid as a MongoDB ObjectId
         if(!mongoose.isValidObjectId(req.params['userId'])) {
             console.log('invalid userId: ', req.params['userId']);
             return res.status(400).json({message: 'invalid link'});
+        }
+
+        // check if the value of req.body.newPassword is empty...
+        if(req.body['newPassword'] && req.body['newPassword'].length > 8) {
+
         }
 
 
