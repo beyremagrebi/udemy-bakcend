@@ -1,28 +1,30 @@
 @host = http://127.0.0.1:4000/api
 @token = the-json-web-token-value...
 
-### POST ADD ENTREPRISE
-POST {{host}}/add-entreprise
+### POST ADD ENTREPRISES
+POST {{host}}/add-entreprises
 Authorization: Bearer the-super-admin-token...
 Content-Type: application/json
 
-{
-    "name": "tekup",
-    "email": "tekup-university@tekup.tn",
-    "phone": "70 000 000",
-    "description": "some description about tekup",
-    "physiqualAddress": "ariana",
-    "logoUrl": "some-url.com/tekup.png",
-    "siteWeb": "tekup.tn",
-    "datePaiement": "08-05-2023",
-    "dateProchainPaiment": "08-06-2023",
-    "montant": "3000dt",
-    "referenceFacture": "facture-reference",
-    "matriculeFiscal": "matricule-fiscal-value",
-    "etat": "valeur etat",
-    "codePostal": "879652",
-    "ville": "tunisia"
-}
+[
+    {
+        "name": "proservices",
+        "email": "proservices@proservices.tn",
+        "phone": "70 000 000",
+        "description": "some description about proservices",
+        "physiqualAddress": "ariana",
+        "logoUrl": "some-url.com/proservices.png",
+        "siteWeb": "proservices.tn",
+        "datePaiement": "08-05-2023",
+        "dateProchainPaiment": "08-06-2023",
+        "montant": "3000dt",
+        "referenceFacture": "facture-reference",
+        "matriculeFiscal": "matricule-fiscal-value",
+        "etat": "valeur etat",
+        "codePostal": "879652",
+        "ville": "tunisia"
+      }
+]
 
 
 
@@ -33,15 +35,20 @@ Authorization: Bearer {{token}}
 
 
 ### GET ENTERPRISE BY ID
-GET {{host}}/get-enterprise/645b5c687c137a05efdae4f9
+GET {{host}}/get-enterprise/645b91eb862fba28975e6f30
 Authorization: Bearer {{token}}
 
 
 ### UPDATE ENTERPRISE BY ID
-PATCH {{host}}/update-enterprise/645b5c687c137a05efdae4f9
+PATCH {{host}}/update-enterprise/645b91eb862fba28975e6f30
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "name": "tekup"
+    "email": "sesame@sesame.com"
 }
+
+
+### DELETE ENTERPRISE BY ID
+DELETE {{host}}/delete-enterprise/645b5c687c137a05efdae4f9
+Authorization: Bearer {{token}}

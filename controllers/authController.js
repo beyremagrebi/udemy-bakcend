@@ -48,6 +48,8 @@ const refreshAccessToken = (req, res, next) => {
     // get a new access token endpoint
     try {
 
+        console.log('the refresh access token endpoint...');
+
         const refreshToken = req.headers['authorization'] && req.headers['authorization'].split(' ')[1];
         if(!refreshToken) {
             return res.status(401).json({
