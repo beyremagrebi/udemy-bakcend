@@ -5,14 +5,15 @@ const Enterprise = require('../models/Enterprise.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
 const addEnterpriseAdmin = async (req, res, next) => {
-    const { firstName, lastName, email, phoneNumber, address, imageUrl, password, stateZip, entreprise, role, siteWeb,
-              datePaiement, dateProchainPaiment, montant, referenceFacture, matriculeFiscal, etat, } = req.body;
+  
+    // only the super admin is authorized to add a new entreprises... (todo : authorization part...)
 
-    
-    // first step is to check if there is any other user with the same email
+    // first step is to check if there is any other user with the same email or if the enterprise id is invalid
     let isEmailExist = undefined;
     try {
-        isEmailExist = await User.findOne({ email: email });
+      
+      isEmailExist = await User.findOne({ email: req.body['email'] });
+        
     } catch (error) {
         console.log(error.message);
         return res.status(500).json({
@@ -21,32 +22,33 @@ const addEnterpriseAdmin = async (req, res, next) => {
     }
 
     if(isEmailExist) {
-        console.log("the email is alrady attached to an existing user account");
         return res.status(401).json({
             message: "the email is alrady attached to an existing user account"
         });
     }
 
 
+
+
     try {
       const newUser = new User({
-        firstName,
-        lastName,
-        email,
-        phoneNumber,
-        address,
-        imageUrl,
-        password,
-        stateZip,
-        entreprise,
+        firstName: req.body['firstName'],
+        lastName: req.body['lastName'],
+        email: req.body['email'],
+        phoneNumber: req.body['phoneNumber'],
+        address: req.body['address'],
+        imageUrl: req.body['imageUrl'],
+        password: req.body['password'],
+        stateZip: req.body['stateZip'],
+        enterprise: req.body['enterprise'],
         role: "enterprise-admin",
-        siteWeb,
-        datePaiement,
-        dateProchainPaiment,
-        montant,
-        referenceFacture,
-        matriculeFiscal,
-        etat,
+        siteWeb: req.body['siteWeb'],
+        datePaiement: req.body['datePaiement'],
+        dateProchainPaiment: req.body['dateProchainPaiment'],
+        montant: req.body['montant'],
+        referenceFacture: req.body['referenceFacture'],
+        matriculeFiscal: req.body['matriculeFiscal'],
+        etat: req.body['etat']
       });
       await newUser.save();
       res.status(201).json({
@@ -64,13 +66,12 @@ const addEnterpriseAdmin = async (req, res, next) => {
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
-const addEnterprise = async (req, res, next) => {
+const addEnterprises = async (req, res, next) => {
 
   // only the super admin is authorized to add a new entreprises... (todo : authorization part...)
 
   try {
     const enterprises = req.body;
-    console.log(enterprises);
     await Enterprise.insertMany(enterprises);
     res.status(201).json({
         message: 'all the new entreprises added successfully...'
@@ -123,7 +124,7 @@ const getEnterpriseById = async (req, res, next) => {
 
   } catch (error) {
     console.log(error['message']);
-    res.status(500).json({message: 'internal server error'});
+    res.status(500).json({message: 'Internal server error'});
   }
 };
 
@@ -176,4 +177,4 @@ const deleteEnterpriseById = async (req, res, next) => {
 
 
 
-module.exports = { addEnterpriseAdmin, addEnterprise, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById };
+module.exports = { addEnterpriseAdmin, addEnterprises, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById };

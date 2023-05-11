@@ -10,11 +10,12 @@ const userSchema = new Schema({
     imageUrl: { type: String },
     password: { type: String },
     stateZip: { type: String },
-    enterprise: { type: mongoose.Types.ObjectId }, // it represent a reference to the entreprise that this user belongs to
+    enterprise: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }, // it represent a reference to the entreprise that this user belongs to
     /**
      * the most important field that will identifiy the role of the user
      * it should take one of those values : 
-     * - "entreprise" wich represent the entreprise admin
+     * - "super-admin" wich represent the super admin of the web application
+     * - "enterprise-admin" wich represent the entreprise admin
      * - "admin" wich represent a simple admin of an entreprise
      * - "editor" wich represent an editor of an entreprise
      * - "viewer"

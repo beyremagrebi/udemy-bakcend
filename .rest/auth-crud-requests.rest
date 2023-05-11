@@ -1,0 +1,61 @@
+@host = http://127.0.0.1:4000/api
+@token = the-json-web-token-value...
+@refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDUzOWM4MzM3MjQ1ZWYwMWM1ZmZkZDEiLCJmaXJzdE5hbWUiOiJ0YWhlciIsImxhc3ROYW1lIjoiYmVsYWtodGhlciIsImVtYWlsIjoiZmlyYXMuZGplYmJpQHByb3NlcnZpY2VzLXRyYWluaW5nLWNvbXBhbnkuY29tIiwicGhvbmVOdW1iZXIiOiI3MCAxMTEgMjIyIiwiYWRkcmVzcyI6InRlY2hub3BvbGUiLCJpbWFnZVVybCI6InJhbmRvbS1pbWFnZS11cmwuY29tL3BpY3R1cmUucG5nIiwic3RhdGVaaXAiOiI4NzQ1NzQ1Iiwicm9sZSI6ImVudHJlcHJpc2UiLCJzaXRlV2ViIjoiaHR0cHM6Ly93d3cuZXNwcml0LnRuIiwiZGF0ZVBhaWVtZW50IjoiMjAyMy0wNC0wNVQwMDowMDowMC4wMDBaIiwiZGF0ZVByb2NoYWluUGFpbWVudCI6IjIwMjMtMDUtMDRUMjM6MDA6MDAuMDAwWiIsIm1vbnRhbnQiOiIyNSAwMDAgRFQiLCJyZWZlcmVuY2VGYWN0dXJlIjoiZmFjdHVyZS1yZWZlcmVuY2UiLCJtYXRyaWN1bGVGaXNjYWwiOiI3ODg3NTQxNTQyNCIsImV0YXQiOiJyYW5kb20tZXRhdCIsIl9fdiI6MCwiaWF0IjoxNjgzNzk0NjA4fQ.yDzgCJuG6O5jE5NhNZYRbMPW14ItdhCQf5KrA3ZvYnE
+
+
+###----------------------------------------------------------------------------------------------------------------------------------ADD ENTERPRISE ADMIN
+POST {{host}}/add-entreprise-admin
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "firstName": "firas",
+    "lastName": "djebby",
+    "email": "firas.djebbi@proservices-training-company.com",
+    "phoneNumber": "70 111 222",
+    "address": "technopole",
+    "imageUrl": "random-image-url.com/picture.png",
+    "password": "Password10",
+    "stateZip": "8745745",
+    "siteWeb": "https://www.esprit.tn",
+    "datePaiement": "04-05-2023",
+    "dateProchainPaiment": "05-05-2023",
+    "montant": "25 000 DT",
+    "referenceFacture": "facture-reference",
+    "matriculeFiscal": "78875415424",
+    "etat": "random-etat",
+    "enterprise": "645cb98bb72a92aa8095fa76"
+}
+
+
+###----------------------------------------------------------------------------------------------------------------------------------LOGIN
+POST {{host}}/login
+Content-Type: application/json
+
+{
+    "email": "firas.djebbi@proservices-training-company.com",
+    "password": "New-Password-Value-100"
+}
+
+
+###----------------------------------------------------------------------------------------------------------------------------------REFRESH THE ACCESS TOKEN
+GET {{host}}/refresh-token
+Authorization: Bearer {{refreshToken}}
+
+
+###----------------------------------------------------------------------------------------------------------------------------------CHANGE THE PASSWORD LINK REQUEST
+POST {{host}}/reset-password
+Content-Type: application/json
+
+{
+    "email": "firas.djebbi@proservices-training-company.com"
+}
+
+
+###----------------------------------------------------------------------------------------------------------------------------------CHANGE THE PASSWORD
+POST {{host}}/reset-password/64539c8337245ef01c5ffdd1/413283b751e732deff63b58656fc90ae8cdc58815228021fcd958d84affee35e
+Content-Type: application/json
+
+{
+    "newPassword": "Password10"
+}

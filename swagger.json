@@ -24,15 +24,18 @@
   ],
   "tags": [
     {
-      "name": "authentification",
+      "name": "Authentification",
       "description": "Everything about the authentication"
+    },
+    {
+      "name": "Enterprises",
+      "description": "CRUD Operation for Enterprises"
     }
   ],
   "paths": {
-    "_comment": "login endpoint",
     "/login": {
       "post": {
-        "tags": [ "authentification"],
+        "tags": [ "Authentification"],
         "summary": "login into the erp system and get the access token and the refresh token",
         "requestBody": {
           "description": "login and get the access and the refresh token",
@@ -67,7 +70,7 @@
     },
     "/refresh-token": {
       "get": {
-        "tags": ["authentification"],
+        "tags": ["Authentification"],
         "summary": "get a new access token via the refresh token",
         "responses": {
           "200": {
@@ -89,7 +92,7 @@
     },
     "/reset-password": {
       "post": {
-        "tags": ["authentification"],
+        "tags": ["Authentification"],
         "summary": "send a request to reset your password",
         "requestBody": {
           "description": "put your email and get a link for resetting your password",
@@ -117,7 +120,7 @@
     },
     "/reset-password/{userId}/{token}": {
       "post": {
-        "tags": ["authentification"],
+        "tags": ["Authentification"],
         "summary": "send the new password to replace it with the forgotten one",
         "parameters": [
           {
@@ -163,6 +166,168 @@
         }
 
       }
+    },
+
+    "/add-entreprises": {
+      "post": {
+        "tags": ["Enterprises"],
+        "summary": "add a list of enterprises",
+        "requestBody": {
+          "description": "provide an array of objects that contain the list of enterprises information",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/enterprise"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+
+    "/get-enterprises": {
+      "get": {
+        "tags": ["Enterprises"],
+        "summary": "get enterprises",
+        "responses": {
+          "200": {
+            "description": "get a list of all enterprises..."
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/get-enterprise/{enterpriseId}": {
+      "get": {
+        "tags": ["Enterprises"],
+        "summary": "get enterprise by id",
+        "parameters": [
+          {
+            "name": "enterpriseId",
+            "in": "path",
+            "description": "the enterprise id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "get an entreprise by here id"
+          },
+          "400": {
+            "description": "invalid enterprise id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/update-enterprise/{enterpriseId}": {
+      "patch": {
+        "tags": ["Enterprises"],
+        "summary": "update a specific enterprise information by id",
+        "parameters": [
+          {
+            "name": "enterpriseId",
+            "in": "path",
+            "description": "the enterprise id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "put the field that will be updated",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/enterprise"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "updated enterprise with success..."
+          },
+          "400": {
+            "description": "Resources not found with this id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/delete-enterprise/{enterpriseId}": {
+      "delete": {
+        "tags": ["Enterprises"],
+        "summary": "delete enterprise by id",
+        "parameters": [
+          {
+            "name": "enterpriseId",
+            "in": "path",
+            "description": "the enterprise id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "delete an entreprise by here id"
+          },
+          "400": {
+            "description": "Resources not found with this id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -198,6 +363,73 @@
           "newPassword": {
             "type": "string",
             "example": "New-Password-Value-100"
+          }
+        }
+      },
+      "enterprise": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "proservices"
+          },
+          "email": {
+            "type": "string",
+            "example": "proservices@proservices.tn"
+          },
+          "phone": {
+            "type": "string",
+            "example": "70 000 000"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "example": "some description about proservices"
+          },
+          "physiqualAddress": {
+            "type": "string",
+            "example": "ariana"
+          },
+          "logoUrl": {
+            "type": "string",
+            "example": "some-url.com/proservices.png"
+          },
+          "siteWeb": {
+            "type": "string",
+            "example": "proservices.tn"
+          },
+          "datePaiement": {
+            "type": "string",
+            "example": "08-05-2023"
+          },
+          "dateProchainPaiment": {
+            "type": "string",
+            "example": "08-06-2023"
+          },
+          "montant": {
+            "type": "string",
+            "example": "3000dt"
+          },
+          "referenceFacture": {
+            "type": "string",
+            "example": "acture-reference"
+          },
+          "matriculeFiscal": {
+            "type": "string",
+            "example": "matricule-fiscal-value"
+          },
+          "etat": {
+            "type": "string",
+            "example": "valeur etat"
+          },
+          "codePostal": {
+            "type": "string",
+            "example": "879652"
+          },
+          "ville": {
+            "type": "string",
+            "example": "tunisia"
           }
         }
       }

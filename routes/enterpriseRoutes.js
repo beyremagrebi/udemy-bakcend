@@ -1,13 +1,13 @@
 const express = require("express");
 const router = express.Router();
-const { addEnterpriseAdmin, addEnterprise, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById } = require('../controllers/enterpriseControllers.js');
+const { addEnterpriseAdmin, addEnterprises, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById } = require('../controllers/enterpriseControllers.js');
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
 router.post("/add-entreprise-admin", addEnterpriseAdmin);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
-router.post("/add-entreprises", addEnterprise);
+router.post("/add-entreprises", addEnterprises);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprises
 router.get("/get-enterprises", getAllEnterprises);

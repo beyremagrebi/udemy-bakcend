@@ -1,9 +1,9 @@
 @host = http://127.0.0.1:4000/api
 @token = the-json-web-token-value...
 
-### POST ADD ENTREPRISES
+### POST ADD A LIST OF ENTREPRISES
 POST {{host}}/add-entreprises
-Authorization: Bearer the-super-admin-token...
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 [
@@ -23,7 +23,7 @@ Content-Type: application/json
         "etat": "valeur etat",
         "codePostal": "879652",
         "ville": "tunisia"
-      }
+    }
 ]
 
 
@@ -40,12 +40,12 @@ Authorization: Bearer {{token}}
 
 
 ### UPDATE ENTERPRISE BY ID
-PATCH {{host}}/update-enterprise/645b91eb862fba28975e6f30
+PATCH {{host}}/update-enterprise/645cb98bb72a92aa8095fa76
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "email": "sesame@sesame.com"
+    "name": "proservices training company"
 }
 
 

@@ -17,7 +17,7 @@ const enterpriseSchema = new Schema({
     etat: { type: String },
     codePostal: { type: String },
     ville: { type: String },
-    users: [{ type : mongoose.Types.ObjectId, }]
+    users: [{ type : mongoose.Types.ObjectId, ref: 'User' }]
 
     // services: { array of services }
 

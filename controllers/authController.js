@@ -127,7 +127,7 @@ const resetPasswordVerification = async (req, res, next) => {
         }
 
         // check if the value of req.body.newPassword is empty...
-        if(req.body['newPassword'] && req.body['newPassword'].length > 8) {
+        if(req.body['newPassword'] && req.body['newPassword'].length < 8) {
             return res.status(422).json({message: 'the length of the new password is under the minimum required length'});
         }
 
