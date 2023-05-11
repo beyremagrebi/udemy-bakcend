@@ -53,9 +53,9 @@ Content-Type: application/json
 
 
 ###----------------------------------------------------------------------------------------------------------------------------------CHANGE THE PASSWORD
-POST {{host}}/reset-password/64539c8337245ef01c5ffdd1/413283b751e732deff63b58656fc90ae8cdc58815228021fcd958d84affee35e
+POST {{host}}/reset-password/645cbbb1c215189fd96f1145/22d5e489282e05505f6b9d68fc0d9a424bf05166bf2313e32677a13b1075156c
 Content-Type: application/json
 
 {
-    "newPassword": "Password10"
+    "newPassword": "NewPassword10"
 }

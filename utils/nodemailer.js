@@ -22,6 +22,7 @@ const sendEmail = async (email, subject, htmlEmailBody) => {
 
     } catch (error) {
         console.log(error.message, 'email not sent');
+        return 
     }
 }
 

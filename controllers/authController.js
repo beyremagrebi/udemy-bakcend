@@ -1,6 +1,8 @@
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
+const nodemailer = require('nodemailer');
+
 const User = require('../models/User.js');
 const Token = require('../models/Token.js');
 const generateTokens = require('../utils/generateTokens.js');
@@ -96,7 +98,24 @@ const resetPasswordRequest = async (req, res, next) => {
         }
 
         const link = `${process.env.FRONT_BASE_URL}reset-password/${token['userId']}/${token['token']}`;
-        sendEmail(email, 'link for reseting your password', `<h3> <a href="${link}"> click here to reset your password: ${link} </a> </h3>`);
+        
+        // sendEmail(email, 'link for reseting your password', `<h3> click to the link for reseting your password: <a href="${link}"> ${link} </a> </h3>`);
+
+        const transporter = nodemailer.createTransport({
+            service: "Gmail",
+            auth: {
+                user: process.env.EMAIL_ADDRESS,
+                pass: process.env.EMAIL_PASS
+            }
+        });
+
+        await transporter.sendMail({
+            from: process.env.EMAIL_ADDRESS,
+            to: email,
+            subject: 'link for reseting your password',
+            html: `<h3> click to the link for reseting your password: <a href="${link}"> ${link} </a> </h3>`
+        });
+
         res.status(200).json({
             message: 'password reset link sent to your email account'
         });
