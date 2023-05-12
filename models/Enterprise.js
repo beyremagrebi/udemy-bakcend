@@ -13,7 +13,7 @@ const enterpriseSchema = new Schema({
     dateProchainPaiment: {type: String},
     montant: { type: String },
     referenceFacture: { type: String },
-    matriculeFiscal: { type: String },
+    matriculeFiscal: { type: String, unique: true },
     etat: { type: String },
     codePostal: { type: String },
     ville: { type: String },

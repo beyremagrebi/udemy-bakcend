@@ -97,10 +97,8 @@ const resetPasswordRequest = async (req, res, next) => {
             }).save();
         }
 
-        const link = `${process.env.FRONT_BASE_URL}reset-password/${token['userId']}/${token['token']}`;
-        
-        // sendEmail(email, 'link for reseting your password', `<h3> click to the link for reseting your password: <a href="${link}"> ${link} </a> </h3>`);
 
+        const link = `${process.env.FRONT_BASE_URL}reset-password/${token['userId']}/${token['token']}`;
         const transporter = nodemailer.createTransport({
             service: "Gmail",
             auth: {
@@ -112,7 +110,7 @@ const resetPasswordRequest = async (req, res, next) => {
         await transporter.sendMail({
             from: process.env.EMAIL_ADDRESS,
             to: email,
-            subject: 'link for reseting your password',
+            subject: 'link for reseting your square account password ',
             html: `<h3> click to the link for reseting your password: <a href="${link}"> ${link} </a> </h3>`
         });
 
