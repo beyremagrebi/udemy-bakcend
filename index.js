@@ -5,21 +5,21 @@ const swaggerUi = require("swagger-ui-express");
 const ErrorHandler = require("./middlewares/error");
 require("dotenv").config();
 
-const entrepriseRoutes = require('./routes/enterpriseRoutes.js');
-const authRoutes = require('./routes/authRoutes.js');
-const swaggerDocument = require('./swagger.json');
+const entrepriseRoutes = require("./routes/enterpriseRoutes.js");
+const authRoutes = require("./routes/authRoutes.js");
+const swaggerDocument = require("./swagger.json");
+const userRoutes = require("./routes/userRoutes");
 
 const app = express();
 
-
 app.use((req, res, next) => {
   bodyParser.json()(req, res, (error) => {
-    if(error) {
-      console.log(error['message']);
-      return res.status(400).json({message: error['message']});
+    if (error) {
+      console.log(error["message"]);
+      return res.status(400).json({ message: error["message"] });
     }
     next();
-  })
+  });
 });
 
 app.use((req, res, next) => {
@@ -32,9 +32,9 @@ app.use((req, res, next) => {
   next();
 });
 
-
 app.use("/api", entrepriseRoutes); //----------------------------------------------------------------- POST => /api/add-entreprise-admin
 app.use("/api", authRoutes); //----------------------------------------------------------------------- POST => /api/login
+app.use("/api", userRoutes);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
