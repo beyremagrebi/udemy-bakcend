@@ -4,7 +4,7 @@ const { addEnterpriseAdmin, addEnterprises, getAllEnterprises, getEnterpriseById
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
-router.post("/add-entreprise-admin", addEnterpriseAdmin);
+// router.post("/add-entreprise-admin", addEnterpriseAdmin);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 router.post("/add-entreprises", addEnterprises);

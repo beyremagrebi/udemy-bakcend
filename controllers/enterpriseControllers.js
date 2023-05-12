@@ -60,8 +60,6 @@ const addEnterpriseAdmin = async (req, res, next) => {
         message: error.message,
       });
     }
-  
-    next();
 };
 
 
@@ -78,6 +76,11 @@ const addEnterprises = async (req, res, next) => {
     });
 
   } catch (error) {
+    if(error['code'] === 11000) {
+      return res.status(401).json({
+        message: "there is an entreprise that have the same value of the 'matriculeFiscal' field"
+      })
+    }
     console.log(error);
     res.status(500).json({
       message: error['message']
@@ -131,6 +134,8 @@ const getEnterpriseById = async (req, res, next) => {
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
 const updateEnterpriseById = async (req, res, next) => {
+  
+  // only the super admin is authorized and the entreprise admin... (todo: authorization part...)
 
   try {
 
@@ -152,8 +157,10 @@ const updateEnterpriseById = async (req, res, next) => {
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /delete-enterprise/:id
 const deleteEnterpriseById = async (req, res, next) => {
+  
+  // only the super admin is authorized to delete an entreprise... (todo : authorization part...)
+
   try {
-    // only the super admin is authorized to delete an entreprise... (todo : authorization part...)
 
     if(!mongoose.isValidObjectId(req.params['id']) || !(await Enterprise.findById(req.params['id']))) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...

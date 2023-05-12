@@ -33,8 +33,8 @@ POST {{host}}/login
 Content-Type: application/json
 
 {
-    "email": "firas.djebbi@proservices-training-company.com",
-    "password": "New-Password-Value-100"
+    "email": "djebby.firas@gmail.com",
+    "password": "NewPassword10"
 }
 
 
@@ -53,9 +53,9 @@ Content-Type: application/json
 
 
 ###----------------------------------------------------------------------------------------------------------------------------------CHANGE THE PASSWORD
-POST {{host}}/reset-password/64539c8337245ef01c5ffdd1/413283b751e732deff63b58656fc90ae8cdc58815228021fcd958d84affee35e
+POST {{host}}/reset-password/645cbbb1c215189fd96f1145/f01f32715f98444fb485ff31f8949be0236179012b2392712106df4c30bb73fd
 Content-Type: application/json
 
 {
-    "newPassword": "Password10"
+    "newPassword": "New-Password-10"
 }
