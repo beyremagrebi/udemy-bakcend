@@ -7,7 +7,7 @@ require("dotenv").config();
 
 const entrepriseRoutes = require("./routes/enterpriseRoutes.js");
 const authRoutes = require("./routes/authRoutes.js");
-const swaggerDocument = require("./swagger.json");
+const swaggerDocument = require("./swagger2.json");
 const userRoutes = require("./routes/userRoutes");
 
 const app = express();

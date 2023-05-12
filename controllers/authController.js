@@ -5,6 +5,7 @@ const nodemailer = require('nodemailer');
 
 const User = require('../models/User.js');
 const Token = require('../models/Token.js');
+const UserRefreshToken = require('../models/UserRefreshToken.js');
 const generateTokens = require('../utils/generateTokens.js');
 const verifyRefreshToken = require('../utils/verifyRefreshToken.js');
 
@@ -44,6 +45,34 @@ const login = async (req, res, next) => {
         });
     }
 
+};
+
+//------------------------------------------------------------------------------------------------------------------------------------------DELETE /api/logout
+const logout = async (req, res, next) => {
+    const refreshToken = req.headers['authorization'] && req.headers['authorization'].split(' ')[1];
+    if(!refreshToken) {
+        return res.status(401).json({
+            message: 'you are unauthenticated, please provide a refresh token'
+        });
+    }
+
+    // check and delete the userRefreshToken
+
+    try {
+
+        if(!(await UserRefreshToken.findOne({ refreshToken }))) {
+            return res.status(200).json({ message: 'user already logged out '});
+        }
+
+        await UserRefreshToken.findOneAndDelete({ refreshToken });
+        return res.status(200).json({ message: 'logged out sucessfully'});
+
+    } catch (error) {
+        console.log(error.message);
+        return res.status(500).json({
+            message: 'Internal Server Error',
+        });
+    }
 };
 
 
@@ -174,4 +203,4 @@ const resetPasswordVerification = async (req, res, next) => {
 
 
 
-module.exports = { login, resetPasswordRequest, resetPasswordVerification, refreshAccessToken };
+module.exports = { login, logout, resetPasswordRequest, resetPasswordVerification, refreshAccessToken };

@@ -1,11 +1,14 @@
 const express = require("express");
 const router = express.Router();
 
-const { login, resetPasswordRequest, resetPasswordVerification, refreshAccessToken } = require('../controllers/authController.js');
+const { login, logout, resetPasswordRequest, resetPasswordVerification, refreshAccessToken } = require('../controllers/authController.js');
 
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 router.post('/login', login);
+
+//------------------------------------------------------------------------------------------------------------------------------------------POST /api/logout
+router.delete('/logout', logout);
 
 //------------------------------------------------------------------------------------------------------------------------------------------GET /api/refresh-token
 router.get('/refresh-token', refreshAccessToken);

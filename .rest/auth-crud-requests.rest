@@ -1,17 +1,16 @@
 @host = http://127.0.0.1:4000/api
+# @host = https://square-backend.vercel.app/api
 @token = the-json-web-token-value...
-@refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDUzOWM4MzM3MjQ1ZWYwMWM1ZmZkZDEiLCJmaXJzdE5hbWUiOiJ0YWhlciIsImxhc3ROYW1lIjoiYmVsYWtodGhlciIsImVtYWlsIjoiZmlyYXMuZGplYmJpQHByb3NlcnZpY2VzLXRyYWluaW5nLWNvbXBhbnkuY29tIiwicGhvbmVOdW1iZXIiOiI3MCAxMTEgMjIyIiwiYWRkcmVzcyI6InRlY2hub3BvbGUiLCJpbWFnZVVybCI6InJhbmRvbS1pbWFnZS11cmwuY29tL3BpY3R1cmUucG5nIiwic3RhdGVaaXAiOiI4NzQ1NzQ1Iiwicm9sZSI6ImVudHJlcHJpc2UiLCJzaXRlV2ViIjoiaHR0cHM6Ly93d3cuZXNwcml0LnRuIiwiZGF0ZVBhaWVtZW50IjoiMjAyMy0wNC0wNVQwMDowMDowMC4wMDBaIiwiZGF0ZVByb2NoYWluUGFpbWVudCI6IjIwMjMtMDUtMDRUMjM6MDA6MDAuMDAwWiIsIm1vbnRhbnQiOiIyNSAwMDAgRFQiLCJyZWZlcmVuY2VGYWN0dXJlIjoiZmFjdHVyZS1yZWZlcmVuY2UiLCJtYXRyaWN1bGVGaXNjYWwiOiI3ODg3NTQxNTQyNCIsImV0YXQiOiJyYW5kb20tZXRhdCIsIl9fdiI6MCwiaWF0IjoxNjgzNzk0NjA4fQ.yDzgCJuG6O5jE5NhNZYRbMPW14ItdhCQf5KrA3ZvYnE
-
-
+@refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDVlNjI3YjI1NmI0NjRlYTFhYjk2MjYiLCJmaXJzdE5hbWUiOiJBeml6IiwibGFzdE5hbWUiOiJHdWVubmljaGkiLCJlbWFpbCI6IkF6aXouZ3Vlbm5pY2hpQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiNzAgMTExIDIyMiIsImltYWdlVXJsIjoicmFuZG9tLWltYWdlLXVybC5jb20vcGljdHVyZS5wbmciLCJzdGF0ZVppcCI6Ijg3NDU3NDUiLCJlbnRlcnByaXNlIjoiNjQ1ZTJkNTU3ZmVkNzdjYjEyYjllOTUwIiwicm9sZSI6ImVudHJlcHJpc2UiLCJzaXRlV2ViIjoiaHR0cHM6Ly93d3cuZXNwcml0LnRuIiwiZGF0ZVBhaWVtZW50IjoiMjAyMy0wNC0wNVQwMDowMDowMC4wMDBaIiwiZGF0ZVByb2NoYWluUGFpbWVudCI6IjIwMjMtMDUtMDRUMjM6MDA6MDAuMDAwWiIsIm1vbnRhbnQiOiIyNSAwMDAgRFQiLCJyZWZlcmVuY2VGYWN0dXJlIjoiZmFjdHVyZS1yZWZlcmVuY2UiLCJldGF0IjoicmFuZG9tLWV0YXQiLCJfX3YiOjAsImlhdCI6MTY4MzkwNzkxNH0.BxsfTMBgM158sbpTYwkcPsP-oGtkxXR_yGShPcK5tOE
 ###----------------------------------------------------------------------------------------------------------------------------------ADD ENTERPRISE ADMIN
 POST {{host}}/add-entreprise-admin
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "firstName": "firas",
-    "lastName": "djebby",
-    "email": "firas.djebbi@proservices-training-company.com",
+    "firstName": "nizar",
+    "lastName": "ferchichi",
+    "email": "nizar.ferchichi@proservices-training-company.com",
     "phoneNumber": "70 111 222",
     "address": "technopole",
     "imageUrl": "random-image-url.com/picture.png",
@@ -33,9 +32,14 @@ POST {{host}}/login
 Content-Type: application/json
 
 {
-    "email": "djebby.firas@gmail.com",
-    "password": "NewPassword10"
+    "email": "Aziz.guennichi@gmail.com",
+    "password": "rEkfpaFK"
 }
+
+###----------------------------------------------------------------------------------------------------------------------------------LOGOUT
+DELETE {{host}}/logout
+Authorization: Bearer {{refreshToken}}
+
 
 
 ###----------------------------------------------------------------------------------------------------------------------------------REFRESH THE ACCESS TOKEN
