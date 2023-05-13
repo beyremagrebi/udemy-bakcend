@@ -2,6 +2,8 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const nodemailer = require('nodemailer');
+const bcrypt = require('bcryptjs');
+
 
 const User = require('../models/User.js');
 const Token = require('../models/Token.js');
@@ -21,14 +23,20 @@ const login = async (req, res, next) => {
 
         let existingUser = undefined;
         existingUser = await User.findOne({ email: email });
-        if(!existingUser || password !== existingUser['password']) {
+        if(!existingUser) {
+            // email does not exist in the database
             return res.status(401).json({
                 message: 'invalid credentials'
             });
         }
 
-        // verifiy password with bcrypt... ( to do )
-        //...
+        
+        // verifiy password with bcrypt...
+        if(!(await bcrypt.compare(password, existingUser['password']))) {
+            return res.status(401).json({
+                message: 'invalid credentials'
+            });
+        }
 
         const { accessToken, refreshToken } = await generateTokens(existingUser);
 
@@ -139,7 +147,7 @@ const resetPasswordRequest = async (req, res, next) => {
         await transporter.sendMail({
             from: process.env.EMAIL_ADDRESS,
             to: email,
-            subject: 'link for reseting your square account password ',
+            subject: 'link to change your square account password ',
             html: `<h3> click to the link for reseting your password: <a href="${link}"> ${link} </a> </h3>`
         });
 
@@ -187,7 +195,7 @@ const resetPasswordVerification = async (req, res, next) => {
         }
 
         // the password changing part...
-        user['password'] = req.body['newPassword'];
+        user['password'] = await bcrypt.hash(req.body['newPassword'], 12);
         await user.save(); // save the new password changes
         await Token.deleteOne({ _id: token['_id']}); // delete the token document in the database
         res.status(200).json({message: 'password reset sucessfully.'});

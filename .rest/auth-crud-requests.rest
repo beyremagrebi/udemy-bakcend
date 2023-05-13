@@ -1,19 +1,19 @@
 @host = http://127.0.0.1:4000/api
 # @host = https://square-backend.vercel.app/api
 @token = the-json-web-token-value...
-@refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDVlNjI3YjI1NmI0NjRlYTFhYjk2MjYiLCJmaXJzdE5hbWUiOiJBeml6IiwibGFzdE5hbWUiOiJHdWVubmljaGkiLCJlbWFpbCI6IkF6aXouZ3Vlbm5pY2hpQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiNzAgMTExIDIyMiIsImltYWdlVXJsIjoicmFuZG9tLWltYWdlLXVybC5jb20vcGljdHVyZS5wbmciLCJzdGF0ZVppcCI6Ijg3NDU3NDUiLCJlbnRlcnByaXNlIjoiNjQ1ZTJkNTU3ZmVkNzdjYjEyYjllOTUwIiwicm9sZSI6ImVudHJlcHJpc2UiLCJzaXRlV2ViIjoiaHR0cHM6Ly93d3cuZXNwcml0LnRuIiwiZGF0ZVBhaWVtZW50IjoiMjAyMy0wNC0wNVQwMDowMDowMC4wMDBaIiwiZGF0ZVByb2NoYWluUGFpbWVudCI6IjIwMjMtMDUtMDRUMjM6MDA6MDAuMDAwWiIsIm1vbnRhbnQiOiIyNSAwMDAgRFQiLCJyZWZlcmVuY2VGYWN0dXJlIjoiZmFjdHVyZS1yZWZlcmVuY2UiLCJldGF0IjoicmFuZG9tLWV0YXQiLCJfX3YiOjAsImlhdCI6MTY4MzkwNzkxNH0.BxsfTMBgM158sbpTYwkcPsP-oGtkxXR_yGShPcK5tOE
+@refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDVhMTk4OGY2MjhhOTAxZDAyZGYxNzUiLCJmaXJzdE5hbWUiOiJuaXphciIsImxhc3ROYW1lIjoiZmVyY2hpY2hpIiwiZW1haWwiOiJuaXphci5mZXJjaGljaGlAcHJvc2VydmljZXMtdHJhaW5pbmctY29tcGFueS5jb20iLCJwaG9uZU51bWJlciI6IjcwIDExMSAyMjIiLCJhZGRyZXNzIjoidGVjaG5vcG9sZSIsImltYWdlVXJsIjoicmFuZG9tLWltYWdlLXVybC5jb20vcGljdHVyZS5wbmciLCJzdGF0ZVppcCI6Ijg3NDU3NDUiLCJyb2xlIjoiZW50cmVwcmlzZSIsInNpdGVXZWIiOiJodHRwczovL3d3dy5lc3ByaXQudG4iLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA0LTA1VDAwOjAwOjAwLjAwMFoiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyMy0wNS0wNFQyMzowMDowMC4wMDBaIiwibW9udGFudCI6IjI1IDAwMCBEVCIsInJlZmVyZW5jZUZhY3R1cmUiOiJmYWN0dXJlLXJlZmVyZW5jZSIsImV0YXQiOiJyYW5kb20tZXRhdCIsIl9fdiI6MCwiaWF0IjoxNjgzOTA5Nzk2fQ.-BH7ITlGZJNnHBf0xIUYAItksFpnEyLzuhh4CDclz3o
 ###----------------------------------------------------------------------------------------------------------------------------------ADD ENTERPRISE ADMIN
 POST {{host}}/add-entreprise-admin
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "firstName": "nizar",
-    "lastName": "ferchichi",
-    "email": "nizar.ferchichi@proservices-training-company.com",
+    "firstName": "firas",
+    "lastName": "djebby",
+    "email": "firas.djebbi@proservices-training-company.com",
     "phoneNumber": "70 111 222",
     "address": "technopole",
-    "imageUrl": "random-image-url.com/picture.png",
+    "imageUrl": "https://i.pravatar.cc/300",
     "password": "Password10",
     "stateZip": "8745745",
     "siteWeb": "https://www.esprit.tn",
@@ -32,8 +32,8 @@ POST {{host}}/login
 Content-Type: application/json
 
 {
-    "email": "Aziz.guennichi@gmail.com",
-    "password": "rEkfpaFK"
+    "email": "firas.djebbi@proservices-training-company.com",
+    "password": "Password10"
 }
 
 ###----------------------------------------------------------------------------------------------------------------------------------LOGOUT
@@ -57,7 +57,7 @@ Content-Type: application/json
 
 
 ###----------------------------------------------------------------------------------------------------------------------------------CHANGE THE PASSWORD
-POST {{host}}/reset-password/645cbbb1c215189fd96f1145/f01f32715f98444fb485ff31f8949be0236179012b2392712106df4c30bb73fd
+POST {{host}}/reset-password/645f53be52bc0e48aad48e51/d715c2c54147c7d69fe0c73086c2c64d2cbd46d41ecad466663c0ec386b1b1ad
 Content-Type: application/json
 
 {

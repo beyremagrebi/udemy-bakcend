@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 
 const User = require('../models/User.js');
 const Enterprise = require('../models/Enterprise.js');
@@ -8,29 +9,21 @@ const addEnterpriseAdmin = async (req, res, next) => {
   
     // only the super admin is authorized to add a new entreprises... (todo : authorization part...)
 
-    // first step is to check if there is any other user with the same email or if the enterprise id is invalid
-    let isEmailExist = undefined;
+    
     try {
-      
-      isEmailExist = await User.findOne({ email: req.body['email'] });
-        
-    } catch (error) {
-        console.log(error.message);
-        return res.status(500).json({
-            message: error.message,
-        });
-    }
 
-    if(isEmailExist) {
+      let isEmailExist = undefined;
+      // first step is to check if there is any other user with the same email or if the enterprise id is invalid
+      isEmailExist = await User.findOne({ email: req.body['email'] });
+      if(isEmailExist) {
         return res.status(401).json({
             message: "the email is alrady attached to an existing user account"
         });
-    }
+      }
 
+      // encryption of the password before we save it in the database
+      const cryptedPassword = await bcrypt.hash(req.body['password'], 12);
 
-
-
-    try {
       const newUser = new User({
         firstName: req.body['firstName'],
         lastName: req.body['lastName'],
@@ -38,7 +31,7 @@ const addEnterpriseAdmin = async (req, res, next) => {
         phoneNumber: req.body['phoneNumber'],
         address: req.body['address'],
         imageUrl: req.body['imageUrl'],
-        password: req.body['password'],
+        password: cryptedPassword,
         stateZip: req.body['stateZip'],
         enterprise: req.body['enterprise'],
         role: "enterprise-admin",
@@ -66,7 +59,7 @@ const addEnterpriseAdmin = async (req, res, next) => {
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 const addEnterprises = async (req, res, next) => {
 
-  // only the super admin is authorized to add a new entreprises... (todo : authorization part...)
+  // only the super admin is authorized to add a new enteeprises... (todo : authorization part...)
 
   try {
     const enterprises = req.body;
@@ -110,7 +103,7 @@ const getAllEnterprises = async (req, res, next) => {
 const getEnterpriseById = async (req, res, next) => {
   
   try {
-    // only the super admin is authorized and the entreprise admin... (todo: authorization part...)
+    // only the super admin is authorized and the enterprise admin... (todo: authorization part...)
     
     if(!mongoose.isValidObjectId(req.params['id'])) {
       return res.status(400).json({message: 'invalid enterprise id'});
@@ -135,7 +128,7 @@ const getEnterpriseById = async (req, res, next) => {
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
 const updateEnterpriseById = async (req, res, next) => {
   
-  // only the super admin is authorized and the entreprise admin... (todo: authorization part...)
+  // only the super admin is authorized and the enterprise admin... (todo: authorization part...)
 
   try {
 
