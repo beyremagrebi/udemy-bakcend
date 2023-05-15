@@ -3,6 +3,7 @@ const User = require("../models/User.js");
 const Enterprise = require("../models/Enterprise.js");
 const catchAsyncError = require("../middlewares/catchAsyncError.js");
 const ErrorHandler = require("../utils/ErrorHandler.js");
+const { generatePasswordHashed } = require("../utils/generatePassword.js");
 
 let responseSent = false;
 
@@ -64,13 +65,7 @@ const addUser = async (req, res, next) => {
         break;
     }
 
-    const chars =
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    let password = "";
-    for (let i = 0; i < 8; i++) {
-      const randomIndex = Math.floor(Math.random() * chars.length);
-      password += chars.charAt(randomIndex);
-    }
+    const hashedPassword = await generatePasswordHashed(8, 20);
 
     const newUser = new User({
       firstName,
@@ -79,7 +74,7 @@ const addUser = async (req, res, next) => {
       phoneNumber,
       address,
       imageUrl,
-      password,
+      password: hashedPassword,
       stateZip,
       enterprise: entrepriseExists,
       role,

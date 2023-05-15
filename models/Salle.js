@@ -1,0 +1,11 @@
+const mongoose = require("mongoose");
+
+const salleSchema = new mongoose.Schema({
+  name: { type: String },
+  type: { type: String, enum: ["presentiel", "virtuelle"] },
+  departement: { type: mongoose.Types.ObjectId, ref: "departement" },
+  classes: [{ type: mongoose.Types.ObjectId, ref: "classe" }],
+});
+
+const salleModel = mongoose.model("salle", salleSchema);
+module.exports = salleModel;
