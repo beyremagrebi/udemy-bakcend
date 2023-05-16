@@ -351,7 +351,7 @@
               "schema": {
                 "type": "string",
 
-                "$ref": "#/components/schemas/User"
+                "$ref": "#/components/schemas/Entreprise_Admin"
               }
             }
           }
@@ -375,18 +375,19 @@
         ]
       }
     },
-    "/add-admin": {
+    "/add-collaborators": {
       "post": {
         "tags": ["Users"],
-        "summary": "add Admin ",
+        "summary": "add a list of collaborators",
         "requestBody": {
-          "description": "provide an object that contain users",
+          "description": "provide an array of objects that contain the list of collaborators information",
           "content": {
             "application/json": {
               "schema": {
-                "type": "string",
-
-                "$ref": "#/components/schemas/User"
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/User"
+                }
               }
             }
           }
@@ -409,142 +410,7 @@
         ]
       }
     },
-    "/add-editor": {
-      "post": {
-        "tags": ["Users"],
-        "summary": "add editor ",
-        "requestBody": {
-          "description": "provide an object that contain users",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "string",
 
-                "$ref": "#/components/schemas/User"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "successful operation"
-          },
-          "401": {
-            "description": "the email is already attached to an existing user account"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/add-viewer": {
-      "post": {
-        "tags": ["Users"],
-        "summary": "add viewer ",
-        "requestBody": {
-          "description": "provide an object that contain users",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "string",
-
-                "$ref": "#/components/schemas/User"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "successful operation"
-          },
-          "401": {
-            "description": "the email is already attached to an existing user account"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/add-formateur": {
-      "post": {
-        "tags": ["Users"],
-        "summary": "add formateur ",
-        "requestBody": {
-          "description": "provide an object that contain users",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "string",
-
-                "$ref": "#/components/schemas/User"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "successful operation"
-          },
-          "401": {
-            "description": "the email is already attached to an existing user account"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/add-student": {
-      "post": {
-        "tags": ["Users"],
-        "summary": "add student ",
-        "requestBody": {
-          "description": "provide an object that contain users",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "string",
-
-                "$ref": "#/components/schemas/User"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "successful operation"
-          },
-          "401": {
-            "description": "the email is already attached to an existing user account"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
     "/enterprise/users/{enterpriseId}": {
       "get": {
         "tags": ["Users"],
@@ -1229,6 +1095,76 @@
         }
       },
       "User": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "example": "Aziz"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Guennichi"
+          },
+          "email": {
+            "type": "string",
+            "example": "Aziz.guennichi@gmail.com"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "70 111 222"
+          },
+          "adress": {
+            "type": "string",
+            "example": "Mourouj"
+          },
+          "imageUrl": {
+            "type": "string",
+            "example": "random-image-url.com/picture.png"
+          },
+          "stateZip": {
+            "type": "string",
+            "example": "8745745"
+          },
+          "siteWeb": {
+            "type": "string",
+            "example": "https://www.esprit.tn"
+          },
+          "datePaiement": {
+            "type": "string",
+            "example": "04-05-2023"
+          },
+          "dateProchainPaiment": {
+            "type": "string",
+            "example": "05-05-2023"
+          },
+          "montant": {
+            "type": "string",
+            "example": "25 000 DT"
+          },
+          "referenceFacture": {
+            "type": "string",
+            "example": "facture-reference"
+          },
+          "matriculeFiscal": {
+            "type": "string",
+            "example": "78875415424"
+          },
+          "etat": {
+            "type": "string",
+            "example": "random-etat"
+          },
+          "enterprise": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "role": {
+            "type": "string",
+            "example": "user"
+          }
+        }
+      },
+      "Entreprise_Admin": {
         "required": [],
         "type": "object",
         "properties": {

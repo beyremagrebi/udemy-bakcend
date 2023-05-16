@@ -1,22 +1,19 @@
 const express = require("express");
 const router = express.Router();
 const {
-  addUser,
+  addEntrepriseAdmin,
   getAllUsers,
   getOneUser,
   getUserByRole,
   getUsers,
   updateUser,
   deleteUser,
+  addCollaborator,
 } = require("../controllers/userController");
 
+router.post("/add-entreprise-admin", addEntrepriseAdmin);
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
-router.post("/add-entreprise-admin", addUser);
-router.post("/add-admin", addUser);
-router.post("/add-editor", addUser);
-router.post("/add-viewer", addUser);
-router.post("/add-formateur", addUser);
-router.post("/add-student", addUser);
+router.post("/add-collaborators", addCollaborator);
 
 // --------------------------------------------------------------------------------------------------------------------------------------get request
 // get all users

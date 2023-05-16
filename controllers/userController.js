@@ -3,11 +3,12 @@ const User = require("../models/User.js");
 const Enterprise = require("../models/Enterprise.js");
 const catchAsyncError = require("../middlewares/catchAsyncError.js");
 const ErrorHandler = require("../utils/ErrorHandler.js");
-const { generatePasswordHashed } = require("../utils/generatePassword.js");
+const generatePasswordHashed = require("../utils/generatePassword.js");
+const { default: mongoose } = require("mongoose");
 
 let responseSent = false;
 
-const addUser = async (req, res, next) => {
+const addEntrepriseAdmin = async (req, res, next) => {
   let route = req.route.path;
 
   const {
@@ -46,26 +47,14 @@ const addUser = async (req, res, next) => {
       case "/add-entreprise-admin":
         role = "entreprise";
         break;
-      case "/add-admin":
-        role = "admin";
-        break;
-      case "/add-editor":
-        role = "editor";
-        break;
-      case "/add-viewer":
-        role = "viewer";
-        break;
-      case "/add-formateur":
-        role = "formateur";
-        break;
-      case "/add-student":
-        role = "student";
-        break;
       default:
         break;
     }
 
-    const hashedPassword = await generatePasswordHashed(8, 20);
+    const { hashedPassword, plainPassword } = await generatePasswordHashed(
+      8,
+      20
+    );
 
     const newUser = new User({
       firstName,
@@ -96,10 +85,89 @@ const addUser = async (req, res, next) => {
       { new: true }
     );
 
-    res.status(201).json(savedUser);
+    res.status(201).json({ ...savedUser._doc, password: plainPassword });
     responseSent = true;
   } catch (error) {
     // console.log(error.message);
+    return next(new ErrorHandler(error.message, 500));
+  }
+};
+
+// add collaborator
+
+const addCollaborator = async (req, res, next) => {
+  try {
+    const users = req.body;
+
+    // Check for duplicate emails
+    const userEmails = users.map((user) => user.email);
+    const existingEmails = await User.find({
+      email: { $in: userEmails },
+    }).distinct("email");
+    const duplicates = existingEmails.filter((email) =>
+      userEmails.includes(email)
+    );
+    if (duplicates.length > 0) {
+      return next(
+        new ErrorHandler(
+          `The following email addresses are already in use: ${duplicates.join(
+            ", "
+          )}`,
+          400
+        )
+      );
+    }
+
+    // Check for valid enterprise IDs
+    const enterpriseIds = users.map((user) => user.enterprise.toString());
+    for (let i = 0; i < enterpriseIds.length; i++) {
+      const enterprise = await Enterprise.findById(enterpriseIds[i]);
+      if (!enterprise) {
+        return next(
+          new ErrorHandler(
+            `The enterprise with ID ${enterpriseIds[i]} does not exist.`,
+            404
+          )
+        );
+      }
+    }
+
+    // Create user objects and save to database
+    const savedUsers = await Promise.all(
+      users.map(async (user) => {
+        const { hashedPassword, plainPassword } = await generatePasswordHashed(
+          8,
+          20
+        );
+        return {
+          ...user,
+          enterprise: new mongoose.Types.ObjectId(
+            enterpriseIds.find((ent) => ent === user.enterprise).toString()
+          ),
+          password: hashedPassword,
+          plainPassword: plainPassword,
+        };
+      })
+    );
+    const data = await User.insertMany(savedUsers);
+    const usersWithPassword = savedUsers.map((user) => ({
+      password: user.plainPassword,
+    })); // add plain text password to the response
+
+    console.log(data);
+    // Update corresponding enterprises with new user IDs
+    for (let i = 0; i < enterpriseIds.length; i++) {
+      const ent = await Enterprise.findByIdAndUpdate(
+        { _id: enterpriseIds[i] },
+
+        { $push: { users: data[i]._id } },
+        { new: true }
+      );
+    }
+
+    res.status(201).json({ usersWithPassword, data });
+  } catch (error) {
+    // console.error(error);
     return next(new ErrorHandler(error.message, 500));
   }
 };
@@ -281,11 +349,12 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
 });
 
 module.exports = {
-  addUser,
+  addEntrepriseAdmin,
   getAllUsers,
   getOneUser,
   getUserByRole,
   getUsers,
   updateUser,
   deleteUser,
+  addCollaborator,
 };
