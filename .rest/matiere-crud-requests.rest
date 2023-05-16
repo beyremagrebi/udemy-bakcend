@@ -1,0 +1,42 @@
+@host = http://127.0.0.1:4000/api
+# @host = https://square-backend.vercel.app/api
+@token = the-json-web-token-value...
+@refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDVhMTk4OGY2MjhhOTAxZDAyZGYxNzUiLCJmaXJzdE5hbWUiOiJuaXphciIsImxhc3ROYW1lIjoiZmVyY2hpY2hpIiwiZW1haWwiOiJuaXphci5mZXJjaGljaGlAcHJvc2VydmljZXMtdHJhaW5pbmctY29tcGFueS5jb20iLCJwaG9uZU51bWJlciI6IjcwIDExMSAyMjIiLCJhZGRyZXNzIjoidGVjaG5vcG9sZSIsImltYWdlVXJsIjoicmFuZG9tLWltYWdlLXVybC5jb20vcGljdHVyZS5wbmciLCJzdGF0ZVppcCI6Ijg3NDU3NDUiLCJyb2xlIjoiZW50cmVwcmlzZSIsInNpdGVXZWIiOiJodHRwczovL3d3dy5lc3ByaXQudG4iLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA0LTA1VDAwOjAwOjAwLjAwMFoiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyMy0wNS0wNFQyMzowMDowMC4wMDBaIiwibW9udGFudCI6IjI1IDAwMCBEVCIsInJlZmVyZW5jZUZhY3R1cmUiOiJmYWN0dXJlLXJlZmVyZW5jZSIsImV0YXQiOiJyYW5kb20tZXRhdCIsIl9fdiI6MCwiaWF0IjoxNjgzOTA5Nzk2fQ.-BH7ITlGZJNnHBf0xIUYAItksFpnEyLzuhh4CDclz3o
+
+@enterpriseId = 645e2d557fed77cb12b9e950
+
+###----------------------------------------------------------------------------------------------------------------------------------ADD NEW "MATIERE"
+POST {{host}}/add-matiere
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "django",
+    "coeff": 3,
+    "classes": ["64634428bd13763322e2681f", "64638044b853fc24c1b5e179"],
+    "enterpriseId": "{{enterpriseId}}"
+}
+
+
+###----------------------------------------------------------------------------------------------------------------------------------GET MATIERES BY ENTERPRISE ID
+GET {{host}}/get-enterprise-matieres/{{enterpriseId}}
+Authorization: Bearer {{token}}
+
+
+
+###----------------------------------------------------------------------------------------------------------------------------------UPDATE A MATIERES BY HERE ID
+PATCH {{host}}/update-matiere/64624547e3f8c97fc5aff62b
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "matiere_n°130_name",
+    "coeff": 1,
+    # "classes": ["classesId"],
+    "enterpriseId": "645e2d557fed77cb12b9e950"
+}
+
+
+###----------------------------------------------------------------------------------------------------------------------------------DELETE `MATIERES` BY HERE ID
+DELETE {{host}}/delete-matiere/64634cc53a41609475179245
+Authorization: Bearer {{token}}

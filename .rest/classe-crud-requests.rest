@@ -1,0 +1,48 @@
+@host = http://127.0.0.1:4000/api
+# @host = https://square-backend.vercel.app/api
+@token = the-json-web-token-value...
+@refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDVhMTk4OGY2MjhhOTAxZDAyZGYxNzUiLCJmaXJzdE5hbWUiOiJuaXphciIsImxhc3ROYW1lIjoiZmVyY2hpY2hpIiwiZW1haWwiOiJuaXphci5mZXJjaGljaGlAcHJvc2VydmljZXMtdHJhaW5pbmctY29tcGFueS5jb20iLCJwaG9uZU51bWJlciI6IjcwIDExMSAyMjIiLCJhZGRyZXNzIjoidGVjaG5vcG9sZSIsImltYWdlVXJsIjoicmFuZG9tLWltYWdlLXVybC5jb20vcGljdHVyZS5wbmciLCJzdGF0ZVppcCI6Ijg3NDU3NDUiLCJyb2xlIjoiZW50cmVwcmlzZSIsInNpdGVXZWIiOiJodHRwczovL3d3dy5lc3ByaXQudG4iLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA0LTA1VDAwOjAwOjAwLjAwMFoiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyMy0wNS0wNFQyMzowMDowMC4wMDBaIiwibW9udGFudCI6IjI1IDAwMCBEVCIsInJlZmVyZW5jZUZhY3R1cmUiOiJmYWN0dXJlLXJlZmVyZW5jZSIsImV0YXQiOiJyYW5kb20tZXRhdCIsIl9fdiI6MCwiaWF0IjoxNjgzOTA5Nzk2fQ.-BH7ITlGZJNnHBf0xIUYAItksFpnEyLzuhh4CDclz3o
+
+
+###----------------------------------------------------------------------------------------------------------------------------------ADD NEW CLASSE
+POST {{host}}/add-classe
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "ESPRIT DEV MOBILE",
+    "students": ["64612b05f6ad2a9f533793fe"],
+    "matiers": ["64634c413a41609475179241", "64634ca83a41609475179243", "64634cc53a41609475179245"],
+    "enterpriseId": "645cece413e40458cf5e9f97"
+}
+
+
+###----------------------------------------------------------------------------------------------------------------------------------GET CLASSES OF AN ENTERPRISE
+GET {{host}}/get-enterprise-classes/645cece413e40458cf5e9f97
+Authorization: Bearer {{token}}
+
+###----------------------------------------------------------------------------------------------------------------------------------UPDATE A CLASSE
+PATCH {{host}}/update-classe/64634bf63a4160947517923e
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "ESPRIT DEV MOBILE"
+    # "students": ["645f53be52bc0e48aad48e51"],
+    # "matiers": [""]
+    # "enterpriseId": "645e2d557fed77cb12b9e950"
+}
+
+###----------------------------------------------------------------------------------------------------------------------------------ADD A LIST OF `MATIERES` TO A CLASSE
+PATCH {{host}}/add-matiers-to-classe/64634bf63a4160947517923e
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "matiers": ["64634c413a41609475179241", "64634ca83a41609475179243", "64634cc53a41609475179245", "6462698a8815d0b63e65265a"]
+}
+
+
+###----------------------------------------------------------------------------------------------------------------------------------DELETE A CLASSE BY HIS ID
+DELETE {{host}}/delete-classe/64634bf63a4160947517923e
+Authorization: Bearer {{token}}

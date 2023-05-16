@@ -9,12 +9,12 @@ const enterpriseSchema = new Schema({
   physiqualAddress: { type: String },
   logoUrl: { type: String },
   siteWeb: { type: String },
-  datePaiement: { type: String },
-  dateProchainPaiment: { type: String },
+  datePaiement: { type: String }, // paymentDate
+  dateProchainPaiment: { type: String }, // nextPaymentDate
   montant: { type: String },
-  referenceFacture: { type: String },
-  matriculeFiscal: { type: String, unique: true },
-  etat: { type: String }, // payed or not
+  referenceFacture: { type: String }, // billReference
+  matriculeFiscal: { type: String, unique: true }, // serialNumber
+  etat: { type: Boolean }, // payed or not
   paymentState: { type: String }, // pending - paid - unpaid
   codePostal: { type: String },
   ville: { type: String },

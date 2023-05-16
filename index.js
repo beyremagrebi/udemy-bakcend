@@ -6,7 +6,7 @@ const ErrorHandler = require("./middlewares/error");
 require("dotenv").config();
 const entrepriseRoutes = require("./routes/enterpriseRoutes.js");
 const authRoutes = require("./routes/authRoutes.js");
-const swaggerDocument = require("./swagger3.json");
+const swaggerDocument = require("./swagger.json");
 const userRoutes = require("./routes/userRoutes");
 
 const salleRoute = require("./routes/salleRoute");
@@ -14,8 +14,13 @@ const departementRoute = require("./routes/derparmentRoutes");
 const responsableRoute = require("./routes/responsableRoutes");
 const postRoutes = require("./routes/postRoutes");
 
+const classeRoutes = require("./routes/classeRoutes.js");
+const matiereRoutes = require("./routes/matiereRoutes.js");
+
 const app = express();
 
+
+// --------------------------------------------------- check the validty of the json format of the body requests
 app.use((req, res, next) => {
   bodyParser.json()(req, res, (error) => {
     if (error) {
@@ -49,6 +54,9 @@ app.use("/api", departementRoute);
 app.use("/api", responsableRoute);
 
 app.use("/api", postRoutes);
+
+app.use("/api", classeRoutes);
+app.use("/api", matiereRoutes);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 

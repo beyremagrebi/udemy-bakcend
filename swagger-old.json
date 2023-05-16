@@ -1,0 +1,1051 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Square ERP - OpenAPI 3.0",
+    "description": "This is the documentation of the square backend api endpoint",
+    "termsOfService": "http://swagger.io/terms/",
+    "contact": {
+      "email": "square@proservices-training-company.com"
+    },
+    "license": {
+      "name": "Apache 2.0",
+      "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "version": "1.0.11"
+  },
+  "externalDocs": {
+    "description": "Find out more about Swagger",
+    "url": "http://swagger.io"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4000/api"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentification",
+      "description": "Everything about the authentication"
+    },
+    {
+      "name": "Enterprises",
+      "description": "CRUD Operation for Enterprises"
+    },
+    {
+      "name": "Users",
+      "description": "CRUD Operation for Users"
+    },
+    {
+      "name": "Salle",
+      "description": "CRUD Operation for Salles"
+    },
+    {
+      "name": "Departement",
+      "description": "CRUD Operation for Departement"
+    },
+    {
+      "name": "Responsable",
+      "description": "CRUD Operation for Responsable"
+    },
+    {
+      "name": "Social Media (Friend List) for Mobile",
+      "description": "CRUD Operation for Social media"
+    }
+  ],
+  "paths": {
+    "/login": {
+      "post": {
+        "tags": ["Authentification"],
+        "summary": "login into the erp system and get the access token and the refresh token",
+        "requestBody": {
+          "description": "login and get the access and the refresh token",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "user logged in successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/login"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid credentials"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/refresh-token": {
+      "get": {
+        "tags": ["Authentification"],
+        "summary": "get a new access token via the refresh token",
+        "responses": {
+          "200": {
+            "description": "success case and getting the access json web token"
+          },
+          "400": {
+            "description": "in case that the given json web token is invalid"
+          },
+          "401": {
+            "description": "incase you does not provide a token"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/reset-password": {
+      "post": {
+        "tags": ["Authentification"],
+        "summary": "send a request to reset your password",
+        "requestBody": {
+          "description": "put your email and get a link for resetting your password",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/password-reset-request"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "password reset link sent to your email account"
+          },
+          "400": {
+            "description": "user with given email doesn't exist"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/reset-password/{userId}/{token}": {
+      "post": {
+        "tags": ["Authentification"],
+        "summary": "send the new password to replace it with the forgotten one",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "description": "the user id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "path",
+            "description": "the user id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "put your email and get a link for resetting your password",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/new-password"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "password reset sucessfully"
+          },
+          "400": {
+            "description": "invalid link or expired"
+          },
+          "422": {
+            "description": "invalid new password"
+          }
+        }
+      }
+    },
+
+    "/add-entreprises": {
+      "post": {
+        "tags": ["Enterprises"],
+        "summary": "add a list of enterprises",
+        "requestBody": {
+          "description": "provide an array of objects that contain the list of enterprises information",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/enterprise"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+
+    "/get-enterprises": {
+      "get": {
+        "tags": ["Enterprises"],
+        "summary": "get enterprises",
+        "responses": {
+          "200": {
+            "description": "get a list of all enterprises..."
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/get-enterprise/{enterpriseId}": {
+      "get": {
+        "tags": ["Enterprises"],
+        "summary": "get enterprise by id",
+        "parameters": [
+          {
+            "name": "enterpriseId",
+            "in": "path",
+            "description": "the enterprise id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "get an entreprise by here id"
+          },
+          "400": {
+            "description": "invalid enterprise id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/update-enterprise/{enterpriseId}": {
+      "patch": {
+        "tags": ["Enterprises"],
+        "summary": "update a specific enterprise information by id",
+        "parameters": [
+          {
+            "name": "enterpriseId",
+            "in": "path",
+            "description": "the enterprise id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "put the field that will be updated",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/enterprise"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "updated enterprise with success..."
+          },
+          "400": {
+            "description": "Resources not found with this id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/delete-enterprise/{enterpriseId}": {
+      "delete": {
+        "tags": ["Enterprises"],
+        "summary": "delete enterprise by id",
+        "parameters": [
+          {
+            "name": "enterpriseId",
+            "in": "path",
+            "description": "the enterprise id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "delete an entreprise by here id"
+          },
+          "400": {
+            "description": "Resources not found with this id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/add-entreprise-admin": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "add Admin for enterprise",
+        "requestBody": {
+          "description": "provide an object that contain users",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "401": {
+            "description": "the email is already attached to an existing user account"
+          },
+
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/add-admin": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "add Admin ",
+        "requestBody": {
+          "description": "provide an object that contain users",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "401": {
+            "description": "the email is already attached to an existing user account"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/add-editor": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "add editor ",
+        "requestBody": {
+          "description": "provide an object that contain users",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "401": {
+            "description": "the email is already attached to an existing user account"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/add-viewer": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "add viewer ",
+        "requestBody": {
+          "description": "provide an object that contain users",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "401": {
+            "description": "the email is already attached to an existing user account"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/add-formateur": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "add formateur ",
+        "requestBody": {
+          "description": "provide an object that contain users",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "401": {
+            "description": "the email is already attached to an existing user account"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/add-student": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "add student ",
+        "requestBody": {
+          "description": "provide an object that contain users",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "401": {
+            "description": "the email is already attached to an existing user account"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/enterprise/users/{enterpriseId}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "retrieves all users associated with a specific enterprise",
+        "parameters": [
+          {
+            "name": "enterpriseId",
+            "in": "path",
+            "description": "the enterprise id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get All users"
+          },
+          "404": {
+            "description": "Entreprise not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/get-user/{id}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Get User by id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "the user id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "get a user by here id"
+          },
+          "400": {
+            "description": "Invalid user id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+
+    "/get-user-by-role/{enterpriseId}?role={admin}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "retrieves all users of a specific role for a given enterprise ID and returns them as a JSON response",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enterpriseId",
+            "description": "ID of the enterprise",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "description": "Role of the users to filter by",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response with the list of users"
+          },
+          "404": {
+            "description": "Enterprise not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/entreprise/{id}/users?page={0}&size={}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Get a list of users for a specific enterprise",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "description": "ID of the enterprise",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "description": "Page number to retrieve",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "description": "size number to retrieve",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response with the list of users"
+          },
+          "404": {
+            "description": "Enterprise not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/enterprises/{enterpriseId}/userUpdate/{userId}": {
+      "patch": {
+        "tags": ["Users"],
+        "summary": "Update a user in the specified enterprise",
+        "parameters": [
+          {
+            "name": "enterpriseId",
+            "in": "path",
+            "description": "ID of the enterprise to which the user belongs",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "description": "ID of the user to update",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Fields to update",
+
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User updated successfully"
+          },
+          "404": {
+            "description": "Entreprise not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/enterprises/{enterpriseId}/users/{userId}": {
+      "delete": {
+        "tags": ["Users"],
+        "summary": "Delete a user from an enterprise",
+        "parameters": [
+          {
+            "name": "enterpriseId",
+            "in": "path",
+            "required": true,
+            "description": "ID of the enterprise to delete the user from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "ID of the user to delete",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User deleted successfully"
+          },
+          "404": {
+            "description": "User or enterprise not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "login": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "djebbi.firas@esprit.tn"
+          },
+          "password": {
+            "type": "string",
+            "example": "some-random-password..."
+          }
+        }
+      },
+      "password-reset-request": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "firas.djebbi@proservices-training-company.com"
+          }
+        }
+      },
+      "new-password": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "newPassword": {
+            "type": "string",
+            "example": "New-Password-Value-100"
+          }
+        }
+      },
+      "enterprise": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "proservices"
+          },
+          "email": {
+            "type": "string",
+            "example": "proservices@proservices.tn"
+          },
+          "phone": {
+            "type": "string",
+            "example": "70 000 000"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "example": "some description about proservices"
+          },
+          "physiqualAddress": {
+            "type": "string",
+            "example": "ariana"
+          },
+          "logoUrl": {
+            "type": "string",
+            "example": "some-url.com/proservices.png"
+          },
+          "siteWeb": {
+            "type": "string",
+            "example": "proservices.tn"
+          },
+          "datePaiement": {
+            "type": "string",
+            "example": "08-05-2023"
+          },
+          "dateProchainPaiment": {
+            "type": "string",
+            "example": "08-06-2023"
+          },
+          "montant": {
+            "type": "string",
+            "example": "3000dt"
+          },
+          "referenceFacture": {
+            "type": "string",
+            "example": "acture-reference"
+          },
+          "matriculeFiscal": {
+            "type": "string",
+            "example": "matricule-fiscal-value"
+          },
+          "etat": {
+            "type": "string",
+            "example": "valeur etat"
+          },
+          "codePostal": {
+            "type": "string",
+            "example": "879652"
+          },
+          "ville": {
+            "type": "string",
+            "example": "tunisia"
+          }
+        }
+      },
+      "User": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "example": "Aziz"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Guennichi"
+          },
+          "email": {
+            "type": "string",
+            "example": "Aziz.guennichi@gmail.com"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "70 111 222"
+          },
+          "adress": {
+            "type": "string",
+            "example": "Mourouj"
+          },
+          "imageUrl": {
+            "type": "string",
+            "example": "random-image-url.com/picture.png"
+          },
+          "stateZip": {
+            "type": "string",
+            "example": "8745745"
+          },
+          "siteWeb": {
+            "type": "string",
+            "example": "https://www.esprit.tn"
+          },
+          "datePaiement": {
+            "type": "string",
+            "example": "04-05-2023"
+          },
+          "dateProchainPaiment": {
+            "type": "string",
+            "example": "05-05-2023"
+          },
+          "montant": {
+            "type": "string",
+            "example": "25 000 DT"
+          },
+          "referenceFacture": {
+            "type": "string",
+            "example": "facture-reference"
+          },
+          "matriculeFiscal": {
+            "type": "string",
+            "example": "78875415424"
+          },
+          "etat": {
+            "type": "string",
+            "example": "random-etat"
+          },
+          "enterprise": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          }
+        }
+      },
+      "Responsable": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "example": "Aziz"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Guennichi"
+          },
+          "email": {
+            "type": "string",
+            "example": "aziz.guennichi@gmail.com"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["BTOB", "BTOC"],
+            "example": "BTOB"
+          },
+
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["60a12345678901234567890", "60a12345678901234567890"]
+          }
+        }
+      },
+      "Invitation": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "senderId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "receiverId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          }
+        }
+      },
+      "Friends": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "friendId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

@@ -16,6 +16,7 @@ const userSchema = new Schema({
    * it should take one of those values :
    * - "super-admin" wich represent the super admin of the web application
    * - "enterprise-admin" wich represent the entreprise admin
+   * - "collaborator"
    * - "admin" wich represent a simple admin of an entreprise
    * - "editor" wich represent an editor of an entreprise
    * - "viewer"
