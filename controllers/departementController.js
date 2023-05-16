@@ -66,7 +66,7 @@ exports.deleteDepartement = async (req, res, next) => {
     if (!departement) {
       return res.status(404).json({ message: "Departement not found" });
     }
-    await Salle.deleteMany({ _id: { $in: departement.salles } });
+    await Salle.deleteMany({ _id: { $in: departement.salles } }); // delete all salles associated of a departement
     await departement.deleteOne();
     res
       .status(200)

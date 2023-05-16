@@ -14,11 +14,12 @@ const enterpriseSchema = new Schema({
   montant: { type: String },
   referenceFacture: { type: String },
   matriculeFiscal: { type: String, unique: true },
-  etat: { type: Boolean }, // payed or not
+  etat: { type: String }, // payed or not
   paymentState: { type: String }, // pending - paid - unpaid
   codePostal: { type: String },
   ville: { type: String },
   users: [{ type: mongoose.Types.ObjectId, ref: "User" }],
+  posts: [{ type: mongoose.Types.ObjectId, ref: "Post" }],
 
   // services: { array of services }
 });

@@ -11,6 +11,8 @@ const userRoutes = require("./routes/userRoutes");
 
 const salleRoute = require("./routes/salleRoute");
 const departementRoute = require("./routes/derparmentRoutes");
+const responsableRoute = require("./routes/responsableRoutes");
+const postRoutes = require("./routes/postRoutes");
 
 const app = express();
 
@@ -44,6 +46,9 @@ app.use("/api", userRoutes);
 
 app.use("/api", salleRoute);
 app.use("/api", departementRoute);
+app.use("/api", responsableRoute);
+
+app.use("/api", postRoutes);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 

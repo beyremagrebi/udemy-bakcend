@@ -32,6 +32,23 @@ const userSchema = new Schema({
   montant: { type: String },
   referenceFacture: { type: String },
   etat: { type: String },
+  responsable: { type: mongoose.Types.ObjectId, ref: "Responsable" },
+  city: { type: String },
+  cin: { type: String },
+  bank: { type: String },
+  cnssNumber: { type: String },
+  rib: { type: String },
+  posts: [{ type: mongoose.Types.ObjectId, ref: "Post" }],
+  likes: [{ type: mongoose.Types.ObjectId, ref: "Like" }],
+  comments: [{ type: mongoose.Types.ObjectId, ref: "Comment" }],
+  invitations: [
+    {
+      sender: { type: mongoose.Types.ObjectId, ref: "User" },
+      receiver: { type: mongoose.Types.ObjectId, ref: "User" },
+      status: { type: String, enum: ["pending", "accepted", "rejected"] },
+    },
+  ],
+  friends: [{ type: mongoose.Types.ObjectId, ref: "User" }],
 });
 
 module.exports = mongoose.model("User", userSchema);

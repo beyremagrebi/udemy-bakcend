@@ -27,6 +27,11 @@ const addEntrepriseAdmin = async (req, res, next) => {
     referenceFacture,
     matriculeFiscal,
     etat,
+    city,
+    cin,
+    bank,
+    cnssNumber,
+    rib,
   } = req.body;
 
   try {
@@ -74,6 +79,11 @@ const addEntrepriseAdmin = async (req, res, next) => {
       referenceFacture,
       matriculeFiscal,
       etat,
+      city,
+      cin,
+      bank,
+      cnssNumber,
+      rib,
     });
 
     const savedUser = await newUser.save();
@@ -348,6 +358,209 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
   }
 });
 
+// -----------------------------------Social media-----------------------------------------------------
+
+const sendInvitation = async (req, res, next) => {
+  const { senderId, receiverId } = req.body;
+
+  try {
+    // Check if the sender and receiver exist in the database
+    const sender = await User.findById(senderId);
+    const receiver = await User.findById(receiverId);
+
+    if (!sender || !receiver) {
+      return res.status(404).json({ message: "Sender or receiver not found" });
+    }
+
+    // Check if the sender and receiver are already friends
+    const areFriends = sender.friends.includes(receiverId);
+
+    if (areFriends) {
+      return res.status(400).json({ message: "Users are already friends" });
+    }
+
+    // Check if an invitation already exists between the sender and receiver
+    const existingInvitation = sender.invitations.find(
+      (invitation) =>
+        invitation.receiver.toString() === receiverId &&
+        invitation.status === "pending"
+    );
+
+    if (existingInvitation) {
+      return res.status(400).json({ message: "Invitation already sent" });
+    }
+
+    // Create a new invitation for the sender and receiver
+    const invitation = {
+      sender: senderId,
+      receiver: receiverId,
+      status: "pending",
+    };
+
+    sender.invitations.push(invitation);
+    receiver.invitations.push(invitation);
+
+    await sender.save();
+    await receiver.save();
+
+    res.status(200).json({ message: "Invitation sent successfully" });
+  } catch (error) {
+    return next(new ErrorHandler(error.message, 500));
+  }
+};
+
+const acceptInvitation = async (req, res, next) => {
+  const { senderId, receiverId } = req.body;
+
+  try {
+    // Check if the sender and receiver exist in the database
+    const sender = await User.findById(senderId);
+    const receiver = await User.findById(receiverId);
+
+    if (!sender || !receiver) {
+      return res.status(404).json({ message: "Sender or receiver not found" });
+    }
+
+    // Find the invitation and update its status to "accepted"
+    const invitation = sender.invitations.find(
+      (invitation) =>
+        invitation.receiver &&
+        invitation.receiver.toString() === receiverId &&
+        invitation.status === "pending"
+    );
+
+    if (!invitation) {
+      return res.status(404).json({ message: "Invitation not found" });
+    }
+
+    invitation.status = "accepted";
+    await sender.save();
+
+    // Add each user to the other user's friends list
+    sender.friends.push(receiverId);
+    receiver.friends.push(senderId);
+
+    await sender.save();
+    await receiver.save();
+
+    res.status(200).json({ message: "Invitation accepted successfully" });
+  } catch (error) {
+    return next(new ErrorHandler(error.message, 500));
+  }
+};
+
+const rejectInvitation = async (req, res, next) => {
+  const { senderId, receiverId } = req.body;
+
+  try {
+    // Check if the sender and receiver exist in the database
+    const sender = await User.findById(senderId);
+    const receiver = await User.findById(receiverId);
+
+    if (!sender || !receiver) {
+      return res.status(404).json({ message: "Sender or receiver not found" });
+    }
+
+    // Find the invitation and remove it from both sender and receiver
+    const senderInvitationIndex = sender.invitations.findIndex(
+      (invitation) =>
+        invitation.receiver.toString() === receiverId &&
+        invitation.status === "pending"
+    );
+
+    const receiverInvitationIndex = receiver.invitations.findIndex(
+      (invitation) =>
+        invitation.sender.toString() === senderId &&
+        invitation.status === "pending"
+    );
+
+    if (senderInvitationIndex === -1 || receiverInvitationIndex === -1) {
+      return res.status(404).json({ message: "Invitation not found" });
+    }
+
+    sender.invitations.pull(sender.invitations[senderInvitationIndex]._id);
+    receiver.invitations.pull(
+      receiver.invitations[receiverInvitationIndex]._id
+    );
+
+    await sender.save();
+    await receiver.save();
+
+    res.status(200).json({ message: "Invitation rejected successfully" });
+  } catch (error) {
+    return next(new ErrorHandler(error.message, 500));
+  }
+};
+const getAllIvitation = async (req, res, next) => {
+  const { id } = req.params;
+
+  try {
+    // Check if the user exists in the database
+    const user = await User.findById(id);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const invitations = user.invitations;
+
+    res.status(200).json({ invitations });
+  } catch (error) {
+    return next(new ErrorHandler(error.message, 500));
+  }
+};
+const getInvitationsByReceiver = async (req, res, next) => {
+  const { id } = req.params;
+
+  try {
+    // Check if the receiver exists in the database
+    const receiver = await User.findById(id);
+
+    if (!receiver) {
+      return res.status(404).json({ message: "Receiver not found" });
+    }
+
+    // Find the receiver's invitations
+    const invitations = receiver.invitations;
+
+    res.status(200).json({ invitations });
+  } catch (error) {
+    return next(new ErrorHandler(error.message, 500));
+  }
+};
+const removeFriend = async (req, res, next) => {
+  const { userId, friendId } = req.body;
+
+  try {
+    // Check if the user and friend exist in the database
+    const user = await User.findById(userId);
+    const friend = await User.findById(friendId);
+
+    if (!user || !friend) {
+      return res.status(404).json({ message: "User or friend not found" });
+    }
+
+    // Check if the friend is present in the user's friends list
+    const isFriend = user.friends.includes(friendId);
+
+    if (!isFriend) {
+      return res.status(400).json({ message: "Friend relationship not found" });
+    }
+
+    // Remove the friend from the user's friends list
+    user.friends.pull(friendId);
+    await user.save();
+
+    // Remove the user from the friend's friends list
+    friend.friends.pull(userId);
+    await friend.save();
+
+    res.status(200).json({ message: "Friend removed successfully" });
+  } catch (error) {
+    return next(new ErrorHandler(error.message, 500));
+  }
+};
+
 module.exports = {
   addEntrepriseAdmin,
   getAllUsers,
@@ -357,4 +570,10 @@ module.exports = {
   updateUser,
   deleteUser,
   addCollaborator,
+  rejectInvitation,
+  acceptInvitation,
+  sendInvitation,
+  getAllIvitation,
+  getInvitationsByReceiver,
+  removeFriend,
 };

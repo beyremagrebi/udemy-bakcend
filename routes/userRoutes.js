@@ -9,6 +9,12 @@ const {
   updateUser,
   deleteUser,
   addCollaborator,
+  acceptInvitation,
+  rejectInvitation,
+  sendInvitation,
+  getAllIvitation,
+  getInvitationsByReceiver,
+  removeFriend,
 } = require("../controllers/userController");
 
 router.post("/add-entreprise-admin", addEntrepriseAdmin);
@@ -34,4 +40,11 @@ router.patch("/enterprises/:enterpriseId/userUpdate/:userId", updateUser);
 
 router.delete("/enterprises/:enterpriseId/users/:userId", deleteUser); // :id => userId
 
+// ----------------------------------Social media-----------------------------------------------------
+router.post("/send-invitaion", sendInvitation);
+router.post("/accept-invitation", acceptInvitation);
+router.post("/reject-invitation", rejectInvitation);
+router.get("/invitation/sender/:id", getAllIvitation); // id the sender && to show your all the invitation you send it
+router.get("/invitation/receiver/:id", getInvitationsByReceiver);
+router.post("/friends/remove", removeFriend);
 module.exports = router;

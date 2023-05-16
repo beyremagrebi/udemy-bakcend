@@ -42,6 +42,14 @@
     {
       "name": "Departement",
       "description": "CRUD Operation for Departement"
+    },
+    {
+      "name": "Responsable",
+      "description": "CRUD Operation for Responsable"
+    },
+    {
+      "name": "Social Media (Friend List) for Mobile",
+      "description": "CRUD Operation for Social media"
     }
   ],
   "paths": {
@@ -989,6 +997,373 @@
           }
         ]
       }
+    },
+    "/create-responsable": {
+      "post": {
+        "tags": ["Responsable"],
+        "summary": "add a responsable",
+        "requestBody": {
+          "description": "provide an object that contain responsable",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "$ref": "#/components/schemas/Responsable"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "401": {
+            "description": "the email is already attached to an existing user account"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/get-all-responsable": {
+      "get": {
+        "tags": ["Responsable"],
+        "summary": "Get all responsables",
+        "responses": {
+          "200": {
+            "description": "get a list of all responsables"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/get-responsable/{id}": {
+      "get": {
+        "tags": ["Responsable"],
+        "summary": "get a responsable by id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "the responsable id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "get responsable by here id"
+          },
+          "404": {
+            "description": "Invalid responsable id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/update-responsable/{id}": {
+      "patch": {
+        "tags": ["Responsable"],
+        "summary": "update a specific responsable information by id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "the responsable id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "put the field that will be updated",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Responsable"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "updated responsable with success"
+          },
+          "400": {
+            "description": "Resources not found with this id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/delete-responsable/{id}": {
+      "delete": {
+        "tags": ["Responsable"],
+        "summary": "delete responsable by id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "the responsable id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "delete an entreprise by here id"
+          },
+          "404": {
+            "description": "Responsable is not found with this id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/send-invitaion": {
+      "post": {
+        "tags": ["Social Media (Friend List) for Mobile"],
+        "summary": "send a invitation",
+        "requestBody": {
+          "description": "put the field that will be created",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Invitation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Invitation sent successfully"
+          },
+          "404": {
+            "description": "Sender or receiver not found"
+          },
+          "400": {
+            "description": "Invitation already sent"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/accept-invitation": {
+      "post": {
+        "tags": ["Social Media (Friend List) for Mobile"],
+        "summary": "accept invitation",
+        "requestBody": {
+          "description": "put the field that will be accepted",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Invitation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Invitation accepted successfully"
+          },
+          "404": {
+            "description": "Sender or receiver not found"
+          },
+          "400": {
+            "description": "Invitation not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/reject-invitation": {
+      "post": {
+        "tags": ["Social Media (Friend List) for Mobile"],
+        "summary": "reject invitation",
+        "requestBody": {
+          "description": "put the field that will be rejected",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Invitation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Invitation accepted successfully"
+          },
+          "404": {
+            "description": "Sender or receiver not found"
+          },
+          "400": {
+            "description": "Invitation not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/invitation/sender/{id}": {
+      "get": {
+        "tags": ["Social Media (Friend List) for Mobile"],
+        "summary": "Get the invitation you send it",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "the sender id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get the invitation you send it"
+          },
+          "404": {
+            "description": "User not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/invitation/receiver/{id}": {
+      "get": {
+        "tags": ["Social Media (Friend List) for Mobile"],
+        "summary": "Get the list of invitations received by the receiver",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "the receiver id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get the invitations"
+          },
+          "404": {
+            "description": "User not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/friends/remove": {
+      "post": {
+        "tags": ["Social Media (Friend List) for Mobile"],
+        "summary": "remove a friend from the friends list",
+        "requestBody": {
+          "description": "put the field that will be removed",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Friends"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Friend removed successfully"
+          },
+          "404": {
+            "description": "User or friend not found"
+          },
+          "400": {
+            "description": "Friend relationship not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1161,6 +1536,26 @@
           "role": {
             "type": "string",
             "example": "user"
+          },
+          "city": {
+            "type": "string",
+            "example": "city"
+          },
+          "cin": {
+            "type": "string",
+            "example": "cin"
+          },
+          "bank": {
+            "type": "string",
+            "example": "bank"
+          },
+          "cnssNumber": {
+            "type": "string",
+            "example": "cnssNumber"
+          },
+          "rib": {
+            "type": "string",
+            "example": "rib"
           }
         }
       },
@@ -1227,6 +1622,26 @@
           "enterprise": {
             "type": "string",
             "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "city": {
+            "type": "string",
+            "example": "city"
+          },
+          "cin": {
+            "type": "string",
+            "example": "cin"
+          },
+          "bank": {
+            "type": "string",
+            "example": "bank"
+          },
+          "cnssNumber": {
+            "type": "string",
+            "example": "cnssNumber"
+          },
+          "rib": {
+            "type": "string",
+            "example": "rib"
           }
         }
       },
@@ -1256,6 +1671,65 @@
           "name": {
             "type": "string",
             "example": "First Departement"
+          }
+        }
+      },
+      "Responsable": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "example": "Aziz"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Guennichi"
+          },
+          "email": {
+            "type": "string",
+            "example": "aziz.guennichi@gmail.com"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["BTOB", "BTOC"],
+            "example": "BTOB"
+          },
+
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["60a12345678901234567890", "60a12345678901234567890"]
+          }
+        }
+      },
+      "Invitation": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "senderId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "receiverId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          }
+        }
+      },
+      "Friends": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "friendId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
           }
         }
       }
