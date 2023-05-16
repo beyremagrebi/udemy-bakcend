@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 
 const Matiere = require("../models/Matiere.js");
 const Enterprise = require("../models/Enterprise.js");
+const Classe = require("../models/Classe.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-matiere
@@ -91,15 +92,29 @@ const deleteMatiereById = async (req, res, next) => {
   try {
     // (todo : authorization part...)
 
-    if(!mongoose.isValidObjectId(matiereId) || !(await Matiere.findById(matiereId))) {
+    if(!mongoose.isValidObjectId(matiereId)) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
       return res.status(400).json({message: 'invalid matiere id'});
     }
 
-    const { acknowledged, deletedCount } = await Matiere.deleteOne({ '_id': matiereId });
+    const matiere = await Matiere.findById(matiereId);
+    if(!matiere) {
+      return res.status(400).json({message: 'invalid matiere id'});
+    }
 
-    
-    
+    // we should loop throw the diffirent classes that have a reference to this `matiere` and delete that reference
+
+    const classesIds = matiere['classes'];
+
+    for(const classeId of classesIds) {
+      const classe = await Classe.findById(classeId);
+      if(classe) {
+          classe['matiers'].pull(matiereId);
+          await classe.save();
+      }
+    }
+
+    const { acknowledged, deletedCount } = await Matiere.deleteOne({ '_id': matiereId });
     if(acknowledged === true) {
       return res.status(201).json({message: `matiere with id ${matiereId} deleted successfully`});
     } else {
