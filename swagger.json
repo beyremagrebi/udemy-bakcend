@@ -1384,11 +1384,11 @@
             "type": "string",
             "example": "proservices.tn"
           },
-          "datePaiement": {
+          "paymentDate": {
             "type": "string",
             "example": "08-05-2023"
           },
-          "dateProchainPaiment": {
+          "nextPaymentDate": {
             "type": "string",
             "example": "08-06-2023"
           },
@@ -1396,25 +1396,41 @@
             "type": "string",
             "example": "3000dt"
           },
-          "referenceFacture": {
+          "billReference": {
             "type": "string",
             "example": "acture-reference"
           },
-          "matriculeFiscal": {
+          "serialNumber": {
             "type": "string",
             "example": "matricule-fiscal-value"
           },
-          "etat": {
-            "type": "string",
-            "example": "valeur etat"
+          "active": {
+            "type": "boolean",
+            "example": true
           },
-          "codePostal": {
+          "paymentState": {
+            "type": "string",
+            "example": "paid"
+          },
+          "postCode": {
             "type": "string",
             "example": "879652"
           },
-          "ville": {
+          "city": {
             "type": "string",
             "example": "tunisia"
+          },
+          "enterpriseAdmin": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "users": {
+            "type": "array",
+            "example": ["64612b05f6ad2a9f533793fe", "64634c413a41609475179241", "64634cc53a41609475179245"]
+          },
+          "posts": {
+            "type": "array",
+            "example": ["64612b05f6ad2a9f533793fe", "64634cc53a41609475179245", "64634ca83a41609475179243"]
           }
         }
       },
@@ -1600,7 +1616,7 @@
             "example": ["64634c413a41609475179241", "64634ca83a41609475179243"]
           },
           "enterpriseId": {
-            "type": "stirng",
+            "type": "string",
             "example": "645e2d557fed77cb12b9e950"
           }
         }

@@ -5,55 +5,55 @@ const User = require('../models/User.js');
 const Enterprise = require('../models/Enterprise.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
-const addEnterpriseAdmin = async (req, res, next) => {
+// const addEnterpriseAdmin = async (req, res, next) => {
   
-    // only the super admin is authorized to add a new entreprises... (todo : authorization part...)
+//     // only the super admin is authorized to add a new entreprises... (todo : authorization part...)
 
     
-    try {
+//     try {
 
-      let isEmailExist = undefined;
-      // first step is to check if there is any other user with the same email or if the enterprise id is invalid
-      isEmailExist = await User.findOne({ email: req.body['email'] });
-      if(isEmailExist) {
-        return res.status(401).json({
-            message: "the email is alrady attached to an existing user account"
-        });
-      }
+//       let isEmailExist = undefined;
+//       // first step is to check if there is any other user with the same email or if the enterprise id is invalid
+//       isEmailExist = await User.findOne({ email: req.body['email'] });
+//       if(isEmailExist) {
+//         return res.status(401).json({
+//             message: "the email is alrady attached to an existing user account"
+//         });
+//       }
 
-      // encryption of the password before we save it in the database
-      const cryptedPassword = await bcrypt.hash(req.body['password'], 12);
+//       // encryption of the password before we save it in the database
+//       const cryptedPassword = await bcrypt.hash(req.body['password'], 12);
 
-      const newUser = new User({
-        firstName: req.body['firstName'],
-        lastName: req.body['lastName'],
-        email: req.body['email'],
-        phoneNumber: req.body['phoneNumber'],
-        address: req.body['address'],
-        imageUrl: req.body['imageUrl'],
-        password: cryptedPassword,
-        stateZip: req.body['stateZip'],
-        enterprise: req.body['enterprise'],
-        role: "enterprise-admin",
-        siteWeb: req.body['siteWeb'],
-        datePaiement: req.body['datePaiement'],
-        dateProchainPaiment: req.body['dateProchainPaiment'],
-        montant: req.body['montant'],
-        referenceFacture: req.body['referenceFacture'],
-        matriculeFiscal: req.body['matriculeFiscal'],
-        etat: req.body['etat']
-      });
-      await newUser.save();
-      res.status(201).json({
-        message: "new entreprise admin added succussfully...",
-      });
-    } catch (error) {
-      console.log(error.message);
-      res.status(500).json({
-        message: error.message,
-      });
-    }
-};
+//       const newUser = new User({
+//         firstName: req.body['firstName'],
+//         lastName: req.body['lastName'],
+//         email: req.body['email'],
+//         phoneNumber: req.body['phoneNumber'],
+//         address: req.body['address'],
+//         imageUrl: req.body['imageUrl'],
+//         password: cryptedPassword,
+//         stateZip: req.body['stateZip'],
+//         enterprise: req.body['enterprise'],
+//         role: "enterprise-admin",
+//         siteWeb: req.body['siteWeb'],
+//         datePaiement: req.body['datePaiement'],
+//         dateProchainPaiment: req.body['dateProchainPaiment'],
+//         montant: req.body['montant'],
+//         referenceFacture: req.body['referenceFacture'],
+//         matriculeFiscal: req.body['matriculeFiscal'],
+//         etat: req.body['etat']
+//       });
+//       await newUser.save();
+//       res.status(201).json({
+//         message: "new entreprise admin added succussfully...",
+//       });
+//     } catch (error) {
+//       console.log(error.message);
+//       res.status(500).json({
+//         message: error.message,
+//       });
+//     }
+// };
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
@@ -177,4 +177,4 @@ const deleteEnterpriseById = async (req, res, next) => {
 
 
 
-module.exports = { addEnterpriseAdmin, addEnterprises, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById };
+module.exports = { addEnterprises, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById };

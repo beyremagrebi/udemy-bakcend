@@ -1,9 +1,9 @@
-@host = http://127.0.0.1:4000/api
-# @host = https://square-backend.vercel.app/api
+# @host = http://127.0.0.1:4000/api
+@host = https://square-backend.vercel.app/api
 @token = the-json-web-token-value...
 @refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDVhMTk4OGY2MjhhOTAxZDAyZGYxNzUiLCJmaXJzdE5hbWUiOiJuaXphciIsImxhc3ROYW1lIjoiZmVyY2hpY2hpIiwiZW1haWwiOiJuaXphci5mZXJjaGljaGlAcHJvc2VydmljZXMtdHJhaW5pbmctY29tcGFueS5jb20iLCJwaG9uZU51bWJlciI6IjcwIDExMSAyMjIiLCJhZGRyZXNzIjoidGVjaG5vcG9sZSIsImltYWdlVXJsIjoicmFuZG9tLWltYWdlLXVybC5jb20vcGljdHVyZS5wbmciLCJzdGF0ZVppcCI6Ijg3NDU3NDUiLCJyb2xlIjoiZW50cmVwcmlzZSIsInNpdGVXZWIiOiJodHRwczovL3d3dy5lc3ByaXQudG4iLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA0LTA1VDAwOjAwOjAwLjAwMFoiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyMy0wNS0wNFQyMzowMDowMC4wMDBaIiwibW9udGFudCI6IjI1IDAwMCBEVCIsInJlZmVyZW5jZUZhY3R1cmUiOiJmYWN0dXJlLXJlZmVyZW5jZSIsImV0YXQiOiJyYW5kb20tZXRhdCIsIl9fdiI6MCwiaWF0IjoxNjgzOTA5Nzk2fQ.-BH7ITlGZJNnHBf0xIUYAItksFpnEyLzuhh4CDclz3o
 
-@enterpriseId = 645e2d557fed77cb12b9e950
+@enterpriseId = 645cece413e40458cf5e9f97
 
 ###----------------------------------------------------------------------------------------------------------------------------------ADD NEW "MATIERE"
 POST {{host}}/add-matiere

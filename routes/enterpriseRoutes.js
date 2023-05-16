@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { addEnterpriseAdmin, addEnterprises, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById } = require('../controllers/enterpriseControllers.js');
+const { addEnterprises, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById } = require('../controllers/enterpriseControllers.js');
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin

@@ -9,15 +9,16 @@ const enterpriseSchema = new Schema({
   physiqualAddress: { type: String },
   logoUrl: { type: String },
   siteWeb: { type: String },
-  datePaiement: { type: String }, // paymentDate
-  dateProchainPaiment: { type: String }, // nextPaymentDate
+  paymentDate: { type: String }, // datePaiement
+  nextPaymentDate: { type: String }, // dateProchainPaiment
   montant: { type: String },
-  referenceFacture: { type: String }, // billReference
-  matriculeFiscal: { type: String, unique: true }, // serialNumber
-  etat: { type: Boolean }, // payed or not
+  billReference: { type: String }, // referenceFacture
+  serialNumber: { type: String, unique: true }, // matriculeFiscal
+  active: { type: Boolean }, // active or not
   paymentState: { type: String }, // pending - paid - unpaid
-  codePostal: { type: String },
-  ville: { type: String },
+  postCode: { type: String },
+  city: { type: String },
+  enterpriseAdmin: {type: mongoose.Types.ObjectId, ref: "User"},
   users: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   posts: [{ type: mongoose.Types.ObjectId, ref: "Post" }],
 
