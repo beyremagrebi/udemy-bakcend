@@ -6,7 +6,7 @@ const ErrorHandler = require("./middlewares/error");
 require("dotenv").config();
 const entrepriseRoutes = require("./routes/enterpriseRoutes.js");
 const authRoutes = require("./routes/authRoutes.js");
-const swaggerDocument = require("./swagger3.json");
+const swaggerDocument = require("./swagger.json");
 const userRoutes = require("./routes/userRoutes");
 
 const salleRoute = require("./routes/salleRoute");

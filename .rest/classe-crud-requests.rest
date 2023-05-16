@@ -12,7 +12,7 @@ Content-Type: application/json
 {
     "name": "ESPRIT DEV MOBILE",
     "students": ["64612b05f6ad2a9f533793fe"],
-    # "matiers": ["646268668815d0b63e65264b", "6462687c8815d0b63e65264d", "646268918815d0b63e65264f"],
+    "matiers": ["64634c413a41609475179241", "64634ca83a41609475179243", "64634cc53a41609475179245"],
     "enterpriseId": "645cece413e40458cf5e9f97"
 }
 

@@ -10,9 +10,28 @@ const addMatiere = async (req, res, next) => {
 
   try {
     // (todo : authorization part...)
-    const newMatiere = new Matiere(req.body);
+
+    const { name, coeff, classes, enterpriseId} = req.body;
+
+
+    const newMatiere = new Matiere({ name, coeff, enterpriseId });
     await newMatiere.save();
-    res.status(201).json({message: "matiere added successfully..."});
+
+    const invalidClassesIds = [];
+    if(classes) {
+      for(const classeId of classes) {
+        const classe = await Classe.findById(classeId);
+        if(classe) {
+          newMatiere.classes.push(classeId);
+          classe.matiers.push(newMatiere['_id']);
+          await classe.save();
+        } else {
+          invalidClassesIds.push(classeId);
+        }
+      }
+    }
+    await newMatiere.save();
+    return res.status(200).json({message: "matiere added successfully...", invalidClassesIds});
 
   } catch (error) {
     console.log(error.message);
@@ -76,7 +95,7 @@ const updateMatiere = async (req, res, next) => {
 
     console.log(error.message);
     res.status(500).json({
-      message: error.message,
+      message: "Internal Server Error",
     });
 
   }

@@ -47,7 +47,7 @@
   "paths": {
     "/login": {
       "post": {
-        "tags": ["Authentification"],
+        "tags": [ "Authentification"],
         "summary": "login into the erp system and get the access token and the refresh token",
         "requestBody": {
           "description": "login and get the access and the refresh token",
@@ -176,6 +176,7 @@
             "description": "invalid new password"
           }
         }
+
       }
     },
 
@@ -351,7 +352,7 @@
               "schema": {
                 "type": "string",
 
-                "$ref": "#/components/schemas/Entreprise_Admin"
+                "$ref": "#/components/schemas/User"
               }
             }
           }
@@ -375,19 +376,18 @@
         ]
       }
     },
-    "/add-collaborators": {
+    "/add-admin": {
       "post": {
         "tags": ["Users"],
-        "summary": "add a list of collaborators",
+        "summary": "add Admin ",
         "requestBody": {
-          "description": "provide an array of objects that contain the list of collaborators information",
+          "description": "provide an object that contain users",
           "content": {
             "application/json": {
               "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/User"
-                }
+                "type": "string",
+
+                "$ref": "#/components/schemas/User"
               }
             }
           }
@@ -410,7 +410,142 @@
         ]
       }
     },
+    "/add-editor": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "add editor ",
+        "requestBody": {
+          "description": "provide an object that contain users",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
 
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "401": {
+            "description": "the email is already attached to an existing user account"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/add-viewer": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "add viewer ",
+        "requestBody": {
+          "description": "provide an object that contain users",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "401": {
+            "description": "the email is already attached to an existing user account"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/add-formateur": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "add formateur ",
+        "requestBody": {
+          "description": "provide an object that contain users",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "401": {
+            "description": "the email is already attached to an existing user account"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/add-student": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "add student ",
+        "requestBody": {
+          "description": "provide an object that contain users",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "401": {
+            "description": "the email is already attached to an existing user account"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/enterprise/users/{enterpriseId}": {
       "get": {
         "tags": ["Users"],
@@ -667,328 +802,6 @@
           }
         ]
       }
-    },
-    "/create-salle": {
-      "post": {
-        "tags": ["Salle"],
-        "summary": "add Salle",
-        "requestBody": {
-          "description": "provide an object that contain classes",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "string",
-                "$ref": "#/components/schemas/Salle"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "successful operation"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/get-sales": {
-      "get": {
-        "tags": ["Salle"],
-        "summary": "Get all sales",
-        "responses": {
-          "200": {
-            "description": "Get a list of all Salles"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/get-salle/{salleId}": {
-      "get": {
-        "tags": ["Salle"],
-        "summary": "get salle by id",
-        "parameters": [
-          {
-            "name": "salleId",
-            "in": "path",
-            "description": "the entreprise id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "get salle by here id"
-          },
-          "404": {
-            "description": "Invalid salle id"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/update-salle/{salleId}": {
-      "patch": {
-        "tags": ["Salle"],
-        "summary": "update a specific salle information by id",
-        "parameters": [
-          {
-            "name": "salleId",
-            "in": "path",
-            "description": "the salle id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "put the field that will be updated",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Salle"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "updated salle successfully"
-          },
-          "404": {
-            "description": "Invalid salle id"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/departements/{departementId}/salles/{id}": {
-      "delete": {
-        "tags": ["Salle"],
-        "summary": "delete salle from an departement",
-        "parameters": [
-          {
-            "name": "departementId",
-            "in": "path",
-            "description": "ID of the departement to delete the salle from",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "description": "ID of the salle to delete",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "the salle is deleted"
-          },
-          "404": {
-            "description": "Invalid salle id"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/add-department": {
-      "post": {
-        "tags": ["Departement"],
-        "summary": "Add Departement",
-        "requestBody": {
-          "description": "provide an object that contain departements",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "string",
-                "$ref": "#/components/schemas/Departement"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "successful operation"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/all-departements": {
-      "get": {
-        "tags": ["Departement"],
-        "summary": "get Departements",
-        "responses": {
-          "200": {
-            "description": "get a list of all Departements"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/get-departement/{id}": {
-      "get": {
-        "tags": ["Departement"],
-        "summary": "get departement by id",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "the departement id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "get departement by here id"
-          },
-          "404": {
-            "description": "departement id is not found"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/update-departement/{id}": {
-      "patch": {
-        "tags": ["Departement"],
-        "summary": "update a specefic departement information by id",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "the departement id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "put the field that will be updated",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Departement"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "updated departement successfully"
-          },
-          "404": {
-            "description": "departement id is not found"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/delete-departement/{id}": {
-      "delete": {
-        "tags": ["Departement"],
-        "summary": "Delete a departement and associated salles",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "ID of the departement to delete",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Departement and associated salles deleted"
-          },
-          "404": {
-            "description": "Departement not found"
-          },
-          "500": {
-            "description": "Internal server error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
     }
   },
   "components": {
@@ -1157,105 +970,6 @@
           "enterprise": {
             "type": "string",
             "example": "645bc30b7ce1ae3726e53eb1"
-          },
-          "role": {
-            "type": "string",
-            "example": "user"
-          }
-        }
-      },
-      "Entreprise_Admin": {
-        "required": [],
-        "type": "object",
-        "properties": {
-          "firstName": {
-            "type": "string",
-            "example": "Aziz"
-          },
-          "lastName": {
-            "type": "string",
-            "example": "Guennichi"
-          },
-          "email": {
-            "type": "string",
-            "example": "Aziz.guennichi@gmail.com"
-          },
-          "phoneNumber": {
-            "type": "string",
-            "example": "70 111 222"
-          },
-          "adress": {
-            "type": "string",
-            "example": "Mourouj"
-          },
-          "imageUrl": {
-            "type": "string",
-            "example": "random-image-url.com/picture.png"
-          },
-          "stateZip": {
-            "type": "string",
-            "example": "8745745"
-          },
-          "siteWeb": {
-            "type": "string",
-            "example": "https://www.esprit.tn"
-          },
-          "datePaiement": {
-            "type": "string",
-            "example": "04-05-2023"
-          },
-          "dateProchainPaiment": {
-            "type": "string",
-            "example": "05-05-2023"
-          },
-          "montant": {
-            "type": "string",
-            "example": "25 000 DT"
-          },
-          "referenceFacture": {
-            "type": "string",
-            "example": "facture-reference"
-          },
-          "matriculeFiscal": {
-            "type": "string",
-            "example": "78875415424"
-          },
-          "etat": {
-            "type": "string",
-            "example": "random-etat"
-          },
-          "enterprise": {
-            "type": "string",
-            "example": "645bc30b7ce1ae3726e53eb1"
-          }
-        }
-      },
-      "Salle": {
-        "required": [],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "First Salle"
-          },
-          "type": {
-            "type": "string",
-            "enum": ["presentiel", "virtuelle"],
-            "example": "presentiel"
-          },
-          "departement": {
-            "type": "string",
-            "example": "645fb299d8a7416cc9d99463"
-          }
-        }
-      },
-      "Departement": {
-        "required": [],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "First Departement"
           }
         }
       }

@@ -16,8 +16,6 @@ const addClasse = async (req, res, next ) => {
     await newClasse.save();
 
     let invalidMatiereIds = [];
-
-
     if(matiers) {
       for(const matiereId of matiers) {
         const matiere = await Matiere.findById(matiereId);
@@ -31,16 +29,14 @@ const addClasse = async (req, res, next ) => {
       }
     }
 
-
     await newClasse.save();
-
     return res.status(201).json({message: "classe added successfully", invalidMatiereIds});
 
   } catch (error) {
 
     console.log(error.message);
     res.status(500).json({
-      message: error.message,
+      message: "Internal Server Error",
     });
 
   }
@@ -72,7 +68,7 @@ const getClassesByEnterpriseId = async (req, res, next) => {
   }
 };
 
-//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classId
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classeId
 const updateClasse = async (req, res, next) => {
 
 
@@ -191,9 +187,9 @@ const deleteClasseById = async (req, res, next) => {
     const { acknowledged, deletedCount } = await Classe.deleteOne({ '_id': classeId });
     
     if(acknowledged === true) {
-      return res.status(201).json({message: `classe with id ${classeId} deleted successfully`});
+      return res.status(200).json({message: `classe with id ${classeId} deleted successfully`});
     } else {
-      return res.status(400).json({message: `enterprise with id ${classeId} does not deleted`});
+      return res.status(400).json({message: `classe with id ${classeId} does not deleted`});
     }
 
   } catch (error) {

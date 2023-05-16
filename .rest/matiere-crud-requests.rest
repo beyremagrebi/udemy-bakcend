@@ -11,9 +11,9 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "name": "react native",
-    "coeff": 2,
-    # "classes": ["64624be0b4ad0c75196886c4"],
+    "name": "django",
+    "coeff": 3,
+    "classes": ["64634428bd13763322e2681f", "64638044b853fc24c1b5e179"],
     "enterpriseId": "{{enterpriseId}}"
 }
 
@@ -38,5 +38,5 @@ Content-Type: application/json
 
 
 ###----------------------------------------------------------------------------------------------------------------------------------DELETE `MATIERES` BY HERE ID
-DELETE {{host}}/delete-matiere/646268918815d0b63e65264f
+DELETE {{host}}/delete-matiere/64634cc53a41609475179245
 Authorization: Bearer {{token}}
