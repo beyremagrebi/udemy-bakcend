@@ -1,0 +1,208 @@
+const mongoose = require("mongoose");
+
+const Classe = require('../models/Classe');
+const Enterprise = require("../models/Enterprise");
+const Matiere = require("../models/Matiere");
+
+
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classe
+const addClasse = async (req, res, next ) => {
+
+  const { name, students, matiers, enterpriseId } = req.body;
+
+  try {
+    // (todo : authorization part...)
+    const newClasse = new Classe({ name, students, enterpriseId });
+    await newClasse.save();
+
+    let invalidMatiereIds = [];
+
+
+    if(matiers) {
+      for(const matiereId of matiers) {
+        const matiere = await Matiere.findById(matiereId);
+        if(matiere) {
+          matiere.classes.push(newClasse['_id']);
+          newClasse.matiers.push(matiereId);
+          await matiere.save();
+        } else {
+          invalidMatiereIds.push(matiereId);
+        }
+      }
+    }
+
+
+    await newClasse.save();
+
+    return res.status(201).json({message: "classe added successfully", invalidMatiereIds});
+
+  } catch (error) {
+
+    console.log(error.message);
+    res.status(500).json({
+      message: error.message,
+    });
+
+  }
+};
+
+
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-classes/:enterpriseId
+const getClassesByEnterpriseId = async (req, res, next) => {
+
+  
+  const enterpriseId = req.params['enterpriseId'];
+
+  try {
+    // (todo : authorization part...)
+
+    if(!mongoose.isValidObjectId(enterpriseId) || !(await Enterprise.findById(enterpriseId))) {
+      // if the sent id is not valid or if it does not exist in our documents of entreprises...
+      return res.status(400).json({message: 'invalid enterprise id'});
+    }
+
+    const classes = await Classe.find({ enterpriseId });
+    res.status(200).json(classes);
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classId
+const updateClasse = async (req, res, next) => {
+
+
+  const classeId = req.params['classeId'];
+
+  try {
+    
+    // (todo : authorization part...)
+
+    if(!mongoose.isValidObjectId(classeId) || !(await Classe.findById(classeId))) {
+      // if the sent id is not valid or if it does not exist in our documents of classe...
+      return res.status(400).json({message: 'invalid classe id'});
+    }
+
+    delete req.body['students'];
+    delete req.body['matiers'];
+
+    await Classe.findByIdAndUpdate(classeId, req.body);
+
+    res.status(200).json({ message: 'update the classe with id ' + req.params['classeId']});
+    
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-matiers-to-classe/:classId
+const addMatiersToClasse = async (req, res, next) => {
+  const classeId = req.params['classeId'];
+
+  try {
+
+    // (todo : authorization part...)
+
+    if(!mongoose.isValidObjectId(classeId)) {
+      return res.status(400).json({message: 'invalid classe id'});
+    }
+
+    let classe = await Classe.findById({ '_id': classeId });
+    if (!classe) {
+      return res.status(400).json({message: 'invalid classe id'});
+    }
+    
+    if(!req.body['matiers'] || req.body['matiers'].length === 0) {
+      return res.status(400).json({ message: `please provide a list of a valid matieres ids`});
+    }
+
+
+    let invalidMatiereIds = [];
+    for(const matiereId of req.body['matiers']) {
+      const matiere = await Matiere.findById(matiereId);
+      if(matiere) {
+        matiere.classes.push(classeId);
+        classe.matiers.push(matiereId);
+        await matiere.save();
+      } else {
+        invalidMatiereIds.push(matiereId);
+      }
+    }
+
+    await classe.save();
+
+    if(invalidMatiereIds.length === 0) {
+      return res.status(200).json({ message: 'all matieres added with success to the classe with id ' + classeId});
+    } else {
+      return res.status(400).json({ message: `all matieres added with success except this invalid matieres ids ${invalidMatiereIds}`, invalidMatiereIds});
+    }
+
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({
+      message: error.message,
+    });
+  }
+
+};
+
+
+//------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-classe/:classeId
+const deleteClasseById = async (req, res, next) => {
+
+
+  const classeId = req.params['classeId'];
+
+  try {
+
+    // (todo : authorization part...)
+
+    if(!mongoose.isValidObjectId(classeId)) {
+      // if the sent id is not valid or if it does not exist in our documents of classe...
+      return res.status(400).json({message: 'invalid classe id'});
+    }
+
+    const classe = await Classe.findById(classeId);
+
+    if(!classe) {
+      return res.status(400).json({message: 'invalid classe id'});
+    }
+
+
+    // delete all the classes ref ids in the other models that containes a reference to the classe (like the `matiere` model)
+    const matiersIds = classe['matiers'];
+    for(const matiereId of matiersIds) {
+      const currentMatiere = await Matiere.findById(matiereId);
+      if(currentMatiere) {
+        currentMatiere['classes'].pull(classeId);
+        await currentMatiere.save();
+      }
+    }
+
+
+    // delete the classe...
+    const { acknowledged, deletedCount } = await Classe.deleteOne({ '_id': classeId });
+    
+    if(acknowledged === true) {
+      return res.status(201).json({message: `classe with id ${classeId} deleted successfully`});
+    } else {
+      return res.status(400).json({message: `enterprise with id ${classeId} does not deleted`});
+    }
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+}
+
+
+module.exports = { addClasse, getClassesByEnterpriseId, updateClasse, addMatiersToClasse, deleteClasseById };

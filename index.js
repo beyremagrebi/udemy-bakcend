@@ -12,8 +12,13 @@ const userRoutes = require("./routes/userRoutes");
 const salleRoute = require("./routes/salleRoute");
 const departementRoute = require("./routes/derparmentRoutes");
 
+const classeRoutes = require("./routes/classeRoutes.js");
+const matiereRoutes = require("./routes/matiereRoutes.js");
+
 const app = express();
 
+
+// --------------------------------------------------- check the validty of the json format of the body requests
 app.use((req, res, next) => {
   bodyParser.json()(req, res, (error) => {
     if (error) {
@@ -44,6 +49,9 @@ app.use("/api", userRoutes);
 
 app.use("/api", salleRoute);
 app.use("/api", departementRoute);
+
+app.use("/api", classeRoutes);
+app.use("/api", matiereRoutes);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
