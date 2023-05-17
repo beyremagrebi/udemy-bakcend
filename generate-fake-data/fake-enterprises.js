@@ -13,6 +13,22 @@ mongoose
     console.log(error["message"]);
   });
 
+
+
+
+//---------------------------------------------------------------------------------------------generate random hex value and return it as a string
+const randomHexValue = (length) => {
+  const hexValidChars = "1234567890abcdef";
+  const hexChars = [];
+  for(let i = 0; i < length; i++) {
+    hexChars.push(hexValidChars[Math.trunc(Math.random() * hexValidChars.length)]);
+  }
+  return hexChars.join('');
+}
+
+
+
+
 const generateFakeEnterprises = async (number) => {
   try {
     const enterprises = [];
@@ -37,15 +53,15 @@ const generateFakeEnterprises = async (number) => {
         ],
         postCode: faker.location.zipCode("####"),
         city: faker.location.city(),
-        enterpriseAdmin: "645f53be52bc0e48aad48e51", // generate random valid hex string with lenght of 24
+        enterpriseAdmin: randomHexValue(24), // generate random valid hex string with lenght of 24
         users: [
-          "645f53be52bc0e48aad48e51",
-          "645f53be52bc0e48aad48e52",
-          "645f53be52bc0e48aad48e53",
+          randomHexValue(24),
+          randomHexValue(24),
+          randomHexValue(24),
         ],
-        posts: ["645f53be52bc0e48aad48e51",
-        "645f53be52bc0e48aad48e52",
-        "645f53be52bc0e48aad48e53"]
+        posts: [randomHexValue(24),
+          randomHexValue(24),
+          randomHexValue(24)]
       };
 
       enterprises.push(newFakeEnter);
@@ -54,7 +70,6 @@ const generateFakeEnterprises = async (number) => {
     console.log(enterprises);
     await Enterprise.insertMany(enterprises);
   } catch (error) {
-    console.log("catch bloc error------------------------------------");
     console.log(error["message"]);
   }
 };
