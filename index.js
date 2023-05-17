@@ -3,10 +3,11 @@ const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 const swaggerUi = require("swagger-ui-express");
 const ErrorHandler = require("./middlewares/error");
+const path = require("path");
 require("dotenv").config();
 const entrepriseRoutes = require("./routes/enterpriseRoutes.js");
 const authRoutes = require("./routes/authRoutes.js");
-const swaggerDocument = require("./swagger.json");
+const swaggerDocument = require("./swagger3.json");
 const userRoutes = require("./routes/userRoutes");
 
 const salleRoute = require("./routes/salleRoute");
@@ -19,7 +20,6 @@ const matiereRoutes = require("./routes/matiereRoutes.js");
 
 const app = express();
 
-
 // --------------------------------------------------- check the validty of the json format of the body requests
 app.use((req, res, next) => {
   bodyParser.json()(req, res, (error) => {
@@ -30,6 +30,7 @@ app.use((req, res, next) => {
     next();
   });
 });
+app.use(express.urlencoded({ extended: true }));
 
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -43,6 +44,8 @@ app.use((req, res, next) => {
   );
   next();
 });
+
+app.use("/", express.static(path.join(__dirname, "./uploads")));
 
 app.use("/api", entrepriseRoutes); //----------------------------------------------------------------- POST => /api/add-entreprise-admin
 app.use("/api", authRoutes); //----------------------------------------------------------------------- POST => /api/login
