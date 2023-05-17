@@ -5,6 +5,10 @@ const catchAsyncError = require("../middlewares/catchAsyncError.js");
 const ErrorHandler = require("../utils/ErrorHandler.js");
 const generatePasswordHashed = require("../utils/generatePassword.js");
 const { default: mongoose } = require("mongoose");
+const bcrypt = require("bcryptjs");
+const nodemailer = require("nodemailer");
+const { upload } = require("../utils/multer.js");
+const path = require("path");
 
 let responseSent = false;
 
@@ -164,7 +168,36 @@ const addCollaborator = async (req, res, next) => {
       password: user.plainPassword,
     })); // add plain text password to the response
 
-    console.log(data);
+    const transporter = nodemailer.createTransport({
+      service: "Gmail",
+      auth: {
+        user: process.env.EMAIL_ADDRESS,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+    const emailPromises = savedUsers.map(async (user) => {
+      const mailOptions = {
+        from: process.env.EMAIL_ADDRESS,
+        to: user.email,
+        subject: "Welcome to Our Platform",
+        html: `<html>
+        <body>
+          <p>Dear ${user.lastName},</p>
+          <p>Welcome to our platform!</p>
+          <p>Your account has been created successfully.</p>
+          <p>Your password is: <strong>${user.plainPassword}</strong></p>
+          <p>Thank you,</p>
+          <p>The Platform Team</p>
+        </body>
+      </html>`, // Email body
+      };
+
+      // Send the email
+      return transporter.sendMail(mailOptions);
+    });
+
+    // Wait for all emails to be sent
+    await Promise.all(emailPromises);
     // Update corresponding enterprises with new user IDs
     for (let i = 0; i < enterpriseIds.length; i++) {
       const ent = await Enterprise.findByIdAndUpdate(
@@ -178,6 +211,41 @@ const addCollaborator = async (req, res, next) => {
     res.status(201).json({ usersWithPassword, data });
   } catch (error) {
     // console.error(error);
+    return next(new ErrorHandler(error.message, 500));
+  }
+};
+
+// update user password
+
+const updateUserPassword = async (req, res, next) => {
+  const { id } = req.params;
+  const { currentPassword, newPassword } = req.body;
+
+  try {
+    // Get the user from the database
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Verify the current password
+    const isPasswordValid = await bcrypt.compare(
+      currentPassword,
+      user.password
+    );
+    if (!isPasswordValid) {
+      return res.status(401).json({ message: "Invalid current password" });
+    }
+
+    // Hash the new password
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+    // Update the password
+    user.password = hashedPassword;
+    await user.save();
+
+    res.status(200).json({ message: "Password updated successfully" });
+  } catch (error) {
     return next(new ErrorHandler(error.message, 500));
   }
 };
@@ -287,9 +355,10 @@ const getUsers = catchAsyncError(async (req, res, next) => {
 // update user
 
 const updateUser = catchAsyncError(async (req, res, next) => {
-  const { enterpriseId, userId } = req.params;
-  const updates = req.body;
   try {
+    const { enterpriseId, userId } = req.params;
+    const updates = req.body;
+
     // Find the enterprise by ID
     const enterprise = await Enterprise.findById(enterpriseId);
     if (!enterprise) {
@@ -297,15 +366,33 @@ const updateUser = catchAsyncError(async (req, res, next) => {
     }
 
     // Find the user by ID and enterprise reference
-    const user = await User.findOne({ _id: userId, enterprise: enterpriseId });
+    const user = await User.findOne({
+      _id: userId,
+      enterprise: enterpriseId,
+    });
     if (!user) {
       return res
         .status(404)
         .json({ message: "User not found in this enterprise" });
     }
 
-    // Update the user with the specified changes
-    Object.keys(updates).forEach((key) => (user[key] = updates[key]));
+    // Check if a file was uploaded<
+    if (req.file) {
+      const filename = path.basename(req.file.filename);
+      const fileUrl = path.join(filename);
+      user.imageUrl = fileUrl;
+
+      // Handle any additional operations related to the uploaded file
+      // For example, resizing the image or performing any required processing
+
+      await user.save();
+    }
+    // Update other fields based on the updates object
+    Object.keys(updates).forEach((key) => {
+      if (key !== "image") {
+        user[key] = updates[key];
+      }
+    });
     await user.save();
 
     res.status(200).json({ message: "User updated successfully", user });
@@ -496,7 +583,13 @@ const getAllIvitation = async (req, res, next) => {
 
   try {
     // Check if the user exists in the database
-    const user = await User.findById(id);
+    const user = await User.findById(id).populate({
+      path: "invitations",
+      populate: {
+        path: "sender receiver",
+        model: "User",
+      },
+    });
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -514,7 +607,13 @@ const getInvitationsByReceiver = async (req, res, next) => {
 
   try {
     // Check if the receiver exists in the database
-    const receiver = await User.findById(id);
+    const receiver = await User.findById(id).populate({
+      path: "invitations",
+      populate: {
+        path: "receiver sender",
+        model: "User",
+      },
+    });
 
     if (!receiver) {
       return res.status(404).json({ message: "Receiver not found" });
@@ -576,4 +675,5 @@ module.exports = {
   getAllIvitation,
   getInvitationsByReceiver,
   removeFriend,
+  updateUserPassword,
 };

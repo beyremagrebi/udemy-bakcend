@@ -15,7 +15,9 @@ const {
   getAllIvitation,
   getInvitationsByReceiver,
   removeFriend,
+  updateUserPassword,
 } = require("../controllers/userController");
+const { upload } = require("../utils/multer");
 
 router.post("/add-entreprise-admin", addEntrepriseAdmin);
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
@@ -34,7 +36,14 @@ router.get("/entreprise/:id/users", getUsers); // /:id === entrepriseId
 
 // update user
 
-router.patch("/enterprises/:enterpriseId/userUpdate/:userId", updateUser);
+router.patch(
+  "/enterprises/:enterpriseId/userUpdate/:userId",
+  upload.single("file"),
+  updateUser
+);
+
+// update user password
+router.put("/password/:id", updateUserPassword);
 
 // delete user
 
