@@ -1,5 +1,5 @@
-@host = http://127.0.0.1:4000/api
-# @host = https://square-backend.vercel.app/api
+# @host = http://127.0.0.1:4000/api
+@host = https://square-backend.vercel.app/api
 @token = the-json-web-token-value...
 
 ### POST ADD A LIST OF ENTREPRISES
@@ -41,12 +41,13 @@ Authorization: Bearer {{token}}
 
 
 ### UPDATE ENTERPRISE BY ID
-PATCH {{host}}/update-enterprise/645cece413e40458cf5e9f97
+PATCH {{host}}/update-enterprise/6463a1fe9b6a5ef79de7e801
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "name": "proservices training company"
+    "city": "gassrine",
+    "postCode": "112233"
 }
 
 
