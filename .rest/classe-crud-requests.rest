@@ -16,6 +16,38 @@ Content-Type: application/json
     "enterpriseId": "645cece413e40458cf5e9f97"
 }
 
+###----------------------------------------------------------------------------------------------------------------------------------ADD NEW CLASSES
+POST {{host}}/add-classes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+[
+    {
+        "name": "ESPRIT FRONTEND DEV",
+        "students": ["64612b05f6ad2a9f533793fe"],
+        "matiers": ["64634c413a41609475179241", "64634ca83a41609475179243", "64638413708cd164252fabcf"],
+        "enterpriseId": "645cece413e40458cf5e9f97"
+    },
+    {
+        "name": "ESPRIT DEVOPS",
+        "students": ["64612b05f6ad2a9f533793fe"],
+        "matiers": ["64634c413a41609475179241", "64634ca83a41609475179243", "64638413708cd164252fabcf"],
+        "enterpriseId": "645cece413e40458cf5e9f97"
+    },
+    {
+        "name": "ESPRIT BACKEND DEV",
+        "students": ["64612b05f6ad2a9f533793fe"],
+        "matiers": ["64634c413a41609475179241", "64634ca83a41609475179243", "64638413708cd164252fabcf"],
+        "enterpriseId": "645cece413e40458cf5e9f97"
+    },
+    {
+        "name": "ESPRIT AI",
+        "students": ["64612b05f6ad2a9f533793fe"],
+        "matiers": ["64634c413a41609475179241", "64634ca83a41609475179243", "64638413708cd164252fabcf"],
+        "enterpriseId": "645cece413e40458cf5e9f97"
+    }
+]
+
 
 ###----------------------------------------------------------------------------------------------------------------------------------GET CLASSES OF AN ENTERPRISE
 GET {{host}}/get-enterprise-classes/645cece413e40458cf5e9f97

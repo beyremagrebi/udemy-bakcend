@@ -8,7 +8,12 @@ const Matiere = require("../models/Matiere");
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classe
 const addClasse = async (req, res, next ) => {
 
-  const { name, students, matiers, enterpriseId } = req.body;
+
+  const name = req.body['name'];
+  const students = req.body['students'];
+  const matiers = req.body['matiers'];
+  const enterpriseId = req.body['enterpriseId'];
+
 
   try {
     // (todo : authorization part...)
@@ -41,6 +46,53 @@ const addClasse = async (req, res, next ) => {
 
   }
 };
+
+
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classes
+const addClasses = async (req, res, next) => {
+  const classes = req.body;
+
+  try {
+    // (todo : authorization part...)
+
+    let invalidMatiereIds = new Set();
+
+    for(const classe of classes) {
+      const name = classe['name'];
+      const students = classe['students'];
+      const matiers = classe['matiers'];
+      const enterpriseId = classe['enterpriseId'];
+
+      const newClasse = new Classe({ name, students, enterpriseId });
+      await newClasse.save();
+
+      if(matiers) {
+        for(const matiereId of matiers) {
+          const matiere = await Matiere.findById(matiereId);
+          if(matiere) {
+            matiere.classes.push(newClasse['_id']);
+            newClasse.matiers.push(matiereId);
+            await matiere.save();
+          } else {
+            invalidMatiereIds.add(matiereId);
+          }
+        }
+      }
+
+      await newClasse.save();
+    }
+    
+    return res.status(201).json({message: "classe added successfully", "invalid-matiere-ids": Array.from(invalidMatiereIds)});
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
+
+  
+}
 
 
 
@@ -201,4 +253,4 @@ const deleteClasseById = async (req, res, next) => {
 }
 
 
-module.exports = { addClasse, getClassesByEnterpriseId, updateClasse, addMatiersToClasse, deleteClasseById };
+module.exports = { addClasse, addClasses, getClassesByEnterpriseId, updateClasse, addMatiersToClasse, deleteClasseById };

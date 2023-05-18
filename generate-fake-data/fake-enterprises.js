@@ -4,29 +4,17 @@ require("dotenv").config();
 
 const Enterprise = require("../models/Enterprise.js");
 
+
 mongoose
   .connect(process.env.DATA_BASE_URL)
-  .then(() => {
+  .then(async (dbConnection) => {
     console.log("connection with database success...");
+    await generateFakeEnterprises(+process.argv[2]);
+    dbConnection.disconnect();
   })
   .catch((error) => {
     console.log(error["message"]);
   });
-
-
-
-
-//---------------------------------------------------------------------------------------------generate random hex value and return it as a string
-const randomHexValue = (length) => {
-  const hexValidChars = "1234567890abcdef";
-  const hexChars = [];
-  for(let i = 0; i < length; i++) {
-    hexChars.push(hexValidChars[Math.trunc(Math.random() * hexValidChars.length)]);
-  }
-  return hexChars.join('');
-}
-
-
 
 
 const generateFakeEnterprises = async (number) => {
@@ -67,11 +55,10 @@ const generateFakeEnterprises = async (number) => {
       enterprises.push(newFakeEnter);
     }
 
-    console.log(enterprises);
     await Enterprise.insertMany(enterprises);
+    console.log("-".repeat(60), "fake-inserted-enterprises", "-".repeat(60), "\n", enterprises, "\n", "-".repeat(120));
+
   } catch (error) {
     console.log(error["message"]);
   }
 };
-
-generateFakeEnterprises(+process.argv[2]);

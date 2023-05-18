@@ -1,9 +1,12 @@
 const express = require("express");
 const router = express.Router();
-const { addClasse, getClassesByEnterpriseId, updateClasse, addMatiersToClasse, deleteClasseById } = require('../controllers/classeControllers.js');
+const { addClasse, addClasses, getClassesByEnterpriseId, updateClasse, addMatiersToClasse, deleteClasseById } = require('../controllers/classeControllers.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classe
 router.post("/add-classe", addClasse);
+
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classes
+router.post("/add-classes", addClasses);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-classes
 router.get("/get-enterprise-classes/:enterpriseId", getClassesByEnterpriseId);

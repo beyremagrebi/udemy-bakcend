@@ -6,10 +6,13 @@ require("dotenv").config();
 
 const User = require("../models/User.js");
 
+
 mongoose
   .connect(process.env.DATA_BASE_URL)
-  .then(() => {
+  .then(async (dbConnection) => {
     console.log("connection with database success...");
+    await generateRandomUsers(+process.argv[2], process.argv[3]);
+    dbConnection.disconnect();
   })
   .catch((error) => {
     console.log(error["message"]);
@@ -32,7 +35,7 @@ const generateRandomUsers = async (number, role) => {
         password: await bcrypt.hash(phoneNumber, 12),
         stateZip: faker.location.zipCode(),
         enterprise: faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
-        role: role !== undefined ? role : ["enterprise-admin", "admin", "editor", "viewer", "formateur", "student"][faker.number.int({ max: 5 })],
+        role: role !== undefined ? role : ["enterprise-admin", "admin", "editor", "instructor", "student"][faker.number.int({ max: 4 })],
         siteWeb: faker.internet.url(),
         datePaiement: faker.date.recent({ days: 90 }),
         dateProchainPaiment: faker.date.future({ days: 30 }),
@@ -60,13 +63,10 @@ const generateRandomUsers = async (number, role) => {
       users.push(newFakeUser);
     }
 
-    console.log(users);
     await User.insertMany(users);
+    console.log("-".repeat(60), "fake-inserted-users", "-".repeat(60), "\n", users, "\n", "-".repeat(120));
 
   } catch (error) {
     console.log(error["message"]);
   }
 }
-
-
-generateRandomUsers(+process.argv[2], process.argv[3]);
