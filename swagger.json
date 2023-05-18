@@ -186,6 +186,28 @@
         }
       }
     },
+    "/logout": {
+      "delete": {
+        "tags": ["Authentification"],
+        "summary": "logout the user using his access token",
+        "responses": {
+          "200": {
+            "description": "logged out sucessfully"
+          },
+          "400": {
+            "description": "user already logged out"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
 
     "/add-entreprises": {
       "post": {
