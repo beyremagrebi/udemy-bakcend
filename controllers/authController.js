@@ -1,214 +1,238 @@
-const crypto = require('crypto');
-const jwt = require('jsonwebtoken');
-const mongoose = require('mongoose');
-const nodemailer = require('nodemailer');
-const bcrypt = require('bcryptjs');
+const crypto = require("crypto");
+const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
+const nodemailer = require("nodemailer");
+const bcrypt = require("bcryptjs");
 
+const User = require("../models/User.js");
+const Token = require("../models/Token.js");
+const UserRefreshToken = require("../models/UserRefreshToken.js");
+const generateTokens = require("../utils/generateTokens.js");
+const verifyRefreshToken = require("../utils/verifyRefreshToken.js");
+const { emitStatus } = require("../utils/socket.js");
 
-const User = require('../models/User.js');
-const Token = require('../models/Token.js');
-const UserRefreshToken = require('../models/UserRefreshToken.js');
-const generateTokens = require('../utils/generateTokens.js');
-const verifyRefreshToken = require('../utils/verifyRefreshToken.js');
-
-const sendEmail = require('../utils/nodemailer.js');
-
+const sendEmail = require("../utils/nodemailer.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res, next) => {
-    // https://dev.to/cyberwolves/jwt-authentication-with-access-tokens-refresh-tokens-in-node-js-5aa9
+  // https://dev.to/cyberwolves/jwt-authentication-with-access-tokens-refresh-tokens-in-node-js-5aa9
 
-    const { email, password, stayConnected } = req.body; // to do ( handle the stayConnected variable )
-    try {
-
-        let existingUser = undefined;
-        existingUser = await User.findOne({ email: email });
-        if(!existingUser) {
-            // email does not exist in the database
-            return res.status(401).json({
-                message: 'invalid credentials'
-            });
-        }
-
-        
-        // verifiy password with bcrypt...
-        if(!(await bcrypt.compare(password, existingUser['password']))) {
-            return res.status(401).json({
-                message: 'invalid credentials'
-            });
-        }
-
-        const { accessToken, refreshToken } = await generateTokens(existingUser);
-
-        res.status(200).json({
-            accessToken,
-            refreshToken,
-            message: 'user logged in successfully',
-        })
-    } catch (error) {
-        console.log(error.message);
-        return res.status(500).json({
-            error: true,
-            message: 'Internal Server Error',
-        });
+  const { email, password, stayConnected } = req.body; // to do ( handle the stayConnected variable )
+  try {
+    let existingUser = await User.findOne({ email: email });
+    if (!existingUser) {
+      // email does not exist in the database
+      return res.status(401).json({
+        message: "invalid credentials",
+      });
     }
 
+    // Verify password with bcrypt...
+    if (!(await bcrypt.compare(password, existingUser["password"]))) {
+      return res.status(401).json({
+        message: "invalid credentials",
+      });
+    }
+
+    if ((existingUser.firstLogin === 0) & (existingUser.etat === "enAttente")) {
+      existingUser.etat = "active";
+      existingUser.firstLogin = 1;
+      await existingUser.save();
+    } else if (
+      existingUser.firstLogin !== 0 &&
+      existingUser.etat === "desactive"
+    ) {
+      return res.status(400).json({ message: "your account is disabled" });
+    }
+    const { accessToken, refreshToken } = await generateTokens(existingUser);
+
+    // emit the users status with socket io
+    emitStatus(existingUser._id, "enligne");
+    console.log(socket);
+
+    res.status(200).json({
+      accessToken,
+      refreshToken,
+      message: "user logged in successfully",
+      isFirstLogin: !existingUser.accessToken,
+      etat: existingUser.etat,
+      status: "enligne",
+    });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({
+      error: true,
+      message: "Internal Server Error",
+    });
+  }
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------------DELETE /api/logout
 const logout = async (req, res, next) => {
-    const refreshToken = req.headers['authorization'] && req.headers['authorization'].split(' ')[1];
-    if(!refreshToken) {
-        return res.status(401).json({
-            message: 'you are unauthenticated, please provide a refresh token'
-        });
+  const refreshToken =
+    req.headers["authorization"] && req.headers["authorization"].split(" ")[1];
+  if (!refreshToken) {
+    return res.status(401).json({
+      message: "you are unauthenticated, please provide a refresh token",
+    });
+  }
+
+  // check and delete the userRefreshToken
+
+  // check and delete the userRefreshToken
+
+  try {
+    if (!(await UserRefreshToken.findOne({ refreshToken }))) {
+      return res.status(400).json({ message: "user already logged out" });
     }
+    const userId = UserRefreshToken.userId;
 
-    // check and delete the userRefreshToken
-
-    try {
-
-        if(!(await UserRefreshToken.findOne({ refreshToken }))) {
-            return res.status(400).json({ message: 'user already logged out'});
-        }
-
-        await UserRefreshToken.findOneAndDelete({ refreshToken });
-        return res.status(200).json({ message: 'logged out sucessfully'});
-
-    } catch (error) {
-        console.log(error.message);
-        return res.status(500).json({
-            message: 'Internal Server Error',
-        });
-    }
+    await UserRefreshToken.findOneAndDelete({ refreshToken });
+    emitStatus(userId, "offline");
+    return res
+      .status(200)
+      .json({ message: "logged out sucessfully", status: "offline" });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
 };
-
 
 //------------------------------------------------------------------------------------------------------------------------------------------GET /api/refresh-token
 const refreshAccessToken = (req, res, next) => {
-    // get a new access token endpoint
-    try {
-
-        const refreshToken = req.headers['authorization'] && req.headers['authorization'].split(' ')[1];
-        if(!refreshToken) {
-            return res.status(401).json({
-                message: 'you are unauthenticated'
-            });
-        }
-
-        verifyRefreshToken(refreshToken).then(({ payload }) => {
-            const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_KEY, { expiresIn: '15m'});
-            res.status(200).json({
-                accessToken,
-                message: 'access token refreshed successfully',
-            })
-        }).catch(error => {
-            res.status(400).json(error);
-        });
-    } catch (error) {
-        console.log(error.message);
-        return res.status(500).json({
-            error: true,
-            message: 'Internal Server Error',
-        });
+  // get a new access token endpoint
+  try {
+    const refreshToken =
+      req.headers["authorization"] &&
+      req.headers["authorization"].split(" ")[1];
+    if (!refreshToken) {
+      return res.status(401).json({
+        message: "you are unauthenticated",
+      });
     }
-}
+
+    verifyRefreshToken(refreshToken)
+      .then(({ payload }) => {
+        const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_KEY, {
+          expiresIn: "15m",
+        });
+        res.status(200).json({
+          accessToken,
+          message: "access token refreshed successfully",
+        });
+      })
+      .catch((error) => {
+        res.status(400).json(error);
+      });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({
+      error: true,
+      message: "Internal Server Error",
+    });
+  }
+};
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password
 const resetPasswordRequest = async (req, res, next) => {
-    // send the password reset link
+  // send the password reset link
 
-    try {
-        const { email } = req.body;
-        const user = await User.findOne({ email });
-        if(!user) {
-            return res.status(400).json({ message: "user with given email doesn't exist" });
-        }
-
-        let token = await Token.findOne({ userId: user['_id'] });
-
-        if(!token) {
-            token = await new Token({
-                userId: user['_id'],
-                token: crypto.randomBytes(32).toString('hex')
-            }).save();
-        }
-
-
-        const link = `${process.env.FRONT_BASE_URL}reset-password/${token['userId']}/${token['token']}`;
-        const transporter = nodemailer.createTransport({
-            service: "Gmail",
-            auth: {
-                user: process.env.EMAIL_ADDRESS,
-                pass: process.env.EMAIL_PASS
-            }
-        });
-
-        await transporter.sendMail({
-            from: process.env.EMAIL_ADDRESS,
-            to: email,
-            subject: 'link to change your square account password ',
-            html: `<h3> click to the link for reseting your password: <a href="${link}"> ${link} </a> </h3>`
-        });
-
-        res.status(200).json({
-            message: 'password reset link sent to your email account'
-        });
-
-    } catch (error) {
-        console.log(error.message);
-        res.status(500).json({
-            message: "Internal Server Error"
-        });
+  try {
+    const { email } = req.body;
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res
+        .status(400)
+        .json({ message: "user with given email doesn't exist" });
     }
 
+    let token = await Token.findOne({ userId: user["_id"] });
+
+    if (!token) {
+      token = await new Token({
+        userId: user["_id"],
+        token: crypto.randomBytes(32).toString("hex"),
+      }).save();
+    }
+
+    const link = `${process.env.FRONT_BASE_URL}reset-password/${token["userId"]}/${token["token"]}`;
+    const transporter = nodemailer.createTransport({
+      service: "Gmail",
+      auth: {
+        user: process.env.EMAIL_ADDRESS,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+
+    await transporter.sendMail({
+      from: process.env.EMAIL_ADDRESS,
+      to: email,
+      subject: "link to change your square account password ",
+      html: `<h3> click to the link for reseting your password: <a href="${link}"> ${link} </a> </h3>`,
+    });
+
+    res.status(200).json({
+      message: "password reset link sent to your email account",
+    });
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password/:userId/:token
 const resetPasswordVerification = async (req, res, next) => {
-    // reset user password verification
-    try {
-    
-        // check the if the comming userId is valid as a MongoDB ObjectId
-        if(!mongoose.isValidObjectId(req.params['userId'])) {
-            console.log('invalid userId: ', req.params['userId']);
-            return res.status(400).json({message: 'invalid link'});
-        }
-
-        const user = await User.findById(req.params['userId']);
-        if(!user) {
-            return res.status(400).json({message: 'invalid link'});
-        }
-
-        // check if the value of req.body.newPassword is empty...
-        if(req.body['newPassword'] && req.body['newPassword'].length < 8) {
-            return res.status(422).json({message: 'the length of the new password is under the minimum required length'});
-        }
-
-        const token = await Token.findOne({
-            userId: user['_id'],
-            token: req.params['token']
-        });
-
-        if(!token) {
-            return res.status(400).json({message: 'link invalid or expired'});
-        }
-
-        // the password changing part...
-        user['password'] = await bcrypt.hash(req.body['newPassword'], 12);
-        await user.save(); // save the new password changes
-        await Token.deleteOne({ _id: token['_id']}); // delete the token document in the database
-        res.status(200).json({message: 'password reset sucessfully.'});
-
-    } catch (error) {
-        console.log(error.message);
-        res.status(500).json({
-            message: "An error occured"
-        });
+  // reset user password verification
+  try {
+    // check the if the comming userId is valid as a MongoDB ObjectId
+    if (!mongoose.isValidObjectId(req.params["userId"])) {
+      console.log("invalid userId: ", req.params["userId"]);
+      return res.status(400).json({ message: "invalid link" });
     }
-}
 
+    const user = await User.findById(req.params["userId"]);
+    if (!user) {
+      return res.status(400).json({ message: "invalid link" });
+    }
 
+    // check if the value of req.body.newPassword is empty...
+    if (req.body["newPassword"] && req.body["newPassword"].length < 8) {
+      return res.status(422).json({
+        message:
+          "the length of the new password is under the minimum required length",
+      });
+    }
 
+    const token = await Token.findOne({
+      userId: user["_id"],
+      token: req.params["token"],
+    });
 
-module.exports = { login, logout, resetPasswordRequest, resetPasswordVerification, refreshAccessToken };
+    if (!token) {
+      return res.status(400).json({ message: "link invalid or expired" });
+    }
+
+    // the password changing part...
+    user["password"] = await bcrypt.hash(req.body["newPassword"], 12);
+    await user.save(); // save the new password changes
+    await Token.deleteOne({ _id: token["_id"] }); // delete the token document in the database
+    res.status(200).json({ message: "password reset sucessfully." });
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: "An error occured",
+    });
+  }
+};
+
+module.exports = {
+  login,
+  logout,
+  resetPasswordRequest,
+  resetPasswordVerification,
+  refreshAccessToken,
+};

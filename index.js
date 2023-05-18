@@ -7,7 +7,7 @@ const path = require("path");
 require("dotenv").config();
 const entrepriseRoutes = require("./routes/enterpriseRoutes.js");
 const authRoutes = require("./routes/authRoutes.js");
-const swaggerDocument = require("./swagger.json");
+const swaggerDocument = require("./swagger-aziz.json");
 const userRoutes = require("./routes/userRoutes");
 
 const salleRoute = require("./routes/salleRoute");
@@ -17,6 +17,8 @@ const postRoutes = require("./routes/postRoutes");
 
 const classeRoutes = require("./routes/classeRoutes.js");
 const matiereRoutes = require("./routes/matiereRoutes.js");
+const socketIO = require("socket.io");
+const configureSocket = require("./utils/socket");
 
 const app = express();
 
@@ -68,9 +70,16 @@ mongoose
   .connect(process.env.DATA_BASE_URL)
   .then(() => {
     console.log("connection with database success...");
-    app.listen(PORT, () =>
+    const server = app.listen(PORT, () =>
       console.log(`the application is running at port ${PORT}`)
     );
+    const io = socketIO(server);
+    io.on("connection", (socket) => {
+      console.log("socket is connected");
+      socket.on("disconnect", () => {
+        console.log("Socket disconnected");
+      });
+    });
   })
   .catch((error) => {
     console.log(error["message"]);
