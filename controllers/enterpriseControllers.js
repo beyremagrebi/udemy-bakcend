@@ -1,3 +1,5 @@
+const path = require("path");
+
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
@@ -130,6 +132,8 @@ const updateEnterpriseById = async (req, res, next) => {
   
   // only the super admin is authorized and the enterprise admin... (todo: authorization part...)
 
+
+  // this endpoint will recive a form-data... so we need to handle the array of users and posts with a diffirent way...
   try {
 
     if(!mongoose.isValidObjectId(req.params['id']) || !(await Enterprise.findById(req.params['id']))) {
@@ -137,7 +141,35 @@ const updateEnterpriseById = async (req, res, next) => {
       return res.status(400).json({message: 'invalid enterprise id'});
     }
 
-    const query = await Enterprise.findByIdAndUpdate(req.params['id'], req.body);
+    // the comming list of ObjectId is with this format "objectId1, objectId2, objectId3"  we should transform it to an array ["objectId1", "objectId2", "objectId3"]
+    
+    console.log(req.body);
+    delete req.body['serialNumber'];
+    req.body['users'] = req.body['users'] && req.body['users'].split(',');
+    req.body['posts'] = req.body['posts'] && req.body['posts'].split(',');
+    console.log(req.body);
+
+    const enterprise = await Enterprise.findByIdAndUpdate(req.params['id'], req.body);
+    
+
+    if(req.file) {
+      enterprise.logoUrl = req.file.path;
+      await enterprise.save();
+    }
+
+
+    /**
+    req.file = {
+      fieldname: 'logoUrl',
+      originalname: 'cambg_5.jpg',
+      encoding: '7bit',
+      mimetype: 'image/jpeg',
+      destination: 'C:\\square-project\\square-backend\\uploads',
+      filename: 'cambg_5-1684335494488-569496347.jpg',
+      path: 'C:\\square-project\\square-backend\\uploads\\cambg_5-1684335494488-569496347.jpg',
+      size: 118378
+    }
+    */
 
     res.status(200).json({message: 'enterprise updated successfully'});
 

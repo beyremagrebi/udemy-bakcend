@@ -53,15 +53,15 @@ const generateFakeEnterprises = async (number) => {
         ],
         postCode: faker.location.zipCode("####"),
         city: faker.location.city(),
-        enterpriseAdmin: randomHexValue(24), // generate random valid hex string with lenght of 24
+        enterpriseAdmin: faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), // generate random valid hex string with lenght of 24
         users: [
-          randomHexValue(24),
-          randomHexValue(24),
-          randomHexValue(24),
+          faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
+          faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
+          faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
         ],
-        posts: [randomHexValue(24),
-          randomHexValue(24),
-          randomHexValue(24)]
+        posts: [faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
+          faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
+          faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase()]
       };
 
       enterprises.push(newFakeEnter);

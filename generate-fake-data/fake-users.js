@@ -16,18 +16,6 @@ mongoose
   });
 
 
-  
-//---------------------------------------------------------------------------------------------generate random hex value and return it as a string
-// const randomHexValue = (length = 24) => {
-//   const hexValidChars = "1234567890abcdef";
-//   const hexChars = [];
-//   for(let i = 0; i < length; i++) {
-//     hexChars.push(hexValidChars[Math.trunc(Math.random() * hexValidChars.length)]);
-//   }
-//   return hexChars.join('');
-// }
-
-
 
 const generateRandomUsers = async (number, role) => {
   const users = [];

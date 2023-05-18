@@ -290,7 +290,7 @@
         "requestBody": {
           "description": "put the field that will be updated",
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/enterprise"
               }
@@ -1378,6 +1378,7 @@
           },
           "logoUrl": {
             "type": "string",
+            "format": "binary",
             "example": "some-url.com/proservices.png"
           },
           "siteWeb": {

@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { addEnterprises, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById } = require('../controllers/enterpriseControllers.js');
+const { upload } = require("../utils/multer.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
@@ -16,7 +17,7 @@ router.get("/get-enterprises", getAllEnterprises);
 router.get("/get-enterprise/:id", getEnterpriseById);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
-router.patch('/update-enterprise/:id', updateEnterpriseById);
+router.patch('/update-enterprise/:id', upload.single("logoUrl"), updateEnterpriseById);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /delete-enterprise/:id
 router.delete('/delete-enterprise/:id', deleteEnterpriseById);
