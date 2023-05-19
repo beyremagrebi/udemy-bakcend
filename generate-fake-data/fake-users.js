@@ -41,7 +41,7 @@ const generateRandomUsers = async (number, role) => {
         dateProchainPaiment: faker.date.future({ days: 30 }),
         montant: faker.number.float({ max: 10_000, min: 9 }).toString(),
         referenceFacture: faker.string.hexadecimal({ length: 20, prefix: '' }),
-        etat: faker.finance.transactionType(),
+        etat: ["enAttente", "active", "desactive"][faker.number.int({ max: 2 })],
         responsable: faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
         city: faker.location.city(),
         cin: faker.string.numeric(8),
@@ -59,6 +59,7 @@ const generateRandomUsers = async (number, role) => {
           },
         ],
         friends: [faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase()],
+        classes: [faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase()]
       }
       users.push(newFakeUser);
     }

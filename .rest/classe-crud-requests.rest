@@ -11,8 +11,10 @@ Content-Type: application/json
 
 {
     "name": "ESPRIT DEV MOBILE",
-    "students": ["64612b05f6ad2a9f533793fe"],
-    "matiers": ["64634c413a41609475179241", "64634ca83a41609475179243", "64634cc53a41609475179245"],
+    "type": "online",
+    "students": [],
+    "instructors": [],
+    "matiers": [],
     "enterpriseId": "645cece413e40458cf5e9f97"
 }
 
@@ -24,26 +26,34 @@ Content-Type: application/json
 [
     {
         "name": "ESPRIT FRONTEND DEV",
-        "students": ["64612b05f6ad2a9f533793fe"],
-        "matiers": ["64634c413a41609475179241", "64634ca83a41609475179243", "64638413708cd164252fabcf"],
+        "type": "online",
+        "students": [],
+        "instructors": [],
+        "matiers": [],
         "enterpriseId": "645cece413e40458cf5e9f97"
     },
     {
         "name": "ESPRIT DEVOPS",
-        "students": ["64612b05f6ad2a9f533793fe"],
-        "matiers": ["64634c413a41609475179241", "64634ca83a41609475179243", "64638413708cd164252fabcf"],
+        "type": "online",
+        "students": [],
+        "instructors": [],
+        "matiers": [],
         "enterpriseId": "645cece413e40458cf5e9f97"
     },
     {
         "name": "ESPRIT BACKEND DEV",
-        "students": ["64612b05f6ad2a9f533793fe"],
-        "matiers": ["64634c413a41609475179241", "64634ca83a41609475179243", "64638413708cd164252fabcf"],
+        "type": "online",
+        "students": [],
+        "instructors": [],
+        "matiers": [],
         "enterpriseId": "645cece413e40458cf5e9f97"
     },
     {
         "name": "ESPRIT AI",
-        "students": ["64612b05f6ad2a9f533793fe"],
-        "matiers": ["64634c413a41609475179241", "64634ca83a41609475179243", "64638413708cd164252fabcf"],
+        "type": "online",
+        "students": [],
+        "instructors": [],
+        "matiers": [],
         "enterpriseId": "645cece413e40458cf5e9f97"
     }
 ]
@@ -66,15 +76,25 @@ Content-Type: application/json
 }
 
 ###----------------------------------------------------------------------------------------------------------------------------------ADD A LIST OF `MATIERES` TO A CLASSE
-PATCH {{host}}/add-matiers-to-classe/64634bf63a4160947517923e
+PATCH {{host}}/add-matiers-to-classe/646650f0cbb1791c75c13f5e
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "matiers": ["64634c413a41609475179241", "64634ca83a41609475179243", "64634cc53a41609475179245", "6462698a8815d0b63e65265a"]
+    "matiers": ["646745ed05bc1a29154a3595", "646745ee05bc1a29154a35a8", "646745ee05bc1a29154a35bb", "646745ee05bc1a29154a35ce"]
+}
+
+
+###----------------------------------------------------------------------------------------------------------------------------------ADD A LIST OF INSTRUCTORS TO A CLASSE
+PATCH {{host}}/add-instructors-to-classe/646650f0cbb1791c75c13f5e
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "instructors": ["6467443658311180fa4e40cd", "6467443658311180fa4e40cf", "6467443658311180fa4e40d1", "6467443658311180fa4e40d3", "6467443658311180fa4e40d5", "646738d50e81da068dc8a52b"]
 }
 
 
 ###----------------------------------------------------------------------------------------------------------------------------------DELETE A CLASSE BY HIS ID
-DELETE {{host}}/delete-classe/64634bf63a4160947517923e
+DELETE {{host}}/delete-classe/646650f0cbb1791c75c13f5e
 Authorization: Bearer {{token}}

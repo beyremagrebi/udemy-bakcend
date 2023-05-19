@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Matiere = require("../models/Matiere.js");
 const Enterprise = require("../models/Enterprise.js");
 const Classe = require("../models/Classe.js");
+const User = require("../models/User.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-matiere
@@ -14,12 +15,14 @@ const addMatiere = async (req, res, next) => {
 
     const name = req.body['name'];
     const coeff = req.body['coeff'];
+    const status = req.body['status'];
+    const instructors = req.body['instructors'];
     const classes = req.body['classes'];
     const enterpriseId = req.body['enterpriseId'];
 
 
 
-    const newMatiere = new Matiere({ name, coeff, enterpriseId });
+    const newMatiere = new Matiere({ name, coeff, status, enterpriseId });
     await newMatiere.save();
 
     const invalidClassesIds = new Set();
@@ -35,8 +38,23 @@ const addMatiere = async (req, res, next) => {
         }
       }
     }
+
+    const invalidInstructorsIds = new Set();
+    if(instructors) {
+      for(const instructorId of instructors) {
+        const instructor = await User.findById(instructorId);
+        if(instructor) {
+          newMatiere.instructors.push(instructorId);
+          instructor.matiers.push(newMatiere['_id']);
+          await instructor.save();
+        } else {
+          invalidInstructorsIds.add(instructorId);
+        }
+      }
+    }
+
     await newMatiere.save();
-    return res.status(200).json({message: "matiere added successfully...", invalidClassesIds: Array.from(invalidClassesIds)});
+    return res.status(200).json({message: "matiere added successfully...", invalidClassesIds: Array.from(invalidClassesIds), invalidInstructorsIds: Array.from(invalidInstructorsIds)});
 
   } catch (error) {
     console.log(error.message);
@@ -56,14 +74,17 @@ const addMatieres = async (req, res, next) => {
     const matieres = req.body;
 
     const invalidClassesIds = new Set();
+    const invalidInstructorsIds = new Set();
 
     for(const matiere of matieres) {
       const name = matiere['name'];
       const coeff = matiere['coeff'];
+      const status = matiere['status'];
+      const instructors = matiere['instructors'];
       const classes = matiere['classes'];
       const enterpriseId = matiere['enterpriseId'];
 
-      const newMatiere = new Matiere({ name, coeff, enterpriseId });
+      const newMatiere = new Matiere({ name, coeff, status, enterpriseId });
       await newMatiere.save();
 
       if(classes) {
@@ -78,11 +99,26 @@ const addMatieres = async (req, res, next) => {
           }
         }
       }
+
+      
+      if(instructors) {
+        for(const instructorId of instructors) {
+          const instructor = await User.findById(instructorId);
+          if(instructor) {
+            newMatiere.instructors.push(instructorId);
+            instructor.matiers.push(newMatiere['_id']);
+            await instructor.save();
+          } else {
+            invalidInstructorsIds.add(instructorId);
+          }
+        }
+      }
+
       
       await newMatiere.save();
     }
 
-    return res.status(200).json({message: "matieres added successfully...", invalidClassesIds: Array.from(invalidClassesIds)});
+    return res.status(200).json({ message: "matieres added successfully...", invalidClassesIds: Array.from(invalidClassesIds), invalidInstructorsIds: Array.from(invalidInstructorsIds) });
 
   } catch (error) {
     console.log(error.message);
@@ -136,6 +172,7 @@ const updateMatiere = async (req, res, next) => {
     }
 
     delete req.body['classes'];
+    delete req.body['instructors'];
 
     await Matiere.findByIdAndUpdate(matiereId, req.body);
 

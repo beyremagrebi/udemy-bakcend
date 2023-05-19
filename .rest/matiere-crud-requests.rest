@@ -13,7 +13,9 @@ Content-Type: application/json
 {
     "name": "AI",
     "coeff": 4,
-    "classes": ["64634428bd13763322e2681f", "64638044b853fc24c1b5e179"],
+    "status": true,
+    "instructors": ["6467443658311180fa4e40cd", "6467443658311180fa4e40cf", "6467443658311180fa4e40d1", "6467443658311180fa4e40d3", "6467443658311180fa4e40d5", "646738d50e81da068dc8a52b"],
+    "classes": ["646650f0cbb1791c75c13f5e"],
     "enterpriseId": "{{enterpriseId}}"
 }
 
@@ -27,27 +29,35 @@ Content-Type: application/json
 
 [
     {
-        "name": "AI",
+        "name": "python",
         "coeff": 3,
-        "classes": ["6466284862250e9625433602", "64638044b853fc24c1b5e179"],
+        "status": true,
+        "instructors": ["6467443658311180fa4e40cd", "6467443658311180fa4e40cf", "6467443658311180fa4e40d1", "6467443658311180fa4e40d3", "6467443658311180fa4e40d5", "646738d50e81da068dc8a52b"],
+        "classes": [],
         "enterpriseId": "{{enterpriseId}}"
     },
     {
-        "name": "AI",
+        "name": "python algorithm & datastructures",
         "coeff": 3,
-        "classes": ["6466284862250e9625433602", "64638044b853fc24c1b5e179"],
+        "status": true,
+        "instructors": ["6467443658311180fa4e40cd", "6467443658311180fa4e40cf", "6467443658311180fa4e40d1", "6467443658311180fa4e40d3", "6467443658311180fa4e40d5", "646738d50e81da068dc8a52b"],
+        "classes": [],
         "enterpriseId": "{{enterpriseId}}"
     },
     {
-        "name": "AI",
+        "name": "django",
         "coeff": 3,
-        "classes": ["6466284862250e9625433602", "64638044b853fc24c1b5e179"],
+        "status": true,
+        "instructors": ["6467443658311180fa4e40cd", "6467443658311180fa4e40cf", "6467443658311180fa4e40d1", "6467443658311180fa4e40d3", "6467443658311180fa4e40d5", "646738d50e81da068dc8a52b"],
+        "classes": [],
         "enterpriseId": "{{enterpriseId}}"
     },
     {
-        "name": "AI",
+        "name": "fast-api",
         "coeff": 3,
-        "classes": ["6466284862250e9625433602", "64638044b853fc24c1b5e179"],
+        "status": true,
+        "instructors": ["6467443658311180fa4e40cd", "6467443658311180fa4e40cf", "6467443658311180fa4e40d1", "6467443658311180fa4e40d3", "6467443658311180fa4e40d5", "646738d50e81da068dc8a52b"],
+        "classes": [],
         "enterpriseId": "{{enterpriseId}}"
     }
 ]
@@ -62,15 +72,15 @@ Authorization: Bearer {{token}}
 
 
 ###----------------------------------------------------------------------------------------------------------------------------------UPDATE A MATIERES BY HERE ID
-PATCH {{host}}/update-matiere/64624547e3f8c97fc5aff62b
+PATCH {{host}}/update-matiere/646745ed05bc1a29154a3595
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "name": "matiere_n°130_name",
-    "coeff": 1,
+    "name": "Python3",
+    "coeff": 4,
     # "classes": ["classesId"],
-    "enterpriseId": "645e2d557fed77cb12b9e950"
+    "enterpriseId": "6464eeb15e83518a2ae98291"
 }
 
 

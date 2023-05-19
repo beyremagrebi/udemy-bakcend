@@ -54,7 +54,10 @@ const userSchema = new Schema({
       status: { type: String, enum: ["pending", "accepted", "rejected"] },
     },
   ],
-  friends: [{ type: mongoose.Types.ObjectId, ref: "User" }],
+  friends: [ { type: mongoose.Types.ObjectId, ref: "User" } ],
+  // in case that our user is an instructor he needs an array of the classes that he teach them...
+  classes: [ { type: mongoose.Types.ObjectId, ref: "Classe" } ],
+  matiers: [ { type: mongoose.Types.ObjectId, ref: "Matiere" } ]
 });
 
 module.exports = mongoose.model("User", userSchema);

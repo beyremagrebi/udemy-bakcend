@@ -2,8 +2,10 @@ const mongoose = require("mongoose");
 
 
 const classeSchema = new mongoose.Schema({
-  name: { type: String, },  
+  name: { type: String, },
+  type: { type: String }, // onsite or online 
   students: [{ type: mongoose.Types.ObjectId, ref: "User" }],
+  instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   matiers: [{type: mongoose.Types.ObjectId, ref: "Matiere" }],
   enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" }
 });
