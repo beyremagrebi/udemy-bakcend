@@ -15,11 +15,15 @@ const addClasse = async (req, res, next ) => {
   const students = req.body['students'];
   const instructors = req.body['instructors'];
   const matiers = req.body['matiers'];
-  const enterpriseId = req.body['enterpriseId'];
+  
 
 
   try {
     // (todo : authorization part...)
+
+    // the enterprise id should be retrived from the accessToken
+    const enterpriseId = req.user['enterprise'];
+
     const newClasse = new Classe({ name, type, students, instructors, enterpriseId });
     await newClasse.save();
 
@@ -58,6 +62,8 @@ const addClasses = async (req, res, next) => {
   try {
     // (todo : authorization part...)
 
+    const enterpriseId = req.user['enterprise'];
+
     let invalidMatiereIds = new Set();
     let invalidInstructorIds = new Set();
 
@@ -67,7 +73,6 @@ const addClasses = async (req, res, next) => {
       const students = classe['students'];
       const instructors = classe['instructors'];
       const matiers = classe['matiers'];
-      const enterpriseId = classe['enterpriseId'];
 
       const newClasse = new Classe({ name, type, enterpriseId });
       await newClasse.save();
@@ -151,6 +156,7 @@ const updateClasse = async (req, res, next) => {
 
     delete req.body['students'];
     delete req.body['matiers'];
+    delete req.body['enterpriseId'];
 
     await Classe.findByIdAndUpdate(classeId, req.body);
 

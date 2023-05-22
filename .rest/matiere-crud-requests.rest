@@ -1,22 +1,21 @@
 @host = http://127.0.0.1:4000/api
 # @host = https://square-backend.vercel.app/api
-@token = the-json-web-token-value...
+@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDY3NDQzNjU4MzExMTgwZmE0ZTQwY2QiLCJmaXJzdE5hbWUiOiJNYWtheWxhIiwibGFzdE5hbWUiOiJTbWl0aGFtIiwiZW1haWwiOiJSZXR0YTE2QGhvdG1haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMTYgMDggNDExIDUzOSIsImFkZHJlc3MiOiIzOTk5NiBHcmV0YSBIYXZlbiIsImltYWdlVXJsIjoiaHR0cHM6Ly9jbG91ZGZsYXJlLWlwZnMuY29tL2lwZnMvUW1kM1c1RHVoZ0hpckxIR1ZpeGk2Vjc2TGhDa1pVejZwbkZ0NUFKQml5dkh5ZS9hdmF0YXIvMTIzOS5qcGciLCJzdGF0ZVppcCI6IjczOTA0IiwiZW50ZXJwcmlzZSI6IjY0NjhhYjk2MDQ0MTg2ZGY1MmE0NDk1NCIsInJvbGUiOiJpbnN0cnVjdG9yIiwic2l0ZVdlYiI6Imh0dHBzOi8vZ3J1bXB5LW1hc29ucnkuaW5mby8iLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA0LTE1VDE1OjQ4OjI0Ljc5MVoiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyNC0wMS0yOFQxNjo1Nzo0NS41ODhaIiwibW9udGFudCI6Ijk0MTIuMzg2NDQ1MDk2OTI3IiwicmVmZXJlbmNlRmFjdHVyZSI6ImVFY2JjZUNGRUQyRDE2MkVCQzZGIiwiZXRhdCI6ImRlc2FjdGl2ZSIsInJlc3BvbnNhYmxlIjoiMmQyY2ViNzI2NWQ1MjRiZmFkMDVjYmJiIiwiY2l0eSI6IlZldW1idXJnaCIsImNpbiI6IjUyNDA1MjY3IiwiYmFuayI6IkNhcnJvbGwsIE8nQ29ubmVsbCBhbmQgSGlydGhlIiwiY25zc051bWJlciI6IjcwNDkxODg2NTM0NTk4MDUiLCJmaXJzdExvZ2luIjowLCJyaWIiOiIwMTY1NTM4MDExMTIzMjg3IiwicG9zdHMiOlsiMGZmYjlmZGFjZTBiNzZlYWRkMDJmZDFhIiwiZWVlYWQ5ZjBlNzA2NmVkZDQyMGRjM2ZmIiwiZWIzYmY2N2E3ZThkM2NlZTkzMWQwZDdiIl0sImxpa2VzIjpbImZhNmQ4YzRkZGJjNWNmODljMWM4NGQ1ZCIsImIyZmJhYTU3MWFmNmVkNWZlYzJjY2NlMCIsIjhmYjUxMzg2OGJlYmY4ZGY5MGRmYjI4YSJdLCJjb21tZW50cyI6WyJkMmU2ZTJlZTk1MzFjZGE3ZjNhNTRlY2YiLCI0NjlkZWMzNjBmNTFkZTgzZWZmOWVkY2EiLCI1ZjhjMjYyY2Q2YWVlMWExNzcyMWJmNmIiXSwiaW52aXRhdGlvbnMiOlt7InNlbmRlciI6ImRjZTk3MDdiMGIyYmUxZmE3ZjIzMGI1NSIsInJlY2VpdmVyIjoiMmMyZWRjNWRmYWNhNGVkYWNkNWRjMmRlIiwic3RhdHVzIjoicGVuZGluZyIsIl9pZCI6IjY0Njc0NDM2NTgzMTExODBmYTRlNDBjZSJ9XSwiZnJpZW5kcyI6WyJiZWNlMjZmYWJlOTc0ZWY2ZmRiMmZkOWMiLCJjYjRhMzhlMzE3Y2M3ZDI3M2ViNzkwNjMiLCI4NGI3YzI5Y2FlMWZkNWE5YTVhZmNiYmUiXSwiY2xhc3NlcyI6WyI2MDIzZGZjZmZhNzc3MGQzY2FkOWNjYmMiLCI5Y2VhMTNiMmI1ZGM3ZmRmZjQ5ZGFlZjAiLCJmYWM3YmM4ZjQwYmU0NDBiOGY2ZDBmMTMiXSwibWF0aWVycyI6WyI2NDY3NDRlMjA1YmMxYTI5MTU0YTM1ODAiLCI2NDY3NDVlZDA1YmMxYTI5MTU0YTM1OTUiLCI2NDY3NDVlZTA1YmMxYTI5MTU0YTM1YTgiLCI2NDY3NDVlZTA1YmMxYTI5MTU0YTM1YmIiLCI2NDY3NDVlZTA1YmMxYTI5MTU0YTM1Y2UiXSwiX192Ijo3LCJpYXQiOjE2ODQ3NDUwMjgsImV4cCI6MTY4NDc0NTkyOH0.tGO57WGBKOQ2l3VzenS0j_A977dB-ll1NVi-5xVtdM8
 @refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDVhMTk4OGY2MjhhOTAxZDAyZGYxNzUiLCJmaXJzdE5hbWUiOiJuaXphciIsImxhc3ROYW1lIjoiZmVyY2hpY2hpIiwiZW1haWwiOiJuaXphci5mZXJjaGljaGlAcHJvc2VydmljZXMtdHJhaW5pbmctY29tcGFueS5jb20iLCJwaG9uZU51bWJlciI6IjcwIDExMSAyMjIiLCJhZGRyZXNzIjoidGVjaG5vcG9sZSIsImltYWdlVXJsIjoicmFuZG9tLWltYWdlLXVybC5jb20vcGljdHVyZS5wbmciLCJzdGF0ZVppcCI6Ijg3NDU3NDUiLCJyb2xlIjoiZW50cmVwcmlzZSIsInNpdGVXZWIiOiJodHRwczovL3d3dy5lc3ByaXQudG4iLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA0LTA1VDAwOjAwOjAwLjAwMFoiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyMy0wNS0wNFQyMzowMDowMC4wMDBaIiwibW9udGFudCI6IjI1IDAwMCBEVCIsInJlZmVyZW5jZUZhY3R1cmUiOiJmYWN0dXJlLXJlZmVyZW5jZSIsImV0YXQiOiJyYW5kb20tZXRhdCIsIl9fdiI6MCwiaWF0IjoxNjgzOTA5Nzk2fQ.-BH7ITlGZJNnHBf0xIUYAItksFpnEyLzuhh4CDclz3o
 
 @enterpriseId = 645cece413e40458cf5e9f97
 
 ###----------------------------------------------------------------------------------------------------------------------------------ADD NEW "MATIERE"
 POST {{host}}/add-matiere
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
     "name": "AI",
     "coeff": 4,
     "status": true,
-    "instructors": ["6467443658311180fa4e40cd", "6467443658311180fa4e40cf", "6467443658311180fa4e40d1", "6467443658311180fa4e40d3", "6467443658311180fa4e40d5", "646738d50e81da068dc8a52b"],
-    "classes": ["646650f0cbb1791c75c13f5e"],
-    "enterpriseId": "{{enterpriseId}}"
+    "instructors": [],
+    "classes": []
 }
 
 
@@ -24,7 +23,7 @@ Content-Type: application/json
 
 ###----------------------------------------------------------------------------------------------------------------------------------ADD NEW "MATIERES"
 POST {{host}}/add-matieres
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 [
@@ -32,33 +31,29 @@ Content-Type: application/json
         "name": "python",
         "coeff": 3,
         "status": true,
-        "instructors": ["6467443658311180fa4e40cd", "6467443658311180fa4e40cf", "6467443658311180fa4e40d1", "6467443658311180fa4e40d3", "6467443658311180fa4e40d5", "646738d50e81da068dc8a52b"],
-        "classes": [],
-        "enterpriseId": "{{enterpriseId}}"
+        "instructors": [],
+        "classes": []
     },
     {
         "name": "python algorithm & datastructures",
         "coeff": 3,
         "status": true,
-        "instructors": ["6467443658311180fa4e40cd", "6467443658311180fa4e40cf", "6467443658311180fa4e40d1", "6467443658311180fa4e40d3", "6467443658311180fa4e40d5", "646738d50e81da068dc8a52b"],
-        "classes": [],
-        "enterpriseId": "{{enterpriseId}}"
+        "instructors": [],
+        "classes": []
     },
     {
         "name": "django",
         "coeff": 3,
         "status": true,
-        "instructors": ["6467443658311180fa4e40cd", "6467443658311180fa4e40cf", "6467443658311180fa4e40d1", "6467443658311180fa4e40d3", "6467443658311180fa4e40d5", "646738d50e81da068dc8a52b"],
-        "classes": [],
-        "enterpriseId": "{{enterpriseId}}"
+        "instructors": [],
+        "classes": []
     },
     {
         "name": "fast-api",
         "coeff": 3,
         "status": true,
-        "instructors": ["6467443658311180fa4e40cd", "6467443658311180fa4e40cf", "6467443658311180fa4e40d1", "6467443658311180fa4e40d3", "6467443658311180fa4e40d5", "646738d50e81da068dc8a52b"],
-        "classes": [],
-        "enterpriseId": "{{enterpriseId}}"
+        "instructors": [],
+        "classes": []
     }
 ]
 
@@ -67,23 +62,23 @@ Content-Type: application/json
 
 ###----------------------------------------------------------------------------------------------------------------------------------GET MATIERES BY ENTERPRISE ID
 GET {{host}}/get-enterprise-matieres/{{enterpriseId}}
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 
 
 
 ###----------------------------------------------------------------------------------------------------------------------------------UPDATE A MATIERES BY HERE ID
-PATCH {{host}}/update-matiere/646745ed05bc1a29154a3595
-Authorization: Bearer {{token}}
+PATCH {{host}}/update-matiere/646b2c4560db563cdfc9ac25
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
-    "name": "Python3",
-    "coeff": 4,
+    "name": "A-I",
+    "coeff": 2,
     # "classes": ["classesId"],
     "enterpriseId": "6464eeb15e83518a2ae98291"
 }
 
 
 ###----------------------------------------------------------------------------------------------------------------------------------DELETE `MATIERES` BY HERE ID
-DELETE {{host}}/delete-matiere/64634cc53a41609475179245
-Authorization: Bearer {{token}}
+DELETE {{host}}/delete-matiere/646b2c7e60db563cdfc9ac31
+Authorization: Bearer {{accessToken}}

@@ -48,7 +48,6 @@ const login = async (req, res, next) => {
 
     // emit the users status with socket io
     emitStatus(existingUser._id, "enligne");
-    console.log(socket);
 
     res.status(200).json({
       accessToken,
@@ -76,8 +75,6 @@ const logout = async (req, res, next) => {
       message: "you are unauthenticated, please provide a refresh token",
     });
   }
-
-  // check and delete the userRefreshToken
 
   // check and delete the userRefreshToken
 

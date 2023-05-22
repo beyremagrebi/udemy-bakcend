@@ -12,13 +12,12 @@ const addMatiere = async (req, res, next) => {
   try {
     // (todo : authorization part...)
 
-
     const name = req.body['name'];
     const coeff = req.body['coeff'];
     const status = req.body['status'];
     const instructors = req.body['instructors'];
     const classes = req.body['classes'];
-    const enterpriseId = req.body['enterpriseId'];
+    const enterpriseId = req.user['enterprise'];
 
 
 
@@ -75,14 +74,15 @@ const addMatieres = async (req, res, next) => {
 
     const invalidClassesIds = new Set();
     const invalidInstructorsIds = new Set();
-
+    
+    const enterpriseId = req.user['enterprise'];
+    
     for(const matiere of matieres) {
       const name = matiere['name'];
       const coeff = matiere['coeff'];
       const status = matiere['status'];
       const instructors = matiere['instructors'];
       const classes = matiere['classes'];
-      const enterpriseId = matiere['enterpriseId'];
 
       const newMatiere = new Matiere({ name, coeff, status, enterpriseId });
       await newMatiere.save();
@@ -171,10 +171,10 @@ const updateMatiere = async (req, res, next) => {
       return res.status(400).json({message: 'invalid matiere id'});
     }
 
-    delete req.body['classes'];
-    delete req.body['instructors'];
+    const name = req.body['name'];
+    const coeff = req.body['coeff'];
 
-    await Matiere.findByIdAndUpdate(matiereId, req.body);
+    await Matiere.findByIdAndUpdate(matiereId, { name, coeff });
 
     res.status(200).json({ message: `matiere with id ${matiereId} updated successfully...`});
 

@@ -1,61 +1,8 @@
-const path = require("path");
-
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const User = require('../models/User.js');
 const Enterprise = require('../models/Enterprise.js');
-
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
-// const addEnterpriseAdmin = async (req, res, next) => {
-  
-//     // only the super admin is authorized to add a new entreprises... (todo : authorization part...)
-
-    
-//     try {
-
-//       let isEmailExist = undefined;
-//       // first step is to check if there is any other user with the same email or if the enterprise id is invalid
-//       isEmailExist = await User.findOne({ email: req.body['email'] });
-//       if(isEmailExist) {
-//         return res.status(401).json({
-//             message: "the email is alrady attached to an existing user account"
-//         });
-//       }
-
-//       // encryption of the password before we save it in the database
-//       const cryptedPassword = await bcrypt.hash(req.body['password'], 12);
-
-//       const newUser = new User({
-//         firstName: req.body['firstName'],
-//         lastName: req.body['lastName'],
-//         email: req.body['email'],
-//         phoneNumber: req.body['phoneNumber'],
-//         address: req.body['address'],
-//         imageUrl: req.body['imageUrl'],
-//         password: cryptedPassword,
-//         stateZip: req.body['stateZip'],
-//         enterprise: req.body['enterprise'],
-//         role: "enterprise-admin",
-//         siteWeb: req.body['siteWeb'],
-//         datePaiement: req.body['datePaiement'],
-//         dateProchainPaiment: req.body['dateProchainPaiment'],
-//         montant: req.body['montant'],
-//         referenceFacture: req.body['referenceFacture'],
-//         matriculeFiscal: req.body['matriculeFiscal'],
-//         etat: req.body['etat']
-//       });
-//       await newUser.save();
-//       res.status(201).json({
-//         message: "new entreprise admin added succussfully...",
-//       });
-//     } catch (error) {
-//       console.log(error.message);
-//       res.status(500).json({
-//         message: error.message,
-//       });
-//     }
-// };
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
@@ -103,10 +50,10 @@ const getAllEnterprises = async (req, res, next) => {
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise/:id
 const getEnterpriseById = async (req, res, next) => {
-  
+
   try {
     // only the super admin is authorized and the enterprise admin... (todo: authorization part...)
-    
+
     if(!mongoose.isValidObjectId(req.params['id'])) {
       return res.status(400).json({message: 'invalid enterprise id'});
     }
@@ -118,7 +65,6 @@ const getEnterpriseById = async (req, res, next) => {
     } else {
       return res.status(400).json({message: 'there is no enterprise with the given id'});
     }
-
 
   } catch (error) {
     console.log(error['message']);
@@ -141,7 +87,7 @@ const updateEnterpriseById = async (req, res, next) => {
       return res.status(400).json({message: 'invalid enterprise id'});
     }
 
-    // the comming list of ObjectId is with this format "objectId1, objectId2, objectId3"  we should transform it to an array ["objectId1", "objectId2", "objectId3"]
+    // the comming list of ObjectId is with this format "objectId1,objectId2,objectId3"  we should transform it to an array ["objectId1", "objectId2", "objectId3"]
     
     console.log(req.body);
     delete req.body['serialNumber'];
@@ -153,7 +99,7 @@ const updateEnterpriseById = async (req, res, next) => {
     
 
     if(req.file) {
-      enterprise.logoUrl = req.file.path;
+      enterprise.logoUrl = req.file.filename;
       await enterprise.save();
     }
 

@@ -1,12 +1,13 @@
 @host = http://127.0.0.1:4000/api
 # @host = https://square-backend.vercel.app/api
 @token = the-json-web-token-value...
-@refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDVhMTk4OGY2MjhhOTAxZDAyZGYxNzUiLCJmaXJzdE5hbWUiOiJuaXphciIsImxhc3ROYW1lIjoiZmVyY2hpY2hpIiwiZW1haWwiOiJuaXphci5mZXJjaGljaGlAcHJvc2VydmljZXMtdHJhaW5pbmctY29tcGFueS5jb20iLCJwaG9uZU51bWJlciI6IjcwIDExMSAyMjIiLCJhZGRyZXNzIjoidGVjaG5vcG9sZSIsImltYWdlVXJsIjoicmFuZG9tLWltYWdlLXVybC5jb20vcGljdHVyZS5wbmciLCJzdGF0ZVppcCI6Ijg3NDU3NDUiLCJyb2xlIjoiZW50cmVwcmlzZSIsInNpdGVXZWIiOiJodHRwczovL3d3dy5lc3ByaXQudG4iLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA0LTA1VDAwOjAwOjAwLjAwMFoiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyMy0wNS0wNFQyMzowMDowMC4wMDBaIiwibW9udGFudCI6IjI1IDAwMCBEVCIsInJlZmVyZW5jZUZhY3R1cmUiOiJmYWN0dXJlLXJlZmVyZW5jZSIsImV0YXQiOiJyYW5kb20tZXRhdCIsIl9fdiI6MCwiaWF0IjoxNjgzOTA5Nzk2fQ.-BH7ITlGZJNnHBf0xIUYAItksFpnEyLzuhh4CDclz3o
+@accessToken  = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDY3NDQzNjU4MzExMTgwZmE0ZTQwY2QiLCJmaXJzdE5hbWUiOiJNYWtheWxhIiwibGFzdE5hbWUiOiJTbWl0aGFtIiwiZW1haWwiOiJSZXR0YTE2QGhvdG1haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMTYgMDggNDExIDUzOSIsImFkZHJlc3MiOiIzOTk5NiBHcmV0YSBIYXZlbiIsImltYWdlVXJsIjoiaHR0cHM6Ly9jbG91ZGZsYXJlLWlwZnMuY29tL2lwZnMvUW1kM1c1RHVoZ0hpckxIR1ZpeGk2Vjc2TGhDa1pVejZwbkZ0NUFKQml5dkh5ZS9hdmF0YXIvMTIzOS5qcGciLCJzdGF0ZVppcCI6IjczOTA0IiwiZW50ZXJwcmlzZSI6IjY0NjhhYjk2MDQ0MTg2ZGY1MmE0NDk1NCIsInJvbGUiOiJpbnN0cnVjdG9yIiwic2l0ZVdlYiI6Imh0dHBzOi8vZ3J1bXB5LW1hc29ucnkuaW5mby8iLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA0LTE1VDE1OjQ4OjI0Ljc5MVoiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyNC0wMS0yOFQxNjo1Nzo0NS41ODhaIiwibW9udGFudCI6Ijk0MTIuMzg2NDQ1MDk2OTI3IiwicmVmZXJlbmNlRmFjdHVyZSI6ImVFY2JjZUNGRUQyRDE2MkVCQzZGIiwiZXRhdCI6ImRlc2FjdGl2ZSIsInJlc3BvbnNhYmxlIjoiMmQyY2ViNzI2NWQ1MjRiZmFkMDVjYmJiIiwiY2l0eSI6IlZldW1idXJnaCIsImNpbiI6IjUyNDA1MjY3IiwiYmFuayI6IkNhcnJvbGwsIE8nQ29ubmVsbCBhbmQgSGlydGhlIiwiY25zc051bWJlciI6IjcwNDkxODg2NTM0NTk4MDUiLCJmaXJzdExvZ2luIjowLCJyaWIiOiIwMTY1NTM4MDExMTIzMjg3IiwicG9zdHMiOlsiMGZmYjlmZGFjZTBiNzZlYWRkMDJmZDFhIiwiZWVlYWQ5ZjBlNzA2NmVkZDQyMGRjM2ZmIiwiZWIzYmY2N2E3ZThkM2NlZTkzMWQwZDdiIl0sImxpa2VzIjpbImZhNmQ4YzRkZGJjNWNmODljMWM4NGQ1ZCIsImIyZmJhYTU3MWFmNmVkNWZlYzJjY2NlMCIsIjhmYjUxMzg2OGJlYmY4ZGY5MGRmYjI4YSJdLCJjb21tZW50cyI6WyJkMmU2ZTJlZTk1MzFjZGE3ZjNhNTRlY2YiLCI0NjlkZWMzNjBmNTFkZTgzZWZmOWVkY2EiLCI1ZjhjMjYyY2Q2YWVlMWExNzcyMWJmNmIiXSwiaW52aXRhdGlvbnMiOlt7InNlbmRlciI6ImRjZTk3MDdiMGIyYmUxZmE3ZjIzMGI1NSIsInJlY2VpdmVyIjoiMmMyZWRjNWRmYWNhNGVkYWNkNWRjMmRlIiwic3RhdHVzIjoicGVuZGluZyIsIl9pZCI6IjY0Njc0NDM2NTgzMTExODBmYTRlNDBjZSJ9XSwiZnJpZW5kcyI6WyJiZWNlMjZmYWJlOTc0ZWY2ZmRiMmZkOWMiLCJjYjRhMzhlMzE3Y2M3ZDI3M2ViNzkwNjMiLCI4NGI3YzI5Y2FlMWZkNWE5YTVhZmNiYmUiXSwiY2xhc3NlcyI6WyI2MDIzZGZjZmZhNzc3MGQzY2FkOWNjYmMiLCI5Y2VhMTNiMmI1ZGM3ZmRmZjQ5ZGFlZjAiLCJmYWM3YmM4ZjQwYmU0NDBiOGY2ZDBmMTMiXSwibWF0aWVycyI6WyI2NDY3NDRlMjA1YmMxYTI5MTU0YTM1ODAiLCI2NDY3NDVlZDA1YmMxYTI5MTU0YTM1OTUiLCI2NDY3NDVlZTA1YmMxYTI5MTU0YTM1YTgiLCI2NDY3NDVlZTA1YmMxYTI5MTU0YTM1YmIiLCI2NDY3NDVlZTA1YmMxYTI5MTU0YTM1Y2UiXSwiX192Ijo3LCJpYXQiOjE2ODQ3NDUwMjgsImV4cCI6MTY4NDc0NTkyOH0.tGO57WGBKOQ2l3VzenS0j_A977dB-ll1NVi-5xVtdM8
+@refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDY3NDQzNjU4MzExMTgwZmE0ZTQwY2QiLCJmaXJzdE5hbWUiOiJNYWtheWxhIiwibGFzdE5hbWUiOiJTbWl0aGFtIiwiZW1haWwiOiJSZXR0YTE2QGhvdG1haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMTYgMDggNDExIDUzOSIsImFkZHJlc3MiOiIzOTk5NiBHcmV0YSBIYXZlbiIsImltYWdlVXJsIjoiaHR0cHM6Ly9jbG91ZGZsYXJlLWlwZnMuY29tL2lwZnMvUW1kM1c1RHVoZ0hpckxIR1ZpeGk2Vjc2TGhDa1pVejZwbkZ0NUFKQml5dkh5ZS9hdmF0YXIvMTIzOS5qcGciLCJzdGF0ZVppcCI6IjczOTA0IiwiZW50ZXJwcmlzZSI6IjY0NjhhYjk2MDQ0MTg2ZGY1MmE0NDk1NCIsInJvbGUiOiJpbnN0cnVjdG9yIiwic2l0ZVdlYiI6Imh0dHBzOi8vZ3J1bXB5LW1hc29ucnkuaW5mby8iLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA0LTE1VDE1OjQ4OjI0Ljc5MVoiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyNC0wMS0yOFQxNjo1Nzo0NS41ODhaIiwibW9udGFudCI6Ijk0MTIuMzg2NDQ1MDk2OTI3IiwicmVmZXJlbmNlRmFjdHVyZSI6ImVFY2JjZUNGRUQyRDE2MkVCQzZGIiwiZXRhdCI6ImRlc2FjdGl2ZSIsInJlc3BvbnNhYmxlIjoiMmQyY2ViNzI2NWQ1MjRiZmFkMDVjYmJiIiwiY2l0eSI6IlZldW1idXJnaCIsImNpbiI6IjUyNDA1MjY3IiwiYmFuayI6IkNhcnJvbGwsIE8nQ29ubmVsbCBhbmQgSGlydGhlIiwiY25zc051bWJlciI6IjcwNDkxODg2NTM0NTk4MDUiLCJmaXJzdExvZ2luIjowLCJyaWIiOiIwMTY1NTM4MDExMTIzMjg3IiwicG9zdHMiOlsiMGZmYjlmZGFjZTBiNzZlYWRkMDJmZDFhIiwiZWVlYWQ5ZjBlNzA2NmVkZDQyMGRjM2ZmIiwiZWIzYmY2N2E3ZThkM2NlZTkzMWQwZDdiIl0sImxpa2VzIjpbImZhNmQ4YzRkZGJjNWNmODljMWM4NGQ1ZCIsImIyZmJhYTU3MWFmNmVkNWZlYzJjY2NlMCIsIjhmYjUxMzg2OGJlYmY4ZGY5MGRmYjI4YSJdLCJjb21tZW50cyI6WyJkMmU2ZTJlZTk1MzFjZGE3ZjNhNTRlY2YiLCI0NjlkZWMzNjBmNTFkZTgzZWZmOWVkY2EiLCI1ZjhjMjYyY2Q2YWVlMWExNzcyMWJmNmIiXSwiaW52aXRhdGlvbnMiOlt7InNlbmRlciI6ImRjZTk3MDdiMGIyYmUxZmE3ZjIzMGI1NSIsInJlY2VpdmVyIjoiMmMyZWRjNWRmYWNhNGVkYWNkNWRjMmRlIiwic3RhdHVzIjoicGVuZGluZyIsIl9pZCI6IjY0Njc0NDM2NTgzMTExODBmYTRlNDBjZSJ9XSwiZnJpZW5kcyI6WyJiZWNlMjZmYWJlOTc0ZWY2ZmRiMmZkOWMiLCJjYjRhMzhlMzE3Y2M3ZDI3M2ViNzkwNjMiLCI4NGI3YzI5Y2FlMWZkNWE5YTVhZmNiYmUiXSwiY2xhc3NlcyI6WyI2MDIzZGZjZmZhNzc3MGQzY2FkOWNjYmMiLCI5Y2VhMTNiMmI1ZGM3ZmRmZjQ5ZGFlZjAiLCJmYWM3YmM4ZjQwYmU0NDBiOGY2ZDBmMTMiXSwibWF0aWVycyI6WyI2NDY3NDRlMjA1YmMxYTI5MTU0YTM1ODAiLCI2NDY3NDVlZDA1YmMxYTI5MTU0YTM1OTUiLCI2NDY3NDVlZTA1YmMxYTI5MTU0YTM1YTgiLCI2NDY3NDVlZTA1YmMxYTI5MTU0YTM1YmIiLCI2NDY3NDVlZTA1YmMxYTI5MTU0YTM1Y2UiXSwiX192Ijo3LCJpYXQiOjE2ODQ1ODE0NTJ9.pTV4QV8npV9F97mIRebFa6VPX-WyvrCxTQz7BHK1zZo
 
 
 ###----------------------------------------------------------------------------------------------------------------------------------ADD NEW CLASSE
 POST {{host}}/add-classe
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -14,13 +15,12 @@ Content-Type: application/json
     "type": "online",
     "students": [],
     "instructors": [],
-    "matiers": [],
-    "enterpriseId": "645cece413e40458cf5e9f97"
+    "matiers": []
 }
 
 ###----------------------------------------------------------------------------------------------------------------------------------ADD NEW CLASSES
 POST {{host}}/add-classes
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 [
@@ -29,32 +29,28 @@ Content-Type: application/json
         "type": "online",
         "students": [],
         "instructors": [],
-        "matiers": [],
-        "enterpriseId": "645cece413e40458cf5e9f97"
+        "matiers": []
     },
     {
         "name": "ESPRIT DEVOPS",
         "type": "online",
         "students": [],
         "instructors": [],
-        "matiers": [],
-        "enterpriseId": "645cece413e40458cf5e9f97"
+        "matiers": []
     },
     {
         "name": "ESPRIT BACKEND DEV",
         "type": "online",
         "students": [],
         "instructors": [],
-        "matiers": [],
-        "enterpriseId": "645cece413e40458cf5e9f97"
+        "matiers": []
     },
     {
         "name": "ESPRIT AI",
         "type": "online",
         "students": [],
         "instructors": [],
-        "matiers": [],
-        "enterpriseId": "645cece413e40458cf5e9f97"
+        "matiers": []
     }
 ]
 

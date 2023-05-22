@@ -1,12 +1,13 @@
 const express = require("express");
 const router = express.Router();
 const { addClasse, addClasses, getClassesByEnterpriseId, updateClasse, addMatiersToClasse, addInstructorsToClasse, deleteClasseById } = require('../controllers/classeControllers.js');
+const verifyToken = require("../middlewares/guardAuth.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classe
-router.post("/add-classe", addClasse);
+router.post("/add-classe", verifyToken, addClasse);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classes
-router.post("/add-classes", addClasses);
+router.post("/add-classes", verifyToken, addClasses);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-classes
 router.get("/get-enterprise-classes/:enterpriseId", getClassesByEnterpriseId);

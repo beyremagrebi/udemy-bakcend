@@ -35,7 +35,7 @@ const generateRandomUsers = async (number, role) => {
         password: await bcrypt.hash(phoneNumber, 12),
         stateZip: faker.location.zipCode(),
         enterprise: faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
-        role: role !== undefined ? role : ["enterprise-admin", "admin", "editor", "instructor", "student"][faker.number.int({ max: 4 })],
+        role: role !== undefined ? role : ["super-admin", "commercial", "company-admin", "admin", "editor", "instructor", "student", "viewer"][faker.number.int({ max: 7 })],
         siteWeb: faker.internet.url(),
         datePaiement: faker.date.recent({ days: 90 }),
         dateProchainPaiment: faker.date.future({ days: 30 }),
