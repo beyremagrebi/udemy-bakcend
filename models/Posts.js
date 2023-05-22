@@ -7,7 +7,7 @@ const postSchema = new mongoose.Schema(
     description: { type: String },
     image: { type: String },
     comments: [{ type: mongoose.Types.ObjectId, ref: "Comment" }],
-    like: [{ type: mongoose.Types.ObjectId, ref: "User" }],
+    likes: [{ type: mongoose.Types.ObjectId, ref: "Like" }],
   },
   { timestamps: true }
 );

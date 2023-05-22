@@ -17,8 +17,6 @@ const postRoutes = require("./routes/postRoutes");
 
 const classeRoutes = require("./routes/classeRoutes.js");
 const matiereRoutes = require("./routes/matiereRoutes.js");
-const socketIO = require("socket.io");
-const configureSocket = require("./utils/socket");
 
 const app = express();
 
@@ -73,13 +71,6 @@ mongoose
     const server = app.listen(PORT, () =>
       console.log(`the application is running at port ${PORT}`)
     );
-    const io = socketIO(server);
-    io.on("connection", (socket) => {
-      console.log("socket is connected");
-      socket.on("disconnect", () => {
-        console.log("Socket disconnected");
-      });
-    });
   })
   .catch((error) => {
     console.log(error["message"]);

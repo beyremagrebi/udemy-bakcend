@@ -9,7 +9,6 @@ const Token = require("../models/Token.js");
 const UserRefreshToken = require("../models/UserRefreshToken.js");
 const generateTokens = require("../utils/generateTokens.js");
 const verifyRefreshToken = require("../utils/verifyRefreshToken.js");
-const { emitStatus } = require("../utils/socket.js");
 
 const sendEmail = require("../utils/nodemailer.js");
 
@@ -18,6 +17,7 @@ const login = async (req, res, next) => {
   // https://dev.to/cyberwolves/jwt-authentication-with-access-tokens-refresh-tokens-in-node-js-5aa9
 
   const { email, password, stayConnected } = req.body; // to do ( handle the stayConnected variable )
+
   try {
     let existingUser = await User.findOne({ email: email });
     if (!existingUser) {
@@ -37,18 +37,15 @@ const login = async (req, res, next) => {
     if ((existingUser.firstLogin === 0) & (existingUser.etat === "enAttente")) {
       existingUser.etat = "active";
       existingUser.firstLogin = 1;
+
       await existingUser.save();
     } else if (
-      existingUser.firstLogin !== 0 &&
+      existingUser.firstLogin > 0 &&
       existingUser.etat === "desactive"
     ) {
-      return res.status(400).json({ message: "your account is disabled" });
+      return res.status(403).json({ message: "your account is disabled" });
     }
     const { accessToken, refreshToken } = await generateTokens(existingUser);
-
-    // emit the users status with socket io
-    emitStatus(existingUser._id, "enligne");
-    console.log(socket);
 
     res.status(200).json({
       accessToken,
@@ -56,7 +53,6 @@ const login = async (req, res, next) => {
       message: "user logged in successfully",
       isFirstLogin: !existingUser.accessToken,
       etat: existingUser.etat,
-      status: "enligne",
     });
   } catch (error) {
     console.log(error.message);
@@ -88,10 +84,8 @@ const logout = async (req, res, next) => {
     const userId = UserRefreshToken.userId;
 
     await UserRefreshToken.findOneAndDelete({ refreshToken });
-    emitStatus(userId, "offline");
-    return res
-      .status(200)
-      .json({ message: "logged out sucessfully", status: "offline" });
+
+    return res.status(200).json({ message: "logged out sucessfully" });
   } catch (error) {
     console.log(error.message);
     return res.status(500).json({

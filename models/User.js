@@ -46,7 +46,6 @@ const userSchema = new Schema({
   firstLogin: { type: Number, required: true, default: 0 },
   rib: { type: String },
   posts: [{ type: mongoose.Types.ObjectId, ref: "Post" }],
-  likes: [{ type: mongoose.Types.ObjectId, ref: "Like" }],
   comments: [{ type: mongoose.Types.ObjectId, ref: "Comment" }],
   invitations: [
     {

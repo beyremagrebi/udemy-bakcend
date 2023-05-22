@@ -50,6 +50,10 @@
     {
       "name": "Social Media (Friend List) for Mobile",
       "description": "CRUD Operation for Social media"
+    },
+    {
+      "name": "Social Media (Posts) for Mobile",
+      "description": "CRUD Operation for Social media"
     }
   ],
   "paths": {
@@ -383,10 +387,10 @@
         ]
       }
     },
-    "/add-collaborators": {
+    "/add-users": {
       "post": {
         "tags": ["Users"],
-        "summary": "add a list of collaborators",
+        "summary": "add a list of users",
         "requestBody": {
           "description": "provide an array of objects that contain the list of collaborators information",
           "content": {
@@ -490,6 +494,48 @@
       "get": {
         "tags": ["Users"],
         "summary": "retrieves all users of a specific role for a given enterprise ID and returns them as a JSON response",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enterpriseId",
+            "description": "ID of the enterprise",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "description": "Role of the users to filter by",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response with the list of users"
+          },
+          "404": {
+            "description": "Enterprise not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/get-user-by-role/enAttente/{enterpriseId}?role={admin}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "retrieves all users of a specific role and the status is enAttente for a given enterprise ID and returns them as a JSON response",
         "parameters": [
           {
             "in": "path",
@@ -1364,6 +1410,402 @@
           }
         ]
       }
+    },
+    "/create-post": {
+      "post": {
+        "tags": ["Social Media (Posts) for Mobile"],
+        "summary": "add a post",
+        "requestBody": {
+          "description": "provide an object that contain post",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+                "$ref": "#/components/schemas/Posts"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Post created successfully"
+          },
+          "404": {
+            "description": "User or Entreprise not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/get-all-posts/{entrepriseId}": {
+      "get": {
+        "tags": ["Social Media (Posts) for Mobile"],
+        "summary": "retrieves all posts associated with a specific enterprise",
+        "parameters": [
+          {
+            "name": "entrepriseId",
+            "in": "path",
+            "description": "the entreprise id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get All Posts"
+          },
+          "404": {
+            "description": "Entreprise not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/post/{postId}": {
+      "get": {
+        "tags": ["Social Media (Posts) for Mobile"],
+        "summary": "Get post by id",
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "description": "the post id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "get a post by here id"
+          },
+          "400": {
+            "description": "Invalid post id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/update-post/{postId}": {
+      "patch": {
+        "tags": ["Social Media (Posts) for Mobile"],
+        "summary": "Update your post",
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "description": "the post id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Fields to update",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "$ref": "#/components/schemas/Posts"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Post updated successfully"
+          },
+          "404": {
+            "description": "post not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/delete-post/{postId}": {
+      "delete": {
+        "tags": ["Social Media (Posts) for Mobile"],
+        "summary": "Delete your post",
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "description": "the post id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "field userId to delete",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "$ref": "#/components/schemas/Posts"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Post deleted successfully"
+          },
+          "404": {
+            "description": "post not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/post/like": {
+      "post": {
+        "tags": ["Social Media (Posts) for Mobile"],
+        "summary": "Add Like in post",
+        "requestBody": {
+          "description": "porvide an object that contain the userId and the postId",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+                "$ref": "#/components/schemas/Likes"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "post liked successfully"
+          },
+          "404": {
+            "description": "post not found"
+          },
+          "400": {
+            "description": "You have already like the post"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/post/unlike": {
+      "post": {
+        "tags": ["Social Media (Posts) for Mobile"],
+        "summary": "Unlike a post",
+        "requestBody": {
+          "description": "porvide an object that contain the userId and the postId",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+                "$ref": "#/components/schemas/Likes"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "post unliked successfully"
+          },
+          "404": {
+            "description": "post not found"
+          },
+          "400": {
+            "description": "you have not liked the post"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/post/add-comment": {
+      "post": {
+        "tags": ["Social Media (Posts) for Mobile"],
+        "summary": "add a comment in post",
+        "requestBody": {
+          "description": "provide an object that contain comment",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+                "$ref": "#/components/schemas/Comments"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Comment added successfully"
+          },
+          "404": {
+            "description": "Post not found || User not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/comment/update-comment": {
+      "patch": {
+        "tags": ["Social Media (Posts) for Mobile"],
+        "summary": "Update Your comment",
+        "requestBody": {
+          "description": "porvide an object that contain the commentId & userId & content",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+                "$ref": "#/components/schemas/CommentUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Comment updated successfully"
+          },
+          "404": {
+            "description": "Comment not found"
+          },
+          "401": {
+            "description": "Unauthorized access"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/comment/delete-comment": {
+      "delete": {
+        "tags": ["Social Media (Posts) for Mobile"],
+        "summary": "Delete Your comment",
+        "requestBody": {
+          "description": "provide an object that contain the commentId & userId",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+                "$ref": "#/components/schemas/CommentUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Comment deleted successfully"
+          },
+          "404": {
+            "description": "Comment not found"
+          },
+          "401": {
+            "description": "Unauthorized access"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/posts/get-time-line-posts/{userId}/{entrepriseId}": {
+      "get": {
+        "tags": ["Social Media (Posts) for Mobile"],
+        "summary": "Get all posts",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "description": "the userId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entrepriseId",
+            "in": "path",
+            "description": "the entrepriseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get All Posts"
+          },
+          "404": {
+            "description": "User not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1730,6 +2172,78 @@
           "friendId": {
             "type": "string",
             "example": "645bc30b7ce1ae3726e53eb1"
+          }
+        }
+      },
+      "Posts": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "entrepriseId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "description": {
+            "type": "string",
+            "example": "this is the first post"
+          },
+          "image": {
+            "type": "string",
+            "example": "this is the first image"
+          }
+        }
+      },
+      "Likes": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "postId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          }
+        }
+      },
+      "Comments": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "postId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "content": {
+            "type": "string",
+            "example": "this is first comment"
+          }
+        }
+      },
+      "CommentUpdate": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "commentId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "content": {
+            "type": "string",
+            "example": "this is first comment"
           }
         }
       }

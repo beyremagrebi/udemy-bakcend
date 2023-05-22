@@ -16,12 +16,13 @@ const {
   getInvitationsByReceiver,
   removeFriend,
   updateUserPassword,
+  getUserByRoleStatus,
 } = require("../controllers/userController");
 const { upload } = require("../utils/multer");
 
 router.post("/add-entreprise-admin", addEntrepriseAdmin);
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
-router.post("/add-collaborators", addCollaborator);
+router.post("/add-users", addCollaborator);
 
 // --------------------------------------------------------------------------------------------------------------------------------------get request
 // get all users
@@ -31,6 +32,8 @@ router.get("/get-user/:id", getOneUser);
 // router.get("/users/:userId", getUserById);
 // get users by role
 router.get("/get-user-by-role/:enterpriseId", getUserByRole);
+// get user by role and the status : enAttente
+router.get("/get-user-by-role/enAttente/:enterpriseId", getUserByRoleStatus);
 // get users by pagination
 router.get("/entreprise/:id/users", getUsers); // /:id === entrepriseId
 

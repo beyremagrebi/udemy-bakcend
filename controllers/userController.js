@@ -8,6 +8,7 @@ const { default: mongoose } = require("mongoose");
 const bcrypt = require("bcryptjs");
 const nodemailer = require("nodemailer");
 const { upload } = require("../utils/multer.js");
+
 const path = require("path");
 
 let responseSent = false;
@@ -208,7 +209,7 @@ const addCollaborator = async (req, res, next) => {
       );
     }
 
-    res.status(201).json({ usersWithPassword, data });
+    res.status(201).json({ data });
   } catch (error) {
     // console.error(error);
     return next(new ErrorHandler(error.message, 500));
@@ -271,7 +272,6 @@ const getAllUsers = catchAsyncError(async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 });
-
 // ------------------------------------------find user with populate and without--------------------------------------------------------------------
 // get user by id
 
@@ -322,6 +322,39 @@ const getUserByRole = catchAsyncError(async (req, res, next) => {
       }
       return role.test(user.role);
     });
+    res.status(200).json(data);
+  } catch (error) {
+    return next(new ErrorHandler(error.message, 500));
+  }
+});
+
+// get the users have status enAttente
+
+const getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
+  const enterpriseId = req.params.enterpriseId;
+  const role = req.query.role; // Assuming the role value is passed in the query parameter
+  const status = "enAttente"; // Constant for status
+
+  try {
+    const enterprise = await Enterprise.findById(enterpriseId).populate(
+      "users"
+    );
+    // console.log(enterprise);
+    if (!enterprise || !enterprise.users) {
+      return res.status(404).json({ message: "Enterprise or users not found" });
+    }
+    const data = enterprise.users.filter((user) => {
+      if (user.role === role && user.etat === status) {
+        return true;
+      }
+      return false;
+    });
+    if (data.length === 0) {
+      return res.status(200).json({
+        message: `there is no list enAttente in this role : ${req.query.role}`,
+      });
+    }
+
     res.status(200).json(data);
   } catch (error) {
     return next(new ErrorHandler(error.message, 500));
@@ -578,6 +611,7 @@ const rejectInvitation = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
+// get invitation by sender
 const getAllIvitation = async (req, res, next) => {
   const { id } = req.params;
 
@@ -627,6 +661,7 @@ const getInvitationsByReceiver = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
+// remove friend from friends list
 const removeFriend = async (req, res, next) => {
   const { userId, friendId } = req.body;
 
@@ -676,4 +711,5 @@ module.exports = {
   getInvitationsByReceiver,
   removeFriend,
   updateUserPassword,
+  getUserByRoleStatus,
 };
