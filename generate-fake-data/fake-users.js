@@ -6,10 +6,13 @@ require("dotenv").config();
 
 const User = require("../models/User.js");
 
+
 mongoose
   .connect(process.env.DATA_BASE_URL)
-  .then(() => {
+  .then(async (dbConnection) => {
     console.log("connection with database success...");
+    await generateRandomUsers(+process.argv[2], process.argv[3]);
+    dbConnection.disconnect();
   })
   .catch((error) => {
     console.log(error["message"]);
@@ -32,13 +35,13 @@ const generateRandomUsers = async (number, role) => {
         password: await bcrypt.hash(phoneNumber, 12),
         stateZip: faker.location.zipCode(),
         enterprise: faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
-        role: role !== undefined ? role : ["enterprise-admin", "admin", "editor", "viewer", "formateur", "student"][faker.number.int({ max: 5 })],
+        role: role !== undefined ? role : ["super-admin", "commercial", "company-admin", "admin", "editor", "instructor", "student", "viewer"][faker.number.int({ max: 7 })],
         siteWeb: faker.internet.url(),
         datePaiement: faker.date.recent({ days: 90 }),
         dateProchainPaiment: faker.date.future({ days: 30 }),
         montant: faker.number.float({ max: 10_000, min: 9 }).toString(),
         referenceFacture: faker.string.hexadecimal({ length: 20, prefix: '' }),
-        etat: faker.finance.transactionType(),
+        etat: ["enAttente", "active", "desactive"][faker.number.int({ max: 2 })],
         responsable: faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
         city: faker.location.city(),
         cin: faker.string.numeric(8),
@@ -56,17 +59,15 @@ const generateRandomUsers = async (number, role) => {
           },
         ],
         friends: [faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase()],
+        classes: [faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase()]
       }
       users.push(newFakeUser);
     }
 
-    console.log(users);
     await User.insertMany(users);
+    console.log("-".repeat(60), "fake-inserted-users", "-".repeat(60), "\n", users, "\n", "-".repeat(120));
 
   } catch (error) {
     console.log(error["message"]);
   }
 }
-
-
-generateRandomUsers(+process.argv[2], process.argv[3]);

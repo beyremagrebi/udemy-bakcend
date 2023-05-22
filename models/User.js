@@ -14,16 +14,30 @@ const userSchema = new Schema({
   /**
    * the most important field that will identifiy the role of the user
    * it should take one of those values :
-   * - "super-admin" wich represent the super admin of the web application
-   * - "enterprise-admin" wich represent the entreprise admin
-   * - "collaborator"
-   * - "admin" wich represent a simple admin of an entreprise
-   * - "editor" wich represent an editor of an entreprise
-   * - "viewer"
-   * - "formateur"
+   * - "super-admin" [1] wich represent the super admin of the web application
+   * - "system-admin" [1..n] admin that have the right to add enterprises... and can not make crud operation to super-admin (comercial)
+   * - "enterprise-admin" [1] wich represent the entreprise admin
+   * - "collaborators" wich devise to two main roles:
+   *    - "admin" wich represent a simple admin of an entreprise
+   *    - "editor" wich represent an editor of an entreprise
+   * - "instructor"
    * - "student" wich represent a student in an entreprise
    */
-  role: { type: String, required: true },
+  role: {
+    type: String,
+    enum: [
+      "super-admin",
+      "commercial",
+      "company-admin",
+      "admin",
+      "editor",
+      "instructor",
+      "student",
+      "viewer",
+    ],
+    required: true,
+  },
+  // role: { type: String, required: true },
 
   // this fields represente the aditional information required for the user with the role of entreprise
   // in case that the role of the user is not an entreprise those field will be null.
@@ -55,6 +69,9 @@ const userSchema = new Schema({
     },
   ],
   friends: [{ type: mongoose.Types.ObjectId, ref: "User" }],
+  // in case that our user is an instructor he needs an array of the classes that he teach them...
+  classes: [{ type: mongoose.Types.ObjectId, ref: "Classe" }],
+  matiers: [{ type: mongoose.Types.ObjectId, ref: "Matiere" }],
 });
 
 module.exports = mongoose.model("User", userSchema);

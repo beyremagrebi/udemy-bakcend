@@ -75,8 +75,6 @@ const logout = async (req, res, next) => {
 
   // check and delete the userRefreshToken
 
-  // check and delete the userRefreshToken
-
   try {
     if (!(await UserRefreshToken.findOne({ refreshToken }))) {
       return res.status(400).json({ message: "user already logged out" });

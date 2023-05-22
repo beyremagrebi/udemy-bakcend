@@ -3,19 +3,31 @@ const mongoose = require("mongoose");
 const Classe = require('../models/Classe');
 const Enterprise = require("../models/Enterprise");
 const Matiere = require("../models/Matiere");
+const User = require("../models/User");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classe
 const addClasse = async (req, res, next ) => {
 
-  const { name, students, matiers, enterpriseId } = req.body;
+
+  const name = req.body['name'];
+  const type = req.body['type'];
+  const students = req.body['students'];
+  const instructors = req.body['instructors'];
+  const matiers = req.body['matiers'];
+  
+
 
   try {
     // (todo : authorization part...)
-    const newClasse = new Classe({ name, students, enterpriseId });
+
+    // the enterprise id should be retrived from the accessToken
+    const enterpriseId = req.user['enterprise'];
+
+    const newClasse = new Classe({ name, type, students, instructors, enterpriseId });
     await newClasse.save();
 
-    let invalidMatiereIds = [];
+    let invalidMatiereIds = new Set();
     if(matiers) {
       for(const matiereId of matiers) {
         const matiere = await Matiere.findById(matiereId);
@@ -24,13 +36,13 @@ const addClasse = async (req, res, next ) => {
           newClasse.matiers.push(matiereId);
           await matiere.save();
         } else {
-          invalidMatiereIds.push(matiereId);
+          invalidMatiereIds.add(matiereId);
         }
       }
     }
 
     await newClasse.save();
-    return res.status(201).json({message: "classe added successfully", invalidMatiereIds});
+    return res.status(201).json({message: "classe added successfully", invalidMatiereIds: Array.from(invalidMatiereIds)});
 
   } catch (error) {
 
@@ -41,6 +53,65 @@ const addClasse = async (req, res, next ) => {
 
   }
 };
+
+
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classes
+const addClasses = async (req, res, next) => {
+  const classes = req.body;
+
+  try {
+    // (todo : authorization part...)
+
+    const enterpriseId = req.user['enterprise'];
+
+    let invalidMatiereIds = new Set();
+    let invalidInstructorIds = new Set();
+
+    for(const classe of classes) {
+      const name = classe['name'];
+      const type = classe['type'];
+      const students = classe['students'];
+      const instructors = classe['instructors'];
+      const matiers = classe['matiers'];
+
+      const newClasse = new Classe({ name, type, enterpriseId });
+      await newClasse.save();
+
+      if(matiers) {
+        for(const matiereId of matiers) {
+          const matiere = await Matiere.findById(matiereId);
+          if(matiere) {
+            matiere.classes.push(newClasse['_id']);
+            newClasse.matiers.push(matiereId);
+            await matiere.save();
+          } else {
+            invalidMatiereIds.add(matiereId);
+          }
+        }
+      }
+
+      if(students) {
+        //... add students after id verification
+      }
+
+      if(instructors) {
+        //... add instructors after id verification
+      }
+
+      await newClasse.save();
+    }
+    
+    return res.status(201).json({message: "classe added successfully", "invalid-matiere-ids": Array.from(invalidMatiereIds), "invalid-instructors-ids": Array.from(invalidInstructorIds)});
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
+
+  
+}
 
 
 
@@ -85,6 +156,7 @@ const updateClasse = async (req, res, next) => {
 
     delete req.body['students'];
     delete req.body['matiers'];
+    delete req.body['enterpriseId'];
 
     await Classe.findByIdAndUpdate(classeId, req.body);
 
@@ -120,7 +192,8 @@ const addMatiersToClasse = async (req, res, next) => {
     }
 
 
-    let invalidMatiereIds = [];
+    let invalidMatiereIds = new Set();
+
     for(const matiereId of req.body['matiers']) {
       const matiere = await Matiere.findById(matiereId);
       if(matiere) {
@@ -128,16 +201,17 @@ const addMatiersToClasse = async (req, res, next) => {
         classe.matiers.push(matiereId);
         await matiere.save();
       } else {
-        invalidMatiereIds.push(matiereId);
+        invalidMatiereIds.add(matiereId);
       }
     }
+
 
     await classe.save();
 
     if(invalidMatiereIds.length === 0) {
       return res.status(200).json({ message: 'all matieres added with success to the classe with id ' + classeId});
     } else {
-      return res.status(400).json({ message: `all matieres added with success except this invalid matieres ids ${invalidMatiereIds}`, invalidMatiereIds});
+      return res.status(400).json({ message: `all matieres added with success except this invalid matieres ids ${invalidMatiereIds}`, invalidMatiereIds: Array.from(invalidMatiereIds)});
     }
 
   } catch (error) {
@@ -148,6 +222,56 @@ const addMatiersToClasse = async (req, res, next) => {
   }
 
 };
+
+
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-instructors-to-classe/:classId
+const addInstructorsToClasse = async (req, res, next) => {
+  const classeId = req.params['classeId'];
+  try {
+    // (todo : authorization part...)
+
+    if(!mongoose.isValidObjectId(classeId)) {
+      return res.status(400).json({message: 'invalid classe id'});
+    }
+
+    let classe = await Classe.findById({ '_id': classeId });
+    if (!classe) {
+      return res.status(400).json({message: 'invalid classe id'});
+    }
+    
+    if(!req.body['instructors'] || req.body['instructors'].length === 0) {
+      return res.status(400).json({ message: `please provide a list of a valid matieres ids`});
+    }
+
+    let invalidInstructorIds = new Set();
+ 
+    for(const instructorId of req.body['instructors']) {
+      const instructor = await User.findById(instructorId);
+      if(instructor) {
+        instructor.classes.push(classeId);
+        classe.instructors.push(instructorId);
+        await instructor.save();
+      } else {
+        invalidInstructorIds.add(instructorId);
+      }
+    }
+    
+    await classe.save();
+
+    if(invalidInstructorIds.length === 0) {
+      return res.status(200).json({ message: 'all instructors added with success to the classe with id ' + classeId});
+    } else {
+      return res.status(400).json({ message: `all instructors added with success except this invalid matieres ids ${invalidInstructorIds}`, invalidInstructorIds: Array.from(invalidInstructorIds)});
+    }
+
+
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({
+      message: error.message,
+    });
+  }
+}
 
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-classe/:classeId
@@ -182,6 +306,17 @@ const deleteClasseById = async (req, res, next) => {
       }
     }
 
+    const instructorIds = classe['instructors'];
+    for(const instructorId of instructorIds) {
+      const currentInstructor = await User.findById(instructorId);
+      if(currentInstructor) {
+        currentInstructor['classes'].pull(classeId);
+        await currentInstructor.save();
+      }
+    }
+
+
+
 
     // delete the classe...
     const { acknowledged, deletedCount } = await Classe.deleteOne({ '_id': classeId });
@@ -201,4 +336,4 @@ const deleteClasseById = async (req, res, next) => {
 }
 
 
-module.exports = { addClasse, getClassesByEnterpriseId, updateClasse, addMatiersToClasse, deleteClasseById };
+module.exports = { addClasse, addClasses, getClassesByEnterpriseId, updateClasse, addMatiersToClasse, addInstructorsToClasse, deleteClasseById };
