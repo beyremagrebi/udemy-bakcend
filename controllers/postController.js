@@ -57,12 +57,12 @@ exports.getAllPosts = async (req, res, next) => {
 
     // Retrieve the posts associated with the enterprise and populate the userId and comments fields
     const posts = await Post.find({ entrepriseId })
-      .populate("userId", "firstName lastName") // Populate the userId field with name and email
+      .populate("userId", "firstName lastName imageUrl") // Populate the userId field with name and email
       .populate({
         path: "comments",
         populate: {
           path: "userId",
-          select: "firstName lastName",
+          select: "firstName lastName imageUrl",
         },
       }); // Populate the comments field and its userId field with name and email
 
@@ -129,7 +129,7 @@ exports.updatePost = async (req, res, next) => {
 };
 exports.deletePost = async (req, res, next) => {
   const { postId } = req.params;
-  const { userId } = req.body; // Assuming the requesting user's ID is provided in the request body
+  const { userId } = req.body;
 
   try {
     const post = await Post.findById(postId);
@@ -138,23 +138,25 @@ exports.deletePost = async (req, res, next) => {
       return next(new ErrorHandler("Post not found", 404));
     }
 
-    // Check if the requesting user is the creator of the post
-    if (post.userId.toString() !== userId) {
+    // Check if the requesting user is the creator of the post or an admin
+    const user = await User.findById(userId);
+    if (!user) {
+      return next(new ErrorHandler("User not found", 404));
+    }
+
+    if (post.userId.toString() !== userId && user.role !== "admin") {
       return next(new ErrorHandler("Unauthorized access", 403));
     }
 
     // Remove the post reference from the user's posts array
-    const user = await User.findById(userId);
-    if (user) {
-      user.posts.pull(postId);
-      await user.save();
-    }
+    user.posts.pull(postId);
+    await user.save();
 
-    // Remove the post reference from the entreprise's posts array
-    const entreprise = await Enterprise.findById(post.entrepriseId);
-    if (entreprise) {
-      entreprise.posts.pull(postId);
-      await entreprise.save();
+    // Remove the post reference from the enterprise's posts array
+    const enterprise = await Enterprise.findById(post.entrepriseId);
+    if (enterprise) {
+      enterprise.posts.pull(postId);
+      await enterprise.save();
     }
 
     await post.deleteOne();
