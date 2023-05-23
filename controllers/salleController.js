@@ -3,8 +3,10 @@ const Salle = require("../models/Salle");
 const Departement = require("../models/Departement");
 const ErrorHandler = require("../utils/ErrorHandler");
 
-// create salle
-exports.createSalle = async (req, res, next) => {
+
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-salle
+const createSalle = async (req, res, next) => {
+  // create salle
   const { name, type, departement } = req.body;
 
   try {
@@ -32,9 +34,10 @@ exports.createSalle = async (req, res, next) => {
   }
 };
 
-// read all salles
 
-exports.getAllSalles = async (req, res, next) => {
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-sales
+const getAllSalles = async (req, res, next) => {
+  // read all salles
   try {
     const salles = await Salle.find({});
     res.status(200).json(salles);
@@ -43,9 +46,10 @@ exports.getAllSalles = async (req, res, next) => {
   }
 };
 
-// read one Salle
 
-exports.getOneSalle = async (req, res, next) => {
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-salle/:id
+const getOneSalle = async (req, res, next) => {
+  // read one Salle
   const { id } = req.params;
   try {
     const salle = await Salle.findById(id);
@@ -57,9 +61,11 @@ exports.getOneSalle = async (req, res, next) => {
   }
 };
 
-// update Salle
 
-exports.updateSalle = async (req, res, next) => {
+
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-salle/:id
+const updateSalle = async (req, res, next) => {
+  // update Salle
   const { id } = req.params;
   try {
     const updateSale = await Salle.findByIdAndUpdate(
@@ -79,9 +85,10 @@ exports.updateSalle = async (req, res, next) => {
   }
 };
 
-// delete salle
 
-exports.deleteSalle = async (req, res, next) => {
+//------------------------------------------------------------------------------------------------------------------------------------DELETE /departements/:departementId/salles/:id
+const deleteSalle = async (req, res, next) => {
+  // delete salle
   const { id, departementId } = req.params;
   try {
     const salle = await Salle.findById(id);
@@ -108,3 +115,6 @@ exports.deleteSalle = async (req, res, next) => {
     return next(new ErrorHandler("Internal server error", 500));
   }
 };
+
+
+module.exports = { createSalle, getAllSalles, getOneSalle, updateSalle, deleteSalle };

@@ -28,23 +28,20 @@ const addEnterprises = async (req, res, next) => {
       message: error['message']
     })
   }
-
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprises
 const getAllEnterprises = async (req, res, next) => {
+  
   // only the super admin is authorized to get all the enterprises... (todo : authorization part...)
 
   try {
-    
     const enterprises = await Enterprise.find();
     res.status(200).json(enterprises);
-
   } catch (error) {
     console.log(error['message']);
     res.status(500).json({message: 'internal server error'});
   }
-  
 };
 
 
@@ -102,20 +99,6 @@ const updateEnterpriseById = async (req, res, next) => {
       enterprise.logoUrl = req.file.filename;
       await enterprise.save();
     }
-
-
-    /**
-    req.file = {
-      fieldname: 'logoUrl',
-      originalname: 'cambg_5.jpg',
-      encoding: '7bit',
-      mimetype: 'image/jpeg',
-      destination: 'C:\\square-project\\square-backend\\uploads',
-      filename: 'cambg_5-1684335494488-569496347.jpg',
-      path: 'C:\\square-project\\square-backend\\uploads\\cambg_5-1684335494488-569496347.jpg',
-      size: 118378
-    }
-    */
 
     res.status(200).json({message: 'enterprise updated successfully'});
 
