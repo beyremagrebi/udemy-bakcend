@@ -5,7 +5,7 @@ module.exports = (err, req, res, next) => {
   err.message = err.message || "Internal server Error";
 
   // wrong mongodb id error
-  if (err.name === "Error") {
+  if (err.name === "ErrorCas") {
     const message = `Resources not found with this id..`;
     err = new ErrorHandler(message, 400);
   }

@@ -16,7 +16,7 @@ const responsableRoute = require("./routes/responsableRoutes");
 const postRoutes = require("./routes/postRoutes");
 
 const classeRoutes = require("./routes/classeRoutes.js");
-const matiereRoutes = require("./routes/matiereRoutes.js");
+const subjectRoutes = require("./routes/subjectRoutes.js");
 
 const app = express();
 
@@ -62,7 +62,7 @@ app.use("/api", responsableRoute); //-------------------------------------------
 app.use("/api", postRoutes); //----------------------------------------------------------------------- PUBLICATION ROUTES
 
 app.use("/api", classeRoutes); //--------------------------------------------------------------------- CLASSE ROUTES
-app.use("/api", matiereRoutes); //-------------------------------------------------------------------- `MATIERE` ROUTES
+app.use("/api", subjectRoutes); //-------------------------------------------------------------------- SUBJECT ROUTES
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //--------------------------- SWAGGER API DOCUMENTAION
 

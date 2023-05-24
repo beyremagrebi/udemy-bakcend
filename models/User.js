@@ -30,6 +30,7 @@ const userSchema = new Schema({
    * - "student" wich represent a student in an entreprise
    * - "responsable" wich represent responsable for group of students he can be a responsable of type (B2C or B2B)
    */
+  
   role: {
     type: String,
     enum: [
@@ -77,7 +78,7 @@ const userSchema = new Schema({
   friends: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   // in case that our user is an instructor he needs an array of the classes that he teach them...
   classes: [{ type: mongoose.Types.ObjectId, ref: "Classe" }],
-  matiers: [{ type: mongoose.Types.ObjectId, ref: "Matiere" }],
+  matiers: [{ type: mongoose.Types.ObjectId, ref: "Subject" }],
 });
 
 module.exports = mongoose.model("User", userSchema);

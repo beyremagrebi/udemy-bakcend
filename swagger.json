@@ -48,8 +48,8 @@
       "description": "CRUD Operation for Classes (groups of student)"
     },
     {
-      "name": "Matiere",
-      "description": "CRUD Operation for 'Matiere'"
+      "name": "Subject/Matiere",
+      "description": "CRUD Operation for Subject (Matiere)"
     }
   ],
   "paths": {
@@ -1239,16 +1239,16 @@
         ]
       }
     },
-    "/add-matiere": {
+    "/add-subject": {
       "post": {
-        "tags": ["Matiere"],
-        "summary": "add a new matiere",
+        "tags": ["Subject/Matiere"],
+        "summary": "add a new subject (matiere)",
         "requestBody": {
-          "description": "add a new matiere",
+          "description": "add a new subject (matiere)",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/matiere"
+                "$ref": "#/components/schemas/subject"
               }
             }
           },
@@ -1269,9 +1269,9 @@
         ]
       }
     },
-    "/get-enterprise-matieres/{enterpriseId}": {
+    "/get-enterprise-subjects/{enterpriseId}": {
       "get": {
-        "tags": ["Matiere"],
+        "tags": ["Subject/Matiere"],
         "summary": "get all matiere of an enterprise",
         "parameters": [
           {
@@ -1302,15 +1302,15 @@
         ]
       }
     },
-    "/update-matiere/{matiereId}": {
+    "/update-subject/{subjectId}": {
       "patch": {
-        "tags": ["Matiere"],
+        "tags": ["Subject/Matiere"],
         "summary": "update a matiere",
         "parameters": [
           {
-            "name": "matiereId",
+            "name": "subjectId",
             "in": "path",
-            "description": "the matiere id",
+            "description": "the subject (matiere) id",
             "required": true,
             "schema": {
               "type": "string"
@@ -1345,13 +1345,13 @@
         ]
       }
     },
-    "/delete-matiere/{matiereId}": {
+    "/delete-subject/{subjectId}": {
       "delete": {
-        "tags": ["Matiere"],
-        "summary": "delete matiere by id",
+        "tags": ["Subject/Matiere"],
+        "summary": "delete subject (matiere) by id",
         "parameters": [
           {
-            "name": "matiereId",
+            "name": "subjectId",
             "in": "path",
             "description": "the matiere id",
             "required": true,
@@ -2288,7 +2288,7 @@
           },
           "imageUrl": {
             "type": "string",
-            "example": "random-image-url.com/picture.png"
+            "example": "https://i.pravatar.cc/300"
           },
           "stateZip": {
             "type": "string",
@@ -2465,7 +2465,7 @@
           }
         }
       },
-      "matiere": {
+      "subject": {
         "required": [],
         "type": "object",
         "properties": {
@@ -2477,13 +2477,17 @@
             "type": "number",
             "example": 1
           },
-          "classes": {
+          "status": {
+            "type": "boolean",
+            "example": true
+          },
+          "instructors": {
             "type": "array",
             "example": ["64634c413a41609475179241", "64634ca83a41609475179243", "64634cc53a41609475179245"]
           },
-          "enterpriseId": {
-            "type": "string",
-            "example": "645e2d557fed77cb12b9e950"
+          "classes": {
+            "type": "array",
+            "example": ["64634c413a41609475179241", "64634ca83a41609475179243", "64634cc53a41609475179245"]
           }
         }
       },

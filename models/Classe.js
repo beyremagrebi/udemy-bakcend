@@ -6,7 +6,7 @@ const classeSchema = new mongoose.Schema({
   type: { type: String }, // onsite or online 
   students: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  matiers: [{type: mongoose.Types.ObjectId, ref: "Matiere" }],
+  matiers: [{type: mongoose.Types.ObjectId, ref: "Subject" }],
   enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" }
 });
 

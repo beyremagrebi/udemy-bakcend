@@ -86,11 +86,9 @@ const updateEnterpriseById = async (req, res, next) => {
 
     // the comming list of ObjectId is with this format "objectId1,objectId2,objectId3"  we should transform it to an array ["objectId1", "objectId2", "objectId3"]
     
-    console.log(req.body);
     delete req.body['serialNumber'];
     req.body['users'] = req.body['users'] && req.body['users'].split(',');
     req.body['posts'] = req.body['posts'] && req.body['posts'].split(',');
-    console.log(req.body);
 
     const enterprise = await Enterprise.findByIdAndUpdate(req.params['id'], req.body);
     

@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const Classe = require('../models/Classe');
 const Enterprise = require("../models/Enterprise");
-const Matiere = require("../models/Matiere");
+const Matiere = require("../models/Subject");
 const User = require("../models/User");
 
 
