@@ -312,16 +312,26 @@ const getOneUser = catchAsyncError(async (req, res, next) => {
 const getUserByRole = catchAsyncError(async (req, res, next) => {
   const enterpriseId = req.params.enterpriseId;
   const role = new RegExp(req.query.role, "i");
+
   try {
     const enterprise = await Enterprise.findById(enterpriseId).populate(
       "users"
     );
+
     const data = enterprise.users.filter((user) => {
-      if (!user.role) {
+      if (!user.role || !user.etat) {
         return false;
       }
-      return role.test(user.role);
+      return (
+        role.test(user.role) &&
+        (user.etat === "active" || user.etat === "desactive")
+      );
     });
+    if (data.length === 0) {
+      return res.status(200).json({
+        message: `there is no list enAttente in this role : ${req.query.role}`,
+      });
+    }
     res.status(200).json(data);
   } catch (error) {
     return next(new ErrorHandler(error.message, 500));
