@@ -7,7 +7,7 @@ const path = require("path");
 require("dotenv").config();
 const entrepriseRoutes = require("./routes/enterpriseRoutes.js");
 const authRoutes = require("./routes/authRoutes.js");
-const swaggerDocument = require("./swagger-aziz.json");
+const swaggerDocument = require("./swagger.json");
 const userRoutes = require("./routes/userRoutes");
 
 const salleRoute = require("./routes/salleRoute");
@@ -32,6 +32,7 @@ app.use((req, res, next) => {
 });
 app.use(express.urlencoded({ extended: true }));
 
+//---------------------------------------------------------------------------------------------------- CORS
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader(
@@ -45,23 +46,25 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use("/", express.static(path.join(__dirname, "./uploads")));
 
-app.use("/api", entrepriseRoutes); //----------------------------------------------------------------- POST => /api/add-entreprise-admin
-app.use("/api", authRoutes); //----------------------------------------------------------------------- POST => /api/login
-app.use("/api", userRoutes);
-//-----------------TEST AZIZ--------------------------------------------
 
-app.use("/api", salleRoute);
-app.use("/api", departementRoute);
-app.use("/api", responsableRoute);
+app.use("/", express.static(path.join(__dirname, "./uploads"))); //---------------------------------- STATIC FILES HANDLER
 
-app.use("/api", postRoutes);
+app.use("/api", authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
+app.use("/api", entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
+app.use("/api", userRoutes); //----------------------------------------------------------------------- USER ROUTES
 
-app.use("/api", classeRoutes);
-app.use("/api", matiereRoutes);
 
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+app.use("/api", salleRoute); //----------------------------------------------------------------------- SALLE ROUTES
+app.use("/api", departementRoute); //----------------------------------------------------------------- DEPARTEMENT ROUTES
+app.use("/api", responsableRoute); //----------------------------------------------------------------- RESPONSABLE ROUTES
+
+app.use("/api", postRoutes); //----------------------------------------------------------------------- PUBLICATION ROUTES
+
+app.use("/api", classeRoutes); //--------------------------------------------------------------------- CLASSE ROUTES
+app.use("/api", matiereRoutes); //-------------------------------------------------------------------- `MATIERE` ROUTES
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //--------------------------- SWAGGER API DOCUMENTAION
 
 const PORT = process.env.PORT;
 mongoose

@@ -3,7 +3,8 @@ const ErrorHandler = require("../utils/ErrorHandler");
 // const classeModel = require("../models/ClasseExample");<
 const Salle = require("../models/Salle");
 
-exports.createDepartement = async (req, res, next) => {
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-department
+createDepartement = async (req, res, next) => {
   const { name } = req.body;
   try {
     const departement = new Departement({
@@ -16,7 +17,9 @@ exports.createDepartement = async (req, res, next) => {
   }
 };
 
-exports.getAllDepartments = async (req, res, next) => {
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/all-departements
+getAllDepartments = async (req, res, next) => {
   try {
     const departements = await Departement.find({});
     res.status(200).json(departements);
@@ -25,7 +28,9 @@ exports.getAllDepartments = async (req, res, next) => {
   }
 };
 
-exports.getOneDepartement = async (req, res, next) => {
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-departement/:id
+getOneDepartement = async (req, res, next) => {
   const { id } = req.params;
   try {
     const departement = await Departement.findById(id);
@@ -39,7 +44,9 @@ exports.getOneDepartement = async (req, res, next) => {
   }
 };
 
-exports.updateDepartement = async (req, res, next) => {
+
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-departement/:id
+updateDepartement = async (req, res, next) => {
   const { id } = req.params;
   try {
     const updateDepartement = await Departement.findByIdAndUpdate(
@@ -59,7 +66,10 @@ exports.updateDepartement = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
-exports.deleteDepartement = async (req, res, next) => {
+
+
+//------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-departement/:id
+deleteDepartement = async (req, res, next) => {
   const { id } = req.params;
   try {
     const departement = await Departement.findById(id);
@@ -75,3 +85,6 @@ exports.deleteDepartement = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
+
+
+module.exports = { createDepartement, deleteDepartement, getAllDepartments, getOneDepartement, updateDepartement };

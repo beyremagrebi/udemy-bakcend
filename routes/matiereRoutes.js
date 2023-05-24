@@ -17,7 +17,7 @@ router.get("/get-enterprise-matieres/:enterpriseId", getEnterpriseMatiers);
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-matiere/:matiereId
 router.patch("/update-matiere/:matiereId", updateMatiere);
 
-// instructor & matiere relation
+// instructor & matiere relation endpoint
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-matiere/:matiereId
 router.delete("/delete-matiere/:matiereId", deleteMatiereById);

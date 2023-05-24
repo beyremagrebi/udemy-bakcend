@@ -16,7 +16,7 @@ const sendEmail = require("../utils/nodemailer.js");
 const login = async (req, res, next) => {
   // https://dev.to/cyberwolves/jwt-authentication-with-access-tokens-refresh-tokens-in-node-js-5aa9
 
-  const { email, password, stayConnected } = req.body; // to do ( handle the stayConnected variable )
+  const { email, password } = req.body;
 
   try {
     let existingUser = await User.findOne({ email: email });
@@ -129,8 +129,7 @@ const refreshAccessToken = (req, res, next) => {
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password
 const resetPasswordRequest = async (req, res, next) => {
-  // send the password reset link
-
+  
   try {
     const { email } = req.body;
     const user = await User.findOne({ email });
@@ -157,7 +156,8 @@ const resetPasswordRequest = async (req, res, next) => {
         pass: process.env.EMAIL_PASS,
       },
     });
-
+    
+    // send the password reset link
     await transporter.sendMail({
       from: process.env.EMAIL_ADDRESS,
       to: email,

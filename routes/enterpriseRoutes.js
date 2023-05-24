@@ -4,9 +4,6 @@ const { addEnterprises, getAllEnterprises, getEnterpriseById, updateEnterpriseBy
 const { upload } = require("../utils/multer.js");
 
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
-// router.post("/add-entreprise-admin", addEnterpriseAdmin);
-
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 router.post("/add-entreprises", addEnterprises);
 

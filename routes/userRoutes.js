@@ -20,43 +20,44 @@ const {
 } = require("../controllers/userController");
 const { upload } = require("../utils/multer");
 
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
 router.post("/add-entreprise-admin", addEntrepriseAdmin);
+
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
 router.post("/add-users", addCollaborator);
 
-// --------------------------------------------------------------------------------------------------------------------------------------get request
-// get all users
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 router.get("/enterprise/users/:enterpriseId", getAllUsers);
-// get one user
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user/:id
 router.get("/get-user/:id", getOneUser);
-// router.get("/users/:userId", getUserById);
-// get users by role
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/:enterpriseId
 router.get("/get-user-by-role/:enterpriseId", getUserByRole);
-// get user by role and the status : enAttente
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
 router.get("/get-user-by-role/enAttente/:enterpriseId", getUserByRoleStatus);
-// get users by pagination
-router.get("/entreprise/:id/users", getUsers); // /:id === entrepriseId
 
-// update user
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
+router.get("/entreprise/:id/users", getUsers);
 
-router.patch(
-  "/enterprises/:enterpriseId/userUpdate/:userId",
-  upload.single("file"),
-  updateUser
-);
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
+router.patch("/enterprises/:enterpriseId/userUpdate/:userId", upload.single("imageUrl"), updateUser);
 
-// update user password
+//------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 router.put("/password/:id", updateUserPassword);
 
-// delete user
+//------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
+router.delete("/enterprises/:enterpriseId/users/:userId", deleteUser);
 
-router.delete("/enterprises/:enterpriseId/users/:userId", deleteUser); // :id => userId
-
-// ----------------------------------Social media-----------------------------------------------------
+//------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-ROUTES
 router.post("/send-invitaion", sendInvitation);
 router.post("/accept-invitation", acceptInvitation);
 router.post("/reject-invitation", rejectInvitation);
 router.get("/invitation/sender/:id", getAllIvitation); // id the sender && to show your all the invitation you send it
 router.get("/invitation/receiver/:id", getInvitationsByReceiver);
 router.post("/friends/remove", removeFriend);
+//------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-ROUTES
+
+
 module.exports = router;

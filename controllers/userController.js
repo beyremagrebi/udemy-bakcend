@@ -1,18 +1,21 @@
-const User = require("../models/User.js");
+const path = require("path");
 
+const bcrypt = require("bcryptjs");
+const nodemailer = require("nodemailer");
+const { default: mongoose } = require("mongoose");
+
+const User = require("../models/User.js");
 const Enterprise = require("../models/Enterprise.js");
 const catchAsyncError = require("../middlewares/catchAsyncError.js");
 const ErrorHandler = require("../utils/ErrorHandler.js");
 const generatePasswordHashed = require("../utils/generatePassword.js");
-const { default: mongoose } = require("mongoose");
-const bcrypt = require("bcryptjs");
-const nodemailer = require("nodemailer");
 const { upload } = require("../utils/multer.js");
 
-const path = require("path");
 
 let responseSent = false;
 
+
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
 const addEntrepriseAdmin = async (req, res, next) => {
   let route = req.route.path;
 
@@ -52,14 +55,6 @@ const addEntrepriseAdmin = async (req, res, next) => {
       );
     }
 
-    let role = "";
-    switch (route) {
-      case "/add-entreprise-admin":
-        role = "entreprise";
-        break;
-      default:
-        break;
-    }
 
     const { hashedPassword, plainPassword } = await generatePasswordHashed(
       8,
@@ -76,7 +71,7 @@ const addEntrepriseAdmin = async (req, res, next) => {
       password: hashedPassword,
       stateZip,
       enterprise: entrepriseExists,
-      role,
+      role: "company-admin",
       siteWeb,
       datePaiement,
       dateProchainPaiment,
@@ -94,22 +89,40 @@ const addEntrepriseAdmin = async (req, res, next) => {
     const savedUser = await newUser.save();
     const userId = savedUser._id;
 
-    const updatedEnterprise = await Enterprise.findByIdAndUpdate(
-      entrepriseExists,
-      { $push: { users: userId } },
-      { new: true }
-    );
+    const transporter = nodemailer.createTransport({
+      service: "Gmail",
+      auth: {
+        user: process.env.EMAIL_ADDRESS,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
 
+    await transporter.sendMail({
+      from: process.env.EMAIL_ADDRESS,
+      to: email,
+      subject: "Welcome to Our Platform",
+      html: `<html>
+          <body>
+            <p>Dear ${lastName},</p>
+            <p>Welcome to our platform!</p>
+            <p>Your account has been created successfully.</p>
+            <p>Your password is: <strong>${plainPassword}</strong></p>
+            <p>Thank you,</p>
+            <p>The Platform Team</p>
+          </body>
+        </html>`,
+    });
+    const updatedEnterprise = await Enterprise.findByIdAndUpdate( entrepriseExists, { enterpriseAdmin: userId });
     res.status(201).json({ ...savedUser._doc, password: plainPassword });
     responseSent = true;
   } catch (error) {
-    // console.log(error.message);
+    console.log(error.message);
     return next(new ErrorHandler(error.message, 500));
   }
 };
 
-// add collaborator
 
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
 const addCollaborator = async (req, res, next) => {
   try {
     const users = req.body;
@@ -216,9 +229,10 @@ const addCollaborator = async (req, res, next) => {
   }
 };
 
-// update user password
 
+//------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 const updateUserPassword = async (req, res, next) => {
+  // update user password
   const { id } = req.params;
   const { currentPassword, newPassword } = req.body;
 
@@ -250,7 +264,8 @@ const updateUserPassword = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
-// get all users
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 
 const getAllUsers = catchAsyncError(async (req, res, next) => {
   const enterpriseId = req.params.enterpriseId;
@@ -272,14 +287,14 @@ const getAllUsers = catchAsyncError(async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 });
-// ------------------------------------------find user with populate and without--------------------------------------------------------------------
-// get user by id
 
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user/:id
 const getOneUser = catchAsyncError(async (req, res, next) => {
   const id = req.params.id;
   try {
     const user = await User.findById(id);
-    res.status(200).json(user);
+    user ? res.status(200).json(user) : res.status(404).json({message:"invalid user id"})
+    
   } catch (error) {
     return next(new ErrorHandler(error.message, 500));
   }
@@ -307,8 +322,9 @@ const getOneUser = catchAsyncError(async (req, res, next) => {
 // });
 // -------------------------------------------------find user with populate and without-------------------------------------------------------------
 
-// get user by role
 
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/:enterpriseId
 const getUserByRole = catchAsyncError(async (req, res, next) => {
   const enterpriseId = req.params.enterpriseId;
   const role = new RegExp(req.query.role, "i");
@@ -338,9 +354,11 @@ const getUserByRole = catchAsyncError(async (req, res, next) => {
   }
 });
 
-// get the users have status enAttente
 
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
 const getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
+  // get the users have status enAttente
+
   const enterpriseId = req.params.enterpriseId;
   const role = req.query.role; // Assuming the role value is passed in the query parameter
   const status = "enAttente"; // Constant for status
@@ -371,9 +389,9 @@ const getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
   }
 });
 
-// get users by pagination
-
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
 const getUsers = catchAsyncError(async (req, res, next) => {
+  // get users by pagination
   const page = parseInt(req.query.page);
   const size = parseInt(req.query.size);
   console.log("page number", page);
@@ -395,9 +413,10 @@ const getUsers = catchAsyncError(async (req, res, next) => {
   }
 });
 
-// update user
 
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
 const updateUser = catchAsyncError(async (req, res, next) => {
+  // update user
   try {
     const { enterpriseId, userId } = req.params;
     const updates = req.body;
@@ -444,9 +463,10 @@ const updateUser = catchAsyncError(async (req, res, next) => {
   }
 });
 
-// delete user
 
+//------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
 const deleteUser = catchAsyncError(async (req, res, next) => {
+  // delete user
   const userId = req.params.userId;
   try {
     const user = await User.findById(userId);
@@ -488,8 +508,8 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
   }
 });
 
-// -----------------------------------Social media-----------------------------------------------------
 
+//------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-CONTROLLERS
 const sendInvitation = async (req, res, next) => {
   const { senderId, receiverId } = req.body;
 
@@ -705,21 +725,8 @@ const removeFriend = async (req, res, next) => {
   }
 };
 
-module.exports = {
-  addEntrepriseAdmin,
-  getAllUsers,
-  getOneUser,
-  getUserByRole,
-  getUsers,
-  updateUser,
-  deleteUser,
-  addCollaborator,
-  rejectInvitation,
-  acceptInvitation,
-  sendInvitation,
-  getAllIvitation,
-  getInvitationsByReceiver,
-  removeFriend,
-  updateUserPassword,
-  getUserByRoleStatus,
-};
+
+
+
+module.exports = { addEntrepriseAdmin, getAllUsers, getOneUser, getUserByRole, getUsers, updateUser, deleteUser, addCollaborator,
+  rejectInvitation, acceptInvitation, sendInvitation, getAllIvitation, getInvitationsByReceiver, removeFriend, updateUserPassword, getUserByRoleStatus };

@@ -5,6 +5,7 @@ const ErrorHandler = require("../utils/ErrorHandler");
 const Like = require("../models/Likes");
 const Comment = require("../models/Comment");
 
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-post
 exports.createPost = async (req, res, next) => {
   try {
     // Get the user ID from the request (you can customize how you retrieve this)
@@ -45,9 +46,10 @@ exports.createPost = async (req, res, next) => {
   }
 };
 
-// get all posts
 
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-posts/:entrepriseId
 exports.getAllPosts = async (req, res, next) => {
+  // get all posts
   const { entrepriseId } = req.params;
   try {
     const entreprise = await Enterprise.findById(entrepriseId);
@@ -71,6 +73,8 @@ exports.getAllPosts = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/post/:postId
 exports.getPost = async (req, res, next) => {
   const { postId } = req.params;
 
@@ -100,6 +104,8 @@ exports.getPost = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
+
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-post/:postId
 exports.updatePost = async (req, res, next) => {
   const { postId } = req.params;
   const { userId } = req.body; // Assuming the requesting user's ID is provided in the request body
@@ -127,6 +133,9 @@ exports.updatePost = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
+
+
+//------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-post/:postId
 exports.deletePost = async (req, res, next) => {
   const { postId } = req.params;
   const { userId } = req.body;
@@ -167,6 +176,8 @@ exports.deletePost = async (req, res, next) => {
   }
 };
 
+
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/post/like
 exports.likePost = async (req, res, next) => {
   const { postId, userId } = req.body;
 
@@ -202,6 +213,7 @@ exports.likePost = async (req, res, next) => {
   }
 };
 
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/post/unlike
 exports.unlikePost = async (req, res, next) => {
   const { postId, userId } = req.body;
 
@@ -231,6 +243,8 @@ exports.unlikePost = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
+
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/post/add-comment
 exports.addComment = async (req, res, next) => {
   const { postId, userId, content } = req.body;
 
@@ -268,6 +282,8 @@ exports.addComment = async (req, res, next) => {
   }
 };
 
+
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/comment/update-comment
 exports.updateComment = async (req, res, next) => {
   const { commentId, userId, content } = req.body;
 
@@ -293,6 +309,8 @@ exports.updateComment = async (req, res, next) => {
   }
 };
 
+
+//------------------------------------------------------------------------------------------------------------------------------------DELETE /api/comment/delete-comment
 exports.deleteComment = async (req, res, next) => {
   const { commentId, userId } = req.body;
 
@@ -330,8 +348,10 @@ exports.deleteComment = async (req, res, next) => {
   }
 };
 
-// get the friends posts and the admin posts
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/posts/get-time-line-posts/:userId/:entrepriseId
 exports.getTimelinePosts = async (req, res, next) => {
+  // get the friends posts and the admin posts
   const { userId, enterpriseId } = req.params;
 
   try {

@@ -21,7 +21,6 @@ router.patch("/add-matiers-to-classe/:classeId", addMatiersToClasse);
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-instructors-to-classe/:classId
 router.patch("/add-instructors-to-classe/:classeId", addInstructorsToClasse);
 
-
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-classe/:classeId
 router.delete("/delete-classe/:classeId", deleteClasseById);
 
