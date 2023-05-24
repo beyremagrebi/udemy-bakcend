@@ -81,12 +81,13 @@ const addMatieres = async (req, res, next) => {
       const name = matiere['name'];
       const coeff = matiere['coeff'];
       const status = matiere['status'];
-      const instructors = matiere['instructors'];
       const classes = matiere['classes'];
+      const instructors = matiere['instructors'];
 
       const newMatiere = new Matiere({ name, coeff, status, enterpriseId });
       await newMatiere.save();
 
+      // matieres <<=== relation ===>> class
       if(classes) {
         for(const classeId of classes) {
           const classe = await Classe.findById(classeId);
@@ -100,7 +101,7 @@ const addMatieres = async (req, res, next) => {
         }
       }
 
-      
+      // matieres <<=== relation ===>> instructor
       if(instructors) {
         for(const instructorId of instructors) {
           const instructor = await User.findById(instructorId);

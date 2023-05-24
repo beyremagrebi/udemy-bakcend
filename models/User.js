@@ -4,12 +4,18 @@ const Schema = mongoose.Schema;
 const userSchema = new Schema({
   firstName: { type: String },
   lastName: { type: String },
+  gender: { type: String, enum: ["male", "female"] },
+  birthday: { type: String }, // { type: Date }
+  birthPlace: { type: String },
   email: { type: String },
   phoneNumber: { type: String },
+  secondaryPhoneNumber: { type: String },
   address: { type: String },
   imageUrl: { type: String },
+  occupation: { type: String },
   password: { type: String },
   stateZip: { type: String },
+  comment: { type: String }, // this comment field is a b2c responsable user specification IT IS DIFFIRENT FROM THE COMMENTS ARRAY FIELD BLOW
   enterprise: { type: mongoose.Types.ObjectId, ref: "Enterprise" }, // it represent a reference to the entreprise that this user belongs to
   /**
    * the most important field that will identifiy the role of the user
@@ -22,6 +28,7 @@ const userSchema = new Schema({
    *    - "editor" wich represent an editor of an entreprise
    * - "instructor"
    * - "student" wich represent a student in an entreprise
+   * - "responsable" wich represent responsable for group of students he can be a responsable of type (B2C or B2B)
    */
   role: {
     type: String,
@@ -33,14 +40,11 @@ const userSchema = new Schema({
       "editor",
       "instructor",
       "student",
-      "viewer",
+      "responsable",
     ],
     required: true,
   },
-  // role: { type: String, required: true },
-
-  // this fields represente the aditional information required for the user with the role of entreprise
-  // in case that the role of the user is not an entreprise those field will be null.
+  
   siteWeb: { type: String },
   datePaiement: { type: Date },
   dateProchainPaiment: { type: Date },
@@ -52,9 +56,11 @@ const userSchema = new Schema({
     enum: ["enAttente", "active", "desactive"],
     default: "enAttente",
   },
-  responsable: { type: mongoose.Types.ObjectId, ref: "Responsable" },
+  // responsable: { type: mongoose.Types.ObjectId, ref: "Responsable" }, TOBE MODIFIED...
+  country: { type: String },
   city: { type: String },
   cin: { type: String },
+  passeport: { type: String },
   bank: { type: String },
   cnssNumber: { type: String },
   firstLogin: { type: Number, required: true, default: 0 },
