@@ -170,8 +170,8 @@ const updateClasse = async (req, res, next) => {
   }
 };
 
-//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-matiers-to-classe/:classId
-const addMatiersToClasse = async (req, res, next) => {
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-subjects-to-classe/:classId
+const addSubjectsToClasse = async (req, res, next) => {
   const classeId = req.params['classeId'];
 
   try {
@@ -315,9 +315,6 @@ const deleteClasseById = async (req, res, next) => {
       }
     }
 
-
-
-
     // delete the classe...
     const { acknowledged, deletedCount } = await Classe.deleteOne({ '_id': classeId });
     
@@ -336,4 +333,4 @@ const deleteClasseById = async (req, res, next) => {
 }
 
 
-module.exports = { addClasse, addClasses, getClassesByEnterpriseId, updateClasse, addMatiersToClasse, addInstructorsToClasse, deleteClasseById };
+module.exports = { addClasse, addClasses, getClassesByEnterpriseId, updateClasse, addSubjectsToClasse, addInstructorsToClasse, deleteClasseById };

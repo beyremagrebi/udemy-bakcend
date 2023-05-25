@@ -1,10 +1,10 @@
-@host = http://127.0.0.1:4000/api
-# @host = https://square-backend.vercel.app/api
-@token = the-json-web-token-value...
+# @host = http://127.0.0.1:4000/api
+@host = https://square-backend.vercel.app/api
+@accessToken = the-json-web-token-value...
 
 ### POST ADD A LIST OF ENTREPRISES
 POST {{host}}/add-entreprises
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 [
@@ -14,7 +14,7 @@ Content-Type: application/json
         "phone": "70 000 000",
         "description": "some description about proservices",
         "physiqualAddress": "ariana",
-        "logoUrl": "some-url.com/proservices.png",
+        "logoUrl": "https://picsum.photos/200",
         "siteWeb": "proservices.tn",
         "datePaiement": "08-05-2023",
         "dateProchainPaiment": "08-06-2023",
@@ -32,17 +32,17 @@ Content-Type: application/json
 
 ### GET ALL ENTERPRISES
 GET {{host}}/get-enterprises
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 
 
 ### GET ENTERPRISE BY ID
 GET {{host}}/get-enterprise/645cece413e40458cf5e9f97
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 
 
 ### UPDATE ENTERPRISE BY ID
 PATCH {{host}}/update-enterprise/6464ca4f80092c89b34f98cf
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
@@ -52,4 +52,4 @@ Content-Type: application/json
 
 ### DELETE ENTERPRISE BY ID
 DELETE {{host}}/delete-enterprise/645d16e527ae57a52437b88d
-Authorization: Bearer {{token}}
+Authorization: Bearer {{accessToken}}

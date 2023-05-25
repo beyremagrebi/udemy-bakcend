@@ -1163,7 +1163,7 @@
         ]
       }
     },
-    "/add-matiers-to-classe/{classeId}": {
+    "/add-subjects-to-classe/{classeId}": {
       "patch": {
         "tags": ["Classe"],
         "summary": "add a list of matiers to a classe",
