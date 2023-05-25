@@ -11,7 +11,7 @@ mongoose
   .connect(process.env.DATA_BASE_URL)
   .then(async (dbConnection) => {
     console.log("connection with database success...");
-    await generateRandomUsers(+process.argv[2], process.argv[3]);
+    await generateRandomUsers(+process.argv[2], process.argv[3], process.argv[4]);
     dbConnection.disconnect();
   })
   .catch((error) => {
@@ -20,7 +20,7 @@ mongoose
 
 
 
-const generateRandomUsers = async (number, role) => {
+const generateRandomUsers = async (number, role, enterpriseId) => {
   const users = [];
   try {
     const phoneNumber = faker.phone.number('216 ## ### ###');
@@ -34,7 +34,7 @@ const generateRandomUsers = async (number, role) => {
         imageUrl: faker.internet.avatar(),
         password: await bcrypt.hash(phoneNumber, 12),
         stateZip: faker.location.zipCode(),
-        enterprise: faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
+        enterprise: enterpriseId || faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
         role: role !== undefined ? role : ["super-admin", "commercial", "company-admin", "admin", "editor", "instructor", "student", "viewer"][faker.number.int({ max: 7 })],
         siteWeb: faker.internet.url(),
         datePaiement: faker.date.recent({ days: 90 }),

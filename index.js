@@ -53,7 +53,7 @@ app.use("/api", authRoutes); //-------------------------------------------------
 app.use("/api", entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
 app.use("/api", userRoutes); //----------------------------------------------------------------------- USER ROUTES
 
-app.use("/api", salleRoute); //----------------------------------------------------------------------- SALLE ROUTES
+app.use("/api", salleRoute); //----------------------------------------------------------------------- SALLE ROUTES (CLASSEROM)
 app.use("/api", departementRoute); //----------------------------------------------------------------- DEPARTEMENT ROUTES
 app.use("/api", responsableRoute); //----------------------------------------------------------------- RESPONSABLE ROUTES
 
