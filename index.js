@@ -17,6 +17,7 @@ const postRoutes = require("./routes/postRoutes");
 
 const classeRoutes = require("./routes/classeRoutes.js");
 const subjectRoutes = require("./routes/subjectRoutes.js");
+const chatRoutes = require("./routes/chatRoutes");
 
 const app = express();
 
@@ -46,14 +47,11 @@ app.use((req, res, next) => {
   next();
 });
 
-
-
 app.use("/", express.static(path.join(__dirname, "./uploads"))); //---------------------------------- STATIC FILES HANDLER
 
 app.use("/api", authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
 app.use("/api", entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
 app.use("/api", userRoutes); //----------------------------------------------------------------------- USER ROUTES
-
 
 app.use("/api", salleRoute); //----------------------------------------------------------------------- SALLE ROUTES
 app.use("/api", departementRoute); //----------------------------------------------------------------- DEPARTEMENT ROUTES
@@ -63,6 +61,8 @@ app.use("/api", postRoutes); //-------------------------------------------------
 
 app.use("/api", classeRoutes); //--------------------------------------------------------------------- CLASSE ROUTES
 app.use("/api", subjectRoutes); //-------------------------------------------------------------------- SUBJECT ROUTES
+
+app.use("/api", chatRoutes);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //--------------------------- SWAGGER API DOCUMENTAION
 
@@ -80,4 +80,4 @@ mongoose
   });
 
 // for handling Error
-app.use(ErrorHandler);
+// app.use(ErrorHandler);

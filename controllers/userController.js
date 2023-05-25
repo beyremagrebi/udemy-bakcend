@@ -217,11 +217,9 @@ const addResponsable = async (req, res, next) => {
         }
         // Check if student emails already exist
         if (existingEmails.length > 0) {
-          return res
-            .status(400)
-            .json({
-              message: `Emails already used: ${existingEmails.join(", ")}`,
-            });
+          return res.status(400).json({
+            message: `Emails already used: ${existingEmails.join(", ")}`,
+          });
         }
 
         const savedStudentUsers = await Promise.all(
@@ -444,6 +442,26 @@ const getAllUsers = catchAsyncError(async (req, res, next) => {
   }
 });
 
+//-----------------------------------------------------------------------------------------------------------
+const getAllUsersByRole = catchAsyncError(async (req, res, next) => {
+  const enterpriseId = req.params.enterpriseId;
+  const role = new RegExp(req.query.role, "i");
+  try {
+    const enterprise = await Enterprise.findById(enterpriseId).populate(
+      "users"
+    );
+    const data = enterprise.users.filter((user) => {
+      if (!user.role) {
+        return false;
+      }
+      return role.test(user.role);
+    });
+    res.status(200).json(data);
+  } catch (error) {
+    return next(new ErrorHandler(error.message, 500));
+  }
+});
+
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user/:id
 const getOneUser = catchAsyncError(async (req, res, next) => {
   const id = req.params.id;
@@ -498,11 +516,7 @@ const getUserByRole = catchAsyncError(async (req, res, next) => {
         (user.etat === "active" || user.etat === "desactive")
       );
     });
-    if (data.length === 0) {
-      return res.status(200).json({
-        message: `there is no list enAttente in this role : ${req.query.role}`,
-      });
-    }
+
     res.status(200).json(data);
   } catch (error) {
     return next(new ErrorHandler(error.message, 500));
@@ -531,11 +545,6 @@ const getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
       }
       return false;
     });
-    if (data.length === 0) {
-      return res.status(200).json({
-        message: `there is no list enAttente in this role : ${req.query.role}`,
-      });
-    }
 
     res.status(200).json(data);
   } catch (error) {
@@ -894,4 +903,5 @@ module.exports = {
   updateUserPassword,
   getUserByRoleStatus,
   addResponsable,
+  getAllUsersByRole,
 };

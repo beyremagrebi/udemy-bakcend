@@ -18,6 +18,7 @@ const {
   updateUserPassword,
   getUserByRoleStatus,
   addResponsable,
+  getAllUsersByRole,
 } = require("../controllers/userController");
 const { upload } = require("../utils/multer");
 
@@ -38,7 +39,8 @@ router.get("/get-user/:id", getOneUser);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/:enterpriseId
 router.get("/get-user-by-role/:enterpriseId", getUserByRole);
-
+//----------------------------------------------------------------------------------------------------------
+router.get("/get-all-users-by-role/:enterpriseId", getAllUsersByRole);
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
 router.get("/get-user-by-role/enAttente/:enterpriseId", getUserByRoleStatus);
 

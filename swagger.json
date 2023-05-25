@@ -507,11 +507,52 @@
         ]
       }
     },
-
+    "/get-all-users-by-role/{enterpriseId}?role={admin}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "retrieves all users  of a specific role for a given enterprise ID and returns them as a JSON response",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enterpriseId",
+            "description": "ID of the enterprise",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "description": "Role of the users to filter by",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response with the list of users"
+          },
+          "404": {
+            "description": "Enterprise not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/get-user-by-role/{enterpriseId}?role={admin}": {
       "get": {
         "tags": ["Users"],
-        "summary": "retrieves all users of a specific role for a given enterprise ID and returns them as a JSON response",
+        "summary": "retrieves the users etat active or desactive of a specific role for a given enterprise ID and returns them as a JSON response",
         "parameters": [
           {
             "in": "path",
@@ -745,12 +786,14 @@
         "tags": ["Salle"],
         "summary": "add Salle",
         "requestBody": {
-          "description": "provide an object that contain classes",
+          "description": "provide an array of objects that contain classes",
           "content": {
             "application/json": {
               "schema": {
-                "type": "string",
-                "$ref": "#/components/schemas/Salle"
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Salle"
+                }
               }
             }
           }
@@ -2423,7 +2466,11 @@
           },
           "classes": {
             "type": "array",
-            "example": ["64634c413a41609475179241", "64634ca83a41609475179243", "64634cc53a41609475179245"]
+            "example": [
+              "64634c413a41609475179241",
+              "64634ca83a41609475179243",
+              "64634cc53a41609475179245"
+            ]
           }
         }
       },

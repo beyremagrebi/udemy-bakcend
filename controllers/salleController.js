@@ -1,34 +1,46 @@
-// const classeModel = require("../models/ClasseExample");
 const Salle = require("../models/Salle");
+const mongoose = require("mongoose");
 const Departement = require("../models/Departement");
 const ErrorHandler = require("../utils/ErrorHandler");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-salle
 const createSalle = async (req, res, next) => {
-  // create salle
-  const { name, type, departement, blocName } = req.body;
+  // create salles
+  const salles = Array.isArray(req.body) ? req.body : req.body.salles;
 
   try {
-    const departmentExist = await Departement.findById(departement);
-    if (!departmentExist) {
-      return next(
-        new ErrorHandler("The specified departement does not exist", 404)
-      );
+    if (salles && salles.length > 0) {
+      const departementId = salles.map((salle) => salle.departement);
+      for (let i = 0; i < departementId.length; i++) {
+        const departement = await Departement.findById(departementId[i]);
+        if (!departement) {
+          return next(
+            new ErrorHandler(
+              `The departement with ID ${departementId[i]} does not exist.`,
+              404
+            )
+          );
+        }
+      }
+
+      const savedSalles = await Salle.insertMany(salles);
+      const salleIds = savedSalles.map((salle) => salle._id);
+
+      for (let i = 0; i < departementId.length; i++) {
+        const departement = await Departement.findByIdAndUpdate(
+          departementId[i],
+          { $push: { salles: salleIds } },
+          { new: true }
+        );
+      }
+
+      return res.status(201).json(savedSalles);
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: "The request body is empty",
+      });
     }
-    const salle = new Salle({
-      name,
-      type,
-      blocName,
-      departement: departement,
-    });
-    const savedSalle = await salle.save();
-    const salleId = savedSalle._id;
-    const updateDepartement = await Departement.findByIdAndUpdate(
-      departmentExist,
-      { $push: { salles: salleId } },
-      { new: true }
-    );
-    res.status(201).json(savedSalle);
   } catch (error) {
     return next(new ErrorHandler(error.message, 500));
   }

@@ -30,7 +30,7 @@ const userSchema = new Schema({
    * - "student" wich represent a student in an entreprise
    * - "responsable" wich represent responsable for group of students he can be a responsable of type (B2C or B2B)
    */
-  
+
   role: {
     type: String,
     enum: [
@@ -47,6 +47,7 @@ const userSchema = new Schema({
   },
   // isResponsable: { type: Boolean, required: true, default: false },
   responsableFor: [{ type: mongoose.Types.ObjectId, ref: "User" }],
+  codeResponsable: { type: String },
   responsable: { type: mongoose.Types.ObjectId, ref: "User" },
   responsableType: { type: String, enum: ["B2B", "B2C"] },
   siteWeb: { type: String },
