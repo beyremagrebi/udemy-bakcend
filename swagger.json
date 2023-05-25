@@ -1378,155 +1378,73 @@
         ]
       }
     },
-    "/create-responsable": {
+    "/add-responsable": {
       "post": {
-        "tags": ["Responsable"],
-        "summary": "add a responsable",
+        "tags": ["Users"],
+        "summary": "Add responsable with users",
         "requestBody": {
-          "description": "provide an object that contain responsable",
+          "description": "Provide an array of objects that contain the list of users information",
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "$ref": "#/components/schemas/Responsable"
+                "properties": {
+                  "firstName": {
+                    "type": "string",
+                    "example": "Aziz"
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "example": "Guennichi"
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "aziz.guennichi@gmail.com"
+                  },
+                  "responsableType": {
+                    "type": "string",
+                    "enum": ["B2B", "B2C"],
+                    "example": "B2B"
+                  },
+                  "enterprise": {
+                    "type": "string",
+                    "example": "645bc30b7ce1ae3726e53eb1"
+                  },
+                  "students": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "firstName": {
+                          "type": "string",
+                          "example": "aziz"
+                        },
+                        "lastName": {
+                          "type": "string",
+                          "example": "Guennichi"
+                        },
+                        "email": {
+                          "type": "string",
+                          "example": "aziz.guennichi@gmail.com"
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "successful operation"
-          },
-          "401": {
-            "description": "the email is already attached to an existing user account"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/get-all-responsable": {
-      "get": {
-        "tags": ["Responsable"],
-        "summary": "Get all responsables",
-        "responses": {
-          "200": {
-            "description": "get a list of all responsables"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/get-responsable/{id}": {
-      "get": {
-        "tags": ["Responsable"],
-        "summary": "get a responsable by id",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "the responsable id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "get responsable by here id"
-          },
-          "404": {
-            "description": "Invalid responsable id"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/update-responsable/{id}": {
-      "patch": {
-        "tags": ["Responsable"],
-        "summary": "update a specific responsable information by id",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "the responsable id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "put the field that will be updated",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Responsable"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "updated responsable with success"
+            "description": "responsable and the studetns added successfully"
           },
           "400": {
-            "description": "Resources not found with this id"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/delete-responsable/{id}": {
-      "delete": {
-        "tags": ["Responsable"],
-        "summary": "delete responsable by id",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "the responsable id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "delete an entreprise by here id"
+            "description": "the email is already attached to an existing user account"
           },
           "404": {
-            "description": "Responsable is not found with this id"
+            "description": "The specified enterprise does not exist"
           },
           "500": {
             "description": "Internal Server Error"
@@ -2254,11 +2172,19 @@
           },
           "users": {
             "type": "array",
-            "example": ["64612b05f6ad2a9f533793fe", "64634c413a41609475179241", "64634cc53a41609475179245"]
+            "example": [
+              "64612b05f6ad2a9f533793fe",
+              "64634c413a41609475179241",
+              "64634cc53a41609475179245"
+            ]
           },
           "posts": {
             "type": "array",
-            "example": ["64612b05f6ad2a9f533793fe", "64634cc53a41609475179245", "64634ca83a41609475179243"]
+            "example": [
+              "64612b05f6ad2a9f533793fe",
+              "64634cc53a41609475179245",
+              "64634ca83a41609475179243"
+            ]
           }
         }
       },
@@ -2314,10 +2240,7 @@
             "type": "string",
             "example": "facture-reference"
           },
-          "matriculeFiscal": {
-            "type": "string",
-            "example": "78875415424"
-          },
+
           "enterprise": {
             "type": "string",
             "example": "645bc30b7ce1ae3726e53eb1"
@@ -2390,6 +2313,7 @@
           }
         }
       },
+
       "Salle": {
         "required": [],
         "type": "object",
@@ -2397,6 +2321,10 @@
           "name": {
             "type": "string",
             "example": "First Salle"
+          },
+          "blocName": {
+            "type": "string",
+            "example": "first block"
           },
           "type": {
             "type": "string",
@@ -2461,7 +2389,11 @@
         "properties": {
           "matiers": {
             "type": "array",
-            "example": ["64634c413a41609475179241", "64634ca83a41609475179243", "64634cc53a41609475179245"]
+            "example": [
+              "64634c413a41609475179241",
+              "64634ca83a41609475179243",
+              "64634cc53a41609475179245"
+            ]
           }
         }
       },
@@ -2483,7 +2415,11 @@
           },
           "instructors": {
             "type": "array",
-            "example": ["64634c413a41609475179241", "64634ca83a41609475179243", "64634cc53a41609475179245"]
+            "example": [
+              "64634c413a41609475179241",
+              "64634ca83a41609475179243",
+              "64634cc53a41609475179245"
+            ]
           },
           "classes": {
             "type": "array",
@@ -2525,18 +2461,32 @@
             "type": "string",
             "example": "aziz.guennichi@gmail.com"
           },
-          "type": {
+          "responsableType": {
             "type": "string",
-            "enum": ["BTOB", "BTOC"],
+            "enum": ["B2B", "B2C"],
             "example": "BTOB"
           },
-
-          "users": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "example": ["60a12345678901234567890", "60a12345678901234567890"]
+          "enterprise": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          }
+        }
+      },
+      "Students": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "example": "aziz"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Guennichi"
+          },
+          "email": {
+            "type": "string",
+            "example": "aziz.guennichi@gmail.com"
           }
         }
       },

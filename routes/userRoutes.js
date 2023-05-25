@@ -17,6 +17,7 @@ const {
   removeFriend,
   updateUserPassword,
   getUserByRoleStatus,
+  addResponsable,
 } = require("../controllers/userController");
 const { upload } = require("../utils/multer");
 
@@ -25,6 +26,9 @@ router.post("/add-entreprise-admin", addEntrepriseAdmin);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
 router.post("/add-users", addCollaborator);
+
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
+router.post("/add-responsable", addResponsable);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 router.get("/enterprise/users/:enterpriseId", getAllUsers);
@@ -42,7 +46,11 @@ router.get("/get-user-by-role/enAttente/:enterpriseId", getUserByRoleStatus);
 router.get("/entreprise/:id/users", getUsers);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
-router.patch("/enterprises/:enterpriseId/userUpdate/:userId", upload.single("imageUrl"), updateUser);
+router.patch(
+  "/enterprises/:enterpriseId/userUpdate/:userId",
+  upload.single("imageUrl"),
+  updateUser
+);
 
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 router.put("/password/:id", updateUserPassword);
@@ -58,6 +66,5 @@ router.get("/invitation/sender/:id", getAllIvitation); // id the sender && to sh
 router.get("/invitation/receiver/:id", getInvitationsByReceiver);
 router.post("/friends/remove", removeFriend);
 //------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-ROUTES
-
 
 module.exports = router;

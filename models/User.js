@@ -45,7 +45,10 @@ const userSchema = new Schema({
     ],
     required: true,
   },
-  
+  // isResponsable: { type: Boolean, required: true, default: false },
+  responsableFor: [{ type: mongoose.Types.ObjectId, ref: "User" }],
+  responsable: { type: mongoose.Types.ObjectId, ref: "User" },
+  responsableType: { type: String, enum: ["B2B", "B2C"] },
   siteWeb: { type: String },
   datePaiement: { type: Date },
   dateProchainPaiment: { type: Date },
