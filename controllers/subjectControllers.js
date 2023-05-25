@@ -192,6 +192,68 @@ const updateSubject = async (req, res, next) => {
 
 };
 
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-instructors-to-subject/:subjectId
+const addinstructorsToSubject = async (req, res, next) => {
+  
+  
+  try {
+    // (todo : authorization part...)
+
+    const subjectId = req.params["subjectId"];
+    const instructorsIds = req.body['instructors'];
+    
+    if(!mongoose.isValidObjectId(subjectId)) {
+      // if the sent id is not valid or if it does not exist in our documents of entreprises...
+      return res.status(400).json({message: 'invalid subject id'});
+    }
+
+    const subject = await Subject.findById(subjectId);
+    
+    if(!subject) {
+      return res.status(400).json({message: 'subject with the provided id does not exist'});
+    }
+    
+    // loop throw the instructors ids...
+    const validInstIds = new Set(); // a hashset for storing the valid instructor ids and to avoid inserting duplicate instructor id
+    const invalidInstIds = new Set(); // a hashset to store the invalid instructor ids
+    if(instructorsIds && Array.isArray(instructorsIds)) {
+      for(const instructorId of instructorsIds) {
+        if(!validInstIds.has(instructorId) && !invalidInstIds.has(instructorId)) {
+          // if the current instructor id does not already processed (even as a valid or invalid id) try to add it in the database...
+          if(!mongoose.isValidObjectId(instructorId)) {
+            invalidInstIds.add(instructorId);
+            continue;
+          }
+
+          const currentInstructor = await User.findById(instructorId);
+          if(!currentInstructor || currentInstructor["role"] != "instructor") {
+            // in case that the provided instructor id does not exisit or it exist but it lead us to a user that does not have the role of an instructor
+            invalidInstIds.add(instructorId);
+            continue;
+          }
+
+          // database documents update
+          subject.instructors.push(instructorId);
+          currentInstructor.subjects.push(subjectId);
+          await currentInstructor.save();
+
+          validInstIds.add(instructorId);
+        }
+      }
+
+      await subject.save();
+    }
+
+    return res.status(200).json({ message: `subject with id ${subjectId} updated successfully...`, validInstIds: Array.from(validInstIds), invalidInstIds: Array.from(invalidInstIds) });
+
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
+};
+
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-subject/:matiereId
 const deleteSubjectById = async (req, res, next) => {
@@ -238,4 +300,4 @@ const deleteSubjectById = async (req, res, next) => {
   }
 };
 
-module.exports = { addSubject, addSubjects, getEnterpriseSubjects, updateSubject, deleteSubjectById };
+module.exports = { addSubject, addSubjects, getEnterpriseSubjects, updateSubject, addinstructorsToSubject, deleteSubjectById };

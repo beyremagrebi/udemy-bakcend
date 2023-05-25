@@ -112,6 +112,7 @@ const refreshAccessToken = (req, res, next) => {
         });
         res.status(200).json({
           accessToken,
+          refreshToken,
           message: "access token refreshed successfully",
         });
       })

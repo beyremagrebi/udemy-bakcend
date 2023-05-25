@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const { addSubject, addSubjects, getEnterpriseSubjects, updateSubject, deleteSubjectById } = require("../controllers/subjectControllers");
+const { addSubject, addSubjects, getEnterpriseSubjects, updateSubject, addinstructorsToSubject, deleteSubjectById } = require("../controllers/subjectControllers");
 const verifyToken = require("../middlewares/guardAuth.js");
 
 
@@ -17,7 +17,9 @@ router.get("/get-enterprise-subjects/:enterpriseId", getEnterpriseSubjects);
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-subject/:subjectId
 router.patch("/update-subject/:subjectId", updateSubject);
 
-// instructor & subject relation endpoint
+
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-instructors-to-subject/:subjectId
+router.patch("/add-instructors-to-subject/:subjectId", addinstructorsToSubject);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-subject/:subjectId
 router.delete("/delete-subject/:subjectId", deleteSubjectById);
