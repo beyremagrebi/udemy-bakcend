@@ -6,7 +6,7 @@
 @enterpriseId = 645cece413e40458cf5e9f97
 
 ###----------------------------------------------------------------------------------------------------------------------------------ADD NEW "MATIERE"
-POST {{host}}/add-matiere
+POST {{host}}/add-subject
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
@@ -22,7 +22,7 @@ Content-Type: application/json
 
 
 ###----------------------------------------------------------------------------------------------------------------------------------ADD NEW "MATIERES"
-POST {{host}}/add-matieres
+POST {{host}}/add-subjects
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
@@ -61,13 +61,13 @@ Content-Type: application/json
 
 
 ###----------------------------------------------------------------------------------------------------------------------------------GET MATIERES BY ENTERPRISE ID
-GET {{host}}/get-enterprise-matieres/{{enterpriseId}}
+GET {{host}}/get-enterprise-subjects/{{enterpriseId}}
 Authorization: Bearer {{accessToken}}
 
 
 
 ###----------------------------------------------------------------------------------------------------------------------------------UPDATE A MATIERES BY HERE ID
-PATCH {{host}}/update-matiere/646b2c4560db563cdfc9ac25
+PATCH {{host}}/update-subject/646b2c4560db563cdfc9ac25
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 

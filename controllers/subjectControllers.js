@@ -244,7 +244,7 @@ const addinstructorsToSubject = async (req, res, next) => {
       await subject.save();
     }
 
-    return res.status(200).json({ message: `subject with id ${subjectId} updated successfully...`, validInstIds: Array.from(validInstIds), invalidInstIds: Array.from(invalidInstIds) });
+    return res.status(200).json({ message: `subject with id ${subjectId} updated successfully...`, validInstructorIds: Array.from(validInstIds), invalidInstructorIds: Array.from(invalidInstIds) });
 
   } catch (error) {
     console.log(error.message);

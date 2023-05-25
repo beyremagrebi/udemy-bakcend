@@ -1388,6 +1388,49 @@
         ]
       }
     },
+    "/add-instructors-to-subject/{subjectId}": {
+      "patch": {
+        "tags": ["Subject/Matiere"],
+        "summary": "add instructors to a subject (matiere)",
+        "parameters": [
+          {
+            "name": "subjectId",
+            "in": "path",
+            "description": "the subject (matiere) id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "add the ids of the instructors that you want to add to the subject",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/instructorsList"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "matiere updated successfully"
+          },
+          "400": {
+            "description": "invalid matiere id"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/delete-subject/{subjectId}": {
       "delete": {
         "tags": ["Subject/Matiere"],
@@ -2431,6 +2474,20 @@
         "type": "object",
         "properties": {
           "matiers": {
+            "type": "array",
+            "example": [
+              "64634c413a41609475179241",
+              "64634ca83a41609475179243",
+              "64634cc53a41609475179245"
+            ]
+          }
+        }
+      },
+      "instructorsList" : {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "instructors": {
             "type": "array",
             "example": [
               "64634c413a41609475179241",
