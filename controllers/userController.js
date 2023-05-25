@@ -11,9 +11,7 @@ const ErrorHandler = require("../utils/ErrorHandler.js");
 const generatePasswordHashed = require("../utils/generatePassword.js");
 const { upload } = require("../utils/multer.js");
 
-
 let responseSent = false;
-
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
 const addEntrepriseAdmin = async (req, res, next) => {
@@ -54,7 +52,6 @@ const addEntrepriseAdmin = async (req, res, next) => {
         new ErrorHandler("The specified enterprise does not exist", 404)
       );
     }
-
 
     const { hashedPassword, plainPassword } = await generatePasswordHashed(
       8,
@@ -112,7 +109,10 @@ const addEntrepriseAdmin = async (req, res, next) => {
           </body>
         </html>`,
     });
-    const updatedEnterprise = await Enterprise.findByIdAndUpdate( entrepriseExists, { enterpriseAdmin: userId });
+    const updatedEnterprise = await Enterprise.findByIdAndUpdate(
+      entrepriseExists,
+      { enterpriseAdmin: userId }
+    );
     res.status(201).json({ ...savedUser._doc, password: plainPassword });
     responseSent = true;
   } catch (error) {
@@ -120,7 +120,164 @@ const addEntrepriseAdmin = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
+//--------------------------------------------Add Responsable
+const addResponsable = async (req, res, next) => {
+  const { firstName, lastName, email, responsableType, enterprise } = req.body;
+  try {
+    const isEmailExist = await User.findOne({ email });
+    if (isEmailExist) {
+      return res.status(400).json({ message: "The email is already used" });
+    }
+    const entrepriseExists = await Enterprise.findById(enterprise);
+    if (!entrepriseExists) {
+      console.log(enterprise);
+      return next(
+        new ErrorHandler("The specified enterprise does not exist", 404)
+      );
+    }
 
+    const { hashedPassword, plainPassword } = await generatePasswordHashed(
+      8,
+      20
+    );
+    const newResponsable = new User({
+      firstName,
+      lastName,
+      email,
+      responsableType,
+      enterprise: entrepriseExists,
+      password: hashedPassword,
+      role: "responsable",
+    });
+
+    const savedResponsable = await newResponsable.save();
+
+    // Send email to the responsible user
+    const transporter = nodemailer.createTransport({
+      // Configure your email provider settings
+      service: "Gmail",
+      auth: {
+        user: process.env.EMAIL_ADDRESS,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+
+    const responsableMailOptions = {
+      from: process.env.EMAIL_ADDRESS,
+      to: savedResponsable.email,
+      subject: "Welcome to the platform",
+      html: `<html>
+      <body>
+        <p>Dear ${lastName},</p>
+        <p>Welcome to our platform!</p>
+        <p>Your account has been created successfully.</p>
+        <p>Your password is: <strong>${plainPassword}</strong></p>
+        <p>Thank you,</p>
+        <p>The Platform Team</p>
+      </body>
+    </html>`,
+    };
+
+    transporter.sendMail(responsableMailOptions, (error, info) => {
+      if (error) {
+        console.error("Error sending email to the responsible user:", error);
+      } else {
+        console.log("Email sent to the responsible user:", info.response);
+      }
+    });
+
+    if (responsableType === "B2C" || responsableType === "B2B") {
+      const { students } = req.body;
+      if (Array.isArray(students) && students.length > 0) {
+        const studentUsers = [];
+        const existingEmails = [];
+
+        for (const student of students) {
+          const isStudentEmailExist = await User.findOne({
+            email: student.email,
+          });
+          if (isStudentEmailExist) {
+            existingEmails.push(student.email);
+          } else {
+            const { hashedPassword, plainPassword } =
+              await generatePasswordHashed(8, 20);
+            const studentUser = new User({
+              firstName: student.firstName,
+              lastName: student.lastName,
+              email: student.email,
+              role: "student",
+              password: hashedPassword,
+              plainPassword: plainPassword,
+              enterprise: savedResponsable.enterprise,
+              responsable: savedResponsable._id, // Assign the ID of the responsible to the student
+            });
+
+            studentUsers.push(await studentUser.save());
+          }
+        }
+        // Check if student emails already exist
+        if (existingEmails.length > 0) {
+          return res
+            .status(400)
+            .json({
+              message: `Emails already used: ${existingEmails.join(", ")}`,
+            });
+        }
+
+        const savedStudentUsers = await Promise.all(
+          studentUsers.map(async (user) => {
+            const { hashedPassword, plainPassword } =
+              await generatePasswordHashed(8, 20);
+            user.password = hashedPassword;
+            user.plainPassword = plainPassword;
+            return user.save();
+          })
+        );
+
+        // Update the responsableFor field in the newResponsable object
+        savedResponsable.responsableFor = savedStudentUsers.map(
+          (studentUser) => studentUser._id
+        );
+        await savedResponsable.save();
+
+        // Send email to each created user
+        savedStudentUsers.forEach(async (studentUser, index) => {
+          const studentMailOptions = {
+            from: process.env.EMAIL_ADDRESS,
+            to: studentUser.email,
+            subject: "Welcome to the platform",
+            html: `<html>
+            <body>
+              <p>Dear ${studentUser.lastName},</p>
+              <p>Welcome to our platform!</p>
+              <p>Your account has been created successfully.</p>
+              <p>Your password is: <strong>${studentUser.plainPassword}</strong></p>
+              <p>Thank you,</p>
+              <p>The Platform Team</p>
+            </body>
+          </html>`,
+          };
+
+          transporter.sendMail(studentMailOptions, (error, info) => {
+            if (error) {
+              console.error("Error sending email to student user:", error);
+            } else {
+              console.log("Email sent to student user:", info.response);
+            }
+          });
+        });
+
+        entrepriseExists.users.push(savedResponsable, ...savedStudentUsers);
+        await entrepriseExists.save();
+      }
+    }
+
+    res.status(201).json(savedResponsable);
+  } catch (error) {
+    console.error(error);
+    return next(new ErrorHandler(error.message, 500));
+  }
+};
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
 const addCollaborator = async (req, res, next) => {
@@ -229,7 +386,6 @@ const addCollaborator = async (req, res, next) => {
   }
 };
 
-
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 const updateUserPassword = async (req, res, next) => {
   // update user password
@@ -293,8 +449,9 @@ const getOneUser = catchAsyncError(async (req, res, next) => {
   const id = req.params.id;
   try {
     const user = await User.findById(id);
-    user ? res.status(200).json(user) : res.status(404).json({message:"invalid user id"})
-    
+    user
+      ? res.status(200).json(user)
+      : res.status(404).json({ message: "invalid user id" });
   } catch (error) {
     return next(new ErrorHandler(error.message, 500));
   }
@@ -321,8 +478,6 @@ const getOneUser = catchAsyncError(async (req, res, next) => {
 //   }
 // });
 // -------------------------------------------------find user with populate and without-------------------------------------------------------------
-
-
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/:enterpriseId
 const getUserByRole = catchAsyncError(async (req, res, next) => {
@@ -353,7 +508,6 @@ const getUserByRole = catchAsyncError(async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 });
-
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
 const getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
@@ -413,7 +567,6 @@ const getUsers = catchAsyncError(async (req, res, next) => {
   }
 });
 
-
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
 const updateUser = catchAsyncError(async (req, res, next) => {
   // update user
@@ -463,7 +616,6 @@ const updateUser = catchAsyncError(async (req, res, next) => {
   }
 });
 
-
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
 const deleteUser = catchAsyncError(async (req, res, next) => {
   // delete user
@@ -507,7 +659,6 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 });
-
 
 //------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-CONTROLLERS
 const sendInvitation = async (req, res, next) => {
@@ -725,8 +876,22 @@ const removeFriend = async (req, res, next) => {
   }
 };
 
-
-
-
-module.exports = { addEntrepriseAdmin, getAllUsers, getOneUser, getUserByRole, getUsers, updateUser, deleteUser, addCollaborator,
-  rejectInvitation, acceptInvitation, sendInvitation, getAllIvitation, getInvitationsByReceiver, removeFriend, updateUserPassword, getUserByRoleStatus };
+module.exports = {
+  addEntrepriseAdmin,
+  getAllUsers,
+  getOneUser,
+  getUserByRole,
+  getUsers,
+  updateUser,
+  deleteUser,
+  addCollaborator,
+  rejectInvitation,
+  acceptInvitation,
+  sendInvitation,
+  getAllIvitation,
+  getInvitationsByReceiver,
+  removeFriend,
+  updateUserPassword,
+  getUserByRoleStatus,
+  addResponsable,
+};

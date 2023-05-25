@@ -3,22 +3,22 @@ const Salle = require("../models/Salle");
 const Departement = require("../models/Departement");
 const ErrorHandler = require("../utils/ErrorHandler");
 
-
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-salle
 const createSalle = async (req, res, next) => {
   // create salle
-  const { name, type, departement } = req.body;
+  const { name, type, departement, blocName } = req.body;
 
   try {
     const departmentExist = await Departement.findById(departement);
     if (!departmentExist) {
       return next(
-        new ErrorHandler("The specified enterprise does not exist", 404)
+        new ErrorHandler("The specified departement does not exist", 404)
       );
     }
     const salle = new Salle({
       name,
       type,
+      blocName,
       departement: departement,
     });
     const savedSalle = await salle.save();
@@ -34,7 +34,6 @@ const createSalle = async (req, res, next) => {
   }
 };
 
-
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-sales
 const getAllSalles = async (req, res, next) => {
   // read all salles
@@ -45,7 +44,6 @@ const getAllSalles = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
-
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-salle/:id
 const getOneSalle = async (req, res, next) => {
@@ -60,8 +58,6 @@ const getOneSalle = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
-
-
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-salle/:id
 const updateSalle = async (req, res, next) => {
@@ -84,7 +80,6 @@ const updateSalle = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
-
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /departements/:departementId/salles/:id
 const deleteSalle = async (req, res, next) => {
@@ -116,5 +111,10 @@ const deleteSalle = async (req, res, next) => {
   }
 };
 
-
-module.exports = { createSalle, getAllSalles, getOneSalle, updateSalle, deleteSalle };
+module.exports = {
+  createSalle,
+  getAllSalles,
+  getOneSalle,
+  updateSalle,
+  deleteSalle,
+};
