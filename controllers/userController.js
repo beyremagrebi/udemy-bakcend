@@ -3,13 +3,14 @@ const path = require("path");
 const bcrypt = require("bcryptjs");
 const nodemailer = require("nodemailer");
 const { default: mongoose } = require("mongoose");
-
+const crypto = require("crypto");
 const User = require("../models/User.js");
 const Enterprise = require("../models/Enterprise.js");
 const catchAsyncError = require("../middlewares/catchAsyncError.js");
 const ErrorHandler = require("../utils/ErrorHandler.js");
 const generatePasswordHashed = require("../utils/generatePassword.js");
 const { upload } = require("../utils/multer.js");
+const { v4: uuidv4 } = require("uuid");
 
 let responseSent = false;
 
@@ -122,7 +123,14 @@ const addEntrepriseAdmin = async (req, res, next) => {
 };
 //--------------------------------------------Add Responsable
 const addResponsable = async (req, res, next) => {
-  const { firstName, lastName, email, responsableType, enterprise } = req.body;
+  const {
+    firstName,
+    lastName,
+    email,
+    responsableType,
+    enterprise,
+    codeResponsable,
+  } = req.body;
   try {
     const isEmailExist = await User.findOne({ email });
     if (isEmailExist) {
@@ -140,6 +148,26 @@ const addResponsable = async (req, res, next) => {
       8,
       20
     );
+    const code = uuidv4();
+
+    let codeResponsableb;
+    if (req.body.codeResponsable) {
+      // Find and delete the user with the provided codeResponsable
+      codeResponsableb = await User.findOneAndUpdate(
+        { codeResponsable: req.body.codeResponsable },
+        { $unset: { codeResponsable: 1 } },
+        { new: true }
+      );
+      codeResponsableb = code;
+    } else if (!req.body.codeResponsable) {
+      // Generate a new code
+      codeResponsableb = code;
+    }
+
+    if (!codeResponsableb && req.body.codeResponsable) {
+      return res.status(400).json({ message: "Invalid Code" });
+    }
+
     const newResponsable = new User({
       firstName,
       lastName,
@@ -148,6 +176,7 @@ const addResponsable = async (req, res, next) => {
       enterprise: entrepriseExists,
       password: hashedPassword,
       role: "responsable",
+      codeResponsable: codeResponsableb,
     });
 
     const savedResponsable = await newResponsable.save();
@@ -172,6 +201,7 @@ const addResponsable = async (req, res, next) => {
         <p>Welcome to our platform!</p>
         <p>Your account has been created successfully.</p>
         <p>Your password is: <strong>${plainPassword}</strong></p>
+        <p>Your code is: <strong>${newResponsable.codeResponsable}</strong></p>
         <p>Thank you,</p>
         <p>The Platform Team</p>
       </body>
@@ -322,6 +352,25 @@ const addCollaborator = async (req, res, next) => {
           8,
           20
         );
+        const code = uuidv4();
+
+        let codeResponsableb;
+        if (user.role === "student" && user.codeResponsable) {
+          // Find and delete the user with the provided codeResponsable
+          codeResponsableb = await User.findOneAndUpdate(
+            { codeResponsable: user.codeResponsable },
+            { $unset: { codeResponsable: 1 } },
+            { new: true }
+          );
+        } else if (user.role === "student" && !user.codeResponsable) {
+          // Generate a new code for student users
+          codeResponsableb = code;
+        }
+
+        if (!codeResponsableb && user.codeResponsable) {
+          return res.status(400).json({ message: "Invalid Code" });
+        }
+
         return {
           ...user,
           enterprise: new mongoose.Types.ObjectId(
@@ -329,6 +378,8 @@ const addCollaborator = async (req, res, next) => {
           ),
           password: hashedPassword,
           plainPassword: plainPassword,
+          codeResponsable: user.codeResponsableb ? "" : code,
+          responsableType: user.role === "student" ? "B2C" : undefined,
         };
       })
     );
@@ -355,6 +406,15 @@ const addCollaborator = async (req, res, next) => {
           <p>Welcome to our platform!</p>
           <p>Your account has been created successfully.</p>
           <p>Your password is: <strong>${user.plainPassword}</strong></p>
+         ${
+           user.role === "student" && !req.body.codeResponsable
+             ? `
+      <p>
+        Your code is: <strong>${user.codeResponsable}</strong>
+      </p>
+      `
+             : ""
+         }
           <p>Thank you,</p>
           <p>The Platform Team</p>
         </body>
@@ -380,6 +440,114 @@ const addCollaborator = async (req, res, next) => {
     res.status(201).json({ data });
   } catch (error) {
     // console.error(error);
+    return next(new ErrorHandler(error.message, 500));
+  }
+};
+
+//-------------------------------------------add student && update responsable---------------------------
+const addStudentInSpeceficResponsable = async (req, res, next) => {
+  try {
+    const students = Array.isArray(req.body) ? req.body : req.body.students;
+    const { responsableId } = req.params;
+    const responsable = await User.findById(responsableId);
+    if (!responsable) {
+      return res.status(404).json({ message: "Responsable not found" });
+    }
+
+    const existingEmails = [];
+    const studentObjects = [];
+
+    // Iterate over each student
+    for (const student of students) {
+      const { firstName, lastName, email } = student;
+
+      const { hashedPassword, plainPassword } = generatePasswordHashed(8, 20);
+
+      // Create a new student object with relevant properties
+      const newStudent = {
+        firstName,
+        lastName,
+        email,
+        role: "student",
+        password: hashedPassword,
+        plainPassword: plainPassword,
+        enterprise: responsable.enterprise,
+        responsable: responsable._id,
+      };
+      // Assign the plainPassword to the newStudent object
+      newStudent.plainPassword = plainPassword;
+
+      studentObjects.push(newStudent); // Add the student object to the array
+      const isEmailExist = await User.findOne({ email });
+      if (isEmailExist) {
+        existingEmails.push(email); // Add the email to existingEmails array
+        continue; // Continue the loop to check the next student
+      }
+    }
+
+    if (existingEmails.length > 0) {
+      return res
+        .status(400)
+        .json({ message: `Emails already used: ${existingEmails.join(", ")}` });
+    }
+
+    const savedStudents = await User.insertMany(studentObjects);
+
+    // Update the password and plainPassword for each student
+    for (const student of savedStudents) {
+      const { hashedPassword, plainPassword } = await generatePasswordHashed(
+        8,
+        20
+      );
+      student.password = hashedPassword;
+      student.plainPassword = plainPassword;
+      await student.save();
+    }
+
+    // Send email to each created student
+    const transporter = nodemailer.createTransport({
+      // Configure your email provider settings
+      service: "Gmail",
+      auth: {
+        user: process.env.EMAIL_ADDRESS,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+
+    for (const student of savedStudents) {
+      const studentMailOptions = {
+        from: process.env.EMAIL_ADDRESS,
+        to: student.email,
+        subject: "Welcome to the platform",
+        html: `<html>
+          <body>
+            <p>Dear ${student.lastName},</p>
+            <p>Welcome to our platform!</p>
+            <p>Your account has been created successfully.</p>
+            <p>Your password is: <strong>${student.plainPassword}</strong></p>
+            <p>Thank you,</p>
+            <p>The Platform Team</p>
+          </body>
+        </html>`,
+      };
+
+      transporter.sendMail(studentMailOptions, (error, info) => {
+        if (error) {
+          console.error("Error sending email to student user:", error);
+        } else {
+          console.log("Email sent to student user:", info.response);
+        }
+      });
+    }
+
+    // Update the responsableFor field in the responsible object
+    responsable.responsableFor.push(
+      ...savedStudents.map((student) => student._id)
+    );
+    await responsable.save();
+
+    res.status(201).json(savedStudents);
+  } catch (error) {
     return next(new ErrorHandler(error.message, 500));
   }
 };
@@ -905,4 +1073,5 @@ module.exports = {
   getUserByRoleStatus,
   addResponsable,
   getAllUsersByRole,
+  addStudentInSpeceficResponsable,
 };

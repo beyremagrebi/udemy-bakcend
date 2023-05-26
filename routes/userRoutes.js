@@ -19,6 +19,7 @@ const {
   getUserByRoleStatus,
   addResponsable,
   getAllUsersByRole,
+  addStudentInSpeceficResponsable,
 } = require("../controllers/userController");
 const { upload } = require("../utils/multer");
 
@@ -27,7 +28,11 @@ router.post("/add-entreprise-admin", addEntrepriseAdmin);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
 router.post("/add-users", addCollaborator);
-
+//---------------------------------------add-student-in-specific-responsable
+router.post(
+  "/add-student-in-specific-responsable/:responsableId",
+  addStudentInSpeceficResponsable
+);
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 router.post("/add-responsable", addResponsable);
 

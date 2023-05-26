@@ -30,6 +30,7 @@
     "nodemon": "^2.0.22",
     "socket.io": "^4.6.1",
     "socket.io-client": "^4.6.1",
-    "swagger-ui-express": "^4.6.3"
+    "swagger-ui-express": "^4.6.3",
+    "uuid": "^9.0.0"
   }
 }

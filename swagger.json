@@ -484,7 +484,131 @@
         ]
       }
     },
-
+    "/add-responsable": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "Add responsable with users",
+        "requestBody": {
+          "description": "Provide an array of objects that contain the list of users information",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "type": "string",
+                    "example": "Aziz"
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "example": "Guennichi"
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "aziz.guennichi@gmail.com"
+                  },
+                  "responsableType": {
+                    "type": "string",
+                    "enum": ["B2B", "B2C"],
+                    "example": "B2B"
+                  },
+                  "enterprise": {
+                    "type": "string",
+                    "example": "645bc30b7ce1ae3726e53eb1"
+                  },
+                  "students": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "firstName": {
+                          "type": "string",
+                          "example": "aziz"
+                        },
+                        "lastName": {
+                          "type": "string",
+                          "example": "Guennichi"
+                        },
+                        "email": {
+                          "type": "string",
+                          "example": "aziz.guennichi@gmail.com"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "responsable and the studetns added successfully"
+          },
+          "400": {
+            "description": "the email is already attached to an existing user account"
+          },
+          "404": {
+            "description": "The specified enterprise does not exist"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/add-student-in-specific-responsable/{responsableId}": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "add student in specefic responsable",
+        "parameters": [
+          {
+            "name": "responsableId",
+            "in": "path",
+            "description": "the responsable id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "provide an array of objects that contain students",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Student_Specefic_Responsable"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "404": {
+            "description": "Responsable not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/enterprise/users/{enterpriseId}": {
       "get": {
         "tags": ["Users"],
@@ -755,10 +879,8 @@
         "requestBody": {
           "description": "Fields to update",
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "type": "object",
-
                 "$ref": "#/components/schemas/User"
               }
             }
@@ -1560,85 +1682,7 @@
         ]
       }
     },
-    "/add-responsable": {
-      "post": {
-        "tags": ["Users"],
-        "summary": "Add responsable with users",
-        "requestBody": {
-          "description": "Provide an array of objects that contain the list of users information",
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "firstName": {
-                    "type": "string",
-                    "example": "Aziz"
-                  },
-                  "lastName": {
-                    "type": "string",
-                    "example": "Guennichi"
-                  },
-                  "email": {
-                    "type": "string",
-                    "example": "aziz.guennichi@gmail.com"
-                  },
-                  "responsableType": {
-                    "type": "string",
-                    "enum": ["B2B", "B2C"],
-                    "example": "B2B"
-                  },
-                  "enterprise": {
-                    "type": "string",
-                    "example": "645bc30b7ce1ae3726e53eb1"
-                  },
-                  "students": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "firstName": {
-                          "type": "string",
-                          "example": "aziz"
-                        },
-                        "lastName": {
-                          "type": "string",
-                          "example": "Guennichi"
-                        },
-                        "email": {
-                          "type": "string",
-                          "example": "aziz.guennichi@gmail.com"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "responsable and the studetns added successfully"
-          },
-          "400": {
-            "description": "the email is already attached to an existing user account"
-          },
-          "404": {
-            "description": "The specified enterprise does not exist"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
+
     "/send-invitaion": {
       "post": {
         "tags": ["Social Media (Friend List) for Mobile"],
@@ -2201,7 +2245,12 @@
           "500": {
             "description": "Internal Server Error"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/posts/get-time-line-posts/{userId}/{entrepriseId}": {
@@ -2238,7 +2287,12 @@
           "500": {
             "description": "Internal Server Error"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     }
   },
@@ -2396,6 +2450,7 @@
           },
           "imageUrl": {
             "type": "string",
+            "format": "binary",
             "example": "https://i.pravatar.cc/300"
           },
           "stateZip": {
@@ -2440,6 +2495,24 @@
           "newPassword": {
             "type": "string",
             "example": "the-new-password-value"
+          }
+        }
+      },
+      "Student_Specefic_Responsable": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "example": "aziz"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "guennichi"
+          },
+          "email": {
+            "type": "string",
+            "example": "aziz.guennichi@gmail.com"
           }
         }
       },
@@ -2593,7 +2666,7 @@
           }
         }
       },
-      "instructorsList" : {
+      "instructorsList": {
         "required": [],
         "type": "object",
         "properties": {
