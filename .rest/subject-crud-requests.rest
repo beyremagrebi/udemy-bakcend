@@ -87,6 +87,6 @@ Content-Type: application/json
     "instructors": ["646f460a6db89c05724b4e3e", "646f460a6db89c05724b4e3c", "646f460a6db89c05724b4e3a", "646f460a6db89c05724b4e38", "646f45d74725319d002a1dd6", "646f45d74725319d002a1dd6", "646f45d74725319d002a1dd6", "invalid-token-id", "646f45d74725319d002a1dd7"]
 }
 
-###----------------------------------------------------------------------------------------------------------------------------------DELETE `MATIERES` BY HERE ID
-DELETE {{host}}/delete-matiere/646b2c7e60db563cdfc9ac31
+###----------------------------------------------------------------------------------------------------------------------------------DELETE SUBJECT BY HERE ID
+DELETE {{host}}/delete-subject/646e3400e3d6b156bb0fcfc5
 Authorization: Bearer {{accessToken}}

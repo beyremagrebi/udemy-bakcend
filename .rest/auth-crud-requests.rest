@@ -23,6 +23,15 @@ Authorization: Bearer {{refreshToken}}
 GET {{host}}/refresh-token
 Authorization: Bearer {{refreshToken}}
 
+###-----------------------------------------------------------------------------------------------------------------------------------PATCH /api/reset-password-by-admin/:userId
+PATCH {{host}}/reset-password-by-admin/646f460a6db89c05724b4e38
+Authorization: Bearer {{refreshToken}}
+Content-Type: application/json
+
+{
+    "newPassword": "new-pass"
+}
+
 
 ###----------------------------------------------------------------------------------------------------------------------------------CHANGE THE PASSWORD LINK REQUEST
 POST {{host}}/reset-password

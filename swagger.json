@@ -110,6 +110,50 @@
         ]
       }
     },
+    "/reset-password-by-admin/{userId}": {
+      "patch": {
+        "tags": ["Authentification"],
+        "summary": "as an admin of an enterprise you can modify a user password (within the same enterprise)",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "description": "the user id that we will change his password",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "as an admin of an enterprise you can modify a user password (within the same enterprise)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "$ref": "#/components/schemas/resetPassByAdmin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "success case and getting the access json web token"
+          },
+          "400": {
+            "description": "in case that the given json web token is invalid"
+          },
+          "401": {
+            "description": "incase you does not provide a token"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/reset-password": {
       "post": {
         "tags": ["Authentification"],
@@ -1105,7 +1149,7 @@
         ]
       }
     },
-    "/add-classe": {
+    "/add-classes": {
       "post": {
         "tags": ["Classe"],
         "summary": "add a new classe or ( group of student ) with his `matieres`",
@@ -1114,7 +1158,10 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/classe"
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/classe"
+                }
               }
             }
           },
@@ -1127,7 +1174,12 @@
           "500": {
             "description": "Internal Server Error"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/get-enterprise-classes/{enterpriseId}": {
@@ -2337,6 +2389,16 @@
           }
         }
       },
+      "resetPassByAdmin": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "newPassword": {
+            "type": "string",
+            "example": "the-new-password-value"
+          }
+        }
+      },
       "Entreprise_Admin": {
         "required": [],
         "type": "object",
@@ -2441,6 +2503,10 @@
             "type": "string",
             "example": "classe_name"
           },
+          "type": {
+            "type": "string",
+            "example": "onsite or online"
+          },
           "students": {
             "type": "array",
             "example": ["64612b05f6ad2a9f533793fe", "64612b05f6ad2a9f533793fe"]
@@ -2449,9 +2515,9 @@
             "type": "array",
             "example": ["64634c413a41609475179241", "64634ca83a41609475179243"]
           },
-          "enterpriseId": {
-            "type": "string",
-            "example": "645e2d557fed77cb12b9e950"
+          "instructors": {
+            "type": "array",
+            "example": ["64612b05f6ad2a9f533793fe", "64612b05f6ad2a9f533793fe"]
           }
         }
       },

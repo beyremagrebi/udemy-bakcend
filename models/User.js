@@ -34,14 +34,14 @@ const userSchema = new Schema({
   role: {
     type: String,
     enum: [
-      "super-admin",
-      "commercial",
-      "company-admin",
-      "admin",
-      "editor",
-      "instructor",
-      "student",
-      "responsable",
+      "super-admin", // 1
+      "commercial", // 1..N
+      "company-admin", // 1
+      "admin", // 1..N
+      "editor", // 1..N
+      "instructor", // 1..N
+      "student", // 1..N
+      "responsable", // 1..N (responsable for a group of student)
     ],
     required: true,
   },
@@ -80,8 +80,8 @@ const userSchema = new Schema({
     },
   ],
   friends: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  // in case that our user is an instructor he needs an array of the classes that he teach them...
-  classes: [{ type: mongoose.Types.ObjectId, ref: "Classe" }],
+  classes: [{ type: mongoose.Types.ObjectId, ref: "Classe" }], // in case that our user is an instructor he needs an array of the classes that he teach them...
+  classe: { type: mongoose.Types.ObjectId, ref: "Classe" }, // in case the user role is a student he need to belong to a class
   subjects: [{ type: mongoose.Types.ObjectId, ref: "Subject" }],
 });
 

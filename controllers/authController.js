@@ -128,6 +128,47 @@ const refreshAccessToken = (req, res, next) => {
   }
 };
 
+//------------------------------------------------------------------------------------------------------------------------------------------PATCH /api/reset-password-by-admin
+const resetPassByAdmin = async (req, res, next) => {
+  
+  try {
+    const userId = req.params["userId"];
+
+    if(!mongoose.isValidObjectId(userId)) {
+      return res.status(400).json({message: `invalid user id ${userId}`});
+    }
+
+    const user = await User.findById(userId);
+    if(!user) {
+      return res.status(400).json({message: `invalid user id ${userId}`});
+    }
+
+
+    // todo authorization part (is this admin user with his role encoded in the jwt have the right to change the password of the user with the given id )
+ 
+
+    // check if the value of req.body.newPassword is empty or his length < 8 chars...
+    if (req.body["newPassword"] && req.body["newPassword"].length < 8) {
+      return res.status(422).json({
+        message:
+          "the length of the new password is under the minimum required length",
+      });
+    }
+
+    // the password changing part...
+    user["password"] = await bcrypt.hash(req.body["newPassword"], 12);
+    await user.save(); // save the new password changes
+    res.status(200).json({ message: "password reset sucessfully." });
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: "Internal Server Error",
+    });
+  }
+
+};
+
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password
 const resetPasswordRequest = async (req, res, next) => {
   
@@ -228,4 +269,5 @@ module.exports = {
   resetPasswordRequest,
   resetPasswordVerification,
   refreshAccessToken,
+  resetPassByAdmin
 };

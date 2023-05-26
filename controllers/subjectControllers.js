@@ -274,14 +274,22 @@ const deleteSubjectById = async (req, res, next) => {
     }
 
     // we should loop throw the diffirent classes that have a reference to this `subject` and delete that reference
-
     const classesIds = subject['classes'];
-
     for(const classeId of classesIds) {
       const classe = await Classe.findById(classeId);
       if(classe) {
           classe['matiers'].pull(subjectId);
           await classe.save();
+      }
+    }
+
+    // we should loop throw the diffirent instructors that have a reference to this subject and delete that reference id
+    const instructorIds = subject['instructors'];
+    for(const instructorId of instructorIds) {
+      const instructor = await User.findById(instructorId);
+      if(instructor) {
+        instructor['subjects'].pull(subjectId);
+        await instructor.save();
       }
     }
 

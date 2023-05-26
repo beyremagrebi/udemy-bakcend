@@ -6,7 +6,7 @@ const Matiere = require("../models/Subject");
 const User = require("../models/User");
 
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classe
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classe ( to be deleted )
 const addClasse = async (req, res, next ) => {
 
 
@@ -66,6 +66,7 @@ const addClasses = async (req, res, next) => {
 
     let invalidMatiereIds = new Set();
     let invalidInstructorIds = new Set();
+    let invalidStudentIds = new Set(), validStudentIds = new Set();
 
     for(const classe of classes) {
       const name = classe['name'];
@@ -74,6 +75,7 @@ const addClasses = async (req, res, next) => {
       const instructors = classe['instructors'];
       const matiers = classe['matiers'];
 
+    
       const newClasse = new Classe({ name, type, enterpriseId });
       await newClasse.save();
 
@@ -90,18 +92,35 @@ const addClasses = async (req, res, next) => {
         }
       }
 
-      if(students) {
+      if(students && Array.isArray(students)) {
         //... add students after id verification
+        
+        for(const studentId of students) {
+          const student = await User.findById(studentId);
+          if(student && student.role == "student" && !invalidStudentIds.has(studentId) && !validStudentIds.has(studentId)) {
+            // if there is a valid student with this id in our database and it has not alredy processed
+            student.classe = newClasse['_id'];
+            newClasse.students.push(studentId);
+            await student.save();
+            validStudentIds.add(studentId);
+          } else {
+            invalidStudentIds.add(studentId);
+          }
+        }
+
       }
 
       if(instructors) {
         //... add instructors after id verification
+        for(const instructor of instructors)
+          console.log(instructor);
       }
 
       await newClasse.save();
     }
     
-    return res.status(201).json({message: "classe added successfully", "invalid-matiere-ids": Array.from(invalidMatiereIds), "invalid-instructors-ids": Array.from(invalidInstructorIds)});
+    return res.status(201).json({message: "classe added successfully", "invalid-matiere-ids": Array.from(invalidMatiereIds),
+    "invalid-instructors-ids": Array.from(invalidInstructorIds), "invalid-student-ids": Array.from(invalidStudentIds)});
 
   } catch (error) {
     console.log(error.message);
