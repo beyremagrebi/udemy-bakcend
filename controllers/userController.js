@@ -387,7 +387,7 @@ const addCollaborator = async (req, res, next) => {
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 const updateUserPassword = async (req, res, next) => {
   // update user password
-  const { id } = req.params;
+  const { id } = req.params; // todo (it will be retrived from the json web token in the future...)
   const { currentPassword, newPassword } = req.body;
 
   try {
@@ -418,6 +418,7 @@ const updateUserPassword = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
+
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 

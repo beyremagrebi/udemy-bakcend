@@ -9,8 +9,8 @@ POST {{host}}/login
 Content-Type: application/json
 
 {
-    "email": "Luciano56@gmail.com",
-    "password": "216 63 339 356"
+    "email": "Giles_Gusikowski@gmail.com",
+    "password": "216 23 845 988"
 }
 
 ###----------------------------------------------------------------------------------------------------------------------------------LOGOUT

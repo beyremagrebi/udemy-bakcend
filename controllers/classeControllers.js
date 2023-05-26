@@ -65,7 +65,7 @@ const addClasses = async (req, res, next) => {
     const enterpriseId = req.user['enterprise'];
 
     let invalidMatiereIds = new Set();
-    let invalidInstructorIds = new Set();
+    let invalidInstructorIds = new Set(), validInstructorIds = new Set();
     let invalidStudentIds = new Set(), validStudentIds = new Set();
 
     for(const classe of classes) {
@@ -110,10 +110,22 @@ const addClasses = async (req, res, next) => {
 
       }
 
-      if(instructors) {
+      if(instructors && Array.isArray(students)) {
         //... add instructors after id verification
-        for(const instructor of instructors)
-          console.log(instructor);
+        for(const instructorId of instructors) {
+          const instructor = await User.findById(instructorId);
+          
+          if(instructor && instructor.role == "instructor" && !invalidInstructorIds.has(instructorId) && !validInstructorIds.has(instructorId)) {
+            // if there is a valid instructor with the given id in our database and it has not already processed (to avoid duplication)
+            instructor.classes.push(newClasse['_id']);
+            await instructor.save();
+            newClasse.instructors.push(instructorId);
+            validInstructorIds.add(instructorId);
+          } else {
+            invalidInstructorIds.add(instructorId);
+          }
+
+        }
       }
 
       await newClasse.save();

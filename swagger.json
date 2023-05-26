@@ -754,7 +754,6 @@
         ],
         "requestBody": {
           "description": "Fields to update",
-
           "content": {
             "application/json": {
               "schema": {
@@ -771,6 +770,51 @@
           },
           "404": {
             "description": "Entreprise not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/password/{id}": {
+      "put": {
+        "tags": ["Users"],
+        "summary": "Change User Password (require old password verification)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "the id of the user that will change his password",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "insert both the old and new password",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+
+                "$ref": "#/components/schemas/PasswordChanging"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "password updated successfully"
+          },
+          "404": {
+            "description": "user id not found"
           },
           "500": {
             "description": "Internal Server Error"
@@ -2657,6 +2701,20 @@
           "email": {
             "type": "string",
             "example": "aziz.guennichi@gmail.com"
+          }
+        }
+      },
+      "PasswordChanging": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "example": "old-password-value"
+          },
+          "newPassword": {
+            "type": "string",
+            "example": "new-password-value"
           }
         }
       },
