@@ -1,7 +1,9 @@
-const Salle = require("../models/Salle");
 const mongoose = require("mongoose");
+
+const Salle = require("../models/Salle");
 const Departement = require("../models/Departement");
 const ErrorHandler = require("../utils/ErrorHandler");
+const Classe = require("../models/Classe.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-salle
 const createSalle = async (req, res, next) => {
@@ -75,11 +77,31 @@ const getOneSalle = async (req, res, next) => {
 const updateSalle = async (req, res, next) => {
   // update Salle
   const { id } = req.params;
+
   try {
+    
+    // inject a classId to the list of classes in this `salle`
+    const classeId = req.body['classeId'];
+    // verify the classe id
+    if(classeId !== undefined && (!mongoose.isValidObjectId(classeId) || !(await Classe.findById(classeId)))) {
+      // if classeId is defined BUT not valid or does not exist
+      return res.status(400).json({message: 'invalid classe id'});
+    }
+
+    // check if the classeId is already exist in the array of classes...
+    // retrive the list of existing classes id's and convert them from ObjectId to a String and insert them into our HashSet of unique classes ids
+    const classeIdSet = new Set();
+    (await Salle.findById(id, {classes: true}))['classes'].forEach(classeObjectId => classeIdSet.add(classeObjectId.toString()));
+
+    if(classeIdSet.has(classeId)) {
+      return res.status(400).json({message: `classe with this id ${classeId} is already exist in the list of classe in this classroom`});
+    }
+
     const updateSale = await Salle.findByIdAndUpdate(
       id,
       {
         $set: req.body,
+        $push: { classes: classeId }
       },
       { new: true }
     );
@@ -92,6 +114,32 @@ const updateSalle = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
+
+
+//------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-classe-from-salle/:salleId/:classeId
+const deleteClasseFromSalle = async (req, res, next) => {
+  try {
+    const salleId = req.params["salleId"];
+    const classeId = req.params["classeId"];
+
+    // salle & classe id verification
+    if(!mongoose.isValidObjectId(salleId) || !(await Salle.findById(salleId)) || !mongoose.isValidObjectId(classeId)) {
+      return res.status(400).json({message: 'salle or classe id not valid'});
+    }
+
+    const salle = await Salle.findById(salleId);
+    salle.classes.pull(classeId);
+    await salle.save();
+    return res.status(200).json({message: "classe removed with success"});
+
+
+  } catch (error) {
+    console.error(error['message']);
+    return res.status(500).json({message: "Internal server error"});
+  }
+};
+
+
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /departements/:departementId/salles/:id
 const deleteSalle = async (req, res, next) => {
@@ -128,5 +176,6 @@ module.exports = {
   getAllSalles,
   getOneSalle,
   updateSalle,
+  deleteClasseFromSalle,
   deleteSalle,
 };

@@ -1118,6 +1118,48 @@
         ]
       }
     },
+    "/delete-classe-from-salle/{salleId}/{classeId}": {
+      "delete": {
+        "tags": ["Salle"],
+        "summary": "remove a class form a classroom",
+        "parameters": [
+          {
+            "name": "salleId",
+            "in": "path",
+            "description": "ID of the classroom (salle)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "classeId",
+            "in": "path",
+            "description": "ID of the classe (group of the students)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "classe removed with success"
+          },
+          "400": {
+            "description": "salle or classe id not valid"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/departements/{departementId}/salles/{id}": {
       "delete": {
         "tags": ["Salle"],
@@ -2599,6 +2641,10 @@
           "departement": {
             "type": "string",
             "example": "645fb299d8a7416cc9d99463"
+          },
+          "classeId": {
+            "type": "string",
+            "example": "6471c77982abe61c66b6266b"
           }
         }
       },
