@@ -1,5 +1,5 @@
-# @host = http://127.0.0.1:4000/api
-@host = https://square-backend.vercel.app/api
+@host = http://127.0.0.1:4000/api
+# @host = https://square-backend.vercel.app/api
 @accessToken = the-json-web-token-value...
 
 ### POST ADD A LIST OF ENTREPRISES
@@ -9,23 +9,38 @@ Content-Type: application/json
 
 [
     {
-        "name": "proservices",
-        "email": "proservices@proservices.tn",
-        "phone": "70 000 000",
-        "description": "some description about proservices",
-        "physiqualAddress": "ariana",
-        "logoUrl": "https://picsum.photos/200",
-        "siteWeb": "proservices.tn",
-        "datePaiement": "08-05-2023",
-        "dateProchainPaiment": "08-06-2023",
-        "montant": "3000dt",
-        "referenceFacture": "facture-reference",
-        "matriculeFiscal": "matricule-fiscal-value",
-        "etat": "valeur etat",
-        "codePostal": "879652",
-        "ville": "tunisia"
+        "name": "enterprise1",
+        "serialNumber": "4547-96"
+    },
+    {
+        "name": "enterprise2Name",
+        "serialNumber": "408896"
+    },
+    {
+        "name": "proservices--tc",
+        "serialNumber": "0x400--79796"
     }
 ]
+
+# [
+#     {
+#         "name": "proservices",
+#         "email": "proservices@proservices.tn",
+#         "phone": "70 000 000",
+#         "description": "some description about proservices",
+#         "physiqualAddress": "ariana",
+#         "logoUrl": "https://picsum.photos/200",
+#         "siteWeb": "proservices.tn",
+#         "datePaiement": "08-05-2023",
+#         "dateProchainPaiment": "08-06-2023",
+#         "montant": "3000dt",
+#         "referenceFacture": "facture-reference",
+#         "matriculeFiscal": "matricule-fiscal-value",
+#         "etat": "valeur etat",
+#         "codePostal": "879652",
+#         "ville": "tunisia"
+#     }
+# ]
 
 
 

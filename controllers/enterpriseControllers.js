@@ -12,15 +12,30 @@ const addEnterprises = async (req, res, next) => {
 
   try {
     const enterprises = req.body;
-    await Enterprise.insertMany(enterprises);
-    res.status(201).json({
-        message: 'all the new entreprises added successfully...'
+    // check for the validity of the enterprise name and serial number
+    const validEnterprises = new Array(), invalidEnterprises = new Array();
+    for(const enterprise of enterprises) {
+      if(!enterprise['name'] || enterprise['name'].length < 5 || !enterprise['serialNumber'] || enterprise['serialNumber'].length < 5 || (await Enterprise.findOne({ serialNumber : enterprise['serialNumber']}))) {
+        invalidEnterprises.push(enterprise); // it can be invalid for 3 reason: name or serialNumber are short or if there exist an enterprise with the same serial number in the database
+      } else {
+        validEnterprises.push(enterprise);
+        await Enterprise.create(enterprise);
+      }
+
+    }
+
+    return res.status(201).json({
+        message: 'all the new entreprises added successfully...',
+        data: {
+          "createdEnterprises": validEnterprises,
+          "invalidEnterprises": invalidEnterprises
+        }
     });
 
   } catch (error) {
     if(error['code'] === 11000) {
       return res.status(401).json({
-        message: "there is an entreprise that have the same value of the 'matriculeFiscal' field"
+        message: "there is an entreprise that have the same value of the serial number field"
       })
     }
     console.log(error);

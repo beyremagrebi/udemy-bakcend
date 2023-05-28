@@ -1,3 +1,5 @@
+# @host = https://square-backend.vercel.app/api
+
 ### add-entreprise-admin
 POST http://127.0.0.1:4000/api/add-entreprise-admin
 Content-Type: application/json
@@ -22,13 +24,13 @@ Content-Type: application/json
 
 
 ### add-admin
-POST http://127.0.0.1:4000/api/add-admin
+POST https://square-backend.vercel.app/api/add-users
 Content-Type: application/json
 
-{
-    "firstName": "Nizar",
-    "lastName": "Ferchichi",
-    "email": "aziz.guennichi@esprit.tn",
+[{
+    "firstName": "hammami",
+    "lastName": "akrem",
+    "email": "hammami.akrem03@gmail.com",
     "phoneNumber": "70 111 222",
     "address": "technopole",
     "imageUrl": "random-image-url.com/picture.png",
@@ -38,10 +40,10 @@ Content-Type: application/json
     "dateProchainPaiment": "05-05-2023",
     "montant": "25 000 DT",
     "referenceFacture": "facture-reference",
+    "role": "company-admin",
     "matriculeFiscal": "78875415424",
-    "etat": "random-etat",
-    "enterprise":"645bc30b7ce1ae3726e53eb1"
-}
+    "enterprise":"646e3ea7f4324488b5b810b4"
+}]
 
 
 ### add-editor
