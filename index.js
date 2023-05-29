@@ -18,6 +18,7 @@ const postRoutes = require("./routes/postRoutes");
 const classeRoutes = require("./routes/classeRoutes.js");
 const subjectRoutes = require("./routes/subjectRoutes.js");
 const chatRoutes = require("./routes/chatRoutes");
+const messageRoutes = require("./routes/messageRoutes");
 
 const app = express();
 
@@ -63,6 +64,7 @@ app.use("/api", classeRoutes); //-----------------------------------------------
 app.use("/api", subjectRoutes); //-------------------------------------------------------------------- SUBJECT ROUTES
 
 app.use("/api", chatRoutes);
+app.use("/api", messageRoutes);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //--------------------------- SWAGGER API DOCUMENTAION
 

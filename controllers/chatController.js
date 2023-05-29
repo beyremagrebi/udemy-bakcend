@@ -14,7 +14,7 @@ exports.createChat = async (req, res, next) => {
   var isChat = await Chat.find({
     isGroupChat: false,
     $and: [
-      { users: { $elemMatch: { $eq: req.user._id } } },
+      { users: { $elemMatch: { $eq: req.body.id } } },
       { users: { $elemMatch: { $eq: userId } } },
     ],
   })
@@ -30,7 +30,7 @@ exports.createChat = async (req, res, next) => {
     var chatData = {
       chatName: "sender",
       isGroupChat: false,
-      users: [req.user._id, userId],
+      users: [req.body.id, userId],
     };
     try {
       const createdChat = await Chat.create(chatData);
@@ -47,7 +47,7 @@ exports.createChat = async (req, res, next) => {
 // get all the chats
 exports.fetchChats = async (req, res, next) => {
   try {
-    Chat.find({ users: { $elemMatch: { $eq: req.user._id } } })
+    Chat.find({ users: { $elemMatch: { $eq: req.params.id } } })
       .populate("users", "-password")
       .populate("groupAdmin", "-password")
       .populate("latestMessage")

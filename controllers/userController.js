@@ -587,7 +587,6 @@ const updateUserPassword = async (req, res, next) => {
   }
 };
 
-
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 
 const getAllUsers = catchAsyncError(async (req, res, next) => {
