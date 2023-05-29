@@ -46,7 +46,6 @@ exports.createPost = async (req, res, next) => {
   }
 };
 
-
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-posts/:entrepriseId
 exports.getAllPosts = async (req, res, next) => {
   // get all posts
@@ -134,7 +133,6 @@ exports.updatePost = async (req, res, next) => {
   }
 };
 
-
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-post/:postId
 exports.deletePost = async (req, res, next) => {
   const { postId } = req.params;
@@ -176,6 +174,33 @@ exports.deletePost = async (req, res, next) => {
   }
 };
 
+//--------------------------------------------------------------------------------like new
+exports.likedPost = async (req, res, next) => {
+  const { id } = req.params;
+  const { userId } = req.body;
+  try {
+    // Check if the user exists
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const post = await Post.findById(id);
+    if (!post) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+
+    if (!post.likes.includes(userId)) {
+      await post.updateOne({ $push: { likes: userId } });
+      res.status(201).json("Post liked");
+    } else {
+      await post.updateOne({ $pull: { likes: userId } });
+      res.status(200).json("Post Unliked");
+    }
+  } catch (error) {
+    return next(new ErrorHandler(error.message, 500));
+  }
+};
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/post/like
 exports.likePost = async (req, res, next) => {
@@ -282,7 +307,6 @@ exports.addComment = async (req, res, next) => {
   }
 };
 
-
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/comment/update-comment
 exports.updateComment = async (req, res, next) => {
   const { commentId, userId, content } = req.body;
@@ -308,7 +332,6 @@ exports.updateComment = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
-
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/comment/delete-comment
 exports.deleteComment = async (req, res, next) => {
@@ -347,7 +370,6 @@ exports.deleteComment = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
-
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/posts/get-time-line-posts/:userId/:entrepriseId
 exports.getTimelinePosts = async (req, res, next) => {

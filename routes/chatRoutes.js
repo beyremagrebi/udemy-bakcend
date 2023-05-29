@@ -1,14 +1,25 @@
 const route = require("express").Router();
 const {
   createChat,
-  createChatinSameEnterprise,
   createGroupChat,
   fetchChats,
   getUserChats,
+  addToGroup,
+  removeUserFromGroup,
+  renameGroupe,
 } = require("../controllers/chatController");
 
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-chat
 route.post("/create-chat", createChat);
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-chats/:id
 route.get("/get-chats/:id", fetchChats);
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-group
 route.post("/create-group", createGroupChat);
+//------------------------------------------------------------------------------------------------------------------------------------PUT /api/rename-group/:adminId
+route.put("/rename-group/:adminId", renameGroupe); // Group Chat Admin
+//------------------------------------------------------------------------------------------------------------------------------------PUT /api/add-user/:adminId
+route.put("/add-user/:adminId", addToGroup); // Group Chat Admin
+//------------------------------------------------------------------------------------------------------------------------------------PUT /api/remove-user/:adminId
+route.put("/remove-user/:adminId", removeUserFromGroup); // Group Chat Admin
 
 module.exports = route;

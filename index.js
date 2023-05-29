@@ -63,8 +63,8 @@ app.use("/api", postRoutes); //-------------------------------------------------
 app.use("/api", classeRoutes); //--------------------------------------------------------------------- CLASSE ROUTES
 app.use("/api", subjectRoutes); //-------------------------------------------------------------------- SUBJECT ROUTES
 
-app.use("/api", chatRoutes);
-app.use("/api", messageRoutes);
+app.use("/api", chatRoutes); //--------------------------------------------------------------------- CHAT ROUTES
+app.use("/api", messageRoutes); //----------------------------------------------------------------- MESSAGE ROUTES
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //--------------------------- SWAGGER API DOCUMENTAION
 

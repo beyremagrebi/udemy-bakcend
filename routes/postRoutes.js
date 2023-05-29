@@ -11,8 +11,8 @@ const {
   unlikePost,
   updateComment,
   updatePost,
+  likedPost,
 } = require("../controllers/postController");
-
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-post
 route.post("/create-post", createPost);
@@ -31,6 +31,7 @@ route.delete("/delete-post/:postId", deletePost); // postId
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/post/like
 route.post("/post/like", likePost);
+route.post("/like/:id", likedPost);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/post/unlike
 route.post("/post/unlike", unlikePost);
@@ -46,6 +47,5 @@ route.delete("/comment/delete-comment", deleteComment);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/posts/get-time-line-posts/:userId/:entrepriseId
 route.get("/posts/get-time-line-posts/:userId/:entrepriseId", getTimelinePosts);
-
 
 module.exports = route;

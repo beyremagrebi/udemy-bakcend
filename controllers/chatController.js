@@ -5,11 +5,18 @@ const Classe = require("../models/Classe");
 const ErrorHandler = require("../utils/ErrorHandler");
 const Enterprise = require("../models/Enterprise");
 
-// create chat
+/**
+ * Create a new chat or retrieve an existing one if it already exists
+ * @param {Object} req - The HTTP request object
+ * @param {Object} res - The HTTP response object
+ * @param {Function} next - The next middleware function
+ * @throws {ErrorHandler} - If userId is not provided or if chat creation fails
+ */
+// -------------------------------------------------------------------------------------------------------------------------------------- POST /api/create-chat
 exports.createChat = async (req, res, next) => {
   const { userId } = req.body;
   if (!userId) {
-    return next(new ErrorHandler("invalid userId", 400));
+    return next(new ErrorHandler("invalid userId", 400)); // return error if userId is not provided
   }
   var isChat = await Chat.find({
     isGroupChat: false,
@@ -25,7 +32,7 @@ exports.createChat = async (req, res, next) => {
     select: "name imageUrl email",
   });
   if (isChat.length > 0) {
-    res.send(isChat[0]);
+    res.send(isChat[0]); // return the existing chat
   } else {
     var chatData = {
       chatName: "sender",
@@ -33,38 +40,55 @@ exports.createChat = async (req, res, next) => {
       users: [req.body.id, userId],
     };
     try {
-      const createdChat = await Chat.create(chatData);
+      const createdChat = await Chat.create(chatData); // create new chat
       const fullChat = await Chat.findOne({ _id: createdChat._id }).populate(
         "users",
         "-password"
       );
-      res.status(200).json(fullChat);
+      res.status(201).json(fullChat); // return the newly created chat
     } catch (error) {
-      return next(new ErrorHandler(error.message, 500));
+      return next(new ErrorHandler(error.message, 500)); // return error if chat creation fails
     }
   }
 };
-// get all the chats
+/**
+ * Fetches all chats of a user.
+ * @param req - The request object.
+ * @param res - The response object.
+ * @param next - The next middleware function.
+ */
+// -------------------------------------------------------------------------------------------------------------------------------------- GET /api/get-chats/:id
 exports.fetchChats = async (req, res, next) => {
+  // Finds all chats where user is present.
   try {
     Chat.find({ users: { $elemMatch: { $eq: req.params.id } } })
-      .populate("users", "-password")
-      .populate("groupAdmin", "-password")
-      .populate("latestMessage")
-      .sort({ updatedAt: -1 })
+      .populate("users", "-password") // Populates the users array without password field.
+      .populate("groupAdmin", "-password") // Populates the groupAdmin object without password field.
+      .populate("latestMessage") // Populates the latestMessage object.
+      .sort({ updatedAt: -1 }) // Sorts the chats in descending order of updatedAt field.
       .then(async (results) => {
         results = await User.populate(results, {
           path: "latestMessage.sender",
           select: "name imageUrl email",
-        });
-        res.status(200).json(results);
+        }); // Populates the sender object of latestMessage object with name, imageUrl and email fields.
+        res.status(200).json(results); // Sends the results as response.
       });
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
+    return next(new ErrorHandler(error.message, 500)); // Handles any error occurred during execution.
   }
 };
 
+/**
+ * Creates a new group chat for a given class ID and chat name.
+ * @param {Object} req - The Express request object.
+ * @param {Object} res - The Express response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} The newly created chat object.
+ */
+// -------------------------------------------------------------------------------------------------------------------------------------- POST /api/create-group
 exports.createGroupChat = async (req, res, next) => {
+  // Extract the class ID and chat name from the request
+
   const { classId } = req.params;
   const { chatName } = req.body;
 
@@ -85,66 +109,155 @@ exports.createGroupChat = async (req, res, next) => {
 
     // Save the new chat
     const savedChat = await newChat.save();
-
+    // Return the newly created chat object
     res.status(201).json(savedChat);
+  } catch (error) {
+    // If an error occurs, call the next middleware function
+    return next(new ErrorHandler(error.message, 500));
+  }
+};
+
+/**
+ * Renames a chat group.
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - The updated chat group.
+ */
+// -------------------------------------------------------------------------------------------------------------------------------------- PUT /api/rename-group/:adminId
+exports.renameGroupe = async (req, res, next) => {
+  // Destructure the chatId and chatName from the request body
+  const { chatId, chatName } = req.body;
+  try {
+    // Find the chat by its ID and populate the users and groupAdmin fields
+    const chat = await Chat.findById(chatId)
+      .populate("users", "-password")
+      .populate("groupAdmin", "-password");
+
+    // If the chat doesn't exist, return a 404 error
+    if (!chat) {
+      return res.status(404).json({ message: "Chat not found" });
+    }
+    // Destructure the groupAdmin field from the chat
+
+    const { groupAdmin } = chat;
+
+    // Check if the current user is the group admin
+    const isAdmin = groupAdmin.some(
+      (admin) => admin._id.toString() === req.params.adminId
+    );
+    // If the user is not the group admin, return a 403 error
+
+    if (!isAdmin) {
+      return res
+        .status(403)
+        .json({ message: "Only group admin can rename the chat" });
+    }
+    // Update the chat's chatName field and save the chat
+
+    chat.chatName = chatName;
+    const updatedChat = await chat.save();
+    // Return the updated chat
+    res.status(200).json(updatedChat);
+  } catch (error) {
+    // If an error occurs, pass it to the error handler middleware
+    return next(new ErrorHandler(error.message, 500));
+  }
+};
+
+/**
+ * Removes a user from a chat group
+ * @param {object} req - The request object
+ * @param {object} res - The response object
+ * @param {function} next - The next middleware function
+ */
+// -------------------------------------------------------------------------------------------------------------------------------------- PUT /api/remove-user/:adminId
+exports.removeUserFromGroup = async (req, res, next) => {
+  const { chatId, userId } = req.body;
+  try {
+    // find chat with id
+    const chat = await Chat.findById(chatId)
+      .populate("users", "-password")
+      .populate("groupAdmin", "-password");
+
+    if (!chat) {
+      return res.status(404).json({ message: "Chat not found" });
+    }
+
+    // Check if the user making the request is a group admin
+    const isAdmin = chat.groupAdmin.some(
+      (admin) => admin._id.toString() === req.params.adminId.toString()
+    );
+
+    if (!isAdmin) {
+      return res.status(403).json({
+        message: "Only the group admin can remove users from the group",
+      });
+    }
+    // remove the user from the array of users in the Chat
+    const updatedChat = await Chat.findByIdAndUpdate(
+      chatId,
+      { $pull: { users: userId } },
+      { new: true }
+    )
+      .populate("users", "-password")
+      .populate("groupAdmin", "-password");
+
+    if (!updatedChat) {
+      return res.status(404).json({ message: "Chat not found" });
+    }
+
+    res.status(200).json(updatedChat);
   } catch (error) {
     return next(new ErrorHandler(error.message, 500));
   }
 };
-exports.createChatinSameEnterprise = async (req, res, next) => {
-  const { user1Id, user2Id } = req.body;
 
+/**
+ * Adds a user to a chat group.
+ *
+ * @param {Object} req - Express request object containing chatId and userId in the request body
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next function
+ * @returns {Object} - The updated chat object with the newly added user
+ */
+// -------------------------------------------------------------------------------------------------------------------------------------- POST /api/add-user/:adminId
+exports.addToGroup = async (req, res, next) => {
+  const { chatId, userId } = req.body;
   try {
-    // Find the users by their IDs
-    const user1 = await User.findById(user1Id);
-    const user2 = await User.findById(user2Id);
+    // find chat with id
+    const chat = await Chat.findById(chatId)
+      .populate("users", "-password")
+      .populate("groupAdmin", "-password");
 
-    if (!user1 || !user2) {
-      return next(new ErrorHandler("Users not found", 404));
+    if (!chat) {
+      return res.status(404).json({ message: "Chat not found" });
     }
 
-    // Check if both users belong to the same enterprise
-    if (user1.enterprise.toString() !== user2.enterprise.toString()) {
-      return next(
-        new ErrorHandler("Users are not in the same enterprise", 400)
-      );
+    // Check if the user making the request is a group admin
+    const isAdmin = chat.groupAdmin.some(
+      (admin) => admin._id.toString() === req.params.adminId.toString()
+    );
+
+    if (!isAdmin) {
+      return res
+        .status(403)
+        .json({ message: "Only the group admin can add users to the group" });
+    }
+    // add the user in the array users in Chat model
+    const updatedChat = await Chat.findByIdAndUpdate(
+      chatId,
+      { $push: { users: userId } },
+      { new: true }
+    )
+      .populate("users", "-password")
+      .populate("groupAdmin", "-password");
+
+    if (!updatedChat) {
+      return res.status(404).json({ message: "Chat not found" });
     }
 
-    // Create a new chat
-    const newChat = new Chat({
-      chatName: "sender",
-      isGroupChat: false,
-      users: [user1Id, user2Id],
-    });
-
-    // Save the new chat
-    const savedChat = await newChat.save();
-
-    // Update the users' chat arrays
-    user1.chats.push(savedChat);
-    user2.chats.push(savedChat);
-
-    await Promise.all([user1.save(), user2.save()]);
-
-    res.status(201).json(savedChat);
-  } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
-  }
-};
-exports.getUserChats = async (req, res, next) => {
-  const { userId } = req.params;
-
-  try {
-    // Find the user by their ID
-    const user = await User.findById(userId).populate("chats");
-
-    if (!user) {
-      return next(new ErrorHandler("User not found", 404));
-    }
-
-    const userChats = user.chats;
-
-    res.json(userChats);
+    res.status(200).json(updatedChat);
   } catch (error) {
     return next(new ErrorHandler(error.message, 500));
   }

@@ -3,41 +3,67 @@ const User = require("../models/User");
 const Chat = require("../models/Chat");
 const ErrorHandler = require("../utils/ErrorHandler");
 
+/**
+ * Retrieves all messages from a specific chat
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {function} next - Express middleware function
+ */
+//-------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-messages/:chatId
 exports.getAllMessages = async (req, res, next) => {
   try {
+    // Find all messages in the specified chat, and populate the 'sender' and 'chat' fields
     const message = await Message.find({ chat: req.params.chatId })
       .populate("sender", "firstName imageUrl email")
       .populate("chat");
-
+    // Send the messages as a JSON response
     res.status(200).json(message);
   } catch (error) {
+    // If an error occurs, pass it to the next middleware function
     return next(new ErrorHandler(error.message, 500));
   }
 };
 
+/**
+ * Sends a message to a chat.
+ * @param {object} req - The request object.
+ * @param {object} res - The response object.
+ * @param {function} next - The next middleware function.
+ * @throws {ErrorHandler} - If chatId or content is invalid.
+ * @throws {ErrorHandler} - If there's an error while creating the message.
+ * @returns {object} - The created message object.
+ */
+// ------------------------------------------------------------------------------------------------------------------------------------POST /api/message
 exports.sendMessage = async (req, res, next) => {
   const { content, chatId } = req.body;
+  // Check if content and chatId are valid.
   if (!content || !chatId) {
     return next(new ErrorHandler("Invalid Chat", 400));
   }
+  // Create a new message object.
   var newMessage = {
     sender: req.body.id,
     content: content,
     chat: chatId,
   };
   try {
+    // Create the message in the database.
     var message = await Message.create(newMessage);
 
+    // Populate the message's sender and chat fields.
     message = await message.populate("sender", "firstName");
     message = await message.populate("chat");
-
+    // Populate the users field of the chat.
     message = await User.populate(message, {
       path: "chat.users",
       select: "firstName imageUrl email",
     });
+    // Update the latest message field of the chat.
     await Chat.findByIdAndUpdate(req.body.chatId, { latestMessage: message });
+    // Send the message as a response.
     res.status(200).json(message);
   } catch (error) {
+    // Handle any errors that occur during message creation.
     return next(new ErrorHandler(error.message, 500));
   }
 };

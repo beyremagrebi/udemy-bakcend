@@ -50,6 +50,10 @@
     {
       "name": "Subject/Matiere",
       "description": "CRUD Operation for Subject (Matiere)"
+    },
+    {
+      "name": "Chat",
+      "description": "Chat Operation"
     }
   ],
   "paths": {
@@ -2149,6 +2153,45 @@
         ]
       }
     },
+    "/like/{id}": {
+      "post": {
+        "tags": ["Social Media (Posts) for Mobile"],
+        "summary": "Add Like or dislike in post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "the post id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "porvide an object that contain the userId",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+                "$ref": "#/components/schemas/Liked"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Post liked successfully"
+          },
+          "200": {
+            "description": "post unliked successfully"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/post/like": {
       "post": {
         "tags": ["Social Media (Posts) for Mobile"],
@@ -2356,6 +2399,265 @@
           },
           "404": {
             "description": "User not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/create-chat": {
+      "post": {
+        "tags": ["Chat"],
+        "summary": "create a chat",
+        "requestBody": {
+          "description": "provide an object that contain the userId and the id of the sender (req.user._id)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+                "$ref": "#/components/schemas/Chat"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Chat created successfully"
+          },
+          "400": {
+            "description": "Invalid userId"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/get-chats/{id}": {
+      "get": {
+        "tags": ["Chat"],
+        "summary": "get all your chats",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "the userId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "get All you chats"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/rename-group/{adminId}": {
+      "put": {
+        "tags": ["Chat"],
+        "summary": "rename a group",
+        "parameters": [
+          {
+            "name": "adminId",
+            "in": "path",
+            "description": "the adminId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "provide an object that contain only the chatName and the chatId",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string",
+                "$ref": "#/components/schemas/UpdateChatName"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Chat updated successfully"
+          },
+          "404": {
+            "description": "Chat Not found"
+          },
+          "403": {
+            "description": "Only group admin can rename the group"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/add-user/{adminId}": {
+      "put": {
+        "tags": ["Chat"],
+        "summary": "add users in chat",
+        "parameters": [
+          {
+            "name": "adminId",
+            "in": "path",
+            "description": "the adminId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "provide an object that contain the chatId and the userId",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/addUserInChat"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "the user added successfully"
+          },
+          "404": {
+            "description": "Chat not found"
+          },
+          "403": {
+            "description": "Only group admin can rename the group"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/remove-user/{adminId}": {
+      "put": {
+        "tags": ["Chat"],
+        "summary": "remove users in chat",
+        "parameters": [
+          {
+            "name": "adminId",
+            "in": "path",
+            "description": "the adminId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "provide an object that contain the chatId and the userId",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/addUserInChat"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "the user removed successfully"
+          },
+          "404": {
+            "description": "Chat not found"
+          },
+          "403": {
+            "description": "Only group admin can rename the group"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/message": {
+      "post": {
+        "tags": ["Chat"],
+        "summary": "Send message",
+        "requestBody": {
+          "description": "provide an object that contain the chatId and the message and the senderId (the user Logged in) ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Message"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "the message send it successfully"
+          },
+          "400": {
+            "description": "Invalid Chat"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/message/{chatId}": {
+      "get": {
+        "tags": ["Chat"],
+        "summary": "get all messages with the chatId",
+        "parameters": [
+          {
+            "name": "chatId",
+            "in": "path",
+            "description": "the chatId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "get all your messages"
           },
           "500": {
             "description": "Internal Server Error"
@@ -3008,6 +3310,16 @@
           }
         }
       },
+      "Liked": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          }
+        }
+      },
       "Comments": {
         "required": [],
         "type": "object",
@@ -3041,6 +3353,76 @@
           "content": {
             "type": "string",
             "example": "this is first comment"
+          }
+        }
+      },
+      "Chat": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "id": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1",
+            "description": "this is your id this id from cookies"
+          },
+          "chatName": {
+            "type": "string",
+            "example": "sender"
+          },
+          "isGroupChat": {
+            "type": "boolean",
+            "example": false
+          }
+        }
+      },
+      "UpdateChatName": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "chatId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "chatName": {
+            "type": "string",
+            "example": "ariana"
+          }
+        }
+      },
+      "addUserInChat": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "chatId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "userId": {
+            "type": "string",
+            "example": "645e2d557fed77cb12b9e950"
+          }
+        }
+      },
+      "Message": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "example": "hello"
+          },
+          "chatId": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1"
+          },
+          "id": {
+            "type": "string",
+            "example": "645bc30b7ce1ae3726e53eb1",
+            "description": "the sender Id"
           }
         }
       }
