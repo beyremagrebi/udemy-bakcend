@@ -286,6 +286,37 @@
       }
     },
 
+    "/add-enterprise-with-company-admin": {
+      "post": {
+        "tags": ["Enterprises"],
+        "summary": "add enterprise and there `company-admin`",
+        "requestBody": {
+          "description": "add enterprise and there `company-admin`",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "$ref": "#/components/schemas/enterpriseAndCompanyAdmin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+
     "/get-enterprises": {
       "get": {
         "tags": ["Enterprises"],
@@ -2466,6 +2497,82 @@
           }
         }
       },
+
+      "enterpriseAndCompanyAdmin": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "enterpriseName": {
+            "type": "string",
+            "example": "Proservices-TC"
+          },
+          "enterpriseSerialNumber": {
+            "type": "string",
+            "example": "13351368006"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "company-admin-name"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "company-admin-last-name"
+          },
+          "email": {
+            "type": "string",
+            "example": "company-admin-email"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "company-admin-phone"
+          },
+          "address": {
+            "type": "string",
+            "example": "company-admin-address"
+          },
+          "imageUrl": {
+            "type": "string",
+            "example": "company-admin-image-url"
+          },
+          "stateZip": {
+            "type": "string",
+            "example": "state-zip"
+          },
+          "siteWeb": {
+            "type": "string",
+            "example": "company-admin-web-site"
+          },
+          "referenceFacture": {
+            "type": "string",
+            "example": "refrence-facture..."
+          },
+          "matriculeFiscal": {
+            "type": "string",
+            "example": "matricule-fiscal"
+          },
+          "city": {
+            "type": "string",
+            "example": "city"
+          },
+          "cin": {
+            "type": "string",
+            "example": "cin-number"
+          },
+          "bank": {
+            "type": "string",
+            "example": "bank-name"
+          },
+          "cnssNumber": {
+            "type": "string",
+            "example": "cnss-number"
+          },
+          "rib": {
+            "type": "string",
+            "example": "rib-numero..."
+          }
+        }
+      },
+
       "User": {
         "required": [],
         "type": "object",

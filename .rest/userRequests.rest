@@ -28,9 +28,9 @@ POST https://square-backend.vercel.app/api/add-users
 Content-Type: application/json
 
 [{
-    "firstName": "hammami",
-    "lastName": "akrem",
-    "email": "hammami.akrem03@gmail.com",
+    "firstName": "firas",
+    "lastName": "djebbi",
+    "email": "firas.djebbi@proservices-training-company.com",
     "phoneNumber": "70 111 222",
     "address": "technopole",
     "imageUrl": "random-image-url.com/picture.png",

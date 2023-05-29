@@ -1,11 +1,14 @@
 const express = require("express");
 const router = express.Router();
-const { addEnterprises, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById } = require('../controllers/enterpriseControllers.js');
+const { addEnterprises, addEnterprisesWithCompanyAdmin, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById } = require('../controllers/enterpriseControllers.js');
 const { upload } = require("../utils/multer.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 router.post("/add-entreprises", addEnterprises);
+
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-enterprise-with-company-admin
+router.post("/add-enterprise-with-company-admin", addEnterprisesWithCompanyAdmin);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprises
 router.get("/get-enterprises", getAllEnterprises);

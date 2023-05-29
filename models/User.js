@@ -82,7 +82,7 @@ const userSchema = new Schema({
   friends: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   classes: [{ type: mongoose.Types.ObjectId, ref: "Classe" }], // in case that our user is an instructor he needs an array of the classes that he teach them...
   classe: { type: mongoose.Types.ObjectId, ref: "Classe" }, // in case the user role is a student he need to belong to a class
-  subjects: [{ type: mongoose.Types.ObjectId, ref: "Subject" }],
+  subjects: [{ type: mongoose.Types.ObjectId, ref: "Subject" }], // matieres
 });
 
 module.exports = mongoose.model("User", userSchema);

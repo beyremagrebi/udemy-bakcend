@@ -71,6 +71,10 @@ const addClasses = async (req, res, next) => {
     for(const classe of classes) {
       const name = classe['name'];
       const type = classe['type'];
+      // skip the classes with invalid names or types
+      if(!name || !type || name.length < 2 || type.length < 5) {
+        continue;
+      }
       const students = classe['students'];
       const instructors = classe['instructors'];
       const matiers = classe['matiers'];
@@ -94,7 +98,6 @@ const addClasses = async (req, res, next) => {
 
       if(students && Array.isArray(students)) {
         //... add students after id verification
-        
         for(const studentId of students) {
           const student = await User.findById(studentId);
           if(student && student.role == "student" && !invalidStudentIds.has(studentId) && !validStudentIds.has(studentId)) {

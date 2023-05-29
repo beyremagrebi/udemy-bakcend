@@ -1,4 +1,7 @@
 const bcrypt = require("bcryptjs");
+// npm i generate-password (todo implementation of generate-password)
+// const password = generator.generate({ length: 32, numbers: true, symbols: true, lowercase: true, uppercase: true });
+
 
 async function generatePasswordHashed(minLength, maxLength) {
   const chars =
