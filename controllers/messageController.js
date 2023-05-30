@@ -5,6 +5,7 @@ const ErrorHandler = require("../utils/ErrorHandler");
 
 /**
  * Retrieves all messages from a specific chat
+ * @author Aziz Guennichi
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  * @param {function} next - Express middleware function
@@ -26,6 +27,7 @@ exports.getAllMessages = async (req, res, next) => {
 
 /**
  * Sends a message to a chat.
+ * @author Aziz Guennichi
  * @param {object} req - The request object.
  * @param {object} res - The response object.
  * @param {function} next - The next middleware function.

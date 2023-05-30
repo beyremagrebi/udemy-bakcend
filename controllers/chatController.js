@@ -7,6 +7,7 @@ const Enterprise = require("../models/Enterprise");
 
 /**
  * Create a new chat or retrieve an existing one if it already exists
+ * @author Aziz Guennichi
  * @param {Object} req - The HTTP request object
  * @param {Object} res - The HTTP response object
  * @param {Function} next - The next middleware function
@@ -53,6 +54,7 @@ exports.createChat = async (req, res, next) => {
 };
 /**
  * Fetches all chats of a user.
+ * @author Aziz Guennichi
  * @param req - The request object.
  * @param res - The response object.
  * @param next - The next middleware function.
@@ -80,6 +82,7 @@ exports.fetchChats = async (req, res, next) => {
 
 /**
  * Creates a new group chat for a given class ID and chat name.
+ * @author Aziz Guennichi
  * @param {Object} req - The Express request object.
  * @param {Object} res - The Express response object.
  * @param {Function} next - The next middleware function.
@@ -119,6 +122,7 @@ exports.createGroupChat = async (req, res, next) => {
 
 /**
  * Renames a chat group.
+ * @author Aziz Guennichi
  * @param {Object} req - The request object.
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
@@ -167,6 +171,7 @@ exports.renameGroupe = async (req, res, next) => {
 
 /**
  * Removes a user from a chat group
+ * @author Aziz Guennichi
  * @param {object} req - The request object
  * @param {object} res - The response object
  * @param {function} next - The next middleware function
@@ -215,7 +220,7 @@ exports.removeUserFromGroup = async (req, res, next) => {
 
 /**
  * Adds a user to a chat group.
- *
+ * @author Aziz Guennichi
  * @param {Object} req - Express request object containing chatId and userId in the request body
  * @param {Object} res - Express response object
  * @param {Function} next - Express next function

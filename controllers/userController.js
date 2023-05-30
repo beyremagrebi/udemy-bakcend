@@ -633,8 +633,23 @@ const getAllUsersByRole = catchAsyncError(async (req, res, next) => {
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user/:id
 const getOneUser = catchAsyncError(async (req, res, next) => {
   const id = req.params.id;
+  const populatePosts = req.query.posts === "true"; // Check if posts=true in the query
+
   try {
-    const user = await User.findById(id);
+    let query = User.findById(id);
+
+    if (populatePosts) {
+      query = query.populate({
+        path: "posts",
+        populate: {
+          path: "userId",
+          select: "firstName lastName imageUrl",
+        },
+      });
+    }
+
+    const user = await query.exec();
+
     user
       ? res.status(200).json(user)
       : res.status(404).json({ message: "invalid user id" });

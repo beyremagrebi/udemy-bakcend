@@ -40,7 +40,13 @@ exports.createPost = async (req, res, next) => {
     entreprise.posts.push(post._id);
     await user.save();
 
-    res.status(201).json({ message: "Post created successfully", post });
+    const newPost = await post.populate({
+      path: "userId",
+      select: "firstName lastName imageUrl",
+    });
+    // console.log(newPost);
+
+    res.status(201).json({ message: "Post created successfully", newPost });
   } catch (error) {
     return next(new ErrorHandler(error.message, 500));
   }

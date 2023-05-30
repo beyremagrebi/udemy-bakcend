@@ -677,7 +677,7 @@
         ]
       }
     },
-    "/get-user/{id}": {
+    "/get-user/{id}?posts={true}": {
       "get": {
         "tags": ["Users"],
         "summary": "Get User by id",
@@ -686,6 +686,15 @@
             "name": "id",
             "in": "path",
             "description": "the user id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "posts",
+            "description": "Role of the users to filter by",
             "required": true,
             "schema": {
               "type": "string"
