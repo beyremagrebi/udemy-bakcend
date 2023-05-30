@@ -11,7 +11,7 @@ const userSchema = new Schema({
   phoneNumber: { type: String },
   secondaryPhoneNumber: { type: String },
   address: { type: String },
-  imageUrl: { type: String },
+  imageUrl: { type: String, default: "https://i.pravatar.cc/300" },
   occupation: { type: String },
   password: { type: String },
   stateZip: { type: String },
