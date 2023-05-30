@@ -22,7 +22,7 @@ const messageRoutes = require("./routes/messageRoutes");
 
 const app = express();
 
-// --------------------------------------------------- check the validty of the json format of the body requests
+//---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
 app.use((req, res, next) => {
   bodyParser.json()(req, res, (error) => {
     if (error) {
@@ -63,8 +63,8 @@ app.use("/api", postRoutes); //-------------------------------------------------
 app.use("/api", classeRoutes); //--------------------------------------------------------------------- CLASSE ROUTES
 app.use("/api", subjectRoutes); //-------------------------------------------------------------------- SUBJECT ROUTES
 
-app.use("/api", chatRoutes); //--------------------------------------------------------------------- CHAT ROUTES
-app.use("/api", messageRoutes); //----------------------------------------------------------------- MESSAGE ROUTES
+app.use("/api", chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES
+app.use("/api", messageRoutes); //-------------------------------------------------------------------- MESSAGE ROUTES
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //--------------------------- SWAGGER API DOCUMENTAION
 
