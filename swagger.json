@@ -2724,87 +2724,9 @@
             "type": "string",
             "example": "proservices"
           },
-          "email": {
-            "type": "string",
-            "example": "proservices@proservices.tn"
-          },
-          "phone": {
-            "type": "string",
-            "example": "70 000 000"
-          },
-          "description": {
-            "type": "string",
-            "minLength": 10,
-            "example": "some description about proservices"
-          },
-          "physiqualAddress": {
-            "type": "string",
-            "example": "ariana"
-          },
-          "logoUrl": {
-            "type": "string",
-            "format": "binary",
-            "example": "some-url.com/proservices.png"
-          },
-          "siteWeb": {
-            "type": "string",
-            "example": "proservices.tn"
-          },
-          "paymentDate": {
-            "type": "string",
-            "example": "08-05-2023"
-          },
-          "nextPaymentDate": {
-            "type": "string",
-            "example": "08-06-2023"
-          },
-          "montant": {
-            "type": "string",
-            "example": "3000dt"
-          },
-          "billReference": {
-            "type": "string",
-            "example": "acture-reference"
-          },
           "serialNumber": {
             "type": "string",
             "example": "matricule-fiscal-value"
-          },
-          "active": {
-            "type": "boolean",
-            "example": true
-          },
-          "paymentState": {
-            "type": "string",
-            "example": "paid"
-          },
-          "postCode": {
-            "type": "string",
-            "example": "879652"
-          },
-          "city": {
-            "type": "string",
-            "example": "tunisia"
-          },
-          "enterpriseAdmin": {
-            "type": "string",
-            "example": "645bc30b7ce1ae3726e53eb1"
-          },
-          "users": {
-            "type": "array",
-            "example": [
-              "64612b05f6ad2a9f533793fe",
-              "64634c413a41609475179241",
-              "64634cc53a41609475179245"
-            ]
-          },
-          "posts": {
-            "type": "array",
-            "example": [
-              "64612b05f6ad2a9f533793fe",
-              "64634cc53a41609475179245",
-              "64634ca83a41609475179243"
-            ]
           }
         }
       },
