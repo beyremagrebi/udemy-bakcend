@@ -76,7 +76,7 @@ const getOneSalle = async (req, res, next) => {
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-salle/:id
 const updateSalle = async (req, res, next) => {
   // update Salle
-  const { id } = req.params;
+  const { id } = req.params; // salleId
 
   try {
     

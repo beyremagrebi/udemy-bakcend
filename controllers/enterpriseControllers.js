@@ -89,10 +89,10 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
 
     // company admin information validity check...
     const emailRegEx = /^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
-    if(!firstName || firstName.length < 3 || !lastName || lastName.length < 3 || !email || !emailRegEx.test(email)) {
+    if( /*!firstName || firstName.length < 3 || !lastName || lastName.length < 3 || */ !email || !emailRegEx.test(email)) {
       return res.status(400).json({ message: "invalid company admin information", firstName, lastName, email});
     } else if ((await User.findOne({email}))) {
-      return res.status(400).json({ message: "company admin email already realated to another account in our database" });
+      return res.status(400).json({ message: "company admin email already related to another account in our database" });
     }
 
     // Enterprise / Company and Company Admin Creation part...
