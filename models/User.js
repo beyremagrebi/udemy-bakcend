@@ -88,6 +88,10 @@ const userSchema = new Schema({
   classes: [{ type: mongoose.Types.ObjectId, ref: "Classe" }], // in case that our user is an instructor he needs an array of the classes that he teach them...
   classe: { type: mongoose.Types.ObjectId, ref: "Classe" }, // in case the user role is a student he need to belong to a class
   subjects: [{ type: mongoose.Types.ObjectId, ref: "Subject" }], // matieres
+
+  //-----------------------------------------------------------------------commercial-special-fields
+  addedEnterprises: [{ type: mongoose.Types.ObjectId, ref: "Enterprise"}] // list of enterprises added by this `commercial`
+  
 });
 
-module.exports = mongoose.model("User", userSchema);
+module.exports = mongoose.model("User", userSchema, "users", { strict: false });

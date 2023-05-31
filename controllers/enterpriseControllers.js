@@ -11,8 +11,8 @@ const generatePasswordHashed = require("../utils/generatePassword.js");
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 const addEnterprises = async (req, res, next) => {
 
-  // only the super admin is authorized to add a new enteeprises... (todo : authorization part...)
-
+  // only the super admin - commercial is authorized to add a new enterprises... (todo : authorization part...)
+  const adminId = req.user['_id'];
   try {
     const enterprises = req.body;
     if(!Array.isArray(enterprises) || enterprises.length == 0) {
@@ -26,9 +26,18 @@ const addEnterprises = async (req, res, next) => {
       }
     }
 
-    // by this point we verified that all the enterprises information (name & serialNumber) are valid
-    for(const enterprise of enterprises) {
-        await Enterprise.create({ name: enterprise['name'], serialNumber: enterprise['serialNumber'] });
+    // by this point we verified that all the enterprises information (name & serialNumber) are valid so we add them
+    const commercial = await User.findById(adminId);
+    if(commercial) {
+      for(const enterprise of enterprises) {
+          // when we add an enterprise we should add the id of the admin that added this enterpise
+          const newEnterprise = await Enterprise.create({ name: enterprise['name'], serialNumber: enterprise['serialNumber'], addedBy: adminId });
+          console.log(newEnterprise);         
+          commercial.addedEnterprises.push(newEnterprise['_id'].toString());
+          await commercial.save();
+      }
+    } else {
+      return res.status(400).json({ message: 'invalid commercial id'});
     }
 
 
@@ -58,83 +67,123 @@ const addEnterprises = async (req, res, next) => {
 const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
 
   try {
-    // enterprise (company) essential data
-    const enterpriseName = req.body['enterpriseName'];
-    const enterpriseSerialNumber = req.body['enterpriseSerialNumber'];
-    // company admin essential data
-    const firstName = req.body["firstName"];
-    const lastName = req.body["lastName"];
-    const email = req.body["email"];
-    const phoneNumber = req.body["phoneNumber"];
-    const address = req.body["address"];
-    const imageUrl = req.body["imageUrl"];
-    const stateZip = req.body["stateZip"];
-    const siteWeb = req.body["siteWeb"];
-    const montant = req.body["montant"];
-    const referenceFacture = req.body["referenceFacture"];
-    const matriculeFiscal = req.body["matriculeFiscal"];
-    const etat = req.body["etat"];
-    const city = req.body["city"];
-    const cin = req.body["cin"];
-    const bank = req.body["bank"];
-    const cnssNumber = req.body["cnssNumber"];
-    const rib = req.body["rib"];
 
-    // enterprise information validity check...
-    if(!enterpriseName || enterpriseName.length < 5 || !enterpriseSerialNumber || enterpriseSerialNumber.length < 5) {
-      return res.status(400).json({ message: "invalid company information", enterpriseName, enterpriseSerialNumber });
-    } else if (await Enterprise.findOne({ serialNumber : enterpriseSerialNumber })) {
-      return res.status(400).json({ message: "company serial number already exist in our database"});
-    }
+    const companyAdminInfos = req.body;
 
-    // company admin information validity check...
-    const emailRegEx = /^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
-    if( /*!firstName || firstName.length < 3 || !lastName || lastName.length < 3 || */ !email || !emailRegEx.test(email)) {
-      return res.status(400).json({ message: "invalid company admin information", firstName, lastName, email});
-    } else if ((await User.findOne({email}))) {
-      return res.status(400).json({ message: "company admin email already related to another account in our database" });
+    let enterpriseName = null, enterpriseSerialNumber = null, firstName = null, lastName = null, email = null, phoneNumber = null, address = null, imageUrl = null,  stateZip = null;
+    let siteWeb = null, montant = null, referenceFacture = null, matriculeFiscal = null, etat = null, city = null, cin = null, bank = null, cnssNumber = null, rib = null;
+
+
+    // data validation loop...
+    for(const companyAdminInfo of companyAdminInfos) {
+          // enterprise (company) essential data
+          enterpriseName = companyAdminInfo['enterpriseName'];
+          enterpriseSerialNumber = companyAdminInfo['enterpriseSerialNumber'];
+          // company admin essential data
+          firstName = companyAdminInfo["firstName"];
+          lastName = companyAdminInfo["lastName"];
+          email = companyAdminInfo["email"];
+          phoneNumber = companyAdminInfo["phoneNumber"];
+          address = companyAdminInfo["address"];
+          imageUrl = companyAdminInfo["imageUrl"];
+          stateZip = companyAdminInfo["stateZip"];
+          siteWeb = companyAdminInfo["siteWeb"];
+          montant = companyAdminInfo["montant"];
+          referenceFacture = companyAdminInfo["referenceFacture"];
+          matriculeFiscal = companyAdminInfo["matriculeFiscal"];
+          etat = companyAdminInfo["etat"];
+          city = companyAdminInfo["city"];
+          cin = companyAdminInfo["cin"];
+          bank = companyAdminInfo["bank"];
+          cnssNumber = companyAdminInfo["cnssNumber"];
+          rib = companyAdminInfo["rib"];
+
+          // enterprise information validity check...
+          if(!enterpriseName || enterpriseName.length < 3 || !enterpriseSerialNumber || enterpriseSerialNumber.length < 5) {
+            return res.status(400).json({ message: "invalid company information", enterpriseName, enterpriseSerialNumber });
+          } else if (await Enterprise.findOne({ serialNumber : enterpriseSerialNumber })) {
+            return res.status(400).json({ message: "company serial number already exist in our database"});
+          }
+          
+          // company admin information validity check...
+          const emailRegEx = /^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
+          if( /*!firstName || firstName.length < 3 || !lastName || lastName.length < 3 || */ !email || !emailRegEx.test(email)) {
+            return res.status(400).json({ message: "invalid company admin information", firstName, lastName, email});
+          } else if ((await User.findOne({email}))) {
+            return res.status(400).json({ message: "company admin email already related to another account in our database" });
+          }
+
+
     }
 
     // Enterprise / Company and Company Admin Creation part...
-    const newEnterise = await Enterprise.create({ name: enterpriseName, serialNumber: enterpriseSerialNumber });
-    const enterpriseId = (newEnterise['_id'] && newEnterise['_id'].toString()); // return the id of the new inserted enterprise
-
-    const { hashedPassword, plainPassword } = await generatePasswordHashed(8, 20);
-
-    const companyAdmin = await User.create({ firstName, lastName, email, phoneNumber, address, imageUrl, password: hashedPassword, stateZip, enterprise: enterpriseId,
-                        role: "company-admin", siteWeb, montant, referenceFacture, matriculeFiscal, city, cin, bank, cnssNumber, rib });
+    const newEnterprises = new Array(), newCompanyAdmins = new Array();
     
-    // send email to the admin that contains his password
-    const transporter = nodemailer.createTransport({
-      service: "Gmail",
-      auth: {
-        user: process.env.EMAIL_ADDRESS,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
+    for(const companyAdminInfo of companyAdminInfos) {
 
-    await transporter.sendMail({
-      from: process.env.EMAIL_ADDRESS,
-      to: email,
-      subject: "Welcome to Our Platform",
-      html: `<html>
-          <body>
-            <p>Dear ${lastName},</p>
-            <p>Welcome to our platform!</p>
-            <p>Your account has been created successfully.</p>
-            <p>Your password is: <strong>${plainPassword}</strong></p>
-            <p>Thank you,</p>
-            <p>The Platform Team</p>
-          </body>
-        </html>`,
-    });
+      // enterprise (company) essential data
+      enterpriseName = companyAdminInfo['enterpriseName'];
+      enterpriseSerialNumber = companyAdminInfo['enterpriseSerialNumber'];
+      // company admin essential data
+      firstName = companyAdminInfo["firstName"];
+      lastName = companyAdminInfo["lastName"];
+      email = companyAdminInfo["email"];
+      phoneNumber = companyAdminInfo["phoneNumber"];
+      address = companyAdminInfo["address"];
+      imageUrl = companyAdminInfo["imageUrl"];
+      stateZip = companyAdminInfo["stateZip"];
+      siteWeb = companyAdminInfo["siteWeb"];
+      montant = companyAdminInfo["montant"];
+      referenceFacture = companyAdminInfo["referenceFacture"];
+      matriculeFiscal = companyAdminInfo["matriculeFiscal"];
+      etat = companyAdminInfo["etat"];
+      city = companyAdminInfo["city"];
+      cin = companyAdminInfo["cin"];
+      bank = companyAdminInfo["bank"];
+      cnssNumber = companyAdminInfo["cnssNumber"];
+      rib = companyAdminInfo["rib"];
 
-    delete companyAdmin['password'];
 
-    res.status(201).json({ message: 'enterprise and company-admin created successfully', data: {
-      newEnterise,
-      companyAdmin
-    }});
+      
+      newEnterprises.push(await Enterprise.create({ name: enterpriseName, serialNumber: enterpriseSerialNumber }));
+      const enterpriseId = (newEnterprises[newEnterprises.length - 1]['_id'] && newEnterprises[newEnterprises.length - 1]['_id'].toString()); // return the id of the new inserted enterprise
+  
+      const { hashedPassword, plainPassword } = await generatePasswordHashed(8, 20);
+  
+      newCompanyAdmins.push(await User.create({ firstName, lastName, email, phoneNumber, address, imageUrl, password: hashedPassword, stateZip, enterprise: enterpriseId,
+                          role: "company-admin", siteWeb, montant, referenceFacture, matriculeFiscal, city, cin, bank, cnssNumber, rib }));
+      // send email to the admin that contains his password
+      const transporter = nodemailer.createTransport({
+        service: "Gmail",
+        auth: {
+          user: process.env.EMAIL_ADDRESS,
+          pass: process.env.EMAIL_PASS,
+        },
+      });
+      
+      await transporter.sendMail({
+        from: process.env.EMAIL_ADDRESS,
+        to: email,
+        subject: "Welcome to Our Platform",
+        html: `<html>
+            <body>
+              <p>Dear ${lastName},</p>
+              <p>Welcome to our platform!</p>
+              <p>Your account has been created successfully.</p>
+              <p>Your password is: <strong>${plainPassword}</strong></p>
+              <p>Thank you,</p>
+              <p>The Platform Team</p>
+            </body>
+          </html>`,
+      });
+  
+      delete newCompanyAdmins[newCompanyAdmins.length - 1]['password'];
+    
+    }
+    
+
+
+    res.status(201).json({ message: 'enterprise and company-admin created successfully', data: { newEnterprises, newCompanyAdmins }});
 
   } catch (error) {
     console.log(error['message']);

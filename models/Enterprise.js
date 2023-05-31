@@ -18,12 +18,11 @@ const enterpriseSchema = new Schema({
   paymentState: { type: String }, // pending - paid - unpaid
   postCode: { type: String },
   city: { type: String },
-  enterpriseAdmin: { type: mongoose.Types.ObjectId, ref: "User" },
+  enterpriseAdmin: { type: mongoose.Types.ObjectId, ref: "User" }, // the company-admin id
   departements: [{ type: mongoose.Types.ObjectId, ref: "Departement" }],
   users: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   posts: [{ type: mongoose.Types.ObjectId, ref: "Post" }],
-
-  // services: { array of services }
+  addedBy: { type: mongoose.Types.ObjectId, ref: "User" } // the id of the `commercial` that add this enterprise
 });
 
-module.exports = mongoose.model("Enterprise", enterpriseSchema);
+module.exports = mongoose.model("Enterprise", enterpriseSchema, "enterprises", { strict: false });
