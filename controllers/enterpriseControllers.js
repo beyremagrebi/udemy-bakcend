@@ -15,25 +15,31 @@ const addEnterprises = async (req, res, next) => {
 
   try {
     const enterprises = req.body;
-    // check for the validity of the enterprise name and serial number
-    const validEnterprises = new Array(), invalidEnterprises = new Array();
-    for(const enterprise of enterprises) {
-      if(!enterprise['name'] || enterprise['name'].length < 5 || !enterprise['serialNumber'] || enterprise['serialNumber'].length < 5 || (await Enterprise.findOne({ serialNumber : enterprise['serialNumber']}))) {
-        invalidEnterprises.push(enterprise); // it can be invalid for 3 reason: name or serialNumber are short or if there exist an enterprise with the same serial number in the database
-      } else {
-        validEnterprises.push(enterprise);
-        await Enterprise.create(enterprise);
-      }
-
+    if(!Array.isArray(enterprises) || enterprises.length == 0) {
+      return res.status(400).json({ message: 'please provide an array of enterprises that you want to add '});
     }
+    
+    // return error response if there is at least one invalid enterprise information...
+    for(const enterprise of enterprises) {
+      if(!enterprise['name'] || enterprise['name'].length < 3 || !enterprise['serialNumber'] || enterprise['serialNumber'].length < 5 || (await Enterprise.findOne({ serialNumber : enterprise['serialNumber']}))) {
+        return res.status(400).json({ message: 'invalid enterprise information', enterprise });
+      }
+    }
+
+    // by this point we verified that all the enterprises information (name & serialNumber) are valid
+    for(const enterprise of enterprises) {
+        await Enterprise.create({ name: enterprise['name'], serialNumber: enterprise['serialNumber'] });
+    }
+
 
     return res.status(201).json({
         message: 'all the new entreprises added successfully...',
         data: {
-          "createdEnterprises": validEnterprises,
-          "invalidEnterprises": invalidEnterprises
+          addedEnterprises: enterprises
         }
     });
+
+    
 
   } catch (error) {
     if(error['code'] === 11000) {
@@ -83,10 +89,10 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
 
     // company admin information validity check...
     const emailRegEx = /^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
-    if(!firstName || firstName.length < 3 || !lastName || lastName.length < 3 || !email || !emailRegEx.test(email)) {
+    if( /*!firstName || firstName.length < 3 || !lastName || lastName.length < 3 || */ !email || !emailRegEx.test(email)) {
       return res.status(400).json({ message: "invalid company admin information", firstName, lastName, email});
     } else if ((await User.findOne({email}))) {
-      return res.status(400).json({ message: "company admin email already realated to another account in our database" });
+      return res.status(400).json({ message: "company admin email already related to another account in our database" });
     }
 
     // Enterprise / Company and Company Admin Creation part...

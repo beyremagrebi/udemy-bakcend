@@ -125,8 +125,8 @@ const getOneSalle = async (req, res, next) => {
  * @returns {Object} The updated Salle object
  */
 const updateSalle = async (req, res, next) => {
-  // retrieve the id from the request parameters
-  const { id } = req.params;
+  // update Salle
+  const { id } = req.params; // salleId
 
   try {
     // inject a classId to the list of classes in this `salle`

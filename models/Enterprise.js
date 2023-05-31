@@ -7,7 +7,7 @@ const enterpriseSchema = new Schema({
   phone: { type: String },
   description: { type: String, minlength: 10 },
   physiqualAddress: { type: String },
-  logoUrl: { type: String },
+  logoUrl: { type: String, default: 'https://www.proservices-training-company.com/wp-content/uploads/2022/12/800x800-white1.webp' },
   siteWeb: { type: String },
   paymentDate: { type: String }, // datePaiement
   nextPaymentDate: { type: String }, // dateProchainPaiment
