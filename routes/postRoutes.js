@@ -13,9 +13,10 @@ const {
   updatePost,
   likedPost,
 } = require("../controllers/postController");
+const { upload } = require("../utils/multer");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-post
-route.post("/create-post", createPost);
+route.post("/create-post", upload.single("image"), createPost);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-posts/:entrepriseId
 route.get("/get-all-posts/:entrepriseId", getAllPosts);

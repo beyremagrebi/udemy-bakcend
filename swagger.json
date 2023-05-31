@@ -1067,10 +1067,21 @@
         ]
       }
     },
-    "/get-sales": {
+    "/get-sales/{departementId}": {
       "get": {
         "tags": ["Salle"],
         "summary": "Get all sales",
+        "parameters": [
+          {
+            "name": "departementId",
+            "in": "path",
+            "description": "the departement id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Get a list of all Salles"
@@ -1246,10 +1257,21 @@
         ]
       }
     },
-    "/add-department": {
+    "/add-department/{enterpriseId}": {
       "post": {
         "tags": ["Departement"],
         "summary": "Add Departement",
+        "parameters": [
+          {
+            "name": "enterpriseId",
+            "in": "path",
+            "description": "the enterprise id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "description": "provide an object that contain departements",
           "content": {
@@ -1979,10 +2001,11 @@
       "post": {
         "tags": ["Social Media (Posts) for Mobile"],
         "summary": "add a post",
+
         "requestBody": {
           "description": "provide an object that contain post",
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
                 "type": "string",
                 "$ref": "#/components/schemas/Posts"
@@ -3301,7 +3324,8 @@
           },
           "image": {
             "type": "string",
-            "example": "this is the first image"
+            "format": "binary",
+            "example": "https://i.pravatar.cc/300"
           }
         }
       },

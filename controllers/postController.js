@@ -4,60 +4,145 @@ const User = require("../models/User");
 const ErrorHandler = require("../utils/ErrorHandler");
 const Like = require("../models/Likes");
 const Comment = require("../models/Comment");
+const path = require("path");
+const { getVideoDuration, deleteFile } = require("../utils/fileUtils");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-post
+/**
+ * Create a new post.
+ * @author Aziz guennichi
+ * @param {Object} req - The HTTP request object.
+ * @param {Object} res - The HTTP response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} The HTTP response.
+ */
 exports.createPost = async (req, res, next) => {
   try {
-    // Get the user ID from the request (you can customize how you retrieve this)
+    // Get the user ID from the request
     const userId = req.body.userId;
     const entrepriseId = req.body.entrepriseId;
 
+    // Find the entreprise by ID
     const entreprise = await Enterprise.findById(entrepriseId);
-
     if (!entreprise) {
       return res.status(404).json({ message: "Entreprise not found" });
     }
 
     // Get the user object from the database
     const user = await User.findById(userId);
-
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // Create the post using the provided data
-    const post = new Post({
-      userId: userId,
-      entrepriseId: entrepriseId,
-      description: req.body.description,
-      image: req.body.image,
-    });
+    // Get the file information
+    const file = req.file;
+    if (!file) {
+      return res.status(400).json({ message: "No file provided" });
+    }
 
-    await post.save();
+    // Handle image upload
+    if (file.mimetype.startsWith("image/")) {
+      const filename = path.basename(req.file.filename);
+      const fileUrl = path.join(filename);
 
-    // Add the post to the user's posts array
-    user.posts.push(post._id);
-    entreprise.posts.push(post._id);
-    await user.save();
+      // Create the post using the provided data
+      const post = new Post({
+        userId: userId,
+        entrepriseId: entrepriseId,
+        description: req.body.description,
+        image: fileUrl,
+      });
 
-    const newPost = await post.populate({
-      path: "userId",
-      select: "firstName lastName imageUrl",
-    });
-    // console.log(newPost);
+      // Save the post to the database
+      await post.save();
 
-    res.status(201).json({ message: "Post created successfully", newPost });
+      // Add the post to the user's posts array
+      user.posts.push(post._id);
+
+      // Add the post to the entreprise's posts array
+      entreprise.posts.push(post._id);
+
+      // Save the user to the database
+      await user.save();
+
+      // Populate the new post with the user information
+      const newPost = await post.populate({
+        path: "userId",
+        select: "firstName lastName imageUrl",
+      });
+
+      // Return success response with new post data
+      res.status(201).json({ message: "Post created successfully", newPost });
+    }
+
+    // Handle video upload
+    if (file.mimetype.startsWith("video/")) {
+      const video = file.path;
+
+      // Get the duration of the video
+      const duration = await getVideoDuration(video);
+      const videoName = path.basename(req.file.filename);
+
+      // Check if the video duration exceeds 15 seconds
+      if (duration > 15) {
+        // Delete the uploaded video file
+        deleteFile(video);
+        return res
+          .status(400)
+          .json({ message: "Video duration exceeds 15 seconds" });
+      }
+
+      // Create the post using the provided data
+      const post = new Post({
+        userId: userId,
+        entrepriseId: entrepriseId,
+        description: req.body.description,
+        image: videoName,
+      });
+
+      // Save the post to the database
+      await post.save();
+
+      // Add the post to the user's posts array
+      user.posts.push(post._id);
+
+      // Add the post to the entreprise's posts array
+      entreprise.posts.push(post._id);
+
+      // Save the user to the database
+      await user.save();
+
+      // Populate the new post with the user information
+      const newPost = await post.populate({
+        path: "userId",
+        select: "firstName lastName imageUrl",
+      });
+
+      // Return success response with new post data
+      res.status(201).json({ message: "Post created successfully", newPost });
+    }
   } catch (error) {
+    // Handle errors
     return next(new ErrorHandler(error.message, 500));
   }
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-posts/:entrepriseId
+/**
+ * Retrieves all posts associated with a given enterprise and populates the userId and comments fields
+ * @author Aziz guennichi
+ * @param {Object} req - The request object
+ * @param {Object} res - The response object
+ * @param {Function} next - The next middleware function
+ * @returns {Object} - The JSON object containing the posts associated with the enterprise
+ */
 exports.getAllPosts = async (req, res, next) => {
-  // get all posts
+  // Get the enterprise ID from the request parameters
   const { entrepriseId } = req.params;
   try {
+    // Find the enterprise by ID
     const entreprise = await Enterprise.findById(entrepriseId);
+    // If the enterprise is not found, return an error
     if (!entreprise) {
       return next(new ErrorHandler("Entreprise not found", 404));
     }
@@ -72,52 +157,68 @@ exports.getAllPosts = async (req, res, next) => {
           select: "firstName lastName imageUrl",
         },
       }); // Populate the comments field and its userId field with name and email
-
+    // Return the posts in a JSON object
     res.status(200).json({ posts });
   } catch (error) {
+    // If there is an error, return an error response
     return next(new ErrorHandler(error.message, 500));
   }
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/post/:postId
+/**
+ * Get a single post by ID
+ * @author Aziz guennichi
+ * @param {Object} req - The request object
+ * @param {Object} res - The response object
+ * @param {Function} next - The next middleware function
+ * @returns {Object} The post, comment count, and like count in JSON format
+ */
 exports.getPost = async (req, res, next) => {
   const { postId } = req.params;
 
   try {
     const post = await Post.findById(postId)
-      .populate("userId", "firstName lastName")
-      .populate("entrepriseId", "name")
+      .populate("userId", "firstName lastName") // Populates the user field with their first and last name.
+      .populate("entrepriseId", "name") // Populates the entreprise field with its name.
       .populate({
-        path: "comments",
-        populate: { path: "userId", select: "firstName lastName" },
-      })
-      .populate("likes");
+        path: "comments", // Populates the comments field.
+        populate: { path: "userId", select: "firstName lastName imageUrl" }, // Populates the user field of each comment with their first and last name.
+      });
 
     if (!post) {
-      return next(new ErrorHandler("Post not found", 404));
+      return next(new ErrorHandler("Post not found", 404)); // Throws an error if no post is found.
     }
 
-    const commentCount = post.comments.length;
-    const likeCount = post.likes.length;
+    const commentCount = post.comments.length; // Counts the number of comments.
+    const likeCount = post.likes.length; // Counts the number of likes.
 
     res.status(200).json({
       post,
       commentCount,
       likeCount,
-    });
+    }); // Returns the post object, along with its comment and like count.
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
+    return next(new ErrorHandler(error.message, 500)); // Throws a server error if the request fails.
   }
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-post/:postId
+/**
+ * Updates a post with the provided ID if the requesting user is the creator of the post
+ * @author Aziz guennichi
+ * @param {Object} req - Request object
+ * @param {Object} res - Response object
+ * @param {Function} next - Next middleware function
+ * @returns {Object} - The updated post object
+ */
 exports.updatePost = async (req, res, next) => {
   const { postId } = req.params;
   const { userId } = req.body; // Assuming the requesting user's ID is provided in the request body
 
   try {
     const post = await Post.findById(postId);
-
+    // Check if post exists
     if (!post) {
       return next(new ErrorHandler("Post not found", 404));
     }
@@ -126,7 +227,7 @@ exports.updatePost = async (req, res, next) => {
     if (post.userId.toString() !== userId) {
       return next(new ErrorHandler("Unauthorized access", 403));
     }
-
+    // Update the post and return the updated post
     const updatedPost = await Post.findByIdAndUpdate(postId, req.body, {
       new: true,
     });
@@ -140,24 +241,36 @@ exports.updatePost = async (req, res, next) => {
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-post/:postId
+/**
+ * Deletes a post.
+ * @author Aziz guennichi
+ * @param {object} req - The request object.
+ * @param {object} res - The response object.
+ * @param {function} next - The next middleware function.
+ * @returns {Promise<void>}
+ */
 exports.deletePost = async (req, res, next) => {
   const { postId } = req.params;
   const { userId } = req.body;
 
   try {
+    // Find the post to be deleted
     const post = await Post.findById(postId);
 
     if (!post) {
+      // If post not found, return 404 error
       return next(new ErrorHandler("Post not found", 404));
     }
 
     // Check if the requesting user is the creator of the post or an admin
     const user = await User.findById(userId);
     if (!user) {
+      // If user not found, return 404 error
       return next(new ErrorHandler("User not found", 404));
     }
 
     if (post.userId.toString() !== userId && user.role !== "admin") {
+      // If user is not the creator of the post or an admin, return 403 error
       return next(new ErrorHandler("Unauthorized access", 403));
     }
 
@@ -171,11 +284,12 @@ exports.deletePost = async (req, res, next) => {
       enterprise.posts.pull(postId);
       await enterprise.save();
     }
-
+    // Delete the post from the database
     await post.deleteOne();
-
+    // Return success response
     res.status(200).json({ message: "Post deleted successfully" });
   } catch (error) {
+    // If there is an error, return 500 error
     return next(new ErrorHandler(error.message, 500));
   }
 };
@@ -295,6 +409,11 @@ exports.addComment = async (req, res, next) => {
 
     await comment.save();
 
+    const newComment = await comment.populate({
+      path: "userId",
+      select: "firstName lastName imageUrl",
+    });
+
     // Add the comment to the post's comments array
     post.comments.push(comment._id);
     await post.save();
@@ -307,12 +426,11 @@ exports.addComment = async (req, res, next) => {
     user.comments.push(comment._id);
     await user.save();
 
-    res.status(201).json({ message: "Comment added successfully", comment });
+    res.status(201).json({ message: "Comment added successfully", newComment });
   } catch (error) {
     return next(new ErrorHandler(error.message, 500));
   }
 };
-
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/comment/update-comment
 exports.updateComment = async (req, res, next) => {
   const { commentId, userId, content } = req.body;

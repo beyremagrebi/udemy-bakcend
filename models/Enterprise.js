@@ -18,7 +18,8 @@ const enterpriseSchema = new Schema({
   paymentState: { type: String }, // pending - paid - unpaid
   postCode: { type: String },
   city: { type: String },
-  enterpriseAdmin: {type: mongoose.Types.ObjectId, ref: "User"},
+  enterpriseAdmin: { type: mongoose.Types.ObjectId, ref: "User" },
+  departements: [{ type: mongoose.Types.ObjectId, ref: "Departement" }],
   users: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   posts: [{ type: mongoose.Types.ObjectId, ref: "Post" }],
 

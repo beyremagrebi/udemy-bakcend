@@ -11,7 +11,12 @@ const userSchema = new Schema({
   phoneNumber: { type: String },
   secondaryPhoneNumber: { type: String },
   address: { type: String },
-  imageUrl: { type: String },
+  imageUrl: {
+    type: String,
+    required: true,
+    default:
+      "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg",
+  },
   occupation: { type: String },
   password: { type: String },
   stateZip: { type: String },

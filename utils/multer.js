@@ -1,5 +1,6 @@
 const multer = require("multer");
 const path = require("path");
+const { deleteFile, getVideoDuration } = require("./fileUtils");
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -13,5 +14,15 @@ const storage = multer.diskStorage({
     cb(null, filename + "-" + uniqueSuffix + fileExtension);
   },
 });
-
-exports.upload = multer({ storage: storage });
+const fileFilter = (req, file, cb) => {
+  // Accept only image and video file types
+  if (
+    file.mimetype.startsWith("image/") ||
+    file.mimetype.startsWith("video/")
+  ) {
+    cb(null, true);
+  } else {
+    cb(new Error("Invalid file type"), false);
+  }
+};
+exports.upload = multer({ storage: storage, fileFilter: fileFilter });

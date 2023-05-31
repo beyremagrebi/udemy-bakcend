@@ -15,9 +15,16 @@ const { v4: uuidv4 } = require("uuid");
 let responseSent = false;
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
+/**
+Adds a new company admin user to the database
+@author aziz guennichi
+@param {Object} req - The request object
+@param {Object} res - The response object
+@param {Function} next - The next middleware function */
 const addEntrepriseAdmin = async (req, res, next) => {
+  // Extract route path from the request object
   let route = req.route.path;
-
+  // Extract user input from the request body
   const {
     firstName,
     lastName,
@@ -43,22 +50,23 @@ const addEntrepriseAdmin = async (req, res, next) => {
 
   try {
     const isEmailExist = await User.findOne({ email: email });
+    // Check if email already exists
     if (isEmailExist) {
       return next(new ErrorHandler("the email is already used", 400));
     }
-
+    // Chek if the entreprise is exisits
     const entrepriseExists = await Enterprise.findById(enterprise);
     if (!entrepriseExists) {
       return next(
         new ErrorHandler("The specified enterprise does not exist", 404)
       );
     }
-
+    // Generate a hashed password and a plain password
     const { hashedPassword, plainPassword } = await generatePasswordHashed(
       8,
       20
     );
-
+    // Create a new User instance
     const newUser = new User({
       firstName,
       lastName,
@@ -84,9 +92,11 @@ const addEntrepriseAdmin = async (req, res, next) => {
       rib,
     });
 
+    // Save the new user instance to the database
     const savedUser = await newUser.save();
     const userId = savedUser._id;
 
+    // Send a welcome email to the new user
     const transporter = nodemailer.createTransport({
       service: "Gmail",
       auth: {
@@ -110,18 +120,29 @@ const addEntrepriseAdmin = async (req, res, next) => {
           </body>
         </html>`,
     });
+    // Update the enterprise instance with the new company admin's user ID
     const updatedEnterprise = await Enterprise.findByIdAndUpdate(
       entrepriseExists,
       { enterpriseAdmin: userId }
     );
+    // Send the new user information and the plain password as the response
     res.status(201).json({ ...savedUser._doc, password: plainPassword });
     responseSent = true;
   } catch (error) {
+    // Catch any errors and pass them to the next middleware function
     console.log(error.message);
     return next(new ErrorHandler(error.message, 500));
   }
 };
-//--------------------------------------------Add Responsable
+//-----------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
+/**
+ * Create a new responsable and related users
+ * @author aziz guennichi
+ * @param {Request} req - The HTTP request object
+ * @param {Response} res - The HTTP response object
+ * @param {function} next - The Express next middleware function
+ * @returns {Promise<Response>} The HTTP response object
+ */
 const addResponsable = async (req, res, next) => {
   const {
     firstName,
@@ -132,10 +153,12 @@ const addResponsable = async (req, res, next) => {
     codeResponsable,
   } = req.body;
   try {
+    // Check if email already exists
     const isEmailExist = await User.findOne({ email });
     if (isEmailExist) {
       return res.status(400).json({ message: "The email is already used" });
     }
+    // Check if entreprise already exists
     const entrepriseExists = await Enterprise.findById(enterprise);
     if (!entrepriseExists) {
       console.log(enterprise);
@@ -143,7 +166,7 @@ const addResponsable = async (req, res, next) => {
         new ErrorHandler("The specified enterprise does not exist", 404)
       );
     }
-
+    // Generate a hashed password and a plain password
     const { hashedPassword, plainPassword } = await generatePasswordHashed(
       8,
       20
@@ -163,11 +186,11 @@ const addResponsable = async (req, res, next) => {
       // Generate a new code
       codeResponsableb = code;
     }
-
+    // Check if code exists
     if (!codeResponsableb && req.body.codeResponsable) {
       return res.status(400).json({ message: "Invalid Code" });
     }
-
+    // Create new responsable user
     const newResponsable = new User({
       firstName,
       lastName,
@@ -215,13 +238,13 @@ const addResponsable = async (req, res, next) => {
         console.log("Email sent to the responsible user:", info.response);
       }
     });
-
+    // If responsible type is B2C or B2B and students were provided, create student users
     if (responsableType === "B2C" || responsableType === "B2B") {
       const { students } = req.body;
       if (Array.isArray(students) && students.length > 0) {
         const studentUsers = [];
         const existingEmails = [];
-
+        // Loop through provided students and create new student users if email is not already in use
         for (const student of students) {
           const isStudentEmailExist = await User.findOne({
             email: student.email,
@@ -294,12 +317,12 @@ const addResponsable = async (req, res, next) => {
             }
           });
         });
-
+        // Add the created responsible and student users to the enterprise's users array
         entrepriseExists.users.push(savedResponsable, ...savedStudentUsers);
         await entrepriseExists.save();
       }
     }
-
+    // Return the saved responsible user
     res.status(201).json(savedResponsable);
   } catch (error) {
     console.error(error);
@@ -308,6 +331,13 @@ const addResponsable = async (req, res, next) => {
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
+/**
+ * Add new collaborators to the system
+ * @author Aziz guennichi
+ * @param {Request} req - Express request object
+ * @param {Response} res - Express response object
+ * @param {NextFunction} next - Express next middleware function
+ */
 const addCollaborator = async (req, res, next) => {
   try {
     const users = req.body;
@@ -444,11 +474,21 @@ const addCollaborator = async (req, res, next) => {
   }
 };
 
-//-------------------------------------------add student && update responsable---------------------------
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-student-in-specific-responsable/:responsableId
+/**
+ * Adds one or multiple new students to a specific responsible user.
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - The saved student objects.
+ */
 const addStudentInSpeceficResponsable = async (req, res, next) => {
   try {
+    // Retrieve the students and responsable id from the request
     const students = Array.isArray(req.body) ? req.body : req.body.students;
     const { responsableId } = req.params;
+    // Find the responsable user by id
     const responsable = await User.findById(responsableId);
     if (!responsable) {
       return res.status(404).json({ message: "Responsable not found" });
@@ -461,6 +501,7 @@ const addStudentInSpeceficResponsable = async (req, res, next) => {
     for (const student of students) {
       const { firstName, lastName, email } = student;
 
+      // Generate a new hashed password and plain password for the student
       const { hashedPassword, plainPassword } = generatePasswordHashed(8, 20);
 
       // Create a new student object with relevant properties
@@ -484,13 +525,13 @@ const addStudentInSpeceficResponsable = async (req, res, next) => {
         continue; // Continue the loop to check the next student
       }
     }
-
+    // If there are existing emails, return an error
     if (existingEmails.length > 0) {
       return res
         .status(400)
         .json({ message: `Emails already used: ${existingEmails.join(", ")}` });
     }
-
+    // Save the new student objects to the database
     const savedStudents = await User.insertMany(studentObjects);
 
     // Update the password and plainPassword for each student
@@ -553,6 +594,14 @@ const addStudentInSpeceficResponsable = async (req, res, next) => {
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
+/**
+ * Adds one or multiple new students to a specific responsible user.
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ */
 const updateUserPassword = async (req, res, next) => {
   // update user password
   const { id } = req.params; // todo (it will be retrived from the json web token in the future...)
@@ -610,7 +659,15 @@ const getAllUsers = catchAsyncError(async (req, res, next) => {
   }
 });
 
-//-----------------------------------------------------------------------------------------------------------
+//--------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-users-by-role/:enterpriseId?role=
+/**
+ * Get all users by role
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ */
 const getAllUsersByRole = catchAsyncError(async (req, res, next) => {
   const enterpriseId = req.params.enterpriseId;
   const role = new RegExp(req.query.role, "i");
@@ -631,6 +688,14 @@ const getAllUsersByRole = catchAsyncError(async (req, res, next) => {
 });
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user/:id
+/**
+ * Get one user
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ */
 const getOneUser = catchAsyncError(async (req, res, next) => {
   const id = req.params.id;
   const populatePosts = req.query.posts === "true"; // Check if posts=true in the query
@@ -639,12 +704,19 @@ const getOneUser = catchAsyncError(async (req, res, next) => {
     let query = User.findById(id);
 
     if (populatePosts) {
+      //populate posts, userid of posts and comments of posts
       query = query.populate({
         path: "posts",
-        populate: {
-          path: "userId",
-          select: "firstName lastName imageUrl",
-        },
+        populate: [
+          { path: "userId", select: "firstName lastName imageUrl" },
+          {
+            path: "comments",
+            populate: {
+              path: "userId",
+              select: "firstName lastName imageUrl",
+            },
+          },
+        ],
       });
     }
 
@@ -658,29 +730,15 @@ const getOneUser = catchAsyncError(async (req, res, next) => {
   }
 });
 
-// get single user by ID
-// const getUserById = catchAsyncError(async (req, res, next) => {
-//   const userId = req.params.userId;
-//   try {
-//     const user = await User.findById(userId).populate("enterprise");
-//     if (!user) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "User not found",
-//       });
-//     }
-
-//     res.status(200).json(user);
-//   } catch (error) {
-//     res.status(500).json({
-//       success: false,
-//       error: error.message,
-//     });
-//   }
-// });
-// -------------------------------------------------find user with populate and without-------------------------------------------------------------
-
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/:enterpriseId
+/**
+ * Get users.etat === active || desactive by role
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ */
 const getUserByRole = catchAsyncError(async (req, res, next) => {
   const enterpriseId = req.params.enterpriseId;
   const role = new RegExp(req.query.role, "i");
@@ -707,9 +765,16 @@ const getUserByRole = catchAsyncError(async (req, res, next) => {
 });
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
+/**
+ * Get users.etat === enAttente by role
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ */
 const getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
   // get the users have status enAttente
-
   const enterpriseId = req.params.enterpriseId;
   const role = req.query.role; // Assuming the role value is passed in the query parameter
   const status = "enAttente"; // Constant for status
@@ -736,6 +801,14 @@ const getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
 });
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
+/**
+ * Get all users by pagination
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ */
 const getUsers = catchAsyncError(async (req, res, next) => {
   // get users by pagination
   const page = parseInt(req.query.page);
@@ -760,6 +833,14 @@ const getUsers = catchAsyncError(async (req, res, next) => {
 });
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
+/**
+ * Update user
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ */
 const updateUser = catchAsyncError(async (req, res, next) => {
   // update user
   try {
@@ -809,6 +890,14 @@ const updateUser = catchAsyncError(async (req, res, next) => {
 });
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
+/**
+ * Delete user
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ */
 const deleteUser = catchAsyncError(async (req, res, next) => {
   // delete user
   const userId = req.params.userId;
@@ -852,7 +941,15 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
   }
 });
 
-//------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-CONTROLLERS
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/send-invitation
+/**
+ * Sends an invitation from a sender to a receiver.
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - The response object.
+ */
 const sendInvitation = async (req, res, next) => {
   const { senderId, receiverId } = req.body;
 
@@ -901,15 +998,24 @@ const sendInvitation = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
-
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/accept-invitation
+/**
+ * Accepts a friend invitation between two users.
+ * @author Aziz guennichi
+ * @param {Object} req - The request object containing the sender and receiver IDs.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} The JSON response indicating whether the invitation was accepted successfully.
+ */
 const acceptInvitation = async (req, res, next) => {
+  // Extract the sender and receiver IDs from the request body
   const { senderId, receiverId } = req.body;
 
   try {
     // Check if the sender and receiver exist in the database
     const sender = await User.findById(senderId);
     const receiver = await User.findById(receiverId);
-
+    // Return an error response if either the sender or receiver was not found
     if (!sender || !receiver) {
       return res.status(404).json({ message: "Sender or receiver not found" });
     }
@@ -921,7 +1027,7 @@ const acceptInvitation = async (req, res, next) => {
         invitation.receiver.toString() === receiverId &&
         invitation.status === "pending"
     );
-
+    // Return an error response if the invitation was not found
     if (!invitation) {
       return res.status(404).json({ message: "Invitation not found" });
     }
@@ -935,14 +1041,24 @@ const acceptInvitation = async (req, res, next) => {
 
     await sender.save();
     await receiver.save();
-
+    // Return a success response
     res.status(200).json({ message: "Invitation accepted successfully" });
   } catch (error) {
+    // Call the error handling middleware function
     return next(new ErrorHandler(error.message, 500));
   }
 };
-
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/reject-invitation
+/**
+ * Rejects an invitation from a sender to a receiver.
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @throws {Error} Will throw an error if there is a server error.
+ */
 const rejectInvitation = async (req, res, next) => {
+  // Extract sender and receiver IDs from request body
   const { senderId, receiverId } = req.body;
 
   try {
@@ -960,13 +1076,13 @@ const rejectInvitation = async (req, res, next) => {
         invitation.receiver.toString() === receiverId &&
         invitation.status === "pending"
     );
-
+    // Find the index of the receiver's invitation from the sender that is still pending
     const receiverInvitationIndex = receiver.invitations.findIndex(
       (invitation) =>
         invitation.sender.toString() === senderId &&
         invitation.status === "pending"
     );
-
+    // If either invitation was not found, return a 404 error
     if (senderInvitationIndex === -1 || receiverInvitationIndex === -1) {
       return res.status(404).json({ message: "Invitation not found" });
     }
@@ -984,8 +1100,16 @@ const rejectInvitation = async (req, res, next) => {
     return next(new ErrorHandler(error.message, 500));
   }
 };
-// get invitation by sender
+// ------------------------------------------------------------------------------------------------------------------------------------GET /api/invitation/sender/:id
+/**
+ * Retrieves all invitations for a given user ID.
+ * @author Aziz guennichi
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next middleware function
+ */
 const getAllIvitation = async (req, res, next) => {
+  // Extract the user ID from the request parameters
   const { id } = req.params;
 
   try {
@@ -997,19 +1121,30 @@ const getAllIvitation = async (req, res, next) => {
         model: "User",
       },
     });
-
+    // If user does not exist, return 404 error
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
-
+    // Extract the user's invitations
     const invitations = user.invitations;
-
+    // Return the invitations as JSON response
     res.status(200).json({ invitations });
   } catch (error) {
+    // Call the error handling middleware
     return next(new ErrorHandler(error.message, 500));
   }
 };
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/invitation/receiver/:id
+/**
+ * Retrieves invitations for a given receiver ID.
+ * @author Aziz guennichi
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ * @param {Function} next - Express middleware function.
+ * @returns {Promise<void>} - Promise that resolves when the function completes.
+ */
 const getInvitationsByReceiver = async (req, res, next) => {
+  // Extract the user ID from the request parameters
   const { id } = req.params;
 
   try {
@@ -1028,14 +1163,23 @@ const getInvitationsByReceiver = async (req, res, next) => {
 
     // Find the receiver's invitations
     const invitations = receiver.invitations;
-
+    // Send the invitations in the response
     res.status(200).json({ invitations });
   } catch (error) {
+    // Pass the error to the next middleware function
     return next(new ErrorHandler(error.message, 500));
   }
 };
-// remove friend from friends list
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/friends/remove
+/**
+ * Remove a friend relationship between two users.
+ * @author Aziz guennichi
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next middleware function
+ */
 const removeFriend = async (req, res, next) => {
+  // Extract the user ID and friend ID from the request body
   const { userId, friendId } = req.body;
 
   try {
@@ -1061,9 +1205,10 @@ const removeFriend = async (req, res, next) => {
     // Remove the user from the friend's friends list
     friend.friends.pull(userId);
     await friend.save();
-
+    // Return a success response
     res.status(200).json({ message: "Friend removed successfully" });
   } catch (error) {
+    // Call the error handling middleware
     return next(new ErrorHandler(error.message, 500));
   }
 };
