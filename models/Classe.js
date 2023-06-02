@@ -1,15 +1,14 @@
 const mongoose = require("mongoose");
 
-
 const classeSchema = new mongoose.Schema({
-  name: { type: String, },
-  type: { type: String }, // onsite or online 
+  name: { type: String },
+  type: { type: String }, // onsite or online
   students: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  matiers: [{type: mongoose.Types.ObjectId, ref: "Subject" }],
-  enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" }
+  matiers: [{ type: mongoose.Types.ObjectId, ref: "Subject" }],
+  enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
 });
 
-
-
-module.exports = mongoose.model("Classe", classeSchema);
+module.exports = mongoose.model("Classe", classeSchema, "classes", {
+  strict: false,
+});

@@ -1,7 +1,9 @@
-const ffmpeg = require("fluent-ffmpeg");
+const ffmpeg = require("fluent-ffmpeg"); // sudo apt-get install ffmpeg
 const fs = require("fs");
 
-// Helper function to get the duration of a video file
+// This helper function returns the duration of a video file given its file path.
+// It uses the `ffprobe` command from the `ffmpeg` package to extract metadata from the video file.
+// The function returns a Promise that resolves with the duration (in seconds) of the video.
 const getVideoDuration = (filePath) => {
   return new Promise((resolve, reject) => {
     ffmpeg.ffprobe(filePath, (err, metadata) => {
@@ -15,7 +17,11 @@ const getVideoDuration = (filePath) => {
   });
 };
 
-// Helper function to delete a file
+// deleteFile: Helper function to delete a file
+//
+// filePath: string, the path of the file to be deleted
+//
+// Deletes a file at the given file path. If an error occurs, it is logged to the console.
 const deleteFile = (filePath) => {
   fs.unlink(filePath, (err) => {
     if (err) {

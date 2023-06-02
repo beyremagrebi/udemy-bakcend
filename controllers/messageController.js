@@ -3,14 +3,16 @@ const User = require("../models/User");
 const Chat = require("../models/Chat");
 const ErrorHandler = require("../utils/ErrorHandler");
 
+//-------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-messages/:chatId
 /**
  * Retrieves all messages from a specific chat
  * @author Aziz Guennichi
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  * @param {function} next - Express middleware function
+ * @returns {Object} - Express response object
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
-//-------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-messages/:chatId
 exports.getAllMessages = async (req, res, next) => {
   try {
     // Find all messages in the specified chat, and populate the 'sender' and 'chat' fields
@@ -25,6 +27,7 @@ exports.getAllMessages = async (req, res, next) => {
   }
 };
 
+// ------------------------------------------------------------------------------------------------------------------------------------POST /api/message
 /**
  * Sends a message to a chat.
  * @author Aziz Guennichi
@@ -35,7 +38,6 @@ exports.getAllMessages = async (req, res, next) => {
  * @throws {ErrorHandler} - If there's an error while creating the message.
  * @returns {object} - The created message object.
  */
-// ------------------------------------------------------------------------------------------------------------------------------------POST /api/message
 exports.sendMessage = async (req, res, next) => {
   const { content, chatId } = req.body;
   // Check if content and chatId are valid.

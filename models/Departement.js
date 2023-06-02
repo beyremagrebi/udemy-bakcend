@@ -6,5 +6,10 @@ const departementSchema = new mongoose.Schema({
   salles: [{ type: mongoose.Types.ObjectId, ref: "salle" }],
 });
 
-const departementModel = mongoose.model("departement", departementSchema);
+const departementModel = mongoose.model(
+  "departement",
+  departementSchema,
+  "departements",
+  { strict: false }
+);
 module.exports = departementModel;

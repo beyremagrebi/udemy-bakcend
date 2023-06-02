@@ -11,6 +11,7 @@ const Enterprise = require("../models/Enterprise");
  * @param {Object} req - The HTTP request object
  * @param {Object} res - The HTTP response object
  * @param {Function} next - The next function in the middleware chain
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 const createDepartement = async (req, res, next) => {
   // Get the department name from request body and enterprise ID from request parameters
@@ -44,6 +45,7 @@ const createDepartement = async (req, res, next) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  * @param {Function} next - Express next middleware function
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 const getAllDepartments = async (req, res, next) => {
   const { enterpriseId } = req.params; // Assuming you have the enterprise ID in the request parameters
@@ -74,6 +76,7 @@ const getAllDepartments = async (req, res, next) => {
  * @param {object} res - Express Response object
  * @param {function} next - Express Next function
  * @returns {object} - JSON object with department data or error message
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 const getOneDepartement = async (req, res, next) => {
   const { id } = req.params; // Extract id from request parameters
@@ -94,6 +97,7 @@ const getOneDepartement = async (req, res, next) => {
  * @param {object} req - The request object
  * @param {object} res - The response object
  * @param {function} next - The next middleware function
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 const updateDepartement = async (req, res, next) => {
   // Get the department ID from the request parameters
@@ -129,6 +133,7 @@ const updateDepartement = async (req, res, next) => {
  * @param {Object} res - The response object
  * @param {Function} next - The next middleware function
  * @returns {Object} - The response object with a success message or an error message and status code
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 const deleteDepartement = async (req, res, next) => {
   const { id } = req.params;

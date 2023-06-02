@@ -5,9 +5,10 @@ const subjectSchema = new mongoose.Schema({
   coeff: { type: Number, default: 1 },
   status: { type: Boolean }, // active or not...
   instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  classes: [{type: mongoose.Types.ObjectId, ref: "Classe" }], // throw the classes we can retrive the list of students they stady this subject
-  enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" }
+  classes: [{ type: mongoose.Types.ObjectId, ref: "Classe" }], // throw the classes we can retrive the list of students they stady this subject
+  enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
 });
 
-
-module.exports = mongoose.model("Subject", subjectSchema);
+module.exports = mongoose.model("Subject", subjectSchema, "subjects", {
+  strict: false,
+});

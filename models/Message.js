@@ -12,5 +12,7 @@ const messageSchema = new mongoose.Schema(
   }
 );
 
-const Message = mongoose.model("Message", messageSchema);
+const Message = mongoose.model("Message", messageSchema, "messages", {
+  strict: false,
+});
 module.exports = Message;
