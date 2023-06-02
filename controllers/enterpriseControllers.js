@@ -68,9 +68,10 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
 
   try {
 
-    //--------------------------------------------------------------Authorization check for the validity id of the commercial
+    //***************************
+    // USER AUTHORIZATION CHECK
+    //***************************
     const admin = await User.findById(req.user['_id']);
-
     if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial') ) {
       return res.status(400).json({ message: 'invalid commercial id'});
     }
@@ -166,8 +167,8 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
       await newEnterprises[newEnterprises.length - 1].save();
       
       // affect the new created enterprise to this commercial that have added it
-      commercial.addedEnterprises.push(newEnterprises[newEnterprises.length - 1]['_id'].toString());
-      await commercial.save();
+      admin.addedEnterprises.push(newEnterprises[newEnterprises.length - 1]['_id'].toString());
+      await admin.save();
 
       // send email to the company admin that contains his password
       const transporter = nodemailer.createTransport({
