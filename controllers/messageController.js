@@ -23,7 +23,7 @@ exports.getAllMessages = async (req, res, next) => {
     res.status(200).json(message);
   } catch (error) {
     // If an error occurs, pass it to the next middleware function
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
@@ -42,7 +42,7 @@ exports.sendMessage = async (req, res, next) => {
   const { content, chatId } = req.body;
   // Check if content and chatId are valid.
   if (!content || !chatId) {
-    return next(new ErrorHandler("Invalid Chat", 400));
+    return res.status(400).json({ message: "Content and chatId are required" });
   }
   // Create a new message object.
   var newMessage = {
@@ -68,6 +68,6 @@ exports.sendMessage = async (req, res, next) => {
     res.status(200).json(message);
   } catch (error) {
     // Handle any errors that occur during message creation.
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };

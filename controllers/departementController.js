@@ -34,7 +34,7 @@ const createDepartement = async (req, res, next) => {
     res.status(201).json(saveDepartement);
   } catch (error) {
     // Pass the error to the next middleware
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
@@ -64,7 +64,7 @@ const getAllDepartments = async (req, res, next) => {
     res.status(200).json(departments);
   } catch (error) {
     // If an error occurs, pass it to the next middleware function
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
@@ -88,7 +88,7 @@ const getOneDepartement = async (req, res, next) => {
           .status(404)
           .json({ message: "there is no departement with this id" }); // Send error message if department not found
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500)); // Handle server error
+    res.status(500).json({ message: "Internal server error", error: error }); // Handle server error
   }
 };
 /**
@@ -121,7 +121,7 @@ const updateDepartement = async (req, res, next) => {
           .json({ message: "there is no departement with this id" });
   } catch (error) {
     // If there was an error updating the department, pass it to the error handler middleware
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
@@ -163,7 +163,7 @@ const deleteDepartement = async (req, res, next) => {
       .json({ message: "Departement and associated salles deleted" });
   } catch (error) {
     // Pass any errors to the error handling middleware
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 

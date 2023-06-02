@@ -15,6 +15,7 @@ const { getVideoDuration, deleteFile } = require("../utils/fileUtils");
  * @param {Object} res - The HTTP response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} The HTTP response.
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 exports.createPost = async (req, res, next) => {
   try {
@@ -141,10 +142,9 @@ exports.createPost = async (req, res, next) => {
     }
   } catch (error) {
     // Handle errors
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
-
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-posts/:entrepriseId
 /**
  * Retrieves all posts associated with a given enterprise and populates the userId and comments fields
@@ -153,6 +153,7 @@ exports.createPost = async (req, res, next) => {
  * @param {Object} res - The response object
  * @param {Function} next - The next middleware function
  * @returns {Object} - The JSON object containing the posts associated with the enterprise
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 exports.getAllPosts = async (req, res, next) => {
   // Get the enterprise ID from the request parameters
@@ -162,7 +163,7 @@ exports.getAllPosts = async (req, res, next) => {
     const entreprise = await Enterprise.findById(entrepriseId);
     // If the enterprise is not found, return an error
     if (!entreprise) {
-      return next(new ErrorHandler("Entreprise not found", 404));
+      return res.status(404).json({ message: "Entreprise not found" });
     }
 
     // Retrieve the posts associated with the enterprise and populate the userId and comments fields
@@ -179,7 +180,7 @@ exports.getAllPosts = async (req, res, next) => {
     res.status(200).json({ posts });
   } catch (error) {
     // If there is an error, return an error response
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
@@ -191,6 +192,7 @@ exports.getAllPosts = async (req, res, next) => {
  * @param {Object} res - The response object
  * @param {Function} next - The next middleware function
  * @returns {Object} The post, comment count, and like count in JSON format
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 exports.getPost = async (req, res, next) => {
   const { postId } = req.params;
@@ -204,7 +206,7 @@ exports.getPost = async (req, res, next) => {
       });
 
     if (!post) {
-      return next(new ErrorHandler("Post not found", 404)); // Throws an error if no post is found.
+      return res.status(404).json({ message: "Post not found" }); // Throws an error if no post is found.
     }
 
     const commentCount = post.comments.length; // Counts the number of comments.
@@ -216,7 +218,7 @@ exports.getPost = async (req, res, next) => {
       likeCount,
     }); // Returns the post object, along with its comment and like count.
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500)); // Throws a server error if the request fails.
+    res.status(500).json({ message: "Internal server error", error: error }); // Throws a server error if the request fails.
   }
 };
 
@@ -228,6 +230,7 @@ exports.getPost = async (req, res, next) => {
  * @param {Object} res - Response object
  * @param {Function} next - Next middleware function
  * @returns {Object} - The updated post object
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 exports.updatePost = async (req, res, next) => {
   const { postId } = req.params;
@@ -237,12 +240,12 @@ exports.updatePost = async (req, res, next) => {
     const post = await Post.findById(postId);
     // Check if post exists
     if (!post) {
-      return next(new ErrorHandler("Post not found", 404));
+      return res.status(404).json({ message: "Post not found" });
     }
 
     // Check if the requesting user is the creator of the post
     if (post.userId.toString() !== userId) {
-      return next(new ErrorHandler("Unauthorized access", 403));
+      return res.status(403).json({ message: "Unauthorized access" });
     }
     // Update the post and return the updated post
     const updatedPost = await Post.findByIdAndUpdate(postId, req.body, {
@@ -253,7 +256,7 @@ exports.updatePost = async (req, res, next) => {
       .status(200)
       .json({ message: "Post updated successfully", post: updatedPost });
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
@@ -265,6 +268,7 @@ exports.updatePost = async (req, res, next) => {
  * @param {object} res - The response object.
  * @param {function} next - The next middleware function.
  * @returns {Promise<void>}
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 exports.deletePost = async (req, res, next) => {
   const { postId } = req.params;
@@ -276,19 +280,19 @@ exports.deletePost = async (req, res, next) => {
 
     if (!post) {
       // If post not found, return 404 error
-      return next(new ErrorHandler("Post not found", 404));
+      return res.status(404).json({ message: "Post not found" });
     }
 
     // Check if the requesting user is the creator of the post or an admin
     const user = await User.findById(userId);
     if (!user) {
       // If user not found, return 404 error
-      return next(new ErrorHandler("User not found", 404));
+      return res.status(404).json({ message: "User not found" });
     }
 
     if (post.userId.toString() !== userId && user.role !== "admin") {
       // If user is not the creator of the post or an admin, return 403 error
-      return next(new ErrorHandler("Unauthorized access", 403));
+      return res.status(403).json({ message: "Unauthorized access" });
     }
 
     // Remove the post reference from the user's posts array
@@ -307,39 +311,59 @@ exports.deletePost = async (req, res, next) => {
     res.status(200).json({ message: "Post deleted successfully" });
   } catch (error) {
     // If there is an error, return 500 error
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
-//--------------------------------------------------------------------------------like new
+/**
+ * Handles POST requests to like or unlike a post
+ * @author Aziz guennichi
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express middleware function
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
+ */
 exports.likedPost = async (req, res, next) => {
-  const { id } = req.params;
-  const { userId } = req.body;
+  const { id } = req.params; // Get post ID from URL parameter
+  const { userId } = req.body; // Get user ID from request body
   try {
     // Check if the user exists
     const user = await User.findById(userId);
     if (!user) {
+      // If user does not exist, return error response
       return res.status(404).json({ message: "User not found" });
     }
 
-    const post = await Post.findById(id);
+    const post = await Post.findById(id); // Find post by ID
     if (!post) {
+      // If post does not exist, return error response
       return res.status(404).json({ message: "Post not found" });
     }
 
     if (!post.likes.includes(userId)) {
+      // If user has not liked the post, add like
       await post.updateOne({ $push: { likes: userId } });
       res.status(201).json("Post liked");
     } else {
+      // If user has already liked the post, remove like
       await post.updateOne({ $pull: { likes: userId } });
       res.status(200).json("Post Unliked");
     }
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
+    // If there is an error, pass to error handling middleware
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/post/like
+/**
+ * Likes a post
+ * @author Aziz guennichi
+ * @param {Object} req - The request object
+ * @param {Object} res - The response object
+ * @param {function} next - The next middleware function
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
+ */
 exports.likePost = async (req, res, next) => {
   const { postId, userId } = req.body;
 
@@ -347,14 +371,14 @@ exports.likePost = async (req, res, next) => {
     const post = await Post.findById(postId);
 
     if (!post) {
-      return next(new ErrorHandler("Post not found", 404));
+      return res.status(404).json({ message: "Post not found" });
     }
 
     // Check if the user has already liked the post
     const existingLike = await Like.findOne({ postId, userId });
 
     if (existingLike) {
-      return next(new ErrorHandler("You have already liked the post", 400));
+      return res.status(400).json({ message: "Post already liked" });
     }
 
     // Create a new like
@@ -371,11 +395,19 @@ exports.likePost = async (req, res, next) => {
 
     res.status(200).json({ message: "Post liked successfully" });
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/post/unlike
+/**
+ * Unlikes a post
+ * @author Aziz guennichi
+ * @param {Object} req - The request object
+ * @param {Object} res - The response object
+ * @param {function} next - The next middleware function
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
+ */
 exports.unlikePost = async (req, res, next) => {
   const { postId, userId } = req.body;
 
@@ -383,14 +415,14 @@ exports.unlikePost = async (req, res, next) => {
     const post = await Post.findById(postId);
 
     if (!post) {
-      return next(new ErrorHandler("Post not found", 404));
+      return res.status(404).json({ message: "Post not found" });
     }
 
     // Check if the user has liked the post
     const like = await Like.findOne({ postId, userId });
 
     if (!like) {
-      return next(new ErrorHandler("You have not liked the post", 400));
+      return res.status(400).json({ message: "Post not liked" });
     }
 
     // Remove the like from the post's like array
@@ -402,19 +434,29 @@ exports.unlikePost = async (req, res, next) => {
 
     res.status(200).json({ message: "Post unliked successfully" });
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/post/add-comment
+/**
+ * Adds a new comment to a post and updates the related user and post documents
+ * @author Aziz guennichi
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next function
+ * @returns {Object} Express response object
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
+ */
 exports.addComment = async (req, res, next) => {
   const { postId, userId, content } = req.body;
 
   try {
+    // Find the post related to the comment
     const post = await Post.findById(postId);
-
+    // Return an error if the post is not found
     if (!post) {
-      return next(new ErrorHandler("Post not found", 404));
+      return res.status(404).json({ message: "Post not found" });
     }
 
     // Create a new comment
@@ -423,66 +465,89 @@ exports.addComment = async (req, res, next) => {
       postId,
       content,
     });
-
+    // Save the comment to the database
     await comment.save();
-
+    // Populate the comment with the user's firstName, lastName and imageUrl for the response
     const newComment = await comment.populate({
       path: "userId",
       select: "firstName lastName imageUrl",
     });
 
-    // Add the comment to the post's comments array
+    // Add the comment to the post's comments array and save the post document
     post.comments.push(comment._id);
     await post.save();
 
-    // Push the comment ID to the specific user's comments array
+    // Add the comment to the user's comments array and save the user document
     const user = await User.findById(userId);
     if (!user) {
-      return next(new ErrorHandler("User not found", 404));
+      return res.status(404).json({ message: "User not found" });
     }
     user.comments.push(comment._id);
     await user.save();
-
+    // Return a success response with the new comment document
     res.status(201).json({ message: "Comment added successfully", newComment });
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
+    // Handle any errors that occur during the function execution
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
-//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/comment/update-comment
+/**
+ * Updates a comment in the database.
+ * @author Aziz guennichi
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next middleware function
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
+ */
 exports.updateComment = async (req, res, next) => {
+  // Get the comment ID, user ID, and new content from the request body
   const { commentId, userId, content } = req.body;
 
   try {
+    // Find the comment in the database by its ID
     const comment = await Comment.findById(commentId);
-
+    // If the comment doesn't exist, return a 404 error
     if (!comment) {
-      return next(new ErrorHandler("Comment not found", 404));
+      return res.status(404).json({ message: "Comment not found" });
     }
 
     // Check if the user ID matches the user who added the comment
     if (comment.userId.toString() !== userId) {
-      return next(new ErrorHandler("Unauthorized access", 401));
+      // If not, return a 401 unauthorized access error
+      return res.status(403).json({ message: "Unauthorized access" });
     }
 
     // Update the comment content
     comment.content = content;
     await comment.save();
-
+    // Send a success response with the updated comment
     res.status(200).json({ message: "Comment updated successfully", comment });
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
+    // If an error occurs, return a 500 internal server error
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/comment/delete-comment
+/**
+ * Deletes a comment from the database
+ * @author Aziz guennichi
+ * @param {object} req - The request object
+ * @param {object} res - The response object
+ * @param {function} next - The next middleware function
+ * @returns {object} - The response object with a success message
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
+ */
 exports.deleteComment = async (req, res, next) => {
   const { commentId, userId } = req.body;
 
   try {
+    // Find the comment by ID
     const comment = await Comment.findById(commentId);
 
     if (!comment) {
-      return next(new ErrorHandler("Comment not found", 404));
+      // If the comment doesn't exist, return a 404 error
+      return res.status(404).json({ message: "Comment not found" });
     }
 
     // Check if the user ID matches the user who added the comment or the user who added the post
@@ -490,7 +555,8 @@ exports.deleteComment = async (req, res, next) => {
       comment.userId.toString() !== userId &&
       comment.post.userId.toString() !== userId
     ) {
-      return next(new ErrorHandler("Unauthorized access", 401));
+      // If the user is not authorized, return a 401 error
+      return res.status(403).json({ message: "Unauthorized access" });
     }
 
     // Remove the comment from the post's comments array
@@ -505,27 +571,41 @@ exports.deleteComment = async (req, res, next) => {
 
     // Delete the comment
     await comment.deleteOne();
-
+    // Return a success message
     res.status(200).json({ message: "Comment deleted successfully" });
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
+    // If an error occurred, return a 500 error
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/posts/get-time-line-posts/:userId/:entrepriseId
+/**
+ * Retrieves timeline posts for a friends user or admin
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} req.params - The request params.
+ * @param {string} req.params.userId - The user ID.
+ * @param {string} req.params.enterpriseId - The enterprise ID.
+ * @param {Object} res - The response object.
+ * @param {Object} next - The next middleware function.
+ * @returns {Object} A JSON object containing unique posts.
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
+ */
 exports.getTimelinePosts = async (req, res, next) => {
-  // get the friends posts and the admin posts
+  // Destructure the userId and enterpriseId from the request parameters
   const { userId, enterpriseId } = req.params;
 
   try {
+    // Find the logged in user by their userId
     const loggedInUser = await User.findById(userId);
-
+    // If the user is not found, return an error response
     if (!loggedInUser) {
-      return next(new ErrorHandler("User not found", 404));
+      return res.status(404).json({ message: "User not found" });
     }
 
     let pipeline = [];
-
+    // If the user is an admin, only return posts from their enterprise
     if (loggedInUser.role === "admin") {
       pipeline = [
         // Match posts belonging to the specified enterprise
@@ -540,6 +620,7 @@ exports.getTimelinePosts = async (req, res, next) => {
         },
       ];
     } else {
+      // If the user is not an admin, return posts from themselves and their friends
       pipeline = [
         // Match posts belonging to the specified user and friends
         {
@@ -665,6 +746,6 @@ exports.getTimelinePosts = async (req, res, next) => {
 
     res.status(200).json(uniquePosts);
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
