@@ -68,13 +68,22 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
 
   try {
 
-    const companyAdminInfos = req.body;
+    //--------------------------------------------------------------Authorization check for the validity id of the commercial
+    const admin = await User.findById(req.user['_id']);
+    // "super-admin", // "commercial
+    if(!admin || admin['role'] !== 'super-admin' || admin['role'] !== 'commercial' ) {
+      return res.status(400).json({ message: 'invalid commercial id'});
+    }
+
+
+
+    const companyAdminInfos = req.body; // enterprise and company admin information
 
     let enterpriseName = null, enterpriseSerialNumber = null, firstName = null, lastName = null, email = null, phoneNumber = null, address = null, imageUrl = null,  stateZip = null;
-    let siteWeb = null, montant = null, referenceFacture = null, matriculeFiscal = null, etat = null, city = null, cin = null, bank = null, cnssNumber = null, rib = null;
+    let siteWeb = null, montant = null, referenceFacture = null, matriculeFiscal = null, etat = null, city = null, cin = null, bank = null, cnssNumber = null, rib = null, addedBy = req.user['_id'];
 
 
-    // data validation loop...
+    //----------------------------------------------------data validation loop...
     for(const companyAdminInfo of companyAdminInfos) {
           // enterprise (company) essential data
           enterpriseName = companyAdminInfo['enterpriseName'];
@@ -112,8 +121,6 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
           } else if ((await User.findOne({email}))) {
             return res.status(400).json({ message: "company admin email already related to another account in our database" });
           }
-
-
     }
 
     // Enterprise / Company and Company Admin Creation part...
@@ -145,14 +152,24 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
 
 
       
-      newEnterprises.push(await Enterprise.create({ name: enterpriseName, serialNumber: enterpriseSerialNumber }));
-      const enterpriseId = (newEnterprises[newEnterprises.length - 1]['_id'] && newEnterprises[newEnterprises.length - 1]['_id'].toString()); // return the id of the new inserted enterprise
-  
+      newEnterprises.push(await new Enterprise({ name: enterpriseName, serialNumber: enterpriseSerialNumber, addedBy }).save());
+
+      // retrive the id of the new inserted enterprise
+      const enterpriseId = (newEnterprises[newEnterprises.length - 1]['_id'] && newEnterprises[newEnterprises.length - 1]['_id'].toString());
+      
       const { hashedPassword, plainPassword } = await generatePasswordHashed(8, 20);
   
       newCompanyAdmins.push(await User.create({ firstName, lastName, email, phoneNumber, address, imageUrl, password: hashedPassword, stateZip, enterprise: enterpriseId,
                           role: "company-admin", siteWeb, montant, referenceFacture, matriculeFiscal, city, cin, bank, cnssNumber, rib }));
-      // send email to the admin that contains his password
+      // after the creation of the company admin we should go to the new added enterprise document and assign the `enterpriseAdmin` field
+      newEnterprises[newEnterprises.length - 1].enterpriseAdmin = newCompanyAdmins[newCompanyAdmins.length - 1]['_id'].toString();
+      await newEnterprises[newEnterprises.length - 1].save();
+      
+      // affect the new created enterprise to this commercial that have added it
+      commercial.addedEnterprises.push(newEnterprises[newEnterprises.length - 1]['_id'].toString());
+      await commercial.save();
+
+      // send email to the company admin that contains his password
       const transporter = nodemailer.createTransport({
         service: "Gmail",
         auth: {

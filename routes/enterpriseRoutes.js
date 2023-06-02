@@ -9,7 +9,7 @@ const verifyToken = require("../middlewares/guardAuth.js");
 router.post("/add-entreprises", verifyToken, addEnterprises);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-enterprise-with-company-admin
-router.post("/add-enterprise-with-company-admin", addEnterprisesWithCompanyAdmin);
+router.post("/add-enterprise-with-company-admin", verifyToken, addEnterprisesWithCompanyAdmin);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprises
 router.get("/get-enterprises", getAllEnterprises);
