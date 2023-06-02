@@ -70,8 +70,8 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
 
     //--------------------------------------------------------------Authorization check for the validity id of the commercial
     const admin = await User.findById(req.user['_id']);
-    // "super-admin", // "commercial
-    if(!admin || admin['role'] !== 'super-admin' || admin['role'] !== 'commercial' ) {
+
+    if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial') ) {
       return res.status(400).json({ message: 'invalid commercial id'});
     }
 

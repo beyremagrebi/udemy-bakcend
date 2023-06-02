@@ -1,5 +1,5 @@
-@host = http://127.0.0.1:4000/api
-# @host = https://square-backend.vercel.app/api
+# @host = http://127.0.0.1:4000/api
+@host = https://square-backend.vercel.app/api
 @token = the-json-web-token-value...
 @refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZXNwb25zYWJsZUZvciI6W10sIl9pZCI6IjY0NmY0NWQ3NDcyNTMxOWQwMDJhMWRkNiIsImZpcnN0TmFtZSI6IkFudG9uaW8iLCJsYXN0TmFtZSI6IldhbHNoIiwiZW1haWwiOiJMdWNpYW5vNTZAZ21haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMTYgNjMgMzM5IDM1NiIsImFkZHJlc3MiOiI0NjYxIEdpYnNvbiBQaW5lcyIsImltYWdlVXJsIjoiaHR0cHM6Ly9jbG91ZGZsYXJlLWlwZnMuY29tL2lwZnMvUW1kM1c1RHVoZ0hpckxIR1ZpeGk2Vjc2TGhDa1pVejZwbkZ0NUFKQml5dkh5ZS9hdmF0YXIvNDExLmpwZyIsInN0YXRlWmlwIjoiODIwNzMtNTI3MiIsImVudGVycHJpc2UiOiI2NDZmNDUyYTM3MGEzYWE4NzNiNGQ0YzgiLCJyb2xlIjoiaW5zdHJ1Y3RvciIsInNpdGVXZWIiOiJodHRwczovL3B1bmdlbnQtaGVyaXRhZ2UuY29tLyIsImRhdGVQYWllbWVudCI6IjIwMjMtMDMtMTRUMTU6NTI6MTAuNjkxWiIsImRhdGVQcm9jaGFpblBhaW1lbnQiOiIyMDIzLTExLTA4VDIwOjE4OjI0LjczNloiLCJtb250YW50IjoiNDEzMC41NDk1MTYwMjgyNTkiLCJyZWZlcmVuY2VGYWN0dXJlIjoiZkVCNGFFOTEyMWNjQ0FCREZBNmMiLCJldGF0IjoiZGVzYWN0aXZlIiwiY2l0eSI6IldpemFiZXJnIiwiY2luIjoiNjIwMjYxMjMiLCJiYW5rIjoiVG95IC0gU3BpbmthIiwiY25zc051bWJlciI6IjAxMTA3OTc4NzY5ODQyNjUiLCJmaXJzdExvZ2luIjowLCJyaWIiOiIyNDQ3MjYxNTUwNDQ5MDU0IiwicG9zdHMiOlsiN2M4N2FlMDk3YTY2MjVjM2JlNmVmMDBiIiwiY2JjYmIzMjJlM2ZiMTI0ZjNmYWI2ODM5IiwiZmZkYzRmZWZkYmU5N2I5YzhkYTU1MWZhIl0sImNvbW1lbnRzIjpbIjkxZTdkN2E0ZjQxOGMxZGM2MGM5Y2Y3YSIsImFhMTAwYjZmZjQ3NDhiMDFjYTVmNWFlOSIsImRkZGVkODlkYmI4ZTRhZDRkM2FhNGRjZCJdLCJpbnZpdGF0aW9ucyI6W3sic2VuZGVyIjoiN2Q5N2VjYjU1N2I3ZGY5OGJjZGQ3ODIyIiwicmVjZWl2ZXIiOiJlMjYxMmQ5OGNlZmNiMTNlNWFlZGMwZGUiLCJzdGF0dXMiOiJwZW5kaW5nIiwiX2lkIjoiNjQ2ZjQ1ZDc0NzI1MzE5ZDAwMmExZGQ3In1dLCJmcmllbmRzIjpbImNjY2E0ZmJhZjkxZTdlNjZkYWRmMGM0ZCIsImNmYWMxZmJlMGYxMDJjYTcwNWJlZmE4NSIsImRkYjdmODRmYTE1MDU3ZjhiYWVjZjllZCJdLCJjbGFzc2VzIjpbIjU2YmRlY2VkN2JkODQzZGJlZmEwZGRmOCIsImYxMGFiNTZmZjJlMTEyZjYyYWVhYzI2MiIsImNlMzFlZDRiNzFmY2FmODFkNzZlYmZiYyJdLCJzdWJqZWN0cyI6WyI2NDZlMzQwMGUzZDZiMTU2YmIwZmNmYzUiXSwiX192IjoxLCJpYXQiOjE2ODUwMTk0NzR9.YjFYFh2kQHCGu7oXjhtqFIWwYKrqyfYY9WpOh8E4kTk
 
@@ -9,8 +9,8 @@ POST {{host}}/login
 Content-Type: application/json
 
 {
-    "email": "Giles_Gusikowski@gmail.com",
-    "password": "216 23 845 988"
+    "email": "firas.djebbi@proservices-training-company.com",
+    "password": "HjTXB?O$1^/EG"
 }
 
 ###----------------------------------------------------------------------------------------------------------------------------------LOGOUT

@@ -1,24 +1,28 @@
-@host = http://127.0.0.1:4000/api
-# @host = https://square-backend.vercel.app/api
-@accessToken = the-json-web-token-value...
+# @host = http://127.0.0.1:4000/api
+@host = https://square-backend.vercel.app/api
+@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDc5ZDEyYjdiODQ5ZjJiOGFjOGM1MGYiLCJmaXJzdE5hbWUiOiJmaXJhcyIsImxhc3ROYW1lIjoiZGplYmJpIiwiZW1haWwiOiJmaXJhcy5kamViYmlAcHJvc2VydmljZXMtdHJhaW5pbmctY29tcGFueS5jb20iLCJwaG9uZU51bWJlciI6IjcwIDExMSAyMjIiLCJhZGRyZXNzIjoidGVjaG5vcG9sZSIsImltYWdlVXJsIjoiaHR0cHM6Ly9pY29uLWxpYnJhcnkuY29tL2ltYWdlcy9hbm9ueW1vdXMtYXZhdGFyLWljb24vYW5vbnltb3VzLWF2YXRhci1pY29uLTI1LmpwZyIsInN0YXRlWmlwIjoiODc0NTc0NSIsImVudGVycHJpc2UiOiI2NDZlM2VhN2Y0MzI0NDg4YjViODEwYjQiLCJyb2xlIjoiY29tbWVyY2lhbCIsInJlc3BvbnNhYmxlRm9yIjpbXSwiY29kZVJlc3BvbnNhYmxlIjoiNmE5NWY5MjAtNjljZS00NzJkLThjNTMtNmZmNDVlODgyYjM1Iiwic2l0ZVdlYiI6Imh0dHBzOi8vd3d3LmVzcHJpdC50biIsImRhdGVQYWllbWVudCI6IjIwMjMtMDQtMDVUMDA6MDA6MDAuMDAwWiIsImRhdGVQcm9jaGFpblBhaW1lbnQiOiIyMDIzLTA1LTA1VDAwOjAwOjAwLjAwMFoiLCJtb250YW50IjoiMjUgMDAwIERUIiwicmVmZXJlbmNlRmFjdHVyZSI6ImZhY3R1cmUtcmVmZXJlbmNlIiwiZXRhdCI6ImFjdGl2ZSIsImZpcnN0TG9naW4iOjEsInBvc3RzIjpbXSwiY29tbWVudHMiOltdLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6W10sImludml0YXRpb25zIjpbXSwiX192IjowLCJpYXQiOjE2ODU3MTAwMDEsImV4cCI6MTY4NTcxMDkwMX0.xLQZY1zR419RRBhttBQWeDnIev1j5JOyLchDaslLkfI
+
 
 ### POST ADD A LIST OF ENTREPRISES
-POST {{host}}/add-entreprises
+POST {{host}}/add-enterprise-with-company-admin
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 [
     {
-        "name": "enterprise1",
-        "serialNumber": "4547-96"
+        "enterpriseName": "enterprise1",
+        "enterpriseSerialNumber": "4547-96",
+        "email": "copany-admin1@mail.com"
     },
     {
-        "name": "enterprise2Name",
-        "serialNumber": "408896"
+        "enterpriseName": "enterprise2Name",
+        "enterpriseSerialNumber": "408896",
+        "email": "copany-admin2@mail.com"
     },
     {
-        "name": "proservices--tc",
-        "serialNumber": "0x400--79796"
+        "enterpriseName": "proservices--tc",
+        "enterpriseSerialNumber": "0x400--79796",
+        "email": "copany-admin3@mail.com"
     }
 ]
 
