@@ -13,6 +13,7 @@ const Classe = require("../models/Classe.js");
  * @param {Object} res - The response object
  * @param {Function} next - The next middleware function
  * @returns {Object} - The HTTP response object
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 const createSalle = async (req, res, next) => {
   // If the request body is an array, use it as the salles array, otherwise use req.body.salles as the salles array
@@ -26,12 +27,9 @@ const createSalle = async (req, res, next) => {
       for (let i = 0; i < departementId.length; i++) {
         const departement = await Departement.findById(departementId[i]);
         if (!departement) {
-          return next(
-            new ErrorHandler(
-              `The departement with ID ${departementId[i]} does not exist.`,
-              404
-            )
-          );
+          return res.status(404).json({
+            message: `The departement with ID ${departementId[i]} does not exist.`,
+          });
         }
       }
       // Save all salles to the database
@@ -56,7 +54,7 @@ const createSalle = async (req, res, next) => {
     }
   } catch (error) {
     // Forward any errors to the error handling middleware
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
@@ -68,6 +66,7 @@ const createSalle = async (req, res, next) => {
  * @param {Object} res - The response object
  * @param {Function} next - The next middleware function
  * @returns {Promise<void>}
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 const getAllSallesByDepartement = async (req, res, next) => {
   try {
@@ -75,7 +74,7 @@ const getAllSallesByDepartement = async (req, res, next) => {
     const departement = await Departement.findById(req.params.departementId);
     if (!departement) {
       // If the departement is not found, return a 404 error
-      return next(new ErrorHandler("Departement not found", 404));
+      return res.status(404).json({ message: "Departement not found" });
     }
 
     // Retrieve all salles in the departement from the database
@@ -86,7 +85,7 @@ const getAllSallesByDepartement = async (req, res, next) => {
     res.status(200).json(salles);
   } catch (error) {
     // Pass the error to the error handling middleware
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
@@ -97,6 +96,7 @@ const getAllSallesByDepartement = async (req, res, next) => {
  * @param {Object} req - The HTTP request object.
  * @param {Object} res - The HTTP response object.
  * @param {Function} next - The next middleware function.
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 const getOneSalle = async (req, res, next) => {
   // Extract the ID from the request parameters.
@@ -111,7 +111,7 @@ const getOneSalle = async (req, res, next) => {
       : res.status(404).json({ message: "there is no salle with this id" });
   } catch (error) {
     // If an error occurs while retrieving the Salle, pass it to the error handling middleware.
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
@@ -123,6 +123,7 @@ const getOneSalle = async (req, res, next) => {
  * @param {Object} res - The HTTP response object
  * @param {Function} next - The next middleware function
  * @returns {Object} The updated Salle object
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 const updateSalle = async (req, res, next) => {
   // update Salle
@@ -169,7 +170,7 @@ const updateSalle = async (req, res, next) => {
           .json({ message: "sale is updated successfully", data: updateSale })
       : res.status(404).json({ message: "there is no salle with this id" });
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
@@ -213,6 +214,7 @@ const deleteClasseFromSalle = async (req, res, next) => {
  * @param {Object} req - The request object.
  * @param {Object} res - The response object.
  * @param {Function} next - The next function.
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
 const deleteSalle = async (req, res, next) => {
   // Get the salle ID and departement ID from the request parameters
@@ -241,9 +243,7 @@ const deleteSalle = async (req, res, next) => {
     // Return a success message
     res.status(200).json({ message: "Salle is deleted" });
   } catch (error) {
-    // If an error occurs, log it and return a 500 error
-    console.error(error);
-    return next(new ErrorHandler("Internal server error", 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 

@@ -8,5 +8,7 @@ const salleSchema = new mongoose.Schema({
   classes: [{ type: mongoose.Types.ObjectId, ref: "classe" }],
 });
 
-const salleModel = mongoose.model("salle", salleSchema);
+const salleModel = mongoose.model("salle", salleSchema, "salles", {
+  strict: false,
+});
 module.exports = salleModel;

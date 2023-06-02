@@ -9,5 +9,10 @@ const responsableSchema = new mongoose.Schema({
   users: [{ type: mongoose.Types.ObjectId, ref: "User" }],
 });
 
-const Responsable = mongoose.model("Responsable", responsableSchema);
+const Responsable = mongoose.model(
+  "Responsable",
+  responsableSchema,
+  "responsables",
+  { strict: false }
+);
 module.exports = Responsable;

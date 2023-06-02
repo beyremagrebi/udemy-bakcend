@@ -5,5 +5,5 @@ const likeSchema = new mongoose.Schema({
   postId: { type: mongoose.Types.ObjectId, ref: "Post" },
 });
 
-const Like = mongoose.model("Like", likeSchema);
+const Like = mongoose.model("Like", likeSchema, "likes", { strict: false });
 module.exports = Like;

@@ -5,6 +5,7 @@ const Classe = require("../models/Classe");
 const ErrorHandler = require("../utils/ErrorHandler");
 const Enterprise = require("../models/Enterprise");
 
+// -------------------------------------------------------------------------------------------------------------------------------------- POST /api/create-chat
 /**
  * Create a new chat or retrieve an existing one if it already exists
  * @author Aziz Guennichi
@@ -13,11 +14,10 @@ const Enterprise = require("../models/Enterprise");
  * @param {Function} next - The next middleware function
  * @throws {ErrorHandler} - If userId is not provided or if chat creation fails
  */
-// -------------------------------------------------------------------------------------------------------------------------------------- POST /api/create-chat
 exports.createChat = async (req, res, next) => {
   const { userId } = req.body;
   if (!userId) {
-    return next(new ErrorHandler("invalid userId", 400)); // return error if userId is not provided
+    return res.status(400).json({ message: "Invalid userId" }); // return error if userId is not provided
   }
   var isChat = await Chat.find({
     isGroupChat: false,
@@ -48,18 +48,20 @@ exports.createChat = async (req, res, next) => {
       );
       res.status(201).json(fullChat); // return the newly created chat
     } catch (error) {
-      return next(new ErrorHandler(error.message, 500)); // return error if chat creation fails
+      res.status(500).json({ message: "Internal server error", error: error }); // return error if chat creation fails
     }
   }
 };
+// -------------------------------------------------------------------------------------------------------------------------------------- GET /api/get-chats/:id
 /**
  * Fetches all chats of a user.
  * @author Aziz Guennichi
- * @param req - The request object.
- * @param res - The response object.
- * @param next - The next middleware function.
+ * @param {Object} req - The Express request object.
+ * @param {Object} res - The Express response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} The newly created chat object.
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
-// -------------------------------------------------------------------------------------------------------------------------------------- GET /api/get-chats/:id
 exports.fetchChats = async (req, res, next) => {
   // Finds all chats where user is present.
   try {
@@ -76,10 +78,11 @@ exports.fetchChats = async (req, res, next) => {
         res.status(200).json(results); // Sends the results as response.
       });
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500)); // Handles any error occurred during execution.
+    res.status(500).json({ message: "Internal server error", error: error }); // Handles any error occurred during execution.
   }
 };
 
+// -------------------------------------------------------------------------------------------------------------------------------------- POST /api/create-group
 /**
  * Creates a new group chat for a given class ID and chat name.
  * @author Aziz Guennichi
@@ -87,8 +90,8 @@ exports.fetchChats = async (req, res, next) => {
  * @param {Object} res - The Express response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} The newly created chat object.
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
-// -------------------------------------------------------------------------------------------------------------------------------------- POST /api/create-group
 exports.createGroupChat = async (req, res, next) => {
   // Extract the class ID and chat name from the request
 
@@ -116,10 +119,11 @@ exports.createGroupChat = async (req, res, next) => {
     res.status(201).json(savedChat);
   } catch (error) {
     // If an error occurs, call the next middleware function
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
+// -------------------------------------------------------------------------------------------------------------------------------------- PUT /api/rename-group/:adminId
 /**
  * Renames a chat group.
  * @author Aziz Guennichi
@@ -127,8 +131,8 @@ exports.createGroupChat = async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} - The updated chat group.
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
-// -------------------------------------------------------------------------------------------------------------------------------------- PUT /api/rename-group/:adminId
 exports.renameGroupe = async (req, res, next) => {
   // Destructure the chatId and chatName from the request body
   const { chatId, chatName } = req.body;
@@ -165,18 +169,19 @@ exports.renameGroupe = async (req, res, next) => {
     res.status(200).json(updatedChat);
   } catch (error) {
     // If an error occurs, pass it to the error handler middleware
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
+// -------------------------------------------------------------------------------------------------------------------------------------- PUT /api/remove-user/:adminId
 /**
  * Removes a user from a chat group
  * @author Aziz Guennichi
  * @param {object} req - The request object
  * @param {object} res - The response object
  * @param {function} next - The next middleware function
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
-// -------------------------------------------------------------------------------------------------------------------------------------- PUT /api/remove-user/:adminId
 exports.removeUserFromGroup = async (req, res, next) => {
   const { chatId, userId } = req.body;
   try {
@@ -214,10 +219,11 @@ exports.removeUserFromGroup = async (req, res, next) => {
 
     res.status(200).json(updatedChat);
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
 
+// -------------------------------------------------------------------------------------------------------------------------------------- POST /api/add-user/:adminId
 /**
  * Adds a user to a chat group.
  * @author Aziz Guennichi
@@ -225,8 +231,8 @@ exports.removeUserFromGroup = async (req, res, next) => {
  * @param {Object} res - Express response object
  * @param {Function} next - Express next function
  * @returns {Object} - The updated chat object with the newly added user
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
  */
-// -------------------------------------------------------------------------------------------------------------------------------------- POST /api/add-user/:adminId
 exports.addToGroup = async (req, res, next) => {
   const { chatId, userId } = req.body;
   try {
@@ -264,6 +270,6 @@ exports.addToGroup = async (req, res, next) => {
 
     res.status(200).json(updatedChat);
   } catch (error) {
-    return next(new ErrorHandler(error.message, 500));
+    res.status(500).json({ message: "Internal server error", error: error });
   }
 };
