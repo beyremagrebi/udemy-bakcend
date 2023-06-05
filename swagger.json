@@ -847,6 +847,48 @@
         ]
       }
     },
+    "/get-responsable-by-type/{enterpriseId}?responsableType={B2B}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "retrieves all responsables of a specific type for a given enterprise ID and returns them as a JSON response",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enterpriseId",
+            "description": "ID of the enterprise",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "responsableType",
+            "description": "Type of the responsables to filter by",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response with the list of users"
+          },
+          "404": {
+            "description": "Enterprise not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/entreprise/{id}/users?page={0}&size={}": {
       "get": {
         "tags": ["Users"],

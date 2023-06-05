@@ -603,7 +603,7 @@ const addStudentInSpeceficResponsable = async (req, res, next) => {
  */
 const updateUserPassword = async (req, res, next) => {
   // update user password
-  const { id } = req.params; // todo (it will be retrived from the json web token in the future...)
+  const { id } = req.params; //* TODO (it will be retrived from the json web token in the future...)
   const { currentPassword, newPassword } = req.body;
 
   try {
@@ -694,7 +694,9 @@ const getAllUsersByRole = catchAsyncError(async (req, res, next) => {
     const enterprise = await Enterprise.findById(enterpriseId).populate(
       "users"
     );
-
+    if (!enterprise) {
+      return res.status(404).json({ message: "Enterprise not found" });
+    }
     // Filter the enterprise's users array to include only those with a matching role
     const data = enterprise.users.filter((user) => {
       // If the user has no role, exclude them from the results
@@ -780,6 +782,9 @@ const getUserByRole = catchAsyncError(async (req, res, next) => {
     const enterprise = await Enterprise.findById(enterpriseId).populate(
       "users"
     );
+    if (!enterprise) {
+      return res.status(404).json({ message: "Enterprise not found" });
+    }
 
     // Filter the enterprise's users array to include only those with a matching role and an 'active' or 'desactive' etat
     const data = enterprise.users.filter((user) => {
@@ -847,6 +852,50 @@ const getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
   }
 });
 
+//----------------------------------------------------------------------------------------------------------------------------------GET /api/get-responsable-by-type/:enterpriseId
+/**
+ * Get all responsable by responsableType (B2B,B2C)
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @returns {Object} - Express response object
+ * @throws {Error}  Handles any error occurred during execution.
+ */
+// Define an asynchronous function called getResponsableByType
+const getResponsableByType = async (req, res) => {
+  // Extract the responsableType from the query parameters
+  const responsableType = req.query.responsableType.toUpperCase();
+  try {
+    // Use the Enterprise model to find an enterprise by ID and populate its user data
+    const enterprise = await Enterprise.findById(
+      req.params.enterpriseId
+    ).populate("users");
+
+    // If the enterprise is not found, return a 404 response with a JSON body indicating that the enterprise was not found
+    if (!enterprise) {
+      return res.status(404).json({ message: "Enterprise not found" });
+    }
+
+    // Filter the enterprise's users array to include only those with a matching responsableType
+    const data = enterprise.users.filter((user) => {
+      // Check that user.responsableType is defined before comparing it to responsableType
+      if (user.responsableType && user.responsableType === responsableType) {
+        return true;
+      } else {
+        return false;
+      }
+    });
+
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
+    res.status(200).json(data);
+  } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
 /**
  * Get all users by pagination
@@ -873,10 +922,15 @@ const getUsers = catchAsyncError(async (req, res, next) => {
       .skip(page * size) // skip the page * size
       .limit(size); // limit the size
     // If the user search is successful, send a 200 response with a JSON body containing the found users
+    if (enterpriseId !== mongoose.isValidObjectId(enterpriseId)) {
+      res.status(404).json({ message: "Enterprise not found" });
+    }
     res.status(200).json(users);
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 });
 
@@ -1311,4 +1365,5 @@ module.exports = {
   addResponsable,
   getAllUsersByRole,
   addStudentInSpeceficResponsable,
+  getResponsableByType,
 };

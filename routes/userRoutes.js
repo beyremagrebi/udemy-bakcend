@@ -20,6 +20,7 @@ const {
   addResponsable,
   getAllUsersByRole,
   addStudentInSpeceficResponsable,
+  getResponsableByType,
 } = require("../controllers/userController");
 const { upload } = require("../utils/multer");
 
@@ -48,6 +49,9 @@ router.get("/get-user-by-role/:enterpriseId", getUserByRole);
 router.get("/get-all-users-by-role/:enterpriseId", getAllUsersByRole);
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
 router.get("/get-user-by-role/enAttente/:enterpriseId", getUserByRoleStatus);
+
+//----------------------------------------------------------------------------------------------------------------------------------GET /api/get-responsable-by-type/:enterpriseId
+router.get("/get-responsable-by-type/:enterpriseId", getResponsableByType);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
 router.get("/entreprise/:id/users", getUsers);

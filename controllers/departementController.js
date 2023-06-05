@@ -28,13 +28,19 @@ const createDepartement = async (req, res, next) => {
 
     // Find the corresponding enterprise and push the department ID to the departements array
     const enterprise = await Enterprise.findById(enterpriseId);
+    // If the enterprise is not found, return a 404 error
+    if (!enterprise) {
+      return res.status(404).json({ message: "Enterprise not found" });
+    }
     enterprise.departements.push(saveDepartement._id);
     await enterprise.save();
     // Return the saved department
     res.status(201).json(saveDepartement);
   } catch (error) {
     // Pass the error to the next middleware
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
