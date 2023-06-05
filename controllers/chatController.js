@@ -12,7 +12,7 @@ const Enterprise = require("../models/Enterprise");
  * @param {Object} req - The HTTP request object
  * @param {Object} res - The HTTP response object
  * @param {Function} next - The next middleware function
- * @throws {ErrorHandler} - If userId is not provided or if chat creation fails
+ * @throws {Error} - If userId is not provided or if chat creation fails
  */
 exports.createChat = async (req, res, next) => {
   const { userId } = req.body;
@@ -60,7 +60,7 @@ exports.createChat = async (req, res, next) => {
  * @param {Object} res - The Express response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} The newly created chat object.
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.fetchChats = async (req, res, next) => {
   // Finds all chats where user is present.
@@ -90,7 +90,7 @@ exports.fetchChats = async (req, res, next) => {
  * @param {Object} res - The Express response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} The newly created chat object.
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.createGroupChat = async (req, res, next) => {
   // Extract the class ID and chat name from the request
@@ -131,7 +131,7 @@ exports.createGroupChat = async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} - The updated chat group.
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.renameGroupe = async (req, res, next) => {
   // Destructure the chatId and chatName from the request body
@@ -180,7 +180,7 @@ exports.renameGroupe = async (req, res, next) => {
  * @param {object} req - The request object
  * @param {object} res - The response object
  * @param {function} next - The next middleware function
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.removeUserFromGroup = async (req, res, next) => {
   const { chatId, userId } = req.body;
@@ -231,7 +231,7 @@ exports.removeUserFromGroup = async (req, res, next) => {
  * @param {Object} res - Express response object
  * @param {Function} next - Express next function
  * @returns {Object} - The updated chat object with the newly added user
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.addToGroup = async (req, res, next) => {
   const { chatId, userId } = req.body;

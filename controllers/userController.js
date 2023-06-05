@@ -17,11 +17,11 @@ let responseSent = false;
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
 /**
 Adds a new company admin user to the database
-* @author aziz guennichi
+* @author Aziz guennichi
 * @param {Object} req - The request object
 * @param {Object} res - The response object
 * @param {Function} next - The next middleware function 
-* @throws {ErrorHandler}  Handles any error occurred during execution.
+* @throws {Error}  Handles any error occurred during execution.
 */
 const addEntrepriseAdmin = async (req, res, next) => {
   // Extract route path from the request object
@@ -137,12 +137,12 @@ const addEntrepriseAdmin = async (req, res, next) => {
 //-----------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 /**
  * Create a new responsable and related users
- * @author aziz guennichi
+ * @author Aziz guennichi
  * @param {Request} req - The HTTP request object
  * @param {Response} res - The HTTP response object
  * @param {function} next - The Express next middleware function
  * @returns {Promise<Response>} The HTTP response object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const addResponsable = async (req, res, next) => {
   const {
@@ -336,7 +336,7 @@ const addResponsable = async (req, res, next) => {
  * @param {Request} req - Express request object
  * @param {Response} res - Express response object
  * @param {NextFunction} next - Express next middleware function
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const addCollaborator = async (req, res, next) => {
   try {
@@ -344,12 +344,15 @@ const addCollaborator = async (req, res, next) => {
 
     // Check for duplicate emails
     const userEmails = users.map((user) => user.email);
+
     const existingEmails = await User.find({
       email: { $in: userEmails },
     }).distinct("email");
+
     const duplicates = existingEmails.filter((email) =>
       userEmails.includes(email)
     );
+
     if (duplicates.length > 0) {
       return res.status(400).json({
         message: `Emails already used: ${duplicates.join(", ")}`,
@@ -358,6 +361,7 @@ const addCollaborator = async (req, res, next) => {
 
     // Check for valid enterprise IDs
     const enterpriseIds = users.map((user) => user.enterprise.toString());
+
     for (let i = 0; i < enterpriseIds.length; i++) {
       const enterprise = await Enterprise.findById(enterpriseIds[i]);
       if (!enterprise) {
@@ -390,9 +394,10 @@ const addCollaborator = async (req, res, next) => {
         }
 
         if (!codeResponsableb && user.codeResponsable) {
+          // Check if codeResponsable exists
           return res.status(400).json({ message: "Invalid Code" });
         }
-
+        // Create a new user
         return {
           ...user,
           enterprise: new mongoose.Types.ObjectId(
@@ -474,7 +479,7 @@ const addCollaborator = async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} - The saved student objects.
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const addStudentInSpeceficResponsable = async (req, res, next) => {
   try {
@@ -594,7 +599,7 @@ const addStudentInSpeceficResponsable = async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} - Express response object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const updateUserPassword = async (req, res, next) => {
   // update user password
@@ -631,11 +636,23 @@ const updateUserPassword = async (req, res, next) => {
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
-
+/**
+ * get All users in a specefic enterprise
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ * @throws {Error}  Handles any error occurred during execution.
+ */
 const getAllUsers = catchAsyncError(async (req, res, next) => {
+  // Extract the enterpriseId from the request parameters
   const enterpriseId = req.params.enterpriseId;
   try {
+    // Use the Enterprise model to find an enterprise by ID
     const enterprise = await Enterprise.findById(enterpriseId);
+
+    // If no enterprise is found, send a 404 response with a JSON body indicating the enterprise was not found
     if (!enterprise) {
       return res.status(404).json({
         success: false,
@@ -643,12 +660,15 @@ const getAllUsers = catchAsyncError(async (req, res, next) => {
       });
     }
 
-    const users = await User.find({ enterprise: enterpriseId }).populate(
-      "enterprise"
-    );
+    // Use the User model to find all users associated with the enterprise ID
+    const users = await User.find({ enterprise: enterpriseId })
+      // Populate the users with their corresponding enterprise data
+      .populate("enterprise");
 
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
     res.status(200).json(users);
   } catch (error) {
+    // If an error occurs, send a 500 response with the error as the JSON body
     res.status(500).json(error);
   }
 });
@@ -661,23 +681,34 @@ const getAllUsers = catchAsyncError(async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} - Express response object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const getAllUsersByRole = catchAsyncError(async (req, res, next) => {
+  // Extract the enterpriseId from the request parameters
   const enterpriseId = req.params.enterpriseId;
-  const role = new RegExp(req.query.role, "i");
+  // Create a regular expression from the query parameter 'role' to match user roles case-insensitively
+  const role = req.query.role.toLowerCase();
+
   try {
+    // Use the Enterprise model to find an enterprise by ID and populate its user data
     const enterprise = await Enterprise.findById(enterpriseId).populate(
       "users"
     );
+
+    // Filter the enterprise's users array to include only those with a matching role
     const data = enterprise.users.filter((user) => {
+      // If the user has no role, exclude them from the results
       if (!user.role) {
         return false;
       }
-      return role.test(user.role);
+      // Test the user's role against the regular expression, returning true if it matches
+      return user.role.toLowerCase() === role;
     });
+
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
     res.status(200).json(data);
   } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res.status(500).json({ message: "Internal server error", error: error });
   }
 });
@@ -690,9 +721,10 @@ const getAllUsersByRole = catchAsyncError(async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} - Express response object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const getOneUser = catchAsyncError(async (req, res, next) => {
+  // Extract the User Id from the request parameters
   const id = req.params.id;
   const populatePosts = req.query.posts === "true"; // Check if posts=true in the query
 
@@ -734,30 +766,41 @@ const getOneUser = catchAsyncError(async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} - Express response object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
+
 const getUserByRole = catchAsyncError(async (req, res, next) => {
+  // Extract the enterpriseId from the request parameters
   const enterpriseId = req.params.enterpriseId;
-  const role = new RegExp(req.query.role, "i");
+  // Convert the query parameter 'role' to lowercase
+  const role = req.query.role.toLowerCase();
 
   try {
+    // Use the Enterprise model to find an enterprise by ID and populate its user data
     const enterprise = await Enterprise.findById(enterpriseId).populate(
       "users"
     );
 
+    // Filter the enterprise's users array to include only those with a matching role and an 'active' or 'desactive' etat
     const data = enterprise.users.filter((user) => {
+      // If the user has no role or etat, exclude them from the results
       if (!user.role || !user.etat) {
         return false;
       }
+      // Compare the user's role to the desired role (case-insensitive)
       return (
-        role.test(user.role) &&
+        user.role.toLowerCase() === role &&
         (user.etat === "active" || user.etat === "desactive")
       );
     });
 
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
     res.status(200).json(data);
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 });
 
@@ -769,7 +812,7 @@ const getUserByRole = catchAsyncError(async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} - Express response object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
   // get the users have status enAttente
@@ -778,22 +821,28 @@ const getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
   const status = "enAttente"; // Constant for status
 
   try {
+    // Use the Enterprise model to find an enterprise by ID and populate its user data
     const enterprise = await Enterprise.findById(enterpriseId).populate(
       "users"
     );
     // console.log(enterprise);
     if (!enterprise || !enterprise.users) {
+      // if enterprise or users not found
       return res.status(404).json({ message: "Enterprise or users not found" });
     }
+    // Filter the enterprise's users array to include only those with a matching role
     const data = enterprise.users.filter((user) => {
       if (user.role === role && user.etat === status) {
+        // Test the user's role against the regular expression, returning true if it matches
         return true;
       }
+      // If the user has no role or etat, exclude them from the results
       return false;
     });
-
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
     res.status(200).json(data);
   } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res.status(500).json({ message: "Internal server error", error: error });
   }
 });
@@ -806,27 +855,27 @@ const getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} - Express response object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const getUsers = catchAsyncError(async (req, res, next) => {
-  // get users by pagination
+  // Extract the page and size from the request parameters
   const page = parseInt(req.query.page);
   const size = parseInt(req.query.size);
-  console.log("page number", page);
-  console.log("page size ", size);
-  const enterpriseId = req.params.id; // the ID of the enterprise
-  console.log(enterpriseId);
+  // Extract the enterpriseId from the request parameters
+  const enterpriseId = req.params.id;
+
   try {
     if (size === 0) {
+      // If the size is 0, return an empty array
       res.status(200).json([]);
     }
     const users = await User.find({ enterprise: enterpriseId })
-      .skip(page * size)
-      .limit(size);
-    // populate the enterprise field for each user
-
+      .skip(page * size) // skip the page * size
+      .limit(size); // limit the size
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
     res.status(200).json(users);
   } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res.status(500).json({ message: "Internal server error", error: error });
   }
 });
@@ -839,17 +888,19 @@ const getUsers = catchAsyncError(async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} - Express response object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const updateUser = catchAsyncError(async (req, res, next) => {
-  // update user
   try {
+    // Extract the enterpriseId and userId from the request parameters
     const { enterpriseId, userId } = req.params;
+    // Extract the updates from the request body
     const updates = req.body;
 
     // Find the enterprise by ID
     const enterprise = await Enterprise.findById(enterpriseId);
     if (!enterprise) {
+      // If the enterprise is not found
       return res.status(404).json({ message: "Enterprise not found" });
     }
 
@@ -859,6 +910,7 @@ const updateUser = catchAsyncError(async (req, res, next) => {
       enterprise: enterpriseId,
     });
     if (!user) {
+      // If the user is not found
       return res
         .status(404)
         .json({ message: "User not found in this enterprise" });
@@ -866,8 +918,11 @@ const updateUser = catchAsyncError(async (req, res, next) => {
 
     // Check if a file was uploaded<
     if (req.file) {
+      // Get the filename
       const filename = path.basename(req.file.filename);
+      // Save the file to the uploads folder
       const fileUrl = path.join(filename);
+      // Update the user's imageUrl
       user.imageUrl = fileUrl;
 
       // Handle any additional operations related to the uploaded file
@@ -877,14 +932,18 @@ const updateUser = catchAsyncError(async (req, res, next) => {
     }
     // Update other fields based on the updates object
     Object.keys(updates).forEach((key) => {
+      // If the key is not image
       if (key !== "image") {
+        // Update the user
         user[key] = updates[key];
       }
     });
+    // Save the user
     await user.save();
-
+    // Return the updated user
     res.status(200).json({ message: "User updated successfully", user });
   } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res.status(500).json({ message: "Internal server error", error: error });
   }
 });
@@ -897,15 +956,16 @@ const updateUser = catchAsyncError(async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} - Express response object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const deleteUser = catchAsyncError(async (req, res, next) => {
-  // delete user
+  // Extract the userId
   const userId = req.params.userId;
   try {
     // Check if the user exists
     const user = await User.findById(userId);
     if (!user) {
+      // If the user is not found
       return res.status(404).json({
         // return error with statusCode 404 if the user not found
         success: false,
@@ -915,32 +975,35 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
     // Check if the enterprise exists
     const enterprise = await Enterprise.findById(req.params.enterpriseId);
     if (!enterprise) {
+      // return error with statusCode 404 if the enterprise not found
       return res.status(404).json({
-        // return error with statusCode 404 if the enterprise not found
         success: false,
         message: "Enterprise not found",
       });
     }
-
+    // Check if the user belongs to the enterprise
     if (enterprise._id.toString() !== user.enterprise.toString()) {
+      // return error with statusCode 403 if the user does not belong to the enterprise
       return res.status(403).json({
         success: false,
         message: "You are not authorized to perform this action",
       });
     }
-
+    // Delete the user
     await user.deleteOne();
+    // Delete the user from the enterprise
     await Enterprise.findByIdAndUpdate(
       req.params.enterpriseId,
       { $pull: { users: user._id } },
       { new: true }
     );
-
+    // return success with statusCode 200
     res.status(200).json({
       success: true,
       message: "User deleted successfully",
     });
   } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res.status(500).json({ message: "Internal server error", error: error });
   }
 });
@@ -953,17 +1016,19 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} - The response object.
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const sendInvitation = async (req, res, next) => {
+  // Extract the senderId and receiverId
   const { senderId, receiverId } = req.body;
 
   try {
     // Check if the sender and receiver exist in the database
     const sender = await User.findById(senderId);
     const receiver = await User.findById(receiverId);
-
+    // Check if the sender and receiver exist
     if (!sender || !receiver) {
+      // If the sender or receiver are not found
       return res.status(404).json({ message: "Sender or receiver not found" });
     }
 
@@ -971,6 +1036,7 @@ const sendInvitation = async (req, res, next) => {
     const areFriends = sender.friends.includes(receiverId);
 
     if (areFriends) {
+      // If the sender and receiver are already friends
       return res.status(400).json({ message: "Users are already friends" });
     }
 
@@ -980,7 +1046,7 @@ const sendInvitation = async (req, res, next) => {
         invitation.receiver.toString() === receiverId &&
         invitation.status === "pending"
     );
-
+    // If an invitation already exists
     if (existingInvitation) {
       return res.status(400).json({ message: "Invitation already sent" });
     }
@@ -991,15 +1057,18 @@ const sendInvitation = async (req, res, next) => {
       receiver: receiverId,
       status: "pending",
     };
-
+    // Add the invitation to the sender and receiver
     sender.invitations.push(invitation);
+    // Add the invitation to the receiver
     receiver.invitations.push(invitation);
-
+    // Save the sender and receiver
     await sender.save();
+    // Save the receiver
     await receiver.save();
-
+    // Return success
     res.status(200).json({ message: "Invitation sent successfully" });
   } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res.status(500).json({ message: "Internal server error", error: error });
   }
 };
@@ -1011,7 +1080,7 @@ const sendInvitation = async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} The JSON response indicating whether the invitation was accepted successfully.
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const acceptInvitation = async (req, res, next) => {
   // Extract the sender and receiver IDs from the request body
@@ -1060,7 +1129,7 @@ const acceptInvitation = async (req, res, next) => {
  * @param {Object} req - The request object.
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
- * @throws {ErrorHandler} Will throw an error if there is a server error.
+ * @throws {Error} Will throw an error if there is a server error.
  */
 const rejectInvitation = async (req, res, next) => {
   // Extract sender and receiver IDs from request body
@@ -1113,7 +1182,7 @@ const rejectInvitation = async (req, res, next) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  * @param {Function} next - Express next middleware function
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const getAllIvitation = async (req, res, next) => {
   // Extract the user ID from the request parameters
@@ -1149,7 +1218,7 @@ const getAllIvitation = async (req, res, next) => {
  * @param {Object} res - Express response object.
  * @param {Function} next - Express middleware function.
  * @returns {Promise<void>} - Promise that resolves when the function completes.
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const getInvitationsByReceiver = async (req, res, next) => {
   // Extract the user ID from the request parameters
@@ -1185,7 +1254,7 @@ const getInvitationsByReceiver = async (req, res, next) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  * @param {Function} next - Express next middleware function
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const removeFriend = async (req, res, next) => {
   // Extract the user ID and friend ID from the request body

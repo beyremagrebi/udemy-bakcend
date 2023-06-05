@@ -1,7 +1,6 @@
 const Enterprise = require("../models/Enterprise");
 const Post = require("../models/Posts");
 const User = require("../models/User");
-const ErrorHandler = require("../utils/ErrorHandler");
 const Like = require("../models/Likes");
 const Comment = require("../models/Comment");
 const path = require("path");
@@ -15,7 +14,7 @@ const { getVideoDuration, deleteFile } = require("../utils/fileUtils");
  * @param {Object} res - The HTTP response object.
  * @param {Function} next - The next middleware function.
  * @returns {Object} The HTTP response.
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.createPost = async (req, res, next) => {
   try {
@@ -153,7 +152,7 @@ exports.createPost = async (req, res, next) => {
  * @param {Object} res - The response object
  * @param {Function} next - The next middleware function
  * @returns {Object} - The JSON object containing the posts associated with the enterprise
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.getAllPosts = async (req, res, next) => {
   // Get the enterprise ID from the request parameters
@@ -192,7 +191,7 @@ exports.getAllPosts = async (req, res, next) => {
  * @param {Object} res - The response object
  * @param {Function} next - The next middleware function
  * @returns {Object} The post, comment count, and like count in JSON format
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.getPost = async (req, res, next) => {
   const { postId } = req.params;
@@ -230,7 +229,7 @@ exports.getPost = async (req, res, next) => {
  * @param {Object} res - Response object
  * @param {Function} next - Next middleware function
  * @returns {Object} - The updated post object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.updatePost = async (req, res, next) => {
   const { postId } = req.params;
@@ -268,7 +267,7 @@ exports.updatePost = async (req, res, next) => {
  * @param {object} res - The response object.
  * @param {function} next - The next middleware function.
  * @returns {Promise<void>}
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.deletePost = async (req, res, next) => {
   const { postId } = req.params;
@@ -321,7 +320,7 @@ exports.deletePost = async (req, res, next) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  * @param {Function} next - Express middleware function
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.likedPost = async (req, res, next) => {
   const { id } = req.params; // Get post ID from URL parameter
@@ -362,7 +361,7 @@ exports.likedPost = async (req, res, next) => {
  * @param {Object} req - The request object
  * @param {Object} res - The response object
  * @param {function} next - The next middleware function
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.likePost = async (req, res, next) => {
   const { postId, userId } = req.body;
@@ -406,7 +405,7 @@ exports.likePost = async (req, res, next) => {
  * @param {Object} req - The request object
  * @param {Object} res - The response object
  * @param {function} next - The next middleware function
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.unlikePost = async (req, res, next) => {
   const { postId, userId } = req.body;
@@ -446,7 +445,7 @@ exports.unlikePost = async (req, res, next) => {
  * @param {Object} res - Express response object
  * @param {Function} next - Express next function
  * @returns {Object} Express response object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.addComment = async (req, res, next) => {
   const { postId, userId, content } = req.body;
@@ -497,7 +496,7 @@ exports.addComment = async (req, res, next) => {
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  * @param {Function} next - Express next middleware function
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.updateComment = async (req, res, next) => {
   // Get the comment ID, user ID, and new content from the request body
@@ -536,7 +535,7 @@ exports.updateComment = async (req, res, next) => {
  * @param {object} res - The response object
  * @param {function} next - The next middleware function
  * @returns {object} - The response object with a success message
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.deleteComment = async (req, res, next) => {
   const { commentId, userId } = req.body;
@@ -590,7 +589,7 @@ exports.deleteComment = async (req, res, next) => {
  * @param {Object} res - The response object.
  * @param {Object} next - The next middleware function.
  * @returns {Object} A JSON object containing unique posts.
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.getTimelinePosts = async (req, res, next) => {
   // Destructure the userId and enterpriseId from the request parameters

@@ -11,7 +11,7 @@ const ErrorHandler = require("../utils/ErrorHandler");
  * @param {Object} res - Express response object
  * @param {function} next - Express middleware function
  * @returns {Object} - Express response object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 exports.getAllMessages = async (req, res, next) => {
   try {
@@ -34,8 +34,7 @@ exports.getAllMessages = async (req, res, next) => {
  * @param {object} req - The request object.
  * @param {object} res - The response object.
  * @param {function} next - The next middleware function.
- * @throws {ErrorHandler} - If chatId or content is invalid.
- * @throws {ErrorHandler} - If there's an error while creating the message.
+ * @throws {Error} - If there's an error while creating the message.
  * @returns {object} - The created message object.
  */
 exports.sendMessage = async (req, res, next) => {

@@ -13,7 +13,7 @@ const Classe = require("../models/Classe.js");
  * @param {Object} res - The response object
  * @param {Function} next - The next middleware function
  * @returns {Object} - The HTTP response object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const createSalle = async (req, res, next) => {
   // If the request body is an array, use it as the salles array, otherwise use req.body.salles as the salles array
@@ -66,7 +66,7 @@ const createSalle = async (req, res, next) => {
  * @param {Object} res - The response object
  * @param {Function} next - The next middleware function
  * @returns {Promise<void>}
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const getAllSallesByDepartement = async (req, res, next) => {
   try {
@@ -96,7 +96,7 @@ const getAllSallesByDepartement = async (req, res, next) => {
  * @param {Object} req - The HTTP request object.
  * @param {Object} res - The HTTP response object.
  * @param {Function} next - The next middleware function.
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const getOneSalle = async (req, res, next) => {
   // Extract the ID from the request parameters.
@@ -123,7 +123,7 @@ const getOneSalle = async (req, res, next) => {
  * @param {Object} res - The HTTP response object
  * @param {Function} next - The next middleware function
  * @returns {Object} The updated Salle object
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const updateSalle = async (req, res, next) => {
   // update Salle
@@ -214,7 +214,7 @@ const deleteClasseFromSalle = async (req, res, next) => {
  * @param {Object} req - The request object.
  * @param {Object} res - The response object.
  * @param {Function} next - The next function.
- * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @throws {Error}  Handles any error occurred during execution.
  */
 const deleteSalle = async (req, res, next) => {
   // Get the salle ID and departement ID from the request parameters
