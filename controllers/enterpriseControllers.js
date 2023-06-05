@@ -12,8 +12,15 @@ const generatePasswordHashed = require("../utils/generatePassword.js");
 const addEnterprises = async (req, res, next) => {
 
   // only the super admin - commercial is authorized to add a new enterprises... (todo : authorization part...)
-  const adminId = req.user['_id'];
   try {
+    
+    // authorization part
+    const adminId = req.user['_id'];
+    const admin = await User.findById(adminId);
+    if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial') ) {
+      return res.status(401).json({ message: 'you are unauthorized '});
+    }
+
     const enterprises = req.body;
     if(!Array.isArray(enterprises) || enterprises.length == 0) {
       return res.status(400).json({ message: 'please provide an array of enterprises that you want to add '});
@@ -68,12 +75,10 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
 
   try {
 
-    //***************************
-    // USER AUTHORIZATION CHECK
-    //***************************
+    // authorization part
     const admin = await User.findById(req.user['_id']);
     if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial') ) {
-      return res.status(400).json({ message: 'invalid commercial id'});
+      return res.status(401).json({ message: 'you are unauthorized '});
     }
 
 
@@ -85,6 +90,7 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
 
 
     //----------------------------------------------------data validation loop...
+    const uniqueField = new Set(); // a hash set to store and validate the unicity of the MUST unique fields (enterpriseSerialNumber & email)
     for(const companyAdminInfo of companyAdminInfos) {
           // enterprise (company) essential data
           enterpriseName = companyAdminInfo['enterpriseName'];
@@ -113,6 +119,10 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
             return res.status(400).json({ message: "invalid company information", enterpriseName, enterpriseSerialNumber });
           } else if (await Enterprise.findOne({ serialNumber : enterpriseSerialNumber })) {
             return res.status(400).json({ message: "company serial number already exist in our database"});
+          } else if (uniqueField.has(enterpriseSerialNumber)) {
+            return res.status(400).json({ message: `duplicate serial number:  ${enterpriseSerialNumber}`});
+          } else {
+            uniqueField.add(enterpriseSerialNumber);
           }
           
           // company admin information validity check...
@@ -121,6 +131,10 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
             return res.status(400).json({ message: "invalid company admin information", firstName, lastName, email});
           } else if ((await User.findOne({email}))) {
             return res.status(400).json({ message: "company admin email already related to another account in our database" });
+          } else if (uniqueField.has(email)) {
+            return res.status(400).json({ message: `duplicate company admin email field:  ${email}`});
+          } else {
+            uniqueField.add(email);
           }
     }
 
@@ -213,9 +227,13 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprises
 const getAllEnterprises = async (req, res, next) => {
   
-  // only the super admin is authorized to get all the enterprises... (todo : authorization part...)
-
   try {
+    // only the super admin or the commercial is authorized to get all the enterprises
+    // authorization part
+    const admin = await User.findById(req.user['_id']);
+    if(!admin || (admin.role !== 'super-admin' && admin.role !== 'commercial')) {
+      return res.status(401).json({ message: 'you are unauthorized '});
+    }
     const enterprises = await Enterprise.find();
     res.status(200).json(enterprises);
   } catch (error) {
@@ -227,12 +245,22 @@ const getAllEnterprises = async (req, res, next) => {
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise/:id
 const getEnterpriseById = async (req, res, next) => {
+  
+  const enterpriseId = req.params['id'];
+  // if our user has one of this roles he need to a member of the same enterprise otherwise if he is a super-admin or a commercial he have permission to access without any check
+  const AUTHORIZED_ROLES = new Set(["company-admin", "admin", "editor", "instructor", "student", "responsable"]);
 
   try {
-    // only the super admin is authorized and the enterprise admin... (todo: authorization part...)
-
+    
     if(!mongoose.isValidObjectId(req.params['id'])) {
       return res.status(400).json({message: 'invalid enterprise id'});
+    }
+
+    // only the super admin, the commercial and the enterprise members are authorized
+    const user = await User.findById(req.user['_id']);
+    if(!user || (user.role !== 'super-admin' && user.role !== 'commercial' && !AUTHORIZED_ROLES.has(user.role)) || (AUTHORIZED_ROLES.has(user.role) && enterpriseId !== user.enterprise.toString())) {
+      console.log(user.role, user.enterprise);
+      return res.status(401).json({ message: 'you are unauthorized'});
     }
 
     const enterprise = await Enterprise.findById(req.params['id']);
@@ -253,16 +281,27 @@ const getEnterpriseById = async (req, res, next) => {
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
 const updateEnterpriseById = async (req, res, next) => {
   
-  // only the super admin is authorized and the enterprise admin... (todo: authorization part...)
+
+  const enterpriseId = req.params['id'];
+  const AUTHORIZED_ROLES = new Set(["company-admin", "admin"]);
+
 
 
   // this endpoint will recive a form-data... so we need to handle the array of users and posts with a diffirent way...
   try {
 
+    // only the super-admin, commercial and company-admin are authorized
+    const user = await User.findById(req.user['_id']);
+    if(!user || (user.role !== 'super-admin' && user.role !== 'commercial' && !AUTHORIZED_ROLES.has(user.role)) || (AUTHORIZED_ROLES.has(user.role) && enterpriseId !== user.enterprise.toString())) {
+      return res.status(401).json({ message: 'you are unauthorized'});
+    }
+
+
     if(!mongoose.isValidObjectId(req.params['id']) || !(await Enterprise.findById(req.params['id']))) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
       return res.status(400).json({message: 'invalid enterprise id'});
     }
+
 
     // the comming list of ObjectId is with this format "objectId1,objectId2,objectId3"  we should transform it to an array ["objectId1", "objectId2", "objectId3"]
     
@@ -290,9 +329,14 @@ const updateEnterpriseById = async (req, res, next) => {
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /delete-enterprise/:id
 const deleteEnterpriseById = async (req, res, next) => {
   
-  // only the super admin is authorized to delete an entreprise... (todo : authorization part...)
-
+  
   try {
+    
+    // only the super admin is authorized to delete an entreprise...
+    const admin = await User.findById(req.user['_id']);
+    if(!admin || admin['role'] !== 'super-admin') {
+      return res.status(401).json({ message: 'you are unauthorized '});
+    }
 
     if(!mongoose.isValidObjectId(req.params['id']) || !(await Enterprise.findById(req.params['id']))) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...

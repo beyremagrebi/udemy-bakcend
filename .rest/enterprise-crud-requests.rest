@@ -1,6 +1,6 @@
-# @host = http://127.0.0.1:4000/api
-@host = https://square-backend.vercel.app/api
-@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDc3NjhlMWNjNzMwZTcwNjUzYWEyZDIiLCJmaXJzdE5hbWUiOiJCdWNrIiwibGFzdE5hbWUiOiJTZW5nZXIiLCJlbWFpbCI6IlByaXNjaWxsYTU5QGhvdG1haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMTYgMTAgOTg5IDkwMCIsImFkZHJlc3MiOiI1Njk4NiBMYW1hciBIaWxsIiwiaW1hZ2VVcmwiOiJodHRwczovL2Nsb3VkZmxhcmUtaXBmcy5jb20vaXBmcy9RbWQzVzVEdWhnSGlyTEhHVml4aTZWNzZMaENrWlV6NnBuRnQ1QUpCaXl2SHllL2F2YXRhci8xODcuanBnIiwic3RhdGVaaXAiOiIzNDAwOCIsImVudGVycHJpc2UiOiIyNmNmMDZhZWViMzIwZGFiMGViMjRlMWMiLCJyb2xlIjoiY29tbWVyY2lhbCIsInJlc3BvbnNhYmxlRm9yIjpbXSwicmVzcG9uc2FibGUiOiJiMTRlZDFkYWUyMDEzNmRlYWEzZGE2ZTIiLCJzaXRlV2ViIjoiaHR0cHM6Ly9zbmFybGluZy1lYXZlcy5uYW1lLyIsImRhdGVQYWllbWVudCI6IjIwMjMtMDQtMTZUMTA6MDM6NTUuMTY0WiIsImRhdGVQcm9jaGFpblBhaW1lbnQiOiIyMDI0LTAxLTE0VDAzOjI4OjAyLjcxNFoiLCJtb250YW50IjoiNTgxMy43NTAzMzM5OTc2NTQiLCJyZWZlcmVuY2VGYWN0dXJlIjoiRTZmYkFmZDM5QTdhYUQ2YzNmRkEiLCJldGF0IjoiZGVzYWN0aXZlIiwiY2l0eSI6IlNhbiBEaWVnbyIsImNpbiI6IjA4NTI1NzczIiwiYmFuayI6Iktlcmx1a2UsIFJvYmVydHMgYW5kIEdsb3ZlciIsImNuc3NOdW1iZXIiOiI0NDU0NTc5MjYyNzgzOTM4IiwiZmlyc3RMb2dpbiI6MCwicmliIjoiNzI3NjkwNTI4NTAwMDAwNCIsInBvc3RzIjpbIjQ3YWQzMGNhZWVjNTg2MGEzYWFiYzZjNCIsIjY4Y2ZkM2E4YTYxNGVmMTg0NGNlZDc3YyIsImNmZTlhMjJiZmNjYmJiNTk0OGE1YWI4ZiJdLCJjb21tZW50cyI6WyJlZWI5YTZlYmY5OWFjNWQwNTkwOGZiYWUiLCI4YzJiMmQ4Y2Y3YWFkNTY1MGJiYmRlOWEiLCJiYjdjNDY3ZmQzYjdjOGI5ZmNmYmQ4MTIiXSwiaW52aXRhdGlvbnMiOlt7InNlbmRlciI6IjdhYWE3ZDdhYjZkY2JjYWRiZGZmZWFhMCIsInJlY2VpdmVyIjoiZmRhZDljZjhlNGFiZmZkY2E3OWZjYjYyIiwic3RhdHVzIjoicGVuZGluZyIsIl9pZCI6IjY0Nzc2OGUxY2M3MzBlNzA2NTNhYTJkMyJ9XSwiZnJpZW5kcyI6WyJiOGY4YzY3N2ViNmVkZTljYjhiOWExZWEiLCJjZGZjOGQ1OGVlZmJiZWExN2EwYTFkYWQiLCJjOGZlYzc3YmMxZWNkN2ZkZGFiY2ZmYWEiXSwiY2xhc3NlcyI6W10sImNsYXNzZSI6ImMzZTBiYjMxMWE0ZTJjYTMzZTZmYTAxNiIsInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6WyI2NDc3Njk1YTRmNzJkMzU0ODY1ZGYwOGMiXSwiX192IjoxLCJpYXQiOjE2ODU3MTExMjYsImV4cCI6MTY4NTcxMjAyNn0.oigyutpXLmjzQYl9NBUQBL_xMaJ63h999GBxG66srlw
+@host = http://127.0.0.1:4000/api
+# @host = https://square-backend.vercel.app/api
+@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NDc3NjhlMWNjNzMwZTcwNjUzYWEyZDIiLCJmaXJzdE5hbWUiOiJCdWNrIiwibGFzdE5hbWUiOiJTZW5nZXIiLCJlbWFpbCI6IlByaXNjaWxsYTU5QGhvdG1haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMTYgMTAgOTg5IDkwMCIsImFkZHJlc3MiOiI1Njk4NiBMYW1hciBIaWxsIiwiaW1hZ2VVcmwiOiJodHRwczovL2Nsb3VkZmxhcmUtaXBmcy5jb20vaXBmcy9RbWQzVzVEdWhnSGlyTEhHVml4aTZWNzZMaENrWlV6NnBuRnQ1QUpCaXl2SHllL2F2YXRhci8xODcuanBnIiwic3RhdGVaaXAiOiIzNDAwOCIsImVudGVycHJpc2UiOiI2NDc1ZmIxZGMzNmE5NTMxMWVmZjRkMTYiLCJyb2xlIjoic3VwZXItYWRtaW4iLCJyZXNwb25zYWJsZUZvciI6W10sInJlc3BvbnNhYmxlIjoiYjE0ZWQxZGFlMjAxMzZkZWFhM2RhNmUyIiwic2l0ZVdlYiI6Imh0dHBzOi8vc25hcmxpbmctZWF2ZXMubmFtZS8iLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA0LTE2VDEwOjAzOjU1LjE2NFoiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyNC0wMS0xNFQwMzoyODowMi43MTRaIiwibW9udGFudCI6IjU4MTMuNzUwMzMzOTk3NjU0IiwicmVmZXJlbmNlRmFjdHVyZSI6IkU2ZmJBZmQzOUE3YWFENmMzZkZBIiwiZXRhdCI6ImRlc2FjdGl2ZSIsImNpdHkiOiJTYW4gRGllZ28iLCJjaW4iOiIwODUyNTc3MyIsImJhbmsiOiJLZXJsdWtlLCBSb2JlcnRzIGFuZCBHbG92ZXIiLCJjbnNzTnVtYmVyIjoiNDQ1NDU3OTI2Mjc4MzkzOCIsImZpcnN0TG9naW4iOjAsInJpYiI6IjcyNzY5MDUyODUwMDAwMDQiLCJwb3N0cyI6WyI0N2FkMzBjYWVlYzU4NjBhM2FhYmM2YzQiLCI2OGNmZDNhOGE2MTRlZjE4NDRjZWQ3N2MiLCJjZmU5YTIyYmZjY2JiYjU5NDhhNWFiOGYiXSwiY29tbWVudHMiOlsiZWViOWE2ZWJmOTlhYzVkMDU5MDhmYmFlIiwiOGMyYjJkOGNmN2FhZDU2NTBiYmJkZTlhIiwiYmI3YzQ2N2ZkM2I3YzhiOWZjZmJkODEyIl0sImludml0YXRpb25zIjpbeyJzZW5kZXIiOiI3YWFhN2Q3YWI2ZGNiY2FkYmRmZmVhYTAiLCJyZWNlaXZlciI6ImZkYWQ5Y2Y4ZTRhYmZmZGNhNzlmY2I2MiIsInN0YXR1cyI6InBlbmRpbmciLCJfaWQiOiI2NDc3NjhlMWNjNzMwZTcwNjUzYWEyZDMifV0sImZyaWVuZHMiOlsiYjhmOGM2NzdlYjZlZGU5Y2I4YjlhMWVhIiwiY2RmYzhkNThlZWZiYmVhMTdhMGExZGFkIiwiYzhmZWM3N2JjMWVjZDdmZGRhYmNmZmFhIl0sImNsYXNzZXMiOltdLCJjbGFzc2UiOiJjM2UwYmIzMTFhNGUyY2EzM2U2ZmEwMTYiLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOlsiNjQ3NzY5NWE0ZjcyZDM1NDg2NWRmMDhjIiwiNjQ3OWU5MzQ3Yjk4ZTdhNjdmOTQ3YWU0IiwiNjQ3OWU5MzY3Yjk4ZTdhNjdmOTQ3YWVhIiwiNjQ3OWU5Mzc3Yjk4ZTdhNjdmOTQ3YWYwIiwiNjQ3OWYxNmEwNjlmOTM3MzczMTZjZTFkIiwiNjQ3OWYzOWExZDAxZDRjZDBkNWJmNzM5IiwiNjQ3OWYzOWMxZDAxZDRjZDBkNWJmNzNmIiwiNjQ3OWYzOWQxZDAxZDRjZDBkNWJmNzQ1Il0sIl9fdiI6OCwiaWF0IjoxNjg1OTc1MjQyLCJleHAiOjE2ODU5NzYxNDJ9.NL3z2VHysaSCCQFRHKK9h0Kg0U2dsGF3buuSAhPVNSY
 
 
 ### POST ADD A LIST OF ENTREPRISES
@@ -10,19 +10,19 @@ Content-Type: application/json
 
 [
     {
-        "enterpriseName": "enterprise1",
-        "enterpriseSerialNumber": "4547-96",
-        "email": "copany-admin1@mail.com"
+        "enterpriseName": "enterprise101",
+        "enterpriseSerialNumber": "0xb70e9108",
+        "email": "copany-admin104@mail.com"
     },
     {
-        "enterpriseName": "enterprise2Name",
-        "enterpriseSerialNumber": "408896",
-        "email": "copany-admin2@mail.com"
+        "enterpriseName": "enterprise2Name102",
+        "enterpriseSerialNumber": "0xb70e9109",
+        "email": "copany-admin104@mail.com"
     },
     {
-        "enterpriseName": "proservices--tc",
-        "enterpriseSerialNumber": "0x400--79796",
-        "email": "copany-admin3@mail.com"
+        "enterpriseName": "enterprise103",
+        "enterpriseSerialNumber": "0xb70e91010",
+        "email": "copany-admin104@mail.com"
     }
 ]
 
@@ -55,7 +55,7 @@ Authorization: Bearer {{accessToken}}
 
 
 ### GET ENTERPRISE BY ID
-GET {{host}}/get-enterprise/645cece413e40458cf5e9f97
+GET {{host}}/get-enterprise/6475fb1dc36a95311eff4d16
 Authorization: Bearer {{accessToken}}
 
 
@@ -70,5 +70,5 @@ Content-Type: application/json
 
 
 ### DELETE ENTERPRISE BY ID
-DELETE {{host}}/delete-enterprise/645d16e527ae57a52437b88d
+DELETE {{host}}/delete-enterprise/6479e9367b98e7a67f947aea
 Authorization: Bearer {{accessToken}}

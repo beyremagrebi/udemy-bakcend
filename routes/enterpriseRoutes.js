@@ -12,16 +12,16 @@ router.post("/add-entreprises", verifyToken, addEnterprises);
 router.post("/add-enterprise-with-company-admin", verifyToken, addEnterprisesWithCompanyAdmin);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprises
-router.get("/get-enterprises", getAllEnterprises);
+router.get("/get-enterprises", verifyToken, getAllEnterprises);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise/:id
-router.get("/get-enterprise/:id", getEnterpriseById);
+router.get("/get-enterprise/:id", verifyToken, getEnterpriseById);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
-router.patch('/update-enterprise/:id', upload.single("logoUrl"), updateEnterpriseById);
+router.patch('/update-enterprise/:id', verifyToken, upload.single("logoUrl"), updateEnterpriseById);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /delete-enterprise/:id
-router.delete('/delete-enterprise/:id', deleteEnterpriseById);
+router.delete('/delete-enterprise/:id', verifyToken, deleteEnterpriseById);
 
 
 

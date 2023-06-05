@@ -130,3 +130,6 @@ Content-Type: application/json
     "etat": "random-etat"
 }
 
+
+###
+GET https://square-backend.vercel.app/api/get-all-users-by-role/646e3ea7f4324488b5b810b4?role=admin
