@@ -3012,9 +3012,12 @@
             "type": "string",
             "example": "645fb299d8a7416cc9d99463"
           },
-          "classeId": {
-            "type": "string",
-            "example": "6471c77982abe61c66b6266b"
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["6471c77982abe61c66b6266b"]
           }
         }
       },

@@ -16,44 +16,63 @@ const Classe = require("../models/Classe.js");
  * @throws {Error}  Handles any error occurred during execution.
  */
 const createSalle = async (req, res, next) => {
-  // If the request body is an array, use it as the salles array, otherwise use req.body.salles as the salles array
   const salles = Array.isArray(req.body) ? req.body : req.body.salles;
 
   try {
     if (salles && salles.length > 0) {
-      // Get an array of all departement IDs
-      const departementId = salles.map((salle) => salle.departement);
+      const departementIds = salles.map((salle) => salle.departement);
+      const classes = salles.map((salle) => salle.classes).flat(); // Extract all class IDs from salles
+
       // Check if all departements exist
-      for (let i = 0; i < departementId.length; i++) {
-        const departement = await Departement.findById(departementId[i]);
+      for (let i = 0; i < departementIds.length; i++) {
+        const departement = await Departement.findById(departementIds[i]);
         if (!departement) {
           return res.status(404).json({
-            message: `The departement with ID ${departementId[i]} does not exist.`,
+            message: `The departement with ID ${departementIds[i]} does not exist.`,
           });
         }
       }
+
+      // Check if all classes exist
+      for (let i = 0; i < classes.length; i++) {
+        const classe = await Classe.findById(classes[i]);
+        if (!classe) {
+          return res.status(404).json({
+            message: `The classe with ID ${classes[i]} does not exist.`,
+          });
+        }
+      }
+
       // Save all salles to the database
       const savedSalles = await Salle.insertMany(salles);
       const salleIds = savedSalles.map((salle) => salle._id);
+
       // Associate saved salles with their respective departements
-      for (let i = 0; i < departementId.length; i++) {
+      for (let i = 0; i < departementIds.length; i++) {
         const departement = await Departement.findByIdAndUpdate(
-          departementId[i],
+          departementIds[i],
           { $push: { salles: salleIds } },
           { new: true }
         );
       }
-      // Return the saved salles
+
+      // Associate saved salles with their respective classes
+      for (let i = 0; i < classes.length; i++) {
+        const classe = await Classe.findByIdAndUpdate(
+          classes[i],
+          { $push: { salles: salleIds } },
+          { new: true }
+        );
+      }
+
       return res.status(201).json(savedSalles);
     } else {
-      // Return an error if the request body is empty
       return res.status(400).json({
         success: false,
         message: "The request body is empty",
       });
     }
   } catch (error) {
-    // Forward any errors to the error handling middleware
     res.status(500).json({ message: "Internal server error", error: error });
   }
 };
@@ -103,7 +122,7 @@ const getOneSalle = async (req, res, next) => {
   const { id } = req.params;
   try {
     // Attempt to retrieve the Salle from the database.
-    const salle = await Salle.findById(id);
+    const salle = await Salle.findById(id).populate({ path: "classes" });
     // If the Salle exists, return it as a JSON response.
     // Otherwise, return a 404 error.
     salle
@@ -111,7 +130,9 @@ const getOneSalle = async (req, res, next) => {
       : res.status(404).json({ message: "there is no salle with this id" });
   } catch (error) {
     // If an error occurs while retrieving the Salle, pass it to the error handling middleware.
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -126,49 +147,58 @@ const getOneSalle = async (req, res, next) => {
  * @throws {Error}  Handles any error occurred during execution.
  */
 const updateSalle = async (req, res, next) => {
-  // update Salle
   const { id } = req.params; // salleId
 
   try {
-    // inject a classId to the list of classes in this `salle`
-    const classeId = req.body["classeId"];
-    // verify the classe id
-    if (
-      classeId !== undefined &&
-      (!mongoose.isValidObjectId(classeId) ||
-        !(await Classe.findById(classeId)))
-    ) {
-      // if classeId is defined BUT not valid or does not exist
-      return res.status(400).json({ message: "invalid classe id" });
+    const classeIds = req.body.classeIds;
+    const isValidClassIds = classeIds.every((classeId) =>
+      mongoose.isValidObjectId(classeId)
+    );
+
+    if (!isValidClassIds) {
+      return res.status(400).json({ message: "Invalid class ID(s)" });
     }
 
-    // check if the classeId is already exist in the array of classes...
-    // retrive the list of existing classes id's and convert them from ObjectId to a String and insert them into our HashSet of unique classes ids
-    const classeIdSet = new Set();
-    (await Salle.findById(id, { classes: true }))["classes"].forEach(
-      (classeObjectId) => classeIdSet.add(classeObjectId.toString())
-    );
-    // check if the classeId is already exist in the array of classes...
-    if (classeIdSet.has(classeId)) {
-      // if the classId already exists in the list of classes for this Salle, return an error response
-      return res.status(400).json({
-        message: `classe with this id ${classeId} is already exist in the list of classe in this classroom`,
-      });
+    const existingClasses = await Classe.find({
+      _id: { $in: classeIds },
+    });
+
+    if (existingClasses.length !== classeIds.length) {
+      return res
+        .status(400)
+        .json({ message: "One or more classes do not exist" });
     }
-    // update the Salle document
-    const updateSale = await Salle.findByIdAndUpdate(
+
+    const existingClassIds = existingClasses.map((classe) => classe._id);
+
+    const salle = await Salle.findById(id);
+
+    if (!salle) {
+      return res
+        .status(404)
+        .json({ message: "There is no salle with this ID" });
+    }
+
+    const existingSalleClassIds = salle.classes.map((classId) =>
+      classId.toString()
+    );
+
+    const newClassIds = classeIds.filter(
+      (classId) => !existingSalleClassIds.includes(classId)
+    );
+
+    const updatedSalle = await Salle.findByIdAndUpdate(
       id,
       {
         $set: req.body,
-        $push: { classes: classeId },
+        $push: { classes: { $each: newClassIds } },
       },
       { new: true }
     );
-    updateSale
-      ? res
-          .status(200)
-          .json({ message: "sale is updated successfully", data: updateSale })
-      : res.status(404).json({ message: "there is no salle with this id" });
+
+    res
+      .status(200)
+      .json({ message: "Salle updated successfully", data: updatedSalle });
   } catch (error) {
     res.status(500).json({ message: "Internal server error", error: error });
   }
