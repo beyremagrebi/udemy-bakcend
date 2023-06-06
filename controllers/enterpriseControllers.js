@@ -16,10 +16,10 @@ const addEnterprises = async (req, res, next) => {
     
     // authorization part
     const adminId = req.user['_id'];
-    const admin = await User.findById(adminId);
-    if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial') ) {
-      return res.status(401).json({ message: 'you are unauthorized '});
-    }
+    // const admin = await User.findById(adminId);
+    // if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial') ) {
+    //   return res.status(401).json({ message: 'you are unauthorized '});
+    // }
 
     const enterprises = req.body;
     if(!Array.isArray(enterprises) || enterprises.length == 0) {
@@ -76,10 +76,10 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
   try {
 
     // authorization part
-    const admin = await User.findById(req.user['_id']);
-    if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial') ) {
-      return res.status(401).json({ message: 'you are unauthorized '});
-    }
+    // const admin = await User.findById(req.user['_id']);
+    // if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial') ) {
+    //   return res.status(401).json({ message: 'you are unauthorized '});
+    // }
 
 
 
@@ -230,10 +230,10 @@ const getAllEnterprises = async (req, res, next) => {
   try {
     // only the super admin or the commercial is authorized to get all the enterprises
     // authorization part
-    const admin = await User.findById(req.user['_id']);
-    if(!admin || (admin.role !== 'super-admin' && admin.role !== 'commercial')) {
-      return res.status(401).json({ message: 'you are unauthorized '});
-    }
+    // const admin = await User.findById(req.user['_id']);
+    // if(!admin || (admin.role !== 'super-admin' && admin.role !== 'commercial')) {
+    //   return res.status(401).json({ message: 'you are unauthorized '});
+    // }
     const enterprises = await Enterprise.find();
     res.status(200).json(enterprises);
   } catch (error) {
@@ -257,11 +257,11 @@ const getEnterpriseById = async (req, res, next) => {
     }
 
     // only the super admin, the commercial and the enterprise members are authorized
-    const user = await User.findById(req.user['_id']);
-    if(!user || (user.role !== 'super-admin' && user.role !== 'commercial' && !AUTHORIZED_ROLES.has(user.role)) || (AUTHORIZED_ROLES.has(user.role) && enterpriseId !== user.enterprise.toString())) {
-      console.log(user.role, user.enterprise);
-      return res.status(401).json({ message: 'you are unauthorized'});
-    }
+    // const user = await User.findById(req.user['_id']);
+    // if(!user || (user.role !== 'super-admin' && user.role !== 'commercial' && !AUTHORIZED_ROLES.has(user.role)) || (AUTHORIZED_ROLES.has(user.role) && enterpriseId !== user.enterprise.toString())) {
+    //   console.log(user.role, user.enterprise);
+    //   return res.status(401).json({ message: 'you are unauthorized'});
+    // }
 
     const enterprise = await Enterprise.findById(req.params['id']);
 
@@ -291,10 +291,10 @@ const updateEnterpriseById = async (req, res, next) => {
   try {
 
     // only the super-admin, commercial and company-admin are authorized
-    const user = await User.findById(req.user['_id']);
-    if(!user || (user.role !== 'super-admin' && user.role !== 'commercial' && !AUTHORIZED_ROLES.has(user.role)) || (AUTHORIZED_ROLES.has(user.role) && enterpriseId !== user.enterprise.toString())) {
-      return res.status(401).json({ message: 'you are unauthorized'});
-    }
+    // const user = await User.findById(req.user['_id']);
+    // if(!user || (user.role !== 'super-admin' && user.role !== 'commercial' && !AUTHORIZED_ROLES.has(user.role)) || (AUTHORIZED_ROLES.has(user.role) && enterpriseId !== user.enterprise.toString())) {
+    //   return res.status(401).json({ message: 'you are unauthorized'});
+    // }
 
 
     if(!mongoose.isValidObjectId(req.params['id']) || !(await Enterprise.findById(req.params['id']))) {
@@ -332,11 +332,11 @@ const deleteEnterpriseById = async (req, res, next) => {
   
   try {
     
-    // only the super admin is authorized to delete an entreprise...
-    const admin = await User.findById(req.user['_id']);
-    if(!admin || admin['role'] !== 'super-admin') {
-      return res.status(401).json({ message: 'you are unauthorized '});
-    }
+    // only the super-admin and the commercial are authorized to delete an entreprise...
+    // const admin = await User.findById(req.user['_id']);
+    // if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial')) {
+    //   return res.status(401).json({ message: 'you are unauthorized '});
+    // }
 
     if(!mongoose.isValidObjectId(req.params['id']) || !(await Enterprise.findById(req.params['id']))) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
