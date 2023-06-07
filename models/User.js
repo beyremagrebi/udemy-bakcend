@@ -90,7 +90,10 @@ const userSchema = new Schema({
   subjects: [{ type: mongoose.Types.ObjectId, ref: "Subject" }], // matieres
 
   //-----------------------------------------------------------------------commercial-special-fields
-  addedEnterprises: [{ type: mongoose.Types.ObjectId, ref: "Enterprise"}] // list of enterprises added by this `commercial`
+  addedEnterprises: [{ type: mongoose.Types.ObjectId, ref: "Enterprise"}], // list of enterprises added by this `commercial`
+
+  //-----------------------------------------------------------------------mobile-special-fields
+  fcmToken: { type: String } //a mobile device token used to identify the user's device
   
 });
 

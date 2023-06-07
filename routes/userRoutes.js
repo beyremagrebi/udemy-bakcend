@@ -21,6 +21,7 @@ const {
   getAllUsersByRole,
   addStudentInSpeceficResponsable,
   getResponsableByType,
+  storeFCMToken
 } = require("../controllers/userController");
 const { upload } = require("../utils/multer");
 
@@ -77,5 +78,7 @@ router.get("/invitation/sender/:id", getAllIvitation); // id the sender && to sh
 router.get("/invitation/receiver/:id", getInvitationsByReceiver);
 router.post("/friends/remove", removeFriend);
 //------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-ROUTES
+
+router.post("/fcm/store-token", storeFCMToken);
 
 module.exports = router;

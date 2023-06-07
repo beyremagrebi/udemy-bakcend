@@ -1381,6 +1381,49 @@ const removeFriend = async (req, res, next) => {
   }
 };
 
+
+
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/fcm/store-token
+/**
+ * Stores the FCM token for a given user ID in the database.
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next middleware function
+ * @returns {Promise<void>} - Promise that resolves when the function completes.
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
+ * @async
+ * @function
+ * @name storeFCMToken
+ * @description Stores the FCM token for a given user ID in the database.
+ * @example
+ * storeFCMToken(req, res, next);
+ * @summary Stores the FCM token for a given user ID in the database.
+ * @returns {Object} - The response object.
+ * @throws {ErrorHandler}  Handles any error occurred during execution.
+**/
+const storeFCMToken = async (req, res, next) => {
+  // Extract the user ID and FCM token from the request body
+  const { userId, token } = req.body;
+  
+  try {
+    // Check if the user exists in the database
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    // Store the FCM token in the user's document
+    user.fcmToken = token;
+    await user.save();
+    // Return a success response
+    console.log(token);
+    res.status(200).json({ message: "FCM token stored successfully" });
+  } catch (error) {
+    // Call the error handling middleware
+    console.log(error);
+    res.status(500).json({ message: "Internal server error", error: error });
+  }
+};
+
 module.exports = {
   addEntrepriseAdmin,
   getAllUsers,
@@ -1402,4 +1445,5 @@ module.exports = {
   getAllUsersByRole,
   addStudentInSpeceficResponsable,
   getResponsableByType,
+  storeFCMToken
 };
