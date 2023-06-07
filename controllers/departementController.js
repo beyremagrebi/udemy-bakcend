@@ -3,6 +3,7 @@ const ErrorHandler = require("../utils/ErrorHandler");
 // const classeModel = require("../models/ClasseExample");<
 const Salle = require("../models/Salle");
 const Enterprise = require("../models/Enterprise");
+const User = require("../models/User");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-department/:enterpriseId
 /**
@@ -19,6 +20,16 @@ const createDepartement = async (req, res, next) => {
   const { enterpriseId } = req.params; // Assuming you have the enterprise ID in the request parameters
 
   try {
+    //----------------------------------------------------- user Authorization
+    // const admin = await User.findById(req.user._id);
+    // if (
+    //   !admin ||
+    //   (admin.role !== "superAdmin" &&
+    //     admin.role !== "admin" &&
+    //     admin.role !== "editor")
+    // ) {
+    //   return res.status(401).json({ message: "unauthorized" });
+    // }
     // Create a new department
     const departement = new Departement({
       name,
@@ -70,7 +81,9 @@ const getAllDepartments = async (req, res, next) => {
     res.status(200).json(departments);
   } catch (error) {
     // If an error occurs, pass it to the next middleware function
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -94,7 +107,9 @@ const getOneDepartement = async (req, res, next) => {
           .status(404)
           .json({ message: "there is no departement with this id" }); // Send error message if department not found
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error }); // Handle server error
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message }); // Handle server error
   }
 };
 /**
@@ -109,6 +124,16 @@ const updateDepartement = async (req, res, next) => {
   // Get the department ID from the request parameters
   const { id } = req.params;
   try {
+    //----------------------------------------------------- user Authorization
+    // const admin = await User.findById(req.user._id);
+    // if (
+    //   !admin ||
+    //   (admin.role !== "superAdmin" &&
+    //     admin.role !== "admin" &&
+    //     admin.role !== "editor")
+    // ) {
+    //   return res.status(401).json({ message: "unauthorized" });
+    // }
     // Update the department with the given ID
     const updateDepartement = await Departement.findByIdAndUpdate(
       id,
@@ -127,7 +152,9 @@ const updateDepartement = async (req, res, next) => {
           .json({ message: "there is no departement with this id" });
   } catch (error) {
     // If there was an error updating the department, pass it to the error handler middleware
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -145,6 +172,16 @@ const deleteDepartement = async (req, res, next) => {
   const { id } = req.params;
 
   try {
+    //----------------------------------------------------- user Authorization
+    // const admin = await User.findById(req.user._id);
+    // if (
+    //   !admin ||
+    //   (admin.role !== "superAdmin" &&
+    //     admin.role !== "admin" &&
+    //     admin.role !== "editor")
+    // ) {
+    //   return res.status(401).json({ message: "unauthorized" });
+    // }
     const departement = await Departement.findById(id);
     if (!departement) {
       // Return a 404 response if the department is not found
@@ -169,7 +206,9 @@ const deleteDepartement = async (req, res, next) => {
       .json({ message: "Departement and associated salles deleted" });
   } catch (error) {
     // Pass any errors to the error handling middleware
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 

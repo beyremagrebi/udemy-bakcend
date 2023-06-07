@@ -7,9 +7,10 @@ const {
   getOneDepartement,
   updateDepartement,
 } = require("../controllers/departementController");
+const verifyToken = require("../middlewares/guardAuth");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-department/:enterpriseId
-route.post("/add-department/:enterpriseId", createDepartement);
+route.post("/add-department/:enterpriseId", verifyToken, createDepartement);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/all-departements
 route.get("/all-departements", getAllDepartments);
@@ -18,9 +19,9 @@ route.get("/all-departements", getAllDepartments);
 route.get("/get-departement/:id", getOneDepartement);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-departement/:id
-route.patch("/update-departement/:id", updateDepartement);
+route.patch("/update-departement/:id", verifyToken, updateDepartement);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-departement/:id
-route.delete("/delete-departement/:id", deleteDepartement);
+route.delete("/delete-departement/:id", verifyToken, deleteDepartement);
 
 module.exports = route;

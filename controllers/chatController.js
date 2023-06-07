@@ -48,7 +48,9 @@ exports.createChat = async (req, res, next) => {
       );
       res.status(201).json(fullChat); // return the newly created chat
     } catch (error) {
-      res.status(500).json({ message: "Internal server error", error: error }); // return error if chat creation fails
+      res
+        .status(500)
+        .json({ message: "Internal server error", error: error.message }); // return error if chat creation fails
     }
   }
 };
@@ -78,7 +80,9 @@ exports.fetchChats = async (req, res, next) => {
         res.status(200).json(results); // Sends the results as response.
       });
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error }); // Handles any error occurred during execution.
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message }); // Handles any error occurred during execution.
   }
 };
 
@@ -119,7 +123,9 @@ exports.createGroupChat = async (req, res, next) => {
     res.status(201).json(savedChat);
   } catch (error) {
     // If an error occurs, call the next middleware function
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -169,7 +175,9 @@ exports.renameGroupe = async (req, res, next) => {
     res.status(200).json(updatedChat);
   } catch (error) {
     // If an error occurs, pass it to the error handler middleware
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -219,7 +227,9 @@ exports.removeUserFromGroup = async (req, res, next) => {
 
     res.status(200).json(updatedChat);
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -270,6 +280,8 @@ exports.addToGroup = async (req, res, next) => {
 
     res.status(200).json(updatedChat);
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };

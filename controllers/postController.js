@@ -141,7 +141,9 @@ exports.createPost = async (req, res, next) => {
     }
   } catch (error) {
     // Handle errors
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-posts/:entrepriseId
@@ -179,7 +181,9 @@ exports.getAllPosts = async (req, res, next) => {
     res.status(200).json({ posts });
   } catch (error) {
     // If there is an error, return an error response
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -217,7 +221,9 @@ exports.getPost = async (req, res, next) => {
       likeCount,
     }); // Returns the post object, along with its comment and like count.
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error }); // Throws a server error if the request fails.
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message }); // Throws a server error if the request fails.
   }
 };
 
@@ -255,7 +261,9 @@ exports.updatePost = async (req, res, next) => {
       .status(200)
       .json({ message: "Post updated successfully", post: updatedPost });
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -310,7 +318,9 @@ exports.deletePost = async (req, res, next) => {
     res.status(200).json({ message: "Post deleted successfully" });
   } catch (error) {
     // If there is an error, return 500 error
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -350,7 +360,9 @@ exports.likedPost = async (req, res, next) => {
     }
   } catch (error) {
     // If there is an error, pass to error handling middleware
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -394,7 +406,9 @@ exports.likePost = async (req, res, next) => {
 
     res.status(200).json({ message: "Post liked successfully" });
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -433,7 +447,9 @@ exports.unlikePost = async (req, res, next) => {
 
     res.status(200).json({ message: "Post unliked successfully" });
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -487,7 +503,9 @@ exports.addComment = async (req, res, next) => {
     res.status(201).json({ message: "Comment added successfully", newComment });
   } catch (error) {
     // Handle any errors that occur during the function execution
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 /**
@@ -523,7 +541,9 @@ exports.updateComment = async (req, res, next) => {
     res.status(200).json({ message: "Comment updated successfully", comment });
   } catch (error) {
     // If an error occurs, return a 500 internal server error
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -574,7 +594,9 @@ exports.deleteComment = async (req, res, next) => {
     res.status(200).json({ message: "Comment deleted successfully" });
   } catch (error) {
     // If an error occurred, return a 500 error
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -745,6 +767,8 @@ exports.getTimelinePosts = async (req, res, next) => {
 
     res.status(200).json(uniquePosts);
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };

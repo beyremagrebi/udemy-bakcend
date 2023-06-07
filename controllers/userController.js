@@ -241,6 +241,10 @@ const addResponsable = async (req, res, next) => {
     // If responsible type is B2C or B2B and students were provided, create student users
     if (responsableType === "B2C" || responsableType === "B2B") {
       const { students } = req.body;
+      if (!students || students.length === 0) {
+        savedResponsable.deleteOne();
+        return res.status(400).json({ message: "no students provided" });
+      }
       if (Array.isArray(students) && students.length > 0) {
         const studentUsers = [];
         const existingEmails = [];
@@ -325,7 +329,9 @@ const addResponsable = async (req, res, next) => {
     // Return the saved responsible user
     res.status(201).json(savedResponsable);
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -467,7 +473,9 @@ const addCollaborator = async (req, res, next) => {
     res.status(201).json({ data });
   } catch (error) {
     // console.error(error);
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -587,7 +595,9 @@ const addStudentInSpeceficResponsable = async (req, res, next) => {
 
     res.status(201).json(savedStudents);
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -631,7 +641,9 @@ const updateUserPassword = async (req, res, next) => {
 
     res.status(200).json({ message: "Password updated successfully" });
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -669,7 +681,9 @@ const getAllUsers = catchAsyncError(async (req, res, next) => {
     res.status(200).json(users);
   } catch (error) {
     // If an error occurs, send a 500 response with the error as the JSON body
-    res.status(500).json(error);
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 });
 
@@ -711,7 +725,9 @@ const getAllUsersByRole = catchAsyncError(async (req, res, next) => {
     res.status(200).json(data);
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 });
 
@@ -756,7 +772,9 @@ const getOneUser = catchAsyncError(async (req, res, next) => {
       ? res.status(200).json(user)
       : res.status(404).json({ message: "invalid user id" });
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 });
 
@@ -848,7 +866,9 @@ const getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
     res.status(200).json(data);
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 });
 
@@ -998,7 +1018,9 @@ const updateUser = catchAsyncError(async (req, res, next) => {
     res.status(200).json({ message: "User updated successfully", user });
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 });
 
@@ -1058,7 +1080,9 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
     });
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 });
 
@@ -1123,7 +1147,9 @@ const sendInvitation = async (req, res, next) => {
     res.status(200).json({ message: "Invitation sent successfully" });
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/accept-invitation
@@ -1173,7 +1199,9 @@ const acceptInvitation = async (req, res, next) => {
     // Return a success response
     res.status(200).json({ message: "Invitation accepted successfully" });
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/reject-invitation
@@ -1226,7 +1254,9 @@ const rejectInvitation = async (req, res, next) => {
 
     res.status(200).json({ message: "Invitation rejected successfully" });
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 // ------------------------------------------------------------------------------------------------------------------------------------GET /api/invitation/sender/:id
@@ -1261,7 +1291,9 @@ const getAllIvitation = async (req, res, next) => {
     res.status(200).json({ invitations });
   } catch (error) {
     // Call the error handling middleware
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/invitation/receiver/:id
@@ -1298,7 +1330,9 @@ const getInvitationsByReceiver = async (req, res, next) => {
     res.status(200).json({ invitations });
   } catch (error) {
     // Pass the error to the next middleware function
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/friends/remove
@@ -1341,7 +1375,9 @@ const removeFriend = async (req, res, next) => {
     res.status(200).json({ message: "Friend removed successfully" });
   } catch (error) {
     // Call the error handling middleware
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 

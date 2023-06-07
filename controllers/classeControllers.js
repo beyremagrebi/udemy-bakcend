@@ -156,25 +156,39 @@ const addClasses = async (req, res, next) => {
 
       await newClasse.save();
       // Create chat for the class
-      const users = [...students, ...instructors];
-      const admins = await User.find({
-        enterprise: enterpriseId,
-        role: "admin",
-      });
 
-      const chatUsers = [...users, ...admins];
+      const users = [];
+      // if the users exist in the req.body
+      if (students) {
+        users.push(...students);
+      }
+      // if the instructors exists in the req.body
+      if (instructors) {
+        users.push(...instructors);
+      }
+      // console.log(users);
+      // check if the users length > 0
+      if (users.length > 0) {
+        // retrive all users with the role admin
+        const admins = await User.find({
+          enterprise: enterpriseId,
+          role: "admin",
+        });
+        // add the users to the chat
+        const chatUsers = [...users, ...admins];
+        // create a new chat
+        const newChat = new Chat({
+          chatName: name,
+          isGroupChat: true,
+          users: chatUsers,
+          groupAdmin: admins,
+        });
+        // save the new chat
+        await newChat.save();
 
-      const newChat = new Chat({
-        chatName: name,
-        isGroupChat: true,
-        users: chatUsers,
-        groupAdmin: admins,
-      });
-
-      await newChat.save();
-
-      newClasse.chat = newChat["_id"];
-      await newClasse.save();
+        newClasse.chat = newChat["_id"];
+        await newClasse.save();
+      }
     }
 
     return res.status(201).json({
@@ -184,7 +198,7 @@ const addClasses = async (req, res, next) => {
       "invalid-student-ids": Array.from(invalidStudentIds),
     });
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     res.status(500).json({
       message: "Internal Server Error",
     });

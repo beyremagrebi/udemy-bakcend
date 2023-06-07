@@ -4,6 +4,7 @@ const Salle = require("../models/Salle");
 const Departement = require("../models/Departement");
 const ErrorHandler = require("../utils/ErrorHandler");
 const Classe = require("../models/Classe.js");
+const User = require("../models/User");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-salle
 /**
@@ -19,6 +20,16 @@ const createSalle = async (req, res, next) => {
   const salles = Array.isArray(req.body) ? req.body : req.body.salles;
 
   try {
+    //----------------------------------------------------- user Authorization
+    // const admin = await User.findById(req.user._id);
+    // if (
+    //   !admin ||
+    //   (admin.role !== "superAdmin" &&
+    //     admin.role !== "admin" &&
+    //     admin.role !== "editor")
+    // ) {
+    //   return res.status(401).json({ message: "unauthorized" });
+    // }
     if (salles && salles.length > 0) {
       const departementIds = salles.map((salle) => salle.departement);
       const classes = salles.map((salle) => salle.classes).flat(); // Extract all class IDs from salles
@@ -73,7 +84,9 @@ const createSalle = async (req, res, next) => {
       });
     }
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -104,7 +117,9 @@ const getAllSallesByDepartement = async (req, res, next) => {
     res.status(200).json(salles);
   } catch (error) {
     // Pass the error to the error handling middleware
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -150,6 +165,16 @@ const updateSalle = async (req, res, next) => {
   const { id } = req.params; // salleId
 
   try {
+    //----------------------------------------------------- user Authorization
+    // const admin = await User.findById(req.user._id);
+    // if (
+    //   !admin ||
+    //   (admin.role !== "superAdmin" &&
+    //     admin.role !== "admin" &&
+    //     admin.role !== "editor")
+    // ) {
+    //   return res.status(401).json({ message: "unauthorized" });
+    // }
     const classeIds = req.body.classeIds;
     const isValidClassIds = classeIds.every((classeId) =>
       mongoose.isValidObjectId(classeId)
@@ -200,7 +225,9 @@ const updateSalle = async (req, res, next) => {
       .status(200)
       .json({ message: "Salle updated successfully", data: updatedSalle });
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
@@ -215,6 +242,16 @@ const updateSalle = async (req, res, next) => {
  */
 const deleteClasseFromSalle = async (req, res, next) => {
   try {
+    //----------------------------------------------------- user Authorization
+    // const admin = await User.findById(req.user._id);
+    // if (
+    //   !admin ||
+    //   (admin.role !== "superAdmin" &&
+    //     admin.role !== "admin" &&
+    //     admin.role !== "editor")
+    // ) {
+    //   return res.status(401).json({ message: "unauthorized" });
+    // }
     const salleId = req.params["salleId"];
     const classeId = req.params["classeId"];
 
@@ -250,6 +287,16 @@ const deleteSalle = async (req, res, next) => {
   // Get the salle ID and departement ID from the request parameters
   const { id, departementId } = req.params;
   try {
+    //----------------------------------------------------- user Authorization
+    // const admin = await User.findById(req.user._id);
+    // if (
+    //   !admin ||
+    //   (admin.role !== "superAdmin" &&
+    //     admin.role !== "admin" &&
+    //     admin.role !== "editor")
+    // ) {
+    //   return res.status(401).json({ message: "unauthorized" });
+    // }
     // Find the salle by ID
     const salle = await Salle.findById(id);
     if (!salle) {
@@ -273,7 +320,9 @@ const deleteSalle = async (req, res, next) => {
     // Return a success message
     res.status(200).json({ message: "Salle is deleted" });
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
