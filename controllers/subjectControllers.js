@@ -192,7 +192,7 @@ const getEnterpriseSubjects = async (req, res, next) => {
 const updateSubject = async (req, res, next) => {
   
   const subjectId = req.params["subjectId"];
-  console.log(subjectId);
+
   try {
     // (todo : authorization part...)
 
