@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const nodemailer = require("nodemailer");
-
+const path = require('path')
 const User = require("../models/User.js");
 const Enterprise = require("../models/Enterprise.js");
 const generatePasswordHashed = require("../utils/generatePassword.js");
@@ -298,7 +298,7 @@ const updateEnterpriseById = async (req, res, next) => {
 
     res.status(200).json({ message: "enterprise updated successfully" });
   } catch (error) {
-    console.log(error["message"]);
+    console.log(error)
     res.status(500).json({ message: "Internal server error" });
   }
 };

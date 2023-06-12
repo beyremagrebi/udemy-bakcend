@@ -11,7 +11,7 @@ const verifyToken = require("../middlewares/guardAuth");
 const route = require("express").Router();
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-salle
-route.post("/create-salle", verifyToken, createSalle);
+route.post("/create-salle", createSalle);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-sales/:departementId
 route.get("/get-sales/:departementId", getAllSallesByDepartement);

@@ -44,13 +44,13 @@ const createSalle = async (req, res, next) => {
         }
       }
 
-      // Check if all classes exist
-      for (let i = 0; i < classes.length; i++) {
-        const classe = await Classe.findById(classes[i]);
-        if (!classe) {
-          return res.status(404).json({
-            message: `The classe with ID ${classes[i]} does not exist.`,
-          });
+      if (classes.length > 0) {
+        // Check if all classes exist
+        for (let i = 0; i < classes.length; i++) {
+          const classe = await Classe.findById(classes[i]);
+          if (!classe) {
+            continue;
+          }
         }
       }
 
@@ -68,6 +68,7 @@ const createSalle = async (req, res, next) => {
       }
 
       // Associate saved salles with their respective classes
+
       for (let i = 0; i < classes.length; i++) {
         const classe = await Classe.findByIdAndUpdate(
           classes[i],
