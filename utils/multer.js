@@ -43,7 +43,7 @@ const storage = multer.diskStorage({
  * @param {Object} file - The uploaded file object
  * @param {function} cb - The callback function
  */
-const fileFilter = (req, file, cb) => {
+const fileFilter = (req, file, cb) => { console.log("multer middleware file filter -----------------------------------");
   // Accept only image and video file types
   if (
     file.mimetype.startsWith("image/") ||

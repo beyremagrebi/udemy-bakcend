@@ -50,23 +50,23 @@ app.use((req, res, next) => {
 
 app.use("/", express.static(path.join(__dirname, "./uploads"))); //---------------------------------- STATIC FILES HANDLER
 
-app.use("/api", authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
-app.use("/api", entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
-app.use("/api", userRoutes); //----------------------------------------------------------------------- USER ROUTES
+app.use(authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
+app.use(entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
+app.use(userRoutes); //----------------------------------------------------------------------- USER ROUTES
 
-app.use("/api", salleRoute); //----------------------------------------------------------------------- SALLE ROUTES (CLASSEROM)
-app.use("/api", departementRoute); //----------------------------------------------------------------- DEPARTEMENT ROUTES
-app.use("/api", responsableRoute); //----------------------------------------------------------------- RESPONSABLE ROUTES
+app.use(salleRoute); //----------------------------------------------------------------------- SALLE ROUTES (CLASSEROM)
+app.use(departementRoute); //----------------------------------------------------------------- DEPARTEMENT ROUTES
+app.use(responsableRoute); //----------------------------------------------------------------- RESPONSABLE ROUTES
 
-app.use("/api", postRoutes); //----------------------------------------------------------------------- PUBLICATION ROUTES
+app.use(postRoutes); //----------------------------------------------------------------------- PUBLICATION ROUTES
 
-app.use("/api", classeRoutes); //--------------------------------------------------------------------- CLASSE ROUTES
-app.use("/api", subjectRoutes); //-------------------------------------------------------------------- SUBJECT ROUTES
+app.use(classeRoutes); //--------------------------------------------------------------------- CLASSE ROUTES
+app.use(subjectRoutes); //-------------------------------------------------------------------- SUBJECT ROUTES
 
-app.use("/api", chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES
-app.use("/api", messageRoutes); //-------------------------------------------------------------------- MESSAGE ROUTES
+app.use(chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES
+app.use(messageRoutes); //-------------------------------------------------------------------- MESSAGE ROUTES
 
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //--------------------------- SWAGGER API DOCUMENTAION
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
 const PORT = process.env.PORT;
 mongoose

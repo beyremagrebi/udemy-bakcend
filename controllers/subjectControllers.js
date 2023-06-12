@@ -119,7 +119,7 @@ const addSubjects = async (req, res, next) => {
       await newMatiere.save();
     }
 
-    return res.status(200).json({ message: "matieres added successfully...", invalidClassesIds: Array.from(invalidClassesIds), invalidInstructorsIds: Array.from(invalidInstructorsIds) });
+    return res.status(200).json({ message: "subjects added successfully...", invalidClassesIds: Array.from(invalidClassesIds), invalidInstructorsIds: Array.from(invalidInstructorsIds) });
 
   } catch (error) {
     console.log(error.message);

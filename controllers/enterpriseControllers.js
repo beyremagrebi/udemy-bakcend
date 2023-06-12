@@ -5,6 +5,7 @@ const nodemailer = require("nodemailer");
 const User = require("../models/User.js");
 const Enterprise = require("../models/Enterprise.js");
 const generatePasswordHashed = require("../utils/generatePassword.js");
+const { enterpriseValidator } = require('../utils/inputValidators.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 const addEnterprises = async (req, res, next) => {
@@ -25,22 +26,30 @@ const addEnterprises = async (req, res, next) => {
       });
     }
 
-    // return error response if there is at least one invalid enterprise information...
-    for (const enterprise of enterprises) {
-      if (
-        !enterprise["name"] ||
-        enterprise["name"].length < 3 ||
-        !enterprise["serialNumber"] ||
-        enterprise["serialNumber"].length < 5 ||
-        (await Enterprise.findOne({ serialNumber: enterprise["serialNumber"] }))
-      ) {
+    // return error response if there is at least one invalid enterprise input or any duplicates in a must unique fileds...
+    const serialNumberSet = new Set(), emailSet = new Set();
+    for (const {name, serialNumber, email, phone} of enterprises) {
+      if (!enterpriseValidator(name, serialNumber, email, phone)) {
         return res
           .status(400)
-          .json({ message: "invalid enterprise information", enterprise });
+          .json({ message: "invalid enterprise inputs", invalidData: {name, serialNumber, email, phone}});
+
+      } else if (serialNumberSet.has(serialNumber) || emailSet.has(email) || (await Enterprise.findOne({serialNumber})) || (await Enterprise.findOne({email}))) {
+        const response = { message: "duplicte inputs" };
+        if(serialNumberSet.has(serialNumber)) {
+          response.serialNumber = serialNumber;
+        }
+        if(emailSet.has(email)) {
+          response.email = email;
+        }
+        return res.status(400).json(response);
+      } else {
+        serialNumberSet.add(serialNumber);
+        emailSet.add(email);
       }
     }
 
-    // by this point we verified that all the enterprises information (name & serialNumber) are valid so we add them
+    // by this point we verified that all the enterprises information (name, serialNumber, email and phone ) are valid so we add them
     const commercial = await User.findById(adminId);
     if (commercial) {
       for (const enterprise of enterprises) {
@@ -82,35 +91,20 @@ const addEnterprises = async (req, res, next) => {
 const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
   try {
     // authorization part
-    // const admin = await User.findById(req.user['_id']);
-    // if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial') ) {
-    //   return res.status(401).json({ message: 'you are unauthorized '});
-    // }
+    const admin = await User.findById(req.user['_id']);
+
+    if(!admin /* || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial') */ ) {
+      return res.status(401).json({ message: 'you are unauthorized '});
+    }
 
     const companyAdminInfos = req.body; // enterprise and company admin information
 
-    let enterpriseName = null,
-      enterpriseSerialNumber = null,
-      firstName = null,
-      lastName = null,
-      email = null,
-      phoneNumber = null,
-      address = null,
-      imageUrl = null,
-      stateZip = null;
-    let siteWeb = null,
-      montant = null,
-      referenceFacture = null,
-      matriculeFiscal = null,
-      etat = null,
-      city = null,
-      cin = null,
-      bank = null,
-      cnssNumber = null,
-      rib = null,
-      addedBy = req.user["_id"];
+    let enterpriseName = null, enterpriseSerialNumber = null, firstName = null, lastName = null, email = null, phone = null, address = null, imageUrl = null, stateZip = null;
+    let siteWeb = null, montant = null, referenceFacture = null, matriculeFiscal = null, etat = null, city = null, cin = null, bank = null, cnssNumber = null, rib = null, addedBy = req.user["_id"];
 
-    //----------------------------------------------------data validation loop...
+    // return error response if there is at least one invalid enterprise input or any duplicates in a must unique fileds...
+    const serialNumberSet = new Set(), emailSet = new Set();
+    //----------------------------------------------------------------------------------------------data validation loop...
     for (const companyAdminInfo of companyAdminInfos) {
       // enterprise (company) essential data
       enterpriseName = companyAdminInfo["enterpriseName"];
@@ -119,7 +113,7 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
       firstName = companyAdminInfo["firstName"];
       lastName = companyAdminInfo["lastName"];
       email = companyAdminInfo["email"];
-      phoneNumber = companyAdminInfo["phoneNumber"];
+      phone = companyAdminInfo["phoneNumber"];
       address = companyAdminInfo["address"];
       imageUrl = companyAdminInfo["imageUrl"];
       stateZip = companyAdminInfo["stateZip"];
@@ -134,51 +128,19 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
       cnssNumber = companyAdminInfo["cnssNumber"];
       rib = companyAdminInfo["rib"];
 
-      // enterprise information validity check...
-      if (
-        !enterpriseName ||
-        enterpriseName.length < 3 ||
-        !enterpriseSerialNumber ||
-        enterpriseSerialNumber.length < 5
-      ) {
-        return res.status(400).json({
-          message: "invalid company information",
-          enterpriseName,
-          enterpriseSerialNumber,
-        });
-      } else if (
-        await Enterprise.findOne({ serialNumber: enterpriseSerialNumber })
-      ) {
-        return res.status(400).json({
-          message: "company serial number already exist in our database",
-        });
-      }
-
-      // company admin information validity check...
-      const emailRegEx =
-        /^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
-      if (
-        /*!firstName || firstName.length < 3 || !lastName || lastName.length < 3 || */ !email ||
-        !emailRegEx.test(email)
-      ) {
-        return res.status(400).json({
-          message: "invalid company admin information",
-          firstName,
-          lastName,
-          email,
-        });
-      } else if (await User.findOne({ email })) {
-        return res.status(400).json({
-          message:
-            "company admin email already related to another account in our database",
-        });
+      if (!enterpriseValidator(enterpriseName, enterpriseSerialNumber, email, phone)) {
+        return res.status(400).json({ message: "invalid enterprise inputs", invalidData: {enterpriseName, enterpriseSerialNumber, email, phone}});
+      } else if (serialNumberSet.has(enterpriseSerialNumber) || emailSet.has(email) || (await Enterprise.findOne({serialNumber: enterpriseSerialNumber})) || (await User.findOne({email}))) {
+        return res.status(400).json({ message: "duplicte inputs", enterpriseSerialNumber, email});
+      } else {
+        serialNumberSet.add(enterpriseSerialNumber);
+        emailSet.add(email);
       }
     }
+    //----------------------------------------------------------------------------------------------end data validation loop...
 
-    // Enterprise / Company and Company Admin Creation part...
-    const newEnterprises = new Array(),
-      newCompanyAdmins = new Array();
-
+    // Enterprise (Company) and Company Admin Creation part...
+    const newEnterprises = new Array(), newCompanyAdmins = new Array();
     for (const companyAdminInfo of companyAdminInfos) {
       // enterprise (company) essential data
       enterpriseName = companyAdminInfo["enterpriseName"];
@@ -202,67 +164,24 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
       cnssNumber = companyAdminInfo["cnssNumber"];
       rib = companyAdminInfo["rib"];
 
-      newEnterprises.push(
-        await new Enterprise({
-          name: enterpriseName,
-          serialNumber: enterpriseSerialNumber,
-          addedBy,
-        }).save()
-      );
+      newEnterprises.push(await new Enterprise({ name: enterpriseName, serialNumber: enterpriseSerialNumber, email, phone, addedBy }).save());
 
       // retrive the id of the new inserted enterprise
-      const enterpriseId =
-        newEnterprises[newEnterprises.length - 1]["_id"] &&
-        newEnterprises[newEnterprises.length - 1]["_id"].toString();
+      const enterpriseId = newEnterprises[newEnterprises.length - 1]["_id"] && newEnterprises[newEnterprises.length - 1]["_id"].toString();
 
-      const { hashedPassword, plainPassword } = await generatePasswordHashed(
-        8,
-        20
-      );
+      const { hashedPassword, plainPassword } = await generatePasswordHashed(8, 20);
 
-      newCompanyAdmins.push(
-        await User.create({
-          firstName,
-          lastName,
-          email,
-          phoneNumber,
-          address,
-          imageUrl,
-          password: hashedPassword,
-          stateZip,
-          enterprise: enterpriseId,
-          role: "company-admin",
-          siteWeb,
-          montant,
-          referenceFacture,
-          matriculeFiscal,
-          city,
-          cin,
-          bank,
-          cnssNumber,
-          rib,
-        })
-      );
+      newCompanyAdmins.push(await User.create({ firstName, lastName, email, phoneNumber: phone, address, imageUrl, password: hashedPassword, stateZip, enterprise: enterpriseId, role: "company-admin", siteWeb, montant, referenceFacture, matriculeFiscal, city, cin, bank, cnssNumber, rib}));
       // after the creation of the company admin we should go to the new added enterprise document and assign the `enterpriseAdmin` field
-      newEnterprises[newEnterprises.length - 1].enterpriseAdmin =
-        newCompanyAdmins[newCompanyAdmins.length - 1]["_id"].toString();
+      newEnterprises[newEnterprises.length - 1].enterpriseAdmin = newCompanyAdmins[newCompanyAdmins.length - 1]["_id"].toString();
       await newEnterprises[newEnterprises.length - 1].save();
 
       // affect the new created enterprise to this commercial that have added it
-      admin.addedEnterprises.push(
-        newEnterprises[newEnterprises.length - 1]["_id"].toString()
-      );
+      admin.addedEnterprises.push(newEnterprises[newEnterprises.length - 1]["_id"].toString());
       await admin.save();
 
       // send email to the company admin that contains his password
-      const transporter = nodemailer.createTransport({
-        service: "Gmail",
-        auth: {
-          user: process.env.EMAIL_ADDRESS,
-          pass: process.env.EMAIL_PASS,
-        },
-      });
-
+      const transporter = nodemailer.createTransport({ service: "Gmail", auth: { user: process.env.EMAIL_ADDRESS, pass: process.env.EMAIL_PASS } });
       await transporter.sendMail({
         from: process.env.EMAIL_ADDRESS,
         to: email,
@@ -278,16 +197,12 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
             </body>
           </html>`,
       });
-
       delete newCompanyAdmins[newCompanyAdmins.length - 1]["password"];
     }
 
-    res.status(201).json({
-      message: "enterprise and company-admin created successfully",
-      data: { newEnterprises, newCompanyAdmins },
-    });
+    res.status(201).json({ message: "enterprise and company-admin created successfully", data: { newEnterprises, newCompanyAdmins } });
   } catch (error) {
-    console.log(error["message"]);
+    console.log(error.message);
     res.status(500).json({ message: "Internal server error" });
   }
 };
@@ -353,19 +268,16 @@ const getEnterpriseById = async (req, res, next) => {
 const updateEnterpriseById = async (req, res, next) => {
   const enterpriseId = req.params["id"];
   const AUTHORIZED_ROLES = new Set(["company-admin", "admin"]);
-
+  console.log("update enterprise by id---------------------------------------------------------------------------------------", req.body);
   // this endpoint will recive a form-data... so we need to handle the array of users and posts with a diffirent way...
   try {
     // only the super-admin, commercial and company-admin are authorized
-    // const user = await User.findById(req.user['_id']);
-    // if(!user || (user.role !== 'super-admin' && user.role !== 'commercial' && !AUTHORIZED_ROLES.has(user.role)) || (AUTHORIZED_ROLES.has(user.role) && enterpriseId !== user.enterprise.toString())) {
-    //   return res.status(401).json({ message: 'you are unauthorized'});
-    // }
+    const user = await User.findById(req.user['_id']);
+    if(!user /* || (user.role !== 'super-admin' && user.role !== 'commercial' && !AUTHORIZED_ROLES.has(user.role)) || (AUTHORIZED_ROLES.has(user.role) && enterpriseId !== user.enterprise.toString()) */) {
+      return res.status(401).json({ message: 'you are unauthorized'});
+    }
 
-    if (
-      !mongoose.isValidObjectId(req.params["id"]) ||
-      !(await Enterprise.findById(req.params["id"]))
-    ) {
+    if ( !mongoose.isValidObjectId(req.params["id"]) || !(await Enterprise.findById(req.params["id"])) ) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
       return res.status(400).json({ message: "invalid enterprise id" });
     }
@@ -376,10 +288,7 @@ const updateEnterpriseById = async (req, res, next) => {
     req.body["users"] = req.body["users"] && req.body["users"].split(",");
     req.body["posts"] = req.body["posts"] && req.body["posts"].split(",");
 
-    const enterprise = await Enterprise.findByIdAndUpdate(
-      req.params["id"],
-      req.body
-    );
+    const enterprise = await Enterprise.findByIdAndUpdate(req.params["id"], req.body);
 
     if (req.file) {
       enterprise.logoUrl = req.file.filename;

@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
 const enterpriseSchema = new Schema({
-  name: { type: String },
+  name: { type: String, required: true, minlength: 2, maxlength: 30 },
   email: { type: String },
   phone: { type: String },
   description: { type: String, minlength: 10 },
@@ -13,7 +13,7 @@ const enterpriseSchema = new Schema({
   nextPaymentDate: { type: String }, // dateProchainPaiment
   montant: { type: String },
   billReference: { type: String }, // referenceFacture
-  serialNumber: { type: String, unique: true }, // matriculeFiscal
+  serialNumber: { type: String, required: true, unique: true, minlength: 8, maxlength: 15 }, // matriculeFiscal
   active: { type: Boolean }, // active or not
   paymentState: { type: String }, // pending - paid - unpaid
   postCode: { type: String },

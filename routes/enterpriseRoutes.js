@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { addEnterprises, addEnterprisesWithCompanyAdmin, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById } = require('../controllers/enterpriseControllers.js');
-const { upload } = require("../utils/multer.js");
+const fileUpload = require("../middlewares/file-upload.js");
 const verifyToken = require("../middlewares/guardAuth.js");
 
 
@@ -18,7 +18,7 @@ router.get("/get-enterprises", verifyToken, getAllEnterprises);
 router.get("/get-enterprise/:id", verifyToken, getEnterpriseById);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
-router.patch('/update-enterprise/:id', verifyToken, upload.single("logoUrl"), updateEnterpriseById);
+router.patch('/update-enterprise/:id', verifyToken,/* fileUpload.single("logoUrl"),*/ updateEnterpriseById);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /delete-enterprise/:id
 router.delete('/delete-enterprise/:id', verifyToken, deleteEnterpriseById);

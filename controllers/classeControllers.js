@@ -132,17 +132,12 @@ const addClasses = async (req, res, next) => {
         }
       }
 
-      if (instructors && Array.isArray(students)) {
+      if (instructors && Array.isArray(instructors)) {
         //... add instructors after id verification
         for (const instructorId of instructors) {
           const instructor = await User.findById(instructorId);
 
-          if (
-            instructor &&
-            instructor.role == "instructor" &&
-            !invalidInstructorIds.has(instructorId) &&
-            !validInstructorIds.has(instructorId)
-          ) {
+          if ( instructor && instructor.role == "instructor" && !invalidInstructorIds.has(instructorId) && !validInstructorIds.has(instructorId)) {
             // if there is a valid instructor with the given id in our database and it has not already processed (to avoid duplication)
             instructor.classes.push(newClasse["_id"]);
             await instructor.save();
