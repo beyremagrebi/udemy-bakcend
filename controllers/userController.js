@@ -1423,7 +1423,14 @@ const storeFCMToken = async (req, res, next) => {
     res.status(500).json({ message: "Internal server error", error: error });
   }
 };
-
+/**
+ * add a post in the array posts in user
+ * @author Aziz guennichi
+ * @async
+ * @param {object} req 
+ * @param {object} res 
+ * @returns {json}
+ */
 const addPost = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -1454,7 +1461,14 @@ const addPost = async (req, res) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
-
+/**
+ * add a postId in array likes in the user document
+ * @author Aziz guennichi
+ * @async
+ * @param {object} req 
+ * @param {object} res 
+ * @returns {json}
+ */
 const addLike = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -1485,131 +1499,201 @@ const addLike = async (req, res) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
+/**
+ * delete a like from array posts in the user document
+ * @author Aziz guennichi
+ * @async
+ * @param {object} req 
+ * @param {object} res 
+ * @returns {json}
+ */
 const deleteLike = async (req, res) => {
+  // retrive a postId in the params
   const { postId } = req.params;
   try {
+    // find the user and delete the exist id post from the likes array
     const user = await User.findOneAndUpdate(
       { likes: postId },
       { $pull: { likes: postId } },
       { new: true }
     );
+    // if the user not exist return a 404 error
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
+    // Return a success response
     res.status(200).json({ message: "Post deleted" });
   } catch (error) {
+    // if an error return a 500 error
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
 };
 
+/**
+ * delete a post from array posts in the user document
+ * @author Aziz guennichi
+ * @async
+ * @param {object} req 
+ * @param {object} res 
+ * @returns {json}
+ */
 const deletePostInUser = async (req, res) => {
+  // retrive a postId in the params
   const { postId } = req.params;
   try {
+    // find the user and delete the exist id post
     const user = await User.findOneAndUpdate(
       { posts: postId },
       { $pull: { posts: postId } },
       { new: true }
     );
+    // if the user not exist return a 404 error
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
-
+    // find the enterprise and delete the exist post
     const enterprise = await Enterprise.findOneAndUpdate(
       { posts: postId },
       { $pull: { posts: postId } },
       { new: true }
     );
-
+      // if the enterprise not exist return a 404 error
     if (!enterprise) {
       return res.status(404).json({ message: "Enterprise not found" });
     }
-
+    // return a success message
     res.status(200).json({ message: "Post deleted successfully" });
   } catch (error) {
+    // if an error return a 500 error
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
 };
+/**
+ * add a comment to the comment array in the user
+ * @author Aziz guennichi
+ * @async
+ * @param {object} req 
+ * @param {object} res 
+ * @returns {json}
+ */
 const addCommentToUser = async (req, res) => {
+  // send the commentId in the req.body
   const { comment } = req.body;
+  // send the userId in the req.params
   const { userId } = req.params;
   try {
+    // find the user and push the comment id in the comments array
     const user = await User.findOneAndUpdate(
       { _id: userId },
       { $push: { comments: comment } },
       { new: true }
     );
+    // if the user not found return 404 error
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
+    // return a success message
     res.status(200).json({ message: "Comment added successfully" });
-    console.log(comment);
   } catch (error) {
+    // if an error return a 500 error
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
 };
-
+/**
+ * Delete a comment
+ * @author Aziz guennichi
+ * @async
+ * @param {object} req 
+ * @param {object} res 
+ * @returns {json}
+ */
 const deleteComment = async (req, res) => {
+  // send the comment id in the params
   const { commentId } = req.params;
   try {
+    // find the user and delete the comment id from the comments array
     const user = await User.findOneAndUpdate(
       { comments: commentId },
       { $pull: { comments: commentId } },
       { new: true }
     );
-    // console.log(commentId);
+    // return a success response
     res.status(200).json({ message: "Comment deleted successfully" });
   } catch (error) {
+    // if an error return a 500 error
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
 };
+/**
+ * retrive all invitation by sender
+ * @author Aziz guennichi
+ * @async
+ * @param {object} req 
+ * @param {object} res 
+ * @returns {json}
+ */
 const getInvitationBySender = async (req, res) => {
+  // send the sender id in the params
   const { senderId } = req.params;
 
   try {
+    // find the sender and populate the receiver information
     const sender = await User.findById(senderId)
       .populate("invitations.receiver", "firstName lastName email imageUrl")
       .exec();
-
+    // if the sender not found return 404
     if (!sender) {
       return res.status(404).json({ message: "Sender not found" });
     }
-
+    // filter the invitations
     const senderInvitations = sender.invitations.filter(
       (invitation) => invitation.sender.toString() === senderId
     );
-
+      // return the invitations
     res.status(200).json(senderInvitations);
   } catch (error) {
+    // if an error return a 500 error
     res.status(500).json({ message: error.message });
     console.log(error);
   }
 };
+/**
+ * retrive all invitation by receiver
+ * @author Aziz guennichi
+ * @async
+ * @param {object} req 
+ * @param {object} res 
+ * @returns {json}
+ */
 const getAllInvitationbyReceiver = async (req, res) => {
+  // send the receiverId in params
   const { receiverId } = req.params;
 
   try {
+    // find the receiver and populate the sender information
     const receiver = await User.findById(receiverId)
       .populate("invitations.sender", "firstName lastName email imageUrl")
       .exec();
-
+    // if the receiver not found return a 404 error
     if (!receiver) {
       return res.status(404).json({ message: "Receiver not found" });
     }
-
+    // filter the invitations
     const receiverInvitations = receiver.invitations.filter(
       (invitation) => invitation.receiver.toString() === receiverId
     );
-
+      // return the invitations
     res.status(200).json(receiverInvitations);
   } catch (error) {
+    // if an error return a 500 error
     res.status(500).json({ message: error.message });
   }
 };

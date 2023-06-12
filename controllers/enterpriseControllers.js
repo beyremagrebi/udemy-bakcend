@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const nodemailer = require("nodemailer");
-
+const path = require('path')
 const User = require("../models/User.js");
 const Enterprise = require("../models/Enterprise.js");
 const generatePasswordHashed = require("../utils/generatePassword.js");
@@ -269,7 +269,7 @@ const updateEnterpriseById = async (req, res, next) => {
   const enterpriseId = req.params["id"];
   const AUTHORIZED_ROLES = new Set(["company-admin", "admin"]);
   console.log("update enterprise by id---------------------------------------------------------------------------------------", req.params["id"], req.body);
-  return;
+  
   // this endpoint will recive a form-data... so we need to handle the array of users and posts with a diffirent way...
   try {
     // only the super-admin, commercial and company-admin are authorized
@@ -298,7 +298,7 @@ const updateEnterpriseById = async (req, res, next) => {
 
     res.status(200).json({ message: "enterprise updated successfully" });
   } catch (error) {
-    console.log(error["message"]);
+    console.log(error)
     res.status(500).json({ message: "Internal server error" });
   }
 };

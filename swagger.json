@@ -19,7 +19,7 @@
   },
   "servers": [
     {
-      "url": "http://127.0.0.1:4000/api"
+      "url": "http://127.0.0.1:4001"
     }
   ],
   "tags": [
@@ -2727,6 +2727,11 @@
           "serialNumber": {
             "type": "string",
             "example": "matricule-fiscal-value"
+          },
+          "logoUrl": {
+            "type": "string",
+            "format": "binary",
+            "example": "https://i.pravatar.cc/300"
           }
         }
       },
