@@ -34,7 +34,7 @@ route.delete("/delete-post/:postId", deletePost); // postId
 route.post("/post/like", likePost);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/like/:id
-route.post("/like/:id", likedPost); // :id = postId
+// route.post("/like/:id", likedPost); // :id = postId
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/post/unlike
 route.post("/post/unlike", unlikePost);

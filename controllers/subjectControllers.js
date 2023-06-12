@@ -127,7 +127,36 @@ const addSubjects = async (req, res, next) => {
       message: error.message,
     });
   }
-}
+};
+
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-subject-by-id/:subjectId
+const getSubjectById = async (req, res, next) => {
+  try {
+    
+    // todo authorization part...
+
+    const subjectId = req.params["subjectId"];
+
+    if(!mongoose.isValidObjectId(subjectId) || !(await Subject.findById(subjectId))) {
+      // if the sent id is not valid or if it does not exist in our documents of entreprises...
+      return res.status(400).json({message: 'invalid enterprise id'});
+    }
+
+    const subject = await Subject.findById(subjectId);
+
+    return res.status(200).json({subject});
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+
+
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-subjects/:enterpriseId
 const getEnterpriseSubjects = async (req, res, next) => {
@@ -308,4 +337,4 @@ const deleteSubjectById = async (req, res, next) => {
   }
 };
 
-module.exports = { addSubject, addSubjects, getEnterpriseSubjects, updateSubject, addinstructorsToSubject, deleteSubjectById };
+module.exports = { addSubject, addSubjects, getSubjectById, getEnterpriseSubjects, updateSubject, addinstructorsToSubject, deleteSubjectById };

@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const { addSubject, addSubjects, getEnterpriseSubjects, updateSubject, addinstructorsToSubject, deleteSubjectById } = require("../controllers/subjectControllers");
+const { addSubject, addSubjects, getSubjectById, getEnterpriseSubjects, updateSubject, addinstructorsToSubject, deleteSubjectById } = require("../controllers/subjectControllers");
 const verifyToken = require("../middlewares/guardAuth.js");
 
 
@@ -10,6 +10,9 @@ router.post("/add-subject", verifyToken, addSubject);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
 router.post("/add-subjects", verifyToken, addSubjects);
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-subject-by-id/:subjectId
+router.get("/get-subject-by-id/:subjectId", getSubjectById);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-subjects/:enterpriseId
 router.get("/get-enterprise-subjects/:enterpriseId", getEnterpriseSubjects);

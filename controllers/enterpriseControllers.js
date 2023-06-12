@@ -268,7 +268,8 @@ const getEnterpriseById = async (req, res, next) => {
 const updateEnterpriseById = async (req, res, next) => {
   const enterpriseId = req.params["id"];
   const AUTHORIZED_ROLES = new Set(["company-admin", "admin"]);
-  console.log("update enterprise by id---------------------------------------------------------------------------------------", req.body);
+  console.log("update enterprise by id---------------------------------------------------------------------------------------", req.params["id"], req.body);
+  return;
   // this endpoint will recive a form-data... so we need to handle the array of users and posts with a diffirent way...
   try {
     // only the super-admin, commercial and company-admin are authorized
