@@ -75,7 +75,8 @@ const userSchema = new Schema({
   cnssNumber: { type: String },
   firstLogin: { type: Number, required: true, default: 0 },
   rib: { type: String },
-  posts: [{ type: mongoose.Types.ObjectId, ref: "Post" }],
+  posts: [],
+  likes: [],
   comments: [{ type: mongoose.Types.ObjectId, ref: "Comment" }],
   invitations: [
     {
@@ -90,11 +91,10 @@ const userSchema = new Schema({
   subjects: [{ type: mongoose.Types.ObjectId, ref: "Subject" }], // matieres
 
   //-----------------------------------------------------------------------commercial-special-fields
-  addedEnterprises: [{ type: mongoose.Types.ObjectId, ref: "Enterprise"}], // list of enterprises added by this `commercial`
+  addedEnterprises: [{ type: mongoose.Types.ObjectId, ref: "Enterprise" }], // list of enterprises added by this `commercial`
 
   //-----------------------------------------------------------------------mobile-special-fields
-  fcmToken: { type: String } //a mobile device token used to identify the user's device
-  
+  fcmToken: { type: String }, //a mobile device token used to identify the user's device
 });
 
 module.exports = mongoose.model("User", userSchema, "users", { strict: false });

@@ -21,9 +21,18 @@ const {
   getAllUsersByRole,
   addStudentInSpeceficResponsable,
   getResponsableByType,
-  storeFCMToken
+  storeFCMToken,
+  addPost,
+  deletePostInUser,
+  addLike,
+  deleteLike,
+  addCommentToUser,
+  deleteComment,
+  getInvitationBySender,
+  getAllInvitationbyReceiver,
 } = require("../controllers/userController");
 const { upload } = require("../utils/multer");
+const User = require("../models/User");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
 router.post("/add-entreprise-admin", addEntrepriseAdmin);
@@ -81,4 +90,14 @@ router.post("/friends/remove", removeFriend);
 
 router.post("/fcm/store-token", storeFCMToken);
 
+router.patch("/add-post/:userId", addPost);
+router.patch("/delete-post/:postId", deletePostInUser);
+router.patch("/add-like/:userId", addLike);
+router.patch("/delete-like/:postId", deleteLike);
+router.patch("/add-comment/:userId", addCommentToUser);
+router.patch("/delete-comment/:commentId", deleteComment);
+
+// Assuming you are using Express.js
+router.get("/sender-invitations/:senderId", getInvitationBySender);
+router.get("/receiver-invitations/:receiverId", getAllInvitationbyReceiver);
 module.exports = router;

@@ -1,29 +1,41 @@
 const express = require("express");
 const router = express.Router();
-const { addEnterprises, addEnterprisesWithCompanyAdmin, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById } = require('../controllers/enterpriseControllers.js');
+const {
+  addEnterprises,
+  addEnterprisesWithCompanyAdmin,
+  getAllEnterprises,
+  getEnterpriseById,
+  updateEnterpriseById,
+  deleteEnterpriseById,
+} = require("../controllers/enterpriseControllers.js");
 const { upload } = require("../utils/multer.js");
 const verifyToken = require("../middlewares/guardAuth.js");
-
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 router.post("/add-entreprises", verifyToken, addEnterprises);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-enterprise-with-company-admin
-router.post("/add-enterprise-with-company-admin", verifyToken, addEnterprisesWithCompanyAdmin);
+router.post(
+  "/add-enterprise-with-company-admin",
+  verifyToken,
+  addEnterprisesWithCompanyAdmin
+);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprises
 router.get("/get-enterprises", verifyToken, getAllEnterprises);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise/:id
-router.get("/get-enterprise/:id", verifyToken, getEnterpriseById);
+router.get("/get-enterprise/:id", getEnterpriseById);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
-router.patch('/update-enterprise/:id', verifyToken, upload.single("logoUrl"), updateEnterpriseById);
+router.patch(
+  "/update-enterprise/:id",
+   verifyToken,
+  upload.single("logoUrl"),
+  updateEnterpriseById
+);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /delete-enterprise/:id
-router.delete('/delete-enterprise/:id', verifyToken, deleteEnterpriseById);
-
-
-
+router.delete("/delete-enterprise/:id", verifyToken, deleteEnterpriseById);
 
 module.exports = router;

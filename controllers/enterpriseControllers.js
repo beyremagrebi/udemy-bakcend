@@ -375,7 +375,7 @@ const updateEnterpriseById = async (req, res, next) => {
     delete req.body["serialNumber"];
     req.body["users"] = req.body["users"] && req.body["users"].split(",");
     req.body["posts"] = req.body["posts"] && req.body["posts"].split(",");
-
+    console.log(req.body.posts);
     const enterprise = await Enterprise.findByIdAndUpdate(
       req.params["id"],
       req.body

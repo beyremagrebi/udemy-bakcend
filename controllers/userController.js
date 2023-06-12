@@ -1016,11 +1016,13 @@ const updateUser = catchAsyncError(async (req, res, next) => {
     await user.save();
     // Return the updated user
     res.status(200).json({ message: "User updated successfully", user });
+    console.log(user);
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
+    console.log(error);
   }
 });
 
@@ -1381,8 +1383,6 @@ const removeFriend = async (req, res, next) => {
   }
 };
 
-
-
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/fcm/store-token
 /**
  * Stores the FCM token for a given user ID in the database.
@@ -1400,11 +1400,11 @@ const removeFriend = async (req, res, next) => {
  * @summary Stores the FCM token for a given user ID in the database.
  * @returns {Object} - The response object.
  * @throws {ErrorHandler}  Handles any error occurred during execution.
-**/
+ **/
 const storeFCMToken = async (req, res, next) => {
   // Extract the user ID and FCM token from the request body
   const { userId, token } = req.body;
-  
+
   try {
     // Check if the user exists in the database
     const user = await User.findById(userId);
@@ -1424,6 +1424,195 @@ const storeFCMToken = async (req, res, next) => {
   }
 };
 
+const addPost = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    // Find the user by ID and enterprise reference
+    const user = await User.findOne({
+      _id: userId,
+    });
+
+    if (!user) {
+      return res
+        .status(404)
+        .json({ message: "User not found in this enterprise" });
+    }
+
+    // Update the user's posts field
+    user.posts = [...user.posts, req.body.posts];
+
+    // Save the updated user
+    await user.save();
+
+    // Send a response with the updated user
+    res.status(200).json({ message: "User posts updated successfully", user });
+  } catch (error) {
+    // Handle any error that occurs during the process
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
+const addLike = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    // Find the user by ID and enterprise reference
+    const user = await User.findOne({
+      _id: userId,
+    });
+
+    if (!user) {
+      return res
+        .status(404)
+        .json({ message: "User not found in this enterprise" });
+    }
+
+    // Update the user's posts field
+    user.likes = [...user.likes, req.body.likes];
+
+    // Save the updated user
+    await user.save();
+
+    // Send a response with the updated user
+    res.status(200).json({ message: "User posts updated successfully", user });
+  } catch (error) {
+    // Handle any error that occurs during the process
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+const deleteLike = async (req, res) => {
+  const { postId } = req.params;
+  try {
+    const user = await User.findOneAndUpdate(
+      { likes: postId },
+      { $pull: { likes: postId } },
+      { new: true }
+    );
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    res.status(200).json({ message: "Post deleted" });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
+const deletePostInUser = async (req, res) => {
+  const { postId } = req.params;
+  try {
+    const user = await User.findOneAndUpdate(
+      { posts: postId },
+      { $pull: { posts: postId } },
+      { new: true }
+    );
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const enterprise = await Enterprise.findOneAndUpdate(
+      { posts: postId },
+      { $pull: { posts: postId } },
+      { new: true }
+    );
+
+    if (!enterprise) {
+      return res.status(404).json({ message: "Enterprise not found" });
+    }
+
+    res.status(200).json({ message: "Post deleted successfully" });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+const addCommentToUser = async (req, res) => {
+  const { comment } = req.body;
+  const { userId } = req.params;
+  try {
+    const user = await User.findOneAndUpdate(
+      { _id: userId },
+      { $push: { comments: comment } },
+      { new: true }
+    );
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    res.status(200).json({ message: "Comment added successfully" });
+    console.log(comment);
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
+const deleteComment = async (req, res) => {
+  const { commentId } = req.params;
+  try {
+    const user = await User.findOneAndUpdate(
+      { comments: commentId },
+      { $pull: { comments: commentId } },
+      { new: true }
+    );
+    // console.log(commentId);
+    res.status(200).json({ message: "Comment deleted successfully" });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+const getInvitationBySender = async (req, res) => {
+  const { senderId } = req.params;
+
+  try {
+    const sender = await User.findById(senderId)
+      .populate("invitations.receiver", "firstName lastName email imageUrl")
+      .exec();
+
+    if (!sender) {
+      return res.status(404).json({ message: "Sender not found" });
+    }
+
+    const senderInvitations = sender.invitations.filter(
+      (invitation) => invitation.sender.toString() === senderId
+    );
+
+    res.status(200).json(senderInvitations);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+    console.log(error);
+  }
+};
+const getAllInvitationbyReceiver = async (req, res) => {
+  const { receiverId } = req.params;
+
+  try {
+    const receiver = await User.findById(receiverId)
+      .populate("invitations.sender", "firstName lastName email imageUrl")
+      .exec();
+
+    if (!receiver) {
+      return res.status(404).json({ message: "Receiver not found" });
+    }
+
+    const receiverInvitations = receiver.invitations.filter(
+      (invitation) => invitation.receiver.toString() === receiverId
+    );
+
+    res.status(200).json(receiverInvitations);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 module.exports = {
   addEntrepriseAdmin,
   getAllUsers,
@@ -1445,5 +1634,13 @@ module.exports = {
   getAllUsersByRole,
   addStudentInSpeceficResponsable,
   getResponsableByType,
-  storeFCMToken
+  storeFCMToken,
+  addPost,
+  deletePostInUser,
+  addLike,
+  deleteLike,
+  addCommentToUser,
+  deleteComment,
+  getInvitationBySender,
+  getAllInvitationbyReceiver,
 };
