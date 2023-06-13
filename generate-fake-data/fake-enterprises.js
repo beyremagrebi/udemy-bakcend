@@ -34,7 +34,7 @@ const generateFakeEnterprises = async (number) => {
         nextPaymentDate: faker.date.future({ days: 30 }).toISOString(),
         montant: faker.number.float({ max: 3_000, min: 300 }).toString(),
         billReference: faker.number.hex(99999999),
-        serialNumber: faker.number.hex(99999999),
+        serialNumber: faker.number.hex(9999999999),
         active: faker.datatype.boolean(),
         paymentState: ["pending", "paid", "unpaid"][
           faker.number.int({ max: 2 })
