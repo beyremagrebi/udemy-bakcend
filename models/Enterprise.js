@@ -12,12 +12,28 @@ const enterpriseSchema = new Schema({
     default:
       "https://media.licdn.com/dms/image/D4D22AQEmsZwhand0lQ/feedshare-shrink_800/0/1683061981152?e=1687996800&v=beta&t=XLtFnDeETpV4_zHOQO774oqfmED9jPwA_Ayd8bY_3SE",
   },
+  type: {
+    type: String,
+    enum: [
+      "cresh",
+      "ecolePrimaire",
+      "ecoleSecondaire",
+      "faculty",
+      "centreDeFormation",
+    ],
+  },
   siteWeb: { type: String },
   paymentDate: { type: String }, // datePaiement
   nextPaymentDate: { type: String }, // dateProchainPaiment
   montant: { type: String },
   billReference: { type: String }, // referenceFacture
-  serialNumber: { type: String, required: true, unique: true, minlength: 8, maxlength: 15 }, // matriculeFiscal
+  serialNumber: {
+    type: String,
+    required: true,
+    unique: true,
+    minlength: 8,
+    maxlength: 15,
+  }, // matriculeFiscal
   active: { type: Boolean }, // active or not
   paymentState: { type: String }, // pending - paid - unpaid
   postCode: { type: String },
@@ -27,6 +43,7 @@ const enterpriseSchema = new Schema({
   users: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   posts: [],
   addedBy: { type: mongoose.Types.ObjectId, ref: "User" }, // the id of the `commercial` that add this enterprise
+  speciality: [{ type: mongoose.Types.ObjectId, ref: "speciality" }],
 });
 
 module.exports = mongoose.model("Enterprise", enterpriseSchema, "enterprises", {
