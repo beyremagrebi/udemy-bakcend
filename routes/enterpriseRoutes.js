@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { addEnterprises, addEnterprisesWithCompanyAdmin, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById } = require('../controllers/enterpriseControllers.js');
+const { addEnterprises, addEnterprisesWithCompanyAdmin, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById, addPostInEnterprise } = require('../controllers/enterpriseControllers.js');
 const { upload } = require("../utils/multer.js");
 const verifyToken = require("../middlewares/guardAuth.js");
 
@@ -21,5 +21,9 @@ router.patch('/update-enterprise/:id', verifyToken, upload.single("logoUrl"), up
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /delete-enterprise/:id
 router.delete("/delete-enterprise/:id", verifyToken, deleteEnterpriseById);
+
+//------------------------------------------------MICROSERVICES--COMMUNICATIONS--ENDPOINTS------------------------------------------------
+// router.patch("/add-post-enterprise/:enterpriseId", addPostInEnterprise);
+
 
 module.exports = router;

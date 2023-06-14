@@ -20,6 +20,10 @@ const subjectRoutes = require("./routes/subjectRoutes.js");
 const chatRoutes = require("./routes/chatRoutes");
 const messageRoutes = require("./routes/messageRoutes");
 
+const specialityRoutes = require("./routes/specialityRoutes");
+const levelRoutes = require("./routes/levelRoutes");
+const moduleRoutes = require("./routes/moduleRoutes");
+
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
@@ -55,12 +59,15 @@ app.use(entrepriseRoutes); //---------------------------------------------------
 app.use(userRoutes); //----------------------------------------------------------------------- USER ROUTES
 
 app.use(salleRoute); //----------------------------------------------------------------------- SALLE ROUTES (CLASSEROM)
-app.use(departementRoute); //----------------------------------------------------------------- DEPARTEMENT ROUTES
 app.use(responsableRoute); //----------------------------------------------------------------- RESPONSABLE ROUTES
 
 app.use(postRoutes); //----------------------------------------------------------------------- PUBLICATION ROUTES
 
+app.use(departementRoute); //----------------------------------------------------------------- DEPARTEMENT ROUTES
+app.use(specialityRoutes); //----------------------------------------------------------------- SPECIALITY ROUTES
+app.use(levelRoutes); //---------------------------------------------------------------------- LEVEL ROUTES
 app.use(classeRoutes); //--------------------------------------------------------------------- CLASSE ROUTES
+app.use(moduleRoutes); //--------------------------------------------------------------------  MODULE ROUTES
 app.use(subjectRoutes); //-------------------------------------------------------------------- SUBJECT ROUTES
 
 app.use(chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES

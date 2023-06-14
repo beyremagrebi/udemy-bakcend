@@ -6,9 +6,8 @@ const classeSchema = new mongoose.Schema({
   students: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   matiers: [{ type: mongoose.Types.ObjectId, ref: "Subject" }],
+  classrooms: [{type: mongoose.Types.ObjectId, ref: "Salle" }],
   enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
 });
 
-module.exports = mongoose.model("Classe", classeSchema, "classes", {
-  strict: false,
-});
+module.exports = mongoose.model("Classe", classeSchema, "classes", { strict: false });

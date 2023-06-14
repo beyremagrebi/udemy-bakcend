@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { addClasse, addClasses, getClassesByEnterpriseId, updateClasse, addSubjectsToClasse, addInstructorsToClasse, deleteClasseById } = require('../controllers/classeControllers.js');
+const { addClasse, addClasses, getClassesByEnterpriseId, updateClasse, getClassesByClassroomId, addSubjectsToClasse, addInstructorsToClasse, deleteClasseById } = require('../controllers/classeControllers.js');
 const verifyToken = require("../middlewares/guardAuth.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classe
@@ -14,6 +14,9 @@ router.get("/get-enterprise-classes/:enterpriseId", getClassesByEnterpriseId);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classId
 router.patch("/update-classe/:classeId", updateClasse);
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-classes-by-classroomId/:classroomId
+router.get("/get-classes-by-classroomId/:classroomId", getClassesByClassroomId); // TODO
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-matiers-to-classe/:classId
 router.patch("/add-subjects-to-classe/:classeId", addSubjectsToClasse);
