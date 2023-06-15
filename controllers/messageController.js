@@ -47,7 +47,7 @@ exports.sendMessage = async (req, res, next) => {
   }
   // Create a new message object.
   var newMessage = {
-    sender: req.body.id,
+    sender: req.body.id, // todo req.user._id
     content: content,
     chat: chatId,
   };

@@ -1423,6 +1423,7 @@ const storeFCMToken = async (req, res, next) => {
     res.status(500).json({ message: "Internal server error", error: error });
   }
 };
+
 /**
  * add a post in the array posts in user
  * @author Aziz guennichi
@@ -1697,16 +1698,22 @@ const getAllInvitationbyReceiver = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
+/**
+ * Adds a post to an enterprise's posts array
+ * @author Aziz guennichi
+ * @param {Object} req - Express request object with enterpriseId and post data in the body
+ * @param {Object} res - Express response object
+ */
 const addPostInEnterprise = async (req, res) => {
   try {
+    // Get the enterpriseId from the request params
     const { enterpriseId } = req.params;
 
     // Find the user by ID and enterprise reference
     const enterpise = await Enterprise.findOne({
       _id: enterpriseId,
     });
-
+    // If the enterprise is not found, return a 404 response with an error message
     if (!enterpise) {
       return res
         .status(404)
@@ -1722,7 +1729,7 @@ const addPostInEnterprise = async (req, res) => {
     // Send a response with the updated user
     res.status(200).json({ message: "post created successfully", enterpise });
   } catch (error) {
-    // Handle any error that occurs during the process
+    // If an error occurs during the process, return a 500 response with an error message
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
