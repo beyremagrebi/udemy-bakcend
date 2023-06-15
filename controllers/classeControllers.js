@@ -78,10 +78,8 @@ const addClasses = async (req, res, next) => {
     const enterpriseId = req.user["enterprise"];
 
     let invalidMatiereIds = new Set();
-    let invalidInstructorIds = new Set(),
-      validInstructorIds = new Set();
-    let invalidStudentIds = new Set(),
-      validStudentIds = new Set();
+    let invalidInstructorIds = new Set(), validInstructorIds = new Set();
+    let invalidStudentIds = new Set(), validStudentIds = new Set();
 
     for (const classe of classes) {
       const name = classe["name"];
@@ -207,10 +205,7 @@ const getClassesByEnterpriseId = async (req, res, next) => {
   try {
     // (todo : authorization part...)
 
-    if (
-      !mongoose.isValidObjectId(enterpriseId) ||
-      !(await Enterprise.findById(enterpriseId))
-    ) {
+    if (!mongoose.isValidObjectId(enterpriseId) || !(await Enterprise.findById(enterpriseId))) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
       return res.status(400).json({ message: "invalid enterprise id" });
     }
@@ -224,6 +219,15 @@ const getClassesByEnterpriseId = async (req, res, next) => {
     });
   }
 };
+
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-classes-by-classroomId/:classroomId
+const getClassesByClassroomId = async (req, res, next) => {
+//--------------------------------------------------------------TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO
+  const classroomId = req.params["classroomId"];
+  console.log(classroomId);
+};
+
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classeId
 const updateClasse = async (req, res, next) => {
@@ -432,6 +436,7 @@ module.exports = {
   addClasse,
   addClasses,
   getClassesByEnterpriseId,
+  getClassesByClassroomId,
   updateClasse,
   addSubjectsToClasse,
   addInstructorsToClasse,

@@ -285,6 +285,12 @@ const updateEnterpriseById = async (req, res, next) => {
 
     // the comming list of ObjectId is with this format "objectId1,objectId2,objectId3"  we should transform it to an array ["objectId1", "objectId2", "objectId3"]
 
+    // todo -------------------------------------------- input validation part
+    if(!enterpriseValidator(req.body.name, req.body.serialNumber, req.body.email, req.body.phone)) {
+      return res.status(400).json({message: "invalid enterprise update inputs"});
+    }
+
+
     delete req.body["serialNumber"];
     req.body["users"] = req.body["users"] && req.body["users"].split(",");
     req.body["posts"] = req.body["posts"] && req.body["posts"].split(",");
@@ -312,10 +318,7 @@ const deleteEnterpriseById = async (req, res, next) => {
     //   return res.status(401).json({ message: 'you are unauthorized '});
     // }
 
-    if (
-      !mongoose.isValidObjectId(req.params["id"]) ||
-      !(await Enterprise.findById(req.params["id"]))
-    ) {
+    if ( !mongoose.isValidObjectId(req.params["id"]) || !(await Enterprise.findById(req.params["id"]))) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
       return res.status(400).json({ message: "invalid enterprise id" });
     }
@@ -336,6 +339,39 @@ const deleteEnterpriseById = async (req, res, next) => {
   } catch (error) {
     console.log(error["message"]);
     res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+
+//------------------------------------------------MICROSERVICES--COMMUNICATIONS--ENDPOINTS------------------------------------------------
+const addPostInEnterprise = async(req, res) => {
+  try {
+      const { enterpriseId } = req.params;
+
+      // Find the user by ID and enterprise reference
+      const enterpise = await Enterprise.findOne({
+          _id: enterpriseId,
+      });
+
+      if (!enterpise) {
+          return res
+              .status(404)
+              .json({ message: "User not found in this enterprise" });
+      }
+
+      // Update the user's posts field
+      enterpise.posts = [...enterpise.posts, req.body.posts];
+
+      // Save the updated user
+      await enterpise.save();
+
+      // Send a response with the updated user
+      res.status(200).json({ message: "post created successfully", enterpise });
+  } catch (error) {
+      // Handle any error that occurs during the process
+      res
+          .status(500)
+          .json({ message: "Internal server error", error: error.message });
   }
 };
 
