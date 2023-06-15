@@ -1423,12 +1423,13 @@ const storeFCMToken = async (req, res, next) => {
     res.status(500).json({ message: "Internal server error", error: error });
   }
 };
+
 /**
  * add a post in the array posts in user
  * @author Aziz guennichi
  * @async
- * @param {object} req 
- * @param {object} res 
+ * @param {object} req
+ * @param {object} res
  * @returns {json}
  */
 const addPost = async (req, res) => {
@@ -1465,8 +1466,8 @@ const addPost = async (req, res) => {
  * add a postId in array likes in the user document
  * @author Aziz guennichi
  * @async
- * @param {object} req 
- * @param {object} res 
+ * @param {object} req
+ * @param {object} res
  * @returns {json}
  */
 const addLike = async (req, res) => {
@@ -1503,8 +1504,8 @@ const addLike = async (req, res) => {
  * delete a like from array posts in the user document
  * @author Aziz guennichi
  * @async
- * @param {object} req 
- * @param {object} res 
+ * @param {object} req
+ * @param {object} res
  * @returns {json}
  */
 const deleteLike = async (req, res) => {
@@ -1535,8 +1536,8 @@ const deleteLike = async (req, res) => {
  * delete a post from array posts in the user document
  * @author Aziz guennichi
  * @async
- * @param {object} req 
- * @param {object} res 
+ * @param {object} req
+ * @param {object} res
  * @returns {json}
  */
 const deletePostInUser = async (req, res) => {
@@ -1559,7 +1560,7 @@ const deletePostInUser = async (req, res) => {
       { $pull: { posts: postId } },
       { new: true }
     );
-      // if the enterprise not exist return a 404 error
+    // if the enterprise not exist return a 404 error
     if (!enterprise) {
       return res.status(404).json({ message: "Enterprise not found" });
     }
@@ -1576,8 +1577,8 @@ const deletePostInUser = async (req, res) => {
  * add a comment to the comment array in the user
  * @author Aziz guennichi
  * @async
- * @param {object} req 
- * @param {object} res 
+ * @param {object} req
+ * @param {object} res
  * @returns {json}
  */
 const addCommentToUser = async (req, res) => {
@@ -1609,8 +1610,8 @@ const addCommentToUser = async (req, res) => {
  * Delete a comment
  * @author Aziz guennichi
  * @async
- * @param {object} req 
- * @param {object} res 
+ * @param {object} req
+ * @param {object} res
  * @returns {json}
  */
 const deleteComment = async (req, res) => {
@@ -1636,8 +1637,8 @@ const deleteComment = async (req, res) => {
  * retrive all invitation by sender
  * @author Aziz guennichi
  * @async
- * @param {object} req 
- * @param {object} res 
+ * @param {object} req
+ * @param {object} res
  * @returns {json}
  */
 const getInvitationBySender = async (req, res) => {
@@ -1657,7 +1658,7 @@ const getInvitationBySender = async (req, res) => {
     const senderInvitations = sender.invitations.filter(
       (invitation) => invitation.sender.toString() === senderId
     );
-      // return the invitations
+    // return the invitations
     res.status(200).json(senderInvitations);
   } catch (error) {
     // if an error return a 500 error
@@ -1669,8 +1670,8 @@ const getInvitationBySender = async (req, res) => {
  * retrive all invitation by receiver
  * @author Aziz guennichi
  * @async
- * @param {object} req 
- * @param {object} res 
+ * @param {object} req
+ * @param {object} res
  * @returns {json}
  */
 const getAllInvitationbyReceiver = async (req, res) => {
@@ -1690,11 +1691,48 @@ const getAllInvitationbyReceiver = async (req, res) => {
     const receiverInvitations = receiver.invitations.filter(
       (invitation) => invitation.receiver.toString() === receiverId
     );
-      // return the invitations
+    // return the invitations
     res.status(200).json(receiverInvitations);
   } catch (error) {
     // if an error return a 500 error
     res.status(500).json({ message: error.message });
+  }
+};
+/**
+ * Adds a post to an enterprise's posts array
+ * @author Aziz guennichi
+ * @param {Object} req - Express request object with enterpriseId and post data in the body
+ * @param {Object} res - Express response object
+ */
+const addPostInEnterprise = async (req, res) => {
+  try {
+    // Get the enterpriseId from the request params
+    const { enterpriseId } = req.params;
+
+    // Find the user by ID and enterprise reference
+    const enterpise = await Enterprise.findOne({
+      _id: enterpriseId,
+    });
+    // If the enterprise is not found, return a 404 response with an error message
+    if (!enterpise) {
+      return res
+        .status(404)
+        .json({ message: "User not found in this enterprise" });
+    }
+
+    // Update the user's posts field
+    enterpise.posts = [...enterpise.posts, req.body.posts];
+
+    // Save the updated user
+    await enterpise.save();
+
+    // Send a response with the updated user
+    res.status(200).json({ message: "post created successfully", enterpise });
+  } catch (error) {
+    // If an error occurs during the process, return a 500 response with an error message
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 module.exports = {
@@ -1727,4 +1765,5 @@ module.exports = {
   deleteComment,
   getInvitationBySender,
   getAllInvitationbyReceiver,
+  addPostInEnterprise,
 };

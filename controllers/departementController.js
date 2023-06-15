@@ -30,6 +30,20 @@ const createDepartement = async (req, res, next) => {
     // ) {
     //   return res.status(401).json({ message: "unauthorized" });
     // }
+    // Find the corresponding enterprise and push the department ID to the departements array
+    const enterprise = await Enterprise.findById(enterpriseId);
+    // If the enterprise is not found, return a 404 error
+    if (!enterprise) {
+      return res.status(404).json({ message: "Enterprise not found" });
+    } else if (
+      enterprise.type === "ecolePrimaire" ||
+      enterprise.type === "ecoleSecondaire" ||
+      enterprise.type === "ecoleTertiaire" ||
+      enterprise.type === "cresh" ||
+      enterprise.type === "centreDeFormation"
+    ) {
+      return res.status(401).json({ message: "unauthorized" });
+    }
     // Create a new department
     const departement = new Departement({
       name,
@@ -37,12 +51,6 @@ const createDepartement = async (req, res, next) => {
     // Save the department
     const saveDepartement = await departement.save();
 
-    // Find the corresponding enterprise and push the department ID to the departements array
-    const enterprise = await Enterprise.findById(enterpriseId);
-    // If the enterprise is not found, return a 404 error
-    if (!enterprise) {
-      return res.status(404).json({ message: "Enterprise not found" });
-    }
     enterprise.departements.push(saveDepartement._id);
     await enterprise.save();
     // Return the saved department

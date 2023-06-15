@@ -24,6 +24,7 @@ const specialityRoutes = require("./routes/specialityRoutes");
 const levelRoutes = require("./routes/levelRoutes");
 const moduleRoutes = require("./routes/moduleRoutes");
 
+
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
@@ -72,6 +73,7 @@ app.use(subjectRoutes); //------------------------------------------------------
 
 app.use(chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES
 app.use(messageRoutes); //-------------------------------------------------------------------- MESSAGE ROUTES
+
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 

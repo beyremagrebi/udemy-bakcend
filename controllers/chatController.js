@@ -22,7 +22,7 @@ exports.createChat = async (req, res, next) => {
   var isChat = await Chat.find({
     isGroupChat: false,
     $and: [
-      { users: { $elemMatch: { $eq: req.body.id } } },
+      { users: { $elemMatch: { $eq: req.body.id } } }, // todo req.user._id
       { users: { $elemMatch: { $eq: userId } } },
     ],
   })
@@ -38,7 +38,7 @@ exports.createChat = async (req, res, next) => {
     var chatData = {
       chatName: "sender",
       isGroupChat: false,
-      users: [req.body.id, userId],
+      users: [req.body.id, userId], // todo req.user._id
     };
     try {
       const createdChat = await Chat.create(chatData); // create new chat
@@ -67,7 +67,7 @@ exports.createChat = async (req, res, next) => {
 exports.fetchChats = async (req, res, next) => {
   // Finds all chats where user is present.
   try {
-    Chat.find({ users: { $elemMatch: { $eq: req.params.id } } })
+    Chat.find({ users: { $elemMatch: { $eq: req.params.id } } }) // todo req.user._id
       .populate("users", "-password") // Populates the users array without password field.
       .populate("groupAdmin", "-password") // Populates the groupAdmin object without password field.
       .populate("latestMessage") // Populates the latestMessage object.

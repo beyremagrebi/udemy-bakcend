@@ -177,6 +177,16 @@ const updateSalle = async (req, res, next) => {
     //   return res.status(401).json({ message: "unauthorized" });
     // }
     const classeIds = req.body.classeIds;
+    if (!classeIds) {
+      const updateSalle = await Salle.findByIdAndUpdate(
+        id,
+        {
+          $set: req.body,
+        },
+        { new: true }
+      );
+      return res.status(201).json(updateSalle);
+    }
     const isValidClassIds = classeIds.every((classeId) =>
       mongoose.isValidObjectId(classeId)
     );
