@@ -90,7 +90,7 @@ router.post("/friends/remove", removeFriend);
 //------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-ROUTES
 
 router.post("/fcm/store-token", storeFCMToken);
-
+//--------------------------------------------Social media routes 
 router.patch("/add-post/:userId", addPost);
 router.patch("/delete-post/:postId", deletePostInUser);
 router.patch("/add-like/:userId", addLike);

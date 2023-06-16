@@ -11,6 +11,7 @@ const ErrorHandler = require("../utils/ErrorHandler.js");
 const generatePasswordHashed = require("../utils/generatePassword.js");
 const { upload } = require("../utils/multer.js");
 const { v4: uuidv4 } = require("uuid");
+const Subject = require("../models/Subject.js");
 
 let responseSent = false;
 
@@ -377,6 +378,17 @@ const addCollaborator = async (req, res, next) => {
       }
     }
 
+    const subjectsIds = users
+      .filter((user) => user.subjects) // Filter out users without subjects
+      .map((user) => user.subjects.toString());
+
+    for (let i = 0; i < subjectsIds.length; i++) {
+      const subject = await Subject.findById(subjectsIds[i]);
+      if (!subject) {
+        continue;
+      }
+    }
+
     // Create user objects and save to database
     const savedUsers = await Promise.all(
       users.map(async (user) => {
@@ -403,8 +415,9 @@ const addCollaborator = async (req, res, next) => {
           // Check if codeResponsable exists
           return res.status(400).json({ message: "Invalid Code" });
         }
+
         // Create a new user
-        return {
+        const newUser = {
           ...user,
           enterprise: new mongoose.Types.ObjectId(
             enterpriseIds.find((ent) => ent === user.enterprise).toString()
@@ -413,9 +426,13 @@ const addCollaborator = async (req, res, next) => {
           plainPassword: plainPassword,
           codeResponsable: user.codeResponsableb ? "" : code,
           responsableType: user.role === "student" ? "B2C" : undefined,
+          subjects: user.subjects || null,
         };
+
+        return newUser;
       })
     );
+
     const data = await User.insertMany(savedUsers);
     const usersWithPassword = savedUsers.map((user) => ({
       password: user.plainPassword,
@@ -460,14 +477,23 @@ const addCollaborator = async (req, res, next) => {
 
     // Wait for all emails to be sent
     await Promise.all(emailPromises);
+
     // Update corresponding enterprises with new user IDs
     for (let i = 0; i < enterpriseIds.length; i++) {
       const ent = await Enterprise.findByIdAndUpdate(
         { _id: enterpriseIds[i] },
-
         { $push: { users: data[i]._id } },
         { new: true }
       );
+    }
+    if (subjectsIds.length > 0) {
+      for (let i = 0; i < subjectsIds.length; i++) {
+        await Subject.findByIdAndUpdate(
+          { _id: subjectsIds[i] },
+          { $push: { instructors: data[i]._id } },
+          { new: true }
+        );
+      }
     }
 
     res.status(201).json({ data });
@@ -476,8 +502,10 @@ const addCollaborator = async (req, res, next) => {
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
+    
   }
 };
+
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-student-in-specific-responsable/:responsableId
 /**
