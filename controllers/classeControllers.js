@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-
+const Salle = require('../models/Salle')
 const Classe = require("../models/Classe");
 const Enterprise = require("../models/Enterprise");
 const Matiere = require("../models/Subject");
@@ -219,6 +219,44 @@ const getClassesByEnterpriseId = async (req, res, next) => {
     });
   }
 };
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-classes-by-recherche/:enterpriseId/:salleId
+/**
+ * Retrieves classes filtered by name and salle ID for a given enterprise.
+ * @author Aziz Guennichi
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ */
+const getClassesBySearch = async (req, res) => {
+  const { enterpriseId } = req.params;
+  const { salleId } = req.params;
+  const  name  = req.query.name;
+  try {
+        // Retrieve all classes for the given enterprise
+    const classe = await Classe.find({ enterpriseId });
+        // Retrieve the salle given the salle ID
+    const salle = await Salle.findById(salleId);
+        // Filter classes to only include those that are in the given salle.
+    const filtredClassesInSalle = classe.map((classe) => {
+      const isInSalle = classe.classrooms.includes(salle._id);
+      return {
+        ...classe.toObject(),
+        isInSalle,
+      };
+    });
+        // If a name filter is provided, further filter the classes by name.
+    if(name){
+      const filtredClasse = filtredClassesInSalle.filter((classe) => {
+        return classe.name.toLowerCase() === name.toLowerCase();
+      });
+     return res.status(200).json(filtredClasse);
+    }
+        // Return all filtered classes if no name filter is provided.
+    res.status(200).json(filtredClassesInSalle);
+  } catch (error) {
+        // Handle any errors that occur during the process.
+    res.status(500).json({ error: error.message });
+  }
+};
 
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-classes-by-classroomId/:classroomId
@@ -372,6 +410,66 @@ const addInstructorsToClasse = async (req, res, next) => {
     });
   }
 };
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-salle-to-class/:classeId
+/**
+ * Add given salles to a classe
+ * @author Aziz Guennichi
+ * @param {Object} req - Request object
+ * @param {Object} res - Response object
+ * @returns {Object} - Response object indicating success/failure of the operation
+ */
+const addSalleInClasse = async (req, res) => {
+  const { classeId } = req.params;
+  try {
+    // Find the classe by ID
+    const classe = await Classe.findById(classeId);
+    if (!classe) {
+      return res.status(404).json({ message: "Classe not found" });
+    }
+    // Check if salles have been provided
+    if (!req.body.salles || req.body.salles.length === 0) {
+      return res
+        .status(400)
+        .json({ message: "Please provide a list of valid Salle IDs" });
+    }
+    // Initialize a set to store invalid salle IDs
+    let invalidSalleIds = new Set();
+    // Iterate over the list of salles provided
+    for (const salleId of req.body.salles) {
+      // Find the salle by ID
+      const salle = await Salle.findById(salleId);
+      if (!salle) {
+         // If salle not found, add its ID to the set of invalid IDs and continue to next salle
+        invalidSalleIds.add(salleId);
+        continue;
+      }
+       // Add the classe ID to the salle's classes list
+      salle.classes.push(classeId)
+      await salle.save()
+      // Add the salle to the classe's salles array if it exists
+      classe.classrooms.addToSet(salle);
+    }
+    // Save the changes to the classe document
+    await classe.save();
+    
+
+    // Return a response indicating successful addition of salles to classe
+    if (invalidSalleIds.size > 0) {
+      return res.status(200).json({
+        message: "Some salles could not be found, but others were added successfully",
+        invalidSalleIds: Array.from(invalidSalleIds),
+      });
+    } else {
+      return res.status(200).json({
+        message: "All salles were added successfully to the classe",
+      });
+    }
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-classe/:classeId
 const deleteClasseById = async (req, res, next) => {
@@ -441,4 +539,6 @@ module.exports = {
   addSubjectsToClasse,
   addInstructorsToClasse,
   deleteClasseById,
+  getClassesBySearch,
+  addSalleInClasse
 };
