@@ -106,13 +106,24 @@ const refreshAccessToken = (req, res, next) => {
     }
 
     verifyRefreshToken(refreshToken)
-      .then(({ payload }) => {
-        const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_KEY, {
+      .then(async ({ payload }) => {
+
+        // we should response with a new access token that have the up to date user information retrived from the database...
+        let existingUser = await User.findById(payload._id);
+        if (!existingUser) {
+          // email does not exist in the database
+          return res.status(401).json({
+            message: "no user with the id provided in the refresh token",
+          });
+        }
+        const newPayload = existingUser["_doc"];
+        delete newPayload.password;
+
+        const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
           expiresIn: "15m",
         });
         res.status(200).json({
           accessToken,
-          refreshToken,
           message: "access token refreshed successfully",
         });
       })
