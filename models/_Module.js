@@ -9,7 +9,14 @@ const mongoose = require('mongoose');
 
 const moduleSchema  = new mongoose.Schema({
     name: { type: String },
-    enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" }
+    coefficient:{type:String},
+    credit:{type:String},
+    departementId:[{type:mongoose.Types.ObjectId,ref:"Departement"}],
+    specialityId:[{type:mongoose.Types.ObjectId,ref:"Speciality"}],
+    subjectId:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
+    levelId:[{type:mongoose.Types.ObjectId,ref:"Level"}],
+    enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
+    subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}]
 });
 
 

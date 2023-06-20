@@ -19,7 +19,7 @@
   },
   "servers": [
     {
-      "url": "http://127.0.0.1:4000"
+      "url": "http://127.0.0.1:4000/api"
     }
   ],
   "tags": [
@@ -58,6 +58,14 @@
     {
       "name":"Specialitie",
       "description":"Specialitie Operation"
+    },
+    {
+      "name":"Module",
+      "description":"CRUD operation for Module"
+    },
+    {
+      "name":"Level",
+      "description":"CRUD operation for level"
     }
   ],
   "paths": {
@@ -266,14 +274,11 @@
         "tags": ["Enterprises"],
         "summary": "add a list of enterprises",
         "requestBody": {
-          "description": "provide an array of objects that contain the list of enterprises information",
+          "description": "Fields to create",
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/enterprise"
-                }
+                "$ref": "#/components/schemas/enterprise"
               }
             }
           }
@@ -494,15 +499,13 @@
       "post": {
         "tags": ["Users"],
         "summary": "add a list of users",
+      
         "requestBody": {
-          "description": "provide an array of objects that contain the list of collaborators information",
+          "description": "Fields to create",
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/User"
-                }
+                "$ref": "#/components/schemas/User"
               }
             }
           }
@@ -648,6 +651,31 @@
             "bearerAuth": []
           }
         ]
+      }
+    },
+    "/change-status-user/{userId}":{
+      "post":{
+        "tags":["Users"],
+        "summary":"Change user status",
+        "parameters":[
+          {
+            "name":"userId",
+            "in":"path",
+            "description":"the user id",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "responses":{
+          "200":{
+            "description":"status changed successfully"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        }
       }
     },
     "/enterprise/users/{enterpriseId}": {
@@ -1320,13 +1348,15 @@
             }
           }
         ],
-        "requestBody": {
-          "description": "provide an object that contain departements",
-          "content": {
+        "requestBody":{
+          "description":"provide an object that contain the Departements",
+          "content":{
             "application/json": {
               "schema": {
-                "type": "string",
-                "$ref": "#/components/schemas/Departement"
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Departement"
+                }
               }
             }
           }
@@ -2683,7 +2713,7 @@
         ]
       }
     },
-    "/create-specialitie/{enterpriseId}":{
+    "/add-specialities/{enterpriseId}/{departementId}":{
       "post":{
         "tags":["Specialitie"],
         "summary":"create a specialitie",
@@ -2696,14 +2726,26 @@
             "schema":{
               "type":"string"
             }
+          },
+          {
+            "name":"departementId",
+            "in":"path",
+            "description":"the departementId",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
           }
         ],
         "requestBody":{
           "description":"provide an object that contain the specialitie",
           "content":{
-            "application/json":{
-              "schema":{
-                "$ref":"#/components/schemas/specialite"
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/specialite"
+                }
               }
             }
           }
@@ -2729,37 +2771,7 @@
         ]
       }
     },
-    "/get-all-specialities-with-departement/{departementId}":{
-      "get":{
-        "tags":["Specialitie"],
-        "summary":"get all specialities with the departementId",
-        "parameters":[
-          {
-            "name":"departementId",
-            "in":"path",
-            "description":"the departementId",
-            "required":true,
-            "schema":{
-              "type":"string"
-            }
-          }
-        ],
-        "responses":{
-          "200":{
-            "description":"the specialities"
-          },
-          "500":{
-            "description":"Internal Server Error"
-          }
-        },
-        "security":[
-          {
-            "bearerAuth":[]
-          }
-        ]
-      }
-    },
-    "/get-all-specialities-with-enterprise/{enterpriseId}":{
+    "/get-enterprise-specialities/{enterpriseId}":{
       "get":{
         "tags":["Specialitie"],
         "summary":"get all specialities with the enterpriseId",
@@ -2789,8 +2801,410 @@
         ]
       }
     },
-    "/get-one-specialitie/{specialityId}":{
-       
+    "/get-speciality/{specialitiId}":{
+       "get":{
+        "tags":["Specialitie"],
+        "summary":"get one speciality",
+        "parameters":[
+          {
+            "name":"specialitiId",
+            "in":"path",
+            "description":"the specialityId",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "responses":{
+          "200":{
+            "description":"the Speciality"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        }
+       }
+    },
+    "/update-speciality/{specialityId}":{
+      "patch":{
+        "tags":["Specialitie"],
+        "summary":"update speciality",
+        "parameters":[
+          {
+            "name":"specialityId",
+            "in":"path",
+            "description":"the specialityId",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "requestBody":{
+          "description":"provide an object that contain the speciality",
+          "content":{
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/specialite"
+              }
+            }
+          }
+        },
+        "responses":{
+          "200":{
+            "description":"the speciality updated successfully"
+          },
+          "404":{
+            "description":"the speciality not found"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        },
+        "security":[
+          {
+            "bearerAuth":[]
+          }
+        ]
+      }
+    },
+    "/delete-speciality/{specialitiId}":{
+      "delete":{
+        "tags":["Specialitie"],
+        "summary":"delete speciality",
+        "parameters":[
+          {
+            "name":"specialitiId",
+            "in":"path",
+            "description":"the specialitiId",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "responses":{
+          "200":{
+            "description":"the speciality deleted successfully"
+          },
+          "404":{
+            "description":"speciality not found"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        },
+        "security":[
+          {
+            "bearerAuth":[]
+          }
+        ]
+      }
+    },
+    "/add-modules/{enterpriseId}":{
+      "post":{
+        "tags":["Module"],
+        "summary":"create a module",
+        "parameters":[
+          {
+            "name":"enterpriseId",
+            "in":"path",
+            "description":"the enterpriseId",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "requestBody":{
+          "description":"provide an object that contain the module",
+          "content":{
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/module"
+                }
+              }
+            }
+          }
+        },
+        "responses":{
+          "200":{
+            "description":"Module added successfully"
+          },
+          "404":{
+            "description":"Enterprise not found"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        }
+      }
+    },
+    "/get-enterprise-module/{enterpriseId}":{
+      "get":{
+        "tags":["Module"],
+        "summary":"get all modules with the enterpriseId",
+        "parameters":[
+          {
+            "name":"enterpriseId",
+            "in":"path",
+            "description":"the enterpriseId",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "responses":{
+          "200":{
+            "description":"all modules getted successfully"
+          },
+          "404":{
+            "description":"the enterprise id not found"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        }
+      }
+    },
+    "/get-module/{moduleId}":{
+      "get":{
+        "tags":["Module"],
+        "summary":"get one module",
+        "parameters":[
+          {
+            "name":"moduleId",
+            "in":"path",
+            "description":"the moduleId",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "responses":{
+          "200":{
+            "description":"the module"
+          },
+          "404":{
+            "description":"the module not found"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        }
+      }
+    },
+    "/update-module/{moduleId}":{
+      "patch":{
+        "tags":["Module"],
+        "summary":"update module",
+        "parameters":[
+          {
+            "name":"moduleId",
+            "in":"path",
+            "description":"the moduleId",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "requestBody":{
+          "description":"provide an object that contain the module",
+          "content":{
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/module"
+              }
+            }
+          }
+        },
+        "responses":{
+          "200":{
+            "description":"the module updated successfully"
+          },
+          "404":{
+            "description":"the module not found"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        }
+      }
+    },
+    "/delete-module/{moduleId}":{
+      "delete":{
+        "tags":["Module"],
+        "summary":"delete module",
+        "parameters":[
+          {
+            "name":"moduleId",
+            "in":"path",
+            "description":"the moduleId",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "responses":{
+          "200":{
+            "description":"the module deleted successfully"
+          },
+          "404":{
+            "description":"the module not found"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        }
+      }
+    },
+    "/add-levels":{
+      "post":{
+        "tags":["Level"],
+        "summary":"create a level",
+        "requestBody":{
+          "description":"provide an object that contain the level",
+          "content":{
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/level"
+                }
+              }
+            }
+          }
+        },
+        "responses":{
+          "200":{
+            "description":"Level added successfully"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        }
+      }
+    },
+    "/get-enterprise-levels/{enterpriseId}":{
+      "get":{
+        "tags":["Level"],
+        "summary":"get all levels with the enterpriseId",
+        "parameters":[
+          {
+            "name":"enterpriseId",
+            "in":"path",
+            "description":"the enterpriseId",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "responses":{
+          "200":{
+            "description":"All levels"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        }
+      }
+    },
+    "/get-level/{levelId}":{
+      "get":{
+        "tags":["Level"],
+        "summary":"get one level",
+        "parameters":[
+          {
+            "name":"levelId",
+            "in":"path",
+            "description":"the levelId",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "responses":{
+          "200":{
+            "description":"the level"
+          },
+          "404":{
+            "description":"the level not found"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        }
+      }
+    },
+    "/update-level/{levelId}":{
+      "patch":{
+        "tags":["Level"],
+        "summary":"update level",
+        "parameters":[
+          {
+            "name":"levelId",
+            "in":"path",
+            "description":"the levelId",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "requestBody":{
+          "description":"provide an object that contain the level",
+          "content":{
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/level"
+              }
+            }
+          }
+        },
+        "responses":{
+          "200":{
+            "description":"the level is updated successfully"
+          },
+          "500":{
+            "description":"Internal server error"
+          }
+        }
+      }
+    },
+    "/delete-level/{levelId}":{
+      "delete":{
+        "tags":["Level"],
+        "summary":"delete level",
+        "parameters":[
+          {
+            "name":"levelId",
+            "in":"path",
+            "description":"the levelId",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "responses":{
+          "200":"the level is deleted successfully"
+        },
+        "404":{
+          "description":"the level not found"
+        },
+        "500":{
+          "description":"Internal server error"
+        }
+      }
     }
   },
   "components": {
@@ -2809,6 +3223,40 @@
           }
         }
       },
+      "module":{
+        "required":[],
+        "type":"object",
+        "properties":{
+          "name":{
+            "type":"string",
+            "example":"module"
+          },
+          "coefficient":{
+            "type":"string",
+            "example":"10"
+          },
+          "credit":{
+            "type":"string",
+            "example":"10"
+          },
+          "departementId":{
+            "type":"string",
+            "example":"645bc30b7ce1ae3726e53eb1"
+          },
+          "specialityId":{
+            "type":"string",
+            "example":"645bc30b7ce1ae3726e53eb1"
+          },
+          "subjectId":{
+            "type":"string",
+            "example":"645bc30b7ce1ae3726e53eb1"
+          },
+          "levelId":{
+            "type":"string",
+            "example":"645bc30b7ce1ae3726e53eb1"
+          }
+        }
+      },
       "specialite":{
         "required":[],
         "type":"object",
@@ -2817,10 +3265,14 @@
             "type":"string",
             "example":"specialite"
           },
-          "enterpriseId":{
-            "type":"string",
-            "example":"0221541854851"
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["6471c77982abe61c66b6266b"]
           }
+          
         }
       },
       "password-reset-request": {
@@ -2830,6 +3282,27 @@
           "email": {
             "type": "string",
             "example": "firas.djebbi@proservices-training-company.com"
+          }
+        }
+      },
+      "level":{
+        "required":[],
+        "type":"object",
+        "properties":{
+          "name":{
+            "type":"string",
+            "example":"level"
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "6471c77982abe61c66b6266b"
+            }
+          },
+          "enterpriseId":{
+            "type":"string",
+            "example":"645bc30b7ce1ae3726e53eb1"
           }
         }
       },
@@ -2850,6 +3323,34 @@
           "name": {
             "type": "string",
             "example": "proservices"
+          },
+          "email":{
+            "type":"string",
+            "example":"djebbi.firas@esprit.tn"
+          },
+          "phone":{
+            "type":"string",
+            "example":"4541556545"
+          },
+          "description":{
+            "type":"string",
+            "example":"description"
+          },
+          "ManagerFirstName":{
+            "type":"string",
+            "example":"firas"
+          },
+          "ManagerLastName":{
+            "type":"string",
+            "example":"firas"
+          },
+          "ManagerEmail":{
+            "type":"string",
+            "example":"djebbidd.firas@esprit.tn"
+          },
+          "ManagerPhone":{
+            "type":"string",
+            "example":"4541556545"
           },
           "serialNumber": {
             "type": "string",
@@ -2942,6 +3443,7 @@
         "required": [],
         "type": "object",
         "properties": {
+          
           "firstName": {
             "type": "string",
             "example": "Aziz"
@@ -3232,6 +3734,21 @@
               "64634ca83a41609475179243",
               "64634cc53a41609475179245"
             ]
+          },
+          "specialities":{
+            "type":"array",
+            "example":[
+             "64612b05f6ad2a9f533793fe",
+             "64612b05f6ad2a9f533793fe" 
+            ]
+          },
+          "moduleIds":{
+            "type":"string",
+            "example":"645bc30b7ce1ae3726e53eb1"
+          },
+          "departements":{
+            "type":"array",
+            "example":["645fb299d8a7416cc9d99463"]
           }
         }
       },

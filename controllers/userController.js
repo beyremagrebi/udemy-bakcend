@@ -347,97 +347,64 @@ const addResponsable = async (req, res, next) => {
  */
 const addCollaborator = async (req, res, next) => {
   try {
-    const users = req.body;
+    const user = req.body; // Assuming req.body.user contains the user object
 
-    // Check for duplicate emails
-    const userEmails = users.map((user) => user.email);
-
-    const existingEmails = await User.find({
-      email: { $in: userEmails },
-    }).distinct("email");
-
-    const duplicates = existingEmails.filter((email) =>
-      userEmails.includes(email)
-    );
-
-    if (duplicates.length > 0) {
+    // Check for duplicate email
+    const existingUser = await User.findOne({ email: user.email });
+    if (existingUser) {
       return res.status(400).json({
-        message: `Emails already used: ${duplicates.join(", ")}`,
+        message: `Email ${user.email} is already in use.`,
       });
     }
 
-    // Check for valid enterprise IDs
-    const enterpriseIds = users.map((user) => user.enterprise.toString());
+    // Check for valid enterprise ID
+    const enterprise = await Enterprise.findById(user.enterprise);
+    if (!enterprise) {
+      return res.status(404).json({
+        message: `The enterprise with ID ${user.enterprise} does not exist.`,
+      });
+    }
 
-    for (let i = 0; i < enterpriseIds.length; i++) {
-      const enterprise = await Enterprise.findById(enterpriseIds[i]);
-      if (!enterprise) {
-        return res.status(404).json({
-          message: `The enterprise with ID ${enterpriseIds[i]} does not exist.`,
-        });
+    if (user.subjects) {
+      const subjectsIds = user.subjects.map((subjectId) =>
+       new mongoose.Types.ObjectId(subjectId)
+      );
+
+      for (const subjectId of subjectsIds) {
+        const subject = await Subject.findById(subjectId);
+        if (!subject) {
+          continue;
+        }
       }
     }
 
-    const subjectsIds = users
-      .filter((user) => user.subjects) // Filter out users without subjects
-      .map((user) => user.subjects.toString());
-
-    for (let i = 0; i < subjectsIds.length; i++) {
-      const subject = await Subject.findById(subjectsIds[i]);
-      if (!subject) {
-        continue;
-      }
+    // Generate a new code for student users if necessary
+    let codeResponsableb = "";
+    if (user.role === "student" && !user.codeResponsable) {
+      codeResponsableb = uuidv4();
     }
 
-    // Create user objects and save to database
-    const savedUsers = await Promise.all(
-      users.map(async (user) => {
-        const { hashedPassword, plainPassword } = await generatePasswordHashed(
-          8,
-          20
-        );
-        const code = uuidv4();
-
-        let codeResponsableb;
-        if (user.role === "student" && user.codeResponsable) {
-          // Find and delete the user with the provided codeResponsable
-          codeResponsableb = await User.findOneAndUpdate(
-            { codeResponsable: user.codeResponsable },
-            { $unset: { codeResponsable: 1 } },
-            { new: true }
-          );
-        } else if (user.role === "student" && !user.codeResponsable) {
-          // Generate a new code for student users
-          codeResponsableb = code;
-        }
-
-        if (!codeResponsableb && user.codeResponsable) {
-          // Check if codeResponsable exists
-          return res.status(400).json({ message: "Invalid Code" });
-        }
-
-        // Create a new user
-        const newUser = {
-          ...user,
-          enterprise: new mongoose.Types.ObjectId(
-            enterpriseIds.find((ent) => ent === user.enterprise).toString()
-          ),
-          password: hashedPassword,
-          plainPassword: plainPassword,
-          codeResponsable: user.codeResponsableb ? "" : code,
-          responsableType: user.role === "student" ? "B2C" : undefined,
-          subjects: user.subjects || null,
-        };
-
-        return newUser;
-      })
+    const { hashedPassword, plainPassword } = await generatePasswordHashed(
+      8,
+      20
     );
+    // Create a new user
+    const newUser = {
+      ...user,
+      enterprise: new mongoose.Types.ObjectId(user.enterprise),
+      password: hashedPassword,
+      imageUrl: req.file ? path.join(path.basename(req.file.filename)) : "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg",
+      plainPassword: plainPassword,
+      codeResponsable: codeResponsableb,
+      responsableType: user.role === "student" ? "B2C" : undefined,
+      subjects: user.subjects || [],
+    };
 
-    const data = await User.insertMany(savedUsers);
-    const usersWithPassword = savedUsers.map((user) => ({
-      password: user.plainPassword,
-    })); // add plain text password to the response
-
+    const data = await User.create(newUser); 
+    const AddPassword = {
+      ...data,
+      plainPassword: plainPassword,
+    }
     const transporter = nodemailer.createTransport({
       service: "Gmail",
       auth: {
@@ -445,52 +412,48 @@ const addCollaborator = async (req, res, next) => {
         pass: process.env.EMAIL_PASS,
       },
     });
-    const emailPromises = savedUsers.map(async (user) => {
-      const mailOptions = {
-        from: process.env.EMAIL_ADDRESS,
-        to: user.email,
-        subject: "Welcome to Our Platform",
-        html: `<html>
-        <body>
-          <p>Dear ${user.lastName},</p>
-          <p>Welcome to our platform!</p>
-          <p>Your account has been created successfully.</p>
-          <p>Your password is: <strong>${user.plainPassword}</strong></p>
-         ${
-           user.role === "student" && !req.body.codeResponsable
-             ? `
-      <p>
-        Your code is: <strong>${user.codeResponsable}</strong>
-      </p>
-      `
-             : ""
-         }
-          <p>Thank you,</p>
-          <p>The Platform Team</p>
-        </body>
-      </html>`, // Email body
-      };
+    console.log(user.lastName)
 
-      // Send the email
-      return transporter.sendMail(mailOptions);
-    });
+    const mailOptions = {
+      from: process.env.EMAIL_ADDRESS,
+      to: user.email,
+      subject: "Welcome to Our Platform",
+      html: `<html>
+      <body>
+        <p>Dear ${user.lastName},</p>
+        <p>Welcome to our platform!</p>
+        <p>Your account has been created successfully.</p>
+        <p>Your password is: <strong>${AddPassword.plainPassword}</strong></p>
+        ${
+          user.role === "student" && !user.codeResponsable
+            ? `
+    <p>
+      Your code is: <strong>${codeResponsableb}</strong>
+    </p>
+    `
+            : ""
+        }
+        <p>Thank you,</p>
+        <p>The Platform Team</p>
+      </body>
+    </html>`, // Email body
+    };
 
-    // Wait for all emails to be sent
-    await Promise.all(emailPromises);
+    // Send the email
+    await transporter.sendMail(mailOptions);
 
-    // Update corresponding enterprises with new user IDs
-    for (let i = 0; i < enterpriseIds.length; i++) {
-      const ent = await Enterprise.findByIdAndUpdate(
-        { _id: enterpriseIds[i] },
-        { $push: { users: data[i]._id } },
-        { new: true }
-      );
-    }
-    if (subjectsIds.length > 0) {
-      for (let i = 0; i < subjectsIds.length; i++) {
+    // Update corresponding enterprise with the new user ID
+    await Enterprise.findByIdAndUpdate(
+      { _id: user.enterprise },
+      { $push: { users: data._id } },
+      { new: true }
+    );
+
+    if (user.subjects) {
+      for (const subjectId of user.subjects) {
         await Subject.findByIdAndUpdate(
-          { _id: subjectsIds[i] },
-          { $push: { instructors: data[i]._id } },
+          { _id: subjectId },
+          { $push: { instructors: data._id } },
           { new: true }
         );
       }
@@ -502,9 +465,9 @@ const addCollaborator = async (req, res, next) => {
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
-    
   }
 };
+
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-student-in-specific-responsable/:responsableId
@@ -674,6 +637,72 @@ const updateUserPassword = async (req, res, next) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
+
+const changeStatusUser = async(req,res) =>{
+  const {userId} = req.params
+  try {
+    const user = await User.findById(userId)
+    const transporter = nodemailer.createTransport({
+      // Configure your email provider settings
+      service: "Gmail",
+      auth: {
+        user: process.env.EMAIL_ADDRESS,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+    if(user.etat === "active"){
+      user.etat = "desactive"
+      await user.save()
+      const sendMail = {
+        from: process.env.EMAIL_ADDRESS,
+        to: user.email,
+        subject: "Welcome to the platform",
+        html: `<html>
+          <body>
+            <p>Dear ${user.lastName},</p>
+            <p>Welcome to our platform!</p>
+            <p>Your account has been Desactivated</p>
+            <p>please talk to the admin!</p>
+          </body>
+        </html>`,
+      } 
+      transporter.sendMail(sendMail, (error, info) => {
+        if (error) {
+          console.error("Error sending email to student user:", error);
+        } else {
+          console.log("Email sent to student user:", info.response);
+        }
+      })
+
+    }else if(user.etat === "desactive"){
+      user.etat = "active"
+      await user.save()
+      const sendMail = {
+        from: process.env.EMAIL_ADDRESS,
+        to: user.email,
+        subject: "Welcome to the platform",
+        html: `<html>
+          <body>
+            <p>Dear ${user.lastName},</p>
+            <p>Welcome to our platform!</p>
+            <p>Your account has been Activated</p>
+            <p>Enjoy!</p>
+          </body>
+        </html>`,
+      }
+      transporter.sendMail(sendMail, (error, info) => {
+        if (error) {
+          console.error("Error sending email to student user:", error);
+        } else {
+          console.log("Email sent to student user:", info.response);
+        }
+      })
+    }
+    res.status(200).json(user)
+  } catch (error) {
+    res.status(500).json({message:error.message})
+  }
+}
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 /**
@@ -927,7 +956,7 @@ const getResponsableByType = async (req, res) => {
     // Filter the enterprise's users array to include only those with a matching responsableType
     const data = enterprise.users.filter((user) => {
       // Check that user.responsableType is defined before comparing it to responsableType
-      if (user.responsableType && user.responsableType === responsableType) {
+      if (user.responsableType && user.responsableType === responsableType) { // BTC || BTB
         return true;
       } else {
         return false;
@@ -1726,6 +1755,28 @@ const getAllInvitationbyReceiver = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+const getUserFriends = async(req,res) =>{
+  const {userId} = req.params;
+  try {
+      // Find the user by ID and populate the 'friends' field with additional information
+      const user = await User.findById(userId)
+        .populate({
+          path: "friends",
+          select: "firstName lastName email imageUrl",
+        })
+        .exec();
+  
+      // If the user is not found, return a 404 error
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+  
+      // Return the user's friends
+      res.status(200).json(user.friends);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+}
 /**
  * Adds a post to an enterprise's posts array
  * @author Aziz guennichi
@@ -1794,4 +1845,6 @@ module.exports = {
   getInvitationBySender,
   getAllInvitationbyReceiver,
   addPostInEnterprise,
+  getUserFriends,
+  changeStatusUser
 };

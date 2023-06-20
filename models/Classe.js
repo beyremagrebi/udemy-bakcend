@@ -8,6 +8,10 @@ const classeSchema = new mongoose.Schema({
   matiers: [{ type: mongoose.Types.ObjectId, ref: "Subject" }],
   classrooms: [{type: mongoose.Types.ObjectId, ref: "Salle" }],
   enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
+  specialitie: { type: mongoose.Types.ObjectId, ref: "speciality" },
+  level:{type: mongoose.Types.ObjectId, ref: "Level"},
+  abilityMaximum:{type:String},
+  year:{type:String}
 });
 
 module.exports = mongoose.model("Classe", classeSchema, "classes", { strict: false });

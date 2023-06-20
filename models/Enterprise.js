@@ -38,6 +38,11 @@ const enterpriseSchema = new Schema({
   paymentState: { type: String }, // pending - paid - unpaid
   postCode: { type: String },
   city: { type: String },
+  ManagerFirstName:{type:String},
+  ManagerLastName:{type:String},
+  ManagerPhone:{type:String},
+  ManagerEmail:{type:String},
+  ManagerOccupation:{type:String},
   enterpriseAdmin: { type: mongoose.Types.ObjectId, ref: "User" }, // the company-admin id
   departements: [{ type: mongoose.Types.ObjectId, ref: "Departement" }],
   users: [{ type: mongoose.Types.ObjectId, ref: "User" }],
