@@ -1,14 +1,16 @@
 const express = require('express');
 const router = express.Router();
 
-const { addModules, getAllModules, updateModuleById, deleteModuleById } = require("../controllers/moduleControllers.js");
+const { addModules, getAllModules, updateModuleById, deleteModuleById,getOneModule } = require("../controllers/moduleControllers.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-modules
-router.post('/add-modules', addModules);
+router.post('/add-modules/:enterpriseId', addModules);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-module/:enterpriseId
 router.get("/get-enterprise-module/:enterpriseId", getAllModules);
 
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-module/:moduleId
+router.get("/get-module/:moduleId",getOneModule)
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-module/:moduleId
 router.patch("/update-module/:moduleId", updateModuleById);
 

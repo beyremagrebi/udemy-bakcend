@@ -15,53 +15,45 @@ const User = require("../models/User");
  * @throws {Error}  Handles any error occurred during execution.
  */
 const createDepartement = async (req, res, next) => {
-  // Get the department name from request body and enterprise ID from request parameters
-  const { name } = req.body;
+  // Get the department names from request body and enterprise ID from request parameters
+  const departments = req.body; // Assuming the request body is an array of department objects
+
   const { enterpriseId } = req.params; // Assuming you have the enterprise ID in the request parameters
 
   try {
-    //----------------------------------------------------- user Authorization
-    // const admin = await User.findById(req.user._id);
-    // if (
-    //   !admin ||
-    //   (admin.role !== "superAdmin" &&
-    //     admin.role !== "admin" &&
-    //     admin.role !== "editor")
-    // ) {
-    //   return res.status(401).json({ message: "unauthorized" });
-    // }
-    // Find the corresponding enterprise and push the department ID to the departements array
+    // Find the corresponding enterprise
     const enterprise = await Enterprise.findById(enterpriseId);
     // If the enterprise is not found, return a 404 error
     if (!enterprise) {
       return res.status(404).json({ message: "Enterprise not found" });
-    } else if (
-      enterprise.type === "ecolePrimaire" ||
-      enterprise.type === "ecoleSecondaire" ||
-      enterprise.type === "ecoleTertiaire" ||
-      enterprise.type === "cresh" ||
-      enterprise.type === "centreDeFormation"
-    ) {
-      return res.status(401).json({ message: "unauthorized" });
     }
-    // Create a new department
-    const departement = new Departement({
-      name,
-    });
-    // Save the department
-    const saveDepartement = await departement.save();
 
-    enterprise.departements.push(saveDepartement._id);
+    // Create an array to store the created departments
+    const createdDepartments = [];
+
+    // Iterate over the department objects and create new departments
+    for (const departmentData of departments) {
+      const department = new Departement({
+        name: departmentData.name,
+        enterprise: enterpriseId
+      });
+      const savedDepartment = await department.save();
+      createdDepartments.push(savedDepartment);
+    }
+
+    // Update the enterprise's departments array with the IDs of the saved departments
+    enterprise.departements.push(...createdDepartments.map(department => department._id));
     await enterprise.save();
-    // Return the saved department
-    res.status(201).json(saveDepartement);
+
+    // Return the created departments
+    res.status(201).json(createdDepartments);
   } catch (error) {
     // Pass the error to the next middleware
-    res
-      .status(500)
-      .json({ message: "Internal server error", error: error.message });
+    res.status(500).json({ message: "Internal server error", error: error.message });
   }
 };
+
+
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/all-departements
 /**

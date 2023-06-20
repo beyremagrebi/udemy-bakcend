@@ -5,6 +5,8 @@ const Enterprise = require("../models/Enterprise");
 const Matiere = require("../models/Subject");
 const User = require("../models/User");
 const Chat = require("../models/Chat");
+const Speciality = require("../models/Speciality");
+const Level = require("../models/Level");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classe ( to be deleted )
 const addClasse = async (req, res, next) => {
@@ -76,14 +78,21 @@ const addClasses = async (req, res, next) => {
     // (todo : authorization part...)
 
     const enterpriseId = req.user["enterprise"];
-
     let invalidMatiereIds = new Set();
     let invalidInstructorIds = new Set(), validInstructorIds = new Set();
     let invalidStudentIds = new Set(), validStudentIds = new Set();
-
+    
     for (const classe of classes) {
+      const specialitie = await Speciality.findById(classe["specialitie"]);
+      if(!specialitie)continue;
+      const level = await Level.findById(classe["level"]);
+      if(!level){
+        return res.status(404).json({message:"Level not found"})
+      }
       const name = classe["name"];
       const type = classe["type"];
+      const abilityMaximum = classe["abilityMaximum"];
+      const year = classe["year"];
       // skip the classes with invalid names or types
       if (!name || !type || name.length < 2 || type.length < 5) {
         continue;
@@ -92,7 +101,7 @@ const addClasses = async (req, res, next) => {
       const instructors = classe["instructors"];
       const matiers = classe["matiers"];
 
-      const newClasse = new Classe({ name, type, enterpriseId });
+      const newClasse = new Classe({ name, type, enterpriseId,abilityMaximum,year,specialitie,level });
       await newClasse.save();
 
       if (matiers) {
@@ -148,6 +157,12 @@ const addClasses = async (req, res, next) => {
       }
 
       await newClasse.save();
+      if(classe["specialitie"]){
+        specialitie.classes.push(newClasse["_id"]);
+        await specialitie.save()
+      }
+      level.classes.push(newClasse["_id"]);
+      await level.save()
       // Create chat for the class
 
       const users = [];

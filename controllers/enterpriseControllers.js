@@ -9,7 +9,7 @@ const { enterpriseValidator } = require('../utils/inputValidators.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 const addEnterprises = async (req, res, next) => {
-  // only the super admin - commercial is authorized to add a new enterprises... (todo : authorization part...)
+  // only the super admin - commercial is authorized to add a new enterprise... (todo: authorization part...)
   const adminId = req.user["_id"];
   try {
     // authorization part
@@ -19,70 +19,61 @@ const addEnterprises = async (req, res, next) => {
     //   return res.status(401).json({ message: 'you are unauthorized '});
     // }
 
-    const enterprises = req.body;
-    if (!Array.isArray(enterprises) || enterprises.length == 0) {
+    const enterprise = req.body;
+
+    // Return error response if the enterprise object is invalid
+    if (!enterpriseValidator(enterprise.name, enterprise.serialNumber, enterprise.email, enterprise.phone)) {
       return res.status(400).json({
-        message: "please provide an array of enterprises that you want to add ",
+        message: "Invalid enterprise input",
+        invalidData: enterprise,
       });
     }
 
-    // return error response if there is at least one invalid enterprise input or any duplicates in a must unique fileds...
-    const serialNumberSet = new Set(), emailSet = new Set();
-    for (const {name, serialNumber, email, phone} of enterprises) {
-      if (!enterpriseValidator(name, serialNumber, email, phone)) {
-        return res
-          .status(400)
-          .json({ message: "invalid enterprise inputs", invalidData: {name, serialNumber, email, phone}});
-
-      } else if (serialNumberSet.has(serialNumber) || emailSet.has(email) || (await Enterprise.findOne({serialNumber})) || (await Enterprise.findOne({email}))) {
-        const response = { message: "duplicte inputs" };
-        if(serialNumberSet.has(serialNumber)) {
-          response.serialNumber = serialNumber;
-        }
-        if(emailSet.has(email)) {
-          response.email = email;
-        }
-        return res.status(400).json(response);
-      } else {
-        serialNumberSet.add(serialNumber);
-        emailSet.add(email);
-      }
+    // Check for duplicates in unique fields (serialNumber and email)
+    if (
+      (await Enterprise.findOne({ serialNumber: enterprise.serialNumber })) ||
+      (await Enterprise.findOne({ email: enterprise.email }))
+    ) {
+      return res.status(400).json({
+        message: "Duplicate inputs",
+        serialNumber: enterprise.serialNumber,
+        email: enterprise.email,
+      });
     }
 
-    // by this point we verified that all the enterprises information (name, serialNumber, email and phone ) are valid so we add them
+    // By this point, we have verified that the enterprise information (name, serialNumber, email, and phone) is valid, so we add it
     const commercial = await User.findById(adminId);
     if (commercial) {
-      for (const enterprise of enterprises) {
-        // when we add an enterprise we should add the id of the admin that added this enterpise
-        const newEnterprise = await Enterprise.create({
-          name: enterprise["name"],
-          serialNumber: enterprise["serialNumber"],
-          addedBy: adminId,
-        });
-        console.log(newEnterprise);
-        commercial.addedEnterprises.push(newEnterprise["_id"].toString());
-        await commercial.save();
-      }
+      // When adding an enterprise, we should add the ID of the admin that added this enterprise
+      const newEnterprise = await Enterprise.create({
+        logoUrl:req.file ? path.join(path.basename(req.file.filename)) : "https://media.licdn.com/dms/image/D4D22AQEmsZwhand0lQ/feedshare-shrink_800/0/1683061981152?e=1687996800&v=beta&t=XLtFnDeETpV4_zHOQO774oqfmED9jPwA_Ayd8bY_3SE",
+        addedBy: adminId,
+        ...enterprise
+      });
+
+      console.log(newEnterprise);
+      commercial.addedEnterprises.push(newEnterprise["_id"].toString());
+      await commercial.save();
     } else {
-      return res.status(400).json({ message: "invalid commercial id" });
+      return res.status(400).json({ message: "Invalid commercial ID" });
     }
 
     return res.status(201).json({
-      message: "all the new entreprises added successfully...",
+      message: "The new enterprise added successfully",
       data: {
-        addedEnterprises: enterprises,
+        addedEnterprise: enterprise,
       },
     });
   } catch (error) {
-    if (error["code"] === 11000) {
+    if (error.code === 11000) {
       return res.status(401).json({
         message:
-          "there is an entreprise that have the same value of the serial number field",
+          "There is an enterprise that has the same value for the serial number field",
       });
     }
     console.log(error);
     res.status(500).json({
-      message: error["message"],
+      message: error.message,
     });
   }
 };

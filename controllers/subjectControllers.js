@@ -4,32 +4,60 @@ const Subject = require("../models/Subject.js");
 const Enterprise = require("../models/Enterprise.js");
 const Classe = require("../models/Classe.js");
 const User = require("../models/User.js");
+const Speciality = require('../models/Speciality.js')
+const _Module = require('../models/_Module.js')
+const Departement = require("../models/Departement.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
+/**
+ * Endpoint for adding a new subject.
+ * @author Firas & Aziz
+ * @param {object} req - The request object.
+ * @param {object} res - The response object.
+ * @param {function} next - The next middleware function.
+ */
 const addSubject = async (req, res, next) => {
-
   try {
-    // (todo : authorization part...)
-
+    // (todo: authorization part...)
+    // Get data from request body
     const name = req.body['name'];
     const coeff = req.body['coeff'];
     const status = req.body['status']; // boolean value
     const instructors = req.body['instructors'];
     const classes = req.body['classes'];
     const enterpriseId = req.user['enterprise'];
+    // Find specialities, modules and departements based on IDs in request body
+    const specialityIds = req.body['specialities']; // Array of speciality IDs
+    const specialities = await Speciality.find({ _id: { $in: specialityIds } });
 
+    const moduleIds = req.body['modules']; // Array of module IDs
+    const _module = await _Module.findById(moduleIds);
+   
 
-
-    const newSubject = new Subject({ name, coeff, status, enterpriseId });
+    const departementIds = req.body['departements']; // Array of departement IDs
+    const departements = await Departement.find({ _id: { $in: departementIds } });
+    // Create new subject object
+    const newSubject = new Subject({
+      name,
+      coeff,
+      status,
+      enterpriseId,
+      classes,
+      instructors,
+      specialities,
+      module:moduleIds,
+      departements,
+    });
+    // Save new subject to database
     await newSubject.save();
-
+    
+    // Add new subject to relevant classes, instructors, specialities, and departements
     const invalidClassesIds = new Set();
-    if(classes) {
-      for(const classeId of classes) {
+    if (classes) {
+      for (const classeId of classes) {
         const classe = await Classe.findById(classeId);
-        if(classe) {
-          newSubject.classes.push(classeId);
+        if (classe) {
           classe.matiers.push(newSubject['_id']);
           await classe.save();
         } else {
@@ -39,29 +67,58 @@ const addSubject = async (req, res, next) => {
     }
 
     const invalidInstructorsIds = new Set();
-    if(instructors) {
-      for(const instructorId of instructors) {
+    if (instructors) {
+      for (const instructorId of instructors) {
         const instructor = await User.findById(instructorId);
-        if(instructor) {
-          newSubject.instructors.push(instructorId);
-          instructor.matiers.push(newSubject['_id']);
+        if (instructor) {
+          instructor.subjects.push(newSubject['_id']);
           await instructor.save();
         } else {
           invalidInstructorsIds.add(instructorId);
         }
       }
     }
+    if(departements){
+      for(const departementId of departements){
+        const departement = await Departement.findById(departementId)
+        if(departement){
+          departement.subjects.push(newSubject['_id'])
+          await departement.save()
+        }
+      }
+    }
+    if(specialities){
+      for(const specialityId of specialities){
+        const speciality = await Speciality.findById(specialityId)
+        if(speciality){
+          speciality.subjects.push(newSubject['_id'])
+          await speciality.save()
+        }
+      }
+    }
+    if(_module){
+   const modullee = await _Module.findById(moduleIds)
+    if(modullee){
+      modullee.subjects.push(newSubject['_id'])
+      await modullee.save()
+    }
+    }
 
     await newSubject.save();
-    return res.status(200).json({message: "subject added successfully...", invalidClassesIds: Array.from(invalidClassesIds), invalidInstructorsIds: Array.from(invalidInstructorsIds)});
-
+    // Return success response
+    return res.status(200).json({
+      message: "Subject added successfully...",
+      invalidClassesIds: Array.from(invalidClassesIds),
+      invalidInstructorsIds: Array.from(invalidInstructorsIds),
+    });
   } catch (error) {
-    console.log(error.message);
+    // Return error response
+    console.log(error);
     res.status(500).json({
       message: error.message,
     });
   }
-}
+};
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subjects

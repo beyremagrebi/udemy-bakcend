@@ -6,7 +6,7 @@ const { upload } = require("../utils/multer.js");
 const verifyToken = require("../middlewares/guardAuth.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
-router.post("/add-entreprises", verifyToken, addEnterprises);
+router.post("/add-entreprises", verifyToken,upload.single("logoUrl"), addEnterprises);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-enterprise-with-company-admin
 router.post(

@@ -31,6 +31,8 @@ const {
   getInvitationBySender,
   getAllInvitationbyReceiver,
   addPostInEnterprise,
+  getUserFriends,
+  changeStatusUser
 } = require("../controllers/userController");
 const { upload } = require("../utils/multer");
 const User = require("../models/User");
@@ -39,7 +41,7 @@ const User = require("../models/User");
 router.post("/add-entreprise-admin", addEntrepriseAdmin);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
-router.post("/add-users", addCollaborator);
+router.post("/add-users",upload.single("imageUrl"), addCollaborator);
 //---------------------------------------add-student-in-specific-responsable
 router.post(
   "/add-student-in-specific-responsable/:responsableId",
@@ -47,6 +49,9 @@ router.post(
 );
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 router.post("/add-responsable", addResponsable);
+
+// change etat
+router.post("/change-status-user/:userId", changeStatusUser);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 router.get("/enterprise/users/:enterpriseId", getAllUsers);
@@ -101,4 +106,5 @@ router.patch("/add-post-enterprise/:enterpriseId", addPostInEnterprise);
 // Assuming you are using Express.js
 router.get("/sender-invitations/:senderId", getInvitationBySender);
 router.get("/receiver-invitations/:receiverId", getAllInvitationbyReceiver);
+router.get("/get-friends/:userId",getUserFriends)
 module.exports = router;
