@@ -2,25 +2,24 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
 const userSchema = new Schema({
-  firstName: { type: String },
-  lastName: { type: String },
-  gender: { type: String, enum: ["male", "female"] },
-  birthday: { type: String }, // { type: Date }
+  firstName: { type: String, required: true, minlength: 2, maxlength: 30 },
+  lastName: { type: String, required: true, minlength: 2, maxlength: 30 },
+  gender: { type: String, enum: ["male", "female", "other"], required: true },
+  birthday: { type: Date },
   birthPlace: { type: String },
-  email: { type: String },
-  phoneNumber: { type: String },
-  secondaryPhoneNumber: { type: String },
-  address: { type: String },
+  email: { type: String, required: true, maxlength: 50 },
+  phoneNumber: { type: String, required: true, minlength: 8, maxlength: 16 },
+  secondaryPhoneNumber: { type: String, minlength: 2, maxlength: 16 },
+  address: { type: String, maxlength: 50},
   imageUrl: {
     type: String,
     required: true,
-    default:
-      "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg",
+    default: "default-avatar-icon.jpg",
   },
   occupation: { type: String },
   password: { type: String },
-  stateZip: { type: String },
-  comment: { type: String }, // this comment field is a b2c responsable user specification IT IS DIFFIRENT FROM THE COMMENTS ARRAY FIELD BLOW
+  zipCode: { type: String, minlength: 4, maxlength: 4 },
+  comment: { type: String, maxlength: 250 }, // this comment field is a b2c responsable user specification IT IS DIFFIRENT FROM THE COMMENTS ARRAY FIELD BLOW
   enterprise: { type: mongoose.Types.ObjectId, ref: "Enterprise" }, // it represent a reference to the entreprise that this user belongs to
   /**
    * the most important field that will identifiy the role of the user
@@ -46,7 +45,7 @@ const userSchema = new Schema({
       "editor", // 1..N
       "instructor", // 1..N
       "student", // 1..N
-      "responsable", // 1..N (responsable for a group of student)
+      "responsable", // 1..N (responsable for a group of student) (b2b or b2c)
     ],
     required: true,
   },
@@ -55,7 +54,7 @@ const userSchema = new Schema({
   codeResponsable: { type: String },
   responsable: { type: mongoose.Types.ObjectId, ref: "User" },
   responsableType: { type: String, enum: ["B2B", "B2C"] },
-  siteWeb: { type: String },
+  siteWeb: { type: String, maxlength: 100 },
   datePaiement: { type: Date },
   dateProchainPaiment: { type: Date },
   montant: { type: String },
@@ -66,15 +65,14 @@ const userSchema = new Schema({
     enum: ["enAttente", "active", "desactive"],
     default: "enAttente",
   },
-  // responsable: { type: mongoose.Types.ObjectId, ref: "Responsable" }, TOBE MODIFIED...
   country: { type: String },
   city: { type: String },
-  cin: { type: String },
-  passeport: { type: String },
+  cin: { type: String, minlength: 8, maxlength: 8 },
+  passeport: { type: String, maxlength: 30 },
   bank: { type: String },
-  cnssNumber: { type: String },
+  cnssNumber: { type: String, maxlength: 30 },
   firstLogin: { type: Number, required: true, default: 0 },
-  rib: { type: String },
+  rib: { type: String, maxlength: 30 },
   posts: [],
   likes: [],
   comments: [{ type: mongoose.Types.ObjectId, ref: "Comment" }],
@@ -95,6 +93,7 @@ const userSchema = new Schema({
 
   //-----------------------------------------------------------------------mobile-special-fields
   fcmToken: { type: String }, //a mobile device token used to identify the user's device
-});
+  files: [{ type: String }]
+}, { timestamps: true });
 
 module.exports = mongoose.model("User", userSchema, "users", { strict: false });

@@ -1,11 +1,11 @@
 const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
+const fs = require("fs");
 const nodemailer = require("nodemailer");
 const path = require('path')
 const User = require("../models/User.js");
 const Enterprise = require("../models/Enterprise.js");
 const generatePasswordHashed = require("../utils/generatePassword.js");
-const { enterpriseValidator } = require('../utils/inputValidators.js');
+const { enterpriseValidator, enterpriseValidateDefinedValues } = require('../utils/inputValidators.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 const addEnterprises = async (req, res, next) => {
@@ -275,28 +275,36 @@ const updateEnterpriseById = async (req, res, next) => {
     }
 
     // the comming list of ObjectId is with this format "objectId1,objectId2,objectId3"  we should transform it to an array ["objectId1", "objectId2", "objectId3"]
+    if(!enterpriseValidateDefinedValues(req.body)) {
+      if(req.file) {
+        fs.unlink(req.file.path, (err) => {
+          if (!err) console.log(`${req.file.path} was deleted`);
+        });
+      }
 
-    // todo -------------------------------------------- input validation part
-    if(!enterpriseValidator(req.body.name, req.body.serialNumber, req.body.email, req.body.phone)) {
       return res.status(400).json({message: "invalid enterprise update inputs"});
     }
 
 
-    delete req.body["serialNumber"];
+    delete req.body["serialNumber"]; // no one for the moment have the right to update of the serialNumber
     req.body["users"] = req.body["users"] && req.body["users"].split(",");
     req.body["posts"] = req.body["posts"] && req.body["posts"].split(",");
 
-    const enterprise = await Enterprise.findByIdAndUpdate(req.params["id"], req.body);
-
     if (req.file) {
-      enterprise.logoUrl = req.file.filename;
-      await enterprise.save();
+      req.body.logoUrl = req.file.filename;
     }
+
+    await Enterprise.findByIdAndUpdate(req.params["id"], req.body);
 
     res.status(200).json({ message: "enterprise updated successfully" });
   } catch (error) {
-    console.log(error)
-    res.status(500).json({ message: "Internal server error" });
+    console.log(error);
+    if(req.file) {
+      fs.unlink(req.file.path, (err) => {
+        if (!err) console.log(`${req.file.path} was deleted`);
+      });
+    }
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 

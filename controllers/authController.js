@@ -96,9 +96,7 @@ const logout = async (req, res, next) => {
 const refreshAccessToken = (req, res, next) => {
   // get a new access token endpoint
   try {
-    const refreshToken =
-      req.headers["authorization"] &&
-      req.headers["authorization"].split(" ")[1];
+    const refreshToken = req.headers["authorization"] && req.headers["authorization"].split(" ")[1];
     if (!refreshToken) {
       return res.status(401).json({
         message: "you are unauthenticated",
@@ -123,6 +121,7 @@ const refreshAccessToken = (req, res, next) => {
           expiresIn: "15m",
         });
         res.status(200).json({
+          refreshToken,
           accessToken,
           message: "access token refreshed successfully",
         });
