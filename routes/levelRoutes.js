@@ -4,7 +4,7 @@ const router = express.Router();
 const { addLevels, getAllLevels, updateLevelById, deleteLevelById,getOneLevel } = require('../controllers/levelControllers.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-levels
-router.post('/add-levels', addLevels);
+router.post('/add-levels/:speciality', addLevels);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-levels/:enterpriseId
 router.get("/get-enterprise-levels/:enterpriseId", getAllLevels);

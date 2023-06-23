@@ -55,3 +55,8 @@ const fileFilter = (req, file, cb) => { console.log("multer middleware file filt
   }
 };
 exports.upload = multer({ storage: storage, fileFilter: fileFilter });
+/* 
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit (in bytes)
+  },
+*/ 

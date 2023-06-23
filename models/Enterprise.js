@@ -13,17 +13,19 @@ const enterpriseSchema = new Schema({
     default:
       "https://media.licdn.com/dms/image/D4D22AQEmsZwhand0lQ/feedshare-shrink_800/0/1683061981152?e=1687996800&v=beta&t=XLtFnDeETpV4_zHOQO774oqfmED9jPwA_Ayd8bY_3SE",
   },
-  type: {
+  type: [{
     type: String,
     enum: [
       "cresh",
+      "jardinDenfent",
       "ecolePrimaire",
-      "ecoleSecondaire",
+      "college",
+      "lycee",
       "faculty",
       "centreDeFormation",
     ],
     required: true
-  },
+  }],
   siteWeb: { type: String },
   paymentDate: { type: String }, // datePaiement
   nextPaymentDate: { type: String }, // dateProchainPaiment

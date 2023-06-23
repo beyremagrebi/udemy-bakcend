@@ -90,7 +90,7 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
 
     const companyAdminInfos = req.body; // enterprise and company admin information
 
-    let enterpriseName = null, enterpriseSerialNumber = null, firstName = null, lastName = null, email = null, phone = null, address = null, imageUrl = null, stateZip = null;
+    let enterpriseName = null, enterpriseSerialNumber = null,enterpriseEmail = null, firstName = null, lastName = null, email = null, phone = null, address = null, imageUrl = null, stateZip = null;
     let siteWeb = null, montant = null, referenceFacture = null, matriculeFiscal = null, etat = null, city = null, cin = null, bank = null, cnssNumber = null, rib = null, addedBy = req.user["_id"];
 
     // return error response if there is at least one invalid enterprise input or any duplicates in a must unique fileds...
@@ -100,6 +100,7 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
       // enterprise (company) essential data
       enterpriseName = companyAdminInfo["enterpriseName"];
       enterpriseSerialNumber = companyAdminInfo["enterpriseSerialNumber"];
+      enterpriseEmail = companyAdminInfo["enterpriseEmail"];
       // company admin essential data
       firstName = companyAdminInfo["firstName"];
       lastName = companyAdminInfo["lastName"];
@@ -136,6 +137,7 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
       // enterprise (company) essential data
       enterpriseName = companyAdminInfo["enterpriseName"];
       enterpriseSerialNumber = companyAdminInfo["enterpriseSerialNumber"];
+      enterpriseEmail = companyAdminInfo["enterpriseEmail"];
       // company admin essential data
       firstName = companyAdminInfo["firstName"];
       lastName = companyAdminInfo["lastName"];
@@ -155,7 +157,7 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
       cnssNumber = companyAdminInfo["cnssNumber"];
       rib = companyAdminInfo["rib"];
 
-      newEnterprises.push(await new Enterprise({ name: enterpriseName, serialNumber: enterpriseSerialNumber, email, phone, addedBy }).save());
+      newEnterprises.push(await new Enterprise({ name: enterpriseName, serialNumber: enterpriseSerialNumber, email:enterpriseEmail, phone, addedBy }).save());
 
       // retrive the id of the new inserted enterprise
       const enterpriseId = newEnterprises[newEnterprises.length - 1]["_id"] && newEnterprises[newEnterprises.length - 1]["_id"].toString();
@@ -207,13 +209,22 @@ const getAllEnterprises = async (req, res, next) => {
     // if(!admin || (admin.role !== 'super-admin' && admin.role !== 'commercial')) {
     //   return res.status(401).json({ message: 'you are unauthorized '});
     // }
-    const enterprises = await Enterprise.find();
+    const enterprises = await Enterprise.find().populate(
+     {
+       path: "enterpriseAdmin",
+       select: "firstName lastName email imageUrl"
+     }
+    ).populate({
+      path: "addedBy",
+      select: "firstName lastName email imageUrl"
+    });
     res.status(200).json(enterprises);
   } catch (error) {
     console.log(error["message"]);
     res.status(500).json({ message: "internal server error" });
   }
 };
+
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise/:id
 const getEnterpriseById = async (req, res, next) => {
@@ -240,7 +251,15 @@ const getEnterpriseById = async (req, res, next) => {
     //   return res.status(401).json({ message: 'you are unauthorized'});
     // }
 
-    const enterprise = await Enterprise.findById(req.params["id"]);
+    const enterprise = await Enterprise.findById(req.params["id"]).populate(
+      {
+        path: "enterpriseAdmin",
+        select: "firstName lastName email imageUrl"
+      }
+     ).populate({
+       path: "addedBy",
+       select: "firstName lastName email imageUrl"
+     });
 
     if (enterprise) {
       return res.status(200).json(enterprise);

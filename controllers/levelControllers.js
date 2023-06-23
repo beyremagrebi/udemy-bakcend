@@ -1,4 +1,5 @@
 const Level = require('../models/Level.js');
+const Speciality = require('../models/Speciality.js')
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-levels
 /**
@@ -15,6 +16,7 @@ const addLevels = async (req, res, next) => {
         // todo authorization part...
         // Get levels array from request body
         const levels = req.body;
+        const speciality = await Speciality.findById(req.params.speciality)
         
         // data validation loop...
         if(!levels || !Array.isArray(levels) || levels.length === 0) {
@@ -29,8 +31,12 @@ const addLevels = async (req, res, next) => {
         const addedLevels = new Array();
         for(const level of levels) {
             const newLevel = new Level(level);
+            speciality && speciality.levels.push(newLevel)
+            await speciality.save()
+            newLevel.specility.push(speciality._id)
             addedLevels.push(await newLevel.save());
         }
+    
 
         return res.status(200).json({message: 'Level added sucessfully', addedLevels});
 

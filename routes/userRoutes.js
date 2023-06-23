@@ -41,7 +41,7 @@ const User = require("../models/User");
 router.post("/add-entreprise-admin", addEntrepriseAdmin);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
-router.post("/add-users",upload.single("imageUrl"), addCollaborator);
+router.post("/add-users", addCollaborator);
 //---------------------------------------add-student-in-specific-responsable
 router.post(
   "/add-student-in-specific-responsable/:responsableId",
