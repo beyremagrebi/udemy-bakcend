@@ -67,7 +67,7 @@ const addEntrepriseAdmin = async (req, res, next) => {
     // Generate a hashed password and a plain password
     const { hashedPassword, plainPassword } = await generatePasswordHashed(
       8,
-      20
+      50
     );
     // Create a new User instance
     const newUser = new User({
@@ -170,7 +170,7 @@ const addResponsable = async (req, res, next) => {
     // Generate a hashed password and a plain password
     const { hashedPassword, plainPassword } = await generatePasswordHashed(
       8,
-      20
+      50
     );
     const code = uuidv4();
 
@@ -258,7 +258,7 @@ const addResponsable = async (req, res, next) => {
             existingEmails.push(student.email);
           } else {
             const { hashedPassword, plainPassword } =
-              await generatePasswordHashed(8, 20);
+              await generatePasswordHashed(8, 50);
             const studentUser = new User({
               firstName: student.firstName,
               lastName: student.lastName,
@@ -283,7 +283,7 @@ const addResponsable = async (req, res, next) => {
         const savedStudentUsers = await Promise.all(
           studentUsers.map(async (user) => {
             const { hashedPassword, plainPassword } =
-              await generatePasswordHashed(8, 20);
+              await generatePasswordHashed(8, 50);
             user.password = hashedPassword;
             user.plainPassword = plainPassword;
             return user.save();
@@ -347,64 +347,97 @@ const addResponsable = async (req, res, next) => {
  */
 const addCollaborator = async (req, res, next) => {
   try {
-    const user = req.body; // Assuming req.body.user contains the user object
+    const users = req.body;
 
-    // Check for duplicate email
-    const existingUser = await User.findOne({ email: user.email });
-    if (existingUser) {
+    // Check for duplicate emails
+    const userEmails = users.map((user) => user.email);
+
+    const existingEmails = await User.find({
+      email: { $in: userEmails },
+    }).distinct("email");
+
+    const duplicates = existingEmails.filter((email) =>
+      userEmails.includes(email)
+    );
+
+    if (duplicates.length > 0) {
       return res.status(400).json({
-        message: `Email ${user.email} is already in use.`,
+        message: `Emails already used: ${duplicates.join(", ")}`,
       });
     }
 
-    // Check for valid enterprise ID
-    const enterprise = await Enterprise.findById(user.enterprise);
-    if (!enterprise) {
-      return res.status(404).json({
-        message: `The enterprise with ID ${user.enterprise} does not exist.`,
-      });
-    }
+    // Check for valid enterprise IDs
+    const enterpriseIds = users.map((user) => user.enterprise.toString());
 
-    if (user.subjects) {
-      const subjectsIds = user.subjects.map((subjectId) =>
-       new mongoose.Types.ObjectId(subjectId)
-      );
-
-      for (const subjectId of subjectsIds) {
-        const subject = await Subject.findById(subjectId);
-        if (!subject) {
-          continue;
-        }
+    for (let i = 0; i < enterpriseIds.length; i++) {
+      const enterprise = await Enterprise.findById(enterpriseIds[i]);
+      if (!enterprise) {
+        return res.status(404).json({
+          message: `The enterprise with ID ${enterpriseIds[i]} does not exist.`,
+        });
       }
     }
 
-    // Generate a new code for student users if necessary
-    let codeResponsableb = "";
-    if (user.role === "student" && !user.codeResponsable) {
-      codeResponsableb = uuidv4();
+    const subjectsIds = users
+      .filter((user) => user.subjects) // Filter out users without subjects
+      .map((user) => user.subjects.toString());
+
+    for (let i = 0; i < subjectsIds.length; i++) {
+      const subject = await Subject.findById(subjectsIds[i]);
+      if (!subject) {
+        continue;
+      }
     }
 
-    const { hashedPassword, plainPassword } = await generatePasswordHashed(
-      8,
-      20
+    // Create user objects and save to database
+    const savedUsers = await Promise.all(
+      users.map(async (user) => {
+        const { hashedPassword, plainPassword } = await generatePasswordHashed(
+          8,
+          50
+        );
+        const code = uuidv4();
+
+        let codeResponsableb;
+        if (user.role === "student" && user.codeResponsable) {
+          // Find and delete the user with the provided codeResponsable
+          codeResponsableb = await User.findOneAndUpdate(
+            { codeResponsable: user.codeResponsable },
+            { $unset: { codeResponsable: 1 } },
+            { new: true }
+          );
+        } else if (user.role === "student" && !user.codeResponsable) {
+          // Generate a new code for student users
+          codeResponsableb = code;
+        }
+
+        if (!codeResponsableb && user.codeResponsable) {
+          // Check if codeResponsable exists
+          return res.status(400).json({ message: "Invalid Code" });
+        }
+
+        // Create a new user
+        const newUser = {
+          ...user,
+          enterprise: new mongoose.Types.ObjectId(
+            enterpriseIds.find((ent) => ent === user.enterprise).toString()
+          ),
+          password: hashedPassword,
+          plainPassword: plainPassword,
+          codeResponsable: user.codeResponsableb ? "" : code,
+          responsableType: user.role === "student" ? "B2C" : null,
+          subjects: user.subjects || null,
+        };
+
+        return newUser;
+      })
     );
-    // Create a new user
-    const newUser = {
-      ...user,
-      enterprise: new mongoose.Types.ObjectId(user.enterprise),
-      password: hashedPassword,
-      imageUrl: req.file ? path.join(path.basename(req.file.filename)) : "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg",
-      plainPassword: plainPassword,
-      codeResponsable: codeResponsableb,
-      responsableType: user.role === "student" ? "B2C" : undefined,
-      subjects: user.subjects || [],
-    };
 
-    const data = await User.create(newUser); 
-    const AddPassword = {
-      ...data,
-      plainPassword: plainPassword,
-    }
+    const data = await User.insertMany(savedUsers);
+    const usersWithPassword = savedUsers.map((user) => ({
+      password: user.plainPassword,
+    })); // add plain text password to the response
+
     const transporter = nodemailer.createTransport({
       service: "Gmail",
       auth: {
@@ -412,48 +445,52 @@ const addCollaborator = async (req, res, next) => {
         pass: process.env.EMAIL_PASS,
       },
     });
-    console.log(user.lastName)
+    const emailPromises = savedUsers.map(async (user) => {
+      const mailOptions = {
+        from: process.env.EMAIL_ADDRESS,
+        to: user.email,
+        subject: "Welcome to Our Platform",
+        html: `<html>
+        <body>
+          <p>Dear ${user.lastName},</p>
+          <p>Welcome to our platform!</p>
+          <p>Your account has been created successfully.</p>
+          <p>Your password is: <strong>${user.plainPassword}</strong></p>
+         ${
+           user.role === "student" && !req.body.codeResponsable
+             ? `
+      <p>
+        Your code is: <strong>${user.codeResponsable}</strong>
+      </p>
+      `
+             : ""
+         }
+          <p>Thank you,</p>
+          <p>The Platform Team</p>
+        </body>
+      </html>`, // Email body
+      };
 
-    const mailOptions = {
-      from: process.env.EMAIL_ADDRESS,
-      to: user.email,
-      subject: "Welcome to Our Platform",
-      html: `<html>
-      <body>
-        <p>Dear ${user.lastName},</p>
-        <p>Welcome to our platform!</p>
-        <p>Your account has been created successfully.</p>
-        <p>Your password is: <strong>${AddPassword.plainPassword}</strong></p>
-        ${
-          user.role === "student" && !user.codeResponsable
-            ? `
-    <p>
-      Your code is: <strong>${codeResponsableb}</strong>
-    </p>
-    `
-            : ""
-        }
-        <p>Thank you,</p>
-        <p>The Platform Team</p>
-      </body>
-    </html>`, // Email body
-    };
+      // Send the email
+      return transporter.sendMail(mailOptions);
+    });
 
-    // Send the email
-    await transporter.sendMail(mailOptions);
+    // Wait for all emails to be sent
+    await Promise.all(emailPromises);
 
-    // Update corresponding enterprise with the new user ID
-    await Enterprise.findByIdAndUpdate(
-      { _id: user.enterprise },
-      { $push: { users: data._id } },
-      { new: true }
-    );
-
-    if (user.subjects) {
-      for (const subjectId of user.subjects) {
+    // Update corresponding enterprises with new user IDs
+    for (let i = 0; i < enterpriseIds.length; i++) {
+      const ent = await Enterprise.findByIdAndUpdate(
+        { _id: enterpriseIds[i] },
+        { $push: { users: data[i]._id } },
+        { new: true }
+      );
+    }
+    if (subjectsIds.length > 0) {
+      for (let i = 0; i < subjectsIds.length; i++) {
         await Subject.findByIdAndUpdate(
-          { _id: subjectId },
-          { $push: { instructors: data._id } },
+          { _id: subjectsIds[i] },
+          { $push: { instructors: data[i]._id } },
           { new: true }
         );
       }
@@ -465,8 +502,10 @@ const addCollaborator = async (req, res, next) => {
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
+    
   }
 };
+
 
 
 
@@ -499,7 +538,7 @@ const addStudentInSpeceficResponsable = async (req, res, next) => {
       const { firstName, lastName, email } = student;
 
       // Generate a new hashed password and plain password for the student
-      const { hashedPassword, plainPassword } = generatePasswordHashed(8, 20);
+      const { hashedPassword, plainPassword } = generatePasswordHashed(8, 50);
 
       // Create a new student object with relevant properties
       const newStudent = {
@@ -535,7 +574,7 @@ const addStudentInSpeceficResponsable = async (req, res, next) => {
     for (const student of savedStudents) {
       const { hashedPassword, plainPassword } = await generatePasswordHashed(
         8,
-        20
+        50
       );
       student.password = hashedPassword;
       student.plainPassword = plainPassword;
