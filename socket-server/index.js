@@ -2,7 +2,7 @@
 const io = require("socket.io")(8800, {
   pingTimeout: 60000, // set the ping timeout to 60 seconds
   cors: {
-    origin: "http://localhost:3000", // allow connections from this origin
+    origin: "*", // allow all connections
   },
 });
 // create a Map to keep track of connected users

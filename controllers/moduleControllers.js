@@ -81,60 +81,104 @@ const addModules = async (req, res, next) => {
 
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-module/:enterpriseId
+/**
+ * Retrieve all modules for a given enterprise ID
+ * @author Aziz Guennichi
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next middleware function
+ */
 const getAllModules = async (req, res, next) => {
     try {
-        const enterpriseId = req.params['enterpriseId'];
+        // Get enterprise ID from request parameters
+        const enterpriseId = req.params.enterpriseId;
+        // Find all modules for the given enterprise ID
         const modules = await _Module.find({ enterpriseId });
+        // Return modules as a JSON response
         return res.status(200).json({ modules });
     } catch (error) {
+        // Log error message and return an internal server error response
         console.log(error.message);
         return res.status(500).json({ message: "Internal Server Error" });
     }
 };
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-module/:moduleId
+/**
+ * Get a single module by ID.
+ * @author Aziz Guennichi
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ * @returns {Object} - Express response object with either a JSON representation of the module or an error message.
+ */
 const getOneModule = async (req,res) =>{
     const {moduleId} = req.params;
     try {
+        // Find the module by its ID
         const _module = await _Module.findById(moduleId);
         _module 
+        // If the module exists, return it with a 200 status code
         ? res.status(200).json(_module) 
+        // If the module does not exist, return a 404 status code with an error message
         : res.status(404).json({message:"Module not found"})
     } catch (error) {
+        // If there was an error, return a 500 status code with an error message
         res.status(500).json({message:"Internal Server Error"})
     }
 }
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-module/:moduleId
+/**
+ * Update a module by ID.
+ * @author Aziz Guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} req.params - The parameters of the request, including the module ID.
+ * @param {string} req.params.moduleId - The ID of the module to update.
+ * @param {Object} req.body - The updated module object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ */
 const updateModuleById = async (req, res, next) => {
     try {
-        const moduleId = req.params['moduleId'];
+        // Extract the module ID and updated module object from the request.
+        const moduleId = req.params.moduleId;
         const module = req.body;
-
+      // Update the module in the database.
         await _Module.findByIdAndUpdate(moduleId, module);
-
+      // Respond with a success message.
         res.status(200).json({ message: `module with id ${moduleId} updated successfully...`});
 
     } catch (error) {
+      // Handle any errors that occur during the update process.
         console.log(error.message);
         return res.status(500).json({ message: "Internal Server Error" });
     }
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-module/:moduleId
+/**
+ * Deletes a module by its ID.
+ * @author Aziz Guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - The HTTP response object.
+ */
 const deleteModuleById = async (req, res, next) => {
     try {
-
-        const moduleId = req.params['moduleId'];
-
+      // Extract the module ID from the request parameters.
+        const moduleId = req.params.moduleId;
+      // Delete the module with the specified ID from the database.
         const { acknowledged, deletedCount } = await _Module.deleteOne({ '_id': moduleId });
-        
+        // If the module was successfully deleted, return a 201 response.
         if(acknowledged === true && deletedCount > 0) {
             return res.status(201).json({message: `level with id ${moduleId} deleted successfully`});
         } else {
+          // If the module was not deleted, return a 400 response with an appropriate error message.
             return res.status(400).json({message: `level with id ${moduleId} does not deleted ${ deletedCount === 0 && 'becouse it does not exist in our database'}`});
         }
 
     } catch (error) {
+        // Handle any errors that occur during the deletion process.
         console.log(error.message);
         return res.status(500).json({ message: "Internal Server Error" });
     }
