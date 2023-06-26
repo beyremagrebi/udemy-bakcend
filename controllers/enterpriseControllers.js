@@ -20,6 +20,7 @@ const addEnterprises = async (req, res, next) => {
     // }
 
     const enterprise = req.body;
+    const adminCompany = req.body;
 
     // Return error response if the enterprise object is invalid
     if (!enterpriseValidator(enterprise.name, enterprise.serialNumber, enterprise.email, enterprise.phone)) {
@@ -28,7 +29,12 @@ const addEnterprises = async (req, res, next) => {
         invalidData: enterprise,
       });
     }
-
+    if((await User.findOne({email:addEnterprises.email}))){
+      return res.status(400).json({
+        message: "Duplicate inputs",
+        email: addEnterprises.email
+      })
+    }
     // Check for duplicates in unique fields (serialNumber and email)
     if (
       (await Enterprise.findOne({ serialNumber: enterprise.serialNumber })) ||

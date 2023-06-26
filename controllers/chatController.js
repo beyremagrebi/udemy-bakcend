@@ -22,7 +22,7 @@ exports.createChat = async (req, res, next) => {
   var isChat = await Chat.find({
     isGroupChat: false,
     $and: [
-      { users: { $elemMatch: { $eq: req.body.id } } }, // todo req.user._id
+      { users: { $elemMatch: { $eq: req.user._id } } }, // todo req.user._id
       { users: { $elemMatch: { $eq: userId } } },
     ],
   })
@@ -67,7 +67,7 @@ exports.createChat = async (req, res, next) => {
 exports.fetchChats = async (req, res, next) => {
   // Finds all chats where user is present.
   try {
-    Chat.find({ users: { $elemMatch: { $eq: req.params.id } } }) // todo req.user._id
+    Chat.find({ users: { $elemMatch: { $eq: req.user._id } } }) // todo req.user._id
       .populate("users", "-password") // Populates the users array without password field.
       .populate("groupAdmin", "-password") // Populates the groupAdmin object without password field.
       .populate("latestMessage") // Populates the latestMessage object.
@@ -204,7 +204,7 @@ exports.removeUserFromGroup = async (req, res, next) => {
 
     // Check if the user making the request is a group admin
     const isAdmin = chat.groupAdmin.some(
-      (admin) => admin._id.toString() === req.params.adminId.toString()
+      (admin) => admin._id.toString() === req.params.adminId.toString() // todo adminId = req.user._id
     );
 
     if (!isAdmin) {

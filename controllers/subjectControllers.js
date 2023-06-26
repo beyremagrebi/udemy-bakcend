@@ -120,6 +120,20 @@ const addSubject = async (req, res, next) => {
   }
 };
 
+const sendMailToUser = async(req,res) =>{
+  const {userId} = req.params
+  try {
+    const user = await User.findById(userId)
+    if(!user){
+      return res.status(404).json({message:"User not found"})
+    }
+    const userEmail = user.email;
+    res.redirect(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(userEmail)}`);
+  
+  } catch (error) {
+    res.status(500).json(error.message) 
+  }
+}
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subjects
 const addSubjects = async (req, res, next) => {
@@ -394,4 +408,4 @@ const deleteSubjectById = async (req, res, next) => {
   }
 };
 
-module.exports = { addSubject, addSubjects, getSubjectById, getEnterpriseSubjects, updateSubject, addinstructorsToSubject, deleteSubjectById };
+module.exports = { addSubject, addSubjects,sendMailToUser, getSubjectById, getEnterpriseSubjects, updateSubject, addinstructorsToSubject, deleteSubjectById };

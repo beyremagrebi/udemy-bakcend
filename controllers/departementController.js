@@ -69,16 +69,14 @@ const getAllDepartments = async (req, res, next) => {
 
   try {
     // Find the enterprise by ID and populate the "departements" field to retrieve the departments
-    const enterprise = await Enterprise.findById(enterpriseId).populate(
-      "departements"
-    );
+    const departement = await Departement.find({enterprise: enterpriseId})
     // If the enterprise is not found, return a 404 error
-    if (!enterprise) {
+    if (!departement) {
       return res.status(404).json({ message: "Enterprise not found" });
     }
     // Get the departments from the enterprise object and return them in the response
-    const departments = enterprise.departements;
-    res.status(200).json(departments);
+ 
+    res.status(200).json(departement);
   } catch (error) {
     // If an error occurs, pass it to the next middleware function
     res

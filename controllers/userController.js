@@ -333,6 +333,7 @@ const addResponsable = async (req, res, next) => {
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
+      console.log(error)
   }
 };
 
@@ -506,8 +507,32 @@ const addCollaborator = async (req, res, next) => {
   }
 };
 
-
-
+/**
+ * Sends an email to the user with the given userId.
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @returns {Promise<void>}
+ */
+const sendMailToUser = async(req,res) =>{
+  // Extract userId from request params
+  const {userId} = req.params
+  try {
+    // Find user by userId
+    const user = await User.findById(userId)
+    if(!user){
+      // If user not found, return 404 error
+      return res.status(404).json({message:"User not found"})
+    }
+    // Get user's email
+    const userEmail = user.email;
+    // Redirect to Gmail compose email page with user's email pre-filled
+    res.redirect(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(userEmail)}`);
+  } catch (error) {
+    // If there is an error, return 500 error with error message
+    res.status(500).json(error.message) 
+  }
+}; 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-student-in-specific-responsable/:responsableId
 /**
@@ -922,7 +947,26 @@ const getUserByRole = catchAsyncError(async (req, res, next) => {
       .json({ message: "Internal server error", error: error.message });
   }
 });
-
+/**
+ * Get users by role
+ * @author Aziz Guennichi
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @returns {Object} - JSON response with users matching the given role or error message
+ */
+const getUsersByRole = async(req,res) =>{
+    // Extract role from query parameters
+  const role = req.query.role
+  try {
+        // Find users with the given role
+    const users = await User.find({role:role})
+    // Respond with the matching users
+    res.status(200).json(users)
+  } catch (error) {
+        // Respond with error message if there was an issue
+    res.status(500).json(error.message)
+  }
+}
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
 /**
  * Get users.etat === enAttente by role
@@ -1885,5 +1929,7 @@ module.exports = {
   getAllInvitationbyReceiver,
   addPostInEnterprise,
   getUserFriends,
-  changeStatusUser
+  changeStatusUser,
+  sendMailToUser,
+  getUsersByRole
 };

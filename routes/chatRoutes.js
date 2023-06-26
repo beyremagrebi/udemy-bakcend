@@ -8,11 +8,13 @@ const {
   removeUserFromGroup,
   renameGroupe,
 } = require("../controllers/chatController");
+const verifyToken = require("../middlewares/guardAuth.js");
+
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-chat
-route.post("/create-chat", createChat);
+route.post("/create-chat",verifyToken, createChat);
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-chats/:id
-route.get("/get-chats/:id", fetchChats);
+route.get("/get-chats",verifyToken, fetchChats);
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-group
 route.post("/create-group", createGroupChat);
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/rename-group/:adminId
