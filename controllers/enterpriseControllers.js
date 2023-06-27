@@ -7,6 +7,97 @@ const Enterprise = require("../models/Enterprise.js");
 const generatePasswordHashed = require("../utils/generatePassword.js");
 const { enterpriseValidator, enterpriseValidateDefinedValues } = require('../utils/inputValidators.js');
 
+
+
+const addEnterprise = async (req, res, next) => {
+  
+  try {
+    // authorization part
+    const adminId = req.user["_id"];
+    const admin = await User.findById(adminId);
+    // if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial') ) {
+    //   return res.status(401).json({ message: 'you are unauthorized '});
+    // }
+
+    const company = JSON.parse(req.body.company);
+    const companyAdmin = JSON.parse(req.body.companyAdmin);
+    const files = req.files;
+
+
+    // Return error response if the enterprise object is invalid
+    if (!enterpriseValidator(company.name, company.serialNumber, company.email, company.phone)) {
+      return res.status(400).json({
+        message: "Invalid enterprise input",
+        invalidData: company,
+      });
+    }
+
+    // Check for duplicates in unique fields (serialNumber and email)
+    if ((await Enterprise.findOne({ serialNumber: company.serialNumber })) || (await Enterprise.findOne({ email: company.email }))) {
+      return res.status(400).json({
+        message: "Duplicate inputs",
+        serialNumber: company.serialNumber,
+        email: company.email,
+      });
+    }
+    
+    // Check for company admin information validity... (todo)
+    // ...
+  
+    // new enterprise creation part ...
+    const newEnterprise = await Enterprise.create({
+      logoUrl: files && files['company.logo'] && files['company.logo'][0].filename,
+      addedBy: adminId,
+      ...company
+    });
+
+    // create the company admin
+    const { hashedPassword, plainPassword } = await generatePasswordHashed(8, 50);
+    const enterpriseAdmin = new User({
+      ...companyAdmin,
+      enterprise: newEnterprise["_id"].toString(),
+      imageUrl: files && files['companyAdmin.image'] && files['companyAdmin.image'][0].filename,
+      password: hashedPassword,
+      role: "company-admin",
+      files: files && files['companyAdmin.files'] && files['companyAdmin.files'].map(file => file.filename)
+    });
+
+    await enterpriseAdmin.save();
+
+    console.log(newEnterprise);
+    console.log(enterpriseAdmin);
+
+
+
+    // assign relation between document part...
+    admin.addedEnterprises.push(newEnterprise["_id"]);
+    await admin.save();
+
+    
+
+    return res.status(201).json({
+      message: "The new enterprise added successfully",
+      data: {
+        enterprise: newEnterprise,
+        admin: enterpriseAdmin
+      },
+    });
+
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(401).json({
+        message:
+          "There is an enterprise that has the same value for the serial number field",
+      });
+    }
+    console.log(error);
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 const addEnterprises = async (req, res, next) => {
   // only the super admin - commercial is authorized to add a new enterprise... (todo: authorization part...)
@@ -400,4 +491,5 @@ module.exports = {
   getEnterpriseById,
   updateEnterpriseById,
   deleteEnterpriseById,
+  addEnterprise
 };
