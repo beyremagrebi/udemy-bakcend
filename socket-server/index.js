@@ -1,8 +1,10 @@
+const { json } = require("body-parser");
+
 // create an instance of socket.io and configure it
 const io = require("socket.io")(8800, {
     pingTimeout: 60000, // set the ping timeout to 60 seconds
     cors: {
-        origin: "*", // allow all connections
+        origin: "*", // allow connections from this origin
     },
 });
 // create a Map to keep track of connected users
@@ -14,7 +16,7 @@ io.on("connection", (socket) => {
     socket.on("setup", (userData) => {
         // join the room with the user's id
         socket.join(userData._id);
-        console.log("userData", userData._id);
+        console.log(userData.firstName + " " + userData.lastName + " connected");
         // emit a "connected" event back to the client
         socket.emit("connected");
         // add the user to the connectedUsers map
@@ -22,12 +24,16 @@ io.on("connection", (socket) => {
             socketId: socket.id,
             status: "online",
         });
-        console.log("connected useres", connectedUsers);
+        console.log("connected users", connectedUsers);
     });
     // listen for the "join chat" event, which is emitted by the client when they join a chat room
-    socket.on("join chat", (room) => {
+    socket.on("join", (room) => {
+
         socket.join(room);
         console.log("User Joined Room: " + room);
+        //emit a joined chat event back to the client to let them know they joined the chat
+        socket.emit("joined", { room });
+
     });
     // listen for the "typing" event, which is emitted by the client when they start typing
     socket.on("typing", (room) => socket.in(room).emit("typing"));
@@ -36,14 +42,19 @@ io.on("connection", (socket) => {
 
     // listen for the "new message" event, which is emitted by the client when they send a new message
     socket.on("new message", (newMessageRecieved) => {
-        var chat = newMessageRecieved.chat;
-
-        if (!chat.users) return console.log("chat.users is not defined");
+        //decode newMessageRecieved object
+        newMessageRecieved = JSON.parse(newMessageRecieved);
+        var chat = newMessageRecieved[1];
+        newMessageRecieved = newMessageRecieved[0];
+        // check if the chat object is valid
+        if (!chat) return console.log("chat is not defined");
+        // check if the message object is valid
+        if (!newMessageRecieved) return console.log("message is not defined");
 
         // send the new message to all users in the chat except for the sender
         chat.users.forEach((user) => {
-            if (user._id == newMessageRecieved.sender._id) return;
-            socket.in(user._id).emit("message recieved", newMessageRecieved);
+            socket.in(user._id).emit("message recieved", JSON.stringify(newMessageRecieved));
+            console.log("message sent to " + user.firstName + " " + user.lastName)
         });
     });
     // listen for the "disconnect" event, which is emitted by the client when they disconnect
@@ -54,16 +65,6 @@ io.on("connection", (socket) => {
                 user.status = "offline";
                 connectedUsers.set(userId, user);
                 console.log(userId + " disconnected");
-                break;
-            }
-        }
-    });
-    // stop listening for the "setup" event when the client disconnects
-    socket.off("setup", () => {
-        console.log("User Disconnected");
-        socket.leave(userData._id);
-    });
-});                console.log(userId + " disconnected");
                 break;
             }
         }
