@@ -1,16 +1,18 @@
 const route = require("express").Router();
 const {
-  createChat,
-  createGroupChat,
-  fetchChats,
-  getUserChats,
-  addToGroup,
-  removeUserFromGroup,
-  renameGroupe,
+    createChat,
+    createGroupChat,
+    fetchChats,
+    getUserChats,
+    addToGroup,
+    removeUserFromGroup,
+    renameGroupe,
 } = require("../controllers/chatController");
+const verifyToken = require("../middlewares/guardAuth.js");
+
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-chat
-route.post("/create-chat", createChat);
+route.post("/create-chat", verifyToken, createChat);
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-chats/:id
 route.get("/get-chats/:id", fetchChats);
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-group
