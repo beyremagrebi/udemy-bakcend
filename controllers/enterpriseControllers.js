@@ -1,11 +1,102 @@
 const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
+const fs = require("fs");
 const nodemailer = require("nodemailer");
 const path = require('path')
 const User = require("../models/User.js");
 const Enterprise = require("../models/Enterprise.js");
 const generatePasswordHashed = require("../utils/generatePassword.js");
-const { enterpriseValidator } = require('../utils/inputValidators.js');
+const { enterpriseValidator, enterpriseValidateDefinedValues } = require('../utils/inputValidators.js');
+
+
+
+const addEnterprise = async (req, res, next) => {
+  
+  try {
+    // authorization part
+    const adminId = req.user["_id"];
+    const admin = await User.findById(adminId);
+    // if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial') ) {
+    //   return res.status(401).json({ message: 'you are unauthorized '});
+    // }
+
+    const company = JSON.parse(req.body.company);
+    const companyAdmin = JSON.parse(req.body.companyAdmin);
+    const files = req.files;
+
+
+    // Return error response if the enterprise object is invalid
+    if (!enterpriseValidator(company.name, company.serialNumber, company.email, company.phone)) {
+      return res.status(400).json({
+        message: "Invalid enterprise input",
+        invalidData: company,
+      });
+    }
+
+    // Check for duplicates in unique fields (serialNumber and email)
+    if ((await Enterprise.findOne({ serialNumber: company.serialNumber })) || (await Enterprise.findOne({ email: company.email }))) {
+      return res.status(400).json({
+        message: "Duplicate inputs",
+        serialNumber: company.serialNumber,
+        email: company.email,
+      });
+    }
+    
+    // Check for company admin information validity... (todo)
+    // ...
+  
+    // new enterprise creation part ...
+    const newEnterprise = await Enterprise.create({
+      logoUrl: files && files['company.logo'] && files['company.logo'][0].filename,
+      addedBy: adminId,
+      ...company
+    });
+
+    // create the company admin
+    const { hashedPassword, plainPassword } = await generatePasswordHashed(8, 50);
+    const enterpriseAdmin = new User({
+      ...companyAdmin,
+      enterprise: newEnterprise["_id"].toString(),
+      imageUrl: files && files['companyAdmin.image'] && files['companyAdmin.image'][0].filename,
+      password: hashedPassword,
+      role: "company-admin",
+      files: files && files['companyAdmin.files'] && files['companyAdmin.files'].map(file => file.filename)
+    });
+
+    await enterpriseAdmin.save();
+
+    console.log(newEnterprise);
+    console.log(enterpriseAdmin);
+
+
+
+    // assign relation between document part...
+    admin.addedEnterprises.push(newEnterprise["_id"]);
+    await admin.save();
+
+    
+
+    return res.status(201).json({
+      message: "The new enterprise added successfully",
+      data: {
+        enterprise: newEnterprise,
+        admin: enterpriseAdmin
+      },
+    });
+
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(401).json({
+        message:
+          "There is an enterprise that has the same value for the serial number field",
+      });
+    }
+    console.log(error);
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 const addEnterprises = async (req, res, next) => {
@@ -20,6 +111,7 @@ const addEnterprises = async (req, res, next) => {
     // }
 
     const enterprise = req.body;
+    const adminCompany = req.body;
 
     // Return error response if the enterprise object is invalid
     if (!enterpriseValidator(enterprise.name, enterprise.serialNumber, enterprise.email, enterprise.phone)) {
@@ -28,7 +120,12 @@ const addEnterprises = async (req, res, next) => {
         invalidData: enterprise,
       });
     }
-
+    if((await User.findOne({email:addEnterprises.email}))){
+      return res.status(400).json({
+        message: "Duplicate inputs",
+        email: addEnterprises.email
+      })
+    }
     // Check for duplicates in unique fields (serialNumber and email)
     if (
       (await Enterprise.findOne({ serialNumber: enterprise.serialNumber })) ||
@@ -90,7 +187,7 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
 
     const companyAdminInfos = req.body; // enterprise and company admin information
 
-    let enterpriseName = null, enterpriseSerialNumber = null, firstName = null, lastName = null, email = null, phone = null, address = null, imageUrl = null, stateZip = null;
+    let enterpriseName = null, enterpriseSerialNumber = null,enterpriseEmail = null, firstName = null, lastName = null, email = null, phone = null, address = null, imageUrl = null, stateZip = null;
     let siteWeb = null, montant = null, referenceFacture = null, matriculeFiscal = null, etat = null, city = null, cin = null, bank = null, cnssNumber = null, rib = null, addedBy = req.user["_id"];
 
     // return error response if there is at least one invalid enterprise input or any duplicates in a must unique fileds...
@@ -100,6 +197,7 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
       // enterprise (company) essential data
       enterpriseName = companyAdminInfo["enterpriseName"];
       enterpriseSerialNumber = companyAdminInfo["enterpriseSerialNumber"];
+      enterpriseEmail = companyAdminInfo["enterpriseEmail"];
       // company admin essential data
       firstName = companyAdminInfo["firstName"];
       lastName = companyAdminInfo["lastName"];
@@ -136,6 +234,7 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
       // enterprise (company) essential data
       enterpriseName = companyAdminInfo["enterpriseName"];
       enterpriseSerialNumber = companyAdminInfo["enterpriseSerialNumber"];
+      enterpriseEmail = companyAdminInfo["enterpriseEmail"];
       // company admin essential data
       firstName = companyAdminInfo["firstName"];
       lastName = companyAdminInfo["lastName"];
@@ -155,7 +254,7 @@ const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
       cnssNumber = companyAdminInfo["cnssNumber"];
       rib = companyAdminInfo["rib"];
 
-      newEnterprises.push(await new Enterprise({ name: enterpriseName, serialNumber: enterpriseSerialNumber, email, phone, addedBy }).save());
+      newEnterprises.push(await new Enterprise({ name: enterpriseName, serialNumber: enterpriseSerialNumber, email:enterpriseEmail, phone, addedBy }).save());
 
       // retrive the id of the new inserted enterprise
       const enterpriseId = newEnterprises[newEnterprises.length - 1]["_id"] && newEnterprises[newEnterprises.length - 1]["_id"].toString();
@@ -207,13 +306,22 @@ const getAllEnterprises = async (req, res, next) => {
     // if(!admin || (admin.role !== 'super-admin' && admin.role !== 'commercial')) {
     //   return res.status(401).json({ message: 'you are unauthorized '});
     // }
-    const enterprises = await Enterprise.find();
+    const enterprises = await Enterprise.find().populate(
+     {
+       path: "enterpriseAdmin",
+       select: "firstName lastName email imageUrl"
+     }
+    ).populate({
+      path: "addedBy",
+      select: "firstName lastName email imageUrl"
+    });
     res.status(200).json(enterprises);
   } catch (error) {
     console.log(error["message"]);
     res.status(500).json({ message: "internal server error" });
   }
 };
+
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise/:id
 const getEnterpriseById = async (req, res, next) => {
@@ -240,7 +348,15 @@ const getEnterpriseById = async (req, res, next) => {
     //   return res.status(401).json({ message: 'you are unauthorized'});
     // }
 
-    const enterprise = await Enterprise.findById(req.params["id"]);
+    const enterprise = await Enterprise.findById(req.params["id"]).populate(
+      {
+        path: "enterpriseAdmin",
+        select: "firstName lastName email imageUrl"
+      }
+     ).populate({
+       path: "addedBy",
+       select: "firstName lastName email imageUrl"
+     });
 
     if (enterprise) {
       return res.status(200).json(enterprise);
@@ -275,28 +391,36 @@ const updateEnterpriseById = async (req, res, next) => {
     }
 
     // the comming list of ObjectId is with this format "objectId1,objectId2,objectId3"  we should transform it to an array ["objectId1", "objectId2", "objectId3"]
+    if(!enterpriseValidateDefinedValues(req.body)) {
+      if(req.file) {
+        fs.unlink(req.file.path, (err) => {
+          if (!err) console.log(`${req.file.path} was deleted`);
+        });
+      }
 
-    // todo -------------------------------------------- input validation part
-    if(!enterpriseValidator(req.body.name, req.body.serialNumber, req.body.email, req.body.phone)) {
       return res.status(400).json({message: "invalid enterprise update inputs"});
     }
 
 
-    delete req.body["serialNumber"];
+    delete req.body["serialNumber"]; // no one for the moment have the right to update of the serialNumber
     req.body["users"] = req.body["users"] && req.body["users"].split(",");
     req.body["posts"] = req.body["posts"] && req.body["posts"].split(",");
 
-    const enterprise = await Enterprise.findByIdAndUpdate(req.params["id"], req.body);
-
     if (req.file) {
-      enterprise.logoUrl = req.file.filename;
-      await enterprise.save();
+      req.body.logoUrl = req.file.filename;
     }
+
+    await Enterprise.findByIdAndUpdate(req.params["id"], req.body);
 
     res.status(200).json({ message: "enterprise updated successfully" });
   } catch (error) {
-    console.log(error)
-    res.status(500).json({ message: "Internal server error" });
+    console.log(error);
+    if(req.file) {
+      fs.unlink(req.file.path, (err) => {
+        if (!err) console.log(`${req.file.path} was deleted`);
+      });
+    }
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -373,4 +497,5 @@ module.exports = {
   getEnterpriseById,
   updateEnterpriseById,
   deleteEnterpriseById,
+  addEnterprise
 };

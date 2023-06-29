@@ -28,6 +28,7 @@ const generateRandomUsers = async (number, role, enterpriseId) => {
       const newFakeUser = {
         firstName: faker.person.firstName(),
         lastName: faker.person.lastName(),
+        gender: Math.random() < .5 ? "male" : "female",
         email: faker.internet.email(),
         phoneNumber,
         address: faker.location.streetAddress(),

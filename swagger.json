@@ -837,6 +837,31 @@
         ]
       }
     },
+    "/get-user-commercial?role={commercial}":{
+      "get":{
+        "summary":"get user by role",
+        "tags":["Users"],
+        "parameters":[
+          {
+            "in":"query",
+            "name":"role",
+            "description":"role",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "responses":{
+          "200":{
+            "description":"successful operation"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        }
+      }
+    },
     "/get-user-by-role/enAttente/{enterpriseId}?role={admin}": {
       "get": {
         "tags": ["Users"],
@@ -1376,10 +1401,21 @@
         ]
       }
     },
-    "/all-departements": {
+    "/all-departements/{enterpriseId}": {
       "get": {
         "tags": ["Departement"],
         "summary": "get Departements",
+        "parameters":[
+          {
+            "name":"enterpriseId",
+            "in":"path",
+            "description":"the enterprise id",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "get a list of all Departements"
@@ -3065,10 +3101,21 @@
         }
       }
     },
-    "/add-levels":{
+    "/add-levels/{speciality}":{
       "post":{
         "tags":["Level"],
         "summary":"create a level",
+        "parameters":[
+          {
+            "name":"speciality",
+            "in":"path",
+            "description":"the speciality",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
         "requestBody":{
           "description":"provide an object that contain the level",
           "content":{
@@ -3375,6 +3422,10 @@
           "enterpriseSerialNumber": {
             "type": "string",
             "example": "13351368006"
+          },
+          "enterpriseEmail":{
+            "type": "string",
+            "example": "djebbi.firas@esprit.tn"
           },
           "firstName": {
             "type": "string",

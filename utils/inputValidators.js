@@ -6,16 +6,16 @@
  * @param {string} email
  * @param {string} phone
  */
-module.exports.enterpriseValidator = (name, serialNumber, email, phone) => {
+module.exports.enterpriseValidator = (name, serialNumber, email, phone, password) => {
     if(name === undefined || (typeof name) !== 'string' || name.length < 2 || name.length > 30 ) {
         console.log("INVALIDATE_INPUT=========name========", name);
         return false;
     }
 
-    if(serialNumber === undefined || (typeof serialNumber) !== 'string' || !(/^([a-zA-Z0-9]{8,15})$/.test(serialNumber))) {
+    if (serialNumber === undefined ||(typeof serialNumber) !== 'string' ||!(/^([a-zA-Z0-9/]{8,16})$/.test(serialNumber))) {
         console.log("INVALIDATE_INPUT==========serialNumber=======", serialNumber);
         return false;
-    }
+      }
 
     if(email === undefined || (typeof email) !== 'string' || !(/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{1,50}@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/.test(email))) {
         console.log("INVALIDATE_INPUT=========email========", email);
@@ -23,6 +23,31 @@ module.exports.enterpriseValidator = (name, serialNumber, email, phone) => {
     }
 
     if(phone === undefined || (typeof phone) !== 'string' || !(/^[0-9]{8,16}$/.test(phone))) {
+        console.log("INVALIDATE_INPUT========phone=========", phone);
+        return false;
+    }
+    return true;
+}
+
+// a second validator to validate just and only the defined key-value pairs
+// if for example the serialNumber key-value pair is undefined we dont try to validate it
+module.exports.enterpriseValidateDefinedValues = ({name, serialNumber, email, phone}) => {
+    if(name !== undefined && ((typeof name) !== 'string' || name.length < 2 || name.length > 30)) {
+        console.log("INVALIDATE_INPUT=========name========", name);
+        return false;
+    }
+
+    if(serialNumber !== undefined && ((typeof serialNumber) !== 'string' || !(/^([a-zA-Z0-9]{8,16}(\/)?)$/.test(serialNumber)))) {
+        console.log("INVALIDATE_INPUT==========serialNumber=======", serialNumber);
+        return false;
+    }
+
+    if(email !== undefined && ((typeof email) !== 'string' || !(/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{1,50}@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/.test(email)))) {
+        console.log("INVALIDATE_INPUT=========email========", email);
+        return false;
+    }
+
+    if(phone !== undefined && ((typeof phone) !== 'string' || !(/^[0-9]{8,16}$/.test(phone)))) {
         console.log("INVALIDATE_INPUT========phone=========", phone);
         return false;
     }

@@ -32,7 +32,9 @@ const {
   getAllInvitationbyReceiver,
   addPostInEnterprise,
   getUserFriends,
-  changeStatusUser
+  changeStatusUser,
+  sendMailToUser,
+  getUsersByRole
 } = require("../controllers/userController");
 const { upload } = require("../utils/multer");
 const User = require("../models/User");
@@ -41,7 +43,7 @@ const User = require("../models/User");
 router.post("/add-entreprise-admin", addEntrepriseAdmin);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
-router.post("/add-users",upload.single("imageUrl"), addCollaborator);
+router.post("/add-users", addCollaborator);
 //---------------------------------------add-student-in-specific-responsable
 router.post(
   "/add-student-in-specific-responsable/:responsableId",
@@ -107,4 +109,8 @@ router.patch("/add-post-enterprise/:enterpriseId", addPostInEnterprise);
 router.get("/sender-invitations/:senderId", getInvitationBySender);
 router.get("/receiver-invitations/:receiverId", getAllInvitationbyReceiver);
 router.get("/get-friends/:userId",getUserFriends)
+
+
+router.get("/send-mail/:userId",sendMailToUser)
+router.get("/get-user-commercial",getUsersByRole)
 module.exports = router;
