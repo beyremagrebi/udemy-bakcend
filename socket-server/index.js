@@ -1,4 +1,6 @@
-const { json } = require("body-parser");
+const sendNotificationToUser = require("./notif.js");
+require('dotenv').config();
+
 
 // create an instance of socket.io and configure it
 const io = require("socket.io")(8800, {
@@ -12,7 +14,8 @@ const connectedUsers = new Map();
 // listen for connections to the socket.io server
 io.on("connection", (socket) => {
     console.log("connected to socket.io");
-    // listen for the "setup" event, which is emitted by the client when they connect
+    console.log(process.env.FCM_SERVER_KEY)
+        // listen for the "setup" event, which is emitted by the client when they connect
     socket.on("setup", (userData) => {
         // join the room with the user's id
         socket.join(userData._id);
@@ -52,8 +55,31 @@ io.on("connection", (socket) => {
         if (!newMessageRecieved) return console.log("message is not defined");
 
         // send the new message to all users in the chat except for the sender
-        chat.users.forEach((user) => {
+        chat.users.forEach(async(user) => {
+            //if the user is the sender, skip them
+            if (user._id === newMessageRecieved.author.id) return;
             socket.in(user._id).emit("message recieved", JSON.stringify(newMessageRecieved));
+            //find the user in the connectedUsers map
+            reciever = connectedUsers.get(user._id);
+            //if the user is is offline, undefined, null or false, send them a notification
+            if ((!reciever && user.fcmToken) || reciever.status === "offline") {
+                console.log("sending notification to " + user.firstName + " " + user.lastName)
+                    //send the notification
+                const result = await sendNotificationToUser(
+                    newMessageRecieved.author.firstName + " " + newMessageRecieved.author.lastName + " sent you a message",
+                    newMessageRecieved.text,
+                    user.fcmToken,
+                    null,
+                    null,
+                    newMessageRecieved.author.imageUrl
+                );
+            }
+
+
+
+
+
+            //console log the response body
             console.log("message sent to " + user.firstName + " " + user.lastName)
         });
     });
