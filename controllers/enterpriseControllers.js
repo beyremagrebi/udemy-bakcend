@@ -8,7 +8,7 @@ const generatePasswordHashed = require("../utils/generatePassword.js");
 const { enterpriseValidator, enterpriseValidateDefinedValues } = require('../utils/inputValidators.js');
 
 
-
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 const addEnterprise = async (req, res, next) => {
   
   try {
@@ -47,6 +47,7 @@ const addEnterprise = async (req, res, next) => {
     // new enterprise creation part ...
     const newEnterprise = await Enterprise.create({
       logoUrl: files && files['company.logo'] && files['company.logo'][0].filename,
+      files: files && files['company.files'] && files['company.files'].map(file => file.filename),
       addedBy: adminId,
       ...company
     });
@@ -69,9 +70,12 @@ const addEnterprise = async (req, res, next) => {
 
 
 
-    // assign relation between document part...
+    // assign relation between documents part...
     admin.addedEnterprises.push(newEnterprise["_id"]);
     await admin.save();
+    newEnterprise.enterpriseAdmin = enterpriseAdmin._id;
+    newEnterprise.save();
+
 
     
 
@@ -98,7 +102,7 @@ const addEnterprise = async (req, res, next) => {
 };
 
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
+//DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----------POST /api/add-entreprises
 const addEnterprises = async (req, res, next) => {
   // only the super admin - commercial is authorized to add a new enterprise... (todo: authorization part...)
   const adminId = req.user["_id"];
@@ -175,7 +179,7 @@ const addEnterprises = async (req, res, next) => {
   }
 };
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-enterprise-with-company-admin
+//DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----------POST /api/add-enterprise-with-company-admin
 const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
   try {
     // authorization part
@@ -371,7 +375,7 @@ const getEnterpriseById = async (req, res, next) => {
   }
 };
 
-//------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id ( VERY SLOW ALGORITHM NEEDS OPTIMIZATION... ) TO DO @djebby
 const updateEnterpriseById = async (req, res, next) => {
   const enterpriseId = req.params["id"];
   const AUTHORIZED_ROLES = new Set(["company-admin", "admin"]);
@@ -385,32 +389,52 @@ const updateEnterpriseById = async (req, res, next) => {
       return res.status(401).json({ message: 'you are unauthorized'});
     }
 
-    if ( !mongoose.isValidObjectId(req.params["id"]) || !(await Enterprise.findById(req.params["id"])) ) {
+    const enterprise = await Enterprise.findById(req.params["id"]);
+    if ( !mongoose.isValidObjectId(req.params["id"]) || !(enterprise) ) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
       return res.status(400).json({ message: "invalid enterprise id" });
     }
 
-    // the comming list of ObjectId is with this format "objectId1,objectId2,objectId3"  we should transform it to an array ["objectId1", "objectId2", "objectId3"]
-    if(!enterpriseValidateDefinedValues(req.body)) {
-      if(req.file) {
-        fs.unlink(req.file.path, (err) => {
-          if (!err) console.log(`${req.file.path} was deleted`);
-        });
-      }
+    const company = JSON.parse(req.body.company);
+    const files = req.files;
 
+    if (!enterpriseValidateDefinedValues(req.body)) {
+      if (files) {
+        if (files['company.logo']) {
+          fs.unlink(files['company.logo'][0].path, (err) => {
+            if (!err) console.log(`${req.file.path} was deleted`);
+          });
+        }
+        
+        if (files['company.files']) {
+          files['company.files'].forEach((file) => {
+            fs.unlink(file.path, (err) => {
+              if (!err) console.log(`${req.file.path} was deleted`);
+            });
+          });
+        }
+      }
       return res.status(400).json({message: "invalid enterprise update inputs"});
     }
 
 
-    delete req.body["serialNumber"]; // no one for the moment have the right to update of the serialNumber
-    req.body["users"] = req.body["users"] && req.body["users"].split(",");
-    req.body["posts"] = req.body["posts"] && req.body["posts"].split(",");
+    delete company["serialNumber"]; // no one for the moment have the right to update of the serialNumber
+    company["users"] = company["users"] && company["users"].split(",");
+    company["posts"] = company["posts"] && company["posts"].split(",");
 
-    if (req.file) {
-      req.body.logoUrl = req.file.filename;
+    const updatedFields = {
+      ...company,
+      files: [...enterprise.files]
+    };
+
+    console.log(updatedFields.files);
+    if (files) {
+      updatedFields.logoUrl = files['company.logo'] && files['company.logo'][0].filename;
+      updatedFields.files.push(...(files['company.files'] && files['company.files'].map(file => file.filename)));
     }
 
-    await Enterprise.findByIdAndUpdate(req.params["id"], req.body);
+
+    await Enterprise.findByIdAndUpdate(req.params["id"], updatedFields);
 
     res.status(200).json({ message: "enterprise updated successfully" });
   } catch (error) {

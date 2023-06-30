@@ -10,8 +10,7 @@ const enterpriseSchema = new Schema({
   physiqualAddress: { type: String },
   logoUrl: {
     type: String,
-    default:
-      "https://media.licdn.com/dms/image/D4D22AQEmsZwhand0lQ/feedshare-shrink_800/0/1683061981152?e=1687996800&v=beta&t=XLtFnDeETpV4_zHOQO774oqfmED9jPwA_Ayd8bY_3SE",
+    default: "default-enterprise-icon.jpg",
   },
   type: [{
     type: String,
@@ -54,6 +53,7 @@ const enterpriseSchema = new Schema({
   posts: [],
   addedBy: { type: mongoose.Types.ObjectId, ref: "User" }, // the id of the `commercial` that add this enterprise
   speciality: [{ type: mongoose.Types.ObjectId, ref: "speciality" }],
+  files: [{ type: String }]
 }, { timestamp: true });
 
 module.exports = mongoose.model("Enterprise", enterpriseSchema, "enterprises", {

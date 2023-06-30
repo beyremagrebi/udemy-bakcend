@@ -9,7 +9,7 @@ const verifyToken = require("../middlewares/guardAuth.js");
 // router.post("/add-entreprises", verifyToken,upload.single("logoUrl"), addEnterprises);
 router.post("/add-enterprise",
 verifyToken,
-upload.fields([{ name: 'company.logo', maxCount: 1 }, { name: "companyAdmin.image", maxCount: 1}, { name: 'companyAdmin.files', maxCount: 8 }]),
+upload.fields([{ name: 'company.logo', maxCount: 1 }, { name: "company.files", maxCount: 15}, { name: "companyAdmin.image", maxCount: 1}, { name: 'companyAdmin.files', maxCount: 15 }]),
 addEnterprise);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-enterprise-with-company-admin
@@ -29,7 +29,7 @@ router.get("/get-enterprise/:id", getEnterpriseById);
 router.patch(
   "/update-enterprise/:id",
   verifyToken,
-  upload.single("logoUrl"),
+  upload.fields([{ name: "company.logo", maxCount: 1 }, { name: "company.files", maxCount: 15}]),
   updateEnterpriseById
 );
 
