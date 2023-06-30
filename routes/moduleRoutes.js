@@ -2,19 +2,19 @@ const express = require('express');
 const router = express.Router();
 
 const { addModules, getAllModules, updateModuleById, deleteModuleById,getOneModule } = require("../controllers/moduleControllers.js");
-
+const verifyToken = require("../middlewares/guardAuth.js");
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-modules
-router.post('/add-modules/:enterpriseId', addModules);
+router.post('/add-modules/:enterpriseId',verifyToken, addModules);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-module/:enterpriseId
-router.get("/get-enterprise-module/:enterpriseId", getAllModules);
+router.get("/get-enterprise-module/:enterpriseId",verifyToken, getAllModules);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-module/:moduleId
-router.get("/get-module/:moduleId",getOneModule)
+router.get("/get-module/:moduleId",verifyToken, getOneModule)
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-module/:moduleId
-router.patch("/update-module/:moduleId", updateModuleById);
+router.patch("/update-module/:moduleId",verifyToken, updateModuleById);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-module/:moduleId
-router.delete("/delete-module/:moduleId", deleteModuleById);
+router.delete("/delete-module/:moduleId",verifyToken, deleteModuleById);
 
 module.exports = router;

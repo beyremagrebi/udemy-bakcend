@@ -2,21 +2,21 @@ const express = require('express');
 const router = express.Router();
 
 const { addLevels, getAllLevels, updateLevelById, deleteLevelById,getOneLevel } = require('../controllers/levelControllers.js');
-
+const verifyToken = require("../middlewares/guardAuth.js")
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-levels
-router.post('/add-levels/:speciality', addLevels);
+router.post('/add-levels/:speciality',verifyToken, addLevels);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-levels/:enterpriseId
-router.get("/get-enterprise-levels/:enterpriseId", getAllLevels);
+router.get("/get-enterprise-levels/:enterpriseId",verifyToken, getAllLevels);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-level/:levelId
-router.get("/get-level/:levelId", getOneLevel);
+router.get("/get-level/:levelId",verifyToken, getOneLevel);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-level/:levelId
-router.patch("/update-level/:levelId", updateLevelById);
+router.patch("/update-level/:levelId",verifyToken, updateLevelById);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-level/:levelId
-router.delete("/delete-level/:levelId", deleteLevelById);
+router.delete("/delete-level/:levelId",verifyToken, deleteLevelById);
 
 
 module.exports = router;

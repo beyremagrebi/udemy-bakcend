@@ -10,26 +10,26 @@ router.post("/add-classe", verifyToken, addClasse);
 router.post("/add-classes", verifyToken, addClasses);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-classes
-router.get("/get-enterprise-classes/:enterpriseId", getClassesByEnterpriseId);
+router.get("/get-enterprise-classes/:enterpriseId",verifyToken, getClassesByEnterpriseId);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classId
-router.patch("/update-classe/:classeId", updateClasse);
+router.patch("/update-classe/:classeId",verifyToken, updateClasse);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-classes-by-recherche/:enterpriseId/:salleId
-router.get("/get-classes-by-recherche/:enterpriseId/:salleId", getClassesBySearch); // TODO
+router.get("/get-classes-by-recherche/:enterpriseId/:salleId",verifyToken, getClassesBySearch); // TODO
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-matiers-to-classe/:classId
-router.patch("/add-subjects-to-classe/:classeId", addSubjectsToClasse);
+router.patch("/add-subjects-to-classe/:classeId",verifyToken, addSubjectsToClasse);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-instructors-to-classe/:classId
-router.patch("/add-instructors-to-classe/:classeId", addInstructorsToClasse);
+router.patch("/add-instructors-to-classe/:classeId",verifyToken, addInstructorsToClasse);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-classe/:classeId
-router.delete("/delete-classe/:classeId", deleteClasseById);
+router.delete("/delete-classe/:classeId",verifyToken, deleteClasseById);
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-salle-to-class/:classeId
-router.patch("/add-salle-to-class/:classeId",addSalleInClasse)
+router.patch("/add-salle-to-class/:classeId",verifyToken, addSalleInClasse)
 
 
 

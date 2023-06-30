@@ -11,13 +11,13 @@ const verifyToken = require("../middlewares/guardAuth");
 const route = require("express").Router();
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-salle
-route.post("/create-salle", createSalle);
+route.post("/create-salle",verifyToken, createSalle);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-sales/:departementId
-route.get("/get-sales/:departementId", getAllSallesByDepartement);
+route.get("/get-sales/:departementId",verifyToken, getAllSallesByDepartement);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-salle/:id
-route.get("/get-salle/:id", getOneSalle);
+route.get("/get-salle/:id",verifyToken, getOneSalle);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-salle/:id
 route.patch("/update-salle/:id", verifyToken, updateSalle);
