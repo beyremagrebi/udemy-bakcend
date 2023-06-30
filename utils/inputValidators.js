@@ -6,7 +6,7 @@
  * @param {string} email
  * @param {string} phone
  */
-module.exports.enterpriseValidator = (name, serialNumber, email, phone,password) => {
+module.exports.enterpriseValidator = (name, serialNumber, email, phone, password) => {
     if(name === undefined || (typeof name) !== 'string' || name.length < 2 || name.length > 30 ) {
         console.log("INVALIDATE_INPUT=========name========", name);
         return false;

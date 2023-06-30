@@ -1,12 +1,16 @@
 const express = require("express");
 const router = express.Router();
 
-const { addEnterprises, addEnterprisesWithCompanyAdmin, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById, addPostInEnterprise } = require('../controllers/enterpriseControllers.js');
+const { addEnterprises, addEnterprisesWithCompanyAdmin, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById, addPostInEnterprise, addEnterprise } = require('../controllers/enterpriseControllers.js');
 const { upload } = require("../utils/multer.js");
 const verifyToken = require("../middlewares/guardAuth.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
-router.post("/add-entreprises", verifyToken,upload.single("logoUrl"), addEnterprises);
+// router.post("/add-entreprises", verifyToken,upload.single("logoUrl"), addEnterprises);
+router.post("/add-enterprise",
+verifyToken,
+upload.fields([{ name: 'company.logo', maxCount: 1 }, { name: "companyAdmin.image", maxCount: 1}, { name: 'companyAdmin.files', maxCount: 8 }]),
+addEnterprise);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-enterprise-with-company-admin
 router.post(
