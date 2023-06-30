@@ -418,9 +418,9 @@ const updateEnterpriseById = async (req, res, next) => {
     }
 
 
-    delete company["serialNumber"]; // no one for the moment have the right to update of the serialNumber
-    company["users"] = company["users"] && company["users"].split(",");
-    company["posts"] = company["posts"] && company["posts"].split(",");
+    // delete company["serialNumber"]; // no one for the moment have the right to update of the serialNumber
+    // company["users"] = company["users"] && company["users"].split(",");
+    // company["posts"] = company["posts"] && company["posts"].split(",");
 
     const updatedFields = {
       ...company,
@@ -430,7 +430,7 @@ const updateEnterpriseById = async (req, res, next) => {
     console.log(updatedFields.files);
     if (files) {
       updatedFields.logoUrl = files['company.logo'] && files['company.logo'][0].filename;
-      updatedFields.files.push(...(files['company.files'] && files['company.files'].map(file => file.filename)));
+      updatedFields.files.push(...((files['company.files'] ?? []).map(file => file.filename)));
     }
 
 
