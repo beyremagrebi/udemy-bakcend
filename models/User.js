@@ -34,66 +34,70 @@ const userSchema = new Schema({
    * - "student" wich represent a student in an entreprise
    * - "responsable" wich represent responsable for group of students he can be a responsable of type (B2C or B2B)
    */
-
-  role: {
-    type: String,
-    enum: [
-      "super-admin", // 1
-      "commercial", // 1..N
-      "company-admin", // 1
-      "admin", // 1..N
-      "editor", // 1..N
-      "instructor", // 1..N
-      "student", // 1..N
-      "responsable", // 1..N (responsable for a group of student) (b2b or b2c)
-    ],
-    required: true,
-  },
-  // isResponsable: { type: Boolean, required: true, default: false },
-  responsableFor: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  codeResponsable: { type: String },
-  responsable: { type: mongoose.Types.ObjectId, ref: "User" },
-  responsableType: { type: String, enum: ["B2B", "B2C"] },
-  siteWeb: { type: String, maxlength: 100 },
-  datePaiement: { type: Date },
-  dateProchainPaiment: { type: Date },
-  montant: { type: String },
-  referenceFacture: { type: String },
-  etat: {
-    type: String,
-    required: true,
-    enum: ["enAttente", "active", "desactive"],
-    default: "enAttente",
-  },
-  country: { type: String },
-  city: { type: String },
-  cin: { type: String, minlength: 8, maxlength: 8 },
-  passeport: { type: String, maxlength: 30 },
-  bank: { type: String },
-  cnssNumber: { type: String, maxlength: 30 },
-  firstLogin: { type: Number, required: true, default: 0 },
-  rib: { type: String, maxlength: 30 },
-  posts: [],
-  likes: [],
-  comments: [{ type: mongoose.Types.ObjectId, ref: "Comment" }],
-  invitations: [
-    {
-      sender: { type: mongoose.Types.ObjectId, ref: "User" },
-      receiver: { type: mongoose.Types.ObjectId, ref: "User" },
-      status: { type: String, enum: ["pending", "accepted", "rejected"] },
+    role: {
+      type: String,
+      enum: [
+        "super-admin", // 1
+        "commercial", // 1..N
+        "company-admin", // 1
+        "admin", // 1..N
+        "editor", // 1..N
+        "instructor", // 1..N
+        "student", // 1..N
+        "responsable", // 1..N (responsable for a group of student) (b2b or b2c)
+      ],
+      required: true,
     },
-  ],
-  friends: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  classes: [{ type: mongoose.Types.ObjectId, ref: "Classe" }], // in case that our user is an instructor he needs an array of the classes that he teach them...
-  classe: { type: mongoose.Types.ObjectId, ref: "Classe" }, // in case the user role is a student he need to belong to a class
-  subjects: [{ type: mongoose.Types.ObjectId, ref: "Subject" }], // matieres
+    // isResponsable: { type: Boolean, required: true, default: false },
+    responsableFor: [{ type: mongoose.Types.ObjectId, ref: "User" }],
+    codeResponsable: { type: String },
+    responsable: { type: mongoose.Types.ObjectId, ref: "User" },
+    responsableType: { type: String, enum: ["B2B", "B2C"] },
+    coporationName: { type: String },
+    coporationSerialNumber: { type: String, minlength: 8, maxlength: 16 },
+    siteWeb: { type: String, maxlength: 100 },
+    datePaiement: { type: Date },
+    dateProchainPaiment: { type: Date },
+    montant: { type: String },
+    referenceFacture: { type: String },
+    etat: {
+      type: String,
+      required: true,
+      enum: ["enAttente", "active", "desactive"],
+      default: "enAttente",
+    },
+    country: { type: String },
+    city: { type: String },
+    cin: { type: String, minlength: 8, maxlength: 8 },
+    passeport: { type: String, maxlength: 30 },
+    bank: { type: String },
+    cnssNumber: { type: String, maxlength: 30 },
+    firstLogin: { type: Number, required: true, default: 0 },
+    rib: { type: String, maxlength: 30 },
+    posts: [],
+    likes: [],
+    comments: [{ type: mongoose.Types.ObjectId, ref: "Comment" }],
+    invitations: [
+      {
+        sender: { type: mongoose.Types.ObjectId, ref: "User" },
+        receiver: { type: mongoose.Types.ObjectId, ref: "User" },
+        status: { type: String, enum: ["pending", "accepted", "rejected"] },
+      },
+    ],
+    friends: [{ type: mongoose.Types.ObjectId, ref: "User" }],
+    classes: [{ type: mongoose.Types.ObjectId, ref: "Classe" }], // in case that our user is an instructor he needs an array of the classes that he teach them...
+    classe: { type: mongoose.Types.ObjectId, ref: "Classe" }, // in case the user role is a student he need to belong to a class
+    subjects: [{ type: mongoose.Types.ObjectId, ref: "Subject" }], // matieres
 
-  //-----------------------------------------------------------------------commercial-special-fields
-  addedEnterprises: [{ type: mongoose.Types.ObjectId, ref: "Enterprise" }], // list of enterprises added by this `commercial`
+    //-----------------------------------------------------------------------commercial-special-fields
+    addedEnterprises: [{ type: mongoose.Types.ObjectId, ref: "Enterprise" }], // list of enterprises added by this `commercial`
 
-  //-----------------------------------------------------------------------mobile-special-fields
-  fcmToken: { type: String }, //a mobile device token used to identify the user's device
-  files: [{ type: String }]
-}, { timestamps: true });
+    //-----------------------------------------------------------------------mobile-special-fields
+    fcmToken: { type: String }, //a mobile device token used to identify the user's device
+
+    files: [{ type: String }],
+  },
+  { timestamps: true }
+);
 
 module.exports = mongoose.model("User", userSchema, "users", { strict: false });

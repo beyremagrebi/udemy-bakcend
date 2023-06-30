@@ -263,7 +263,7 @@ const getClassesByEnterpriseId = async (req, res, next) => {
 };
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-classes-by-recherche/:enterpriseId/:salleId
 /**
- * Retrieves classes filtered by name and salle ID for a given enterprise.
+ * @description Retrieves classes filtered by name and salle ID for a given enterprise.
  * @author Aziz Guennichi
  * @param {Object} req - Express request object.
  * @param {Object} res - Express response object.

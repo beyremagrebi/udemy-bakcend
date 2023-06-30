@@ -153,6 +153,7 @@ const addResponsable = async (req, res, next) => {
     responsableType,
     enterprise,
     codeResponsable,
+    ...user
   } = req.body;
   try {
     // Check if email already exists
@@ -199,10 +200,21 @@ const addResponsable = async (req, res, next) => {
       responsableType,
       enterprise: entrepriseExists,
       password: hashedPassword,
+      coporationName:
+        responsableType === "B2B" ? req.body.coporationName : null,
+      coporationSerialNumber:
+        responsableType === "B2B" ? req.body.coporationSerialNumber : null,
       role: "responsable",
       codeResponsable: codeResponsableb,
+      ...user,
     });
-
+    if (
+      responsableType === "B2B" &&
+      !req.body.coporationSerialNumber &&
+      !req.body.coporationName
+    ) {
+      return res.status(400).json({ message: "Invalid coporation" });
+    }
     const savedResponsable = await newResponsable.save();
 
     // Send email to the responsible user
@@ -268,6 +280,7 @@ const addResponsable = async (req, res, next) => {
               plainPassword: plainPassword,
               enterprise: savedResponsable.enterprise,
               responsable: savedResponsable._id, // Assign the ID of the responsible to the student
+              ...student,
             });
 
             studentUsers.push(await studentUser.save());
@@ -333,7 +346,7 @@ const addResponsable = async (req, res, next) => {
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
-      console.log(error)
+    console.log(error);
   }
 };
 
@@ -503,7 +516,6 @@ const addCollaborator = async (req, res, next) => {
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
-    
   }
 };
 
@@ -514,25 +526,29 @@ const addCollaborator = async (req, res, next) => {
  * @param {Object} res - The response object.
  * @returns {Promise<void>}
  */
-const sendMailToUser = async(req,res) =>{
+const sendMailToUser = async (req, res) => {
   // Extract userId from request params
-  const {userId} = req.params
+  const { userId } = req.params;
   try {
     // Find user by userId
-    const user = await User.findById(userId)
-    if(!user){
+    const user = await User.findById(userId);
+    if (!user) {
       // If user not found, return 404 error
-      return res.status(404).json({message:"User not found"})
+      return res.status(404).json({ message: "User not found" });
     }
     // Get user's email
     const userEmail = user.email;
     // Redirect to Gmail compose email page with user's email pre-filled
-    res.redirect(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(userEmail)}`);
+    res.redirect(
+      `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+        userEmail
+      )}`
+    );
   } catch (error) {
     // If there is an error, return 500 error with error message
-    res.status(500).json(error.message) 
+    res.status(500).json(error.message);
   }
-}; 
+};
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-student-in-specific-responsable/:responsableId
 /**
@@ -702,10 +718,10 @@ const updateUserPassword = async (req, res, next) => {
   }
 };
 
-const changeStatusUser = async(req,res) =>{
-  const {userId} = req.params
+const changeStatusUser = async (req, res) => {
+  const { userId } = req.params;
   try {
-    const user = await User.findById(userId)
+    const user = await User.findById(userId);
     const transporter = nodemailer.createTransport({
       // Configure your email provider settings
       service: "Gmail",
@@ -714,9 +730,9 @@ const changeStatusUser = async(req,res) =>{
         pass: process.env.EMAIL_PASS,
       },
     });
-    if(user.etat === "active"){
-      user.etat = "desactive"
-      await user.save()
+    if (user.etat === "active") {
+      user.etat = "desactive";
+      await user.save();
       const sendMail = {
         from: process.env.EMAIL_ADDRESS,
         to: user.email,
@@ -729,18 +745,17 @@ const changeStatusUser = async(req,res) =>{
             <p>please talk to the admin!</p>
           </body>
         </html>`,
-      } 
+      };
       transporter.sendMail(sendMail, (error, info) => {
         if (error) {
           console.error("Error sending email to student user:", error);
         } else {
           console.log("Email sent to student user:", info.response);
         }
-      })
-
-    }else if(user.etat === "desactive"){
-      user.etat = "active"
-      await user.save()
+      });
+    } else if (user.etat === "desactive") {
+      user.etat = "active";
+      await user.save();
       const sendMail = {
         from: process.env.EMAIL_ADDRESS,
         to: user.email,
@@ -753,20 +768,20 @@ const changeStatusUser = async(req,res) =>{
             <p>Enjoy!</p>
           </body>
         </html>`,
-      }
+      };
       transporter.sendMail(sendMail, (error, info) => {
         if (error) {
           console.error("Error sending email to student user:", error);
         } else {
           console.log("Email sent to student user:", info.response);
         }
-      })
+      });
     }
-    res.status(200).json(user)
+    res.status(200).json(user);
   } catch (error) {
-    res.status(500).json({message:error.message})
+    res.status(500).json({ message: error.message });
   }
-}
+};
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 /**
@@ -954,19 +969,19 @@ const getUserByRole = catchAsyncError(async (req, res, next) => {
  * @param {Object} res - Express response object
  * @returns {Object} - JSON response with users matching the given role or error message
  */
-const getUsersByRole = async(req,res) =>{
-    // Extract role from query parameters
-  const role = req.query.role
+const getUsersByRole = async (req, res) => {
+  // Extract role from query parameters
+  const role = req.query.role;
   try {
-        // Find users with the given role
-    const users = await User.find({role:role})
+    // Find users with the given role
+    const users = await User.find({ role: role });
     // Respond with the matching users
-    res.status(200).json(users)
+    res.status(200).json(users);
   } catch (error) {
-        // Respond with error message if there was an issue
-    res.status(500).json(error.message)
+    // Respond with error message if there was an issue
+    res.status(500).json(error.message);
   }
-}
+};
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
 /**
  * Get users.etat === enAttente by role
@@ -1039,7 +1054,8 @@ const getResponsableByType = async (req, res) => {
     // Filter the enterprise's users array to include only those with a matching responsableType
     const data = enterprise.users.filter((user) => {
       // Check that user.responsableType is defined before comparing it to responsableType
-      if (user.responsableType && user.responsableType === responsableType) { // BTC || BTB
+      if (user.responsableType && user.responsableType === responsableType) {
+        // BTC || BTB
         return true;
       } else {
         return false;
@@ -1838,28 +1854,28 @@ const getAllInvitationbyReceiver = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-const getUserFriends = async(req,res) =>{
-  const {userId} = req.params;
+const getUserFriends = async (req, res) => {
+  const { userId } = req.params;
   try {
-      // Find the user by ID and populate the 'friends' field with additional information
-      const user = await User.findById(userId)
-        .populate({
-          path: "friends",
-          select: "firstName lastName email imageUrl",
-        })
-        .exec();
-  
-      // If the user is not found, return a 404 error
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
-  
-      // Return the user's friends
-      res.status(200).json(user.friends);
+    // Find the user by ID and populate the 'friends' field with additional information
+    const user = await User.findById(userId)
+      .populate({
+        path: "friends",
+        select: "firstName lastName email imageUrl",
+      })
+      .exec();
+
+    // If the user is not found, return a 404 error
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Return the user's friends
+    res.status(200).json(user.friends);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
-}
+};
 /**
  * Adds a post to an enterprise's posts array
  * @author Aziz guennichi
@@ -1931,5 +1947,5 @@ module.exports = {
   getUserFriends,
   changeStatusUser,
   sendMailToUser,
-  getUsersByRole
+  getUsersByRole,
 };
