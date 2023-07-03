@@ -14,8 +14,7 @@ const connectedUsers = new Map();
 // listen for connections to the socket.io server
 io.on("connection", (socket) => {
     console.log("connected to socket.io");
-    console.log(process.env.FCM_SERVER_KEY)
-        // listen for the "setup" event, which is emitted by the client when they connect
+    // listen for the "setup" event, which is emitted by the client when they connect
     socket.on("setup", (userData) => {
         // join the room with the user's id
         socket.join(userData._id);
@@ -69,7 +68,7 @@ io.on("connection", (socket) => {
                     newMessageRecieved.author.firstName + " " + newMessageRecieved.author.lastName + " sent you a message",
                     newMessageRecieved.text,
                     user.fcmToken,
-                    null,
+                    "/chat/" + chat._id,
                     null,
                     newMessageRecieved.author.imageUrl
                 );

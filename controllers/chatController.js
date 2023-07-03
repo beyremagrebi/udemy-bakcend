@@ -69,16 +69,18 @@ exports.createChat = async(req, res, next) => {
 exports.fetchChats = async(req, res, next) => {
     // Finds all chats where user is present.
     try {
-        Chat.find({ users: { $elemMatch: { $eq: req.params.id } } }) // todo req.user._id
-            .populate("users", "-password") // Populates the users array without password field.
+        Chat.find({ users: { $elemMatch: { $eq: req.user._id } } }) // todo req.user._id
+            .populate("users", "firstName lastName imageUrl") // Populates the users array without password field.
             .populate("groupAdmin", "-password") // Populates the groupAdmin object without password field.
             .populate("latestMessage") // Populates the latestMessage object.
             .sort({ updatedAt: -1 }) // Sorts the chats in descending order of updatedAt field.
             .then(async(results) => {
                 results = await User.populate(results, {
-                    path: "latestMessage.sender",
-                    select: "name imageUrl email",
-                }); // Populates the sender object of latestMessage object with name, imageUrl and email fields.
+                    path: "latestMessage.author",
+                    select: "firstName lastName imageUrl",
+                });
+                //remove chats with no messages
+                results = results.filter((chat) => chat.latestMessage != null);
                 res.status(200).json(results); // Sends the results as response.
             });
     } catch (error) {

@@ -15,6 +15,16 @@ const ErrorHandler = require("../utils/ErrorHandler");
  */
 exports.getAllMessages = async(req, res, next) => {
     try {
+
+        //get the last message
+        const lastMessage = await Message.findOne({ roomId: req.params.chatId }).sort({ createdAt: -1 });
+        if (lastMessage.author._id != req.user._id) {
+            //update the readBy field if the user is not already in the readBy array
+            if (!lastMessage.readBy.includes(req.user._id)) {
+                lastMessage.readBy.push(req.user._id);
+                await lastMessage.save();
+            }
+        }
         // Find all messages in the specified chat, and populate the 'author' fields
         const message = await Message.find({ roomId: req.params.chatId })
             .populate("author", "firstName lastName imageUrl");
