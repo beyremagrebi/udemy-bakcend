@@ -1360,6 +1360,22 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
   }
 });
 
+const deletCommercial = async (req, res) => {
+  const { userId } = req.params;
+  try {
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    await user.deleteOne();
+    res.status(200).json({ message: "User deleted successfully" });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/send-invitation
 /**
  * Sends an invitation from a sender to a receiver.
@@ -2065,4 +2081,5 @@ module.exports = {
   sendMailToUser,
   getUsersByRole,
   addOneUser,
+  deletCommercial,
 };

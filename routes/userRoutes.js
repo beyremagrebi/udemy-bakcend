@@ -36,6 +36,7 @@ const {
   sendMailToUser,
   getUsersByRole,
   addOneUser,
+  deletCommercial,
 } = require("../controllers/userController");
 const { upload } = require("../utils/multer");
 const User = require("../models/User");
@@ -97,6 +98,8 @@ router.put("/password/:id", updateUserPassword);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
 router.delete("/enterprises/:enterpriseId/users/:userId", deleteUser);
+
+router.delete("/user/:userId", deletCommercial);
 
 //------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-ROUTES
 router.post("/send-invitaion", sendInvitation);
