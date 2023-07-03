@@ -34,7 +34,9 @@ const {
   getUserFriends,
   changeStatusUser,
   sendMailToUser,
-  getUsersByRole
+  getUsersByRole,
+  addOneUser,
+  deletCommercial,
 } = require("../controllers/userController");
 const { upload } = require("../utils/multer");
 const User = require("../models/User");
@@ -44,6 +46,16 @@ router.post("/add-entreprise-admin", addEntrepriseAdmin);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
 router.post("/add-users", addCollaborator);
+
+//--------
+router.post(
+  "/add-One-user",
+  upload.fields([
+    { name: "imageUrl", maxCount: 1 },
+    { name: "files", maxCount: 15 },
+  ]),
+  addOneUser
+);
 //---------------------------------------add-student-in-specific-responsable
 router.post(
   "/add-student-in-specific-responsable/:responsableId",
@@ -87,6 +99,8 @@ router.put("/password/:id", updateUserPassword);
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
 router.delete("/enterprises/:enterpriseId/users/:userId", deleteUser);
 
+router.delete("/user/:userId", deletCommercial);
+
 //------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-ROUTES
 router.post("/send-invitaion", sendInvitation);
 router.post("/accept-invitation", acceptInvitation);
@@ -97,7 +111,7 @@ router.post("/friends/remove", removeFriend);
 //------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-ROUTES
 
 router.post("/fcm/store-token", storeFCMToken);
-//--------------------------------------------Social media routes 
+//--------------------------------------------Social media routes
 router.patch("/add-post/:userId", addPost);
 router.patch("/delete-post/:postId", deletePostInUser);
 router.patch("/add-like/:userId", addLike);
@@ -108,9 +122,8 @@ router.patch("/add-post-enterprise/:enterpriseId", addPostInEnterprise);
 // Assuming you are using Express.js
 router.get("/sender-invitations/:senderId", getInvitationBySender);
 router.get("/receiver-invitations/:receiverId", getAllInvitationbyReceiver);
-router.get("/get-friends/:userId",getUserFriends)
+router.get("/get-friends/:userId", getUserFriends);
 
-
-router.get("/send-mail/:userId",sendMailToUser)
-router.get("/get-user-commercial",getUsersByRole)
+router.get("/send-mail/:userId", sendMailToUser);
+router.get("/get-user-commercial", getUsersByRole);
 module.exports = router;
