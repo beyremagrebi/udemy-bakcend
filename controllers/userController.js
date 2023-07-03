@@ -519,6 +519,122 @@ const addCollaborator = async (req, res, next) => {
   }
 };
 
+//----------------------------------------------------------------
+
+const addOneUser = async (req, res, next) => {
+  const { firstName, lastName, email, role, enterprise, subjects } = req.body;
+  try {
+    const files = req.files;
+
+    // Check for duplicate email
+    const existingUser = await User.findOne({ email: email });
+    console.log(req.body.firstName);
+    if (existingUser) {
+      return res.status(400).json({
+        message: `Email already used: ${email}`,
+      });
+    }
+
+    // Check for valid enterprise ID
+    const enterprisee = await Enterprise.findById(enterprise);
+    if (!enterprisee) {
+      return res.status(404).json({
+        message: `The enterprise with ID ${enterprisee} does not exist.`,
+      });
+    }
+
+    if (subjects) {
+      // Check for valid subject IDs
+      const subjectsIds = subjects.map((subjectId) =>
+        mongoose.Types.ObjectId(subjectId)
+      );
+
+      const existingSubjects = await Subject.find({
+        _id: { $in: subjectsIds },
+      });
+
+      if (existingSubjects.length !== subjectsIds.length) {
+        return res.status(404).json({
+          message: `One or more subjects do not exist.`,
+        });
+      }
+    }
+
+    const { hashedPassword, plainPassword } = await generatePasswordHashed(
+      8,
+      50
+    );
+    console.log(req.files);
+    // Create a new user
+    const newUser = {
+      ...req.body,
+      firstName,
+      lastName,
+      email,
+      enterprise: enterprise,
+      password: hashedPassword,
+      plainPassword: plainPassword,
+      imageUrl: req.files.imageUrl
+        ? path.join(path.basename(req.files.imageUrl[0].filename))
+        : "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg",
+      files:
+        files && files["files"] && files["files"].map((file) => file.filename),
+      subjects: subjects || null,
+    };
+
+    const savedUser = await User.create(newUser);
+
+    const transporter = nodemailer.createTransport({
+      service: "Gmail",
+      auth: {
+        user: process.env.EMAIL_ADDRESS,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+
+    const mailOptions = {
+      from: process.env.EMAIL_ADDRESS,
+      to: savedUser.email,
+      subject: "Welcome to Our Platform",
+      html: `<html>
+        <body>
+          <p>Dear ${savedUser.lastName},</p>
+          <p>Welcome to our platform!</p>
+          <p>Your account has been created successfully.</p>
+          <p>Your password is: <strong>${savedUser.plainPassword}</strong></p>
+          <p>Thank you,</p>
+          <p>The Platform Team</p>
+        </body>
+      </html>`, // Email body
+    };
+
+    // Send the email
+    await transporter.sendMail(mailOptions);
+
+    // Update corresponding enterprise with new user ID
+    const updatedEnterprise = await Enterprise.findByIdAndUpdate(
+      { _id: newUser.enterprise },
+      { $push: { users: savedUser._id } },
+      { new: true }
+    );
+
+    if (subjects) {
+      // Update corresponding subjects with new instructor ID
+      await Subject.updateMany(
+        { _id: { $in: newUser.subjects } },
+        { $push: { instructors: savedUser._id } }
+      );
+    }
+
+    res.status(201).json({ data: savedUser });
+  } catch (error) {
+    // console.error(error);
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
 /**
  * Sends an email to the user with the given userId.
  * @author Aziz guennichi
@@ -1948,4 +2064,5 @@ module.exports = {
   changeStatusUser,
   sendMailToUser,
   getUsersByRole,
+  addOneUser,
 };
