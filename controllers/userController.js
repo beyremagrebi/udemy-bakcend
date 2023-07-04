@@ -601,7 +601,7 @@ const addOneUser = async (req, res, next) => {
           <p>Dear ${savedUser.lastName},</p>
           <p>Welcome to our platform!</p>
           <p>Your account has been created successfully.</p>
-          <p>Your password is: <strong>${savedUser.plainPassword}</strong></p>
+          <p>Your password is: <strong>${plainPassword}</strong></p>
           <p>Thank you,</p>
           <p>The Platform Team</p>
         </body>
