@@ -89,7 +89,10 @@ router.get("/entreprise/:id/users", getUsers);
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
 router.patch(
   "/enterprises/:enterpriseId/userUpdate/:userId",
-  upload.single("imageUrl"),
+  upload.fields([
+    { name: "imageUrl", maxCount: 1 },
+    { name: "files", maxCount: 15 },
+  ]),
   updateUser
 );
 
