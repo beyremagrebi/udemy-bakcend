@@ -402,7 +402,7 @@ const updateEnterpriseById = async (req, res, next) => {
       return res.status(400).json({ message: "invalid enterprise id" });
     }
 
-    const company = JSON.parse(req.body.company);
+    const company = JSON.parse((req.body.company || "{}"));
     const filesToDelete = JSON.parse((req.body.filesToDelete || "[]")); // ["filename1.ext", "filename2.ext", "filename3.ext", "filename4.ext"]
     delete company.logoUrl;
     delete company.files;
@@ -420,12 +420,14 @@ const updateEnterpriseById = async (req, res, next) => {
 
 
     // handle the files that should be deleted ( map the file names to the file paths )
+    const enterpriseFileSet = new Set(enterprise.files);
+    console.log("enterpriseFileSet - HashSet - ", enterpriseFileSet);
     for (const filename of filesToDelete) {
-      console.log("pull file from enterise ", filename);
+      if (!enterpriseFileSet.has(filename)) continue;
       enterprise.files.pull(filename);
     }
-    deleteFiles(filesToDelete.map(filename => path.resolve("uploads", filename)));
-    
+    // we need first to check if the sended - to be deleted file - is part of the enterprise files or not
+    deleteFiles(filesToDelete.filter(filename => enterpriseFileSet.has(filename)).map(filename => path.resolve("uploads", filename)));
 
     const updatedFields = {
       ...company,
