@@ -25,7 +25,7 @@ const storage = multer.diskStorage({
    */
   filename: function (req, file, cb) {
     // Generate a unique suffix based on the current time and a random number.
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = Date.now() + "_" + Math.round(Math.random() * 1e9); // 1e9 = 1_000_000_000
     // Get the original name of the file.
     const originalName = file.originalname;
     // Get the file extension of the original file.

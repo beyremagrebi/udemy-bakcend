@@ -6,7 +6,7 @@ const enterpriseSchema = new Schema({
   email: { type: String, required: true },
   phone: { type: String, required: true },
   secondaryPhone: { type: String },
-  description: { type: String, minlength: 10 },
+  description: { type: String, maxlength: 250 },
   physiqualAddress: { type: String },
   logoUrl: {
     type: String,

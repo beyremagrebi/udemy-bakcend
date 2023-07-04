@@ -29,7 +29,7 @@ router.get("/get-enterprise/:id", getEnterpriseById);
 router.patch(
   "/update-enterprise/:id",
   verifyToken,
-  upload.fields([{ name: "company.logo", maxCount: 1 }, { name: "company.files", maxCount: 15}]),
+  upload.fields([{ name: "company.logo", maxCount: 1 }, { name: "company.files", maxCount: 15 }]),
   updateEnterpriseById
 );
 
