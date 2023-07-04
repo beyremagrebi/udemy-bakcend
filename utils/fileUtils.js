@@ -30,7 +30,29 @@ const deleteFile = (filePath) => {
   });
 };
 
+/**
+ * @param files = an array of file paths or an object of keys maped to an array full of file paths
+ * files = { fList1: ["filepath1", ... "filepathN"], fList2: ["filepath1, ..., "filepathN"] };
+ * files = ["filepath1", "filepath2", "filepath3",... "filepathN"]
+ */
+function deleteFiles(files = {}) {
+  for (const key in files) {
+    if (Array.isArray(files[key])) {
+      files[key].forEach((filePath) => {
+        fs.unlink(filePath, (err) => {
+          if (!err) console.log(`${filePath} was deleted`);
+        });
+      });
+    } else if (typeof files[key] === "string") {
+      fs.unlink(files[key], (err) => {
+        if(!err) console.log(`${files[key]} was deleted`);
+      })
+    }
+  }
+}
+
 module.exports = {
   getVideoDuration,
   deleteFile,
+  deleteFiles
 };
