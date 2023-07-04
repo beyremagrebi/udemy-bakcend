@@ -1240,32 +1240,24 @@ const getUsers = catchAsyncError(async (req, res, next) => {
  */
 const updateUser = catchAsyncError(async (req, res, next) => {
   try {
+    console.log(req.body);
     // Extract the enterpriseId and userId from the request parameters
     const { enterpriseId, userId } = req.params;
     // Extract the updates from the request body
     const updates = req.body;
     // Extract the uploaded files
     const files = req.files;
-
-    // Find the enterprise by ID
-    const enterprise = await Enterprise.findById(enterpriseId);
-    if (!enterprise) {
-      // If the enterprise is not found
-      return res.status(404).json({ message: "Enterprise not found" });
-    }
-
-    // Find the user by ID and enterprise reference
-    const user = await User.findOne({
-      _id: userId,
-      enterprise: enterpriseId,
-    });
+    // // Find the enterprise by ID
+    // const enterprise = await Enterprise.findById(enterpriseId);
+    // if (!enterprise) {
+    //   // If the enterprise is not found
+    //   return res.status(404).json({ message: "Enterprise not found" });
+    // }
+    const user = await User.findById(userId);
     if (!user) {
       // If the user is not found
-      return res
-        .status(404)
-        .json({ message: "User not found in this enterprise" });
+      return res.status(404).json({ message: "User not found " });
     }
-
     // Check if image file was uploaded
     if (req.file) {
       // Get the filename
@@ -1274,13 +1266,10 @@ const updateUser = catchAsyncError(async (req, res, next) => {
       const imageUrl = path.join(filename);
       // Update the user's imageUrl
       user.imageUrl = imageUrl;
-
       // Handle any additional operations related to the uploaded image file
       // For example, resizing the image or performing any required processing
-
       await user.save();
     }
-
     // Check if files were uploaded
     if (files && files.files) {
       // Get the filenames of the uploaded files
@@ -1288,14 +1277,11 @@ const updateUser = catchAsyncError(async (req, res, next) => {
         path.join(path.basename(file.filename))
       );
       // Update the user's files field with the fileUrls
-      user.files = fileUrls;
-
+      user.files.push(fileUrls.toString());
       // Handle any additional operations related to the uploaded files
       // For example, resizing the images or performing any required processing
-
       await user.save();
     }
-
     // Update other fields based on the updates object
     Object.keys(updates).forEach((key) => {
       // If the key is not "files" or "imageUrl"
@@ -1304,10 +1290,8 @@ const updateUser = catchAsyncError(async (req, res, next) => {
         user[key] = updates[key];
       }
     });
-
     // Save the user
     await user.save();
-
     // Return the updated user
     res.status(200).json({ message: "User updated successfully", user });
   } catch (error) {
