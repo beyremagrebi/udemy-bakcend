@@ -601,7 +601,7 @@ const addOneUser = async (req, res, next) => {
           <p>Dear ${savedUser.lastName},</p>
           <p>Welcome to our platform!</p>
           <p>Your account has been created successfully.</p>
-          <p>Your password is: <strong>${savedUser.plainPassword}</strong></p>
+          <p>Your password is: <strong>${plainPassword}</strong></p>
           <p>Thank you,</p>
           <p>The Platform Team</p>
         </body>
@@ -1258,16 +1258,9 @@ const updateUser = catchAsyncError(async (req, res, next) => {
       // If the user is not found
       return res.status(404).json({ message: "User not found " });
     }
-    // Check if image file was uploaded
-    if (req.file) {
-      // Get the filename
-      const filename = path.basename(req.file.filename);
-      // Save the file to the uploads folder
-      const imageUrl = path.join(filename);
-      // Update the user's imageUrl
-      user.imageUrl = imageUrl;
-      // Handle any additional operations related to the uploaded image file
-      // For example, resizing the image or performing any required processing
+    console.log(req.files);
+    if (files && files.imageUrl) {
+      user.imageUrl = files.imageUrl && files.imageUrl[0].filename;
       await user.save();
     }
     // Check if files were uploaded
