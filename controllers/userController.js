@@ -12,6 +12,7 @@ const generatePasswordHashed = require("../utils/generatePassword.js");
 const { upload } = require("../utils/multer.js");
 const { v4: uuidv4 } = require("uuid");
 const Subject = require("../models/Subject.js");
+const { deleteFiles } = require("../utils/fileUtils.js");
 
 let responseSent = false;
 
@@ -1258,7 +1259,14 @@ const updateUser = catchAsyncError(async (req, res, next) => {
       // If the user is not found
       return res.status(404).json({ message: "User not found " });
     }
-    console.log(req.files);
+    const filesToDelete = JSON.parse(req.body.filesToDelete || "[]");
+    for (const filename of filesToDelete) {
+      user.files.pull(filename);
+      await user.save();
+    }
+    deleteFiles(
+      filesToDelete.map((filename) => path.resolve("uploads", filename))
+    );
     if (files && files.imageUrl) {
       user.imageUrl = files.imageUrl && files.imageUrl[0].filename;
       await user.save();
