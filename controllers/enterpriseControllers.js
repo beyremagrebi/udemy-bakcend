@@ -379,10 +379,8 @@ const getEnterpriseById = async (req, res, next) => {
 const updateEnterpriseById = async (req, res, next) => {
   const enterpriseId = req.params["id"];
   const AUTHORIZED_ROLES = new Set(["company-admin", "admin"]);
-  console.log("update enterprise by id---------------------------------------------------------------------------------------", req.params["id"], req.body);
   const newFiles = {}; // new added files to server
   try {
-
     const files = req.files;
     for (const key in files) {
       newFiles[key] = files[key].map(file => file.path);
@@ -406,7 +404,7 @@ const updateEnterpriseById = async (req, res, next) => {
     const filesToDelete = JSON.parse((req.body.filesToDelete || "[]")); // ["filename1.ext", "filename2.ext", "filename3.ext", "filename4.ext"]
     delete company.logoUrl;
     delete company.files;
-
+    delete company.deletedFiles;
 
     if (!enterpriseValidateDefinedValues(req.body)) {
       deleteFiles(files);
@@ -421,27 +419,29 @@ const updateEnterpriseById = async (req, res, next) => {
 
     // handle the files that should be deleted ( map the file names to the file paths )
     const enterpriseFileSet = new Set(enterprise.files);
-    console.log("enterpriseFileSet - HashSet - ", enterpriseFileSet);
     for (const filename of filesToDelete) {
       if (!enterpriseFileSet.has(filename)) continue;
       enterprise.files.pull(filename);
+      enterpriseFileSet.delete(filename);
     }
     // we need first to check if the sended - to be deleted file - is part of the enterprise files or not
     deleteFiles(filesToDelete.filter(filename => enterpriseFileSet.has(filename)).map(filename => path.resolve("uploads", filename)));
 
     const updatedFields = {
       ...company,
-      files: [...enterprise.files]
+      files: Array.from(enterpriseFileSet)
     };
 
-    console.log(updatedFields.files);
+    // if there is a new enterprise logo, DELETE THE OLD ONE...
+    //... (todo)
+
+    
     if (files) {
       updatedFields.logoUrl = files['company.logo'] && files['company.logo'][0].filename;
       updatedFields.files.push(...((files['company.files'] ?? []).map(file => file.filename)));
     }
 
-
-    await Enterprise.findByIdAndUpdate(req.params["id"], updatedFields);
+    await Enterprise.findByIdAndUpdate(req.params.id, updatedFields);
 
     res.status(200).json({ message: "enterprise updated successfully" });
   } catch (error) {

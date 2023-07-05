@@ -1,0 +1,98 @@
+const NodeCache = require("node-cache");
+const Enterprise = require("../models/Enterprise");
+const User = require("../models/User");
+
+const cache = new NodeCache();
+
+
+
+/**
+ * Whay this cache system ?
+ * there is a lot of a MUST UNIQUE filed in our database documents ( example: email, serial number .... )
+ * it's better to fetch this values for a single time from the database and cache them in a HashMap data structure
+ * to then benefint from it's constant lookup time complexity - O(1).
+ * it's better then checking theme from the database every time we need...
+ * WE MUST UPDATE THE CACHE WHEN WE UPDATE THE DATABASE...
+ */
+
+Enterprise.find({}, {email: true, serialNumber: true}).then((enterprises) => {
+  const cacheFormat = [];
+  enterprises.forEach(({email, serialNumber}) => {
+    cacheFormat.push({ key: email, val: true }, { key: serialNumber, val: true });
+  });
+  cache.mset(cacheFormat);
+  console.log("=================Enterprises_Cache_Initialized=================");
+}).catch((error) => {
+  console.log("enterprise caching failed : ", error.message);
+});
+
+
+User.find({}, {email: true}).then((users) => {
+  const cacheFormat = [];
+  users.forEach(({email}) => {
+    cacheFormat.push({ key: email, val: true });
+  });
+  cache.mset(cacheFormat);
+  console.log("=================Users_Cache_Initialized=================");
+}).catch((error) => {
+  console.log("Users caching failed : ", error.message);
+});
+
+
+
+/**
+ * 
+ * @param {*} req 
+ * @param {*} res 
+ * @param {*} next 
+ * this controller has a list of predefined types of validation
+ * the validation process depend of the way we want our data be organized...
+ */
+const inputValidation = async (req, res, next) => {
+  
+  const { type, payload } = req.body;
+
+  // guard
+  if (type === undefined || payload === undefined) {
+    return res.status(400).json({ message: "type or payload undefined"});
+  }
+
+  switch (type) {
+    case "ENTERPRISE_VALIDATION": {
+      console.log("ENTERPRISE_VALIDATION");
+      console.log(payload);
+      const { email, serialNumber } = payload;
+      if ( cache.has(email) || cache.has(serialNumber) ) {
+        return res.status(400).json({ message: "field with false flag are invalid", email: !cache.has(email), serialNumber: !cache.has(serialNumber)});
+      }
+      return res.status(200).json({ message: "validation success" });
+      break;
+    }
+
+    // TODO
+    case "USER_VALIDATION": {
+      //user inputs validation ...
+    }
+
+    default: {
+      console.log("INVALID_TYPE_VALIDATION");
+      return res.status(400).json({ message: `undefined validation type: ${type}`});
+      break;
+    }
+  }
+};
+
+
+
+const cacheUpdate = async (type, payload) => {
+  // updte the cache entries if they get updated in the database,
+  // events type : ADD, REPLACE, DELETE 
+};
+
+
+const reCaching = async () => {
+  // recaching function
+};
+
+
+module.exports = { inputValidation };
