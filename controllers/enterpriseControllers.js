@@ -417,28 +417,31 @@ const updateEnterpriseById = async (req, res, next) => {
     // company["posts"] = company["posts"] && company["posts"].split(",");
 
 
-    // handle the files that should be deleted ( map the file names to the file paths )
+    // delete the list of files, after checking that they belong to this enterprise
     const enterpriseFileSet = new Set(enterprise.files);
     for (const filename of filesToDelete) {
       if (!enterpriseFileSet.has(filename)) continue;
+      deleteFiles([path.resolve("uploads", filename)]);
       enterprise.files.pull(filename);
-      enterpriseFileSet.delete(filename);
     }
-    // we need first to check if the sended - to be deleted file - is part of the enterprise files or not
-    deleteFiles(filesToDelete.filter(filename => enterpriseFileSet.has(filename)).map(filename => path.resolve("uploads", filename)));
+    await enterprise.save();
 
     const updatedFields = {
-      ...company,
-      files: Array.from(enterpriseFileSet)
+      ...company
     };
 
     // if there is a new enterprise logo, DELETE THE OLD ONE...
-    //... (todo)
+    if (files && files['company.logo']) {
+      deleteFiles([path.resolve("uploads", enterprise.logoUrl)]);
+      updatedFields.logoUrl = files['company.logo'][0].filename;
+    }
 
-    
-    if (files) {
-      updatedFields.logoUrl = files['company.logo'] && files['company.logo'][0].filename;
-      updatedFields.files.push(...((files['company.files'] ?? []).map(file => file.filename)));
+    // if there is new files to add
+    if (files && files['company.files']) {
+      files['company.files'].forEach(file => {
+        enterprise.files.push(file.filename);
+      });
+      await enterprise.save();
     }
 
     await Enterprise.findByIdAndUpdate(req.params.id, updatedFields);

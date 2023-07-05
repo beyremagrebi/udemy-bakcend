@@ -18,15 +18,11 @@ Enterprise.find({}, { email: true, serialNumber: true })
   .then((enterprises) => {
     const cacheFormat = [];
     enterprises.forEach(({ email, serialNumber }) => {
-      cacheFormat.push(
-        { key: email, val: true },
-        { key: serialNumber, val: true }
-      );
+      if ( email !== undefined ) cacheFormat.push( { key: email, val: true } );
+      if ( serialNumber !== undefined ) cacheFormat.push( { key: serialNumber, val: true } );
     });
     cache.mset(cacheFormat);
-    console.log(
-      "=================Enterprises_Cache_Initialized================="
-    );
+    console.log("=================Enterprises_Cache_Initialized=================");
   })
   .catch((error) => {
     console.log("enterprise caching failed : ", error.message);
@@ -36,7 +32,9 @@ User.find({}, { email: true })
   .then((users) => {
     const cacheFormat = [];
     users.forEach(({ email }) => {
-      cacheFormat.push({ key: email, val: true });
+      if (email !== undefined) {
+        cacheFormat.push({ key: email, val: true });
+      }
     });
     cache.mset(cacheFormat);
     console.log("=================Users_Cache_Initialized=================");
@@ -79,7 +77,6 @@ const inputValidation = async (req, res, next) => {
       break;
     }
 
-    // TODO
     case "USER_VALIDATION": {
       const { email } = payload;
       if(cache.has(email)){
@@ -111,4 +108,5 @@ const reCaching = async () => {
   // recaching function
 };
 
-module.exports = { inputValidation };
+
+module.exports = { inputValidation, cacheUpdate, reCaching };
