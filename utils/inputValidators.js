@@ -6,7 +6,7 @@
  * @param {string} email
  * @param {string} phone
  */
-module.exports.enterpriseValidator = (name, serialNumber, email, phone, password) => {
+module.exports.enterpriseValidator = (name, serialNumber, email, phone) => {
     if(name === undefined || (typeof name) !== 'string' || name.length < 2 || name.length > 30 ) {
         console.log("INVALIDATE_INPUT=========name========", name);
         return false;
@@ -26,7 +26,15 @@ module.exports.enterpriseValidator = (name, serialNumber, email, phone, password
         console.log("INVALIDATE_INPUT========phone=========", phone);
         return false;
     }
+   
     return true;
+}
+exports.userValidator = (newPassword) =>{
+    if(newPassword === undefined || (typeof newPassword) !== 'string' || !(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,50}$/.test(newPassword))) {
+        console.log("INVALIDATE_INPUT========password=========", newPassword);
+        return false;
+    }
+    return true
 }
 
 // a second validator to validate just and only the defined key-value pairs
