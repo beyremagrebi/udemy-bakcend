@@ -1,16 +1,20 @@
-const mongoose = require("mongoose");
 const fs = require("fs");
+const path = require("path");
+const mongoose = require("mongoose");
 const nodemailer = require("nodemailer");
-const path = require('path')
+
 const User = require("../models/User.js");
 const Enterprise = require("../models/Enterprise.js");
 const generatePasswordHashed = require("../utils/generatePassword.js");
 const { enterpriseValidator, enterpriseValidateDefinedValues } = require('../utils/inputValidators.js');
+const { deleteFiles } = require("../utils/fileUtils.js");
+const { cacheUpdate } = require("../controllers/cacheController");
 
-
-
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 const addEnterprise = async (req, res, next) => {
   
+  const filesPaths = {}; // needs to be visible for both the try and catch blocks
+
   try {
     // authorization part
     const adminId = req.user["_id"];
@@ -22,10 +26,19 @@ const addEnterprise = async (req, res, next) => {
     const company = JSON.parse(req.body.company);
     const companyAdmin = JSON.parse(req.body.companyAdmin);
     const files = req.files;
+    delete company.logoUrl;
+    delete company.files;
+    delete companyAdmin.imageUrl;
+    delete companyAdmin.files;
+    console.log(files);
+    for (const key in files) {
+      filesPaths[key] = (files[key]).map(file => file.path);
+    }
 
-
+    
     // Return error response if the enterprise object is invalid
     if (!enterpriseValidator(company.name, company.serialNumber, company.email, company.phone)) {
+      deleteFiles(filesPaths);
       return res.status(400).json({
         message: "Invalid enterprise input",
         invalidData: company,
@@ -34,6 +47,7 @@ const addEnterprise = async (req, res, next) => {
 
     // Check for duplicates in unique fields (serialNumber and email)
     if ((await Enterprise.findOne({ serialNumber: company.serialNumber })) || (await Enterprise.findOne({ email: company.email }))) {
+      deleteFiles(filesPaths);
       return res.status(400).json({
         message: "Duplicate inputs",
         serialNumber: company.serialNumber,
@@ -47,6 +61,7 @@ const addEnterprise = async (req, res, next) => {
     // new enterprise creation part ...
     const newEnterprise = await Enterprise.create({
       logoUrl: files && files['company.logo'] && files['company.logo'][0].filename,
+      files: files && files['company.files'] && files['company.files'].map(file => file.filename),
       addedBy: adminId,
       ...company
     });
@@ -55,7 +70,7 @@ const addEnterprise = async (req, res, next) => {
     const { hashedPassword, plainPassword } = await generatePasswordHashed(8, 50);
     const enterpriseAdmin = new User({
       ...companyAdmin,
-      enterprise: newEnterprise["_id"].toString(),
+      enterprise: newEnterprise._id.toString(),
       imageUrl: files && files['companyAdmin.image'] && files['companyAdmin.image'][0].filename,
       password: hashedPassword,
       role: "company-admin",
@@ -64,41 +79,31 @@ const addEnterprise = async (req, res, next) => {
 
     await enterpriseAdmin.save();
 
-    console.log(newEnterprise);
-    console.log(enterpriseAdmin);
-
-
-
-    // assign relation between document part...
-    admin.addedEnterprises.push(newEnterprise["_id"]);
+    // assign relation between documents part...
+    admin.addedEnterprises.push(newEnterprise._id);
     await admin.save();
-
-    
+    newEnterprise.enterpriseAdmin = enterpriseAdmin._id;
+    newEnterprise.save();
 
     return res.status(201).json({
       message: "The new enterprise added successfully",
       data: {
         enterprise: newEnterprise,
-        admin: enterpriseAdmin
+        companyAdmin: enterpriseAdmin
       },
     });
 
   } catch (error) {
-    if (error.code === 11000) {
-      return res.status(401).json({
-        message:
-          "There is an enterprise that has the same value for the serial number field",
-      });
-    }
+    deleteFiles(filesPaths);
     console.log(error);
-    res.status(500).json({
+    return res.status(500).json({
       message: error.message,
     });
   }
 };
 
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
+//DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----------POST /api/add-entreprises
 const addEnterprises = async (req, res, next) => {
   // only the super admin - commercial is authorized to add a new enterprise... (todo: authorization part...)
   const adminId = req.user["_id"];
@@ -175,7 +180,7 @@ const addEnterprises = async (req, res, next) => {
   }
 };
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-enterprise-with-company-admin
+//DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----DEPRECATED----------POST /api/add-enterprise-with-company-admin
 const addEnterprisesWithCompanyAdmin = async (req, res, next) => {
   try {
     // authorization part
@@ -371,55 +376,97 @@ const getEnterpriseById = async (req, res, next) => {
   }
 };
 
-//------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id ( VERY SLOW ALGORITHM NEEDS OPTIMIZATION... ) TO DO @djebby
 const updateEnterpriseById = async (req, res, next) => {
   const enterpriseId = req.params["id"];
   const AUTHORIZED_ROLES = new Set(["company-admin", "admin"]);
-  console.log("update enterprise by id---------------------------------------------------------------------------------------", req.params["id"], req.body);
-  
-  // this endpoint will recive a form-data... so we need to handle the array of users and posts with a diffirent way...
+  const newFiles = {}; // new added files to server
   try {
+    const files = req.files;
+    for (const key in files) {
+      newFiles[key] = files[key].map(file => file.path);
+    }
+
     // only the super-admin, commercial and company-admin are authorized
     const user = await User.findById(req.user['_id']);
     if(!user /* || (user.role !== 'super-admin' && user.role !== 'commercial' && !AUTHORIZED_ROLES.has(user.role)) || (AUTHORIZED_ROLES.has(user.role) && enterpriseId !== user.enterprise.toString()) */) {
+      deleteFiles(newFiles);
       return res.status(401).json({ message: 'you are unauthorized'});
     }
 
-    if ( !mongoose.isValidObjectId(req.params["id"]) || !(await Enterprise.findById(req.params["id"])) ) {
+    const enterprise = await Enterprise.findById(req.params.id);
+    if (!mongoose.isValidObjectId(req.params.id) || !(enterprise)) {
+      deleteFiles(newFiles);
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
       return res.status(400).json({ message: "invalid enterprise id" });
     }
 
-    // the comming list of ObjectId is with this format "objectId1,objectId2,objectId3"  we should transform it to an array ["objectId1", "objectId2", "objectId3"]
-    if(!enterpriseValidateDefinedValues(req.body)) {
-      if(req.file) {
-        fs.unlink(req.file.path, (err) => {
-          if (!err) console.log(`${req.file.path} was deleted`);
-        });
-      }
+    const company = JSON.parse((req.body.company || "{}"));
+    const filesToDelete = JSON.parse((req.body.filesToDelete || "[]")); // ["filename1.ext", "filename2.ext", "filename3.ext", "filename4.ext"]
+    delete company.logoUrl;
+    delete company.files;
+    delete company.deletedFiles;
 
+    if (!enterpriseValidateDefinedValues(req.body)) {
+      deleteFiles(files);
       return res.status(400).json({message: "invalid enterprise update inputs"});
     }
 
 
-    delete req.body["serialNumber"]; // no one for the moment have the right to update of the serialNumber
-    req.body["users"] = req.body["users"] && req.body["users"].split(",");
-    req.body["posts"] = req.body["posts"] && req.body["posts"].split(",");
+    // delete company["serialNumber"]; // no one for the moment have the right to update of the serialNumber
+    // company["users"] = company["users"] && company["users"].split(",");
+    // company["posts"] = company["posts"] && company["posts"].split(",");
 
-    if (req.file) {
-      req.body.logoUrl = req.file.filename;
+
+    // delete the list of files, after checking that they belong to this enterprise
+    const enterpriseFileSet = new Set(enterprise.files);
+    for (const filename of filesToDelete) {
+      if (!enterpriseFileSet.has(filename)) continue;
+      deleteFiles([path.resolve("uploads", filename)]);
+      enterprise.files.pull(filename);
+    }
+    await enterprise.save();
+
+    const updatedFields = {
+      ...company
+    };
+
+    // if there is a new enterprise logo, DELETE THE OLD ONE...
+    if (files && files['company.logo']) {
+      deleteFiles([path.resolve("uploads", enterprise.logoUrl)]);
+      updatedFields.logoUrl = files['company.logo'][0].filename;
     }
 
-    await Enterprise.findByIdAndUpdate(req.params["id"], req.body);
+    // if there is new files to add
+    if (files && files['company.files']) {
+      files['company.files'].forEach(file => {
+        enterprise.files.push(file.filename);
+      });
+      await enterprise.save();
+    }
+
+
+    // cache sync...
+    let oldEmail, newEmail;
+    if ("email" in company) {
+      oldEmail = enterprise.email;
+      newEmail = company.email;
+    }
+    let oldSerialNum, newSerialNum;
+    if ("serialNumber" in company) {
+      oldSerialNum = enterprise.serialNumber;
+      newSerialNum = company.serialNumber;
+    }
+    
+    await Enterprise.findByIdAndUpdate(req.params.id, updatedFields);
+
+    if (newEmail) cacheUpdate("REPLACE", { oldKey: oldEmail, newKey: newEmail, value: true });
+    if (newSerialNum) cacheUpdate("REPLACE", { oldKey: oldSerialNum, newKey: newSerialNum, value: true });
 
     res.status(200).json({ message: "enterprise updated successfully" });
   } catch (error) {
+    deleteFiles(newFiles);
     console.log(error);
-    if(req.file) {
-      fs.unlink(req.file.path, (err) => {
-        if (!err) console.log(`${req.file.path} was deleted`);
-      });
-    }
     return res.status(500).json({ message: "Internal server error" });
   }
 };
@@ -432,15 +479,23 @@ const deleteEnterpriseById = async (req, res, next) => {
     // if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial')) {
     //   return res.status(401).json({ message: 'you are unauthorized '});
     // }
-
+    const id = req.params.id;
     if ( !mongoose.isValidObjectId(req.params["id"]) || !(await Enterprise.findById(req.params["id"]))) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
       return res.status(400).json({ message: "invalid enterprise id" });
     }
 
-    const { acknowledged, deletedCount } = await Enterprise.deleteOne({
-      _id: req.params["id"],
-    });
+    // delete the enterprise files...
+    const delEntFiles = (req.query.withFiles && req.query.withFiles === "false") ? false : true;
+
+    if (delEntFiles) {
+      const entFiles = await Enterprise.findById(id, ["files", "logoUrl"]);
+      const entFileNames = [entFiles.logoUrl, ...entFiles.files];
+      const entFilePaths = entFileNames.map(filename => path.resolve("uploads", filename));
+      deleteFiles(entFilePaths);
+    }
+
+    const { acknowledged, deletedCount } = await Enterprise.deleteOne({ _id: req.params["id"] });
 
     if (acknowledged === true) {
       return res.status(201).json({

@@ -539,7 +539,7 @@ const addOneUser = async (req, res, next) => {
 
     // Check for valid enterprise ID
     const enterprisee = await Enterprise.findById(enterprise);
-    if (!enterprisee) {
+    if (role !== "commercial" && !enterprisee) {
       return res.status(404).json({
         message: `The enterprise with ID ${enterprisee} does not exist.`,
       });
@@ -547,8 +547,8 @@ const addOneUser = async (req, res, next) => {
 
     if (subjects) {
       // Check for valid subject IDs
-      const subjectsIds = subjects.map((subjectId) =>
-        mongoose.Types.ObjectId(subjectId)
+      const subjectsIds = subjects.map(
+        (subjectId) => new mongoose.Types.ObjectId(subjectId)
       );
 
       const existingSubjects = await Subject.find({
@@ -581,7 +581,7 @@ const addOneUser = async (req, res, next) => {
         : "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg",
       files:
         files && files["files"] && files["files"].map((file) => file.filename),
-      subjects: subjects || null,
+      subjects: subjects,
     };
 
     const savedUser = await User.create(newUser);
@@ -603,7 +603,7 @@ const addOneUser = async (req, res, next) => {
           <p>Dear ${savedUser.lastName},</p>
           <p>Welcome to our platform!</p>
           <p>Your account has been created successfully.</p>
-          <p>Your password is: <strong>${savedUser.plainPassword}</strong></p>
+          <p>Your password is: <strong>${plainPassword}</strong></p>
           <p>Thank you,</p>
           <p>The Platform Team</p>
         </body>
@@ -614,11 +614,13 @@ const addOneUser = async (req, res, next) => {
     await transporter.sendMail(mailOptions);
 
     // Update corresponding enterprise with new user ID
-    const updatedEnterprise = await Enterprise.findByIdAndUpdate(
-      { _id: newUser.enterprise },
-      { $push: { users: savedUser._id } },
-      { new: true }
-    );
+    if (savedUser.role !== "commercial") {
+      const updatedEnterprise = await Enterprise.findByIdAndUpdate(
+        { _id: newUser.enterprise },
+        { $push: { users: savedUser._id } },
+        { new: true }
+      );
+    }
 
     if (subjects) {
       // Update corresponding subjects with new instructor ID
@@ -1242,48 +1244,52 @@ const getUsers = catchAsyncError(async (req, res, next) => {
  */
 const updateUser = catchAsyncError(async (req, res, next) => {
   try {
+    console.log(req.body);
     // Extract the enterpriseId and userId from the request parameters
     const { enterpriseId, userId } = req.params;
     // Extract the updates from the request body
     const updates = req.body;
-
-    // Find the enterprise by ID
-    const enterprise = await Enterprise.findById(enterpriseId);
-    if (!enterprise) {
-      // If the enterprise is not found
-      return res.status(404).json({ message: "Enterprise not found" });
-    }
-
-    // Find the user by ID and enterprise reference
-    const user = await User.findOne({
-      _id: userId,
-      enterprise: enterpriseId,
-    });
+    // Extract the uploaded files
+    const files = req.files;
+    // // Find the enterprise by ID
+    // const enterprise = await Enterprise.findById(enterpriseId);
+    // if (!enterprise) {
+    //   // If the enterprise is not found
+    //   return res.status(404).json({ message: "Enterprise not found" });
+    // }
+    const user = await User.findById(userId);
     if (!user) {
       // If the user is not found
-      return res
-        .status(404)
-        .json({ message: "User not found in this enterprise" });
+      return res.status(404).json({ message: "User not found " });
     }
-
-    // Check if a file was uploaded<
-    if (req.file) {
-      // Get the filename
-      const filename = path.basename(req.file.filename);
-      // Save the file to the uploads folder
-      const fileUrl = path.join(filename);
-      // Update the user's imageUrl
-      user.imageUrl = fileUrl;
-
-      // Handle any additional operations related to the uploaded file
-      // For example, resizing the image or performing any required processing
-
+    const filesToDelete = JSON.parse(req.body.filesToDelete || "[]");
+    for (const filename of filesToDelete) {
+      user.files.pull(filename);
+      await user.save();
+    }
+    deleteFiles(
+      filesToDelete.map((filename) => path.resolve("uploads", filename))
+    );
+    if (files && files.imageUrl) {
+      user.imageUrl = files.imageUrl && files.imageUrl[0].filename;
+      await user.save();
+    }
+    // Check if files were uploaded
+    if (files && files.files) {
+      // Get the filenames of the uploaded files
+      const fileUrls = files.files.map((file) =>
+        path.join(path.basename(file.filename))
+      );
+      // Update the user's files field with the fileUrls
+      user.files.push(fileUrls.toString());
+      // Handle any additional operations related to the uploaded files
+      // For example, resizing the images or performing any required processing
       await user.save();
     }
     // Update other fields based on the updates object
     Object.keys(updates).forEach((key) => {
-      // If the key is not image
-      if (key !== "image") {
+      // If the key is not "files" or "imageUrl"
+      if (key !== "files" && key !== "imageUrl") {
         // Update the user
         user[key] = updates[key];
       }
@@ -1292,13 +1298,11 @@ const updateUser = catchAsyncError(async (req, res, next) => {
     await user.save();
     // Return the updated user
     res.status(200).json({ message: "User updated successfully", user });
-    console.log(user);
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
-    console.log(error);
   }
 });
 
