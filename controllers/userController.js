@@ -12,6 +12,8 @@ const generatePasswordHashed = require("../utils/generatePassword.js");
 const { upload } = require("../utils/multer.js");
 const { v4: uuidv4 } = require("uuid");
 const Subject = require("../models/Subject.js");
+const { deleteFiles } = require("../utils/fileUtils.js");
+const { userValidator } = require("../utils/inputValidators.js");
 
 let responseSent = false;
 
@@ -818,7 +820,10 @@ const updateUserPassword = async (req, res, next) => {
     if (!isPasswordValid) {
       return res.status(401).json({ message: "Invalid current password" });
     }
-
+    if(!userValidator(newPassword)){
+      return res.status(400).json({message:"Invalid password"});
+    }
+    
     // Hash the new password
     const hashedPassword = await bcrypt.hash(newPassword, 12);
 
@@ -1020,9 +1025,8 @@ const getOneUser = catchAsyncError(async (req, res, next) => {
 
     const user = await query.exec();
 
-    user
-      ? res.status(200).json(user)
-      : res.status(404).json({ message: "invalid user id" });
+    const {password,...others} = user._doc;
+    res.status(200).json(others);
   } catch (error) {
     res
       .status(500)
