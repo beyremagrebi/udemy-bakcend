@@ -7,7 +7,8 @@ const User = require("../models/User.js");
 const Enterprise = require("../models/Enterprise.js");
 const generatePasswordHashed = require("../utils/generatePassword.js");
 const { enterpriseValidator, enterpriseValidateDefinedValues } = require('../utils/inputValidators.js');
-const {deleteFiles } = require("../utils/fileUtils.js");
+const { deleteFiles } = require("../utils/fileUtils.js");
+const { cacheUpdate } = require("../controllers/cacheController");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprises
 const addEnterprise = async (req, res, next) => {
@@ -393,7 +394,7 @@ const updateEnterpriseById = async (req, res, next) => {
       return res.status(401).json({ message: 'you are unauthorized'});
     }
 
-    const enterprise = await Enterprise.findById(req.params["id"]);
+    const enterprise = await Enterprise.findById(req.params.id);
     if (!mongoose.isValidObjectId(req.params.id) || !(enterprise)) {
       deleteFiles(newFiles);
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
@@ -444,7 +445,23 @@ const updateEnterpriseById = async (req, res, next) => {
       await enterprise.save();
     }
 
+
+    // cache sync...
+    let oldEmail, newEmail;
+    if ("email" in company) {
+      oldEmail = enterprise.email;
+      newEmail = company.email;
+    }
+    let oldSerialNum, newSerialNum;
+    if ("serialNumber" in company) {
+      oldSerialNum = enterprise.serialNumber;
+      newSerialNum = company.serialNumber;
+    }
+    
     await Enterprise.findByIdAndUpdate(req.params.id, updatedFields);
+
+    if (newEmail) cacheUpdate("REPLACE", { oldKey: oldEmail, newKey: newEmail, value: true });
+    if (newSerialNum) cacheUpdate("REPLACE", { oldKey: oldSerialNum, newKey: newSerialNum, value: true });
 
     res.status(200).json({ message: "enterprise updated successfully" });
   } catch (error) {
@@ -462,15 +479,23 @@ const deleteEnterpriseById = async (req, res, next) => {
     // if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial')) {
     //   return res.status(401).json({ message: 'you are unauthorized '});
     // }
-
+    const id = req.params.id;
     if ( !mongoose.isValidObjectId(req.params["id"]) || !(await Enterprise.findById(req.params["id"]))) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
       return res.status(400).json({ message: "invalid enterprise id" });
     }
 
-    const { acknowledged, deletedCount } = await Enterprise.deleteOne({
-      _id: req.params["id"],
-    });
+    // delete the enterprise files...
+    const delEntFiles = (req.query.withFiles && req.query.withFiles === "false") ? false : true;
+
+    if (delEntFiles) {
+      const entFiles = await Enterprise.findById(id, ["files", "logoUrl"]);
+      const entFileNames = [entFiles.logoUrl, ...entFiles.files];
+      const entFilePaths = entFileNames.map(filename => path.resolve("uploads", filename));
+      deleteFiles(entFilePaths);
+    }
+
+    const { acknowledged, deletedCount } = await Enterprise.deleteOne({ _id: req.params["id"] });
 
     if (acknowledged === true) {
       return res.status(201).json({

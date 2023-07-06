@@ -2,17 +2,18 @@ const NodeCache = require("node-cache");
 const Enterprise = require("../models/Enterprise");
 const User = require("../models/User");
 
-const cache = new NodeCache();
-
-
 /**
  * Whay this cache system ?
- * there is a lot of a MUST UNIQUE filed in our database documents ( example: email, serial number .... )
+ * there is a lot of a MUST UNIQUE filed in our database documents ( example: emails, serial numbers .... )
  * it's better to fetch this values for a single time from the database and cache them in a HashMap data structure
  * to then benefint from it's constant lookup time complexity - O(1).
  * it's better then checking theme from the database every time we need...
- * WE MUST UPDATE THE CACHE WHEN WE UPDATE THE DATABASE...
+ * WE MUST UPDATE THE CACHE WHEN WE UPDATE THE DATABASE... => WE SHOULD BE IN SYNC WITH THE DATABASE UPDATES
  */
+
+const cache = new NodeCache();
+
+
 
 Enterprise.find({}, { email: true, serialNumber: true })
   .then((enterprises) => {
@@ -99,9 +100,40 @@ const inputValidation = async (req, res, next) => {
   }
 };
 
+
+// we should be in sync with the database updates, this function helps in that...
 const cacheUpdate = async (type, payload) => {
-  // updte the cache entries if they get updated in the database,
-  // events type : ADD, REPLACE, DELETE
+
+  const { key, value, oldKey, newKey } = payload;
+  console.log(payload);
+
+  switch (type) {
+    case "ADD": {
+      if (key === undefined) throw new Error("cache adding error ----- key is undefined"); // guard
+      cache.set(key, value);
+      break;
+    }
+
+    case "DELETE": {
+      if (key === undefined) throw new Error("cache deletion error ----- key is undefined"); // guard
+      cache.del(key);
+      break;
+    }
+
+    case "REPLACE": {
+      if (oldKey === undefined || newKey === undefined) throw new Error("cache replace error --- oldKey or new Key is undefined"); // guard
+      cache.del(oldKey);
+      cache.set(newKey, value);
+      break;
+    }
+
+    default: {
+      throw new Error(`undefined operation type: ${type}`);
+      break;
+    }
+  }
+
+  console.log(cache.keys());
 };
 
 const reCaching = async () => {
