@@ -1,0 +1,102 @@
+const fs = require("fs");
+const path = require("path");
+const mongoose = require("mongoose");
+const nodemailer = require("nodemailer");
+
+const User = require("../../models/User.js");
+const Enterprise = require("../../models/Enterprise.js");
+const { enterpriseValidateDefinedValues } = require('../../utils/inputValidators.js');
+const { deleteFiles } = require("../../utils/fileUtils.js");
+const { cacheUpdate } = require("../cacheController.js");
+
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
+module.exports = async (req, res, next) => {
+  const enterpriseId = req.params["id"];
+  const AUTHORIZED_ROLES = new Set(["company-admin", "admin"]);
+  const newFiles = {}; // new added files to server
+  try {
+    const files = req.files;
+    for (const key in files) {
+      newFiles[key] = files[key].map(file => file.path);
+    }
+
+    // only the super-admin, commercial and company-admin are authorized
+    const user = await User.findById(req.user['_id']);
+    if(!user /* || (user.role !== 'super-admin' && user.role !== 'commercial' && !AUTHORIZED_ROLES.has(user.role)) || (AUTHORIZED_ROLES.has(user.role) && enterpriseId !== user.enterprise.toString()) */) {
+      deleteFiles(newFiles);
+      return res.status(401).json({ message: 'you are unauthorized'});
+    }
+
+    const enterprise = await Enterprise.findById(req.params.id);
+    if (!mongoose.isValidObjectId(req.params.id) || !(enterprise)) {
+      deleteFiles(newFiles);
+      // if the sent id is not valid or if it does not exist in our documents of entreprises...
+      return res.status(400).json({ message: "invalid enterprise id" });
+    }
+
+    const company = JSON.parse((req.body.company || "{}"));
+    const filesToDelete = JSON.parse((req.body.filesToDelete || "[]")); // ["filename1.ext", "filename2.ext", "filename3.ext", "filename4.ext"]
+    delete company.logoUrl;
+    delete company.files;
+    delete company.deletedFiles;
+
+    if (!enterpriseValidateDefinedValues(req.body)) {
+      deleteFiles(files);
+      return res.status(400).json({message: "invalid enterprise update inputs"});
+    }
+
+
+    // delete company["serialNumber"]; // no one for the moment have the right to update of the serialNumber
+    // company["users"] = company["users"] && company["users"].split(",");
+    // company["posts"] = company["posts"] && company["posts"].split(",");
+
+
+    // delete the list of files, after checking that they belong to this enterprise
+    const enterpriseFileSet = new Set(enterprise.files);
+    for (const filename of filesToDelete) {
+      if (!enterpriseFileSet.has(filename)) continue;
+      deleteFiles([path.resolve("uploads", filename)]);
+      enterprise.files.pull(filename);
+    }
+    await enterprise.save();
+
+    const updatedFields = {
+      ...company
+    };
+
+    // if there is a new enterprise logo, DELETE THE OLD ONE...
+    if (files && files['company.logo']) {
+      deleteFiles([path.resolve("uploads", enterprise.logoUrl)]);
+      updatedFields.logoUrl = files['company.logo'][0].filename;
+    }
+
+    // if there is new files to add
+    if (files && files['company.files']) {
+      files['company.files'].forEach(file => {
+        enterprise.files.push(file.filename);
+      });
+      await enterprise.save();
+    }
+
+
+    // cache sync...
+    const cacheUpdates = [];
+
+    // the new company information contains a new email
+    if ("email" in company) cacheUpdates.push({ oldKey: enterprise.email, newKey: company.email});
+    // the new company information contains a new serialNumber
+    if ("serialNumber" in company) cacheUpdates.push({ oldKey: enterprise.serialNumber, newKey: company.serialNumber});
+    
+
+    await Enterprise.findByIdAndUpdate(req.params.id, updatedFields);
+    
+    // cache sync...
+    cacheUpdate("REPLACE", cacheUpdates);
+
+    res.status(200).json({ message: "enterprise updated successfully", enterprise });
+  } catch (error) {
+    deleteFiles(newFiles);
+    console.log(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};

@@ -2,67 +2,69 @@ const NodeCache = require("node-cache");
 const Enterprise = require("../models/Enterprise");
 const User = require("../models/User");
 
+const cache = new NodeCache();
+
 /**
  * Whay this cache system ?
- * there is a lot of a MUST UNIQUE filed in our database documents ( example: emails, serial numbers .... )
+ * there is a lot of a repetitively asked filed from our database documents ( example: emails, serial numbers .... )
  * it's better to fetch this values for a single time from the database and cache them in a HashMap data structure
  * to then benefint from it's constant lookup time complexity - O(1).
  * it's better then checking theme from the database every time we need...
  * WE MUST UPDATE THE CACHE WHEN WE UPDATE THE DATABASE... => WE SHOULD BE IN SYNC WITH THE DATABASE UPDATES
  */
 
-const cache = new NodeCache();
+/**
+ * LIST OF THE CACHED VALUES FROM EACH DATABASE DOCUMENT (key => value):
+ * enterprises : - email => true
+ *             : - serialNumber => true
+ * ----------------------------------
+ * users       : - email => true
+ */
+
+
 
 
 const init = async () => {
-  const enterprises = await Enterprise.find({}, { email: true, serialNumber: true });
-  const users = await User.find({}, { email: true });
+  try {
+    const enterprises = await Enterprise.find({}, { email: true, serialNumber: true });
+    const users = await User.find({}, { email: true });
 
-  let cacheFormat = [];
-  enterprises.forEach(({ email, serialNumber }) => {
-    if ( email !== undefined ) cacheFormat.push( { key: email, val: true } );
-    if ( serialNumber !== undefined ) cacheFormat.push( { key: serialNumber, val: true } );
-  });
-  cache.mset(cacheFormat);
-  
-  cacheFormat = [];
-  users.forEach(({ email }) => {
-    if (email !== undefined) {
-      cacheFormat.push({ key: email, val: true });
-    }
-  });
-  cache.mset(cacheFormat);
+    // enterprises fields insertion...
+    let cacheFormat = [];
+    enterprises.forEach(({ email, serialNumber }) => {
+      if ( email !== undefined ) cacheFormat.push( { key: email, val: true } );
+      if ( serialNumber !== undefined ) cacheFormat.push( { key: serialNumber, val: true } );
+    });
+    cache.mset(cacheFormat);
+    
+    // users fields insertion...
+    cacheFormat = [];
+    users.forEach(({ email }) => {
+      if (email !== undefined) {
+        cacheFormat.push({ key: email, val: true });
+      }
+    });
+    cache.mset(cacheFormat);
+    
+    // logs...
+    const startLine = "-".repeat(20) + "cache-initialization" + "-".repeat(20);
+    console.log(startLine);
+    console.log("cache data => ", cache.data);
+    console.log("cache stats => ", cache.getStats());
+    console.log("-".repeat(startLine.length));
 
-  const startLine = "-".repeat(20) + "cache-initialization" + "-".repeat(20);
-  console.log(startLine);
-  console.log(cache.keys());
-  console.log("-".repeat(startLine.length));
+    return true;
+
+  } catch (error) {
+    console.log("-".repeat(20) + "cache-error" + "-".repeat(20));
+    console.log(error);
+    return false;
+  }
 }
 
-init();
 
-// Enterprise.find({}, { email: true, serialNumber: true })
-//   .then((enterprises) => {
-//     const cacheFormat = [];
-    
-//   })
-//   .catch((error) => {
-//     console.log("enterprise caching failed : ", error.message);
-//   });
+while(!init()); // keep trying until we retrive all the cache values
 
-// User.find({}, { email: true })
-//   .then((users) => {
-//     const cacheFormat = [];
-//     users.forEach(({ email }) => {
-//       if (email !== undefined) {
-//         cacheFormat.push({ key: email, val: true });
-//       }
-//     });
-//     cache.mset(cacheFormat);
-//   })
-//   .catch((error) => {
-//     console.log("Users caching failed : ", error.message);
-//   });
 
 /**
  *
@@ -122,30 +124,44 @@ const inputValidation = async (req, res, next) => {
 
 
 // we should be in sync with the database updates, this function helps in that...
-const cacheUpdate = async (type, payload) => {
-  const { key, value, oldKey, newKey } = payload;
-  
-  const line1 = "-".repeat(20) + "cache-update-old-state" + "-".repeat(20);
+const cacheUpdate = async (type, payloads) => {
+
+  // guard: payloads must be an array
+  if (!Array.isArray(payloads))
+    throw new Error("payload must be an array with this format [ { key, value, oldKey, newKey }, {...}, {...} ] ");
+
+  const line1 = "-".repeat(20) + `cache-old-state` + "-".repeat(20);
   console.log(line1);
-  console.log(cache.keys());
+  console.log(cache.data);
+  console.log(cache.getStats());
   console.log("-".repeat(line1.length));
   switch (type) {
     case "ADD": {
-      if (key === undefined) throw new Error("cache adding error ----- key is undefined"); // guard
-      cache.set(key, value);
+      payloads.forEach((payload) => {
+        const { key, value } = payload;
+        if (key === undefined) throw new Error("cache adding error ----- key is undefined"); // guard
+        cache.set(key, (value || true));
+      });
+
       break;
     }
 
     case "DELETE": {
-      if (key === undefined) throw new Error("cache deletion error ----- key is undefined"); // guard
-      cache.del(key);
+      payloads.forEach((payload) => {
+        const { key } = payload;
+        if (key === undefined) throw new Error("cache deletion error ----- key is undefined"); // guard
+        cache.del(key);
+      })
       break;
     }
 
     case "REPLACE": {
-      if (oldKey === undefined || newKey === undefined) throw new Error("cache replace error --- oldKey or new Key is undefined"); // guard
-      cache.del(oldKey);
-      cache.set(newKey, value);
+      payloads.forEach((payload) => {
+        const { oldKey, newKey, value } = payload;
+        if (oldKey === undefined || newKey === undefined) throw new Error("cache replace error --- oldKey or newKey is undefined"); // guard
+        cache.del(oldKey);
+        cache.set(newKey, (value || true));
+      });
       break;
     }
 
@@ -154,14 +170,17 @@ const cacheUpdate = async (type, payload) => {
       break;
     }
   }
-  console.log("-".repeat(20), "cache-update-new-state", "-".repeat(20));
-  console.log(cache.keys());
-  console.log("-".repeat(line1.length));
+  const endLine = "-".repeat(20) + "cache-new-state" + "-".repeat(20);
+  console.log(endLine);
+  console.log(cache.data);
+  console.log(cache.getStats());
+  console.log("-".repeat(endLine.length));
 };
 
 const reCaching = () => {
-  init();
+  while(!init());
 };
 
+const cacheHas = (value) => cache.has(value);
 
-module.exports = { inputValidation, cacheUpdate, reCaching };
+module.exports = { inputValidation, cacheUpdate, reCaching, cacheHas };

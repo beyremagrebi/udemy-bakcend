@@ -1,0 +1,49 @@
+const path = require("path");
+const mongoose = require("mongoose");
+const nodemailer = require("nodemailer");
+
+const Enterprise = require("../../models/Enterprise.js");
+const { deleteFiles } = require("../../utils/fileUtils.js");
+const { cacheUpdate } = require("../cacheController.js");
+
+
+//------------------------------------------------------------------------------------------------------------------------------------DELETE /delete-enterprise/:id
+module.exports = async (req, res, next) => {
+  try {
+    // only the super-admin and the commercial are authorized to delete an entreprise...
+    // const admin = await User.findById(req.user['_id']);
+    // if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial')) {
+    //   return res.status(401).json({ message: 'you are unauthorized '});
+    // }
+    const id = req.params.id;
+    const enterprise = await Enterprise.findById(id);
+
+    if ( !mongoose.isValidObjectId(id) || !enterprise) {
+      // if the sent id is not valid or if it does not exist in our documents of entreprises...
+      return res.status(400).json({ message: "invalid enterprise id" });
+    }
+
+    await enterprise.deleteOne();
+
+    // TODO delete the enterprise users...
+    // ...
+    
+    // delete the enterprise files...
+    const delEntFiles = (req.query.withFiles && req.query.withFiles === "false") ? false : true;
+    if (delEntFiles) {
+      const entFilePaths = [enterprise.logoUrl, ...enterprise.files].map(filename => path.resolve("uploads", filename));
+      deleteFiles(entFilePaths);
+    }
+    
+    // cache sync ...
+    cacheUpdate("DELETE", [{ key: enterprise.email}, { key: enterprise.serialNumber}]);
+  
+
+    return res.status(201).json({ message: `enterprise with id ${id} deleted successfully` });
+
+
+  } catch (error) {
+    console.log(error["message"]);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};

@@ -122,9 +122,8 @@ const refreshAccessToken = (req, res, next) => {
           })
         }
         const newPayload = existingUser;
-
         const accessToken = jwt.sign(newPayload.toObject(), process.env.JWT_ACCESS_KEY, {
-          expiresIn: "15m",
+          expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || "15m"),
         });
         res.status(200).json({
           refreshToken,
