@@ -14,35 +14,55 @@ const User = require("../models/User");
 const cache = new NodeCache();
 
 
+const init = async () => {
+  const enterprises = await Enterprise.find({}, { email: true, serialNumber: true });
+  const users = await User.find({}, { email: true });
 
-Enterprise.find({}, { email: true, serialNumber: true })
-  .then((enterprises) => {
-    const cacheFormat = [];
-    enterprises.forEach(({ email, serialNumber }) => {
-      if ( email !== undefined ) cacheFormat.push( { key: email, val: true } );
-      if ( serialNumber !== undefined ) cacheFormat.push( { key: serialNumber, val: true } );
-    });
-    cache.mset(cacheFormat);
-    console.log("=================Enterprises_Cache_Initialized=================");
-  })
-  .catch((error) => {
-    console.log("enterprise caching failed : ", error.message);
+  let cacheFormat = [];
+  enterprises.forEach(({ email, serialNumber }) => {
+    if ( email !== undefined ) cacheFormat.push( { key: email, val: true } );
+    if ( serialNumber !== undefined ) cacheFormat.push( { key: serialNumber, val: true } );
   });
+  cache.mset(cacheFormat);
+  
+  cacheFormat = [];
+  users.forEach(({ email }) => {
+    if (email !== undefined) {
+      cacheFormat.push({ key: email, val: true });
+    }
+  });
+  cache.mset(cacheFormat);
 
-User.find({}, { email: true })
-  .then((users) => {
-    const cacheFormat = [];
-    users.forEach(({ email }) => {
-      if (email !== undefined) {
-        cacheFormat.push({ key: email, val: true });
-      }
-    });
-    cache.mset(cacheFormat);
-    console.log("=================Users_Cache_Initialized=================");
-  })
-  .catch((error) => {
-    console.log("Users caching failed : ", error.message);
-  });
+  const startLine = "-".repeat(20) + "cache-initialization" + "-".repeat(20);
+  console.log(startLine);
+  console.log(cache.keys());
+  console.log("-".repeat(startLine.length));
+}
+
+init();
+
+// Enterprise.find({}, { email: true, serialNumber: true })
+//   .then((enterprises) => {
+//     const cacheFormat = [];
+    
+//   })
+//   .catch((error) => {
+//     console.log("enterprise caching failed : ", error.message);
+//   });
+
+// User.find({}, { email: true })
+//   .then((users) => {
+//     const cacheFormat = [];
+//     users.forEach(({ email }) => {
+//       if (email !== undefined) {
+//         cacheFormat.push({ key: email, val: true });
+//       }
+//     });
+//     cache.mset(cacheFormat);
+//   })
+//   .catch((error) => {
+//     console.log("Users caching failed : ", error.message);
+//   });
 
 /**
  *
@@ -103,10 +123,12 @@ const inputValidation = async (req, res, next) => {
 
 // we should be in sync with the database updates, this function helps in that...
 const cacheUpdate = async (type, payload) => {
-
   const { key, value, oldKey, newKey } = payload;
-  console.log(payload);
-
+  
+  const line1 = "-".repeat(20) + "cache-update-old-state" + "-".repeat(20);
+  console.log(line1);
+  console.log(cache.keys());
+  console.log("-".repeat(line1.length));
   switch (type) {
     case "ADD": {
       if (key === undefined) throw new Error("cache adding error ----- key is undefined"); // guard
@@ -132,12 +154,13 @@ const cacheUpdate = async (type, payload) => {
       break;
     }
   }
-
+  console.log("-".repeat(20), "cache-update-new-state", "-".repeat(20));
   console.log(cache.keys());
+  console.log("-".repeat(line1.length));
 };
 
-const reCaching = async () => {
-  // recaching function
+const reCaching = () => {
+  init();
 };
 
 

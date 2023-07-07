@@ -55,7 +55,7 @@ const addEnterprise = async (req, res, next) => {
       });
     }
     
-    // Check for company admin information validity... (todo)
+    // TODO check for company admin information validity...
     // ...
   
     // new enterprise creation part ...
@@ -65,6 +65,8 @@ const addEnterprise = async (req, res, next) => {
       addedBy: adminId,
       ...company
     });
+
+    
 
     // create the company admin
     const { hashedPassword, plainPassword } = await generatePasswordHashed(8, 50);
@@ -77,13 +79,21 @@ const addEnterprise = async (req, res, next) => {
       files: files && files['companyAdmin.files'] && files['companyAdmin.files'].map(file => file.filename)
     });
 
+    
     await enterpriseAdmin.save();
+    
+    
 
     // assign relation between documents part...
     admin.addedEnterprises.push(newEnterprise._id);
     await admin.save();
     newEnterprise.enterpriseAdmin = enterpriseAdmin._id;
     newEnterprise.save();
+
+    // cache sync ...
+    cacheUpdate("ADD", { key: newEnterprise.email });
+    cacheUpdate("ADD", { key: newEnterprise.serialNumber });
+    cacheUpdate("ADD", { key: enterpriseAdmin.email });
 
     return res.status(201).json({
       message: "The new enterprise added successfully",
@@ -376,7 +386,7 @@ const getEnterpriseById = async (req, res, next) => {
   }
 };
 
-//------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id ( VERY SLOW ALGORITHM NEEDS OPTIMIZATION... ) TO DO @djebby
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
 const updateEnterpriseById = async (req, res, next) => {
   const enterpriseId = req.params["id"];
   const AUTHORIZED_ROLES = new Set(["company-admin", "admin"]);
@@ -459,7 +469,8 @@ const updateEnterpriseById = async (req, res, next) => {
     }
     
     await Enterprise.findByIdAndUpdate(req.params.id, updatedFields);
-
+    
+    // cache sync...
     if (newEmail) cacheUpdate("REPLACE", { oldKey: oldEmail, newKey: newEmail, value: true });
     if (newSerialNum) cacheUpdate("REPLACE", { oldKey: oldSerialNum, newKey: newSerialNum, value: true });
 
@@ -480,32 +491,32 @@ const deleteEnterpriseById = async (req, res, next) => {
     //   return res.status(401).json({ message: 'you are unauthorized '});
     // }
     const id = req.params.id;
-    if ( !mongoose.isValidObjectId(req.params["id"]) || !(await Enterprise.findById(req.params["id"]))) {
+    const enterprise = await Enterprise.findById(id);
+
+    if ( !mongoose.isValidObjectId(id) || !enterprise) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
       return res.status(400).json({ message: "invalid enterprise id" });
     }
 
+    await enterprise.deleteOne();
+
+    // TODO delete the enterprise users...
+    // ...
+    
     // delete the enterprise files...
     const delEntFiles = (req.query.withFiles && req.query.withFiles === "false") ? false : true;
-
     if (delEntFiles) {
-      const entFiles = await Enterprise.findById(id, ["files", "logoUrl"]);
-      const entFileNames = [entFiles.logoUrl, ...entFiles.files];
-      const entFilePaths = entFileNames.map(filename => path.resolve("uploads", filename));
+      const entFilePaths = [enterprise.logoUrl, ...enterprise.files].map(filename => path.resolve("uploads", filename));
       deleteFiles(entFilePaths);
     }
+    
+    // cache sync ...
+    cacheUpdate("DELETE", { key: enterprise.email});
+    cacheUpdate("DELETE", { key: enterprise.serialNumber});
 
-    const { acknowledged, deletedCount } = await Enterprise.deleteOne({ _id: req.params["id"] });
+    return res.status(201).json({ message: `enterprise with id ${id} deleted successfully` });
 
-    if (acknowledged === true) {
-      return res.status(201).json({
-        message: `enterprise with id ${req.params["id"]} deleted successfully`,
-      });
-    } else {
-      return res.status(400).json({
-        message: `enterprise with id ${req.params["id"]} does not deleted`,
-      });
-    }
+
   } catch (error) {
     console.log(error["message"]);
     res.status(500).json({ message: "Internal server error" });

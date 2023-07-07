@@ -106,18 +106,24 @@ const refreshAccessToken = (req, res, next) => {
     verifyRefreshToken(refreshToken)
       .then(async ({ payload }) => {
 
-        // we should response with a new access token that have the up to date user information retrived from the database...
-        let existingUser = await User.findById(payload._id);
+        // we should response with a new access token that have the up to dated user information retrived from the database...
+        const existingUser = await User.findById(payload._id, { password: false, __v: false });
         if (!existingUser) {
-          // email does not exist in the database
+          // id does not exist in the database
           return res.status(401).json({
             message: "no user with the id provided in the refresh token",
           });
         }
-        const newPayload = existingUser["_doc"];
-        delete newPayload.password;
 
-        const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
+        // user deactivated
+        if (existingUser.etat === "desactive") {
+          return res.status(400).json({
+            message: "user deactivated"
+          })
+        }
+        const newPayload = existingUser;
+
+        const accessToken = jwt.sign(newPayload.toObject(), process.env.JWT_ACCESS_KEY, {
           expiresIn: "15m",
         });
         res.status(200).json({
@@ -127,7 +133,8 @@ const refreshAccessToken = (req, res, next) => {
         });
       })
       .catch((error) => {
-        res.status(400).json(error);
+        console.log(error);
+        res.status(400).json({message: error.message});
       });
   } catch (error) {
     console.log(error.message);

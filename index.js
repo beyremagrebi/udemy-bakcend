@@ -58,8 +58,10 @@ app.use((req, res, next) => {
 });
 
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
-app.use("/", express.static(path.join(__dirname, "./uploads"))); 
-app.use("/world-countries-and-cities", express.static(path.join(__dirname, "./utils/world-countries-and-cities.json")));
+app.use("/", express.static(path.join(__dirname, "./uploads")));
+app.use("/world-countries-and-cities", (req, res, next) => {
+  res.status(200).json(require("./utils/world-countries-and-cities.json"));
+});
 
 app.use(authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
 app.use(entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES

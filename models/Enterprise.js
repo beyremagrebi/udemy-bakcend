@@ -50,7 +50,7 @@ const enterpriseSchema = new Schema({
   addedBy: { type: mongoose.Types.ObjectId, ref: "User" }, // the id of the `commercial` that add this enterprise
   speciality: [{ type: mongoose.Types.ObjectId, ref: "speciality" }],
   files: [{ type: String }]
-}, { timestamp: true });
+}, { timestamps: true });
 
 module.exports = mongoose.model("Enterprise", enterpriseSchema, "enterprises", {
   strict: false,
