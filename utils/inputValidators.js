@@ -30,7 +30,7 @@ module.exports.enterpriseValidator = (name, serialNumber, email, phone) => {
     return true;
 }
 exports.userValidator = (newPassword) =>{
-    if(newPassword === undefined || (typeof newPassword) !== 'string' || !(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,50}$/.test(newPassword))) {
+    if(newPassword === undefined || (typeof newPassword) !== 'string' || !(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\p{P}<>\u0022\u0027])[a-zA-Z\d\p{P}<>\u0022\u0027]{8,50}$/u.test(newPassword))) {
         console.log("INVALIDATE_INPUT========password=========", newPassword);
         return false;
     }

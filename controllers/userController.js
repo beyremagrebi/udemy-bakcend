@@ -17,7 +17,7 @@ const { userValidator } = require("../utils/inputValidators.js");
 
 let responseSent = false;
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
+//----------------------------------------------------------Debrecated !
 /**
 Adds a new company admin user to the database
 * @author Aziz guennichi
