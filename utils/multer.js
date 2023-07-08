@@ -25,7 +25,7 @@ const storage = multer.diskStorage({
    */
   filename: function (req, file, cb) {
     // Generate a unique suffix based on the current time and a random number.
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = Date.now() + "_" + Math.round(Math.random() * 1e9); // 1e9 = 1_000_000_000
     // Get the original name of the file.
     const originalName = file.originalname;
     // Get the file extension of the original file.
@@ -43,11 +43,14 @@ const storage = multer.diskStorage({
  * @param {Object} file - The uploaded file object
  * @param {function} cb - The callback function
  */
-const fileFilter = (req, file, cb) => { console.log("multer middleware file filter -----------------------------------");
+const fileFilter = (req, file, cb) => { console.log("multer middleware file filter -----------------------------------", file.mimetype);
   // Accept only image and video file types
   if (
     file.mimetype.startsWith("image/") ||
-    file.mimetype.startsWith("video/")
+    file.mimetype.startsWith("video/") ||
+    file.mimetype.startsWith("application/vnd.openxmlformats-officedocument.wordprocessingml.document") ||
+    file.mimetype.startsWith("application/msword") ||
+    file.mimetype.startsWith("application/pdf")
   ) {
     cb(null, true);
   } else {

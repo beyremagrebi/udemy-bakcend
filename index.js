@@ -24,8 +24,12 @@ const specialityRoutes = require("./routes/specialityRoutes");
 const levelRoutes = require("./routes/levelRoutes");
 const moduleRoutes = require("./routes/moduleRoutes");
 
+const validatorRoutes = require("./routes/validatorRoutes");
+const devisRoutes = require("./routes/devisRoutes.js");
 
 const app = express();
+
+
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
 app.use((req, res, next) => {
@@ -53,7 +57,9 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use("/", express.static(path.join(__dirname, "./uploads"))); //---------------------------------- STATIC FILES HANDLER
+//-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
+app.use("/", express.static(path.join(__dirname, "./uploads"))); 
+app.use("/world-countries-and-cities", express.static(path.join(__dirname, "./utils/world-countries-and-cities.json")));
 
 app.use(authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
 app.use(entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
@@ -73,6 +79,9 @@ app.use(subjectRoutes); //------------------------------------------------------
 
 app.use(chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES
 app.use(messageRoutes); //-------------------------------------------------------------------- MESSAGE ROUTES
+
+app.use(validatorRoutes); //--------------------------
+app.use(devisRoutes); //---------------------------------------------------------------------- DEVIS ROUTES
 
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION

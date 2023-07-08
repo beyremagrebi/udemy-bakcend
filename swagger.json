@@ -268,50 +268,16 @@
         ]
       }
     },
-
-    "/add-entreprises": {
-      "post": {
-        "tags": ["Enterprises"],
-        "summary": "add a list of enterprises",
-        "requestBody": {
-          "description": "Fields to create",
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/enterprise"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "successful operation"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-
-    "/add-enterprise-with-company-admin": {
+    "/add-enterprise": {
       "post": {
         "tags": ["Enterprises"],
         "summary": "add enterprise and there `company-admin`",
         "requestBody": {
           "description": "add enterprise and there `company-admin`",
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/enterpriseAndCompanyAdmin"
-                }
+                "$ref": "#/components/schemas/enterpriseAndCompanyAdmin"
               }
             }
           }
@@ -404,7 +370,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/enterprise"
+                "$ref": "#/components/schemas/updateEnterprise"
               }
             }
           }
@@ -3391,129 +3357,65 @@
           }
         }
       },
-      "enterprise": {
-        "required": [],
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "proservices"
-          },
-          "email":{
-            "type":"string",
-            "example":"djebbi.firas@esprit.tn"
-          },
-          "phone":{
-            "type":"string",
-            "example":"4541556545"
-          },
-          "description":{
-            "type":"string",
-            "example":"description"
-          },
-          "ManagerFirstName":{
-            "type":"string",
-            "example":"firas"
-          },
-          "ManagerLastName":{
-            "type":"string",
-            "example":"firas"
-          },
-          "ManagerEmail":{
-            "type":"string",
-            "example":"djebbidd.firas@esprit.tn"
-          },
-          "ManagerPhone":{
-            "type":"string",
-            "example":"4541556545"
-          },
-          "serialNumber": {
-            "type": "string",
-            "example": "matricule-fiscal-value"
-          },
-          "logoUrl": {
-            "type": "string",
-            "format": "binary",
-            "example": "https://i.pravatar.cc/300"
-          }
-        }
-      },
-
       "enterpriseAndCompanyAdmin": {
         "required": [],
         "type": "object",
         "properties": {
-          "enterpriseName": {
+          "company": {
             "type": "string",
-            "example": "Proservices-TC"
+            "example": "{\"name\":\"Rutherford Inc\",\"email\":\"Trenton65@yahoo.com\",\"phone\":\"21660705273\",\"serialNumber\":\"0xSerialNum\",\"country\":\"Tunisia\",\"city\":\"Ariana\",\"type\":[\"cresh\",\"jardinDenfent\",\"ecolePrimaire\",\"college\",\"lycee\",\"faculty\",\"centreDeFormation\"]}"
           },
-          "enterpriseSerialNumber": {
+          "companyAdmin": {
             "type": "string",
-            "example": "13351368006"
+            "example": "{\"firstName\":\"firas\",\"lastName\":\"djebby\",\"gender\":\"male\",\"email\":\"djebby.firas@gmail.com\",\"country\":\"Tunisia\",\"phoneNumber\":\"58744349\",\"city\":\"Ariana\"}"
           },
-          "enterpriseEmail":{
+          "company.logo": {
             "type": "string",
-            "example": "djebbi.firas@esprit.tn"
+            "format": "binary",
+            "example": "https://i.pravatar.cc/300"
           },
-          "firstName": {
-            "type": "string",
-            "example": "company-admin-name"
+          "company.files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            }
           },
-          "lastName": {
+          "companyAdmin.image": {
             "type": "string",
-            "example": "company-admin-last-name"
+            "format": "binary"
           },
-          "email": {
+          "companyAdmin.files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        }
+      },
+      "updateEnterprise": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "company": {
             "type": "string",
-            "example": "company-admin-email"
+            "example": "{\"name\":\"Rutherford Inc\",\"email\":\"Trenton65@yahoo.com\",\"phone\":\"21660705273\",\"serialNumber\":\"0xSerialNum\",\"country\":\"Tunisia\",\"city\":\"Ariana\",\"type\":[\"cresh\",\"jardinDenfent\",\"ecolePrimaire\",\"college\",\"lycee\",\"faculty\",\"centreDeFormation\"]}"
           },
-          "phoneNumber": {
+          "filesToDelete": {
             "type": "string",
-            "example": "company-admin-phone"
+            "example": "[\"random-msword6.82-1688477874173_864575025.doc\",\"random-file3-1688477874380_144646851.pdf\",\"random-pdf3.99-1688477874430_40840181.pdf\",\"random-image2-1688477874377_770612731.jpg\",\"random-pdf47.85-1688477874290_358892325.pdf\",\"random-logo-1688477874166_820139063.jpg\",\"random-pdf8.75-1688477874223_504567451.pdf\"]"
           },
-          "address": {
+          "company.logo": {
             "type": "string",
-            "example": "company-admin-address"
+            "format": "binary"
           },
-          "imageUrl": {
-            "type": "string",
-            "example": "company-admin-image-url"
-          },
-          "stateZip": {
-            "type": "string",
-            "example": "state-zip"
-          },
-          "siteWeb": {
-            "type": "string",
-            "example": "company-admin-web-site"
-          },
-          "referenceFacture": {
-            "type": "string",
-            "example": "refrence-facture..."
-          },
-          "matriculeFiscal": {
-            "type": "string",
-            "example": "matricule-fiscal"
-          },
-          "city": {
-            "type": "string",
-            "example": "city"
-          },
-          "cin": {
-            "type": "string",
-            "example": "cin-number"
-          },
-          "bank": {
-            "type": "string",
-            "example": "bank-name"
-          },
-          "cnssNumber": {
-            "type": "string",
-            "example": "cnss-number"
-          },
-          "rib": {
-            "type": "string",
-            "example": "rib-numero..."
+          "company.files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            }
           }
         }
       },

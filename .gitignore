@@ -3,3 +3,4 @@
 /node_modules
 /uploads/*
 !/uploads/default-avatar-icon.jpg
+!/uploads/default-enterprise-icon.jpg

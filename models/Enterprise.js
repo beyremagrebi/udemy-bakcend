@@ -6,12 +6,11 @@ const enterpriseSchema = new Schema({
   email: { type: String, required: true },
   phone: { type: String, required: true },
   secondaryPhone: { type: String },
-  description: { type: String, minlength: 10 },
+  description: { type: String, maxlength: 250 },
   physiqualAddress: { type: String },
   logoUrl: {
     type: String,
-    default:
-      "https://media.licdn.com/dms/image/D4D22AQEmsZwhand0lQ/feedshare-shrink_800/0/1683061981152?e=1687996800&v=beta&t=XLtFnDeETpV4_zHOQO774oqfmED9jPwA_Ayd8bY_3SE",
+    default: "default-enterprise-icon.jpg",
   },
   type: [{
     type: String,
@@ -41,19 +40,16 @@ const enterpriseSchema = new Schema({
   active: { type: Boolean }, // active or not
   paymentState: { type: String, default: "pending" }, // pending - paid - unpaid
   postCode: { type: String },
+  country: { type: String },
   city: { type: String },
   comment: { type: String },
-  // ManagerFirstName:{type:String},
-  // ManagerLastName:{type:String},
-  // ManagerPhone:{type:String},
-  // ManagerEmail:{type:String},
-  // ManagerOccupation:{type:String},
   enterpriseAdmin: { type: mongoose.Types.ObjectId, ref: "User" }, // refrence to the company-admin id
   departements: [{ type: mongoose.Types.ObjectId, ref: "Departement" }],
   users: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   posts: [],
   addedBy: { type: mongoose.Types.ObjectId, ref: "User" }, // the id of the `commercial` that add this enterprise
   speciality: [{ type: mongoose.Types.ObjectId, ref: "speciality" }],
+  files: [{ type: String }]
 }, { timestamp: true });
 
 module.exports = mongoose.model("Enterprise", enterpriseSchema, "enterprises", {
