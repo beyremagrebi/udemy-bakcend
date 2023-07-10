@@ -15,6 +15,7 @@ const Subject = require("../models/Subject.js");
 const { deleteFiles } = require("../utils/fileUtils.js");
 const { userValidator } = require("../utils/inputValidators.js");
 const {cacheUpdate, cacheHas} = require("./cacheController.js")
+const {sendMail} = require('../utils/email-sender.js')
 
 let responseSent = false;
 
@@ -161,10 +162,12 @@ const addResponsable = async (req, res, next) => {
   } = req.body;
   try {
     // Check if email already exists
-    const isEmailExist = await User.findOne({ email });
-    if (isEmailExist) {
-      return res.status(400).json({ message: "The email is already used" });
+    if(cacheHas(email)){
+      const response = {message:"dublicate inputs"}
+      if(cacheHas(email)) response["email"] = email
+      return res.status(400).json(response)
     }
+
     // Check if entreprise already exists
     const entrepriseExists = await Enterprise.findById(enterprise);
     if (!entrepriseExists) {
@@ -220,6 +223,7 @@ const addResponsable = async (req, res, next) => {
       return res.status(400).json({ message: "Invalid coporation" });
     }
     const savedResponsable = await newResponsable.save();
+    cacheUpdate("Add",[{key:savedResponsable.email}])
 
     // Send email to the responsible user
     const transporter = nodemailer.createTransport({
@@ -303,6 +307,7 @@ const addResponsable = async (req, res, next) => {
               await generatePasswordHashed(8, 50);
             user.password = hashedPassword;
             user.plainPassword = plainPassword;
+            cacheUpdate("ADD",[{key:user.email}])
             return user.save();
           })
         );
@@ -692,7 +697,7 @@ const addStudentInSpeceficResponsable = async (req, res, next) => {
       return res.status(404).json({ message: "Responsable not found" });
     }
 
-    const existingEmails = [];
+   
     const studentObjects = [];
 
     // Iterate over each student
@@ -717,19 +722,13 @@ const addStudentInSpeceficResponsable = async (req, res, next) => {
       newStudent.plainPassword = plainPassword;
 
       studentObjects.push(newStudent); // Add the student object to the array
-      const isEmailExist = await User.findOne({ email });
-      if (isEmailExist) {
-        existingEmails.push(email); // Add the email to existingEmails array
-        continue; // Continue the loop to check the next student
+      if(cacheHas(email)){
+        const response = {message:"dublicate inputs"}
+        if(cacheHas(email)) response["email"] = email
+        return res.status(400).json(response)
       }
     }
-    // If there are existing emails, return an error
-    if (existingEmails.length > 0) {
-      return res
-        .status(400)
-        .json({ message: `Emails already used: ${existingEmails.join(", ")}` });
-    }
-    // Save the new student objects to the database
+   
     const savedStudents = await User.insertMany(studentObjects);
 
     // Update the password and plainPassword for each student
@@ -740,6 +739,7 @@ const addStudentInSpeceficResponsable = async (req, res, next) => {
       );
       student.password = hashedPassword;
       student.plainPassword = plainPassword;
+      cacheUpdate("ADD",[{key:student.email}])
       await student.save();
     }
 

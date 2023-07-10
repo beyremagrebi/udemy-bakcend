@@ -10,7 +10,6 @@ const UserRefreshToken = require("../models/UserRefreshToken.js");
 const generateTokens = require("../utils/generateTokens.js");
 const verifyRefreshToken = require("../utils/verifyRefreshToken.js");
 
-const sendEmail = require("../utils/nodemailer.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res, next) => {
