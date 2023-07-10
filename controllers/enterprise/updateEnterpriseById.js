@@ -7,11 +7,11 @@ const User = require("../../models/User.js");
 const Enterprise = require("../../models/Enterprise.js");
 const { enterpriseValidateDefinedValues } = require('../../utils/inputValidators.js');
 const { deleteFiles } = require("../../utils/fileUtils.js");
-const { cacheUpdate } = require("../cacheController.js");
+const { cacheUpdate, cacheHas } = require("../cacheController.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
 module.exports = async (req, res, next) => {
-  const enterpriseId = req.params["id"];
+  const id = req.params["id"];
   const AUTHORIZED_ROLES = new Set(["company-admin", "admin"]);
   const newFiles = {}; // new added files to server
   try {
@@ -27,10 +27,10 @@ module.exports = async (req, res, next) => {
       return res.status(401).json({ message: 'you are unauthorized'});
     }
 
-    const enterprise = await Enterprise.findById(req.params.id);
-    if (!mongoose.isValidObjectId(req.params.id) || !(enterprise)) {
+    const enterprise = await Enterprise.findById(id);
+    // guard: the sent enterprise id is not valid or does not exist in the db
+    if (!mongoose.isValidObjectId(id) || !(enterprise)) {
       deleteFiles(newFiles);
-      // if the sent id is not valid or if it does not exist in our documents of entreprises...
       return res.status(400).json({ message: "invalid enterprise id" });
     }
 
@@ -43,6 +43,16 @@ module.exports = async (req, res, next) => {
     if (!enterpriseValidateDefinedValues(req.body)) {
       deleteFiles(files);
       return res.status(400).json({message: "invalid enterprise update inputs"});
+    }
+
+    // guard: the new email exist already...
+    if (company.email && (enterprise.email !== company.email) && cacheHas(company.email)) {
+      return res.status(400).json({ message: `the new email ${company.email} exist already in our database`});
+    }
+    
+    // guard: the new serialNumber exist already...
+    if (company.serialNumber && (enterprise.serialNumber !== company.serialNumber) && cacheHas(company.serialNumber)) {
+      return res.status(400).json({ message: `the new serial number ${company.serialNumber} exist already in our database`});
     }
 
 

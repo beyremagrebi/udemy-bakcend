@@ -11,7 +11,7 @@ const generateTokens = async (user) => {
         const userRefreshToken = await UserRefreshToken.findOne({ userId: user['_id']});
 
         if (userRefreshToken) {
-            // in case that the user for any reasean relogin we should check if he have alrady an active refresh token
+            // in case that the user for any reasean relogin we should check if he have already an active refresh token
             // and if this is the case we should invalid the old refresh token by deleting him and recreate a new refresh token
             await UserRefreshToken.deleteOne({ _id: userRefreshToken['_id'] });
         }

@@ -49,7 +49,7 @@ const init = async () => {
     // logs...
     const startLine = "-".repeat(20) + "cache-initialization" + "-".repeat(20);
     console.log(startLine);
-    console.log("cache data => ", cache.data);
+    console.log("cached data => ", cache.data);
     console.log("cache stats => ", cache.getStats());
     console.log("-".repeat(startLine.length));
 
