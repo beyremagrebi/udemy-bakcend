@@ -223,7 +223,7 @@ const addResponsable = async (req, res, next) => {
       return res.status(400).json({ message: "Invalid coporation" });
     }
     const savedResponsable = await newResponsable.save();
-    cacheUpdate("Add",[{key:savedResponsable.email}])
+    cacheUpdate("ADD",[{key:savedResponsable.email}])
 
     // Send email to the responsible user
     const transporter = nodemailer.createTransport({
@@ -709,6 +709,7 @@ const addStudentInSpeceficResponsable = async (req, res, next) => {
 
       // Create a new student object with relevant properties
       const newStudent = {
+        ...student,
         firstName,
         lastName,
         email,

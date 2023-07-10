@@ -426,74 +426,6 @@
         ]
       }
     },
-    "/add-entreprise-admin": {
-      "post": {
-        "tags": ["Users"],
-        "summary": "add Admin for enterprise",
-        "requestBody": {
-          "description": "provide an object that contain users",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "string",
-
-                "$ref": "#/components/schemas/Entreprise_Admin"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "successful operation"
-          },
-          "401": {
-            "description": "the email is already attached to an existing user account"
-          },
-
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    "/add-users": {
-      "post": {
-        "tags": ["Users"],
-        "summary": "add a list of users",
-      
-        "requestBody": {
-          "description": "Fields to create",
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/User"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "successful operation"
-          },
-          "401": {
-            "description": "the email is already attached to an existing user account"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
     "/add-One-user":{
       "post":{
         "tags":["Users"],
@@ -546,6 +478,10 @@
                     "type": "string",
                     "example": "aziz.guennichi@gmail.com"
                   },
+                  "phoneNumber":{
+                    "type":"string",
+                    "example":"123456789"
+                  },
                   "responsableType": {
                     "type": "string",
                     "enum": ["B2B", "B2C"],
@@ -554,6 +490,14 @@
                   "enterprise": {
                     "type": "string",
                     "example": "645bc30b7ce1ae3726e53eb1"
+                  },
+                  "coporationName":{
+                    "type":"string",
+                    "example":"aziz"
+                  },
+                  "coporationSerialNumber":{
+                    "type":"string",
+                    "example":"aziz12544"
                   },
                   "students": {
                     "type": "array",
@@ -571,6 +515,10 @@
                         "email": {
                           "type": "string",
                           "example": "aziz.guennichi@gmail.com"
+                        },
+                        "phoneNumber":{
+                          "type":"string",
+                          "example":"123456789"
                         }
                       }
                     }
@@ -3517,6 +3465,10 @@
           "email": {
             "type": "string",
             "example": "aziz.guennichi@gmail.com"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "123456789"
           }
         }
       },
