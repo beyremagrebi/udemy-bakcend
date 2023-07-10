@@ -14,6 +14,7 @@ const { v4: uuidv4 } = require("uuid");
 const Subject = require("../models/Subject.js");
 const { deleteFiles } = require("../utils/fileUtils.js");
 const { userValidator } = require("../utils/inputValidators.js");
+const {cacheUpdate, cacheHas} = require("./cacheController.js")
 
 let responseSent = false;
 
@@ -54,6 +55,7 @@ const addEntrepriseAdmin = async (req, res, next) => {
   } = req.body;
 
   try {
+    
     const isEmailExist = await User.findOne({ email: email });
     // Check if email already exists
     if (isEmailExist) {
@@ -529,12 +531,10 @@ const addOneUser = async (req, res, next) => {
     const files = req.files;
 
     // Check for duplicate email
-    const existingUser = await User.findOne({ email: email });
-    console.log(req.body.firstName);
-    if (existingUser) {
-      return res.status(400).json({
-        message: `Email already used: ${email}`,
-      });
+    if(cacheHas(email)){
+      const response = {message:"dublicate inputs"}
+      if(cacheHas(email)) response["email"] = email
+      return res.status(400).json(response)
     }
 
     // Check for valid enterprise ID
@@ -585,6 +585,7 @@ const addOneUser = async (req, res, next) => {
     };
 
     const savedUser = await User.create(newUser);
+    cacheUpdate("ADD",[{key:savedUser.email}])
 
     const transporter = nodemailer.createTransport({
       service: "Gmail",
@@ -1244,7 +1245,6 @@ const getUsers = catchAsyncError(async (req, res, next) => {
  */
 const updateUser = catchAsyncError(async (req, res, next) => {
   try {
-    console.log(req.body);
     // Extract the enterpriseId and userId from the request parameters
     const { enterpriseId, userId } = req.params;
     // Extract the updates from the request body
@@ -1290,6 +1290,11 @@ const updateUser = catchAsyncError(async (req, res, next) => {
     Object.keys(updates).forEach((key) => {
       // If the key is not "files" or "imageUrl"
       if (key !== "files" && key !== "imageUrl") {
+        if(key === "email"){
+          const cacheUpdates = []
+          cacheUpdates.push({oldKey:user.email,newKey:updates["email"]})
+          cacheUpdate("REPLACE",cacheUpdates)
+        }
         // Update the user
         user[key] = updates[key];
       }
@@ -1355,6 +1360,7 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
       { $pull: { users: user._id } },
       { new: true }
     );
+    cacheUpdate("DELETE",[{key:user.email}])
     // return success with statusCode 200
     res.status(200).json({
       success: true,
