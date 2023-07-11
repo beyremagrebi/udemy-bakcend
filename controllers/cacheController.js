@@ -3,6 +3,7 @@ const Enterprise = require("../models/Enterprise");
 const User = require("../models/User");
 
 const cache = new NodeCache();
+const reCacheAfter = (Number(process.env.RECACHING_PERIOD) || (60 * 4)) * 1000 * 60; // default 4 hour (60m * 4)
 
 /**
  * Whay this cache system ?
@@ -51,6 +52,7 @@ const init = async () => {
     console.log(startLine);
     console.log("cached data => ", cache.data);
     console.log("cache stats => ", cache.getStats());
+    console.log("next recache after ", ((reCacheAfter / 1000) / 60), "minuts");
     console.log("-".repeat(startLine.length));
 
     return true;
@@ -180,6 +182,12 @@ const cacheUpdate = async (type, payloads) => {
 const reCaching = () => {
   while(!init());
 };
+
+
+setInterval(() => {
+  console.log("-".repeat(20) + "PERIODIC RECACHING" + "-".repeat(20));
+  reCaching();
+}, reCacheAfter);
 
 const cacheHas = (value) => cache.has(value);
 

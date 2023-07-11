@@ -537,9 +537,9 @@ const addOneUser = async (req, res, next) => {
 
     // Check for duplicate email
     if(cacheHas(email)){
-      const response = {message:"dublicate inputs"}
-      if(cacheHas(email)) response["email"] = email
-      return res.status(400).json(response)
+      const response = {message:"dublicate inputs"};
+      if(cacheHas(email)) response["email"] = email;
+      return res.status(400).json(response);
     }
 
     // Check for valid enterprise ID
@@ -590,7 +590,8 @@ const addOneUser = async (req, res, next) => {
     };
 
     const savedUser = await User.create(newUser);
-    cacheUpdate("ADD",[{key:savedUser.email}])
+    // cache sync...
+    cacheUpdate("ADD",[{key:savedUser.email}]);
 
     const transporter = nodemailer.createTransport({
       service: "Gmail",
@@ -1292,9 +1293,9 @@ const updateUser = catchAsyncError(async (req, res, next) => {
       // If the key is not "files" or "imageUrl"
       if (key !== "files" && key !== "imageUrl") {
         if(key === "email"){
-          const cacheUpdates = []
-          cacheUpdates.push({oldKey:user.email,newKey:updates["email"]})
-          cacheUpdate("REPLACE",cacheUpdates)
+          const cacheUpdates = [];
+          cacheUpdates.push({oldKey:user.email,newKey:updates["email"]});
+          cacheUpdate("REPLACE",cacheUpdates);
         }
         // Update the user
         user[key] = updates[key];
@@ -1323,6 +1324,7 @@ const updateUser = catchAsyncError(async (req, res, next) => {
  * @throws {Error}  Handles any error occurred during execution.
  */
 const deleteUser = catchAsyncError(async (req, res, next) => {
+  
   // Extract the userId
   const userId = req.params.userId;
   try {
@@ -1361,7 +1363,7 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
       { $pull: { users: user._id } },
       { new: true }
     );
-    cacheUpdate("DELETE",[{key:user.email}])
+    cacheUpdate("DELETE",[{key:user.email}]);
     // return success with statusCode 200
     res.status(200).json({
       success: true,
