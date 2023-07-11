@@ -1219,13 +1219,12 @@ const getUsers = catchAsyncError(async (req, res, next) => {
       // If the size is 0, return an empty array
       res.status(200).json([]);
     }
+    console.log(enterpriseId.toString())
     const users = await User.find({ enterprise: enterpriseId })
       .skip(page * size) // skip the page * size
       .limit(size); // limit the size
     // If the user search is successful, send a 200 response with a JSON body containing the found users
-    if (enterpriseId !== mongoose.isValidObjectId(enterpriseId)) {
-      res.status(404).json({ message: "Enterprise not found" });
-    }
+    
     res.status(200).json(users);
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
@@ -1278,12 +1277,9 @@ const updateUser = catchAsyncError(async (req, res, next) => {
     }
     // Check if files were uploaded
     if (files && files.files) {
-      // Get the filenames of the uploaded files
-      const fileUrls = files.files.map((file) =>
-        path.join(path.basename(file.filename))
-      );
-      // Update the user's files field with the fileUrls
-      user.files.push(fileUrls.toString());
+      files['files'].forEach(file=>{
+        user.files.push(file.filename)
+      })
       // Handle any additional operations related to the uploaded files
       // For example, resizing the images or performing any required processing
       await user.save();
@@ -1328,42 +1324,13 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
   // Extract the userId
   const userId = req.params.userId;
   try {
-    // Check if the user exists
-    const user = await User.findById(userId);
-    if (!user) {
-      // If the user is not found
-      return res.status(404).json({
-        // return error with statusCode 404 if the user not found
-        success: false,
-        message: "User not found",
-      });
-    }
-    // Check if the enterprise exists
-    const enterprise = await Enterprise.findById(req.params.enterpriseId);
-    if (!enterprise) {
-      // return error with statusCode 404 if the enterprise not found
-      return res.status(404).json({
-        success: false,
-        message: "Enterprise not found",
-      });
-    }
-    // Check if the user belongs to the enterprise
-    if (enterprise._id.toString() !== user.enterprise.toString()) {
-      // return error with statusCode 403 if the user does not belong to the enterprise
-      return res.status(403).json({
-        success: false,
-        message: "You are not authorized to perform this action",
-      });
-    }
-    // Delete the user
-    await user.deleteOne();
+    deletedUserFunction(userId)
     // Delete the user from the enterprise
     await Enterprise.findByIdAndUpdate(
       req.params.enterpriseId,
-      { $pull: { users: user._id } },
+      { $pull: { users: userId } },
       { new: true }
     );
-    cacheUpdate("DELETE",[{key:user.email}]);
     // return success with statusCode 200
     res.status(200).json({
       success: true,
@@ -1376,6 +1343,15 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
       .json({ message: "Internal server error", error: error.message });
   }
 });
+
+const deletedUserFunction =async (userId) =>{
+  const user =  await User.findById(userId);
+  const userFilePaths = [user.imageUrl, ...user.files].map(filename => path.resolve("uploads",filename));
+  deleteFiles(userFilePaths);
+  cacheUpdate("DELETE",[{key:user.email}]);
+  await  user.deleteOne(); 
+}
+
 
 const deletCommercial = async (req, res) => {
   const { userId } = req.params;
@@ -2099,4 +2075,5 @@ module.exports = {
   getUsersByRole,
   addOneUser,
   deletCommercial,
+  deletedUserFunction
 };
