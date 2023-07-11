@@ -1,0 +1,202 @@
+const path = require("path");
+const bcrypt = require("bcryptjs");
+const nodemailer = require("nodemailer");
+const { sendEmail } = require("../../utils/email-sender");
+const User = require("../../models/User");
+const Subject = require("../../models/Subject");
+const { cacheHas, cacheUpdate } = require("../cacheController");
+const { userValidator } = require("../../utils/inputValidators");
+const Enterprise = require("../../models/Enterprise");
+const catchAsyncError = require("../../middlewares/catchAsyncError");
+const generatePasswordHashed = require("../../utils/generatePassword");
+const { v4: uuidv4 } = require("uuid");
+const { default: mongoose } = require("mongoose");
+const { deleteFiles } = require("../../utils/fileUtils");
+
+//------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
+/**
+ * Adds one or multiple new students to a specific responsible user.
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ * @throws {Error}  Handles any error occurred during execution.
+ */
+exports.updateUserPassword = async (req, res, next) => {
+  // update user password
+  const { id } = req.params; //* TODO (it will be retrived from the json web token in the future...)
+  const { currentPassword, newPassword } = req.body;
+
+  try {
+    // Get the user from the database
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Verify the current password
+    const isPasswordValid = await bcrypt.compare(
+      currentPassword,
+      user.password
+    );
+    if (!isPasswordValid) {
+      return res.status(401).json({ message: "Invalid current password" });
+    }
+    if (!userValidator(newPassword)) {
+      return res.status(400).json({ message: "Invalid password" });
+    }
+
+    // Hash the new password
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+    // Update the password
+    user.password = hashedPassword;
+    await user.save();
+
+    res.status(200).json({ message: "Password updated successfully" });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
+exports.changeStatusUser = async (req, res) => {
+  const { userId } = req.params;
+  try {
+    const user = await User.findById(userId);
+    const transporter = nodemailer.createTransport({
+      // Configure your email provider settings
+      service: "Gmail",
+      auth: {
+        user: process.env.EMAIL_ADDRESS,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+    if (user.etat === "active") {
+      user.etat = "desactive";
+      await user.save();
+      const sendMail = {
+        from: process.env.EMAIL_ADDRESS,
+        to: user.email,
+        subject: "Welcome to the platform",
+        html: `<html>
+            <body>
+              <p>Dear ${user.lastName},</p>
+              <p>Welcome to our platform!</p>
+              <p>Your account has been Desactivated</p>
+              <p>please talk to the admin!</p>
+            </body>
+          </html>`,
+      };
+      transporter.sendMail(sendMail, (error, info) => {
+        if (error) {
+          console.error("Error sending email to student user:", error);
+        } else {
+          console.log("Email sent to student user:", info.response);
+        }
+      });
+    } else if (user.etat === "desactive") {
+      user.etat = "active";
+      await user.save();
+      const sendMail = {
+        from: process.env.EMAIL_ADDRESS,
+        to: user.email,
+        subject: "Welcome to the platform",
+        html: `<html>
+            <body>
+              <p>Dear ${user.lastName},</p>
+              <p>Welcome to our platform!</p>
+              <p>Your account has been Activated</p>
+              <p>Enjoy!</p>
+            </body>
+          </html>`,
+      };
+      transporter.sendMail(sendMail, (error, info) => {
+        if (error) {
+          console.error("Error sending email to student user:", error);
+        } else {
+          console.log("Email sent to student user:", info.response);
+        }
+      });
+    }
+    res.status(200).json(user);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
+/**
+ * Update user
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ * @throws {Error}  Handles any error occurred during execution.
+ */
+exports.updateUser = catchAsyncError(async (req, res, next) => {
+  try {
+    // Extract the enterpriseId and userId from the request parameters
+    const { enterpriseId, userId } = req.params;
+    // Extract the updates from the request body
+    const updates = req.body;
+    // Extract the uploaded files
+    const files = req.files;
+    // // Find the enterprise by ID
+    // const enterprise = await Enterprise.findById(enterpriseId);
+    // if (!enterprise) {
+    //   // If the enterprise is not found
+    //   return res.status(404).json({ message: "Enterprise not found" });
+    // }
+    const user = await User.findById(userId);
+    if (!user) {
+      // If the user is not found
+      return res.status(404).json({ message: "User not found " });
+    }
+    const filesToDelete = JSON.parse(req.body.filesToDelete || "[]");
+    for (const filename of filesToDelete) {
+      user.files.pull(filename);
+      await user.save();
+    }
+    deleteFiles(
+      filesToDelete.map((filename) => path.resolve("uploads", filename))
+    );
+    if (files && files.imageUrl) {
+      user.imageUrl = files.imageUrl && files.imageUrl[0].filename;
+      await user.save();
+    }
+    // Check if files were uploaded
+    if (files && files.files) {
+      files["files"].forEach((file) => {
+        user.files.push(file.filename);
+      });
+      // Handle any additional operations related to the uploaded files
+      // For example, resizing the images or performing any required processing
+      await user.save();
+    }
+    // Update other fields based on the updates object
+    Object.keys(updates).forEach((key) => {
+      // If the key is not "files" or "imageUrl"
+      if (key !== "files" && key !== "imageUrl") {
+        if (key === "email") {
+          const cacheUpdates = [];
+          cacheUpdates.push({ oldKey: user.email, newKey: updates["email"] });
+          cacheUpdate("REPLACE", cacheUpdates);
+        }
+        // Update the user
+        user[key] = updates[key];
+      }
+    });
+    // Save the user
+    await user.save();
+    // Return the updated user
+    res.status(200).json({ message: "User updated successfully", user });
+  } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+});

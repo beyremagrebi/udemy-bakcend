@@ -1,0 +1,292 @@
+const path = require("path");
+const bcrypt = require("bcryptjs");
+const nodemailer = require("nodemailer");
+const { sendEmail } = require("../../utils/email-sender");
+const User = require("../../models/User");
+const Subject = require("../../models/Subject");
+const { cacheHas, cacheUpdate } = require("../cacheController");
+const { userValidator } = require("../../utils/inputValidators");
+const Enterprise = require("../../models/Enterprise");
+const catchAsyncError = require("../../middlewares/catchAsyncError");
+const generatePasswordHashed = require("../../utils/generatePassword");
+const { v4: uuidv4 } = require("uuid");
+const { default: mongoose } = require("mongoose");
+const { deleteFiles } = require("../../utils/fileUtils");
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
+/**
+ * get All users in a specefic enterprise
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ * @throws {Error}  Handles any error occurred during execution.
+ */
+exports.getAllUsers = catchAsyncError(async (req, res, next) => {
+  // Extract the enterpriseId from the request parameters
+  const enterpriseId = req.params.enterpriseId;
+  try {
+    // Use the Enterprise model to find an enterprise by ID
+    const enterprise = await Enterprise.findById(enterpriseId);
+
+    // If no enterprise is found, send a 404 response with a JSON body indicating the enterprise was not found
+    if (!enterprise) {
+      return res.status(404).json({
+        success: false,
+        message: "Enterprise not found",
+      });
+    }
+
+    // Use the User model to find all users associated with the enterprise ID
+    const users = await User.find({ enterprise: enterpriseId })
+      // Populate the users with their corresponding enterprise data
+      .populate("enterprise");
+
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
+    res.status(200).json(users);
+  } catch (error) {
+    // If an error occurs, send a 500 response with the error as the JSON body
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+});
+//--------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-users-by-role/:enterpriseId?role=
+/**
+ * Get all users by role
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ * @throws {Error}  Handles any error occurred during execution.
+ */
+exports.getAllUsersByRole = catchAsyncError(async (req, res, next) => {
+  // Extract the enterpriseId from the request parameters
+  const enterpriseId = req.params.enterpriseId;
+  // Create a regular expression from the query parameter 'role' to match user roles case-insensitively
+  const role = req.query.role.toLowerCase();
+
+  try {
+    // Use the Enterprise model to find an enterprise by ID and populate its user data
+    const enterprise = await Enterprise.findById(enterpriseId).populate(
+      "users"
+    );
+    if (!enterprise) {
+      return res.status(404).json({ message: "Enterprise not found" });
+    }
+    // Filter the enterprise's users array to include only those with a matching role
+    const data = enterprise.users.filter((user) => {
+      // If the user has no role, exclude them from the results
+      if (!user.role) {
+        return false;
+      }
+      // Test the user's role against the regular expression, returning true if it matches
+      return user.role.toLowerCase() === role;
+    });
+
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
+    res.status(200).json(data);
+  } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+});
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/:enterpriseId
+/**
+ * Get users.etat === active || desactive by role
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ * @throws {Error}  Handles any error occurred during execution.
+ */
+
+exports.getUserByRole = catchAsyncError(async (req, res, next) => {
+  // Extract the enterpriseId from the request parameters
+  const enterpriseId = req.params.enterpriseId;
+  // Convert the query parameter 'role' to lowercase
+  const role = req.query.role.toLowerCase();
+
+  try {
+    // Use the Enterprise model to find an enterprise by ID and populate its user data
+    const enterprise = await Enterprise.findById(enterpriseId).populate(
+      "users"
+    );
+    if (!enterprise) {
+      return res.status(404).json({ message: "Enterprise not found" });
+    }
+
+    // Filter the enterprise's users array to include only those with a matching role and an 'active' or 'desactive' etat
+    const data = enterprise.users.filter((user) => {
+      // If the user has no role or etat, exclude them from the results
+      if (!user.role || !user.etat) {
+        return false;
+      }
+      // Compare the user's role to the desired role (case-insensitive)
+      return (
+        user.role.toLowerCase() === role &&
+        (user.etat === "active" || user.etat === "desactive")
+      );
+    });
+
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
+    res.status(200).json(data);
+  } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+});
+
+/**
+ * Get users by role
+ * @author Aziz Guennichi
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @returns {Object} - JSON response with users matching the given role or error message
+ */
+exports.getUsersByRole = async (req, res) => {
+  // Extract role from query parameters
+  const role = req.query.role;
+  try {
+    // Find users with the given role
+    const users = await User.find({ role: role });
+    // Respond with the matching users
+    res.status(200).json(users);
+  } catch (error) {
+    // Respond with error message if there was an issue
+    res.status(500).json(error.message);
+  }
+};
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
+/**
+ * Get users.etat === enAttente by role
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ * @throws {Error}  Handles any error occurred during execution.
+ */
+exports.getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
+  // get the users have status enAttente
+  const enterpriseId = req.params.enterpriseId;
+  const role = req.query.role; // Assuming the role value is passed in the query parameter
+  const status = "enAttente"; // Constant for status
+
+  try {
+    // Use the Enterprise model to find an enterprise by ID and populate its user data
+    const enterprise = await Enterprise.findById(enterpriseId).populate(
+      "users"
+    );
+    // console.log(enterprise);
+    if (!enterprise || !enterprise.users) {
+      // if enterprise or users not found
+      return res.status(404).json({ message: "Enterprise or users not found" });
+    }
+    // Filter the enterprise's users array to include only those with a matching role
+    const data = enterprise.users.filter((user) => {
+      if (user.role === role && user.etat === status) {
+        // Test the user's role against the regular expression, returning true if it matches
+        return true;
+      }
+      // If the user has no role or etat, exclude them from the results
+      return false;
+    });
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
+    res.status(200).json(data);
+  } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+});
+
+//----------------------------------------------------------------------------------------------------------------------------------GET /api/get-responsable-by-type/:enterpriseId
+/**
+ * Get all responsable by responsableType (B2B,B2C)
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @returns {Object} - Express response object
+ * @throws {Error}  Handles any error occurred during execution.
+ */
+// Define an asynchronous function called getResponsableByType
+exports.getResponsableByType = async (req, res) => {
+  // Extract the responsableType from the query parameters
+  const responsableType = req.query.responsableType.toUpperCase();
+  try {
+    // Use the Enterprise model to find an enterprise by ID and populate its user data
+    const enterprise = await Enterprise.findById(
+      req.params.enterpriseId
+    ).populate("users");
+
+    // If the enterprise is not found, return a 404 response with a JSON body indicating that the enterprise was not found
+    if (!enterprise) {
+      return res.status(404).json({ message: "Enterprise not found" });
+    }
+
+    // Filter the enterprise's users array to include only those with a matching responsableType
+    const data = enterprise.users.filter((user) => {
+      // Check that user.responsableType is defined before comparing it to responsableType
+      if (user.responsableType && user.responsableType === responsableType) {
+        // BTC || BTB
+        return true;
+      } else {
+        return false;
+      }
+    });
+
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
+    res.status(200).json(data);
+  } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
+/**
+ * Get all users by pagination
+ * @author Aziz guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} - Express response object
+ * @throws {Error}  Handles any error occurred during execution.
+ */
+exports.getUsers = catchAsyncError(async (req, res, next) => {
+  // Extract the page and size from the request parameters
+  const page = parseInt(req.query.page);
+  const size = parseInt(req.query.size);
+  // Extract the enterpriseId from the request parameters
+  const enterpriseId = req.params.id;
+
+  try {
+    if (size === 0) {
+      // If the size is 0, return an empty array
+      res.status(200).json([]);
+    }
+    console.log(enterpriseId.toString());
+    const users = await User.find({ enterprise: enterpriseId })
+      .skip(page * size) // skip the page * size
+      .limit(size); // limit the size
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
+
+    res.status(200).json(users);
+  } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+});
