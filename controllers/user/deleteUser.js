@@ -26,8 +26,12 @@ const { deleteFiles } = require("../../utils/fileUtils");
 const deleteUser = catchAsyncError(async (req, res, next) => {
   // Extract the userId
   const userId = req.params.userId;
+  const { enterpriseId } = req.params;
   try {
-    deletedUserFunction(userId);
+    if (!mongoose.isValidObjectId(enterpriseId)) {
+      return res.status(404).json({ message: "Enterprise not found" });
+    }
+    await deletedUserFunction(userId);
     // Delete the user from the enterprise
     await Enterprise.findByIdAndUpdate(
       req.params.enterpriseId,
@@ -49,12 +53,16 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
 
 const deletedUserFunction = async (userId) => {
   const user = await User.findById(userId);
+  if (!user) {
+    throw new Error("User not found");
+  }
   const userFilePaths = [user.imageUrl, ...user.files].map((filename) =>
     path.resolve("uploads", filename)
   );
   deleteFiles(userFilePaths);
-  cacheUpdate("DELETE", [{ key: user.email }]);
   await user.deleteOne();
+
+  cacheUpdate("DELETE", [{ key: user.email }]);
 };
 const deletCommercial = async (req, res) => {
   const { userId } = req.params;
@@ -64,6 +72,7 @@ const deletCommercial = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
     await user.deleteOne();
+    cacheUpdate("DELETE", [{ key: user.email }]);
     res.status(200).json({ message: "User deleted successfully" });
   } catch (error) {
     res
