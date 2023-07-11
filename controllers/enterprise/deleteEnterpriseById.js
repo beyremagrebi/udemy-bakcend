@@ -5,6 +5,7 @@ const nodemailer = require("nodemailer");
 const Enterprise = require("../../models/Enterprise.js");
 const { deleteFiles } = require("../../utils/fileUtils.js");
 const { cacheUpdate } = require("../cacheController.js");
+const { deletedUserFunction } = require("../user");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /delete-enterprise/:id
@@ -23,10 +24,16 @@ module.exports = async (req, res, next) => {
       return res.status(400).json({ message: "invalid enterprise id" });
     }
 
-    await enterprise.deleteOne();
+    // delete the enterprise users...
+    [enterprise.enterpriseAdmin, ...enterprise.users].forEach( async (userId) => {
+      try {
+        await deletedUserFunction(userId.toString());
+      } catch (error) {
+        console.log(error.message);
+      };
+    });
 
-    // TODO delete the enterprise users...
-    // ...
+    await enterprise.deleteOne();
     
     // delete the enterprise files...
     const delEntFiles = (req.query.withFiles && req.query.withFiles === "false") ? false : true;
@@ -38,9 +45,7 @@ module.exports = async (req, res, next) => {
     // cache sync ...
     cacheUpdate("DELETE", [{ key: enterprise.email}, { key: enterprise.serialNumber}]);
   
-
     return res.status(201).json({ message: `enterprise with id ${id} deleted successfully` });
-
 
   } catch (error) {
     console.log(error["message"]);
