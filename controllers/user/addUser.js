@@ -4,7 +4,10 @@ const nodemailer = require("nodemailer");
 const User = require("../../models/User");
 const Subject = require("../../models/Subject");
 const { cacheHas, cacheUpdate } = require("../cacheController");
-const { userValidator } = require("../../utils/inputValidators");
+const {
+  userValidator,
+  validateUserSchema,
+} = require("../../utils/inputValidators");
 const Enterprise = require("../../models/Enterprise");
 const catchAsyncError = require("../../middlewares/catchAsyncError");
 const generatePasswordHashed = require("../../utils/generatePassword");
@@ -13,34 +16,6 @@ const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const { sendEmail } = require("../../utils/email-sender.js");
 const yup = require("yup");
-const schemaValidation = yup.object().shape({
-  firstName: yup
-    .string()
-    .required()
-    .matches(
-      /^[A-Za-z0-9\s\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]+$/,
-      "First name must contain alphanumeric characters and symbols"
-    )
-    .min(2)
-    .max(30),
-  lastName: yup
-    .string()
-    .required()
-    .matches(
-      /^[A-Za-z0-9\s\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]+$/,
-      "Last name must contain alphanumeric characters and symbols"
-    )
-    .min(2)
-    .max(30),
-  email: yup
-    .string()
-    .required()
-    .email("Invalid email address")
-    .matches(
-      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-      "Email must be alphanumeric"
-    ),
-});
 
 //----------------------------------------------------------Debrecated !
 /**
@@ -555,7 +530,11 @@ exports.addOneUser = async (req, res, next) => {
   const { firstName, lastName, email, role, enterprise, subjects } = req.body;
   const filesPaths = {};
   try {
-    await schemaValidation.validate({ firstName, lastName, email });
+    const validationError = await validateUserSchema({ firstName, lastName, email });
+    if (validationError) {
+      console.log("Validation errors:", validationError.errors);
+      return res.status(400).json({ message: validationError.errors[0] });
+    }
     const files = req.files;
     for (const key in files) {
       filesPaths[key] = files[key].map((file) => file.path);
