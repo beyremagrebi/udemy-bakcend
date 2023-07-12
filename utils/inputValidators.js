@@ -1,4 +1,5 @@
 
+const yup = require('yup')
 /**
  * @author djebby
  * @param {string} name
@@ -62,3 +63,35 @@ module.exports.enterpriseValidateDefinedValues = ({name, serialNumber, email, ph
 
     return true;
 }
+
+module.exports.validateUserSchema = async(data) =>{
+    const schemaValidation = yup.object().shape({
+        firstName: yup
+          .string()
+          
+          .required()
+          .matches(/^[A-Za-z]+$/, "First name must contain alphabetic characters only")
+          .min(2)
+          .max(30),
+        lastName: yup
+          .string()
+          .required()
+          .matches(/^[A-Za-z]+$/, "Last name must contain alphabetic characters only")
+          .min(2)
+          .max(30),
+        email: yup
+          .string()
+          .required()
+          .email("Invalid email address")
+          .matches(
+            /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+            "Email must be alphanumeric"
+          ),
+      });
+      try {
+        await schemaValidation.validate(data);
+        return null; // No validation errors
+      } catch (error) {
+        return error; // Validation error object
+      }
+};
