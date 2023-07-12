@@ -15,7 +15,7 @@ module.exports.enterpriseValidator = (name, serialNumber, email, phone) => {
     if (serialNumber === undefined ||(typeof serialNumber) !== 'string' ||!(/^([a-zA-Z0-9/]{8,16})$/.test(serialNumber))) {
         console.log("INVALIDATE_INPUT==========serialNumber=======", serialNumber);
         return false;
-      }
+    }
 
     if(email === undefined || (typeof email) !== 'string' || !(/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{1,50}@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/.test(email))) {
         console.log("INVALIDATE_INPUT=========email========", email);

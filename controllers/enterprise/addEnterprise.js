@@ -38,13 +38,15 @@ module.exports = async (req, res, next) => {
     }
 
     
-    // guard: return error response if the enterprise object is invalid
-    if (!enterpriseValidator(company.name, company.serialNumber, company.email, company.phone)) {
+    // guard: return error response if the enterprise or the company admin information are invalid
+    const isCompanyValid = enterpriseValidator(company.name, company.serialNumber, company.email, company.phone);
+    const isCompAdminValid = (/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{1,50}@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/.test(companyAdmin.email));
+    if (!isCompanyValid || !isCompAdminValid) {
       deleteFiles(filesPaths);
-      return res.status(400).json({
-        message: "Invalid enterprise input",
-        invalidData: company,
-      });
+      const response = { message: "invalid inputs" };
+      if (!isCompanyValid) response.company = company;
+      if (!isCompAdminValid) response.companyAdmin = companyAdmin;
+      return res.status(400).json(response);
     }
 
     // guard: check - from cache - for duplicates in unique fields (serialNumber and email)
@@ -65,7 +67,7 @@ module.exports = async (req, res, next) => {
       ...company
     });
 
-    // create the company admin
+    // create the company admin user
     const { hashedPassword, plainPassword } = await generatePasswordHashed(8, 50);
     enterpriseAdmin = new User({
       ...companyAdmin,
@@ -100,33 +102,14 @@ module.exports = async (req, res, next) => {
               <p>Welcome to our platform!</p>
               <p>Your account has been created successfully.</p>
               <p>Your password is: <strong>${plainPassword}</strong></p>
+              <p> you can login throw this link : <a href="${process.env.FRONT_BASE_URL}"> ${process.env.FRONT_BASE_URL} </a>
               <p>Thank you,</p>
               <p>The Platform Team</p>
             </body>
           </html>`
     };
     
-    await sendEmail(emailConfigs);
-
-    // const transporter = nodemailer.createTransport({ service: "Gmail", auth: { user: process.env.EMAIL_ADDRESS, pass: process.env.EMAIL_PASS } });
-    // await transporter.sendMail({
-    //   from: process.env.EMAIL_ADDRESS,
-    //   to: enterpriseAdmin.email,
-    //   subject: "Welcome to Our Platform",
-    //   html: `<html>
-    //       <body>
-    //         <p>Dear ${enterpriseAdmin.firstName} ${enterpriseAdmin.lastName},</p>
-    //         <p>Welcome to our platform!</p>
-    //         <p>Your account has been created successfully.</p>
-    //         <p>Your password is: <strong>${plainPassword}</strong></p>
-    //         <p>Thank you,</p>
-    //         <p>The Platform Team</p>
-    //       </body>
-    //     </html>`,
-    // });
-
-
-    
+    // await sendEmail(emailConfigs);
     delete enterpriseAdmin.password;
     
     // cache sync...

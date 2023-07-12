@@ -45,12 +45,12 @@ module.exports = async (req, res, next) => {
       return res.status(400).json({message: "invalid enterprise update inputs"});
     }
 
-    // guard: the new email exist already...
+    // guard: in case that the new email exist already...
     if (company.email && (enterprise.email !== company.email) && cacheHas(company.email)) {
       return res.status(400).json({ message: `the new email ${company.email} exist already in our database`});
     }
     
-    // guard: the new serialNumber exist already...
+    // guard: in case that new serialNumber exist already...
     if (company.serialNumber && (enterprise.serialNumber !== company.serialNumber) && cacheHas(company.serialNumber)) {
       return res.status(400).json({ message: `the new serial number ${company.serialNumber} exist already in our database`});
     }
@@ -74,7 +74,7 @@ module.exports = async (req, res, next) => {
       ...company
     };
 
-    // if there is a new enterprise logo, DELETE THE OLD ONE...
+    // if there is a new enterprise logo image file, DELETE THE OLD ONE...
     if (files && files['company.logo']) {
       deleteFiles([path.resolve("uploads", enterprise.logoUrl)]);
       updatedFields.logoUrl = files['company.logo'][0].filename;
@@ -98,12 +98,12 @@ module.exports = async (req, res, next) => {
     if ("serialNumber" in company) cacheUpdates.push({ oldKey: enterprise.serialNumber, newKey: company.serialNumber});
     
 
-    await Enterprise.findByIdAndUpdate(req.params.id, updatedFields);
+    const updatedEnterprise = await Enterprise.findByIdAndUpdate(req.params.id, updatedFields, { new: true });
     
     // cache sync...
     cacheUpdate("REPLACE", cacheUpdates);
 
-    res.status(200).json({ message: "enterprise updated successfully", enterprise });
+    res.status(200).json({ message: "enterprise updated successfully", updatedEnterprise });
   } catch (error) {
     deleteFiles(newFiles);
     console.log(error);

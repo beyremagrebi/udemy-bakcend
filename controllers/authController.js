@@ -9,6 +9,8 @@ const Token = require("../models/Token.js");
 const UserRefreshToken = require("../models/UserRefreshToken.js");
 const generateTokens = require("../utils/generateTokens.js");
 const verifyRefreshToken = require("../utils/verifyRefreshToken.js");
+const { sendEmail } = require("../utils/email-sender.js");
+const { userValidator } = require("../utils/inputValidators.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
@@ -159,10 +161,12 @@ const resetPassByAdmin = async (req, res, next) => {
     }
 
 
-    // todo authorization part (is this admin user with his role encoded in the jwt have the right to change the password of the user with the given id )
- 
+    // TODO: authorization part (is this admin user with his role encoded in the jwt have the right to change the password of the user with the given id ? )
+    // guad implementation...
 
-    // check if the value of req.body.newPassword is empty or his length < 8 chars...
+    // TODO: new password validity guard...
+
+
     if (req.body["newPassword"] && req.body["newPassword"].length < 8) {
       return res.status(422).json({
         message:
@@ -171,8 +175,8 @@ const resetPassByAdmin = async (req, res, next) => {
     }
 
     // the password changing part...
-    user["password"] = await bcrypt.hash(req.body["newPassword"], 12);
-    await user.save(); // save the new password changes
+    user.password = await bcrypt.hash(req.body["newPassword"], 12);
+    await user.save();
     res.status(200).json({ message: "password reset sucessfully." });
 
   } catch (error) {
@@ -200,27 +204,23 @@ const resetPasswordRequest = async (req, res, next) => {
 
     if (!token) {
       token = await new Token({
-        userId: user["_id"],
+        userId: user._id,
         token: crypto.randomBytes(32).toString("hex"),
       }).save();
     }
 
-    const link = `${process.env.FRONT_BASE_URL}reset-password/${token["userId"]}/${token["token"]}`;
-    const transporter = nodemailer.createTransport({
+    // email sending...
+    const link = `${process.env.FRONT_BASE_URL}reset-password/${token.userId}/${token.token}`;
+    const emailConfigs = {
       service: "Gmail",
-      auth: {
-        user: process.env.EMAIL_ADDRESS,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
-    
-    // send the password reset link
-    await transporter.sendMail({
+      user: process.env.EMAIL_ADDRESS,
+      pass: process.env.EMAIL_PASS,
       from: process.env.EMAIL_ADDRESS,
       to: email,
-      subject: "link to change your square account password ",
-      html: `<h3> click to the link for reseting your password: <a href="${link}"> ${link} </a> </h3>`,
-    });
+      subject: "link to change your square account password",
+      html: `<h3> flow this link for reseting your password: <a href="${link}"> ${link} </a> </h3>`
+    };
+    await sendEmail(emailConfigs);
 
     res.status(200).json({
       message: "password reset link sent to your email account",
@@ -237,28 +237,27 @@ const resetPasswordRequest = async (req, res, next) => {
 const resetPasswordVerification = async (req, res, next) => {
   // reset user password verification
   try {
-    // check the if the comming userId is valid as a MongoDB ObjectId
+    // check if the comming userId is valid as a MongoDB ObjectId
     if (!mongoose.isValidObjectId(req.params["userId"])) {
       console.log("invalid userId: ", req.params["userId"]);
       return res.status(400).json({ message: "invalid link" });
     }
 
-    const user = await User.findById(req.params["userId"]);
+    const user = await User.findById(req.params.userId);
+    
+    // guard: no user found with the provided user id
     if (!user) {
       return res.status(400).json({ message: "invalid link" });
     }
 
-    // check if the value of req.body.newPassword is empty...
-    if (req.body["newPassword"] && req.body["newPassword"].length < 8) {
-      return res.status(422).json({
-        message:
-          "the length of the new password is under the minimum required length",
-      });
+    // guard: the new password validity check
+    if (!userValidator(req.body.newPassword)) {
+      return res.status(422).json({ message: `the new password: ${req.body.newPassword} is invalid` });
     }
 
     const token = await Token.findOne({
-      userId: user["_id"],
-      token: req.params["token"],
+      userId: user._id,
+      token: req.params.token,
     });
 
     if (!token) {
@@ -266,9 +265,9 @@ const resetPasswordVerification = async (req, res, next) => {
     }
 
     // the password changing part...
-    user["password"] = await bcrypt.hash(req.body["newPassword"], 12);
+    user.password = await bcrypt.hash(req.body.newPassword, 12);
     await user.save(); // save the new password changes
-    await Token.deleteOne({ _id: token["_id"] }); // delete the token document in the database
+    await token.deleteOne(); // delete the token document in the database
     res.status(200).json({ message: "password reset sucessfully." });
   } catch (error) {
     console.log(error.message);
