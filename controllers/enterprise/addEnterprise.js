@@ -8,6 +8,7 @@ const { enterpriseValidator, enterpriseValidateDefinedValues } = require('../../
 const { deleteFiles } = require("../../utils/fileUtils.js");
 const { cacheUpdate, cacheHas } = require("../cacheController.js");
 const { sendEmail } = require("../../utils/email-sender.js");
+const { emailRegEx, userNameRegEx } = require("../../utils/regular-expressions.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 
@@ -40,7 +41,7 @@ module.exports = async (req, res, next) => {
     
     // guard: return error response if the enterprise or the company admin information are invalid
     const isCompanyValid = enterpriseValidator(company.name, company.serialNumber, company.email, company.phone);
-    const isCompAdminValid = (/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{1,50}@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/.test(companyAdmin.email));
+    const isCompAdminValid = (emailRegEx.test(companyAdmin.email)) && (userNameRegEx.test(companyAdmin.firstName)) && (userNameRegEx.test(companyAdmin.lastName));
     if (!isCompanyValid || !isCompAdminValid) {
       deleteFiles(filesPaths);
       const response = { message: "invalid inputs" };
@@ -109,7 +110,7 @@ module.exports = async (req, res, next) => {
           </html>`
     };
     
-    // await sendEmail(emailConfigs);
+    await sendEmail(emailConfigs);
     delete enterpriseAdmin.password;
     
     // cache sync...

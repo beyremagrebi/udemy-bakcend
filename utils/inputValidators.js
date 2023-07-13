@@ -1,5 +1,6 @@
+const yup = require('yup');
+const { passwordRegEx, emailRegEx, serialNumberRegEx, phoneRegEx } = require("../utils/regular-expressions");
 
-const yup = require('yup')
 /**
  * @author djebby
  * @param {string} name
@@ -13,29 +14,31 @@ module.exports.enterpriseValidator = (name, serialNumber, email, phone) => {
         return false;
     }
 
-    if (serialNumber === undefined ||(typeof serialNumber) !== 'string' ||!(/^([a-zA-Z0-9/]{8,16})$/.test(serialNumber))) {
+    if (serialNumber === undefined || (typeof serialNumber) !== 'string' || !(serialNumberRegEx.test(serialNumber))) {
         console.log("INVALIDATE_INPUT==========serialNumber=======", serialNumber);
         return false;
     }
 
-    if(email === undefined || (typeof email) !== 'string' || !(/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{1,50}@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/.test(email))) {
+    if(email === undefined || (typeof email) !== 'string' || !(emailRegEx.test(email))) {
         console.log("INVALIDATE_INPUT=========email========", email);
         return false;
     }
 
-    if(phone === undefined || (typeof phone) !== 'string' || !(/^[0-9]{8,16}$/.test(phone))) {
+    if(phone === undefined || (typeof phone) !== 'string' || !(phoneRegEx.test(phone))) {
         console.log("INVALIDATE_INPUT========phone=========", phone);
         return false;
     }
    
     return true;
 }
-exports.userValidator = (newPassword) =>{
-    if(newPassword === undefined || (typeof newPassword) !== 'string' || !(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\p{P}<>\u0022\u0027])[a-zA-Z\d\p{P}<>\u0022\u0027]{8,50}$/u.test(newPassword))) {
+
+
+exports.userValidator = (newPassword) => {
+    if(newPassword === undefined || (typeof newPassword) !== 'string' || !(passwordRegEx.test(newPassword))) {
         console.log("INVALIDATE_INPUT========password=========", newPassword);
         return false;
     }
-    return true
+    return true;
 }
 
 // a second validator to validate just and only the defined key-value pairs
@@ -46,17 +49,18 @@ module.exports.enterpriseValidateDefinedValues = ({name, serialNumber, email, ph
         return false;
     }
 
-    if(serialNumber !== undefined && ((typeof serialNumber) !== 'string' || !(/^([a-zA-Z0-9]{8,16}(\/)?)$/.test(serialNumber)))) {
+    if(serialNumber !== undefined && ((typeof serialNumber) !== 'string' || !(serialNumberRegEx.test(serialNumber)))) {
         console.log("INVALIDATE_INPUT==========serialNumber=======", serialNumber);
         return false;
     }
 
-    if(email !== undefined && ((typeof email) !== 'string' || !(/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{1,50}@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/.test(email)))) {
+
+    if(email !== undefined && ((typeof email) !== 'string' || !(emailRegEx.test(email)))) {
         console.log("INVALIDATE_INPUT=========email========", email);
         return false;
     }
 
-    if(phone !== undefined && ((typeof phone) !== 'string' || !(/^[0-9]{8,16}$/.test(phone)))) {
+    if(phone !== undefined && ((typeof phone) !== 'string' || !(phoneRegEx.test(phone)))) {
         console.log("INVALIDATE_INPUT========phone=========", phone);
         return false;
     }
@@ -64,11 +68,10 @@ module.exports.enterpriseValidateDefinedValues = ({name, serialNumber, email, ph
     return true;
 }
 
-module.exports.validateUserSchema = async(data) =>{
+module.exports.validateUserSchema = async(data) => {
     const schemaValidation = yup.object().shape({
         firstName: yup
           .string()
-          
           .required()
           .matches(/^[A-Za-z]+$/, "First name must contain alphabetic characters only")
           .min(2)

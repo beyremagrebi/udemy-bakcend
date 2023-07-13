@@ -25,7 +25,7 @@ const userSchema = new Schema({
    * the most important field that will identifiy the role of the user
    * it should take one of those values :
    * - "super-admin" [1] wich represent the super admin of the web application
-   * - "system-admin" [1..n] admin that have the right to add enterprises... and can not make crud operation to super-admin (comercial)
+   * - "commercial" [1..n] admin that have the right to add enterprises... and can not make crud operation to super-admin (commercial)
    * - "enterprise-admin" [1] wich represent the entreprise admin
    * - "collaborators" wich devise to two main roles:
    *    - "admin" wich represent a simple admin of an entreprise

@@ -1,7 +1,6 @@
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
-const nodemailer = require("nodemailer");
 const bcrypt = require("bcryptjs");
 
 const User = require("../models/User.js");
@@ -11,6 +10,7 @@ const generateTokens = require("../utils/generateTokens.js");
 const verifyRefreshToken = require("../utils/verifyRefreshToken.js");
 const { sendEmail } = require("../utils/email-sender.js");
 const { userValidator } = require("../utils/inputValidators.js");
+const { passwordRegEx } = require("../utils/regular-expressions.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
@@ -251,8 +251,8 @@ const resetPasswordVerification = async (req, res, next) => {
     }
 
     // guard: the new password validity check
-    if (!userValidator(req.body.newPassword)) {
-      return res.status(422).json({ message: `the new password: ${req.body.newPassword} is invalid` });
+    if (!passwordRegEx.test(req.body.newPassword)) {
+      return res.status(422).json({ message: `the new password format: ${req.body.newPassword} is invalid` });
     }
 
     const token = await Token.findOne({
