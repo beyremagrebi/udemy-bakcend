@@ -41,7 +41,7 @@ module.exports = async (req, res, next) => {
     
     // guard: return error response if the enterprise or the company admin information are invalid
     const isCompanyValid = enterpriseValidator(company.name, company.serialNumber, company.email, company.phone);
-    const isCompAdminValid = (emailRegEx.test(companyAdmin.email)) && (userNameRegEx.test(companyAdmin.firstName)) && (userNameRegEx.test(companyAdmin.lastName));
+    const isCompAdminValid = (emailRegEx.test(companyAdmin.email)) && (userNameRegEx.test(companyAdmin.firstName)) && (userNameRegEx.test(companyAdmin.lastName)); // update me when the user validator are ready
     if (!isCompanyValid || !isCompAdminValid) {
       deleteFiles(filesPaths);
       const response = { message: "invalid inputs" };

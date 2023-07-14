@@ -149,6 +149,10 @@ const refreshAccessToken = (req, res, next) => {
 const resetPassByAdmin = async (req, res, next) => {
   
   try {
+    
+    // TODO: authorization part (is this admin user with his role encoded in the jwt have the right to change the password of the user with the given id ? )
+    // guad implementation...
+    
     const userId = req.params["userId"];
 
     if(!mongoose.isValidObjectId(userId)) {
@@ -160,22 +164,13 @@ const resetPassByAdmin = async (req, res, next) => {
       return res.status(400).json({message: `invalid user id ${userId}`});
     }
 
-
-    // TODO: authorization part (is this admin user with his role encoded in the jwt have the right to change the password of the user with the given id ? )
-    // guad implementation...
-
-    // TODO: new password validity guard...
-
-
-    if (req.body["newPassword"] && req.body["newPassword"].length < 8) {
-      return res.status(422).json({
-        message:
-          "the length of the new password is under the minimum required length",
-      });
+    // guard: the new password validity check
+    if (!passwordRegEx.test(req.body.newPassword)) {
+      return res.status(422).json({ message: `the new password format: ${req.body.newPassword} is invalid` });
     }
 
     // the password changing part...
-    user.password = await bcrypt.hash(req.body["newPassword"], 12);
+    user.password = await bcrypt.hash(req.body.newPassword, 12);
     await user.save();
     res.status(200).json({ message: "password reset sucessfully." });
 

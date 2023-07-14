@@ -1,6 +1,7 @@
 
 // pattern must and only have lower, upper, number, specials, space allowed but not required, with a length between: 8 - 50
-const passwordRegEx = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()\-_=+[{\]}\\|:;"'<,>.?/])[a-zA-Z\d!@#$%^&*()\-_=+[{\]}\\|:;"'<,>.?/\s]{8,50}$/;
+const passwordRegEx = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()\-_=~`+[{\]}\\|:;"'<,>.?/])[a-zA-Z\d!@#$%^&*()\-_=~`+[{\]}\\|:;"'<,>.?/\s]{8,50}$/;
+//NtF?2%sEiO>xa{+cN+H:VHHW$7wu$~_#H
 
 // pattern must ...
 const emailRegEx = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{1,50}@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;

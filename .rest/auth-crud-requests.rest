@@ -49,3 +49,11 @@ Content-Type: application/json
 {
     "newPassword": "New-Password-10"
 }
+
+###----------------------------------------------------------------------------------------------------------------------------------CHANGE THE PASSWORD BY ADMIN
+POST http://192.168.1.195:4000/api/reset-password-by-admin/:userId
+Content-Type: application/json
+
+{
+    "newPassword": "Commercial1234*"
+}
