@@ -7,7 +7,7 @@ const classeSchema = new mongoose.Schema({
   instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   matiers: [{ type: mongoose.Types.ObjectId, ref: "Subject" }],
   classrooms: [{type: mongoose.Types.ObjectId, ref: "Salle" }],
-  enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
+  departementId: { type: mongoose.Types.ObjectId, ref: "departement" },
   specialitie: { type: mongoose.Types.ObjectId, ref: "speciality" },
   level:{type: mongoose.Types.ObjectId, ref: "Level"},
   abilityMaximum:{type:String},

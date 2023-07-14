@@ -577,7 +577,25 @@ exports.addOneUser = async (req, res, next) => {
       8,
       50
     );
-    console.log(req.files);
+    const code = uuidv4();
+
+    let codeResponsableb;
+    if (role === "student" && req.body.codeResponsable) {
+      // Find and delete the user with the provided codeResponsable
+      codeResponsableb = await User.findOneAndUpdate(
+        { codeResponsable: req.body.codeResponsable },
+        { $unset: { codeResponsable: 1 } },
+        { new: true }
+      );
+    } else if (role === "student" && !req.body.codeResponsable) {
+      // Generate a new code for student users
+      codeResponsableb = code;
+    }
+
+    if (!codeResponsableb && req.body.codeResponsable) {
+      // Check if codeResponsable exists
+      return res.status(400).json({ message: "Invalid Code" });
+    }
     // Create a new user
     const newUser = {
       ...req.body,
@@ -593,6 +611,8 @@ exports.addOneUser = async (req, res, next) => {
       files:
         files && files["files"] && files["files"].map((file) => file.filename),
       subjects: subjects,
+      codeResponsable: req.body.codeResponsableb ? "" : code,
+      responsableType: role === "student" && "B2C" 
     };
 
     const savedUser = await User.create(newUser);
