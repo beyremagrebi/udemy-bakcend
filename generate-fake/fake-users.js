@@ -72,7 +72,7 @@ const generateRandomUsers = async (number, role, enterpriseId, fileWrite) => {
     if (fileWrite) {
       fs.writeFileSync("./generate-fake/fake-generated-users.json", JSON.stringify(fileUserInfo, null, 2));
     }
-    console.log("-".repeat(60), "fake-inserted-users", "-".repeat(60), "\n", users.length, "\n", "-".repeat(120));
+    console.log("-".repeat(60), "fake-inserted-users", "-".repeat(60), "\n", users, "\n", "-".repeat(120));
     return insertedUsers;
   } catch (error) {
     console.log(error);
