@@ -62,7 +62,7 @@ const init = async () => {
     console.log(error);
     return false;
   }
-}
+};
 
 
 while(!init()); // keep trying until we retrive all the cache values
@@ -86,16 +86,14 @@ const inputValidation = async (req, res, next) => {
 
   switch (type) {
     case "ENTERPRISE_VALIDATION": {
-      console.log("ENTERPRISE_VALIDATION");
-      console.log(payload);
       const { email, serialNumber } = payload;
       if (cache.has(email) || cache.has(serialNumber)) {
         return res
           .status(400)
           .json({
-            message: "field with false flag are invalid",
-            email: !cache.has(email),
-            serialNumber: !cache.has(serialNumber),
+            message: "some field are invalid",
+            email: cache.has(email) ? `invalid email : ${email}` : true,
+            serialNumber: cache.has(serialNumber) ? `invalid serial number: ${serialNumber}` : true,
           });
       }
       return res.status(200).json({ message: "validation success" });
@@ -104,18 +102,17 @@ const inputValidation = async (req, res, next) => {
 
     case "USER_VALIDATION": {
       const { email } = payload;
-      if(cache.has(email)){
+      if(cache.has(email)) {
         return res.status(400).json({
-          message:"field with false flag are invalid",
-          email: !cache.has(email),
-        })
+          message:"some field are invalid",
+          email: cache.has(email) ? `invalid email : ${email}` : true,
+        });
       }
       return res.status(200).json({ message: "validation success" });
-      break; 
+      break;
     }
 
     default: {
-      console.log("INVALID_TYPE_VALIDATION");
       return res
         .status(400)
         .json({ message: `undefined validation type: ${type}` });
@@ -184,6 +181,7 @@ const reCaching = () => {
 };
 
 
+// extra validation layer...
 setInterval(() => {
   console.log("-".repeat(20) + "PERIODIC RECACHING" + "-".repeat(20));
   reCaching();

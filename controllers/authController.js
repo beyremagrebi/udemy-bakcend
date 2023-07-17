@@ -28,14 +28,21 @@ const login = async (req, res, next) => {
       });
     }
 
-    // Verify password with bcrypt...
+    // guard: the user stat (active or not)
+    if (existingUser.etat === "desactive") {
+      return res.status(400).json({
+        message: "your account is disabled"
+      })
+    }
+
+    // verify password with bcrypt...
     if (!(await bcrypt.compare(password, existingUser["password"]))) {
       return res.status(401).json({
         message: "invalid credentials",
       });
     }
 
-    if ((existingUser.firstLogin === 0) & (existingUser.etat === "enAttente")) {
+    if ((existingUser.firstLogin === 0) && (existingUser.etat === "enAttente")) {
       existingUser.etat = "active";
       existingUser.firstLogin = 1;
 
@@ -116,7 +123,7 @@ const refreshAccessToken = (req, res, next) => {
           });
         }
 
-        // user deactivated
+        // guard: user deactivated
         if (existingUser.etat === "desactive") {
           return res.status(400).json({
             message: "user deactivated"
