@@ -53,6 +53,27 @@ exports.userValidator = (newPassword,firstName,lastName,email) => {
     return true;
 }
 
+exports.userValidatorDefinedValues = (newPassword,firstName,lastName,email) => {
+    if(newPassword !== undefined && ((typeof newPassword) !== 'string' || !(passwordRegEx.test(newPassword)))) {
+        console.log("INVALIDATE_INPUT========password=========", newPassword);
+        return false;
+    }
+    if(firstName !== undefined && ((typeof firstName) !== 'string' || !(userNameRegEx.test(firstName)))){
+        console.log("INVALIDATE_INPUT========firstName=========", firstName);
+        return false;
+    }
+    if(lastName !== undefined && ((typeof lastName) !== 'string' || !(userNameRegEx.test(lastName)))){
+        console.log("INVALIDATE_INPUT========lastName=========", lastName);
+        return false;
+    }
+    if(email !== undefined && ((typeof email) !== 'string' || !(emailRegEx.test(email)))) {
+        console.log("INVALIDATE_INPUT=========email========", email);
+        return false;
+    }
+
+    return true;
+}
+
 // a second validator to validate just and only the defined key-value pairs
 // if for example the serialNumber key-value pair is undefined we dont try to validate it
 module.exports.enterpriseValidateDefinedValues = ({name, serialNumber, email, phone}) => {
