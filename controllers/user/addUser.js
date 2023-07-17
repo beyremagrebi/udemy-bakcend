@@ -7,6 +7,7 @@ const { cacheHas, cacheUpdate } = require("../cacheController");
 const {
   userValidator,
   validateUserSchema,
+  userValidatorDefinedValues,
 } = require("../../utils/inputValidators");
 const Enterprise = require("../../models/Enterprise");
 const catchAsyncError = require("../../middlewares/catchAsyncError");
@@ -540,7 +541,7 @@ exports.addOneUser = async (req, res, next) => {
       if (cacheHas(email)) response["email"] = email;
       return res.status(400).json(response);
     }
-    const isUserValid = userValidator(firstName,lastName,email);
+    const isUserValid = userValidatorDefinedValues(firstName,lastName,email);
     if(!isUserValid){
       deleteFiles(filesPaths);
       return res.status(400).json({message:"Invalid inputs"})
