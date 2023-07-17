@@ -7,6 +7,7 @@ const { cacheHas, cacheUpdate } = require("../cacheController");
 const {
   userValidator,
   validateUserSchema,
+  userValidatorDefinedValues,
 } = require("../../utils/inputValidators");
 const Enterprise = require("../../models/Enterprise");
 const catchAsyncError = require("../../middlewares/catchAsyncError");
@@ -15,7 +16,6 @@ const { v4: uuidv4 } = require("uuid");
 const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const { sendEmail } = require("../../utils/email-sender.js");
-const yup = require("yup");
 
 //----------------------------------------------------------Debrecated !
 /**
@@ -530,11 +530,6 @@ exports.addOneUser = async (req, res, next) => {
   const { firstName, lastName, email, role, enterprise, subjects } = req.body;
   const filesPaths = {};
   try {
-    const validationError = await validateUserSchema({ firstName, lastName, email });
-    if (validationError) {
-      console.log("Validation errors:", validationError.errors);
-      return res.status(400).json({ message: validationError.errors[0] });
-    }
     const files = req.files;
     for (const key in files) {
       filesPaths[key] = files[key].map((file) => file.path);
@@ -545,6 +540,11 @@ exports.addOneUser = async (req, res, next) => {
       const response = { message: "dublicate inputs" };
       if (cacheHas(email)) response["email"] = email;
       return res.status(400).json(response);
+    }
+    const isUserValid = userValidatorDefinedValues(firstName,lastName,email);
+    if(!isUserValid){
+      deleteFiles(filesPaths);
+      return res.status(400).json({message:"Invalid inputs"})
     }
     // Check for valid enterprise ID
     const enterprisee = await Enterprise.findById(enterprise);

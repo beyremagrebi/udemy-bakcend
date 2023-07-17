@@ -5,7 +5,7 @@ const { sendEmail } = require("../../utils/email-sender");
 const User = require("../../models/User");
 const Subject = require("../../models/Subject");
 const { cacheHas, cacheUpdate } = require("../cacheController");
-const { userValidator } = require("../../utils/inputValidators");
+const { userValidatorDefinedValues } = require("../../utils/inputValidators");
 const Enterprise = require("../../models/Enterprise");
 const catchAsyncError = require("../../middlewares/catchAsyncError");
 const generatePasswordHashed = require("../../utils/generatePassword");
@@ -43,7 +43,7 @@ exports.updateUserPassword = async (req, res, next) => {
     if (!isPasswordValid) {
       return res.status(401).json({ message: "Invalid current password" });
     }
-    if (!userValidator(newPassword)) {
+    if (!userValidatorDefinedValues(newPassword)) {
       return res.status(400).json({ message: "Invalid password" });
     }
 
@@ -176,6 +176,8 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
       // For example, resizing the images or performing any required processing
       await user.save();
     }
+    let validationError = false;
+    let errorMessage = '';
     // Update other fields based on the updates object
     Object.keys(updates).forEach((key) => {
       // If the key is not "files" or "imageUrl"
@@ -184,19 +186,44 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
           const cacheUpdates = [];
           cacheUpdates.push({ oldKey: user.email, newKey: updates["email"] });
           cacheUpdate("REPLACE", cacheUpdates);
+          if (!userValidatorDefinedValues(undefined, undefined, undefined, updates["email"])) {
+            validationError = true;
+            errorMessage = "Invalid email";
+          }
         }
+        else if (key === "firstName") {
+          // Validate the first name
+          if (!userValidatorDefinedValues(undefined, updates["firstName"], undefined, undefined)) {
+            validationError = true;
+            errorMessage = "Invalid first name";
+          }
+        }
+        else if (key === "lastName") {
+          // Validate the last name
+          if (!userValidatorDefinedValues(undefined, undefined, updates["lastName"], undefined)) {
+            validationError = true;
+            errorMessage = "Invalid last name";
+          }
+        }
+    
+    
         // Update the user
         user[key] = updates[key];
       }
     });
+    if (validationError) {
+      return res.status(400).json({ message: errorMessage });
+    }
     // Save the user
     await user.save();
     // Return the updated user
     res.status(200).json({ message: "User updated successfully", user });
   } catch (error) {
+    console.log(error)
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
+  
 });
