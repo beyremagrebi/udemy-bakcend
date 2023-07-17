@@ -1476,10 +1476,21 @@
         ]
       }
     },
-    "/add-classes": {
+    "/add-classes/{departementId}": {
       "post": {
         "tags": ["Classe"],
         "summary": "add a new classe or ( group of student ) with his `matieres`",
+        "parameters":[
+          {
+            "name":"departementId",
+            "in":"path",
+            "description":"the departement id",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
         "requestBody": {
           "description": "add new classe",
           "content": {
@@ -1509,15 +1520,15 @@
         ]
       }
     },
-    "/get-enterprise-classes/{enterpriseId}": {
+    "/get-departement-classes/{departementId}": {
       "get": {
         "tags": ["Classe"],
-        "summary": "get all classes of an enterprise",
+        "summary": "get all classes of an departement",
         "parameters": [
           {
-            "name": "enterpriseId",
+            "name": "departementId",
             "in": "path",
-            "description": "the enterprise id",
+            "description": "the departement id",
             "required": true,
             "schema": {
               "type": "string"
@@ -1529,7 +1540,7 @@
             "description": "list of classes"
           },
           "400": {
-            "description": "invalid enterprise id"
+            "description": "invalid departement id"
           },
           "500": {
             "description": "Internal Server Error"
@@ -1538,6 +1549,90 @@
         "security": [
           {
             "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "get-classes-by-recherche/{departementId}/{salleId}?name={class}":{
+      "get":{
+        "tags":["Classe"],
+        "summary":"Get classes by recherche",
+        "parameters":[
+          {
+            "name":"enterpriseId",
+            "in":"path",
+            "description":"the enterprise id",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          },
+          {
+            "name":"salleId",
+            "in":"path",
+            "description":"the salle id",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          },
+          {
+            "name":"name",
+            "in":"query",
+            "description":"the name of the classe",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "responses":{
+          "200":{
+            "description":"the classes get successfully"
+          },
+          "404":{
+            "description":"the salleId or the enterpriseId not found"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        },
+        "security":[
+          {
+            "bearerAuth":[]
+          }
+        ]
+      }
+    },
+    "/get-classe-by-id/{classeId}":{
+      "get":{
+        "tags":["Classe"],
+        "summary":"get the classe by id",
+        "parameters":[
+          {
+            "name":"classeId",
+            "in":"path",
+            "description":"the classe id",
+            "required":true,
+            "schema":{
+              "type":"string"
+            }
+          }
+        ],
+        "responses":{
+          "200":{
+            "description":"the classe Information get it successfully"
+          },
+          "404":{
+            "description":"the classe not found"
+          },
+          "500":{
+            "description":"Internal Server Error"
+          }
+        },
+        "security":[
+          {
+            "bearerAuth":[]
           }
         ]
       }

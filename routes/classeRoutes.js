@@ -1,22 +1,23 @@
 const express = require("express");
 const router = express.Router();
-const { addClasse,addSalleInClasse,getClassesBySearch, addClasses, getClassesByEnterpriseId, updateClasse, getClassesByClassroomId, addSubjectsToClasse, addInstructorsToClasse, deleteClasseById } = require('../controllers/classeControllers.js');
+const { addClasse,addSalleInClasse,getClassesBySearch, addClasses,getClasseById, getClassesByDepartementId, updateClasse, getClassesByClassroomId, addSubjectsToClasse, addInstructorsToClasse, deleteClasseById } = require('../controllers/classeControllers.js');
 const verifyToken = require("../middlewares/guardAuth.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classe
 router.post("/add-classe", verifyToken, addClasse);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classes
-router.post("/add-classes", verifyToken, addClasses);
+router.post("/add-classes/:departementId", verifyToken, addClasses);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-classes
-router.get("/get-enterprise-classes/:enterpriseId",verifyToken, getClassesByEnterpriseId);
+router.get("/get-departement-classes/:departementId",verifyToken, getClassesByDepartementId);
 
+router.get("/get-classe-by-id/:classeId",getClasseById)
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classId
 router.patch("/update-classe/:classeId",verifyToken, updateClasse);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-classes-by-recherche/:enterpriseId/:salleId
-router.get("/get-classes-by-recherche/:enterpriseId/:salleId",verifyToken, getClassesBySearch); // TODO
+router.get("/get-classes-by-recherche/:departementId/:salleId",verifyToken, getClassesBySearch); // TODO
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-matiers-to-classe/:classId
 router.patch("/add-subjects-to-classe/:classeId",verifyToken, addSubjectsToClasse);

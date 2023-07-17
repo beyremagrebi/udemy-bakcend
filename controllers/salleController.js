@@ -72,7 +72,7 @@ const createSalle = async (req, res, next) => {
       for (let i = 0; i < classes.length; i++) {
         const classe = await Classe.findByIdAndUpdate(
           classes[i],
-          { $push: { salles: salleIds } },
+          { $push: { classrooms: salleIds } },
           { new: true }
         );
       }

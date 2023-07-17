@@ -7,6 +7,7 @@ const User = require("../models/User");
 const Chat = require("../models/Chat");
 const Speciality = require("../models/Speciality");
 const Level = require("../models/Level");
+const Departement = require('../models/Departement')
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classe ( to be deleted )
 const addClasse = async (req, res, next) => {
@@ -81,10 +82,13 @@ const addClasse = async (req, res, next) => {
  */
 const addClasses = async (req, res, next) => {
   const classes = req.body;
-
+  const {departementId} = req.params
   try {
     // (todo : authorization part...)
-
+    const departement = await Departement.findById(departementId)
+    if(!departement){
+      return res.status(404).json({message:"Departement not found"})
+    }
     const enterpriseId = req.user["enterprise"];
     let invalidMatiereIds = new Set();
     let invalidInstructorIds = new Set(),
@@ -93,13 +97,23 @@ const addClasses = async (req, res, next) => {
       validStudentIds = new Set();
 
     for (const classe of classes) {
-      // Retrieve class information from request body
-      const specialitie = await Speciality.findById(classe["specialitie"]);
-      if (!specialitie) continue;
-      const level = await Level.findById(classe["level"]);
-      if (!level) {
-        return res.status(404).json({ message: "Level not found" });
+      let specialitie
+      if(classe.specialitie){
+       specialitie = await Speciality.findById(classe.specialitie);
+       if(!specialitie){
+        return res.status(404).json({message:"speciality not found"})
+       }
       }
+      // Retrieve class information from request body
+      let level
+      if(classe.level){
+         level = await Level.findById(classe["level"]);
+         if (!level) {
+          return res.status(404).json({ message: "Level not found" });
+        }
+      }
+      
+     
       const name = classe["name"];
       const type = classe["type"];
       const abilityMaximum = classe["abilityMaximum"];
@@ -115,13 +129,14 @@ const addClasses = async (req, res, next) => {
       const newClasse = new Classe({
         name,
         type,
-        enterpriseId,
+        departementId,
         abilityMaximum,
         year,
         specialitie,
         level,
       });
       await newClasse.save();
+
 
       if (matiers) {
         for (const matiereId of matiers) {
@@ -181,12 +196,17 @@ const addClasses = async (req, res, next) => {
       }
 
       await newClasse.save();
-      if (classe["specialitie"]) {
+      if (specialitie) {
         specialitie.classes.push(newClasse["_id"]);
         await specialitie.save();
       }
+      if(level){
       level.classes.push(newClasse["_id"]);
       await level.save();
+      }
+      departement.classes.push(newClasse._id)
+      await departement.save()
+      
       // Create chat for the class
 
       const users = [];
@@ -222,7 +242,6 @@ const addClasses = async (req, res, next) => {
         await newClasse.save();
       }
     }
-
     return res.status(201).json({
       message: "classe added successfully",
       "invalid-matiere-ids": Array.from(invalidMatiereIds),
@@ -238,21 +257,21 @@ const addClasses = async (req, res, next) => {
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-classes/:enterpriseId
-const getClassesByEnterpriseId = async (req, res, next) => {
-  const enterpriseId = req.params["enterpriseId"];
+const getClassesByDepartementId = async (req, res, next) => {
+  const {departementId} = req.params
 
   try {
     // (todo : authorization part...)
 
     if (
-      !mongoose.isValidObjectId(enterpriseId) ||
-      !(await Enterprise.findById(enterpriseId))
+      !mongoose.isValidObjectId(departementId) ||
+      !(await Departement.findById(departementId))
     ) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
-      return res.status(400).json({ message: "invalid enterprise id" });
+      return res.status(400).json({ message: "invalid departement id" });
     }
 
-    const classes = await Classe.find({ enterpriseId });
+    const classes = await Classe.find({ departementId });
     res.status(200).json(classes);
   } catch (error) {
     console.log(error.message);
@@ -261,6 +280,24 @@ const getClassesByEnterpriseId = async (req, res, next) => {
     });
   }
 };
+//------------------------
+/**
+ * @description get classe by id
+ * @author Aziz Guennichi
+ * @param {object} req - Express request object.
+ * @param {object} res - Express response object.
+ */
+const getClasseById = async (req,res) =>{
+  const {classeId} = req.params
+  try {
+    const classe = await Classe.findById(classeId)
+    classe 
+    ? res.status(200).json(classe) 
+    : res.status(404).json({message: "classe not found"})
+  } catch (error) {
+    res.status(500).json({message:error.message})
+  }
+}
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-classes-by-recherche/:enterpriseId/:salleId
 /**
  * @description Retrieves classes filtered by name and salle ID for a given enterprise.
@@ -269,12 +306,12 @@ const getClassesByEnterpriseId = async (req, res, next) => {
  * @param {Object} res - Express response object.
  */
 const getClassesBySearch = async (req, res) => {
-  const { enterpriseId } = req.params;
+  const { departementId } = req.params;
   const { salleId } = req.params;
   const name = req.query.name;
   try {
     // Retrieve all classes for the given enterprise
-    const classe = await Classe.find({ enterpriseId });
+    const classe = await Classe.find({ departementId });
     // Retrieve the salle given the salle ID
     const salle = await Salle.findById(salleId);
     // Filter classes to only include those that are in the given salle.
@@ -572,7 +609,7 @@ const deleteClasseById = async (req, res, next) => {
 module.exports = {
   addClasse,
   addClasses,
-  getClassesByEnterpriseId,
+  getClassesByDepartementId,
   getClassesByClassroomId,
   updateClasse,
   addSubjectsToClasse,
@@ -580,4 +617,5 @@ module.exports = {
   deleteClasseById,
   getClassesBySearch,
   addSalleInClasse,
+  getClasseById
 };
