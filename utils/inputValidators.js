@@ -1,5 +1,4 @@
-const yup = require('yup');
-const { passwordRegEx, emailRegEx, serialNumberRegEx, phoneRegEx } = require("../utils/regular-expressions");
+const { passwordRegEx, emailRegEx, serialNumberRegEx, phoneRegEx,userNameRegEx } = require("../utils/regular-expressions");
 
 /**
  * @author djebby
@@ -33,11 +32,24 @@ module.exports.enterpriseValidator = (name, serialNumber, email, phone) => {
 }
 
 
-exports.userValidator = (newPassword) => {
+exports.userValidator = (newPassword,firstName,lastName,email) => {
     if(newPassword === undefined || (typeof newPassword) !== 'string' || !(passwordRegEx.test(newPassword))) {
         console.log("INVALIDATE_INPUT========password=========", newPassword);
         return false;
     }
+    if(firstName === undefined || (typeof firstName) !== 'string' || !(userNameRegEx.test(firstName))){
+        console.log("INVALIDATE_INPUT========firstName=========", firstName);
+        return false;
+    }
+    if(lastName === undefined || (typeof lastName) !== 'string' || !(userNameRegEx.test(lastName))){
+        console.log("INVALIDATE_INPUT========firstName=========", lastName);
+        return false;
+    }
+    if(email === undefined || (typeof email) !== 'string' || !(emailRegEx.test(email))) {
+        console.log("INVALIDATE_INPUT=========email========", email);
+        return false;
+    }
+
     return true;
 }
 
@@ -68,33 +80,3 @@ module.exports.enterpriseValidateDefinedValues = ({name, serialNumber, email, ph
     return true;
 }
 
-module.exports.validateUserSchema = async(data) => {
-    const schemaValidation = yup.object().shape({
-        firstName: yup
-          .string()
-          .required()
-          .matches(/^[A-Za-z]+$/, "First name must contain alphabetic characters only")
-          .min(2)
-          .max(30),
-        lastName: yup
-          .string()
-          .required()
-          .matches(/^[A-Za-z]+$/, "Last name must contain alphabetic characters only")
-          .min(2)
-          .max(30),
-        email: yup
-          .string()
-          .required()
-          .email("Invalid email address")
-          .matches(
-            /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-            "Email must be alphanumeric"
-          ),
-      });
-      try {
-        await schemaValidation.validate(data);
-        return null; // No validation errors
-      } catch (error) {
-        return error; // Validation error object
-      }
-};
