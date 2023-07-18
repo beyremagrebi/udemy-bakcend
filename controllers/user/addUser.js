@@ -5,8 +5,6 @@ const User = require("../../models/User");
 const Subject = require("../../models/Subject");
 const { cacheHas, cacheUpdate } = require("../cacheController");
 const {
-  userValidator,
-  validateUserSchema,
   userValidatorDefinedValues,
 } = require("../../utils/inputValidators");
 const Enterprise = require("../../models/Enterprise");
@@ -541,20 +539,24 @@ exports.addOneUser = async (req, res, next) => {
       if (cacheHas(email)) response["email"] = email;
       return res.status(400).json(response);
     }
-    const isUserValid = userValidatorDefinedValues(firstName,lastName,email);
+    const isUserValid = userValidatorDefinedValues(undefined,firstName,lastName,email);
+    console.log(isUserValid)
     if(!isUserValid){
       deleteFiles(filesPaths);
       return res.status(400).json({message:"Invalid inputs"})
     }
     // Check for valid enterprise ID
-    const enterprisee = await Enterprise.findById(enterprise);
-    if (role !== "commercial" && !enterprisee) {
-      deleteFiles(filesPaths);
-      return res.status(404).json({
-        message: `The enterprise with ID ${enterprisee} does not exist.`,
-      });
-    }
-
+    
+      const enterprisee = await Enterprise.findById(enterprise);
+      if (role !== "commercial" && !enterprisee) {
+        deleteFiles(filesPaths);
+        return res.status(404).json({
+          message: `The enterprise with ID ${enterprise} does not exist.`,
+        });
+      }
+  
+    
+   
     if (subjects) {
       // Check for valid subject IDs
       const subjectsIds = subjects.map(
@@ -596,6 +598,9 @@ exports.addOneUser = async (req, res, next) => {
       // Check if codeResponsable exists
       return res.status(400).json({ message: "Invalid Code" });
     }
+    if(role === "student"){
+
+    }
     // Create a new user
     const newUser = {
       ...req.body,
@@ -605,14 +610,15 @@ exports.addOneUser = async (req, res, next) => {
       enterprise: enterprise,
       password: hashedPassword,
       plainPassword: plainPassword,
-      imageUrl: req.files.imageUrl
+      imageUrl:req.files && req.files.imageUrl
         ? path.join(path.basename(req.files.imageUrl[0].filename))
         : "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg",
       files:
         files && files["files"] && files["files"].map((file) => file.filename),
       subjects: subjects,
+      role,
       codeResponsable: req.body.codeResponsableb ? "" : code,
-      responsableType: role === "student" && "B2C" 
+      ...(role === "student" && { responsableType: "B2C" }) // Conditionally include responsableType field
     };
 
     const savedUser = await User.create(newUser);
@@ -666,18 +672,11 @@ exports.addOneUser = async (req, res, next) => {
     res.status(201).json({ data: savedUser });
   } catch (error) {
     deleteFiles(filesPaths);
-    // Validation failed or other error occurred
-    if (error.name === "ValidationError") {
-      // YUP validation error occurred
-      const validationErrors = error.errors.map((err) => ({
-        message: err,
-      }));
-      return res.status(400).json({ errors: validationErrors });
-    }
-    // console.error(error);
+
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
+      
   }
 };
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-student-in-specific-responsable/:responsableId
