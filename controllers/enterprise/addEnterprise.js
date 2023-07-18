@@ -109,10 +109,10 @@ module.exports = async (req, res, next) => {
             </body>
           </html>`
     };
-    
+
     await sendEmail(emailConfigs);
     delete enterpriseAdmin.password;
-    
+
     // cache sync...
     cacheUpdate("ADD", [{ key: newEnterprise.email }, { key: newEnterprise.serialNumber }, { key: enterpriseAdmin.email }]);
     
@@ -125,6 +125,7 @@ module.exports = async (req, res, next) => {
     });
 
   } catch (error) {
+    // clean up ...
     deleteFiles(filesPaths);
     if (newEnterprise !== undefined) newEnterprise.deleteOne();
     if (enterpriseAdmin !== undefined) enterpriseAdmin.deleteOne();
