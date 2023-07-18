@@ -12,7 +12,6 @@ const userRoutes = require("./routes/userRoutes");
 
 const salleRoute = require("./routes/salleRoute");
 const departementRoute = require("./routes/derparmentRoutes");
-const responsableRoute = require("./routes/responsableRoutes");
 const postRoutes = require("./routes/postRoutes");
 
 const classeRoutes = require("./routes/classeRoutes.js");
@@ -70,7 +69,6 @@ app.use(entrepriseRoutes); //---------------------------------------------------
 app.use(userRoutes); //----------------------------------------------------------------------- USER ROUTES
 
 app.use(salleRoute); //----------------------------------------------------------------------- SALLE ROUTES (CLASSEROM)
-app.use(responsableRoute); //----------------------------------------------------------------- RESPONSABLE ROUTES
 
 app.use(postRoutes); //----------------------------------------------------------------------- PUBLICATION ROUTES
 

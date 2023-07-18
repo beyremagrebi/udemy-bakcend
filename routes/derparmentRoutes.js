@@ -6,7 +6,7 @@ const {
   getAllDepartments,
   getOneDepartement,
   updateDepartement,
-} = require("../controllers/departementController");
+} = require("../controllers/resource-management/departement/index");
 const verifyToken = require("../middlewares/guardAuth");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-department/:enterpriseId

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
-const { addLevels, getAllLevels, updateLevelById, deleteLevelById,getOneLevel } = require('../controllers/levelControllers.js');
+const { addLevels, getAllLevels, updateLevelById, deleteLevelById,getOneLevel } = require('../controllers/resource-management/level/index');
 const verifyToken = require("../middlewares/guardAuth.js")
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-levels
 router.post('/add-levels/:speciality',verifyToken, addLevels);

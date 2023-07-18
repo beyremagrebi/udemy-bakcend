@@ -1,0 +1,54 @@
+const _Module = require("../../../models/_Module");
+const Enterprise = require('../../../models/Enterprise')
+const Level = require('../../../models/Level')
+const Subject = require('../../../models/Subject')
+const Speciality = require('../../../models/Speciality')
+const Departement = require('../../../models/Departement')
+
+
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-module/:enterpriseId
+/**
+ * Retrieve all modules for a given enterprise ID
+ * @author Aziz Guennichi
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next middleware function
+ */
+exports.getAllModules = async (req, res, next) => {
+    try {
+        // Get enterprise ID from request parameters
+        const enterpriseId = req.params.enterpriseId;
+        // Find all modules for the given enterprise ID
+        const modules = await _Module.find({ enterpriseId });
+        // Return modules as a JSON response
+        return res.status(200).json({ modules });
+    } catch (error) {
+        // Log error message and return an internal server error response
+        console.log(error.message);
+        return res.status(500).json({ message: "Internal Server Error" });
+    }
+};
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-module/:moduleId
+/**
+ * Get a single module by ID.
+ * @author Aziz Guennichi
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ * @returns {Object} - Express response object with either a JSON representation of the module or an error message.
+ */
+exports.getOneModule = async (req,res) =>{
+    const {moduleId} = req.params;
+    try {
+        // Find the module by its ID
+        const _module = await _Module.findById(moduleId);
+        _module 
+        // If the module exists, return it with a 200 status code
+        ? res.status(200).json(_module) 
+        // If the module does not exist, return a 404 status code with an error message
+        : res.status(404).json({message:"Module not found"})
+    } catch (error) {
+        // If there was an error, return a 500 status code with an error message
+        res.status(500).json({message:"Internal Server Error"})
+    }
+}

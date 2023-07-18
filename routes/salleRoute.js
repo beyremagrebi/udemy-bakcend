@@ -5,7 +5,7 @@ const {
   updateSalle,
   deleteClasseFromSalle,
   deleteSalle,
-} = require("../controllers/salleController");
+} = require("../controllers/resource-management/salle/index");
 const verifyToken = require("../middlewares/guardAuth");
 
 const route = require("express").Router();
