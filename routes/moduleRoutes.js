@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
-const { addModules, getAllModules, updateModuleById, deleteModuleById,getOneModule } = require("../controllers/moduleControllers.js");
+const { addModules, getAllModules, updateModuleById, deleteModuleById,getOneModule } = require("../controllers/resource-management/module/index");
 const verifyToken = require("../middlewares/guardAuth.js");
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-modules
 router.post('/add-modules/:enterpriseId',verifyToken, addModules);

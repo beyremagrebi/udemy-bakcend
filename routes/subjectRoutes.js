@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const { addSubject, addSubjects, getSubjectById, getEnterpriseSubjects, updateSubject, addinstructorsToSubject, deleteSubjectById } = require("../controllers/subjectControllers");
+const { addSubject,addSubjects,addinstructorsToSubject,deleteSubjectById,getEnterpriseSubjects,getSubjectById,updateSubject } = require("../controllers/resource-management/subject/index");
 const verifyToken = require("../middlewares/guardAuth.js");
 
 

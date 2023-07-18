@@ -1,0 +1,99 @@
+const mongoose = require("mongoose");
+const Salle = require("../../../models/Salle");
+const Classe = require("../../../models/Classe");
+const Enterprise = require("../../../models/Enterprise");
+const Matiere = require("../../../models/Subject");
+const User = require("../../../models/User");
+const Chat = require("../../../models/Chat");
+const Speciality = require("../../../models/Speciality");
+const Level = require("../../../models/Level");
+const Departement = require('../../../models/Departement')
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-classes/:enterpriseId
+exports.getClassesByDepartementId = async (req, res, next) => {
+    const {departementId} = req.params
+  
+    try {
+      // (todo : authorization part...)
+  
+      if (
+        !mongoose.isValidObjectId(departementId) ||
+        !(await Departement.findById(departementId))
+      ) {
+        // if the sent id is not valid or if it does not exist in our documents of entreprises...
+        return res.status(400).json({ message: "invalid departement id" });
+      }
+  
+      const classes = await Classe.find({ departementId });
+      res.status(200).json(classes);
+    } catch (error) {
+      console.log(error.message);
+      res.status(500).json({
+        message: error.message,
+      });
+    }
+  };
+  //------------------------
+  /**
+   * @description get classe by id
+   * @author Aziz Guennichi
+   * @param {object} req - Express request object.
+   * @param {object} res - Express response object.
+   */
+  exports.getClasseById = async (req,res) =>{
+    const {classeId} = req.params
+    try {
+      const classe = await Classe.findById(classeId)
+      classe 
+      ? res.status(200).json(classe) 
+      : res.status(404).json({message: "classe not found"})
+    } catch (error) {
+      res.status(500).json({message:error.message})
+    }
+  }
+  //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-classes-by-recherche/:enterpriseId/:salleId
+  /**
+   * @description Retrieves classes filtered by name and salle ID for a given enterprise.
+   * @author Aziz Guennichi
+   * @param {Object} req - Express request object.
+   * @param {Object} res - Express response object.
+   */
+  exports.getClassesBySearch = async (req, res) => {
+    const { departementId } = req.params;
+    const { salleId } = req.params;
+    const name = req.query.name;
+    try {
+      // Retrieve all classes for the given enterprise
+      const classe = await Classe.find({ departementId });
+      // Retrieve the salle given the salle ID
+      const salle = await Salle.findById(salleId);
+      // Filter classes to only include those that are in the given salle.
+      const filtredClassesInSalle = classe.map((classe) => {
+        const isInSalle = classe.classrooms.includes(salle._id);
+        return {
+          ...classe.toObject(),
+          isInSalle,
+        };
+      });
+      // If a name filter is provided, further filter the classes by name.
+      if (name) {
+        const filtredClasse = filtredClassesInSalle.filter((classe) => {
+          return classe.name.toLowerCase() === name.toLowerCase();
+        });
+        return res.status(200).json(filtredClasse);
+      }
+      // Return all filtered classes if no name filter is provided.
+      res.status(200).json(filtredClassesInSalle);
+    } catch (error) {
+      // Handle any errors that occur during the process.
+      res.status(500).json({ error: error.message });
+    }
+  };
+  
+  //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-classes-by-classroomId/:classroomId
+  exports.getClassesByClassroomId = async (req, res, next) => {
+    //--------------------------------------------------------------TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO
+    const classroomId = req.params["classroomId"];
+    console.log(classroomId);
+  };
+  

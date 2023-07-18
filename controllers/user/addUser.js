@@ -598,9 +598,6 @@ exports.addOneUser = async (req, res, next) => {
       // Check if codeResponsable exists
       return res.status(400).json({ message: "Invalid Code" });
     }
-    if(role === "student"){
-
-    }
     // Create a new user
     const newUser = {
       ...req.body,

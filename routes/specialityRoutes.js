@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const verifyToken = require("../middlewares/guardAuth.js");
 
-const { addSpecialities, getAllSpecialities, updateSpecialityById, deleteSpecialityById,getSpecialitieById } = require('../controllers/specialityControllers');
+const { addSpecialities, getAllSpecialities, updateSpecialityById, deleteSpecialityById,getSpecialitieById } = require('../controllers/resource-management/speciality/index.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
 router.post("/add-specialities/:enterpriseId/:departementId",verifyToken, addSpecialities);
