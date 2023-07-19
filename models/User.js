@@ -1,39 +1,40 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
-const userSchema = new Schema({
-  firstName: { type: String, required: true, minlength: 2, maxlength: 30 },
-  lastName: { type: String, required: true, minlength: 2, maxlength: 30 },
-  gender: { type: String, enum: ["male", "female", "other"] },
-  birthday: { type: String },
-  birthPlace: { type: String },
-  email: { type: String, required: true, maxlength: 50 },
-  phoneNumber: { type: String, required: true, minlength: 8, maxlength: 16 },
-  secondaryPhoneNumber: { type: String, minlength: 2, maxlength: 16 },
-  address: { type: String, maxlength: 50},
-  imageUrl: {
-    type: String,
-    required: true,
-    default: "default-avatar-icon.jpg",
-  },
-  occupation: { type: String },
-  password: { type: String },
-  zipCode: { type: String, minlength: 4, maxlength: 4 },
-  comment: { type: String, maxlength: 251 }, // this comment field is a b2c responsable user specification IT IS DIFFIRENT FROM THE COMMENTS ARRAY FIELD BLOW
-  enterprise: { type: mongoose.Types.ObjectId, ref: "Enterprise" }, // it represent a reference to the entreprise that this user belongs to
-  /**
-   * the most important field that will identifiy the role of the user
-   * it should take one of those values :
-   * - "super-admin" [1] wich represent the super admin of the web application
-   * - "commercial" [1..n] admin that have the right to add enterprises... and can not make crud operation to super-admin (commercial)
-   * - "enterprise-admin" [1] wich represent the entreprise admin
-   * - "collaborators" wich devise to two main roles:
-   *    - "admin" wich represent a simple admin of an entreprise
-   *    - "editor" wich represent an editor of an entreprise
-   * - "instructor"
-   * - "student" wich represent a student in an entreprise
-   * - "responsable" wich represent responsable for group of students he can be a responsable of type (B2C or B2B)
-   */
+const userSchema = new Schema(
+  {
+    firstName: { type: String, required: true, minlength: 2, maxlength: 30 },
+    lastName: { type: String, required: true, minlength: 2, maxlength: 30 },
+    gender: { type: String, enum: ["male", "female", "other"] },
+    birthday: { type: String },
+    birthPlace: { type: String },
+    email: { type: String, required: true, maxlength: 50 },
+    phoneNumber: { type: String, required: true, minlength: 8, maxlength: 16 },
+    secondaryPhoneNumber: { type: String, minlength: 2, maxlength: 16 },
+    address: { type: String, maxlength: 50 },
+    imageUrl: {
+      type: String,
+      required: true,
+      default: "default-avatar-icon.jpg",
+    },
+    occupation: { type: String },
+    password: { type: String },
+    zipCode: { type: String, minlength: 4, maxlength: 4 },
+    comment: { type: String, maxlength: 251 }, // this comment field is a b2c responsable user specification IT IS DIFFIRENT FROM THE COMMENTS ARRAY FIELD BLOW
+    enterprise: { type: mongoose.Types.ObjectId, ref: "Enterprise" }, // it represent a reference to the entreprise that this user belongs to
+    /**
+     * the most important field that will identifiy the role of the user
+     * it should take one of those values :
+     * - "super-admin" [1] wich represent the super admin of the web application
+     * - "commercial" [1..n] admin that have the right to add enterprises... and can not make crud operation to super-admin (commercial)
+     * - "enterprise-admin" [1] wich represent the entreprise admin
+     * - "collaborators" wich devise to two main roles:
+     *    - "admin" wich represent a simple admin of an entreprise
+     *    - "editor" wich represent an editor of an entreprise
+     * - "instructor"
+     * - "student" wich represent a student in an entreprise
+     * - "responsable" wich represent responsable for group of students he can be a responsable of type (B2C or B2B)
+     */
     role: {
       type: String,
       enum: [
@@ -48,6 +49,20 @@ const userSchema = new Schema({
       ],
       required: true,
     },
+    type: [
+      {
+        type: String,
+        enum: [
+          "cresh",
+          "jardinDenfent",
+          "ecolePrimaire",
+          "college",
+          "lycee",
+          "faculty",
+          "centreDeFormation",
+        ],
+      },
+    ],
     // isResponsable: { type: Boolean, required: true, default: false },
     responsableFor: [{ type: mongoose.Types.ObjectId, ref: "User" }],
     codeResponsable: { type: String },
