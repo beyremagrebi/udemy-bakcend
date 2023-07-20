@@ -1786,6 +1786,95 @@
         ]
       }
     },
+    "/add-subjects":{
+      "post": {
+        "tags": ["Subject/Matiere"],
+        "summary": "Add subjects",
+        "parameters": [
+          {
+            "name": "moduleId",
+            "in": "path",
+            "type": "string",
+            "description": "ID of the module"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "coeff": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "classes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "example":"645bc30b7ce1ae3726e53eb1"
+                      }
+                    },
+                    "instructors": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "example":"645bc30b7ce1ae3726e53eb1"
+                      }
+                    }
+                  },
+                  "required": ["name", "coeff", "status"]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Subjects added successfully",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string"
+                },
+                "invalidClassesIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "invalidInstructorsIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/get-enterprise-subjects/{enterpriseId}": {
       "get": {
         "tags": ["Subject/Matiere"],
