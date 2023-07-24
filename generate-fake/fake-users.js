@@ -40,7 +40,7 @@ const generateRandomUsers = async (number, role, enterpriseId, fileWrite) => {
         dateProchainPaiment: faker.date.future({ days: 30 }),
         montant: faker.number.float({ max: 10_000, min: 9 }).toString(),
         referenceFacture: faker.string.hexadecimal({ length: 20, prefix: '' }),
-        etat: ["enAttente", "active", "desactive"][faker.number.int({ max: 2 })],
+        etat: ["enAttente", "active", "desactive"][faker.number.int({ max: 1 })], // enAttente or active
         responsable: faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
         city: faker.location.city(),
         cin: faker.string.numeric(8),

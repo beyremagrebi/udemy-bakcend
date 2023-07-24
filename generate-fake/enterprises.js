@@ -2,9 +2,9 @@
  * 
  * run with help of this command:
  *
- * $ node .\generate-fake\enterprises.js --number <UsersNumber> --file <fileWrite>
+ * $ node .\generate-fake\enterprises.js --number <EnterpriseNumber> --file <fileWrite>
  * 
- * example: $ node .\`generate-fake\users.js --number 5 --role admin --id 64ad61f3a4d097c9ec3f9832 --file yes
+ * example: $ node .\generate-fake\enterprises.js --number 5 --file yes
  * 
  */
 
