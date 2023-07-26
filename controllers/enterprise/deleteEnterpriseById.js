@@ -1,11 +1,11 @@
 const path = require("path");
 const mongoose = require("mongoose");
-const nodemailer = require("nodemailer");
 
 const Enterprise = require("../../models/Enterprise.js");
 const { deleteFiles } = require("../../utils/fileUtils.js");
 const { cacheUpdate } = require("../cacheController.js");
 const { deletedUserFunction } = require("../user");
+const InvoicesConfig = require("../../models/InvoicesConfig.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /delete-enterprise/:id
@@ -32,6 +32,10 @@ module.exports = async (req, res, next) => {
         console.log(error.message);
       };
     });
+
+    // delete the enterprise invoices config
+    await InvoicesConfig.findOneAndDelete(enterprise.invoicesConfigId);
+
 
     await enterprise.deleteOne();
     

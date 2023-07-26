@@ -36,6 +36,9 @@ module.exports = async (req, res, next) => {
       ).populate({
         path: "addedBy",
         select: "firstName lastName email imageUrl"
+      }).populate({
+        path: 'invoicesConfigId',
+        select: '-enterpriseId -createdAt -updatedAt'
       });
 
     if (enterprise) {

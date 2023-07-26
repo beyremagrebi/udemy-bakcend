@@ -2,6 +2,7 @@ const nodemailer = require("nodemailer");
 
 const User = require("../../models/User.js");
 const Enterprise = require("../../models/Enterprise.js");
+const InvoicesConfig = require('../../models/InvoicesConfig.js');
 const generatePasswordHashed = require("../../utils/generatePassword.js");
 
 const { enterpriseValidator, enterpriseValidateDefinedValues } = require('../../utils/inputValidators.js');
@@ -79,7 +80,10 @@ module.exports = async (req, res, next) => {
       files: files && files['companyAdmin.files'] && files['companyAdmin.files'].map(file => file.filename)
     });
 
+    // create the invoices config
+    const invoicesConfig = new InvoicesConfig({ enterpriseId: newEnterprise._id });
     
+    await invoicesConfig.save();
     await enterpriseAdmin.save();
     
 
@@ -87,6 +91,7 @@ module.exports = async (req, res, next) => {
     admin.addedEnterprises.push(newEnterprise._id);
     await admin.save();
     newEnterprise.enterpriseAdmin = enterpriseAdmin._id;
+    newEnterprise.invoicesConfigId = invoicesConfig._id;
     newEnterprise.save();
 
     // send email for the company and for company admin

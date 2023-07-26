@@ -3,84 +3,117 @@ const Schema = mongoose.Schema;
 
 const invoicesConfigSchema = new Schema({
 
+  // 0 - general
   general: {
-    country: { type: String, required: true }, // default country
-    devis: { type: String, required: true }, // default devis $, £, DT...
-    tva: { type: Number }, // tva default value, it should be one of tva array field values
-    articleType: { type: String }, // default article type , it should be chosen from one of articleTypes array field values
+    country: { type: String, required: true, default: 'Tunisia' }, // default country
+    devis: { type: String, required: true, default: 'DT' }, // default devis $, £, DT...
+    tva: { type: Number, default: 18 }, // tva default value, it should be one of tva array field values
+    articleType: { type: String, default: 'Inscription' }, // default article type , it should be chosen from one of articleTypes array field values
     tvaApplication: { type: Boolean, default: false }, // apply tva by default or not
-    noneTvaENText : { type: String }, // english text to show by default if tva is not applied
-    noneTvaFRText : { type: String }, // french text to show by default if tva is not applied
-    paymentTerm : { type: String }, //  default term of payment - (condition de reglement) in french, it should be chosen from one of paymentTerms array field values
-    paymentMethod: { type: String }, // default method of payment - (mode de reglement) in french, it should be chosen from one of paymentMethods array field values
-    lateInterest : { type: Number }, // default late interest - (interet de retard) in french, it should be chosen from one of lateInterests array field values
+    noneTvaENText : { type: String, default: 'English text to display by default if TVA is not applied' }, // english text to show by default if tva is not applied
+    noneTvaFRText : { type: String, default: 'Texte français à afficher par défaut si la TVA n\'est pas appliquée' }, // french text to show by default if tva is not applied
+    paymentTerm : { type: String, default: 'À réception' }, //  default term of payment - (condition de reglement) in french, it should be chosen from one of paymentTerms array field values
+    paymentMethod: { type: String, default: 'Non spécifié' }, // default method of payment - (mode de reglement) in french, it should be chosen from one of paymentMethods array field values
+    lateInterest : { description: { type: String, default: 'Pas d\'intérêts de retard' }, value: {type: Number, default: 0} }, // default late interest - (interet de retard) in french, it can be chosen from one of lateInterests array field values or any personalized values
   },
-
-  tva: [{ name: {type: String}, value: {type: Number} }],
-  stampDuty: [{ name: {type: String}, value: {type: Number} }], // stamp duty - (droit de timbre) in french
-  tds: [{ name: {type: String}, value: {type: Number} }], // deduction of tax at source or tax deducted at source - (retenu a la source) in french
-  paymentTerms: [{ type: String }], // terms of payment - (condition de reglement) in french
-  paymentMethods: [{ type: String }], // methods of payment - (mode de reglement) in french
-  lateInterests: [{ type: Number }], // late interest - (interet de retard) in french
-  articleTypes: [{ type: String }], // ( type d'article ) in french
+  // 1 tva
+  tva: [{ _id: false, name: {type: String}, value: {type: Number} }],
+  // 2 stamp duty - (droit de timbre) in french
+  stampDuty: [{ _id: false, name: {type: String}, value: {type: Number} }], 
+  // 3 deduction of tax at source or tax deducted at source - (retenu a la source) in french
+  tds: [{ _id: false, name: {type: String}, value: {type: Number} }],
+  // 4 terms of payment - (condition de reglement) in french
+  paymentTerms: {
+    type: [{ type: String }],
+    default: ['À réception', 'Fin de mois', '10 jours', '30 jours', '30 jours fin de mois', '45 jours', '45 jours fin de mois', '60 jours', '60 jours fin de mois', '90 jours', '90 jours fin de mois', '120 jours']  
+  },
+  // 5 methods of payment - (mode de reglement) in french
+  paymentMethods: {
+    type: [{ type: String }],
+    default: ['Non spécifié', 'Espèces', 'Chèque', 'Virement bancaire', 'Carte bancaire', 'PayPal', 'Prélèvement', 'Letter de change', 'Lettre de change relevé', 'Lettre de change sans acceptation', 'Billet à ordre']
+  },
+  // 6 late interest - (interet de retard) in french
+  lateInterests:{
+    type: [{ _id: false, description: String, value: Number }],
+    default: [
+      { description: 'Pas d\'intérêts de retard', value: 0},
+      { description: '1% par mois', value: 1 },
+      { description: '1.5% par mois', value: 1.5 },
+      { description: '2% par mois', value: 2 },
+      { description: 'Taux d\'intérêt légal en vigueur', value: 5 },
+    ]
+  },
+  // 7 ( type d'article ) in french
+  articleTypes: {
+    type: [{ type: String }],
+    default: ['Consulting', 'Licence', 'Inscription']
+  },
+  // 8 compte bancaires
   bankAccounts: [{
+    _id: false,
     iban: { type: String, require: true },
     bic: { type: String, require: true },
     titulaire: { type: String, require: true },
     label: { type: String, require: true }
   }],
-
+  // 9 numérotation
   numbering: {
     format: { type: String, default: '<doc><aa><cmp>' },
-    minCmpDigits: { type: Number, default: 5 }, // the minimum digits length to represent the cmp value if minCmpDigits > cmp.length add (minCmpDigits - cmp.length) leading zeros in the front of cmp value
+    minCmpDigits: { type: Number, default: 5, min: 1, max: 12 }, // the minimum digits length to represent the cmp value if minCmpDigits > cmp.length add (minCmpDigits - cmp.length) leading zeros in the front of cmp value
     devisCmpStart: { type: Number, default: 1 }, // it's restricted to update it if devisCounter field is greater then zero
     factureCmpStart: { type: Number, default: 1 }, // it's restricted to update it if factureCounter field is greater then zero
     bonCommandeCmpStart: { type: Number, default: 1 }, // it's restricted to update it if bonCommandeCounter field is greater then zero
 
-    counterYear: { type: Number, default: () => (new Date().getFullYear()) }, // the year of counting it's essentiel to decide wether we will need to reset the counters or not...
-    // if the current year !== counter year then we should reset the invoices counters and update the counterYear
+    /* 
+    * the year of counting it's essentiel to decide wether we will need to reset the counters or not...
+    * if the current year > counterYear then we should reset the invoices counters and update the counterYear
+    */
+    counterYear: { type: Number, default: () => (new Date().getFullYear()) },
     devisCounter: { type: Number, default: 0 },
     factureCounter: { type: Number, default: 0 },
     bonCommandeCounter: { type: Number, default: 0 },
   },
-
+  // 10 theme 
   theme: {
-    logoUrl: String,
-    font: String,
+    logoUrl: {
+      type: String,
+      default: "default-enterprise-icon.jpg",
+    },
+    font: { type: String, default: 'Lato' },
     color: { type: String, default: "#000000" }
   },
-
+  // 11 préférence facture
   facturePreferences: {
     showMyName: { type: Boolean, default: true },
-    introTxtEN: String,
-    closingTxtEN: String,
-    footerEN: String,
-    introTxtFR: String,
-    closingTxtFR: String,
-    footerFR: String
+    introTxtEN: { type: String, default: '' },
+    closingTxtEN: { type: String, default: '' },
+    footerEN: { type: String, default: '' },
+    introTxtFR: { type: String, default: '' },
+    closingTxtFR: { type: String, default: '' },
+    footerFR: { type: String, default: '' }
   },
-
+  // 12 preférence bon commande
   bonCommandePreferences: {
     showMyName: { type: Boolean, default: true },
-    introTxtEN: String,
-    closingTxtEN: String,
-    footerEN: String,
-    introTxtFR: String,
-    closingTxtFR: String,
-    footerFR: String
+    introTxtEN: { type: String, default: '' },
+    closingTxtEN: { type: String, default: '' },
+    footerEN: { type: String, default: '' },
+    introTxtFR: { type: String, default: '' },
+    closingTxtFR: { type: String, default: '' },
+    footerFR: { type: String, default: '' }
   },
-  
+  // 13 préférence devis
   devisPreferences: {
     showMyName: { type: Boolean, default: true },
     showSignBloc: { type: Boolean, default: false },
-    introTxtEN: String,
-    closingTxtEN: String,
-    footerEN: String,
-    introTxtFR: String,
-    closingTxtFR: String,
-    footerFR: String,
-    saleTermsEN: String,
-    saleTermsFR: String,
+    introTxtEN: { type: String, default: '' },
+    closingTxtEN: { type: String, default: '' },
+    footerEN: { type: String, default: '' },
+    introTxtFR: { type: String, default: '' },
+    closingTxtFR: { type: String, default: '' },
+    footerFR: { type: String, default: '' },
+    saleTermsEN: { type: String, default: '' },
+    saleTermsFR: { type: String, default: '' },
   },
 
   enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }

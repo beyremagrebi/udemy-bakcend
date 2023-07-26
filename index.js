@@ -25,6 +25,7 @@ const moduleRoutes = require("./routes/moduleRoutes");
 
 const validatorRoutes = require("./routes/validatorRoutes");
 const devisRoutes = require("./routes/devisRoutes.js");
+const invoicesConfigRoutes = require('./routes/invoicesConfigRoutes');
 
 const app = express();
 
@@ -84,7 +85,7 @@ app.use(messageRoutes); //------------------------------------------------------
 
 app.use(validatorRoutes); //--------------------------
 app.use(devisRoutes); //---------------------------------------------------------------------- DEVIS ROUTES
-
+app.use(invoicesConfigRoutes); //------------------------------------------------------------- INVOICES CONFIG ROUTES
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
