@@ -7,19 +7,19 @@ const invoicesConfigSchema = new Schema({
   general: {
     country: { type: String, required: true, default: 'Tunisia' }, // default country
     devis: { type: String, required: true, default: 'DT' }, // default devis $, £, DT...
-    tva: { type: Number, default: 18 }, // tva default value, it should be one of tva array field values
+    tva: { type: Number, default: 0 }, // tva default value, it should be one of tva array field values
     articleType: { type: String, default: 'Inscription' }, // default article type , it should be chosen from one of articleTypes array field values
     tvaApplication: { type: Boolean, default: false }, // apply tva by default or not
-    noneTvaENText : { type: String, default: 'English text to display by default if TVA is not applied' }, // english text to show by default if tva is not applied
-    noneTvaFRText : { type: String, default: 'Texte français à afficher par défaut si la TVA n\'est pas appliquée' }, // french text to show by default if tva is not applied
-    paymentTerm : { type: String, default: 'À réception' }, //  default term of payment - (condition de reglement) in french, it should be chosen from one of paymentTerms array field values
-    paymentMethod: { type: String, default: 'Non spécifié' }, // default method of payment - (mode de reglement) in french, it should be chosen from one of paymentMethods array field values
+    noneTvaENText : { type: String, default: 'Reverse charge VAT' }, // english text to show by default if tva is not applied
+    noneTvaFRText : { type: String, default: 'TVA non applicable, art. 293 B du CGI' }, // french text to show by default if tva is not applied
+    paymentTerm : { type: String, default: '30 jours fin de mois' }, //  default term of payment - (condition de règlement) in french, it should be chosen from one of paymentTerms array field values
+    paymentMethod: { type: String, default: 'Prélèvement' }, // default method of payment - (mode de règlement) in french, it should be chosen from one of paymentMethods array field values
     lateInterest : { description: { type: String, default: 'Pas d\'intérêts de retard' }, value: {type: Number, default: 0} }, // default late interest - (interet de retard) in french, it can be chosen from one of lateInterests array field values or any personalized values
   },
   // 1 tva
   tva: [{ _id: false, name: {type: String}, value: {type: Number} }],
   // 2 stamp duty - (droit de timbre) in french
-  stampDuty: [{ _id: false, name: {type: String}, value: {type: Number} }], 
+  stampDuty: [{ _id: false, name: {type: String}, value: {type: Number} }],
   // 3 deduction of tax at source or tax deducted at source - (retenu a la source) in french
   tds: [{ _id: false, name: {type: String}, value: {type: Number} }],
   // 4 terms of payment - (condition de reglement) in french
@@ -33,7 +33,7 @@ const invoicesConfigSchema = new Schema({
     default: ['Non spécifié', 'Espèces', 'Chèque', 'Virement bancaire', 'Carte bancaire', 'PayPal', 'Prélèvement', 'Letter de change', 'Lettre de change relevé', 'Lettre de change sans acceptation', 'Billet à ordre']
   },
   // 6 late interest - (interet de retard) in french
-  lateInterests:{
+  lateInterests: {
     type: [{ _id: false, description: String, value: Number }],
     default: [
       { description: 'Pas d\'intérêts de retard', value: 0},

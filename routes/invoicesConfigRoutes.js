@@ -6,8 +6,8 @@ const { updateInvoicesConfig } = require('../controllers/invoices-config/updateI
 const verifyToken = require("../middlewares/guardAuth.js");
 
 
-//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-invoices-config/:invoicesConfigId
-router.get('/get-invoices-config/:invoicesConfigId', verifyToken, getInvoicesConfigById);
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-invoices-config?invoicesConfigId=<value>&enterpriseId=<value>
+router.get('/get-invoices-config', verifyToken, getInvoicesConfigById);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-invoices-config/:invoicesConfigId
 router.patch('/update-invoices-config/:invoicesConfigId', verifyToken, updateInvoicesConfig);

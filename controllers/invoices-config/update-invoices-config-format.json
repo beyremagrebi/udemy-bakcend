@@ -1,0 +1,70 @@
+{
+  "general.country": "string",
+  "general.devis": "string",
+  "general.articleType": "string",
+  "general.tva": "number",
+  "general.tvaApplication": "boolean",
+  "general.noneTvaFRText": "string",
+  "general.noneTvaENText": "string",
+  "general.paymentTerm": "string",
+  "general.paymentMethod": "string",
+  "general.lateInterest": {
+    "description": "string",
+    "value": "number"
+  },
+  
+  "tva": [ { "name": "string", "value": "number" }, { "name": "string", "value": "number" } ],
+  
+  "stampDuty": [ { "name": "string", "value": "number" }, { "name": "string", "value": "number" } ],
+  
+  "tds": [ { "name": "string", "value": "number" }, { "name": "string", "value": "number" } ],
+  
+  "paymentTerms": ["string", "string"],
+  
+  "paymentMethods": ["string", "string"],
+  
+  "lateInterests": [ { "descritpion": "string", "value": "number" }, { "descritpion": "string", "value": "number" } ],
+
+  "articleTypes": ["string", "string"],
+  
+  "bankAccounts": [
+    { "iban": "string", "bic": "string", "titulaire": "string", "label": "string" },
+    { "iban": "string", "bic": "string", "titulaire": "string", "label": "string" }
+  ],
+
+  "numbering.minCmpDigits": "number (taille minimale du compteur)",
+  "numbering.devisCmpStart": "number",
+  "numbering.factureCmpStart": "number",
+  "numbering.bonCommandeCmpStart": "number",
+
+  "theme.font": "string",
+  "theme.color": "string (hex value)",
+  "theme.logo": "file",
+
+  "devisPreferences.showMyName": "boolean",
+  "devisPreferences.showSignBloc": "boolean",
+  "devisPreferences.introTxtEN": "string",
+  "devisPreferences.closingTxtEN": "string",
+  "devisPreferences.footerEN": "string",
+  "devisPreferences.introTxtFR": "string",
+  "devisPreferences.closingTxtFR": "string",
+  "devisPreferences.footerFR": "string",
+  "devisPreferences.saleTermsEN": "string",
+  "devisPreferences.saleTermsFR": "string",
+
+  "facturePreferences.showMyName": "boolean",
+  "facturePreferences.introTxtEN": "string",
+  "facturePreferences.closingTxtEN": "string",
+  "facturePreferences.footerEN": "string",
+  "facturePreferences.introTxtFR": "string",
+  "facturePreferences.closingTxtFR": "string",
+  "facturePreferences.footerFR": "string",
+
+  "bonCommandePreferences.showMyName": "boolean",
+  "bonCommandePreferences.introTxtEN": "string",
+  "bonCommandePreferences.closingTxtEN": "string",
+  "bonCommandePreferences.footerEN": "string",
+  "bonCommandePreferences.introTxtFR": "string",
+  "bonCommandePreferences.closingTxtFR": "string",
+  "bonCommandePreferences.footerFR": "string"
+}

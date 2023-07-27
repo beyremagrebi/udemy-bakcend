@@ -1,9 +1,12 @@
 const mongoose = require('mongoose');
 const InvoicesConfig = require('../../models/InvoicesConfig');
+const Enterprise = require('../../models/Enterprise');
 
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-invoices-config?invoicesConfigId=<value>&enterpriseId=<value>
 const getInvoicesConfigById = async (req, res, next) => {
 
-  const id = req.params.invoicesConfigId;
+  const { invoicesConfigId, enterpriseId } = req.query;
 
   // if our user has one of this roles he need to a member of the same enterprise otherwise if he is a super-admin or a commercial he have permission to access without any check
   const AUTHORIZED_ROLES = new Set([
@@ -24,21 +27,33 @@ const getInvoicesConfigById = async (req, res, next) => {
     //   return res.status(401).json({ message: 'you are unauthorized'});
     // }
 
-    // gurad
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({ message: "invalid invoices config id" });
+    let invoicesConfig;
+
+    if (invoicesConfigId) {
+      // gurad
+      if (!mongoose.isValidObjectId(invoicesConfigId)) {
+        return res.status(400).json({ message: "invalid invoices config id" });
+      }
+
+      invoicesConfig = await InvoicesConfig.findById(invoicesConfigId);
+    }
+    
+    if (enterpriseId && !invoicesConfig) {
+      // gurad
+      if (!mongoose.isValidObjectId(enterpriseId)) {
+        return res.status(400).json({ message: "invalid enterprise id" });
+      }
+
+      const enterprise = await Enterprise.findById(enterpriseId, { invoicesConfigId: true }).populate('invoicesConfigId');
+      if (enterprise) invoicesConfig = enterprise.invoicesConfigId;
     }
 
-    const invoicesConfig = await InvoicesConfig.findById(id);
 
-    if (!invoicesConfig) {
-      return res
-        .status(400)
-        .json({ message: 'there is no invoices configuration with the given id' });
+    if (invoicesConfig) {
+      res.status(200).json(invoicesConfig);
+    } else {
+      res.status(400).json({ message: 'there is no invoices configuration with the given ids' });
     }
-
-    res.status(200).json(invoicesConfig);
-
 
   } catch (error) {
     console.log(error.message);

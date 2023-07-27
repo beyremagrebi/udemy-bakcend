@@ -38,6 +38,10 @@
       "description": "CRUD Operation for Enterprises"
     },
     {
+      "name": "InvoicesConfiguration",
+      "description": "CRUD Operation for Enterprise Invoices Configuration"
+    },
+    {
       "name": "Users",
       "description": "CRUD Operation for Users"
     },
@@ -432,6 +436,47 @@
         ]
       }
     },
+
+    "/get-invoices-config": {
+      "get": {
+        "tags": ["InvoicesConfiguration"],
+        "summary": "get an invoices configuration by his id or by there enterprise id",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "invoicesConfigId",
+            "description": "invoices config id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "enterpriseId",
+            "description": "enterprise id of the invoices config",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "get the invoices configuration"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+
     "/add-One-user": {
       "post": {
         "tags": ["Users"],
