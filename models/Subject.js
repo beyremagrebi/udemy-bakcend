@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 const subjectSchema = new mongoose.Schema({
-  name: { type: String },
+  name: { type: String, required:true, maxlength:50 },
   coeff: { type: Number, default: 1 },
   status: { type: Boolean }, // active or not...
   instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],

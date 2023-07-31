@@ -33,7 +33,7 @@ exports.addLevels = async (req, res, next) => {
             const newLevel = new Level(level);
             speciality && speciality.levels.push(newLevel)
             await speciality.save()
-            newLevel.specility.push(speciality._id)
+            speciality && newLevel.specility.push(speciality._id)
             addedLevels.push(await newLevel.save());
         }
     
