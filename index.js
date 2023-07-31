@@ -26,6 +26,7 @@ const moduleRoutes = require("./routes/moduleRoutes");
 const validatorRoutes = require("./routes/validatorRoutes");
 const devisRoutes = require("./routes/devisRoutes.js");
 const invoicesConfigRoutes = require('./routes/invoicesConfigRoutes');
+const notifRoutes = require('./routes/notifRoutes');
 
 const app = express();
 
@@ -82,6 +83,7 @@ app.use(subjectRoutes); //------------------------------------------------------
 
 app.use(chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES
 app.use(messageRoutes); //-------------------------------------------------------------------- MESSAGE ROUTES
+app.use(notifRoutes); //---------------------------------------------------------------------- Notif Routes
 
 app.use(validatorRoutes); //--------------------------
 app.use(devisRoutes); //---------------------------------------------------------------------- DEVIS ROUTES

@@ -1,5 +1,6 @@
 const sendNotificationToUser = require("./notif.js");
 require('dotenv').config();
+const axios = require('axios')
 
 
 // create an instance of socket.io and configure it
@@ -74,8 +75,15 @@ io.on("connection", (socket) => {
                 );
             }
 
+         const data =  await axios.post("http://localhost:4001/save-notif",{
+                userId:user._id,
+                title:newMessageRecieved.author.firstName + " " + newMessageRecieved.author.lastName + " sent you a message",
+                body:newMessageRecieved.text,
+                screen:"/chat/" + chat._id,
+                image:newMessageRecieved.author.imageUrl
+            })
 
-
+            console.log(data)
 
 
             //console log the response body
