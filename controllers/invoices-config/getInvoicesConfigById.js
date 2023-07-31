@@ -44,10 +44,18 @@ const getInvoicesConfigById = async (req, res, next) => {
         return res.status(400).json({ message: "invalid enterprise id" });
       }
 
-      const enterprise = await Enterprise.findById(enterpriseId, { invoicesConfigId: true }).populate('invoicesConfigId');
-      if (enterprise) invoicesConfig = enterprise.invoicesConfigId;
+      const enterprise = await Enterprise.findById(enterpriseId, { invoicesConfigId: true, logoUrl: true }).populate('invoicesConfigId');
+      if (enterprise) {
+        invoicesConfig = enterprise.invoicesConfigId;
+        invoicesConfig._doc.theme.logoUrl = enterprise.logoUrl;
+      };
     }
 
+
+    if (invoicesConfig && invoicesConfig._doc.theme.logoUrl === undefined) {
+      const enterprise = await Enterprise.findById(invoicesConfig.enterpriseId, { logoUrl: true });
+      invoicesConfig._doc.theme.logoUrl = enterprise.logoUrl;
+    }
 
     if (invoicesConfig) {
       res.status(200).json(invoicesConfig);

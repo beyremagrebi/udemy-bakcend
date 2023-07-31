@@ -23,7 +23,7 @@
   
   "paymentMethods": ["string", "string"],
   
-  "lateInterests": [ { "descritpion": "string", "value": "number" }, { "descritpion": "string", "value": "number" } ],
+  "lateInterests": [ { "description": "string", "value": "number" }, { "description": "string", "value": "number" } ],
 
   "articleTypes": ["string", "string"],
   
@@ -39,7 +39,6 @@
 
   "theme.font": "string",
   "theme.color": "string (hex value)",
-  "theme.logo": "file",
 
   "devisPreferences.showMyName": "boolean",
   "devisPreferences.showSignBloc": "boolean",

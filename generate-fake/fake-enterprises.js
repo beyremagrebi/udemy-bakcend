@@ -5,6 +5,7 @@ require("dotenv").config();
 const Enterprise = require("../models/Enterprise.js");
 const User = require("../models/User.js");
 const { generateRandomUsers } = require("./fake-users.js");
+const { generateRandomInvoicesConfig } = require('../generate-fake/fake-invoices-config.js');
 
 
 /**
@@ -24,7 +25,6 @@ const generateFakeEnterprises = async (number, fileWrite) => {
       const TYPES = ["cresh", "jardinDenfent", "ecolePrimaire", "college", "lycee", "faculty", "centreDeFormation"];
       const type = TYPES.filter(() => Math.random() > 0.5);
       if (type.length === 0) type.push(TYPES[faker.number.int({ max: TYPES.length - 1 })]);
-
 
       const newFakeEnter = {
         name: faker.company.name().slice(0, 30),
@@ -62,14 +62,19 @@ const generateFakeEnterprises = async (number, fileWrite) => {
     }
 
     const insertedEnterprises = await Enterprise.insertMany(enterprises);
-    
+    const fakeInvoices = [];
+
     for (let i = 0; i < number; i++) {
+      // invoices config creation + enterprise relation 
+      fakeInvoices.push(await generateRandomInvoicesConfig(insertedEnterprises[i], false));
+
       // company-admin ======relation======>  enterprise
       await User.findByIdAndUpdate(enterpriseAdminsIds[i], { enterprise: insertedEnterprises[i] });
     }
 
     if (fileWrite) {
       fs.writeFileSync("./generate-fake/fake-generated-enterprises.json", JSON.stringify(insertedEnterprises, null, 2));
+      fs.writeFileSync("./generate-fake/fake-generated-invoices-config.json", JSON.stringify(fakeInvoices, null, 2));
     }
     console.log("-".repeat(60), "fake-inserted-enterprises", "-".repeat(60), "\n", enterprises, "\n", "-".repeat(120));
 
@@ -80,6 +85,7 @@ const generateFakeEnterprises = async (number, fileWrite) => {
       console.log("clean up - deleting inserted fake user with id", entAdminId);
       await User.findOneAndDelete(entAdminId);
     });
+    
 
     // why we throw an error ? because if we do not the script will close the connection with the database
     // and the clean up work needs to still connected with the database to do his work 

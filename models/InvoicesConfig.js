@@ -7,7 +7,7 @@ const invoicesConfigSchema = new Schema({
   general: {
     country: { type: String, required: true, default: 'Tunisia' }, // default country
     devis: { type: String, required: true, default: 'DT' }, // default devis $, £, DT...
-    tva: { type: Number, default: 0 }, // tva default value, it should be one of tva array field values
+    tva: { type: Number, default: 0 }, // tva default value
     articleType: { type: String, default: 'Inscription' }, // default article type , it should be chosen from one of articleTypes array field values
     tvaApplication: { type: Boolean, default: false }, // apply tva by default or not
     noneTvaENText : { type: String, default: 'Reverse charge VAT' }, // english text to show by default if tva is not applied
@@ -59,7 +59,7 @@ const invoicesConfigSchema = new Schema({
   // 9 numérotation
   numbering: {
     format: { type: String, default: '<doc><aa><cmp>' },
-    minCmpDigits: { type: Number, default: 5, min: 1, max: 12 }, // the minimum digits length to represent the cmp value if minCmpDigits > cmp.length add (minCmpDigits - cmp.length) leading zeros in the front of cmp value
+    minCmpDigits: { type: Number, default: 5, min: 1, max: 14 }, // the minimum digits length to represent the cmp value if minCmpDigits > cmp.length add (minCmpDigits - cmp.length) leading zeros in the front of cmp value
     devisCmpStart: { type: Number, default: 1 }, // it's restricted to update it if devisCounter field is greater then zero
     factureCmpStart: { type: Number, default: 1 }, // it's restricted to update it if factureCounter field is greater then zero
     bonCommandeCmpStart: { type: Number, default: 1 }, // it's restricted to update it if bonCommandeCounter field is greater then zero
@@ -75,10 +75,6 @@ const invoicesConfigSchema = new Schema({
   },
   // 10 theme 
   theme: {
-    logoUrl: {
-      type: String,
-      default: "default-enterprise-icon.jpg",
-    },
     font: { type: String, default: 'Lato' },
     color: { type: String, default: "#000000" }
   },

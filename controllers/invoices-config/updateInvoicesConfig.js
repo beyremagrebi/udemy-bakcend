@@ -1,10 +1,285 @@
+const mongoose = require('mongoose');
+const InvoicesConfig = require('../../models/InvoicesConfig');
 
 
-
-const updateInvoicesConfig = (req, res, next) => {
+const updateInvoicesConfig = async (req, res, next) => {
   const id = req.params.invoicesConfigId;
-  console.log('update invoices config ...', id);
-  console.log(req.body);
+
+  try {
+    // guard 00 - invalid mongodb id
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: "invalid invoices config id" });
+    }
+
+    const invoicesConfig = await InvoicesConfig.findById(id);
+
+    // guard 01 - unfounded invoices config
+    if (!invoicesConfig) {
+      return res.status(400).json({ message: 'there is no invoices config with this id'});
+    }
+
+    
+    const general = {
+      country: req.body['general.country'],
+      devis: req.body['general.devis'],
+      tva: req.body['general.tva'],
+      articleType: req.body['general.articleType'], // NEEDS GUARD - default article type , it should be chosen from one of articleTypes array field values
+      tvaApplication: req.body['general.tvaApplication'],
+      noneTvaENText : req.body['general.noneTvaENText'],
+      noneTvaFRText : req.body['general.noneTvaFRText'],
+      paymentTerm : req.body['general.paymentTerm'], // NEEDS GUARD - condition de règlement in french, it should be chosen from one of paymentTerms array field values
+      paymentMethod: req.body['general.paymentMethod'], // NEEDS GUARD - mode de règlement in french, it should be chosen from one of paymentMethods array field values
+      lateInterest : (req.body['general.lateInterest'] && req.body['general.lateInterest']['description'] && req.body['general.lateInterest']['value']) && {
+        description: req.body['general.lateInterest']['description'],
+        value: req.body['general.lateInterest']['value']
+      }
+    };
+
+    // guard 02 - invalid default article type
+    if (general.articleType !== undefined && invoicesConfig.articleTypes.find(article => (article ===  general.articleType)) === undefined) {
+      return res.status(400).json({
+        message: `invlalid article type: '${general.articleType}' - article type value should be chosen from one of this predefined values ${invoicesConfig.articleTypes.join(', ')}`
+      });
+    }
+
+
+    // guard 03 - invalid default payment term
+    if (general.paymentTerm !== undefined && invoicesConfig.paymentTerms.find(paymentTerm => (paymentTerm ===  general.paymentTerm)) === undefined) {
+      return res.status(400).json({
+        message: `invlalid payment term: '${general.paymentTerm}' - article type value should be chosen from one of this predefined values: ${invoicesConfig.paymentTerms.join(', ')}`
+      });
+    }
+
+    // guard 04 - invalid default payment method
+    if (general.paymentMethod !== undefined && invoicesConfig.paymentMethods.find(paymentMethod => (paymentMethod ===  general.paymentMethod)) === undefined) {
+      return res.status(400).json({
+        message: `invlalid payment term: '${general.paymentMethod}' - article type value should be chosen from one of this predefined values: ${invoicesConfig.paymentMethods.join(', ')}`
+      });
+    }
+
+    // we should update only the sent values
+    for (const key in general) {
+      if (general[key] !== undefined) {
+        invoicesConfig.general[key] = general[key];
+      }
+    }
+
+    const tva = req.body['tva'];
+    if (tva !== undefined) {
+      // guard 05 - invalid tva format
+      if (!Array.isArray(tva)) {
+        return res.status(400).json({message: `tva should be an array that must respect this format [{ name: <name>, value: <value> }, { name: <name>, value: <value> }]`});
+      }
+      for (const item of tva) {
+       if (typeof item !== 'object' || item.name === undefined || typeof item.name !== 'string' || item.value === undefined || typeof item.value !== 'number') {
+        return res.status(400).json({message: `tva should be an array that must respect this format [{ name: <name>, value: <value> }, { name: <name>, value: <value> }]`});
+       }
+      }
+      invoicesConfig.tva = tva;
+    }
+    
+    const stampDuty = req.body['stampDuty'];
+    if (stampDuty !== undefined) {
+      // guard 06 - invalid stampDuty format
+      if (!Array.isArray(stampDuty)) {
+        return res.status(400).json({message: `stampDuty should be an array that must respect this format [{ name: <name>, value: <value> }, { name: <name>, value: <value> }]`});
+      }
+      for (const item of stampDuty) {
+       if (typeof item !== 'object' || item.name === undefined || typeof item.name !== 'string' || item.value === undefined || typeof item.value !== 'number') {
+        return res.status(400).json({message: `stampDuty should be an array that must respect this format [{ name: <name>, value: <value> }, { name: <name>, value: <value> }]`});
+       }
+      }
+
+      invoicesConfig.stampDuty = stampDuty;
+    }
+
+    const tds = req.body['tds'];
+    if (tds !== undefined) {
+      // guard 07 - invalid tds format
+      if (!Array.isArray(tds)) {
+        return res.status(400).json({message: `tds should be an array that must respect this format [{ name: <name>, value: <value> }, { name: <name>, value: <value> }]`});
+      }
+      for (const item of tds) {
+       if (typeof item !== 'object' || item.name === undefined || typeof item.name !== 'string' || item.value === undefined || typeof item.value !== 'number') {
+        return res.status(400).json({message: `tds should be an array that must respect this format [{ name: <name>, value: <value> }, { name: <name>, value: <value> }]`});
+       }
+      }
+      invoicesConfig.tds = tds;
+    }
+
+    const paymentTerms = req.body['paymentTerms'];
+    if (paymentTerms !== undefined) {
+      // guard 08 - invalid payment terms
+      if (!Array.isArray(paymentTerms)) return res.status(400).json({ message: `paymentTerms should be an array of strings` });
+      for (const item of paymentTerms) {
+        if (typeof item !== 'string') return res.status(400).json({ message: `paymentTerms should be an array of strings` });
+      }
+      invoicesConfig.paymentTerms = paymentTerms;
+    }
+    
+    
+    const paymentMethods = req.body['paymentMethods'];
+    if (paymentMethods !== undefined) {
+      // guard 09 - invalid payment methods
+      if (!Array.isArray(paymentMethods)) return res.status(400).json({ message: `paymentMethods should be an array of strings` });
+      for (const item of paymentMethods) {
+        if (typeof item !== 'string') return res.status(400).json({ message: `paymentMethods should be an array of strings` });
+      }
+      invoicesConfig.paymentMethods = paymentMethods;
+    }
+
+    const lateInterests = req.body['lateInterests'];
+    if (lateInterests !== undefined) {
+      // guard 10 - invalid lateInterests
+      if (!Array.isArray(lateInterests)) {
+        return res.status(400).json({message: `lateInterests should be an array that must respect this format [{ description: <string>, value: <number> }, { description: <string>, value: <number> }]`});
+      }
+      for (const item of lateInterests) {
+       if (typeof item !== 'object' || item.description === undefined || typeof item.description !== 'string' || item.value === undefined || typeof item.value !== 'number') {
+        return res.status(400).json({message: `lateInterests should be an array that must respect this format [{ description: <string>, value: <number> }, { description: <string>, value: <number> }]`});
+       }
+      }
+      invoicesConfig.lateInterests = lateInterests;
+    }
+
+    
+    const articleTypes = req.body['articleTypes'];
+    if (articleTypes !== undefined) {
+      // guard 11 - invalid article types
+      if (!Array.isArray(articleTypes)) return res.status(400).json({ message: `articleTypes should be an array of strings` });
+      for (const item of articleTypes) {
+        if (typeof item !== 'string') return res.status(400).json({ message: `articleTypes should be an array of strings` });
+      }
+      invoicesConfig.articleTypes = articleTypes;
+    }
+
+
+    const bankAccounts = req.body['bankAccounts'];
+    if (bankAccounts !== undefined) {
+      if (!Array.isArray(bankAccounts)) return res.status(400).json({ message: `bankAccounts should be an array of objects { iban: <string>, bic: <string>, titulaire: <string>, label: <string> }` });
+      for (const {iban, bic, titulaire, label } of bankAccounts) {
+        if (iban === undefined || typeof iban !== 'string' || bic === undefined || typeof bic !== 'string' || titulaire === undefined || typeof titulaire !== 'string' || label === undefined || typeof label !== 'string' ) {
+          return res.status(400).json({ message: `bankAccounts should be an array of objects { iban: <string>, bic: <string>, titulaire: <string>, label: <string> }` });
+        }
+      }
+      invoicesConfig.bankAccounts = bankAccounts;
+    }
+
+    const numbering = {
+      minCmpDigits: req.body['numbering.minCmpDigits'],
+      devisCmpStart: req.body['numbering.devisCmpStart'],
+      factureCmpStart: req.body['numbering.factureCmpStart'],
+      bonCommandeCmpStart: req.body['numbering.bonCommandeCmpStart']
+    };
+
+    // guard 12 - modification of counting start value is allowed only if the the invoice counter is 0
+    if (
+      ( numbering.devisCmpStart !== undefined && invoicesConfig.numbering.devisCounter > 0 )
+      || ( numbering.factureCmpStart !== undefined && invoicesConfig.numbering.factureCounter > 0 )
+      || ( numbering.bonCommandeCmpStart !== undefined && invoicesConfig.numbering.bonCommandeCounter > 0 )
+    ) {
+      // if the user try to modifiy one of the invoices start counting value and he has produced already at least one of that invoice we should not allow that
+      let message = ( numbering.devisCmpStart !== undefined && invoicesConfig.numbering.devisCounter > 0 ) ? `- you can't modify the (devis) counter start after producing ${invoicesConfig.numbering.devisCounter} (devis) this year ${invoicesConfig.numbering.counterYear}. ` : '';
+      message += ( numbering.factureCmpStart !== undefined && invoicesConfig.numbering.factureCounter > 0 ) ? `- you can't modify the (facture) counter start after producing ${invoicesConfig.numbering.factureCounter} (factures) this year ${invoicesConfig.numbering.counterYear}. ` : '';
+      message += ( numbering.bonCommandeCmpStart !== undefined && invoicesConfig.numbering.bonCommandeCounter > 0 ) ? `- you can't modify the (bon de commande) counter start after producing ${invoicesConfig.numbering.bonCommandeCounter} (bon de commande) this year ${invoicesConfig.numbering.counterYear}. ` : '';
+
+      return res.status(400).json({ message });
+    }
+
+    // guard 13 - minCmpDigits should be a number between 1 and 14 inclusive
+    if ( numbering.minCmpDigits !== undefined && (numbering.minCmpDigits < 1 || numbering.minCmpDigits > 14 ) ) {
+      return res.status(400).json({ message: `minCmpDigits (${numbering.minCmpDigits}) should be a NUMBER between 1 and 14 inclusive` });
+    }
+
+    for (const key in numbering) {
+      if (numbering[key] !== undefined) {
+        invoicesConfig.numbering[key] = numbering[key];
+      }
+    }
+
+    const theme = {
+      font: req.body['theme.font'],
+      color: req.body['theme.color']
+    };
+
+    // guard 14 - hex color value validity
+    if (theme.color !== undefined && !/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(theme.color)) {
+      return res.status(400).json({ message: `invalid hex color value: ${theme.color}` });
+    }
+
+    // guard 15 - not supported font
+    const supportedFontSet = new Set(['Lato', 'Nunito', 'Open Sans', 'Roboto', 'Rubik']);
+    if (theme.font !== undefined && !supportedFontSet.has(theme.font)) {
+      return res.status(400).json({ message: `the font: '${theme.font}' is not supported, the list of supported fonts: ${Array.from(supportedFontSet).join(', ')}` });
+    }
+
+    if (theme.font !== undefined) invoicesConfig.theme.font = theme.font;
+    if (theme.color !== undefined) invoicesConfig.theme.color = theme.color;
+
+    const devisPreferences = {
+      showMyName: req.body['devisPreferences.showMyName'],
+      showSignBloc: req.body['devisPreferences.showSignBloc'],
+      introTxtEN: req.body['devisPreferences.introTxtEN'],
+      closingTxtEN:req.body['devisPreferences.closingTxtEN'],
+      footerEN: req.body['devisPreferences.footerEN'],
+      introTxtFR: req.body['devisPreferences.introTxtFR'],
+      closingTxtFR: req.body['devisPreferences.closingTxtFR'],
+      footerFR: req.body['devisPreferences.footerFR'],
+      saleTermsEN: req.body['devisPreferences.saleTermsEN'],
+      saleTermsFR: req.body['devisPreferences.saleTermsFR']
+    };
+
+    for (const key in devisPreferences) {
+      if ( devisPreferences[key] !== undefined ) {
+        invoicesConfig.devisPreferences[key] = devisPreferences[key];
+      }
+    }
+
+
+    const facturePreferences = {
+      showMyName: req.body['facturePreferences.showMyName'],
+      introTxtEN: req.body['facturePreferences.introTxtEN'],
+      closingTxtEN:req.body['facturePreferences.closingTxtEN'],
+      footerEN: req.body['facturePreferences.footerEN'],
+      introTxtFR: req.body['facturePreferences.introTxtFR'],
+      closingTxtFR: req.body['facturePreferences.closingTxtFR'],
+      footerFR: req.body['facturePreferences.footerFR']
+    };
+
+    for (const key in facturePreferences) {
+      if ( facturePreferences[key] !== undefined ) {
+        invoicesConfig.facturePreferences[key] = facturePreferences[key];
+      }
+    }
+    
+    
+    const bonCommandePreferences = {
+      showMyName: req.body['bonCommandePreferences.showMyName'],
+      introTxtEN: req.body['bonCommandePreferences.introTxtEN'],
+      closingTxtEN:req.body['bonCommandePreferences.closingTxtEN'],
+      footerEN: req.body['bonCommandePreferences.footerEN'],
+      introTxtFR: req.body['bonCommandePreferences.introTxtFR'],
+      closingTxtFR: req.body['bonCommandePreferences.closingTxtFR'],
+      footerFR: req.body['bonCommandePreferences.footerFR']
+    };
+
+    for (const key in bonCommandePreferences) {
+      if ( bonCommandePreferences[key] !== undefined ) {
+        invoicesConfig.bonCommandePreferences[key] = bonCommandePreferences[key];
+      }
+    }
+
+
+
+    await invoicesConfig.save();
+    return res.status(200).json({ message: 'invoices config updated successfully' });
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({ message: "Internal server error" });
+  }
+
 };
+
 
 module.exports = { updateInvoicesConfig };

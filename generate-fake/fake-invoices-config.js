@@ -24,8 +24,7 @@ const generateRandomInvoicesConfig = async (enterpriseId, fileWrite) => {
     }
     // ----------------------------------- update-me
 
-
-    console.log(enterprise);
+    
     const newInvoicesConfig = new InvoicesConfig({
       // general: {
       //   country: "Tunisia",
@@ -132,7 +131,21 @@ const generateRandomInvoicesConfig = async (enterpriseId, fileWrite) => {
       enterprise.invoicesConfigId = newInvoicesConfig._id;
       await enterprise.save();
     }
+    
+    delete newInvoicesConfig._doc._id;
+    delete newInvoicesConfig._doc.enterpriseId;
+    delete newInvoicesConfig._doc.createdAt;
+    delete newInvoicesConfig._doc.updatedAt;
+    delete newInvoicesConfig._doc.__v;
 
+    if (fileWrite) {
+      fs.writeFileSync("./generate-fake/fake-generated-invoices-config.json", JSON.stringify(newInvoicesConfig._doc, null, 2));
+    }
+
+    console.log(newInvoicesConfig._doc);
+
+    return newInvoicesConfig._doc;
+    
   } catch (error) {
     console.log(error.message);
   }
