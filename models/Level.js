@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 
 
 const levelSchema  = new mongoose.Schema({
-    name: { type: String },
+    name: { type: String, required:true, maxlength:50 },
     enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
     classes:[{type:mongoose.Types.ObjectId, ref: "Classe"}],
     specility:[{type:mongoose.Types.ObjectId, ref: "Speciality"}],

@@ -8,7 +8,7 @@ const mongoose = require('mongoose');
 
 
 const moduleSchema  = new mongoose.Schema({
-    name: { type: String },
+    name: { type: String, required:true, maxlength:50 },
     coefficient:{type:String},
     credit:{type:String},
     departementId:[{type:mongoose.Types.ObjectId,ref:"Departement"}],

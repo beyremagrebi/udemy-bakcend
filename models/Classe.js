@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 const classeSchema = new mongoose.Schema({
-  name: { type: String },
+  name: { type: String, required:true, maxlength:50 },
   type: { type: String }, // onsite or online
   students: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
