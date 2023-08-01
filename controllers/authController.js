@@ -20,7 +20,7 @@ const login = async (req, res, next) => {
   const { email, password } = req.body;
 
   try {
-    let existingUser = await User.findOne({ email: email });
+    let existingUser = await User.findOne({ email: email }).populate({path: 'enterprise', select: 'name logoUrl'});;
     if (!existingUser) {
       // email does not exist in the database
       return res.status(401).json({
@@ -115,7 +115,7 @@ const refreshAccessToken = (req, res, next) => {
       .then(async ({ payload }) => {
 
         // we should response with a new access token that have the up to dated user information retrived from the database...
-        const existingUser = await User.findById(payload._id, { password: false, __v: false });
+        const existingUser = await User.findById(payload._id, { password: false, __v: false }).populate({path: 'enterprise', select: 'name logoUrl'});
         if (!existingUser) {
           // id does not exist in the database
           return res.status(401).json({

@@ -477,6 +477,48 @@
       }
     },
 
+    "/update-invoices-config/{invoicesConfigId}": {
+      "patch": {
+        "tags": ["InvoicesConfiguration"],
+        "summary": "update an invoices configuration by her id",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoicesConfigId",
+            "description": "invoices config id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "update invoices configuration by id",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "$ref": "#/components/schemas/updateInvoicesConfig"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "get the invoices configuration"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+
     "/add-One-user": {
       "post": {
         "tags": ["Users"],
@@ -3674,6 +3716,73 @@
           }
         }
       },
+
+      "updateInvoicesConfig": {
+        "required": [],
+        "type": "object",
+        "properties": {
+          "newPassword": {
+            "type": "string",
+            "example": "the-new-password-value"
+          },
+
+          "general.country": {
+            "type": "string",
+            "example": "example-value"
+          },
+          "general.devis": {
+            "type": "string",
+            "example": "example-value"
+          },
+          "general.articleType": {
+            "type": "string",
+            "example": "example-value"
+          },
+          "general.tva": {
+            "type": "number",
+            "example": 10
+          },
+          "general.tvaApplication": {
+            "type": "boolean",
+            "example": true
+          },
+          "general.noneTvaFRText": {
+            "type": "string",
+            "example": "example-value"
+          },
+          "general.noneTvaENText": {
+            "type": "string",
+            "example": "example-value"
+          },
+          "general.paymentTerm": {
+            "type": "string",
+            "example": "example-value"
+          },
+          "general.paymentMethod": {
+            "type": "string",
+            "example": "example-value"
+          },
+          "general.lateInterest": {
+            "type": "object",
+            "schema": "#/components/schemas/lateInterest"
+          }
+        }
+      },
+      
+      "lateInterest": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "example": "late-interest-description"
+          },
+          "value": {
+            "type": "number",
+            "example": 4
+          }
+        }
+      },
+
       "Student_Specefic_Responsable": {
         "required": [],
         "type": "object",
