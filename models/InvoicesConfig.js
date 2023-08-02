@@ -63,6 +63,7 @@ const invoicesConfigSchema = new Schema({
     devisCmpStart: { type: Number, default: 1 }, // it's restricted to update it if devisCounter field is greater then zero
     factureCmpStart: { type: Number, default: 1 }, // it's restricted to update it if factureCounter field is greater then zero
     bonCommandeCmpStart: { type: Number, default: 1 }, // it's restricted to update it if bonCommandeCounter field is greater then zero
+    inscriptionCmpStart: { type: Number, default: 1 }, // it's restricted to update if inscriptionCounter field is greater then zero
 
     /* 
     * the year of counting it's essentiel to decide wether we will need to reset the counters or not...
@@ -72,6 +73,7 @@ const invoicesConfigSchema = new Schema({
     devisCounter: { type: Number, default: 0 },
     factureCounter: { type: Number, default: 0 },
     bonCommandeCounter: { type: Number, default: 0 },
+    inscriptionCounter: { type: Number, default: 0 }
   },
   // 10 theme 
   theme: {

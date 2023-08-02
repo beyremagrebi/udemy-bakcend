@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
 const User = require("../models/User.js");
+const Enterprise = require('../models/Enterprise.js');
 const Token = require("../models/Token.js");
 const UserRefreshToken = require("../models/UserRefreshToken.js");
 const generateTokens = require("../utils/generateTokens.js");
@@ -115,7 +116,7 @@ const refreshAccessToken = (req, res, next) => {
       .then(async ({ payload }) => {
 
         // we should response with a new access token that have the up to dated user information retrived from the database...
-        const existingUser = await User.findById(payload._id, { password: false, __v: false }).populate({path: 'enterprise', select: 'name logoUrl'});
+        const existingUser = await User.findById(payload._id, { password: false, __v: false });
         if (!existingUser) {
           // id does not exist in the database
           return res.status(401).json({
@@ -129,8 +130,10 @@ const refreshAccessToken = (req, res, next) => {
             message: "user deactivated"
           })
         }
-        const newPayload = existingUser;
-        const accessToken = jwt.sign(newPayload.toObject(), process.env.JWT_ACCESS_KEY, {
+        const enterpriseInfo = await Enterprise.findById(existingUser.enterprise, { name: true, logoUrl: true, type: true });
+        
+        const newPayload = { ...existingUser.toObject(), enterpriseInfo };
+        const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
           expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || "15m"),
         });
         res.status(200).json({

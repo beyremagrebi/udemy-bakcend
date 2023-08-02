@@ -36,6 +36,7 @@
   "numbering.devisCmpStart": "number",
   "numbering.factureCmpStart": "number",
   "numbering.bonCommandeCmpStart": "number",
+  "numbering.inscriptionCmpStart": "number",
 
   "theme.font": "string",
   "theme.color": "string (hex value)",

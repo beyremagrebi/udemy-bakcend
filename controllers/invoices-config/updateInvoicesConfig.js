@@ -169,7 +169,8 @@ const updateInvoicesConfig = async (req, res, next) => {
       minCmpDigits: req.body['numbering.minCmpDigits'],
       devisCmpStart: req.body['numbering.devisCmpStart'],
       factureCmpStart: req.body['numbering.factureCmpStart'],
-      bonCommandeCmpStart: req.body['numbering.bonCommandeCmpStart']
+      bonCommandeCmpStart: req.body['numbering.bonCommandeCmpStart'],
+      inscriptionCmpStart: req.body['numbering.inscriptionCmpStart']
     };
 
     // guard 12 - modification of counting start value is allowed only if the the invoice counter is 0
@@ -177,11 +178,13 @@ const updateInvoicesConfig = async (req, res, next) => {
       ( numbering.devisCmpStart !== undefined && invoicesConfig.numbering.devisCounter > 0 )
       || ( numbering.factureCmpStart !== undefined && invoicesConfig.numbering.factureCounter > 0 )
       || ( numbering.bonCommandeCmpStart !== undefined && invoicesConfig.numbering.bonCommandeCounter > 0 )
+      || ( numbering.inscriptionCmpStart !== undefined && invoicesConfig.numbering.inscriptionCounter > 0 )
     ) {
       // if the user try to modifiy one of the invoices start counting value and he has produced already at least one of that invoice we should not allow that
       let message = ( numbering.devisCmpStart !== undefined && invoicesConfig.numbering.devisCounter > 0 ) ? `- you can't modify the (devis) counter start after producing ${invoicesConfig.numbering.devisCounter} (devis) this year ${invoicesConfig.numbering.counterYear}. ` : '';
       message += ( numbering.factureCmpStart !== undefined && invoicesConfig.numbering.factureCounter > 0 ) ? `- you can't modify the (facture) counter start after producing ${invoicesConfig.numbering.factureCounter} (factures) this year ${invoicesConfig.numbering.counterYear}. ` : '';
       message += ( numbering.bonCommandeCmpStart !== undefined && invoicesConfig.numbering.bonCommandeCounter > 0 ) ? `- you can't modify the (bon de commande) counter start after producing ${invoicesConfig.numbering.bonCommandeCounter} (bon de commande) this year ${invoicesConfig.numbering.counterYear}. ` : '';
+      message += ( numbering.inscriptionCmpStart !== undefined && invoicesConfig.numbering.inscriptionCounter > 0 ) ? `- you can't modify the inscription counter start after producing ${invoicesConfig.numbering.inscriptionCounter} (bon de commande) this year ${invoicesConfig.numbering.counterYear}. ` : '';
 
       return res.status(400).json({ message });
     }
