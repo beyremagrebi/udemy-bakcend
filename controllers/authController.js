@@ -21,7 +21,7 @@ const login = async (req, res, next) => {
   const { email, password } = req.body;
 
   try {
-    let existingUser = await User.findOne({ email: email }).populate({path: 'enterprise', select: 'name logoUrl'});;
+    let existingUser = await User.findOne({ email: email });
     if (!existingUser) {
       // email does not exist in the database
       return res.status(401).json({
@@ -54,6 +54,11 @@ const login = async (req, res, next) => {
     ) {
       return res.status(403).json({ message: "your account is disabled" });
     }
+    
+    const enterpriseInfo = await Enterprise.findById(existingUser.enterprise, { name: true, logoUrl: true, type: true });
+    
+    existingUser._doc.enterpriseInfo = enterpriseInfo;
+
     const { accessToken, refreshToken } = await generateTokens(existingUser);
 
     res.status(200).json({
