@@ -88,10 +88,11 @@ exports.addClasses = async (req, res, next) => {
   try {
     // (todo : authorization part...)
     const departement = await Departement.findById(departementId);
-    if (!departement) {
-      return res.status(404).json({ message: "Departement not found" });
-    }
+    // if (!departement) {
+    //   // return res.status(404).json({ message: "Departement not found" });
+    // }
     const enterpriseId = req.user["enterprise"];
+    const enterprise = await Enterprise.findById(enterpriseId);
     let invalidMatiereIds = new Set();
     let invalidInstructorIds = new Set(),
       validInstructorIds = new Set();
@@ -197,6 +198,9 @@ exports.addClasses = async (req, res, next) => {
       }
 
       await newClasse.save();
+      enterprise && enterprise.classes.push(newClasse._id);
+      await enterprise.save();
+
       if (specialitie) {
         specialitie.classes.push(newClasse["_id"]);
         await specialitie.save();
@@ -205,9 +209,9 @@ exports.addClasses = async (req, res, next) => {
         level.classes.push(newClasse["_id"]);
         await level.save();
       }
-      departement.classes.push(newClasse._id);
-      await departement.save();
-
+     departement && departement.classes.push(newClasse._id);
+     departement && await departement.save();
+      
       // Create chat for the class
 
       const users = [];

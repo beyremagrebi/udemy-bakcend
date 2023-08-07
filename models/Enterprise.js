@@ -42,6 +42,7 @@ const enterpriseSchema = new Schema({
   postCode: { type: String },
   country: { type: String },
   city: { type: String },
+  classes:[{type:mongoose.Types.ObjectId,ref:"Classe"}],
   comment: { type: String },
   enterpriseAdmin: { type: mongoose.Types.ObjectId, ref: "User" }, // refrence to the company-admin id
   departements: [{ type: mongoose.Types.ObjectId, ref: "Departement" }],
@@ -50,7 +51,8 @@ const enterpriseSchema = new Schema({
   addedBy: { type: mongoose.Types.ObjectId, ref: "User" }, // the id of the `commercial` that add this enterprise
   speciality: [{ type: mongoose.Types.ObjectId, ref: "speciality" }],
   files: [{ type: String }],
-  invoicesConfigId: { type: mongoose.Types.ObjectId, ref: 'InvoicesConfig' }
+  invoicesConfigId: { type: mongoose.Types.ObjectId, ref: 'InvoicesConfig' },
+  facilities:[{type:mongoose.Types.ObjectId,ref:"Facility"}]
 }, { timestamps: true });
 
 module.exports = mongoose.model("Enterprise", enterpriseSchema, "enterprises", {

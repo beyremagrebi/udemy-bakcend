@@ -49,8 +49,8 @@ const userSchema = new Schema(
       ],
       required: true,
     },
-    type: [
-      {
+    type: [  
+      {  
         type: String,
         enum: [
           "cresh",
