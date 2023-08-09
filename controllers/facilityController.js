@@ -1,6 +1,7 @@
 const { default: mongoose } = require('mongoose');
 const Enterprise = require('../models/Enterprise');
 const Facility = require('../models/Facility');
+const User = require('../models/User');
 
 
 exports.addFacility = async(req,res) =>{
@@ -25,6 +26,12 @@ exports.addFacility = async(req,res) =>{
         const savedFacility = await newFacility.save();
         enterprise.facilities.push(savedFacility._id);
         await enterprise.save();
+        //BUGFIX : add the facility to the company admin
+        const user = await User.findById(companyAdmin._id);
+        user.ownedFacilities.push(savedFacility._id);
+        await user.save();
+
+
         res.status(201).json(savedFacility);
     } catch (error) {
         res.status(500).json({message:error.message});

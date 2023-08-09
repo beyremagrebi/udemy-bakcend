@@ -61,6 +61,10 @@ const login = async (req, res, next) => {
     
     existingUser._doc.enterpriseInfo = enterpriseInfo;
 
+    //find the user.ownedFacilities and add it to the user object
+    const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true });
+    existingUser._doc.ownedFacilities = ownedFacilities;
+
     const { accessToken, refreshToken } = await generateTokens(existingUser);
 
     res.status(200).json({
@@ -140,8 +144,11 @@ const refreshAccessToken = (req, res, next) => {
         const enterpriseInfo = await Enterprise.findById(existingUser.enterprise, { name: true, logoUrl: true, type: true });
         const facilityInfo = await Facility.findById(existingUser.facility, { name: true, type: true });
         existingUser._doc.facilityInfo = facilityInfo;
+        //find the user.ownedFacilities and add it to the user object
+        const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true });
+        existingUser._doc.ownedFacilities = ownedFacilities;
         
-        const newPayload = { ...existingUser.toObject(), enterpriseInfo, facilityInfo };
+        const newPayload = { ...existingUser.toObject(), enterpriseInfo, facilityInfo, ownedFacilities };
         const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
           expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || "15m"),
         });
