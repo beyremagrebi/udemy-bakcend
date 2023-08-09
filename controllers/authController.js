@@ -12,6 +12,7 @@ const verifyRefreshToken = require("../utils/verifyRefreshToken.js");
 const { sendEmail } = require("../utils/email-sender.js");
 const { userValidator } = require("../utils/inputValidators.js");
 const { passwordRegEx } = require("../utils/regular-expressions.js");
+const Facility = require("../models/Facility.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
@@ -54,7 +55,8 @@ const login = async (req, res, next) => {
     ) {
       return res.status(403).json({ message: "your account is disabled" });
     }
-    
+    const facilityInfo = await Facility.findById(existingUser.facility,{name:true,type:true});
+    existingUser._doc.facilityInfo = facilityInfo;
     const enterpriseInfo = await Enterprise.findById(existingUser.enterprise, { name: true, logoUrl: true, type: true });
     
     existingUser._doc.enterpriseInfo = enterpriseInfo;
