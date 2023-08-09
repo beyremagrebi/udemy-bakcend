@@ -483,14 +483,14 @@ exports.deletePostInUser = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
     // find the enterprise and delete the exist post
-    const enterprise = await Enterprise.findOneAndUpdate(
+    const facility = await Facility.findOneAndUpdate(
       { posts: postId },
       { $pull: { posts: postId } },
       { new: true }
     );
     // if the enterprise not exist return a 404 error
-    if (!enterprise) {
-      return res.status(404).json({ message: "Enterprise not found" });
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" });
     }
     // return a success message
     res.status(200).json({ message: "Post deleted successfully" });
