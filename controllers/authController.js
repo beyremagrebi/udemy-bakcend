@@ -138,8 +138,10 @@ const refreshAccessToken = (req, res, next) => {
           })
         }
         const enterpriseInfo = await Enterprise.findById(existingUser.enterprise, { name: true, logoUrl: true, type: true });
+        const facilityInfo = await Facility.findById(existingUser.facility, { name: true, type: true });
+        existingUser._doc.facilityInfo = facilityInfo;
         
-        const newPayload = { ...existingUser.toObject(), enterpriseInfo };
+        const newPayload = { ...existingUser.toObject(), enterpriseInfo, facilityInfo };
         const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
           expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || "15m"),
         });

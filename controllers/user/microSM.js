@@ -11,7 +11,7 @@ const catchAsyncError = require("../../middlewares/catchAsyncError");
 const generatePasswordHashed = require("../../utils/generatePassword");
 const { v4: uuidv4 } = require("uuid");
 const { default: mongoose } = require("mongoose");
-const Facility = require("../models/Facility");
+const Facility = require("../../models/Facility");
 const { deleteFiles } = require("../../utils/fileUtils");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/send-invitation
