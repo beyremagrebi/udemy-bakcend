@@ -100,7 +100,7 @@ router.patch(
 router.put("/password/:id", updateUserPassword);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
-router.delete("/enterprises/:enterpriseId/users/:userId", deleteUser);
+router.delete("/facilities/:facilityId/users/:userId", deleteUser); //changed
 
 router.delete("/user/:userId", deletCommercial);
 
