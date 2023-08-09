@@ -68,23 +68,23 @@ router.post("/add-responsable", addResponsable);
 router.post("/change-status-user/:userId", changeStatusUser);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
-router.get("/enterprise/users/:enterpriseId", getAllUsers);
+router.get("/facility/users/:facilityId", getAllUsers);// changed
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user/:id
 router.get("/get-user/:id", getOneUser);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/:enterpriseId
-router.get("/get-user-by-role/:enterpriseId", getUserByRole);
+router.get("/get-user-by-role/:facilityId", getUserByRole);// changed
 //----------------------------------------------------------------------------------------------------------
-router.get("/get-all-users-by-role/:enterpriseId", getAllUsersByRole);
+router.get("/get-all-users-by-role/:facilityId", getAllUsersByRole);// changed
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
-router.get("/get-user-by-role/enAttente/:enterpriseId", getUserByRoleStatus);
+router.get("/get-user-by-role/enAttente/:facilityId", getUserByRoleStatus);//changed
 
 //----------------------------------------------------------------------------------------------------------------------------------GET /api/get-responsable-by-type/:enterpriseId
-router.get("/get-responsable-by-type/:enterpriseId", getResponsableByType);
+router.get("/get-responsable-by-type/:facilityId", getResponsableByType);//changed
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
-router.get("/entreprise/:id/users", getUsers);
+router.get("/facility/:facilityId/users", getUsers);// changed
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
 router.patch(

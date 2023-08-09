@@ -109,7 +109,7 @@ const userSchema = new Schema(
 
     //-----------------------------------------------------------------------mobile-special-fields
     fcmToken: { type: String }, //a mobile device token used to identify the user's device
-
+    facility:{type:mongoose.Types.ObjectId,ref:"Facility"},
     files: [{ type: String }],
   },
   { timestamps: true }

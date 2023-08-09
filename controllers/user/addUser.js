@@ -14,6 +14,7 @@ const { v4: uuidv4 } = require("uuid");
 const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const { sendEmail } = require("../../utils/email-sender.js");
+const Facility = require("../../models/Facility");
 
 //----------------------------------------------------------Debrecated !
 /**
@@ -152,6 +153,7 @@ exports.addResponsable = async (req, res, next) => {
     email,
     responsableType,
     enterprise,
+    facility,
     codeResponsable,
     ...user
   } = req.body;
@@ -162,7 +164,10 @@ exports.addResponsable = async (req, res, next) => {
       if (cacheHas(email)) response["email"] = email;
       return res.status(400).json(response);
     }
-
+    const facilityExist = await Facility.findById(facility);
+    if(!facilityExist){
+      return res.status(404).json({message:"facility not found"})
+    }
     // Check if entreprise already exists
     const entrepriseExists = await Enterprise.findById(enterprise);
     if (!entrepriseExists) {
@@ -201,6 +206,7 @@ exports.addResponsable = async (req, res, next) => {
       email,
       responsableType,
       enterprise: entrepriseExists,
+      facility:facility,
       password: hashedPassword,
       coporationName:
         responsableType === "B2B" ? req.body.coporationName : null,
@@ -340,6 +346,8 @@ exports.addResponsable = async (req, res, next) => {
           });
         });
         // Add the created responsible and student users to the enterprise's users array
+        facilityExist.users.push(savedResponsable,...savedStudentUsers);
+        await facilityExist.save();
         entrepriseExists.users.push(savedResponsable, ...savedStudentUsers);
         await entrepriseExists.save();
       }
@@ -384,8 +392,17 @@ exports.addCollaborator = async (req, res, next) => {
     }
 
     // Check for valid enterprise IDs
+    const facilitiesIds = users.map((user)=>user.facilityId.toString());
     const enterpriseIds = users.map((user) => user.enterprise.toString());
 
+    for(let i = 0; i < facilitiesIds.length; i++){
+      const facility = await Facility.findById(facilitiesIds[i]);
+      if(!facility){
+        return res.status(404).json({
+          message:`the enterprise with ID ${enterpriseIds[i]} does not exist`
+        })
+      }
+    }
     for (let i = 0; i < enterpriseIds.length; i++) {
       const enterprise = await Enterprise.findById(enterpriseIds[i]);
       if (!enterprise) {
@@ -532,7 +549,7 @@ exports.addCollaborator = async (req, res, next) => {
  * @throws {Error}  Handles any error occurred during execution.
  */
 exports.addOneUser = async (req, res, next) => {
-  const { firstName, lastName, email, role, enterprise, subjects } = req.body;
+  const { firstName, lastName, email, role, enterprise, subjects,facilityId } = req.body;
   const filesPaths = {};
   try {
     const files = req.files;
@@ -553,14 +570,18 @@ exports.addOneUser = async (req, res, next) => {
       return res.status(400).json({message:"Invalid inputs"})
     }
     // Check for valid enterprise ID
-    
-      const enterprisee = await Enterprise.findById(enterprise);
-      if (role !== "commercial" && !enterprisee) {
+      const facility = await Facility.findById(facilityId);
+      if(role !== "commercial" && !facility){
         deleteFiles(filesPaths);
-        return res.status(404).json({
-          message: `The enterprise with ID ${enterprise} does not exist.`,
-        });
+        return res.status(404).json({message:"Facility not found"});
       }
+      // const enterprisee = await Enterprise.findById(enterprise);
+      // if (role !== "commercial" && !enterprisee) {
+      //   deleteFiles(filesPaths);
+      //   return res.status(404).json({
+      //     message: `The enterprise with ID ${enterprise} does not exist.`,
+      //   });
+      // }
   
     
    
@@ -611,7 +632,7 @@ exports.addOneUser = async (req, res, next) => {
       firstName,
       lastName,
       email,
-      enterprise: enterprise,
+      facility:facilityId,
       password: hashedPassword,
       plainPassword: plainPassword,
       imageUrl:req.files && req.files.imageUrl
@@ -657,12 +678,19 @@ exports.addOneUser = async (req, res, next) => {
     await transporter.sendMail(mailOptions);
 
     // Update corresponding enterprise with new user ID
-    if (savedUser.role !== "commercial") {
-      const updatedEnterprise = await Enterprise.findByIdAndUpdate(
-        { _id: newUser.enterprise },
-        { $push: { users: savedUser._id } },
-        { new: true }
-      );
+    // if (savedUser.role !== "commercial") {
+    //   const updatedEnterprise = await Enterprise.findByIdAndUpdate(
+    //     { _id: newUser.enterprise },
+    //     { $push: { users: savedUser._id } },
+    //     { new: true }
+    //   );
+    // }
+    if(savedUser.role !== "commercial"){
+      await Facility.findByIdAndUpdate(
+        {_id:newUser.facility},
+        {$push:{users:savedUser._id}},
+        {new:true}
+      )
     }
 
     if (subjects) {
@@ -703,6 +731,10 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
     if (!responsable) {
       return res.status(404).json({ message: "Responsable not found" });
     }
+    const facility = await Facility.findById(responsable.facility);
+    if(!facility){
+      return res.status(404).json({message:"Facility not found"})
+    }
 
     const studentObjects = [];
 
@@ -722,6 +754,7 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
         role: "student",
         password: hashedPassword,
         plainPassword: plainPassword,
+        facility:responsable.facility,
         enterprise: responsable.enterprise,
         responsable: responsable._id,
       };
@@ -785,7 +818,9 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
         }
       });
     }
-
+    facility.users.push(
+      ...savedStudents.map((student)=>student._id)
+    );
     // Update the responsableFor field in the responsible object
     responsable.responsableFor.push(
       ...savedStudents.map((student) => student._id)

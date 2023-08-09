@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const departementSchema = new mongoose.Schema({
   name: { type: String,required:true , maxlength:50 },
-  enterprise: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
+  facility: { type: mongoose.Types.ObjectId, ref: "Facility" },
   classes: [{ type: mongoose.Types.ObjectId, ref: "classe" }],
   salles: [{ type: mongoose.Types.ObjectId, ref: "salle" }],
   specialities: [{ type: mongoose.Types.ObjectId, ref: "speciality" }],

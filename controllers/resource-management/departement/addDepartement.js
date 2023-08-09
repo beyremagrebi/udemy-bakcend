@@ -4,6 +4,7 @@ const ErrorHandler = require("../../../utils/ErrorHandler");
 const Salle = require("../../../models/Salle");
 const Enterprise = require("../../../models/Enterprise");
 const User = require("../../../models/User");
+const Facility = require('../../../models/Facility')
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-department/:enterpriseId
 /**
@@ -19,14 +20,13 @@ exports.createDepartement = async (req, res, next) => {
   const departments = req.body; // Assuming the request body is an array of department objects
 
   const { enterpriseId } = req.params; // Assuming you have the enterprise ID in the request parameters
+  const {facilityId} = req.params;
 
   try {
-    // Find the corresponding enterprise
-    const enterprise = await Enterprise.findById(enterpriseId);
-    // If the enterprise is not found, return a 404 error
-    if (!enterprise) {
-      return res.status(404).json({ message: "Enterprise not found" });
-    }
+    const facility = await Facility.findById(facilityId);
+    if(!facility || facility && facility.type !== "faculty"){
+      res.status(403).json({message:"you should be have a type faculty"})
+    };
 
     // Create an array to store the created departments
     const createdDepartments = [];
@@ -35,17 +35,17 @@ exports.createDepartement = async (req, res, next) => {
     for (const departmentData of departments) {
       const department = new Departement({
         name: departmentData.name,
-        enterprise: enterpriseId,
+        facility: facility._id,
       });
       const savedDepartment = await department.save();
       createdDepartments.push(savedDepartment);
     }
 
     // Update the enterprise's departments array with the IDs of the saved departments
-    enterprise.departements.push(
+    facility.departements.push(
       ...createdDepartments.map((department) => department._id)
     );
-    await enterprise.save();
+    await facility.save();
 
     // Return the created departments
     res.status(201).json(createdDepartments);

@@ -4,6 +4,7 @@ const ErrorHandler = require("../../../utils/ErrorHandler");
 const Salle = require("../../../models/Salle");
 const Enterprise = require("../../../models/Enterprise");
 const User = require("../../../models/User");
+const Facility = require("../../../models/Facility");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-departement/:id
@@ -35,16 +36,14 @@ exports.deleteDepartement = async (req, res, next) => {
         // Return a 404 response if the department is not found
         return res.status(404).json({ message: "Departement not found" });
       }
-  
-      // Find the corresponding enterprise and remove the department ID from the departements array
-      const enterprise = await Enterprise.findOneAndUpdate(
-        { departements: id },
-        { $pull: { departements: id } },
-        { new: true }
-      );
+      await Facility.findByIdAndUpdate(
+        {departements:id},
+        {$pull:{departements:id}},
+        {new:true}
+      )
   
       // Delete all salles associated with the departement
-      await Salle.deleteMany({ _id: { $in: departement.salles } });
+      // await Salle.deleteMany({ _id: { $in: departement.salles } });
   
       // Delete the departement
       await departement.deleteOne();

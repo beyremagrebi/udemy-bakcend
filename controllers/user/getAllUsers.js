@@ -12,6 +12,7 @@ const generatePasswordHashed = require("../../utils/generatePassword");
 const { v4: uuidv4 } = require("uuid");
 const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
+const Facility = require("../../models/Facility");
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 /**
@@ -25,23 +26,15 @@ const { deleteFiles } = require("../../utils/fileUtils");
  */
 exports.getAllUsers = catchAsyncError(async (req, res, next) => {
   // Extract the enterpriseId from the request parameters
-  const enterpriseId = req.params.enterpriseId;
+  const facilityId = req.params.facilityId;
   try {
-    // Use the Enterprise model to find an enterprise by ID
-    const enterprise = await Enterprise.findById(enterpriseId);
-
-    // If no enterprise is found, send a 404 response with a JSON body indicating the enterprise was not found
-    if (!enterprise) {
-      return res.status(404).json({
-        success: false,
-        message: "Enterprise not found",
-      });
+    if(!mongoose.isValidObjectId(facilityId)){
+      return res.status(404).json({message:"Facility not found"})
     }
-
     // Use the User model to find all users associated with the enterprise ID
-    const users = await User.find({ enterprise: enterpriseId })
+    const users = await User.find({ facility:facilityId })
       // Populate the users with their corresponding enterprise data
-      .populate("enterprise");
+      .populate("facility");
 
     // If the user search is successful, send a 200 response with a JSON body containing the found users
     res.status(200).json(users);
@@ -64,20 +57,21 @@ exports.getAllUsers = catchAsyncError(async (req, res, next) => {
  */
 exports.getAllUsersByRole = catchAsyncError(async (req, res, next) => {
   // Extract the enterpriseId from the request parameters
-  const enterpriseId = req.params.enterpriseId;
+  const facilityId = req.params.facilityId;
   // Create a regular expression from the query parameter 'role' to match user roles case-insensitively
   const role = req.query.role.toLowerCase();
 
   try {
+ 
     // Use the Enterprise model to find an enterprise by ID and populate its user data
-    const enterprise = await Enterprise.findById(enterpriseId).populate(
+    const facility = await Facility.findById(facilityId).populate(
       "users"
     );
-    if (!enterprise) {
-      return res.status(404).json({ message: "Enterprise not found" });
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" });
     }
     // Filter the enterprise's users array to include only those with a matching role
-    const data = enterprise.users.filter((user) => {
+    const data = facility.users.filter((user) => {
       // If the user has no role, exclude them from the results
       if (!user.role) {
         return false;
@@ -108,21 +102,21 @@ exports.getAllUsersByRole = catchAsyncError(async (req, res, next) => {
 
 exports.getUserByRole = catchAsyncError(async (req, res, next) => {
   // Extract the enterpriseId from the request parameters
-  const enterpriseId = req.params.enterpriseId;
+  const facilityId = req.params.facilityId;
   // Convert the query parameter 'role' to lowercase
   const role = req.query.role.toLowerCase();
 
   try {
     // Use the Enterprise model to find an enterprise by ID and populate its user data
-    const enterprise = await Enterprise.findById(enterpriseId).populate(
+    const facility = await Facility.findById(facilityId).populate(
       "users"
     );
-    if (!enterprise) {
+    if (!facility) {
       return res.status(404).json({ message: "Enterprise not found" });
     }
 
     // Filter the enterprise's users array to include only those with a matching role and an 'active' or 'desactive' etat
-    const data = enterprise.users.filter((user) => {
+    const data = facility.users.filter((user) => {
       // If the user has no role or etat, exclude them from the results
       if (!user.role || !user.etat) {
         return false;
@@ -176,22 +170,23 @@ exports.getUsersByRole = async (req, res) => {
  */
 exports.getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
   // get the users have status enAttente
-  const enterpriseId = req.params.enterpriseId;
+  
+  const facilityId = req.params.facilityId;
   const role = req.query.role; // Assuming the role value is passed in the query parameter
   const status = "enAttente"; // Constant for status
 
   try {
     // Use the Enterprise model to find an enterprise by ID and populate its user data
-    const enterprise = await Enterprise.findById(enterpriseId).populate(
+    const facility = await Facility.findById(facilityId).populate(
       "users"
     );
     // console.log(enterprise);
-    if (!enterprise || !enterprise.users) {
+    if (!facility || !facility.users) {
       // if enterprise or users not found
-      return res.status(404).json({ message: "Enterprise or users not found" });
+      return res.status(404).json({ message: "Facility or users not found" });
     }
     // Filter the enterprise's users array to include only those with a matching role
-    const data = enterprise.users.filter((user) => {
+    const data = facility.users.filter((user) => {
       if (user.role === role && user.etat === status) {
         // Test the user's role against the regular expression, returning true if it matches
         return true;
@@ -224,17 +219,16 @@ exports.getResponsableByType = async (req, res) => {
   const responsableType = req.query.responsableType.toUpperCase();
   try {
     // Use the Enterprise model to find an enterprise by ID and populate its user data
-    const enterprise = await Enterprise.findById(
-      req.params.enterpriseId
-    ).populate("users");
+    const facility = await Facility.findById(req.params.facilityId).populate("users");
+    
 
     // If the enterprise is not found, return a 404 response with a JSON body indicating that the enterprise was not found
-    if (!enterprise) {
-      return res.status(404).json({ message: "Enterprise not found" });
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" });
     }
 
     // Filter the enterprise's users array to include only those with a matching responsableType
-    const data = enterprise.users.filter((user) => {
+    const data = facility.users.filter((user) => {
       // Check that user.responsableType is defined before comparing it to responsableType
       if (user.responsableType && user.responsableType === responsableType) {
         // BTC || BTB
@@ -269,15 +263,14 @@ exports.getUsers = catchAsyncError(async (req, res, next) => {
   const page = parseInt(req.query.page);
   const size = parseInt(req.query.size);
   // Extract the enterpriseId from the request parameters
-  const enterpriseId = req.params.id;
+  const {facilityId} = req.params;
 
   try {
     if (size === 0) {
       // If the size is 0, return an empty array
       res.status(200).json([]);
     }
-    console.log(enterpriseId.toString());
-    const users = await User.find({ enterprise: enterpriseId })
+    const users = await User.find({ facility: facilityId })
       .skip(page * size) // skip the page * size
       .limit(size); // limit the size
     // If the user search is successful, send a 200 response with a JSON body containing the found users

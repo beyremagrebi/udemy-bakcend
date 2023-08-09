@@ -12,6 +12,7 @@ const generatePasswordHashed = require("../../utils/generatePassword");
 const { v4: uuidv4 } = require("uuid");
 const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
+const Facility = require("../../models/Facility");
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
 /**
@@ -26,15 +27,15 @@ const { deleteFiles } = require("../../utils/fileUtils");
 const deleteUser = catchAsyncError(async (req, res, next) => {
   // Extract the userId
   const userId = req.params.userId;
-  const { enterpriseId } = req.params;
+  const { facilityId } = req.params;
   try {
-    if (!mongoose.isValidObjectId(enterpriseId)) {
+    if (!mongoose.isValidObjectId(facilityId)) {
       return res.status(404).json({ message: "Enterprise not found" });
     }
     await deletedUserFunction(userId);
     // Delete the user from the enterprise
-    await Enterprise.findByIdAndUpdate(
-      req.params.enterpriseId,
+    await Facility.findByIdAndUpdate(
+      req.params.facilityId,
       { $pull: { users: userId } },
       { new: true }
     );
