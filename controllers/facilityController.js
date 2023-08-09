@@ -15,11 +15,12 @@ exports.addFacility = async(req,res) =>{
         if(!enterprise){
             return res.status(404).json({message:"Enterprise not found"})
         }
+        //BUGFIX : add the company admin as a user of the facility (array)
         const newFacility = new Facility({
             name,
             type,
             enterpriseId,
-            users:companyAdmin._id
+            users: [companyAdmin._id]
         });
         const savedFacility = await newFacility.save();
         enterprise.facilities.push(savedFacility._id);
