@@ -8,7 +8,7 @@ const {
   addCommentToUser,
   addLike,
   addPost,
-  addPostInEnterprise,
+  addPostInFacility,
   deleteComment,
   deleteLike,
   deletePostInUser,
@@ -121,7 +121,7 @@ router.patch("/add-like/:userId", addLike);
 router.patch("/delete-like/:postId", deleteLike);
 router.patch("/add-comment/:userId", addCommentToUser);
 router.patch("/delete-comment/:commentId", deleteComment);
-router.patch("/add-post-enterprise/:enterpriseId", addPostInEnterprise);
+router.patch("/add-post-facility/:facilityId", addPostInFacility);
 // Assuming you are using Express.js
 router.get("/sender-invitations/:senderId", getInvitationBySender);
 router.get("/receiver-invitations/:receiverId", getAllInvitationbyReceiver);

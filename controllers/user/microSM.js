@@ -11,6 +11,7 @@ const catchAsyncError = require("../../middlewares/catchAsyncError");
 const generatePasswordHashed = require("../../utils/generatePassword");
 const { v4: uuidv4 } = require("uuid");
 const { default: mongoose } = require("mongoose");
+const Facility = require("../models/Facility");
 const { deleteFiles } = require("../../utils/fileUtils");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/send-invitation
@@ -653,30 +654,30 @@ exports.getUserFriends = async (req, res) => {
  * @param {Object} req - Express request object with enterpriseId and post data in the body
  * @param {Object} res - Express response object
  */
-exports.addPostInEnterprise = async (req, res) => {
+exports.addPostInFacility = async (req, res) => {
   try {
     // Get the enterpriseId from the request params
-    const { enterpriseId } = req.params;
+    const { facilityId } = req.params;
 
     // Find the user by ID and enterprise reference
-    const enterpise = await Enterprise.findOne({
-      _id: enterpriseId,
+    const facility = await Facility.findOne({
+      _id: facilityId,
     });
     // If the enterprise is not found, return a 404 response with an error message
-    if (!enterpise) {
+    if (!facility) {
       return res
         .status(404)
-        .json({ message: "User not found in this enterprise" });
+        .json({ message: "User not found in this facility" });
     }
 
     // Update the user's posts field
-    enterpise.posts = [...enterpise.posts, req.body.posts];
+    facility.posts = [...facility.posts, req.body.posts];
 
     // Save the updated user
-    await enterpise.save();
+    await facility.save();
 
     // Send a response with the updated user
-    res.status(200).json({ message: "post created successfully", enterpise });
+    res.status(200).json({ message: "post created successfully", facility });
   } catch (error) {
     // If an error occurs during the process, return a 500 response with an error message
     res
