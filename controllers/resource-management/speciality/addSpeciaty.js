@@ -1,7 +1,8 @@
 const Speciality = require("../../../models/Speciality.js");
 const Departement = require('../../../models/Departement.js')
 const Enterprise = require('../../../models/Enterprise.js')
-const Classe = require('../../../models/Classe.js')
+const Classe = require('../../../models/Classe.js');
+const Facility = require("../../../models/Facility.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
 /**
@@ -12,20 +13,34 @@ const Classe = require('../../../models/Classe.js')
  * @param {Function} next - Next middleware function
  */
 exports.addSpecialities = async (req, res, next) => {
-    const { departementId, enterpriseId } = req.params;
+    const { departementId,facilityId } = req.params;
     try {
-        // todo authorization part 
-        // Find department
-        const departement = await Departement.findById(departementId)
+        const user = req.user;
+        if(!user){
+            return res.status(403).json({message:"you should be logged in"})
+        }
+        var facility;
+        if(user.role === "company-admin"){
+            facility = await Facility.findById(facilityId);
+            if(!facility){
+                return res.status(404).json({message:"Facility not found"})
+            }
+        }else{
+            facility = await Facility.findById(user.facility)
+            if(!facility){
+               return res.status(404).json({message:"facility not found"})
+            }
+        }
+
+        var departement;
+        if(facility.type === "faculty"){
+            // Find department
+         departement = await Departement.findById(departementId)
         
         if (!departement) {
             return res.status(404).json({ message: "Departement not found" })
         }
-        // Find enterprise
-        const enterprise = await Enterprise.findById(enterpriseId)
-        if (!enterprise) {
-            return res.status(404).json({ message: "Enterprise not found" })
-        }
+    }
         
         // Add new specialities
         const specialitiesData = req.body;
@@ -34,8 +49,8 @@ exports.addSpecialities = async (req, res, next) => {
             const classes = await Classe.find({ _id: { $in: specialityData.classes } }); // Find classes by their IDs
             const speciality = new Speciality({
                 name: specialityData.name,
-                departmentId: departementId,
-                enterpriseId: departement.enterprise
+                departmentId: departement && departement._id,
+                facilityId:facility._id
             });
             speciality.classes = classes.map(cls => cls._id); // Assign the IDs of the classes to the speciality
             specialities.push(speciality);
@@ -51,12 +66,11 @@ exports.addSpecialities = async (req, res, next) => {
         const savedSpecialities = await Speciality.insertMany(specialities);
         
         // Add new specialities to department
-        departement.specialities.push(...savedSpecialities.map(speciality => speciality._id));
+       departement && departement.specialities.push(...savedSpecialities.map(speciality => speciality._id));
         await departement.save();
         
-        // Add new specialities to enterprise
-        enterprise.speciality.push(...savedSpecialities.map(speciality => speciality._id));
-        await enterprise.save();
+        facility.specialities.push(...savedSpecialities.map(speciality=> speciality._id));
+        await facility.save();
         
         // Return success response
         res.status(201).json(savedSpecialities);

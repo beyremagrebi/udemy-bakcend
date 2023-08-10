@@ -23,7 +23,29 @@ exports.createDepartement = async (req, res, next) => {
   const {facilityId} = req.params;
 
   try {
-    const facility = await Facility.findById(facilityId);
+    const user = req.user;
+    if(!user){
+      return res.status(403).json({message:"you should be logged in"})
+    }
+    var facility;
+    if(user.role === "company-admin"){
+      facility = await Facility.findById(facilityId);
+            if(facility && facility.type !== "faculty" ){
+              return res.status(400).json({message:"You should be faculty"})
+            }
+            if(!facility){
+                return res.status(404).json({message:"Facility not found"})
+            }
+    }else{
+      facility = await Facility.findById(user.facility)
+      if(facility && facility.type !== "faculty" ){
+        return res.status(400).json({message:"You should be faculty"})
+      }
+      if(!facility){
+         return res.status(404).json({message:"facility not found"})
+      }
+    }
+     facility = await Facility.findById(facilityId);
     if(!facility || facility && facility.type !== "faculty"){
       res.status(403).json({message:"you should be have a type faculty"})
     };

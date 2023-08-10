@@ -13,9 +13,9 @@ const Classe = require('../../../models/Classe.js')
  * @param {Function} next - Express next middleware function
  */
 exports.getAllSpecialities = async (req, res, next) => {
-    const {enterpriseId} = req.params // Get enterprise ID from request parameters
+    const {facilityId} = req.params // Get Speciality ID from request parameters
     try {
-        const specialitie = await Speciality.find({enterpriseId})// Find all specialities for the given enterprise ID
+        const specialitie = await Speciality.find({facilityId})// Find all specialities for the given enterprise ID
         res.status(200).json(specialitie)// Respond with the specialities data
     } catch (error) {
         console.log(error.message);

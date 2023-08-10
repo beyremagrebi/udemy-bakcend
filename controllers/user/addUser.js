@@ -152,12 +152,22 @@ exports.addResponsable = async (req, res, next) => {
     lastName,
     email,
     responsableType,
-    enterprise,
-    facility,
     codeResponsable,
     ...user
   } = req.body;
   try {
+    const userLogged = req.user;
+    var facility;
+
+    if(userLogged.role === "company-admin"){
+      facility = req.params.facility;
+      if(!facility){
+        return res.status(400).json({message:"Facility params"})
+      }
+    }else{
+      facility = userLogged.facility;
+    }
+    
     // Check if email already exists
     if (cacheHas(email)) {
       const response = { message: "dublicate inputs" };
@@ -169,12 +179,12 @@ exports.addResponsable = async (req, res, next) => {
       return res.status(404).json({message:"facility not found"})
     }
     // Check if entreprise already exists
-    const entrepriseExists = await Enterprise.findById(enterprise);
-    if (!entrepriseExists) {
-      return res
-        .status(404)
-        .json({ message: "The specified enterprise does not exist" });
-    }
+    // const entrepriseExists = await Enterprise.findById(enterprise);
+    // if (!entrepriseExists) {
+    //   return res
+    //     .status(404)
+    //     .json({ message: "The specified enterprise does not exist" });
+    // }
     // Generate a hashed password and a plain password
     const { hashedPassword, plainPassword } = await generatePasswordHashed(
       8,
@@ -205,7 +215,7 @@ exports.addResponsable = async (req, res, next) => {
       lastName,
       email,
       responsableType,
-      enterprise: entrepriseExists,
+      // enterprise: entrepriseExists,
       facility:facility,
       password: hashedPassword,
       coporationName:
@@ -287,7 +297,7 @@ exports.addResponsable = async (req, res, next) => {
               role: "student",
               password: hashedPassword,
               plainPassword: plainPassword,
-              enterprise: savedResponsable.enterprise,
+              // enterprise: savedResponsable.enterprise,
               responsable: savedResponsable._id, // Assign the ID of the responsible to the student
               ...student,
             });
@@ -348,8 +358,8 @@ exports.addResponsable = async (req, res, next) => {
         // Add the created responsible and student users to the enterprise's users array
         facilityExist.users.push(savedResponsable,...savedStudentUsers);
         await facilityExist.save();
-        entrepriseExists.users.push(savedResponsable, ...savedStudentUsers);
-        await entrepriseExists.save();
+        // entrepriseExists.users.push(savedResponsable, ...savedStudentUsers);
+        // await entrepriseExists.save();
       }
     }
     // Return the saved responsible user
@@ -538,7 +548,6 @@ exports.addCollaborator = async (req, res, next) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
-
 //----------------------------------------------------------------
 /**
  * Add new user to the system
@@ -549,9 +558,29 @@ exports.addCollaborator = async (req, res, next) => {
  * @throws {Error}  Handles any error occurred during execution.
  */
 exports.addOneUser = async (req, res, next) => {
-  const { firstName, lastName, email, role, enterprise, subjects,facilityId } = req.body;
+  const { firstName, lastName, email, role, enterprise, subjects } = req.body;
   const filesPaths = {};
   try {
+    const userLogged = req.user;
+    let facilityId;
+    if(userLogged.role === "company-admin"){
+      if (!req.query.facilityId) {
+        return res.status(400).json({ message: "facilityId is required" });
+    };
+    const ownedFacilities = userLogged.ownedFacilities;
+     facilityId = req.query.facilityId
+    const matchsIds = ownedFacilities.find(
+      (facility) => facility._id.toString() === facilityId
+    );
+    if (!matchsIds) {
+      return res.status(400).json({
+          message: "facilityId does not match any of the user's facilities",
+      });
+    }
+    }else{
+      facilityId = userLogged.facility;
+    }
+
     const files = req.files;
     for (const key in files) {
       filesPaths[key] = files[key].map((file) => file.path);

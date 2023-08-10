@@ -40,6 +40,7 @@ const {
 } = require("../controllers/user/index");
 const { upload } = require("../utils/multer");
 const User = require("../models/User");
+const verifyToken = require("../middlewares/guardAuth");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
 router.post("/add-entreprise-admin", addEntrepriseAdmin);
@@ -50,19 +51,22 @@ router.post("/add-users", addCollaborator);
 //--------
 router.post(
   "/add-One-user",
+  verifyToken,
   upload.fields([
     { name: "imageUrl", maxCount: 1 },
     { name: "files", maxCount: 15 },
   ]),
+
   addOneUser
 );
 //---------------------------------------add-student-in-specific-responsable
 router.post(
   "/add-student-in-specific-responsable/:responsableId",
+  verifyToken,
   addStudentInSpeceficResponsable
 );
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
-router.post("/add-responsable", addResponsable);
+router.post("/add-responsable/:facility",verifyToken, addResponsable);
 
 // change etat
 router.post("/change-status-user/:userId", changeStatusUser);
