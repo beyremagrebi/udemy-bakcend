@@ -2,7 +2,7 @@ const Notification = require('../models/Notification')
 
 exports.createNotification = async(req,res) =>{
  
-    const {title,body,screen,image} = req.body
+    const { userId, title, body, screen, image } = req.body
     try {
         const newNotif = new Notification({
             userId,

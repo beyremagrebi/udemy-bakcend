@@ -62,7 +62,7 @@ io.on("connection", (socket) => {
             //find the user in the connectedUsers map
             reciever = connectedUsers.get(user._id);
             //if the user is is offline, undefined, null or false, send them a notification
-            if ((!reciever && user.fcmToken) || reciever.status === "offline") {
+            if ((!reciever && user.fcmToken)) {
                 console.log("sending notification to " + user.firstName + " " + user.lastName)
                     //send the notification
                 const result = await sendNotificationToUser(
@@ -74,7 +74,6 @@ io.on("connection", (socket) => {
                     newMessageRecieved.author.imageUrl
                 );
             }
-
          const data =  await axios.post("http://localhost:4001/save-notif",{
                 userId:user._id,
                 title:newMessageRecieved.author.firstName + " " + newMessageRecieved.author.lastName + " sent you a message",
@@ -83,7 +82,7 @@ io.on("connection", (socket) => {
                 image:newMessageRecieved.author.imageUrl
             })
 
-            console.log(data)
+
 
 
             //console log the response body
