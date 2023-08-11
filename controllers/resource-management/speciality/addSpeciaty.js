@@ -56,14 +56,18 @@ exports.addSpecialities = async (req, res, next) => {
                 departmentId: departement && departement._id,
                 facilityId:facility._id
             });
-            speciality.classes = classes.map(cls => cls._id); // Assign the IDs of the classes to the speciality
+            speciality.classes = classes && classes.map(cls => cls._id); // Assign the IDs of the classes to the speciality
             specialities.push(speciality);
-            
-            // Update the speciality ID in each class
+            if(classes){
+               // Update the speciality ID in each class
             for (const cls of classes) {
                 cls.specialitie = speciality._id;
                 await cls.save();
-            }
+            } 
+         }else{
+            continue;
+         }
+            
         }
         
         // Save specialities to the database
