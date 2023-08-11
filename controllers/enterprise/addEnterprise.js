@@ -90,18 +90,25 @@ module.exports = async (req, res, next) => {
     await invoicesConfig.save();
     await enterpriseAdmin.save();
     //--------------------------------------------------------------------------- Start facility part
-    const facility = new Facility({
-      name:req.body.name,
-      type:req.body.type,
+    const facilities = req.body;
+
+    const facilitiesToInsert = facilities.map(facilityData=>({
+      name:facilityData.name,
+      type:facilityData.type,
       enterpriseId:newEnterprise._id,
       users:[enterpriseAdmin._id]
-    })
-    const savedFacility = await facility.save();
-    // assign facility to enterprise & company-admin
-    newEnterprise.facilities.push(savedFacility._id);
+    }))
+
+    const insertedFacilities = await Facility.insertMany(facilitiesToInsert);
+    // Extract facility IDs from the inserted facilities
+    const insertedFacilityIds = insertedFacilities.map(facility => facility._id);
+
+    // Update the enterprise and admin with the new facility IDs
+    newEnterprise.facilities.push(...insertedFacilityIds);
     await newEnterprise.save();
-    enterpriseAdmin.ownedFacilities.push(savedFacility._id);
+    enterpriseAdmin.ownedFacilities.push(...insertedFacilityIds);
     await enterpriseAdmin.save();
+   
     //---------------------------------------------------------------------------End facility part
 
     // assign relation between documents part...
