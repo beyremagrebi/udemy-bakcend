@@ -1,0 +1,101 @@
+const path = require('path');
+
+const Facture = require('./Facture.js');
+const Enterprise = require('../../models/Enterprise');
+const InvoicesConfig = require('../../models/InvoicesConfig');
+
+
+const createFacture = async (req, res, next) => {
+
+  
+  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, footerTxt, generalDiscount } = req.body; // require('./http-request-body.json'); // source: frontend request
+
+  const language = 'FR'; // FR or EN
+  const enterpriseId = req.user.enterprise;
+  let numeration;
+  try {
+    
+    const enterprise = await Enterprise.findById(enterpriseId);
+    const invoicesConfig = await InvoicesConfig.findById(enterprise.invoicesConfigId);
+
+    // important check
+    const currentYear = new Date().getFullYear();
+    if ( currentYear > invoicesConfig.numbering.counterYear ) {
+      // reset the counters if the current year !== (InvoicesConfig -> numbering -> counterYear)
+      invoicesConfig.numbering.devisCounter = 0;
+      invoicesConfig.numbering.factureCounter = 0;
+      invoicesConfig.numbering.bonCommandeCounter = 0;
+      invoicesConfig.numbering.inscriptionCounter = 0;
+      invoicesConfig.numbering.counterYear = currentYear;
+      await invoicesConfig.save();
+    }
+    
+    
+    const number = String(invoicesConfig.numbering.factureCmpStart + invoicesConfig.numbering.factureCounter); // source: database -> InvoicesConfig -> numbering... ( factureCmpStart + factureCounter )
+    const leadingZeros = (invoicesConfig.numbering.minCmpDigits - number.length) > 0 ? (invoicesConfig.numbering.minCmpDigits - number.length) : 0;
+    numeration = 'F' + String(currentYear).slice(-2) + '0'.repeat(leadingZeros) + number;
+    
+    const imageUrl = path.resolve('files', `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl);
+
+    const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
+    
+    const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> theme
+    
+
+
+    const facture = new Facture({
+      numeration,
+      purshes,
+      theme,
+      currency,
+      createdAt: new Date(),
+      transmitter,
+      recipient,
+      introTxt,
+      imageUrl,
+      showNoneTvaMsg,
+      generalDiscount,
+      rib,
+      conditions,
+      footerTxt,
+      noneTvaTxt
+    });
+
+    const filePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
+    await facture.generatePDF(filePath);
+
+    // TODO: save the facture to the database
+    await facture.saveInDB();
+
+    // increment the counter of 'facture'
+    invoicesConfig.numbering.factureCounter += 1;
+
+
+    await invoicesConfig.save(enterpriseId);
+
+
+    // wait some time until the pdf file is generated and send it... ( maybe 1000 ms ok, you can increase it )
+    setTimeout(()=> {
+      const options = {
+        root: path.resolve('files', `enterprise-${enterpriseId}`, 'invoices'),
+        dotfiles: 'deny',
+        headers: {
+          'x-timestamp': Date.now(),
+          'x-sent': true
+        }
+      }
+      const fileName = `${numeration}.pdf`;
+      res.sendFile(fileName, options);
+    }, 1000);
+    
+
+  } catch (error) {
+    // clean up work
+    console.log(error.message);
+    res.status(500).json({ message: error.message });
+  }
+
+}
+
+
+module.exports = createFacture;

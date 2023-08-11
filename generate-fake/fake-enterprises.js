@@ -18,7 +18,7 @@ const generateFakeEnterprises = async (number, fileWrite) => {
   let enterpriseAdminsIds;
   try {
     const enterprises = [];
-    enterpriseAdminsIds = (await generateRandomUsers(number, "company-admin", "000000000000000000000000", false) || []).map(entAdmin => entAdmin._id);
+    enterpriseAdminsIds = (await generateRandomUsers(number, "company-admin", "000000000000000000000000", true) || []).map(entAdmin => entAdmin._id);
 
     for (let i = 0; i < number; i++) {
 
@@ -40,7 +40,7 @@ const generateFakeEnterprises = async (number, fileWrite) => {
         nextPaymentDate: faker.date.future({ days: 30 }).toISOString(),
         montant: faker.number.float({ max: 3_000, min: 300 }).toString(),
         billReference: faker.number.hex(99999999),
-        serialNumber: faker.number.hex( {min: 10000000, max: 4294967295}).repeat(2),
+        serialNumber: faker.number.hex( {min: 1000000, max: 429496729}).repeat(2),
         active: faker.datatype.boolean(),
         paymentState: ["pending", "paid", "unpaid"][ faker.number.int({ max: 2 }) ],
         postCode: faker.location.zipCode("####"),
