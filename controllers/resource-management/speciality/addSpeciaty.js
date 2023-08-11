@@ -13,25 +13,29 @@ const Facility = require("../../../models/Facility.js");
  * @param {Function} next - Next middleware function
  */
 exports.addSpecialities = async (req, res, next) => {
-    const { departementId,facilityId } = req.params;
+    const { departementId } = req.params;
     try {
         const user = req.user;
         if(!user){
             return res.status(403).json({message:"you should be logged in"})
         }
-        var facility;
-        if(user.role === "company-admin"){
-            facility = await Facility.findById(facilityId);
-            if(!facility){
-                return res.status(404).json({message:"Facility not found"})
-            }
-        }else{
-            facility = await Facility.findById(user.facility)
-            if(!facility){
-               return res.status(404).json({message:"facility not found"})
-            }
+       let facilityId;
+       if(user.role === "company-admin"){
+        if(!req.query.facilityId){
+            return res.status(400).json({message:"FacilityId is required"})
         }
-
+        const ownedFacilities = user.ownedFacilities;
+        facilityId = req.query.facilityId
+        const matchsIds = ownedFacilities.find(
+            (facility)=>facility._id.toString() === facilityId
+        )
+        if(!matchsIds){
+            return res.status(400).json({message:"facilityId does not match any of the user's facilities"})
+        }
+       }else{
+        facilityId = user.facility;
+       }
+       const facility = await Facility.findById(facilityId)
         var departement;
         if(facility.type === "faculty"){
             // Find department
