@@ -40,7 +40,7 @@ exports.createDepartement = async (req, res, next) => {
       }
       facilityId = req.query.facilityId;
     }else{
-      facilityId.user.facility;
+      facilityId = user.facility;
     }
 
     const facilityType = await Facility.findById(facilityId)
