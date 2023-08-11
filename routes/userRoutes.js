@@ -63,10 +63,14 @@ router.post(
 router.post(
   "/add-student-in-specific-responsable/:responsableId",
   verifyToken,
+  upload.fields([{name:"student.imageUrl",maxCount:1},{name:"student.files",maxCount:15}]),
   addStudentInSpeceficResponsable
 );
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
-router.post("/add-responsable/:facility",verifyToken, addResponsable);
+router.post("/add-responsable",
+verifyToken,
+upload.fields([{name:'responsable.imageUrl',maxCount:1},{name:'responsable.files',maxCount:15},{name:"student.imageUrl",maxCount:1},{name:"student.files",maxCount:15}]),
+addResponsable);
 
 // change etat
 router.post("/change-status-user/:userId", changeStatusUser);

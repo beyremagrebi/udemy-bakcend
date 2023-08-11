@@ -10,7 +10,7 @@ const {
 const verifyToken = require("../middlewares/guardAuth");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-department/:enterpriseId
-route.post("/add-department/:facilityId",verifyToken, createDepartement);//updated
+route.post("/add-department",verifyToken, createDepartement);//updated
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/all-departements
 route.get("/all-departements/:facilityId",verifyToken, getAllDepartments);

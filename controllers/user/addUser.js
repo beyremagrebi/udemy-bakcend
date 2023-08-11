@@ -155,15 +155,31 @@ exports.addResponsable = async (req, res, next) => {
     codeResponsable,
     ...user
   } = req.body;
+  const filesPaths = {};
   try {
     const userLogged = req.user;
     var facility;
-
+    const files = req.files;
+    for(const key in files){
+      filesPaths[key] = (files[key]).map(file=>file.path);
+    }
     if(userLogged.role === "company-admin"){
-      facility = req.params.facility;
-      if(!facility){
-        return res.status(400).json({message:"Facility params"})
-      }
+      facility = req.query.facility;
+      if (!req.query.facility) {
+        deleteFiles(filesPaths)
+        return res.status(400).json({ message: "facilityId is required" });
+    };
+    const ownedFacilities = userLogged.ownedFacilities;
+    facility = req.query.facility
+    const matchsIds = ownedFacilities.find(
+      (facility) => facility._id.toString() === facility
+    );
+    if (!matchsIds) {
+      deleteFiles(filesPaths)
+      return res.status(400).json({
+          message: "facilityId does not match any of the user's facilities",
+      });
+    }
     }else{
       facility = userLogged.facility;
     }
@@ -172,10 +188,12 @@ exports.addResponsable = async (req, res, next) => {
     if (cacheHas(email)) {
       const response = { message: "dublicate inputs" };
       if (cacheHas(email)) response["email"] = email;
+      deleteFiles(filesPaths)
       return res.status(400).json(response);
     }
     const facilityExist = await Facility.findById(facility);
     if(!facilityExist){
+      deleteFiles(filesPaths)
       return res.status(404).json({message:"facility not found"})
     }
     // Check if entreprise already exists
@@ -207,6 +225,7 @@ exports.addResponsable = async (req, res, next) => {
     }
     // Check if code exists
     if (!codeResponsableb && req.body.codeResponsable) {
+      deleteFiles(filesPaths)
       return res.status(400).json({ message: "Invalid Code" });
     }
     // Create new responsable user
@@ -218,6 +237,8 @@ exports.addResponsable = async (req, res, next) => {
       // enterprise: entrepriseExists,
       facility:facility,
       password: hashedPassword,
+      imageUrl:files && files['responsable.imageUrl'] && files['responsable.imageUrl'][0].filename,
+      files:files && files['responsable.files'] && files['responsable.files'].map(file=>file.filename),
       coporationName:
         responsableType === "B2B" ? req.body.coporationName : null,
       coporationSerialNumber:
@@ -275,6 +296,7 @@ exports.addResponsable = async (req, res, next) => {
       const { students } = req.body;
       if (!students || students.length === 0) {
         savedResponsable.deleteOne();
+        deleteFiles(filesPaths)
         return res.status(400).json({ message: "no students provided" });
       }
       if (Array.isArray(students) && students.length > 0) {
@@ -295,6 +317,8 @@ exports.addResponsable = async (req, res, next) => {
               lastName: student.lastName,
               email: student.email,
               role: "student",
+              imageUrl:files && files['student.imageUrl'] && files['student.imageUrl'][0].filename,
+              files:files && files['student.files'] && files['student.files'].map(file=>file.filename),
               password: hashedPassword,
               plainPassword: plainPassword,
               // enterprise: savedResponsable.enterprise,
@@ -307,6 +331,7 @@ exports.addResponsable = async (req, res, next) => {
         }
         // Check if student emails already exist
         if (existingEmails.length > 0) {
+          deleteFiles(filesPaths)
           return res.status(400).json({
             message: `Emails already used: ${existingEmails.join(", ")}`,
           });
@@ -330,7 +355,7 @@ exports.addResponsable = async (req, res, next) => {
         await savedResponsable.save();
 
         // Send email to each created user
-        savedStudentUsers.forEach(async (studentUser, index) => {
+        savedStudentUsers.forEach(async (studentUser) => {
           const studentMailOptions = {
             from: process.env.EMAIL_ADDRESS,
             to: studentUser.email,
@@ -561,10 +586,15 @@ exports.addOneUser = async (req, res, next) => {
   const { firstName, lastName, email, role, enterprise, subjects } = req.body;
   const filesPaths = {};
   try {
+    const files = req.files;
+    for (const key in files) {
+      filesPaths[key] = files[key].map((file) => file.path);
+    }
     const userLogged = req.user;
     let facilityId;
     if(userLogged.role === "company-admin"){
       if (!req.query.facilityId) {
+        deleteFiles(filesPaths)
         return res.status(400).json({ message: "facilityId is required" });
     };
     const ownedFacilities = userLogged.ownedFacilities;
@@ -573,6 +603,7 @@ exports.addOneUser = async (req, res, next) => {
       (facility) => facility._id.toString() === facilityId
     );
     if (!matchsIds) {
+      deleteFiles(filesPaths)
       return res.status(400).json({
           message: "facilityId does not match any of the user's facilities",
       });
@@ -581,10 +612,7 @@ exports.addOneUser = async (req, res, next) => {
       facilityId = userLogged.facility;
     }
 
-    const files = req.files;
-    for (const key in files) {
-      filesPaths[key] = files[key].map((file) => file.path);
-    }
+   
     // Check for duplicate email
     if (cacheHas(email)) {
       deleteFiles(filesPaths);
@@ -704,7 +732,7 @@ exports.addOneUser = async (req, res, next) => {
     };
 
     // Send the email
-    await transporter.sendMail(mailOptions);
+    await transporter.sendMail(mailOptions)
 
     // Update corresponding enterprise with new user ID
     // if (savedUser.role !== "commercial") {
@@ -751,17 +779,43 @@ exports.addOneUser = async (req, res, next) => {
  * @throws {Error}  Handles any error occurred during execution.
  */
 exports.addStudentInSpeceficResponsable = async (req, res, next) => {
+  const filesPaths = {};
   try {
+    const files = req.files;
+    for(const key in files){
+      filesPaths[key] = files[key].map((file)=>file.path);
+    }
+    const userLogged = req.user;
+    let facilityId;
+    if(userLogged === "company-admin"){
+      if(!req.query.facilityId){
+        deleteFiles(filesPaths)
+        return res.status(400).json({message:"FacilityId is required"})
+      };
+      const ownedFacilities = userLogged.ownedFacilities;
+      facilityId = req.query.facilityId
+      const matchsIds = ownedFacilities.find(
+        (facility)=>facility._id.toString() === facilityId
+      );
+      if(!matchsIds){
+        deleteFiles(filesPaths);
+        return res.status(400).json({message:"facilityId does not match any of the user's facilities"})
+      }
+    }else{
+      facilityId = userLogged.facility;
+    }
     // Retrieve the students and responsable id from the request
     const students = Array.isArray(req.body) ? req.body : req.body.students;
     const { responsableId } = req.params;
     // Find the responsable user by id
     const responsable = await User.findById(responsableId);
     if (!responsable) {
+      deleteFiles(filesPaths)
       return res.status(404).json({ message: "Responsable not found" });
     }
     const facility = await Facility.findById(responsable.facility);
     if(!facility){
+      deleteFiles(filesPaths)
       return res.status(404).json({message:"Facility not found"})
     }
 
@@ -781,6 +835,8 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
         lastName,
         email,
         role: "student",
+        imageUrl:files && files['student.imageUrl'] && files['student.imageUrl'][0].filename,
+        files:files && files['student.files'] && files['student.files'].map(file=>file.filename),
         password: hashedPassword,
         plainPassword: plainPassword,
         facility:responsable.facility,
@@ -794,6 +850,7 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
       if (cacheHas(email)) {
         const response = { message: "dublicate inputs" };
         if (cacheHas(email)) response["email"] = email;
+        deleteFiles(filesPaths)
         return res.status(400).json(response);
       }
     }

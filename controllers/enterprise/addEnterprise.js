@@ -10,6 +10,7 @@ const { deleteFiles } = require("../../utils/fileUtils.js");
 const { cacheUpdate, cacheHas } = require("../cacheController.js");
 const { sendEmail } = require("../../utils/email-sender.js");
 const { emailRegEx, userNameRegEx } = require("../../utils/regular-expressions.js");
+const Facility = require('../../models/Facility.js')
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 
@@ -69,6 +70,7 @@ module.exports = async (req, res, next) => {
       ...company
     });
 
+    
     // create the company admin user
     const { hashedPassword, plainPassword } = await generatePasswordHashed(8, 50);
     enterpriseAdmin = new User({
@@ -80,12 +82,27 @@ module.exports = async (req, res, next) => {
       files: files && files['companyAdmin.files'] && files['companyAdmin.files'].map(file => file.filename)
     });
 
+
+
     // create the invoices config
     const invoicesConfig = new InvoicesConfig({ enterpriseId: newEnterprise._id });
     
     await invoicesConfig.save();
     await enterpriseAdmin.save();
-    
+    //--------------------------------------------------------------------------- Start facility part
+    const facility = new Facility({
+      name:req.body.name,
+      type:req.body.type,
+      enterpriseId:newEnterprise._id,
+      users:[enterpriseAdmin._id]
+    })
+    const savedFacility = await facility.save();
+    // assign facility to enterprise & company-admin
+    newEnterprise.facilities.push(savedFacility._id);
+    await newEnterprise.save();
+    enterpriseAdmin.ownedFacilities.push(savedFacility._id);
+    await enterpriseAdmin.save();
+    //---------------------------------------------------------------------------End facility part
 
     // assign relation between documents part...
     admin.addedEnterprises.push(newEnterprise._id);

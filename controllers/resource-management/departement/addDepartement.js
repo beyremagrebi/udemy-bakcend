@@ -20,35 +20,33 @@ exports.createDepartement = async (req, res, next) => {
   const departments = req.body; // Assuming the request body is an array of department objects
 
   const { enterpriseId } = req.params; // Assuming you have the enterprise ID in the request parameters
-  const {facilityId} = req.params;
 
   try {
     const user = req.user;
-    if(!user){
-      return res.status(403).json({message:"you should be logged in"})
-    }
-    var facility;
+    let facilityId;
+
     if(user.role === "company-admin"){
-      facility = await Facility.findById(facilityId);
-            if(facility && facility.type !== "faculty" ){
-              return res.status(400).json({message:"You should be faculty"})
-            }
-            if(!facility){
-                return res.status(404).json({message:"Facility not found"})
-            }
-    }else{
-      facility = await Facility.findById(user.facility)
-      if(facility && facility.type !== "faculty" ){
-        return res.status(400).json({message:"You should be faculty"})
+      if(!req.query.facilityId){
+        return res.status(400).json({message:"FacilityId is required"})
       }
+      const ownedFacilities = user.ownedFacilities;
+      const facility = ownedFacilities.find(
+        (facility)=>facility._id.toString() === req.query.facilityId
+      );
       if(!facility){
-         return res.status(404).json({message:"facility not found"})
+        return res.status(400).json({
+          message:"FacilityId does not match any of the users facilities"
+        })
       }
+      facilityId = req.query.facilityId;
+    }else{
+      facilityId.user.facility;
     }
-     facility = await Facility.findById(facilityId);
-    if(!facility || facility && facility.type !== "faculty"){
-      res.status(403).json({message:"you should be have a type faculty"})
-    };
+
+    const facilityType = await Facility.findById(facilityId)
+    if(!facilityType || facilityType && facilityType.type !== "faculty"){
+      return res.status(403).json({message:"you should be have a type faculty"})
+    }
 
     // Create an array to store the created departments
     const createdDepartments = [];
@@ -57,17 +55,17 @@ exports.createDepartement = async (req, res, next) => {
     for (const departmentData of departments) {
       const department = new Departement({
         name: departmentData.name,
-        facility: facility._id,
+        facility: facilityType._id,
       });
       const savedDepartment = await department.save();
       createdDepartments.push(savedDepartment);
     }
 
     // Update the enterprise's departments array with the IDs of the saved departments
-    facility.departements.push(
+    facilityType.departements.push(
       ...createdDepartments.map((department) => department._id)
     );
-    await facility.save();
+    await facilityType.save();
 
     // Return the created departments
     res.status(201).json(createdDepartments);
