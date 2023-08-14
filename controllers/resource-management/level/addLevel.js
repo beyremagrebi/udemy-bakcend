@@ -1,3 +1,4 @@
+const Facility = require('../../../models/Facility.js');
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
 
@@ -14,6 +15,28 @@ exports.addLevels = async (req, res, next) => {
     try {
         
         // todo authorization part...
+        const userLogged = req.user;
+        let facilityId;
+        if(userLogged.role === "company-admin"){
+            if(!req.query.facilityId){
+                return res.status(400).json({message:"facilityId is required"})
+            }
+            const ownedFacilities = userLogged.ownedFacilities;
+            facilityId = req.query.facilityId
+            const matchsIds = ownedFacilities.find(
+                (facility)=>facility._id.toString() === facilityId
+            )
+            if(!matchsIds){
+                return res.status(400).json({message:"facilityId does not match any of the user's facilities"})
+            }
+        }else{
+            facilityId = userLogged.facility;
+        }
+        const facility = await Facility.findById(facilityId);
+        if(!facility){
+            return res.status(404).json({message:"Facility not found"})
+        }
+
         // Get levels array from request body
         const levels = req.body;
         const speciality = await Speciality.findById(req.params.speciality)
@@ -34,6 +57,7 @@ exports.addLevels = async (req, res, next) => {
             speciality && speciality.levels.push(newLevel)
             await speciality.save()
             speciality && newLevel.specility.push(speciality._id)
+            newLevel.facilityId =facility && facility._id;
             addedLevels.push(await newLevel.save());
         }
     
