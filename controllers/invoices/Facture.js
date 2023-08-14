@@ -2,14 +2,15 @@ const fs = require('fs');
 const path = require('path');
 const PDFDocument = require('pdfkit-table'); // https://www.npmjs.com/package/pdfkit-table
 const FactureModel = require('../../models/Facture');
+const { sendEmail } = require('../../utils/email-sender');
 
 
 class Facture {
   
-  constructor({ numeration, createdAt, imageUrl, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt}) {
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt}) {
     
     this.numeration = numeration;
-    this.imageUrl = imageUrl;
+    this.image = image;
     this.creationDate = new Date(createdAt);
     this.transmitter = transmitter; // { name: string, contact?: string, address: string, country: string, email: string }
     this.recipient = recipient;
@@ -35,8 +36,6 @@ class Facture {
     this.total;
 
   }
-
-  
 
   validatePurshesCalc() {
 
@@ -160,7 +159,7 @@ class Facture {
     this.doc.moveDown();
 
     // Add an image, constrain it to a given size, and center it vertically and horizontally
-    this.doc.image(this.imageUrl, (595.28 - 25 - 75), 25, {
+    this.doc.image(this.image.path, (595.28 - 25 - 75), 25, {
       fit: [75, 75]
     });
 
@@ -222,7 +221,7 @@ class Facture {
 
     const detailedCalc = this.calculateTotal();
 
-    for (const { name: title, value } of detailedCalc) {
+    for (const { title, value } of detailedCalc) {
       this.doc.fillColor(this.theme.color).fontSize(13).text(title + ' ------ ', { lineGap: 5,  continued: true }).fillColor('#424242').text(value);
     }
 
@@ -291,25 +290,25 @@ class Facture {
         tvaMap[tva] += (tva/100) * totalHT;
       }
 
-      detailedCalc.push({ name: 'Total HT ', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });
+      detailedCalc.push({ title: 'Total HT ', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });
 
       if (this.generalDiscount > 0) {
         totalDiscount = (this.generalDiscount / 100) * generalTotalHT;
-        detailedCalc.push({ name: `Remise générale (${this.generalDiscount}%) `, value: `${totalDiscount.toFixed(2)} ${this.currency}`});
+        detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%) `, value: `${totalDiscount.toFixed(2)} ${this.currency}`});
         finalTotalHT = generalTotalHT - totalDiscount;
-        detailedCalc.push({ name: `Total HT final `, value: `${finalTotalHT.toFixed(2)} ${this.currency}`});
+        detailedCalc.push({ title: `Total HT final `, value: `${finalTotalHT.toFixed(2)} ${this.currency}`});
       }
 
       const tvaMapSortedKeys = Object.keys(tvaMap).sort((key1, key2) => Number(key1) - Number(key2));
 
       for (const tva of tvaMapSortedKeys) {
-        detailedCalc.push({ name: `TVA(${tva}%)`, value: `${tvaMap[tva].toFixed(2)} ${this.currency}`});
+        detailedCalc.push({ title: `TVA(${tva}%)`, value: `${tvaMap[tva].toFixed(2)} ${this.currency}`});
         generalTotalTTC += Number(tvaMap[tva].toFixed(2));
       }
 
       generalTotalTTC += generalTotalHT - totalDiscount;
 
-      detailedCalc.push({ name: `Total TTC `, value: `${generalTotalTTC.toFixed(2)} ${this.currency}` });
+      detailedCalc.push({ title: `Total TTC `, value: `${generalTotalTTC.toFixed(2)} ${this.currency}` });
 
     } else {
       let total = 0;
@@ -317,17 +316,17 @@ class Facture {
       let finalTotal = 0;
 
       if (this.showNoneTvaMsg) {
-        detailedCalc.push({ name: ``, value: `${this.noneTvaTxt}` });
+        detailedCalc.push({ title: ``, value: `${this.noneTvaTxt}` });
       }
 
       for (const purshe of this.purshes) total += purshe.totalHT;
-      detailedCalc.push({ name: `Total `, value: `${total} ${this.currency}` });
+      detailedCalc.push({ title: `Total `, value: `${total} ${this.currency}` });
       
       if (this.generalDiscount > 0) {
         totalDiscount = (this.generalDiscount / 100) * total;
-        detailedCalc.push({ name: `Remise générale (${this.generalDiscount}%) `, value: `${totalDiscount.toFixed(2)} ${this.currency}`});
+        detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%) `, value: `${totalDiscount.toFixed(2)} ${this.currency}`});
         finalTotal = total - totalDiscount;
-        detailedCalc.push({ name: `Total final `, value: `${finalTotal.toFixed(2)} ${this.currency}`});
+        detailedCalc.push({ title: `Total final `, value: `${finalTotal.toFixed(2)} ${this.currency}`});
       }
 
     }
@@ -344,10 +343,10 @@ class Facture {
       transmitter: this.transmitter,
       recipient: this.recipient,
       introTxt: this.introTxt,
-      imageUrl: this.imageUrl,
+      imageUrl: this.image.name,
       showNoneTvaMsg: this.showNoneTvaMsg,
       generalDiscount: this.generalDiscount,
-      total: this.calculateTotal(), // fix - me...
+      total: this.calculateTotal(),
       rib: this.rib,
       conditions: this.conditions,
       footerTxt: this.footerTxt,
@@ -355,6 +354,28 @@ class Facture {
       enterpriseId});
 
       await facture.save();
+  }
+
+  async sendEmail(filePath, email = (this.recipient && this.recipient.email)) {
+    try {
+      const emailConfigs = {
+        service: "Gmail",
+        user: process.env.EMAIL_ADDRESS,
+        pass: process.env.EMAIL_PASS,
+        from: process.env.EMAIL_ADDRESS,
+        to: email,
+        subject: `facture: ${this.numeration}`,
+        html: `<h3> Ci joint, vous trouverez votre facture demandé </h3>`,
+        attachments: [{
+          filename: this.numeration,
+          path: filePath,
+          contentType: 'application/pdf'
+        }]
+      };
+      await sendEmail(emailConfigs);
+    } catch (error) {
+      console.log(error.message);
+    }
   }
 
 }

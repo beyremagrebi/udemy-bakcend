@@ -1,5 +1,3 @@
-const nodemailer = require("nodemailer");
-
 const User = require("../../models/User.js");
 const Enterprise = require("../../models/Enterprise.js");
 const InvoicesConfig = require('../../models/InvoicesConfig.js');

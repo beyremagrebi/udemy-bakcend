@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 
 const Facture = require('./Facture.js');
@@ -35,7 +36,7 @@ const createFacture = async (req, res, next) => {
     const leadingZeros = (invoicesConfig.numbering.minCmpDigits - number.length) > 0 ? (invoicesConfig.numbering.minCmpDigits - number.length) : 0;
     numeration = 'F' + String(currentYear).slice(-2) + '0'.repeat(leadingZeros) + number;
     
-    const imageUrl = path.resolve('files', `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl);
+    const image = { path: path.resolve('files', `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl), name: enterprise.logoUrl };
 
     const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
     
@@ -52,7 +53,7 @@ const createFacture = async (req, res, next) => {
       transmitter,
       recipient,
       introTxt,
-      imageUrl,
+      image,
       showNoneTvaMsg,
       generalDiscount,
       rib,
@@ -62,10 +63,10 @@ const createFacture = async (req, res, next) => {
     });
 
     const filePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
-    await facture.generatePDF(filePath);
+    const facturePdfPath = await facture.generatePDF(filePath);
 
     // TODO: save the facture to the database
-    await facture.saveInDB();
+    await facture.saveInDB(enterpriseId);
 
     // increment the counter of 'facture'
     invoicesConfig.numbering.factureCounter += 1;
@@ -73,25 +74,15 @@ const createFacture = async (req, res, next) => {
 
     await invoicesConfig.save(enterpriseId);
 
-
     // wait some time until the pdf file is generated and send it... ( maybe 1000 ms ok, you can increase it )
-    setTimeout(()=> {
-      const options = {
-        root: path.resolve('files', `enterprise-${enterpriseId}`, 'invoices'),
-        dotfiles: 'deny',
-        headers: {
-          'x-timestamp': Date.now(),
-          'x-sent': true
-        }
-      }
-      const fileName = `${numeration}.pdf`;
-      res.sendFile(fileName, options);
+    setTimeout(async () => {
+      await facture.sendEmail(facturePdfPath);
+      res.sendFile(facturePdfPath);
     }, 1000);
     
 
   } catch (error) {
     // clean up work
-    console.log(error.message);
     res.status(500).json({ message: error.message });
   }
 
