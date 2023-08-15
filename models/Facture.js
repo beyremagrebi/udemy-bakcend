@@ -60,6 +60,8 @@ const factureSchema = new Schema({
   footerTxt: String,
   noneTvaTxt: String,
 
+  notes: { type: String },
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }
 }, { timestamps: true });
 

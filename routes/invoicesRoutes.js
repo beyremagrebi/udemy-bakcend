@@ -2,7 +2,10 @@ const router = require('express').Router();
 
 const verifyToken = require("../middlewares/guardAuth.js");
 const createFacture = require('../controllers/invoices/createFacture');
+const createDevis = require('../controllers/invoices/createDevis');
 const { getFactureById, getFacturesByEnterpriseId } = require('../controllers/invoices/getFacture');
+const { getDevisById, getDevisByEnterpriseId } = require('../controllers/invoices/getDevis');
+
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-facture
 router.post('/create-facture', verifyToken, createFacture);
@@ -12,6 +15,17 @@ router.get('/get-facture-by-id/:id', verifyToken, getFactureById);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-facture-by-enterprise-id/:id
 router.get('/get-facture-by-enterprise-id/:id', verifyToken, getFacturesByEnterpriseId);
+
+
+
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-devis
+router.post('/create-devis', verifyToken, createDevis);
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-devis-by-id/:id
+router.get('/get-devis-by-id/:id', verifyToken, getDevisById);
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-devis-by-enterprise-id/:id
+router.get('/get-devis-by-enterprise-id/:id', verifyToken, getDevisByEnterpriseId);
 
 
 module.exports = router;

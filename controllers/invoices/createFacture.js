@@ -1,4 +1,3 @@
-const fs = require('fs');
 const path = require('path');
 
 const Facture = require('./Facture.js');
@@ -9,7 +8,7 @@ const InvoicesConfig = require('../../models/InvoicesConfig');
 const createFacture = async (req, res, next) => {
 
   
-  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, footerTxt, generalDiscount } = req.body; // require('./http-request-body.json'); // source: frontend request
+  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, footerTxt, generalDiscount, notes } = req.body; // require('./http-request-body.json'); // source: frontend request
 
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise;
@@ -59,20 +58,21 @@ const createFacture = async (req, res, next) => {
       rib,
       conditions,
       footerTxt,
-      noneTvaTxt
+      noneTvaTxt,
+      notes
     });
 
     const filePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
     const facturePdfPath = await facture.generatePDF(filePath);
 
     // TODO: save the facture to the database
-    await facture.saveInDB(enterpriseId);
+    await facture.saveInDB(enterpriseId, req.user._id);
 
     // increment the counter of 'facture'
     invoicesConfig.numbering.factureCounter += 1;
 
 
-    await invoicesConfig.save(enterpriseId);
+    await invoicesConfig.save();
 
     // wait some time until the pdf file is generated and send it... ( maybe 1000 ms ok, you can increase it )
     setTimeout(async () => {

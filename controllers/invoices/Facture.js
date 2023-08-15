@@ -7,7 +7,7 @@ const { sendEmail } = require('../../utils/email-sender');
 
 class Facture {
   
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt}) {
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes}) {
     
     this.numeration = numeration;
     this.image = image;
@@ -25,6 +25,7 @@ class Facture {
     this.footerTxt = footerTxt;
     this.generalDiscount = generalDiscount;
     this.theme = theme;
+    this.notes = notes;
 
     this.doc = new PDFDocument({ margins: {top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true});
     this.tvaMap = {};
@@ -335,8 +336,7 @@ class Facture {
 
   }
 
-  async saveInDB(enterpriseId) {
-    console.log('save the facture in the database...');
+  async saveInDB(enterpriseId, createdBy) {
     const facture = new FactureModel({numeration: this.numeration,
       purshes: this.purshes,
       currency: this.currency,
@@ -351,6 +351,8 @@ class Facture {
       conditions: this.conditions,
       footerTxt: this.footerTxt,
       noneTvaTxt: this.noneTvaTxt,
+      createdBy,
+      notes: this.notes,
       enterpriseId});
 
       await facture.save();

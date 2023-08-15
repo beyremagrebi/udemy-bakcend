@@ -1,0 +1,92 @@
+const path = require('path');
+
+const Devis = require('./Devis');
+const Enterprise = require('../../models/Enterprise');
+const InvoicesConfig = require('../../models/InvoicesConfig');
+
+
+const createDevis = async (req, res, next) => {
+
+  
+  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, conditions, footerTxt, generalDiscount, coordinates, notes } = req.body;
+
+  const language = 'FR'; // FR or EN
+  const enterpriseId = req.user.enterprise;
+  let numeration;
+  try {
+    
+    const enterprise = await Enterprise.findById(enterpriseId);
+    const invoicesConfig = await InvoicesConfig.findById(enterprise.invoicesConfigId);
+
+    // important check
+    const currentYear = new Date().getFullYear();
+    if ( currentYear > invoicesConfig.numbering.counterYear ) {
+      // reset the counters if the current year !== (InvoicesConfig -> numbering -> counterYear)
+      invoicesConfig.numbering.devisCounter = 0;
+      invoicesConfig.numbering.factureCounter = 0;
+      invoicesConfig.numbering.bonCommandeCounter = 0;
+      invoicesConfig.numbering.inscriptionCounter = 0;
+      invoicesConfig.numbering.counterYear = currentYear;
+      await invoicesConfig.save();
+    }
+    
+    
+    const number = String(invoicesConfig.numbering.devisCmpStart + invoicesConfig.numbering.devisCounter); // source: database -> InvoicesConfig -> numbering... ( devisCmpStart + devisCounter )
+    const leadingZeros = (invoicesConfig.numbering.minCmpDigits - number.length) > 0 ? (invoicesConfig.numbering.minCmpDigits - number.length) : 0;
+    numeration = 'D' + String(currentYear).slice(-2) + '0'.repeat(leadingZeros) + number;
+    
+    const image = { path: path.resolve('files', `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl), name: enterprise.logoUrl };
+
+    const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
+    
+    const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> theme
+    
+
+
+    const devis = new Devis({
+      numeration,
+      purshes,
+      theme,
+      currency,
+      createdAt: new Date(),
+      transmitter,
+      recipient,
+      introTxt,
+      image,
+      showNoneTvaMsg,
+      generalDiscount,
+      conditions,
+      footerTxt,
+      noneTvaTxt,
+      coordinates,
+      notes
+    });
+
+    const filePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
+    const devisPdfPath = await devis.generatePDF(filePath);
+
+    // save the 'devis' to the database
+    await devis.saveInDB(enterpriseId, req.user._id);
+
+    // increment the counter of 'devis'
+    invoicesConfig.numbering.devisCounter += 1;
+
+
+    await invoicesConfig.save();
+
+    // wait some time until the pdf file is generated and send it... ( maybe 1000 ms ok, you can increase it )
+    setTimeout(async () => {
+      await devis.sendEmail(devisPdfPath);
+      res.sendFile(devisPdfPath);
+    }, 1000);
+    
+
+  } catch (error) {
+    // clean up work
+    res.status(500).json({ message: error.message });
+  }
+
+}
+
+
+module.exports = createDevis;
