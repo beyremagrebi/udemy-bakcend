@@ -1,3 +1,6 @@
+const fs = require('fs');
+const path = require('path');
+
 const User = require("../../models/User.js");
 const Enterprise = require("../../models/Enterprise.js");
 const InvoicesConfig = require('../../models/InvoicesConfig.js');
@@ -116,6 +119,31 @@ module.exports = async (req, res, next) => {
     await sendEmail(emailConfigs);
     delete enterpriseAdmin.password;
 
+    fs.mkdirSync(path.resolve('files', `enterprise-${newEnterprise._id}`, 'invoices'), { recursive: true }); // invoices folder
+    fs.mkdirSync(path.resolve('files', `enterprise-${newEnterprise._id}`, 'images'), { recursive: true }); // images folder
+
+    console.log(filesPaths);
+   
+    const filesCategories = { images: [newEnterprise.logoUrl, enterpriseAdmin.imageUrl], otherFiles: [...newEnterprise.files, ...enterpriseAdmin.files]};
+    
+    // copy them instead of moving them for the momment
+    for (const key in filesCategories) {
+      const fileNames = filesCategories[key];
+      if (key === 'images') {
+        for (const fileName of fileNames) {
+          // fs.renameSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${newEnterprise._id}`, 'images', fileName));
+          fs.copyFileSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${newEnterprise._id}`, 'images', fileName));
+        }
+      } else {
+        for (const fileName of fileNames) {
+          // fs.renameSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${newEnterprise._id}`, fileName));
+          fs.copyFileSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${newEnterprise._id}`, fileName));
+        }
+      }
+    }
+
+    
+
     // cache sync...
     cacheUpdate("ADD", [{ key: newEnterprise.email }, { key: newEnterprise.serialNumber }, { key: enterpriseAdmin.email }]);
     
@@ -130,6 +158,10 @@ module.exports = async (req, res, next) => {
   } catch (error) {
     // clean up ...
     deleteFiles(filesPaths);
+    // delete the enterprise files folder in files...
+    fs.rm(path.resolve('files', `enterprise-${newEnterprise._id}`), { recursive: true }, (err) => {
+      if (err) console.log(error);
+    });
     if (newEnterprise !== undefined) newEnterprise.deleteOne();
     if (enterpriseAdmin !== undefined) enterpriseAdmin.deleteOne();
     console.log(error);
