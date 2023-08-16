@@ -30,6 +30,7 @@ module.exports = async (req, res, next) => {
 
     const company = JSON.parse(req.body.company);
     const companyAdmin = JSON.parse(req.body.companyAdmin);
+    
     const files = req.files;
     delete company.logoUrl;
     delete company.files;
@@ -90,9 +91,9 @@ module.exports = async (req, res, next) => {
     await invoicesConfig.save();
     await enterpriseAdmin.save();
     //--------------------------------------------------------------------------- Start facility part
-    const facilities = req.body;
-
-    const facilitiesToInsert = facilities.map(facilityData=>({
+    const facility = JSON.parse(req.body.facility);
+    // IF DONT WORK TRY facility = req.body.facility without json.parse
+    const facilitiesToInsert = facility.map(facilityData=>({
       name:facilityData.name,
       type:facilityData.type,
       enterpriseId:newEnterprise._id,
