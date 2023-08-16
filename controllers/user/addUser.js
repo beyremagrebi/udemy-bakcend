@@ -155,7 +155,12 @@ exports.addResponsable = async (req, res, next) => {
     codeResponsable,
     ...user
   } = req.body;
+  const filesPaths = {};
   try {
+    const files = req.files;
+    for(const key in files){
+      filesPaths[key] = (files[key]).map(file=>file.path);
+    }
     // Check if email already exists
     if (cacheHas(email)) {
       const response = { message: "dublicate inputs" };
@@ -202,6 +207,8 @@ exports.addResponsable = async (req, res, next) => {
       responsableType,
       enterprise: entrepriseExists,
       password: hashedPassword,
+      imageUrl:files && files['responsable.imageUrl'] && files['responsable.imageUrl'][0].filename,
+      files:files && files['responsable.files'] && files['responsable.files'].map(file=>file.filename),
       coporationName:
         responsableType === "B2B" ? req.body.coporationName : null,
       coporationSerialNumber:
@@ -281,6 +288,8 @@ exports.addResponsable = async (req, res, next) => {
               role: "student",
               password: hashedPassword,
               plainPassword: plainPassword,
+              imageUrl:files && files['student.imageUrl'] && files['student.imageUrl'][0].filename,
+              files:files && files['student.files'] && files['student.files'].map(file=>file.filename),
               enterprise: savedResponsable.enterprise,
               responsable: savedResponsable._id, // Assign the ID of the responsible to the student
               ...student,
