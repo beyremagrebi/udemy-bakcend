@@ -1,3 +1,4 @@
+const Facility = require('../../../models/Facility.js');
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
 
@@ -12,19 +13,20 @@ const Speciality = require('../../../models/Speciality.js')
  */
 
 exports.deleteLevelById = async (req, res, next) => {
+    const {levelId} = req.params;
     try {
-         // Extract level ID from request parameters.
-        const levelId = req.params.levelId;
-        // Delete level from database.
-        const { acknowledged, deletedCount } = await Level.deleteOne({ '_id': levelId });
-        // Check if level was successfully deleted and return appropriate response.
-        if(acknowledged === true && deletedCount > 0) {
-            // Return success message.
-            return res.status(201).json({message: `level with id ${levelId} deleted successfully`});
-        } else {
-            // Return error message.
-            return res.status(400).json({message: `level with id ${levelId} does not deleted ${ deletedCount === 0 && 'becouse it does not exist in our database'}`});
+        const level = await Level.findById(levelId);
+        if(!level){
+            return res.status(404).json({message:"Level not found"})
         }
+        const facility = await Facility.findById(level.facilityId);
+        if(!facility){
+            return res.status(404).json({message:"Facility not found"})
+        }
+        facility.levels.pull(level._id);
+        await facility.save();
+        await level.deleteOne();
+        res.status(200).json({message:"Level deleted successfully"})
 
     } catch (error) {
         // Log error message.
