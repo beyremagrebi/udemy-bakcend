@@ -11,7 +11,7 @@ const {
 } = require("../controllers/resource-management/speciality/index.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
-router.post("/add-specialities/:departementId", verifyToken, addSpecialities);
+router.post("/add-specialities", verifyToken, addSpecialities);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-specialities/:enterpriseId
 router.get(

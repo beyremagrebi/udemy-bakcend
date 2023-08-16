@@ -1,3 +1,4 @@
+const { default: mongoose } = require('mongoose');
 const Facility = require('../../../models/Facility.js');
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
@@ -76,7 +77,8 @@ exports.addLevels = async (req, res, next) => {
 
 exports.addLevel = async (req,res,next) =>{
     try {
-        const levels = req.body;
+        const levels = Array.isArray(req.body) ? req.body : req.body.levels;
+
            // todo authorization part...
            const userLogged = req.user;
            let facilityId;
@@ -99,32 +101,39 @@ exports.addLevel = async (req,res,next) =>{
            if(!facility){
                return res.status(404).json({message:"Facility not found"})
            }
-           const speciality = levels.map(level=>level.speciality)
-           const specialityFound = await Speciality.findById(speciality);
-           if(speciality && !specialityFound ){
-            return res.status(404).json({message:"Speciality not found"})
-           }
+        //    const speciality = levels.map(level=>level.speciality)
+        //    const specialityFound = await Speciality.findById(speciality);
+        //    if(speciality && !specialityFound ){
+        //     return res.status(404).json({message:"Speciality not found"})
+        //    }
            const createdLevels = [];
+           let specialityFound;
            for(const levelData of levels){
+            if(levelData.speciality){
+                if(!mongoose.isValidObjectId(levelData.speciality)){
+                    return res.status(404).json({message:"Speciality not found"})
+                }
+                specialityFound = Speciality.findById(levelData.speciality);
+            }
                const level = new Level({
                    ...levelData,
                    facilityId:facility && facility._id,
                    specility:specialityFound && specialityFound._id,
-
                });
-               createdLevels.push(await level.save());
+               await level.save();
+               createdLevels.push(level);
                
            }
            facility.levels.push(...createdLevels.map((level)=>level._id))
            await facility.save();
            specialityFound && specialityFound.levels.push(...createdLevels.map((level)=>level._id)) 
-           await specialityFound.save();
+          specialityFound && await specialityFound.save();
            res.status(201).json({message:"Levels created successfully",createdLevels})
     } catch (error) {
          // Pass the error to the next middleware
     res
     .status(500)
     .json({ message: "Internal server error", error: error.message });
-
+        console.log(error)
     }
 }

@@ -3,6 +3,7 @@ const Departement = require('../../../models/Departement.js')
 const Enterprise = require('../../../models/Enterprise.js')
 const Classe = require('../../../models/Classe.js');
 const Facility = require("../../../models/Facility.js");
+const { default: mongoose } = require("mongoose");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
 /**
@@ -13,7 +14,6 @@ const Facility = require("../../../models/Facility.js");
  * @param {Function} next - Next middleware function
  */
 exports.addSpecialities = async (req, res, next) => {
-    const { departementId } = req.params;
     try {
         const user = req.user;
         if(!user){
@@ -36,21 +36,24 @@ exports.addSpecialities = async (req, res, next) => {
         facilityId = user.facility;
        }
        const facility = await Facility.findById(facilityId)
-        var departement;
-        if(facility.type === "faculty"){
-            // Find department
-         departement = await Departement.findById(departementId)
-        
-        if (!departement) {
-            return res.status(404).json({ message: "Departement not found" })
-        }
-    }
+     
         
         // Add new specialities
         const specialitiesData = req.body;
         const specialities = [];
         for (const specialityData of specialitiesData) {
             const classes = await Classe.find({ _id: { $in: specialityData.classes } }); // Find classes by their IDs
+            let departement;
+            if(facility.type === "faculty"){
+                if(!mongoose.isValidObjectId(specialitiesData.departementId)){
+                    return res.status(404).json({message:"Departement not found"})
+                }
+                departement = await Departement.findById(specialitiesData.departementId)
+                if(!departementId){
+                    return res.status(404).json({message:"Departement not found"})
+                }
+            }
+            
             const speciality = new Speciality({
                 name: specialityData.name,
                 departmentId: departement && departement._id,
