@@ -48,7 +48,7 @@ exports.addSpecialities = async (req, res, next) => {
             const departementFind = await Departement.findById(specialityData.departementId);
             // console.log(departementFind)
 
-            if(facility.type === "faculty" && departementFind === null || facility.type === "faculty" && !departementFind ){
+            if(facility.type === "faculty" && !departementFind){
                 return res.status(404).json({message:"Departement not found"})
             }
             
