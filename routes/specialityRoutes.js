@@ -15,7 +15,7 @@ router.post("/add-specialities", verifyToken, addSpecialities);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-specialities/:enterpriseId
 router.get(
-  "/get-enterprise-specialities/:enterpriseId",
+  "/get-facility-specialities/:facilityId",
   verifyToken,
   getAllSpecialities
 );

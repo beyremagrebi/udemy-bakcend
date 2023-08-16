@@ -12,9 +12,9 @@ const Speciality = require('../../../models/Speciality.js')
 exports.getAllLevels = async (req, res, nest) => {
     try {
          // Extract enterpriseId from request parameters
-        const enterpriseId = req.params.enterpriseId;
+        const facilityId = req.params.facilityId;
         // Find all levels belonging to the enterpriseId
-        const levels = await Level.find({ enterpriseId });
+        const levels = await Level.find({ facilityId });
         // Return levels as a JSON response
         return res.status(200).json({ levels });
     } catch (error) {

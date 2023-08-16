@@ -69,7 +69,7 @@ const userSchema = new Schema(
     responsable: { type: mongoose.Types.ObjectId, ref: "User" },
     responsableType: { type: String, enum: ["B2B", "B2C"] },
     coporationName: { type: String },
-    coporationSerialNumber: { type: String, minlength: 8, maxlength: 16 },
+    coporationSerialNumber: { type: String },
     siteWeb: { type: String, maxlength: 100 },
     datePaiement: { type: Date },
     dateProchainPaiment: { type: Date },

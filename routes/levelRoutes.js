@@ -10,7 +10,7 @@ router.post('/add-levels/:speciality',verifyToken, addLevels);
 // new
 router.post("/add-level",verifyToken,addLevel);
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-levels/:enterpriseId
-router.get("/get-enterprise-levels/:enterpriseId",verifyToken, getAllLevels);
+router.get("/get-facility-levels/:facilityId",verifyToken, getAllLevels);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-level/:levelId
 router.get("/get-level/:levelId",verifyToken, getOneLevel);
