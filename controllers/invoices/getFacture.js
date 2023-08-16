@@ -1,21 +1,36 @@
+const path = require('path');
+
 const mongoose = require('mongoose');
 const FactureModel = require('../../models/Facture');
+const Inscription = require('../../models/Inscription');
 
 const getFactureById = async (req, res, next) => {
   try {
     const id = req.params.id;
+    const type = req.query.type === 'inscription' ? 'insc' : 'facture';
+    const resType = req.query.resType === 'pdf' ? 'pdf' : 'json';
 
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: "invalid facture id" });
     }
 
-    const facture = await FactureModel.findById(id);
+    let dbModel = type === 'insc' ? Inscription : FactureModel;
 
-    if (facture) {
+    const facture = await dbModel.findById(id);
+
+    if (!facture) {
+      return res.status(400).json({ message: `there is no document with the given id ${id}`});
+    }
+
+    
+    if (resType === 'json') {
       return res.status(200).json(facture);
     } else {
-      return res.status(400).json({ message: `there is no 'facture' with the given id ${id}`});
+      // pdf
+      const facturePdf = path.resolve('files', `enterprise-${facture.enterpriseId}`, 'invoices', `${facture.numeration}.pdf`);
+      return res.status(200).sendFile(facturePdf);
     }
+
   } catch (error) {
     console.log(error.message);
   }
@@ -25,13 +40,15 @@ const getFactureById = async (req, res, next) => {
 const getFacturesByEnterpriseId = async (req, res, next) => {
   try {
     const id = req.params.id;
+    const type = req.query.type === 'inscription' ? 'insc' : 'facture';
 
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: "invalid enterprise id" });
     }
 
-    const factures = await FactureModel.find({ enterpriseId: id });
-    console.log(factures);
+    let dbModel = type === 'insc' ? Inscription : FactureModel;
+
+    const factures = await dbModel.find({ enterpriseId: id });
 
     return res.status(200).json(factures);
 

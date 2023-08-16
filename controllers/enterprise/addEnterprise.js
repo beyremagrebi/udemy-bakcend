@@ -18,6 +18,7 @@ module.exports = async (req, res, next) => {
   
   let newEnterprise;
   let enterpriseAdmin;
+  let invoicesConfig;
   const filesPaths = {}; // needs to be visible for both the try and catch blocks
 
   try {
@@ -82,7 +83,7 @@ module.exports = async (req, res, next) => {
     });
 
     // create the invoices config
-    const invoicesConfig = new InvoicesConfig({ enterpriseId: newEnterprise._id });
+    invoicesConfig = new InvoicesConfig({ enterpriseId: newEnterprise._id });
     
     await invoicesConfig.save();
     await enterpriseAdmin.save();
@@ -142,8 +143,6 @@ module.exports = async (req, res, next) => {
       }
     }
 
-    
-
     // cache sync...
     cacheUpdate("ADD", [{ key: newEnterprise.email }, { key: newEnterprise.serialNumber }, { key: enterpriseAdmin.email }]);
     
@@ -164,6 +163,7 @@ module.exports = async (req, res, next) => {
     });
     if (newEnterprise !== undefined) newEnterprise.deleteOne();
     if (enterpriseAdmin !== undefined) enterpriseAdmin.deleteOne();
+    if (invoicesConfig !== undefined) invoicesConfig.deleteOne();
     console.log(error);
     return res.status(500).json({
       message: error.message,

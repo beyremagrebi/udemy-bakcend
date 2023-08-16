@@ -76,14 +76,15 @@ const createDevis = async (req, res, next) => {
 
     // wait some time until the pdf file is generated and send it... ( maybe 1000 ms ok, you can increase it )
     setTimeout(async () => {
-      await devis.sendEmail(devisPdfPath);
+      await devis.sendEmail(devisPdfPath, undefined, 'Devis');
       res.sendFile(devisPdfPath);
     }, 1000);
     
 
   } catch (error) {
     // clean up work
-    res.status(500).json({ message: error.message });
+    console.log(error.message);
+    res.status(500).json({ message: 'Internal Server Error' });
   }
 
 }

@@ -1,94 +1,24 @@
 const fs = require('fs');
 const path = require('path');
+
+const Invoice = require('./Invoice');
 const PDFDocument = require('pdfkit-table'); // https://www.npmjs.com/package/pdfkit-table
 const DevisModel = require('../../models/Devis');
 const { sendEmail } = require('../../utils/email-sender');
 
 
-class Devis {
+class Devis extends Invoice {
   
   constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes}) {
-    
-    this.numeration = numeration;
-    this.image = image;
-    this.creationDate = new Date(createdAt);
-    this.transmitter = transmitter; // { name: string, contact?: string, address: string, country: string, email: string }
-    this.recipient = recipient;
-    this.introTxt = introTxt;
-    this.currency = currency;
-    this.purshes = purshes; // [{type: string, description: string, unitPriceHT: number, quantity: number, tva: number, discount: number, totalHT: number, totalTTC: number}]
-    this.purshesFullDetail = [];
-    this.showNoneTvaMsg = showNoneTvaMsg;
-    this.conditions = conditions; // { paymentTerm: string, paymentMethod?: string, lateInterest: string, closingTxt?: string, generalCondition: string, devisValidity: number }
-    this.pricingDetail = {};
-    this.rib = rib;
-    this.footerTxt = footerTxt;
-    this.generalDiscount = generalDiscount;
-    this.theme = theme;
-    this.coordinates = coordinates;
-    this.notes = notes;
-
+    super({numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes});
     this.doc = new PDFDocument({ margins: {top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true});
-    this.tvaMap = {};
-    this.totalHT = 0;
-
-    this.applayTVA;
-    this.noneTvaTxt = noneTvaTxt;
-
-    this.total;
-
-  }
-
-  validatePurshesCalc() {
-
-    let isValid = true;
-    let messages = [];
-
-    for (const purshe of this.purshes) {
-      if (
-        typeof purshe.unitPriceHT !== 'number'
-        || typeof purshe.quantity !== 'number'
-        || typeof purshe.tva !== 'number'
-        || typeof purshe.discount !== 'number'
-        || typeof purshe.totalHT !== 'number'
-        || typeof purshe.totalTTC !== 'number'
-        ) {
-        messages.push('invalid input types');
-        isValid = false;
-      }
-
-      const totalHT = Number(((purshe.unitPriceHT * purshe.quantity) - ((purshe.discount / 100) * (purshe.unitPriceHT * purshe.quantity))).toFixed(2));
-      
-      if ( totalHT !== Number(purshe.totalHT.toFixed(2)) ) {
-        messages.push(`totalHT(${totalHT}) !== Number(purshe.totalHT.toFixed(2))(${Number(purshe.totalHT.toFixed(2))})`);
-        isValid = false;
-      }
-
-      const totalTTC = Number((totalHT + totalHT * (purshe.tva / 100)).toFixed(2));
-
-      if ( totalTTC !== Number(purshe.totalTTC.toFixed(2)) ) {
-        messages.push(`totalTTC(${totalTTC}) !== Number(purshe.totalTTC.toFixed(2))(${Number(purshe.totalTTC.toFixed(2))})`);
-        isValid = false;
-      }
-
-    }
-
-    if (isValid) {
-      messages.push('all purshes list are valid');
-    }
-
-    return { isValid, messages: messages.join(', ') };
-  }
-
-  validateFinalTotalCalc() {
-
   }
   
 
   async generatePDF(filePath) {
 
     // guard: check purshes details validity...
-    const { isValid, messages } = this.validatePurshesCalc();
+    const { isValid, messages } = super.validatePurshesCalc();
     if (!isValid) {
       throw new Error(`${messages} - pdf not generated, invalid provided data`);
     }
@@ -221,7 +151,7 @@ class Devis {
 
     
 
-    const detailedCalc = this.calculateTotal();
+    const detailedCalc = super.calculateTotal();
 
     for (const { title, value } of detailedCalc) {
       this.doc.fillColor(this.theme.color).fontSize(13).text(title + ' ------ ', { lineGap: 5,  continued: true }).fillColor('#424242').text(value);
@@ -271,76 +201,6 @@ class Devis {
     return filePath;
   }
 
-  calculateTotal() {
-    const detailedCalc = [];
-
-    if (this.applayTVA) {
-
-      let generalTotalHT = 0; // Total HT 
-      let totalDiscount = 0;
-      let finalTotalHT;
-      let tvaList;
-      let generalTotalTTC = 0;
-
-
-      const tvaMap = {};
-
-      for (let i = 0; i < this.purshes.length; i++) {
-        const { tva, discount, totalHT, totalTTC } = this.purshes[i];
-
-        generalTotalHT += totalHT;
-
-        // tvaList
-        if (!tvaMap.hasOwnProperty(tva)) tvaMap[tva] = 0;
-        if ( this.generalDiscount > 0 && Object.keys(tvaMap).length > 1 ) throw new Error('we can not applay a general discount if we have a set of different tva pourcentage'); 
-        tvaMap[tva] += (tva/100) * totalHT;
-      }
-
-      detailedCalc.push({ title: 'Total HT ', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });
-
-      if (this.generalDiscount > 0) {
-        totalDiscount = (this.generalDiscount / 100) * generalTotalHT;
-        detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%) `, value: `${totalDiscount.toFixed(2)} ${this.currency}`});
-        finalTotalHT = generalTotalHT - totalDiscount;
-        detailedCalc.push({ title: `Total HT final `, value: `${finalTotalHT.toFixed(2)} ${this.currency}`});
-      }
-
-      const tvaMapSortedKeys = Object.keys(tvaMap).sort((key1, key2) => Number(key1) - Number(key2));
-
-      for (const tva of tvaMapSortedKeys) {
-        detailedCalc.push({ title: `TVA(${tva}%)`, value: `${tvaMap[tva].toFixed(2)} ${this.currency}`});
-        generalTotalTTC += Number(tvaMap[tva].toFixed(2));
-      }
-
-      generalTotalTTC += generalTotalHT - totalDiscount;
-
-      detailedCalc.push({ title: `Total TTC `, value: `${generalTotalTTC.toFixed(2)} ${this.currency}` });
-
-    } else {
-      let total = 0;
-      let totalDiscount = 0;
-      let finalTotal = 0;
-
-      if (this.showNoneTvaMsg) {
-        detailedCalc.push({ title: ``, value: `${this.noneTvaTxt}` });
-      }
-
-      for (const purshe of this.purshes) total += purshe.totalHT;
-      detailedCalc.push({ title: `Total `, value: `${total} ${this.currency}` });
-      
-      if (this.generalDiscount > 0) {
-        totalDiscount = (this.generalDiscount / 100) * total;
-        detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%) `, value: `${totalDiscount.toFixed(2)} ${this.currency}`});
-        finalTotal = total - totalDiscount;
-        detailedCalc.push({ title: `Total final `, value: `${finalTotal.toFixed(2)} ${this.currency}`});
-      }
-
-    }
-
-    return detailedCalc;
-
-  }
-
   async saveInDB(enterpriseId, createdBy) {
 
     const devis = new DevisModel({
@@ -364,28 +224,6 @@ class Devis {
     });
 
     await devis.save();
-  }
-
-  async sendEmail(filePath, email = (this.recipient && this.recipient.email)) {
-    try {
-      const emailConfigs = {
-        service: "Gmail",
-        user: process.env.EMAIL_ADDRESS,
-        pass: process.env.EMAIL_PASS,
-        from: process.env.EMAIL_ADDRESS,
-        to: email,
-        subject: `devis: ${this.numeration}`,
-        html: `<h3> Ci joint, vous trouverez votre devis demandé </h3>`,
-        attachments: [{
-          filename: this.numeration,
-          path: filePath,
-          contentType: 'application/pdf'
-        }]
-      };
-      await sendEmail(emailConfigs);
-    } catch (error) {
-      console.log(error.message);
-    }
   }
 
 }

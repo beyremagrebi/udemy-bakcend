@@ -81,6 +81,7 @@ const generateFakeEnterprises = async (number, fileWrite) => {
   } catch (error) {
     console.log(error.message);
     // clean up work ...
+    // todo : remove the invoices config if generated...
     enterpriseAdminsIds.forEach(async (entAdminId) => {
       console.log("clean up - deleting inserted fake user with id", entAdminId);
       await User.findOneAndDelete(entAdminId);
