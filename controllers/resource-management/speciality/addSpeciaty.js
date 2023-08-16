@@ -37,28 +37,31 @@ exports.addSpecialities = async (req, res, next) => {
        }
        const facility = await Facility.findById(facilityId)
      
-        
+       let departement;
         // Add new specialities
         const specialitiesData = req.body;
         const specialities = [];
         for (const specialityData of specialitiesData) {
             const classes = await Classe.find({ _id: { $in: specialityData.classes } }); // Find classes by their IDs
-            let departement;
-            if(facility.type === "faculty"){
-                if(!mongoose.isValidObjectId(specialitiesData.departementId)){
-                    return res.status(404).json({message:"Departement not found"})
-                }
-                departement = await Departement.findById(specialitiesData.departementId)
-                if(!departementId){
-                    return res.status(404).json({message:"Departement not found"})
-                }
+            
+            // console.log("spec",specialityData.departementId)
+            const departementFind = await Departement.findById(specialityData.departementId);
+            // console.log(departementFind)
+
+            if(facility.type === "faculty" && departementFind === null || facility.type === "faculty" && !departementFind ){
+                return res.status(404).json({message:"Departement not found"})
             }
             
             const speciality = new Speciality({
                 name: specialityData.name,
-                departmentId: departement && departement._id,
-                facilityId:facility._id
+                facilityId:facility._id,
+                departmentId:departementFind && departementFind._id
             });
+            // speciality.departmentId = departementFind && departementFind._id;
+            if(departementFind){
+                departementFind.specialities.push(speciality._id);
+                await departementFind.save();
+            }
             speciality.classes = classes && classes.map(cls => cls._id); // Assign the IDs of the classes to the speciality
             specialities.push(speciality);
             if(classes){
@@ -77,8 +80,8 @@ exports.addSpecialities = async (req, res, next) => {
         const savedSpecialities = await Speciality.insertMany(specialities);
         
         // Add new specialities to department
-       departement && departement.specialities.push(...savedSpecialities.map(speciality => speciality._id));
-        await departement.save();
+    //    departementFind && departementFind.specialities.push(...savedSpecialities.map(speciality => speciality._id));
+    //    departementFind && await departementFind.save();
         
         facility.specialities.push(...savedSpecialities.map(speciality=> speciality._id));
         await facility.save();
@@ -87,7 +90,7 @@ exports.addSpecialities = async (req, res, next) => {
         res.status(201).json(savedSpecialities);
     } catch (error) {
         // Handle errors
-        console.log(error.message);
+        console.log(error);
         return res.status(500).json({ message: "Internal Server Error" });
     }
 };
