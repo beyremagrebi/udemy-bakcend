@@ -39,7 +39,7 @@ exports.addLevels = async (req, res, next) => {
 
         // Get levels array from request body
         const levels = req.body;
-        const speciality = await Speciality.findById(req.params.speciality)
+        // const speciality = await Speciality.findById(req.params.speciality)
         
         // data validation loop...
         if(!levels || !Array.isArray(levels) || levels.length === 0) {
@@ -54,8 +54,10 @@ exports.addLevels = async (req, res, next) => {
         const addedLevels = new Array();
         for(const level of levels) {
             const newLevel = new Level(level);
-            speciality && speciality.levels.push(newLevel)
-            await speciality.save()
+            newLevel.speciality.push(newLevel.specility)
+
+            // speciality && speciality.levels.push(newLevel)
+            // await speciality.save()
             speciality && newLevel.specility.push(speciality._id)
             newLevel.facilityId =facility && facility._id;
             addedLevels.push(await newLevel.save());
@@ -71,3 +73,58 @@ exports.addLevels = async (req, res, next) => {
 
 
 };
+
+exports.addLevel = async (req,res,next) =>{
+    try {
+        const levels = req.body;
+           // todo authorization part...
+           const userLogged = req.user;
+           let facilityId;
+           if(userLogged.role === "company-admin"){
+               if(!req.query.facilityId){
+                   return res.status(400).json({message:"facilityId is required"})
+               }
+               const ownedFacilities = userLogged.ownedFacilities;
+               facilityId = req.query.facilityId
+               const matchsIds = ownedFacilities.find(
+                   (facility)=>facility._id.toString() === facilityId
+               )
+               if(!matchsIds){
+                   return res.status(400).json({message:"facilityId does not match any of the user's facilities"})
+               }
+           }else{
+               facilityId = userLogged.facility;
+           }
+           const facility = await Facility.findById(facilityId);
+           if(!facility){
+               return res.status(404).json({message:"Facility not found"})
+           }
+           const speciality = levels.map(level=>level.speciality)
+           const specialityFound = await Speciality.findById(speciality);
+           if(speciality && !specialityFound ){
+            return res.status(404).json({message:"Speciality not found"})
+           }
+           const createdLevels = [];
+           for(const levelData of levels){
+               const level = new Level({
+                   ...levelData,
+                   facilityId:facility && facility._id,
+                   specility:specialityFound && specialityFound._id,
+
+               });
+               createdLevels.push(await level.save());
+               
+           }
+           facility.levels.push(...createdLevels.map((level)=>level._id))
+           await facility.save();
+           specialityFound && specialityFound.levels.push(...createdLevels.map((level)=>level._id)) 
+           await specialityFound.save();
+           res.status(201).json({message:"Levels created successfully",createdLevels})
+    } catch (error) {
+         // Pass the error to the next middleware
+    res
+    .status(500)
+    .json({ message: "Internal server error", error: error.message });
+
+    }
+}
