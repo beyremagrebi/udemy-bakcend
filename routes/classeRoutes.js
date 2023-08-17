@@ -20,7 +20,7 @@ router.post("/add-classes", verifyToken, createClasses);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-classes
 router.get(
-  "/get-departement-classes/:departementId",
+  "/get-facility-classes/:facilityId",
   verifyToken,
   getClassesByDepartementId
 );

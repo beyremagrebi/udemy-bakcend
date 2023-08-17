@@ -7,24 +7,25 @@ const User = require("../../../models/User");
 const Chat = require("../../../models/Chat");
 const Speciality = require("../../../models/Speciality");
 const Level = require("../../../models/Level");
-const Departement = require('../../../models/Departement')
+const Departement = require('../../../models/Departement');
+const Facility = require("../../../models/Facility");
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-classes/:enterpriseId
 exports.getClassesByDepartementId = async (req, res, next) => {
-    const {departementId} = req.params
+    const {facilityId} = req.params
   
     try {
       // (todo : authorization part...)
   
       if (
-        !mongoose.isValidObjectId(departementId) ||
-        !(await Departement.findById(departementId))
+        !mongoose.isValidObjectId(facilityId) ||
+        !(await Facility.findById(facilityId))
       ) {
         // if the sent id is not valid or if it does not exist in our documents of entreprises...
-        return res.status(400).json({ message: "invalid departement id" });
+        return res.status(400).json({ message: "invalid facility id" });
       }
   
-      const classes = await Classe.find({ departementId });
+      const classes = await Classe.find({ facilityId }).populate("level");
       res.status(200).json(classes);
     } catch (error) {
       console.log(error.message);
