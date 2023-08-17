@@ -9,8 +9,9 @@ const { sendEmail } = require('../../utils/email-sender');
 
 class Devis extends Invoice {
   
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes}) {
-    super({numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes});
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, showSignBlock}) {
+    super({numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes});
+    this.showSignBlock = showSignBlock;
     this.doc = new PDFDocument({ margins: {top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true});
   }
   
@@ -159,30 +160,37 @@ class Devis extends Invoice {
 
     this.doc.moveDown();
     this.doc.moveDown();
- 
+
     // Conditions + Signature Bloc
     this.doc.fillColor(this.theme.color).fontSize(15).text('Conditions', { lineBreak: false });
+    this.doc.text((this.showSignBlock ? 'Bon pour accord' : ''), 297.64);
 
     // paymentTerm + Signature
     this.doc.moveDown();
     this.doc.fillColor('#424242').fontSize(10).text(`Conditions de règlement:  ${this.conditions.paymentTerm}`, 25, undefined, { lineBreak: false, width: 265 });
+    this.doc.text((this.showSignBlock ? `À _____________________ ,  le ______ / ______ / ______ ` : ''), 297.64);
 
-    // lateInterest + Signature
+    // lateInterest + Signature et cachet
     this.doc.text(`Intérêts de retard:  ${this.conditions.lateInterest}`, 25, undefined, { lineBreak: false, width: 265 });
+    if (this.showSignBlock) {
+      this.doc.text(`Signature et cachet `, 297.64);
+      this.doc.moveDown();
+      this.doc.moveDown(); 
+      this.doc.text('______________________________________________', 297.64, undefined, { lineBreak: false });
+    }
 
-    // paymentMethod (if exist) + Signature
-    this.doc.text(`Mode de règlement:  ${this.conditions.paymentMethod}`, 25, undefined, { lineBreak: false, width: 265 });
-    
-    // general conditions
+    // paymentMethod (if exist) 
+    this.doc.text((this.conditions.paymentMethod ? `Mode de règlement:  ${this.conditions.paymentMethod}` : ''), 25, undefined, { lineBreak: false, width: 265 });
+    // devis validity days + Qualité de signataire
     this.doc.text(`Validité du devis  ${this.conditions.devisValidity} Jours`, 25, undefined, { lineBreak: false, width: 265 });
+    this.doc.text((this.showSignBlock ? `Qualité de signataire` : ''), 297.64);
     
     // closingTxt if exist
-    this.doc.text((this.conditions.closingTxt ? `NOTES: ${this.conditions.closingTxt}` : ''), 25, undefined, { lineGap: 3 });
-    this.doc.moveDown();
-    this.doc.moveDown();
+    this.doc.text((this.conditions.closingTxt ? `NOTES: ${this.conditions.closingTxt}` : ''), 25, undefined, { lineBreak: false, width: 265 });
+    this.doc.text((this.showSignBlock ? '______________________________________________' : ''), 297.64, undefined);
 
-
-    this.doc.fillColor(this.theme.color).fontSize(15).text('Conditions générales de vente');
+    // general conditions
+    this.doc.fillColor(this.theme.color).fontSize(15).text('Conditions générales de vente', 25, undefined);
     this.doc.moveDown();
     this.doc.fillColor('#424242').fontSize(10).text(this.conditions.generalCondition);
 
@@ -219,6 +227,7 @@ class Devis extends Invoice {
       noneTvaTxt: this.noneTvaTxt,
       coordinates: this.coordinates,
       notes: this.notes,
+      showSignBlock: this.showSignBlock,
       createdBy,
       enterpriseId
     });

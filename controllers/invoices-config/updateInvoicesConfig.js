@@ -221,7 +221,7 @@ const updateInvoicesConfig = async (req, res, next) => {
 
     const devisPreferences = {
       showMyName: req.body['devisPreferences.showMyName'],
-      showSignBloc: req.body['devisPreferences.showSignBloc'],
+      showSignBlock: req.body['devisPreferences.showSignBlock'],
       introTxtEN: req.body['devisPreferences.introTxtEN'],
       closingTxtEN:req.body['devisPreferences.closingTxtEN'],
       footerEN: req.body['devisPreferences.footerEN'],

@@ -41,7 +41,7 @@ const createDevis = async (req, res, next) => {
     
     const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> theme
     
-
+    const showSignBlock = invoicesConfig.devisPreferences.showSignBlock;
 
     const devis = new Devis({
       numeration,
@@ -59,7 +59,8 @@ const createDevis = async (req, res, next) => {
       footerTxt,
       noneTvaTxt,
       coordinates,
-      notes
+      notes,
+      showSignBlock
     });
 
     const filePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);

@@ -103,7 +103,7 @@ const invoicesConfigSchema = new Schema({
   // 13 préférence devis
   devisPreferences: {
     showMyName: { type: Boolean, default: true },
-    showSignBloc: { type: Boolean, default: false },
+    showSignBlock: { type: Boolean, default: false },
     introTxtEN: { type: String, default: '' },
     closingTxtEN: { type: String, default: '' },
     footerEN: { type: String, default: '' },

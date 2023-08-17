@@ -174,7 +174,7 @@ class Facture extends Invoice {
     this.doc.text((ribExisting ? `BIC: ${this.rib.bic}` : ''), 297.64);
 
     // paymentMethod (if exist) + titulaire (if rib exist)
-    this.doc.text(`Mode de règlement:  ${this.conditions.paymentMethod}`, 25, undefined, { lineBreak: false, width: 265 });
+    this.doc.text((this.conditions.paymentMethod ? `Mode de règlement:  ${this.conditions.paymentMethod}` : ''), 25, undefined, { lineBreak: false, width: 265 });
     this.doc.text((ribExisting ? `Titulaire: ${this.rib.titulaire}` : ''), 297.64);
     
     // closingTxt if exist

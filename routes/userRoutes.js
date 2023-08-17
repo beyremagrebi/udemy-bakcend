@@ -40,6 +40,7 @@ const {
 } = require("../controllers/user/index");
 const { upload } = require("../utils/multer");
 const User = require("../models/User");
+const verifyToken = require("../middlewares/guardAuth.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
 router.post("/add-entreprise-admin", addEntrepriseAdmin);
