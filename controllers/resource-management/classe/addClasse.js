@@ -323,16 +323,23 @@ exports.createClasses = async(req,res,next) =>{
       const students = await User.find({_id:{$in:classeData.students}});
       const level = await Level.findById(classeData.level);
       const subjects = await Subject.find({_id:{$in:classeData.subjects}})
+      const specialitie = await Speciality.findById(classeData.specialitie)
       const classe = new Classe({
         name:classeData.name,
         abilityMaximum:classeData.abilityMaximum,
         year:classeData.year,
         level:level._id,
+        specialitie:specialitie && specialitie._id,
         facilityId:facilityExisit._id
       });
       classe.students = students && students.map(std=>std._id);
       classe.subjects = subjects && subjects.map(sbj=>sbj._id);
+      classe.specialitie
       createdClasses.push(classe)
+      if(specialitie){
+        specialitie.classes.push(classe._id);
+        await specialitie.save();
+      }
       if(students){
         for(const std of students){
           std.classe = classe._id
