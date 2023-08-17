@@ -36,11 +36,13 @@ exports.deleteDepartement = async (req, res, next) => {
         // Return a 404 response if the department is not found
         return res.status(404).json({ message: "Departement not found" });
       }
-      await Facility.findByIdAndUpdate(
-        {departements:id},
-        {$pull:{departements:id}},
-        {new:true}
-      )
+      const facility = await Facility.findById(departement.facility);
+      if (!facility) {
+        // Return a 404 response if the facility is not found
+        return res.status(404).json({ message: "Facility not found" });
+      }
+      facility.departements.pull(departement._id);
+      await facility.save();
   
       // Delete all salles associated with the departement
       // await Salle.deleteMany({ _id: { $in: departement.salles } });
@@ -50,7 +52,7 @@ exports.deleteDepartement = async (req, res, next) => {
       // Return a success response
       res
         .status(200)
-        .json({ message: "Departement and associated salles deleted" });
+        .json({ message: "Departement is deleted successfully" });
     } catch (error) {
       // Pass any errors to the error handling middleware
       res
