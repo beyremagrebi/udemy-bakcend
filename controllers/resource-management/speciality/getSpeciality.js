@@ -6,7 +6,7 @@ const Classe = require('../../../models/Classe.js')
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-specialities/:enterpriseId
 /**
- * Get all specialities for a given enterprise
+ * Get all specialities for a given facility Id
  * @author Aziz Guennichi
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object

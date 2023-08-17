@@ -157,6 +157,8 @@ exports.addResponsable = async (req, res, next) => {
   } = req.body;
   const filesPaths = {};
   try {
+    
+    console.log(req.files)
     const userLogged = req.user;
     var facility;
     const files = req.files;
@@ -317,8 +319,8 @@ exports.addResponsable = async (req, res, next) => {
               lastName: student.lastName,
               email: student.email,
               role: "student",
-              imageUrl:files && files['student.imageUrl'] && files['student.imageUrl'][0].filename,
-              files:files && files['student.files'] && files['student.files'].map(file=>file.filename),
+              imageUrl: filesPaths && filesPaths['studentImage'] && filesPaths['studentImage'][0],
+              files: filesPaths && filesPaths['studentFiles'] && filesPaths['studentFiles'],
               password: hashedPassword,
               plainPassword: plainPassword,
               // enterprise: savedResponsable.enterprise,

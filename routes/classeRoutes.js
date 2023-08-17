@@ -13,9 +13,10 @@ const {
   updateClasse,
 } = require("../controllers/resource-management/classe/index");
 const verifyToken = require("../middlewares/guardAuth.js");
+const { createClasses } = require("../controllers/resource-management/classe/addClasse");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classes
-router.post("/add-classes/:departementId", verifyToken, addClasses);
+router.post("/add-classes", verifyToken, createClasses);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-classes
 router.get(

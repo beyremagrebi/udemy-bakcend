@@ -69,7 +69,7 @@ router.post(
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 router.post("/add-responsable",
 verifyToken,
-upload.fields([{name:'responsable.imageUrl',maxCount:1},{name:'responsable.files',maxCount:15},{name:"student.imageUrl",maxCount:1},{name:"student.files",maxCount:15}]),
+upload.fields([{name:'responsable.imageUrl',maxCount:1},{name:'responsable.files',maxCount:15},{name:"studentImage",maxCount:1},{name:"studentFiles",maxCount:15}]),
 addResponsable);
 
 // change etat
