@@ -1,4 +1,6 @@
-const fs = require("fs");
+const fs = require('fs');
+const path = require('path');
+
 const { faker } = require("@faker-js/faker");
 require("dotenv").config();
 
@@ -6,6 +8,7 @@ const Enterprise = require("../models/Enterprise.js");
 const User = require("../models/User.js");
 const { generateRandomUsers } = require("./fake-users.js");
 const { generateRandomInvoicesConfig } = require('../generate-fake/fake-invoices-config.js');
+const InvoicesConfig = require('../models/InvoicesConfig.js');
 
 
 /**
@@ -16,6 +19,7 @@ const { generateRandomInvoicesConfig } = require('../generate-fake/fake-invoices
 const generateFakeEnterprises = async (number, fileWrite) => {
 
   let enterpriseAdminsIds;
+  let fakeInvoices;
   try {
     const enterprises = [];
     enterpriseAdminsIds = (await generateRandomUsers(number, "company-admin", "000000000000000000000000", true) || []).map(entAdmin => entAdmin._id);
@@ -40,13 +44,13 @@ const generateFakeEnterprises = async (number, fileWrite) => {
         nextPaymentDate: faker.date.future({ days: 30 }).toISOString(),
         montant: faker.number.float({ max: 3_000, min: 300 }).toString(),
         billReference: faker.number.hex(99999999),
-        serialNumber: faker.number.hex( {min: 1000000, max: 429496729}).repeat(2),
+        serialNumber: faker.number.hex({ max: 268435455 }).repeat(2),
         active: faker.datatype.boolean(),
         paymentState: ["pending", "paid", "unpaid"][ faker.number.int({ max: 2 }) ],
         postCode: faker.location.zipCode("####"),
         city: faker.location.city(),
         comment: faker.lorem.paragraph(),
-        enterpriseAdmin: enterpriseAdminsIds[i], // update - me: with a real created enterpriseAdmin
+        enterpriseAdmin: enterpriseAdminsIds[i],
         departements: undefined, // default : empty array - update me with real data
         users: [ // update - me: with a real users
           // faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
@@ -62,14 +66,20 @@ const generateFakeEnterprises = async (number, fileWrite) => {
     }
 
     const insertedEnterprises = await Enterprise.insertMany(enterprises);
-    const fakeInvoices = [];
+    fakeInvoices = [];
 
     for (let i = 0; i < number; i++) {
       // invoices config creation + enterprise relation 
-      fakeInvoices.push(await generateRandomInvoicesConfig(insertedEnterprises[i], false));
+      fakeInvoices.push(await generateRandomInvoicesConfig(insertedEnterprises[i]._id, false));
+
+      // create the enterprise file
+      fs.mkdirSync(path.resolve('files', `enterprise-${insertedEnterprises[i]._id}`, 'invoices'), { recursive: true }); // invoices folder
+      fs.mkdirSync(path.resolve('files', `enterprise-${insertedEnterprises[i]._id}`, 'images'), { recursive: true }); // images folder
+      fs.copyFileSync(path.resolve('uploads', 'default-enterprise-icon.jpg'), path.resolve('files', `enterprise-${insertedEnterprises[i]._id}`, 'images', 'default-enterprise-icon.jpg'));
+      fs.copyFileSync(path.resolve('uploads', 'default-avatar-icon.jpg'), path.resolve('files', `enterprise-${insertedEnterprises[i]._id}`, 'images', 'default-avatar-icon.jpg'));
 
       // company-admin ======relation======>  enterprise
-      await User.findByIdAndUpdate(enterpriseAdminsIds[i], { enterprise: insertedEnterprises[i] });
+      await User.findByIdAndUpdate(enterpriseAdminsIds[i], { enterprise: insertedEnterprises[i]._id });
     }
 
     if (fileWrite) {
@@ -81,7 +91,10 @@ const generateFakeEnterprises = async (number, fileWrite) => {
   } catch (error) {
     console.log(error.message);
     // clean up work ...
-    // todo : remove the invoices config if generated...
+    fakeInvoices.forEach(async (fakeInvoice) => {
+      await InvoicesConfig.findOneAndDelete(fakeInvoice._id);
+    });
+
     enterpriseAdminsIds.forEach(async (entAdminId) => {
       console.log("clean up - deleting inserted fake user with id", entAdminId);
       await User.findOneAndDelete(entAdminId);

@@ -123,7 +123,6 @@ module.exports = async (req, res, next) => {
     fs.mkdirSync(path.resolve('files', `enterprise-${newEnterprise._id}`, 'invoices'), { recursive: true }); // invoices folder
     fs.mkdirSync(path.resolve('files', `enterprise-${newEnterprise._id}`, 'images'), { recursive: true }); // images folder
 
-    console.log(filesPaths);
    
     const filesCategories = { images: [newEnterprise.logoUrl, enterpriseAdmin.imageUrl], otherFiles: [...newEnterprise.files, ...enterpriseAdmin.files]};
     
