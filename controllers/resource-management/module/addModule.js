@@ -4,6 +4,7 @@ const Level = require("../../../models/Level");
 const Subject = require("../../../models/Subject");
 const Speciality = require("../../../models/Speciality");
 const Departement = require("../../../models/Departement");
+const Facility = require("../../../models/Facility");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-modules
 /**
@@ -63,3 +64,59 @@ exports.addModules = async (req, res, next) => {
   }
 };
 
+exports.createModules = async (req,res) =>{
+  const modules = req.body;
+  try {
+    const user = req.user;
+    let facilityId;
+
+    if(user.role === "company-admin"){
+      if(!req.query.facilityId){
+        return res.status(400).json({message:"FacilityId is required"})
+      }
+      const ownedFacilities = user.ownedFacilities;
+      const facility = ownedFacilities.find(
+        (facility)=>facility._id.toString() === req.query.facilityId
+      );
+      if(!facility){
+        return res.status(400).json({
+          message:"FacilityId does not match any of the users facilities"
+        })
+      }
+      facilityId = req.query.facilityId;
+    }else{
+      facilityId = user.facility;
+    }
+    const facilityExisit = await Facility.findById(facilityId);
+    if(!facilityExisit){
+      return res.status(404).json({message:"Facility not found"})
+    }
+    const addedModules = [];
+    for(const moduleData of modules){
+      const departement = await Departement.findById(moduleData.departement);
+      const matiers = await Subject.find({_id:{$in:moduleData.matiers}});
+      const newModule = new _Module({
+        name:moduleData.name,
+        credit:moduleData.credit,
+        departementId:departement && departement._id,
+        coefficient:moduleData.coefficient,
+        facilityId:facilityExisit._id,
+      });
+      newModule.subjectId = matiers && matiers.map(mtr=>mtr._id);
+      addedModules.push(newModule);
+      if(matiers){
+        for(const mtr of matiers){
+          mtr.module = newModule._id
+          await mtr.save();
+        }
+      }
+    }
+    const savedModule = await _Module.insertMany(addedModules);
+    facilityExisit.modules.push(...savedModule.map(mod=>mod._id))
+    await facilityExisit.save();
+    res.status(201).json({message:"Modules added successfully",savedModule})
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+}
