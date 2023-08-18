@@ -289,7 +289,15 @@ exports.addClasses = async (req, res, next) => {
   }
 };
 
-
+/**
+ * @description Adds classes to the database
+ * @async
+ * @author Med Aziz Guennichi
+ * @param {object} req 
+ * @param {object} res 
+ * @param {Function} next 
+ * @returns 
+ */
 exports.createClasses = async(req,res,next) =>{
   const classes = req.body;
   try {
@@ -326,8 +334,8 @@ exports.createClasses = async(req,res,next) =>{
       }
       const students = await User.find({_id:{$in:classeData.students}});
       const level = await Level.findById(classeData.level);
-      const subjects = await Subject.find({_id:{$in:classeData.subjects}})
-      const specialitie = await Speciality.findById(classeData.specialitie)
+      const subjects = await Subject.find({_id:{$in:classeData.subjects}});
+      const specialitie = await Speciality.findById(classeData.specialitie);
       const classe = new Classe({
         name:classeData.name,
         abilityMaximum:classeData.abilityMaximum,
@@ -337,6 +345,11 @@ exports.createClasses = async(req,res,next) =>{
         facilityId:facilityExisit._id,
         departementId:facilityExisit.type === "faculty" && departement._id
       });
+      if(level){
+        level.classes.push(classe._id);
+        level.departementId = departement._id;
+        level.specility = specialitie && specialitie._id
+      }
       classe.students = students && students.map(std=>std._id);
       classe.subjects = subjects && subjects.map(sbj=>sbj._id);
       createdClasses.push(classe)
