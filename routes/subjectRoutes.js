@@ -24,7 +24,7 @@ router.get("/get-subject-by-id/:subjectId", verifyToken, getSubjectById);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-subjects/:enterpriseId
 router.get(
-  "/get-enterprise-subjects/:enterpriseId",
+  "/get-facility-subjects/:facilityId",
   verifyToken,
   getEnterpriseSubjects
 );
