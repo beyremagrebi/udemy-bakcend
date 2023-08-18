@@ -223,19 +223,37 @@ exports.createSubjectss = async(req,res) =>{
     }
     const subjectsCreated = [];
     for(const subjectData of subjects){
-      const classes = await Classe.find({_id:{$in:subjectData.classes}})
+      const classes = await Classe.find({_id:{$in:subjectData.classes}});
+      const speciality = await Speciality.find({_id:{$in:subjectData.specialities}})
+      const module = await _Module.findById(subjectData.module);
+      const departements = await Speciality.find({_id:{$in:subjectData.departements}})
       const subject = new Subject({
         name:subjectData.name,
         coeff:subjectData.coeff,
         credit:subjectData.credit,
-        facilityId:facilityExisit._id
+        facilityId:facilityExisit._id,
+        module:module._id
       });
       subject.classes = classes && classes.map(cls=>cls._id);
+      subject.specialities = speciality && speciality.map(spec=>spec._id);
+      subject.departements = departements && departements.map(dep=>dep._id)
       subjectsCreated.push(subject);
       if(classes){
         for(const cls of classes){
           cls.matiers.push(subject._id)
           await cls.save();
+        }
+      }
+      if(speciality){
+        for(const spec of speciality){
+          spec.subjects.push(subject._id)
+          await spec.save();
+        }
+      }
+      if(departements){
+        for(const dep of departements){
+          dep.subjects.push(subject._id)
+          await dep.save();
         }
       }
     }
