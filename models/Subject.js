@@ -11,7 +11,7 @@ const subjectSchema = new mongoose.Schema({
   enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
   specialities: [{ type: mongoose.Types.ObjectId, ref: "Speciality" }],
   module: { type: mongoose.Types.ObjectId, ref: "Module" },
-  departements: [{ type: mongoose.Types.ObjectId, ref: "Departement" }],
+  departements: [{ type: mongoose.Types.ObjectId, ref: "departement"}],
 });
 
 module.exports = mongoose.model("Subject", subjectSchema, "subjects", {
