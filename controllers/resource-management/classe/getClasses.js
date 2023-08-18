@@ -25,7 +25,7 @@ exports.getClassesByDepartementId = async (req, res, next) => {
         return res.status(400).json({ message: "invalid facility id" });
       }
   
-      const classes = await Classe.find({ facilityId }).populate("level");
+      const classes = await Classe.find({ facilityId }).populate("level departementId specialitie");
       res.status(200).json(classes);
     } catch (error) {
       console.log(error.message);
