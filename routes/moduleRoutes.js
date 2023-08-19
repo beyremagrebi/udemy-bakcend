@@ -8,7 +8,7 @@ const { createModules } = require('../controllers/resource-management/module/add
 router.post('/add-modules',verifyToken, createModules);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-module/:enterpriseId
-router.get("/get-enterprise-module/:enterpriseId",verifyToken, getAllModules);
+router.get("/get-facility-module/:facilityId",verifyToken, getAllModules);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-module/:moduleId
 router.get("/get-module/:moduleId",verifyToken, getOneModule)

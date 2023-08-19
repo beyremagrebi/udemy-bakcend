@@ -16,11 +16,11 @@ const Departement = require('../../../models/Departement')
  * @param {Function} next - Express next middleware function
  */
 exports.getAllModules = async (req, res, next) => {
+    const {facilityId} = req.params;
     try {
-        // Get enterprise ID from request parameters
-        const enterpriseId = req.params.enterpriseId;
+                
         // Find all modules for the given enterprise ID
-        const modules = await _Module.find({ enterpriseId });
+        const modules = await _Module.find({ facilityId }).populate("departementId subjectId");
         // Return modules as a JSON response
         return res.status(200).json({ modules });
     } catch (error) {
