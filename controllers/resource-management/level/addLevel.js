@@ -2,6 +2,7 @@ const { default: mongoose } = require('mongoose');
 const Facility = require('../../../models/Facility.js');
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
+const Departement = require("../../../models/Departement.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-levels
 /**
@@ -108,17 +109,26 @@ exports.addLevel = async (req,res,next) =>{
         //    }
            const createdLevels = [];
            let specialityFound;
+           let departementFound;
            for(const levelData of levels){
             if(levelData.speciality){
                 if(!mongoose.isValidObjectId(levelData.speciality)){
                     return res.status(404).json({message:"Speciality not found"})
                 }
                 specialityFound = await Speciality.findById(levelData.speciality);
+
+            };
+            if(levelData.departement){
+                if(!mongoose.isValidObjectId(levelData.departement)){
+                    return res.status(404).json({message:"departement not found"})
+                };
+                departementFound = await Departement.findById(levelData.departement);
             }
                const level = new Level({
                    ...levelData,
                    facilityId:facility && facility._id,
                    specility:specialityFound && specialityFound._id,
+                   departementId:departementFound && departementFound._id,
                });
                await level.save();
                createdLevels.push(level);
@@ -126,6 +136,8 @@ exports.addLevel = async (req,res,next) =>{
            }
            facility.levels.push(...createdLevels.map((level)=>level._id))
            await facility.save();
+           departementFound && departementFound.levels.push(...createdLevels.map((level)=>level._id));
+           departementFound && await departementFound.save();
            specialityFound && specialityFound.levels.push(...createdLevels.map((level)=>level._id)) 
           specialityFound && await specialityFound.save();
            res.status(201).json({message:"Levels created successfully",createdLevels})

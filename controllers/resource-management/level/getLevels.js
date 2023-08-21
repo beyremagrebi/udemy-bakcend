@@ -14,7 +14,7 @@ exports.getAllLevels = async (req, res, nest) => {
          // Extract enterpriseId from request parameters
         const facilityId = req.params.facilityId;
         // Find all levels belonging to the enterpriseId
-        const levels = await Level.find({ facilityId });
+        const levels = await Level.find({ facilityId }).populate("departementId specility");
         // Return levels as a JSON response
         return res.status(200).json({ levels });
     } catch (error) {

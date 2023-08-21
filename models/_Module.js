@@ -17,7 +17,6 @@ const moduleSchema  = new mongoose.Schema({
     subjectId:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
     levelId:{type:mongoose.Types.ObjectId,ref:"Level"},
     enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
-    subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}]
 });
 
 
