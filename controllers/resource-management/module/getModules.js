@@ -20,7 +20,7 @@ exports.getAllModules = async (req, res, next) => {
     try {
                 
         // Find all modules for the given enterprise ID
-        const modules = await _Module.find({ facilityId }).populate("departementId subjectId");
+        const modules = await _Module.find({ facilityId }).populate("departementId subjectId levelId");
         // Return modules as a JSON response
         return res.status(200).json({ modules });
     } catch (error) {

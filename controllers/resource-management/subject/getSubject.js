@@ -54,7 +54,7 @@ exports.getSubjectById = async (req, res, next) => {
         return res.status(400).json({message: 'invalid enterprise id'});
       }
   
-      const matieres = await Subject.find({ facilityId }).populate("module","level","departements","specialities")
+      const matieres = await Subject.find({ facilityId }).populate("module departements specialities")
       res.status(200).json(matieres);
   
     } catch (error) {

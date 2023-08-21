@@ -92,6 +92,7 @@ module.exports = async (req, res, next) => {
     await enterpriseAdmin.save();
     //--------------------------------------------------------------------------- Start facility part
     const facility = JSON.parse(req.body.facility);
+    console.log(req.body.facility);
     // IF DONT WORK TRY facility = req.body.facility without json.parse
     const facilitiesToInsert = facility.map(facilityData=>({
       name:facilityData.name,

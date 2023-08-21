@@ -6,6 +6,7 @@ const levelSchema  = new mongoose.Schema({
     name: { type: String, required:true, maxlength:50 },
     facilityId:{type:mongoose.Types.ObjectId,ref:"Facility"},
     departementId: { type: mongoose.Types.ObjectId, ref: "Departement" },
+    module:{type:mongoose.Types.ObjectId,ref:"module"},
     classes:[{type:mongoose.Types.ObjectId, ref: "Classe"}],
     specility:[{type:mongoose.Types.ObjectId, ref: "Speciality"}],
 });

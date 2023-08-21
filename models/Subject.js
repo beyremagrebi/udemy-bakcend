@@ -9,8 +9,8 @@ const subjectSchema = new mongoose.Schema({
   instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   classes: [{ type: mongoose.Types.ObjectId, ref: "Classe" }], // throw the classes we can retrive the list of students they stady this subject
   enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
-  specialities: [{ type: mongoose.Types.ObjectId, ref: "Speciality" }],
-  module: { type: mongoose.Types.ObjectId, ref: "Module" },
+  specialities: [{ type: mongoose.Types.ObjectId, ref: "speciality" }],
+  module: { type: mongoose.Types.ObjectId, ref: "module" },
   departements: [{ type: mongoose.Types.ObjectId, ref: "departement"}],
 });
 
