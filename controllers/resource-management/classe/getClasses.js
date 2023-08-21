@@ -39,7 +39,7 @@ exports.getClassesByDepartementId = async (req, res, next) => {
   exports.getClassesByLevel = async(req,res) =>{
     const {level} = req.params;
     try {
-      const classes = await Classe.find(level).populate("level departementId specialitie");
+      const classes = await Classe.find({ level: level }).populate("level departementId specialitie");
       res.status(200).json(classes)
     } catch (error) {
       console.log(error.message);
