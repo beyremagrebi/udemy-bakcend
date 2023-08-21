@@ -347,8 +347,9 @@ exports.createClasses = async(req,res,next) =>{
       });
       if(level){
         level.classes.push(classe._id);
-        level.departementId = departement._id;
-        level.specility = specialitie && specialitie._id
+        await level.save();
+        // level.departementId = departement._id;
+        // level.specility = specialitie && specialitie._id
       }
       classe.students = students && students.map(std=>std._id);
       classe.subjects = subjects && subjects.map(sbj=>sbj._id);

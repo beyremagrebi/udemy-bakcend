@@ -13,7 +13,7 @@ const moduleSchema  = new mongoose.Schema({
     credit:{type:String},
     departementId:{type:mongoose.Types.ObjectId,ref:"departement"},
     facilityId:{type:mongoose.Types.ObjectId,ref:"Facility"},
-    specialityId:[{type:mongoose.Types.ObjectId,ref:"Speciality"}],
+    specialities:[{type:mongoose.Types.ObjectId,ref:"speciality"}],
     subjectId:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
     levelId:{type:mongoose.Types.ObjectId,ref:"Level"},
     enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },

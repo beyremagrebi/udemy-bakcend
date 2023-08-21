@@ -4,6 +4,7 @@ const Enterprise = require('../../../models/Enterprise.js')
 const Classe = require('../../../models/Classe.js');
 const Facility = require("../../../models/Facility.js");
 const { default: mongoose } = require("mongoose");
+const _Module = require("../../../models/_Module.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
 /**
@@ -43,7 +44,7 @@ exports.addSpecialities = async (req, res, next) => {
         const specialities = [];
         for (const specialityData of specialitiesData) {
             const classes = await Classe.find({ _id: { $in: specialityData.classes } }); // Find classes by their IDs
-            
+            const modules = await _Module.find({_id:{$in:specialitiesData.modules}});
             // console.log("spec",specialityData.departementId)
             const departementFind = await Departement.findById(specialityData.departementId);
             // console.log(departementFind)
@@ -62,8 +63,15 @@ exports.addSpecialities = async (req, res, next) => {
                 departementFind.specialities.push(speciality._id);
                 await departementFind.save();
             }
+            speciality.modules = modules && modules.map(mod=>mod._id);
             speciality.classes = classes && classes.map(cls => cls._id); // Assign the IDs of the classes to the speciality
             specialities.push(speciality);
+            if(modules){
+                for(const mod of modules){
+                    mod.specialities.push(speciality._id)
+                    await mod.save();
+                }
+            }
             if(classes){
                // Update the speciality ID in each class
             for (const cls of classes) {

@@ -31,5 +31,6 @@ const facilitySchema = new mongoose.Schema({
   enterpriseId:{type:mongoose.Types.ObjectId,ref:"Enterprise"}
 });
 
-const Facility = mongoose.model("Facility",facilitySchema);
+const Facility = mongoose.model("Facility",facilitySchema,"facilities", { strict: false });
+
 module.exports = Facility;
