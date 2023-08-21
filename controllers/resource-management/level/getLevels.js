@@ -28,7 +28,7 @@ exports.getAllLevels = async (req, res, nest) => {
 exports.getSpecialitiesLevels = async(req,res) =>{
     const {specility} = req.params;
     try {
-        const levels = await Level.find(specility);
+        const levels = await Level.find({ specility: specility }).populate("departementId specility");
         res.status(200).json(levels)
     } catch (error) {
          // Log error message to console
