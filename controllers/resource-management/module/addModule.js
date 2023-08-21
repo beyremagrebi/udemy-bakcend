@@ -95,23 +95,22 @@ exports.createModules = async (req,res) =>{
     for(const moduleData of modules){
       const departement = await Departement.findById(moduleData.departement);
       const matiers = await Subject.find({_id:{$in:moduleData.matiers}});
-      const levels = await Level.find({_id:{$in:moduleData.levels}});
+      const level = await Level.findById(moduleData.level);
       const newModule = new _Module({
         name:moduleData.name,
         credit:moduleData.credit,
         departementId:departement && departement._id,
         coefficient:moduleData.coefficient,
+        levelId:level && level._id,
         facilityId:facilityExisit._id,
       });
       newModule.subjectId = matiers && matiers.map(mtr=>mtr._id);
-      newModule.levelId = levels && levels.map(lvl=>lvl._id);
-      addedModules.push(newModule);
-      if(levels){
-        for(const lvl of levels){
-          lvl.module = newModule._id;
-          await lvl.save();
-        }
+      if(level){
+        level.module = newModule._id;
+        await level.save();
       }
+      addedModules.push(newModule);
+     
       if(matiers){
         for(const mtr of matiers){
           mtr.module = newModule._id

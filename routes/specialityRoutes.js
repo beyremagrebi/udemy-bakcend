@@ -8,6 +8,7 @@ const {
   updateSpecialityById,
   deleteSpecialityById,
   getSpecialitieById,
+  getSpecialityByDepartementId
 } = require("../controllers/resource-management/speciality/index.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
@@ -19,6 +20,8 @@ router.get(
   verifyToken,
   getAllSpecialities
 );
+
+router.get("/get-departement-speciality/:departmentId",verifyToken,getSpecialityByDepartementId);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-speciality/:specialitiId
 router.get("/get-speciality/:specialitiId", verifyToken, getSpecialitieById);

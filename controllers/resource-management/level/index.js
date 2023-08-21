@@ -1,6 +1,6 @@
 const {addLevels} = require('./addLevel')
 const {deleteLevelById} = require('./deleteLevel')
-const {getAllLevels,getOneLevel} = require('./getLevels')
+const {getAllLevels,getOneLevel,getSpecialitiesLevels} = require('./getLevels')
 const {updateLevelById} = require('./updateLevel')
 
 module.exports = {
@@ -8,5 +8,6 @@ module.exports = {
     deleteLevelById,
     getAllLevels,
     getOneLevel,
-    updateLevelById
+    updateLevelById,
+    getSpecialitiesLevels
 }

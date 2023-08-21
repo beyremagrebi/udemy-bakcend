@@ -15,7 +15,7 @@ const moduleSchema  = new mongoose.Schema({
     facilityId:{type:mongoose.Types.ObjectId,ref:"Facility"},
     specialityId:[{type:mongoose.Types.ObjectId,ref:"Speciality"}],
     subjectId:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
-    levelId:[{type:mongoose.Types.ObjectId,ref:"Level"}],
+    levelId:{type:mongoose.Types.ObjectId,ref:"Level"},
     enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
     subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}]
 });

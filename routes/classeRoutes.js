@@ -11,6 +11,7 @@ const {
   getClassesByDepartementId,
   getClassesBySearch,
   updateClasse,
+  getClassesByLevel
 } = require("../controllers/resource-management/classe/index");
 const verifyToken = require("../middlewares/guardAuth.js");
 const { createClasses } = require("../controllers/resource-management/classe/addClasse");
@@ -55,5 +56,9 @@ router.delete("/delete-classe/:classeId", verifyToken, deleteClasseById);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-salle-to-class/:classeId
 router.patch("/add-salle-to-class/:classeId", verifyToken, addSalleInClasse);
+
+
+
+router.get("/get-levles-classes/:level",getClassesByLevel)
 
 module.exports = router;

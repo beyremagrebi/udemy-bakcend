@@ -35,6 +35,19 @@ exports.getClassesByDepartementId = async (req, res, next) => {
     }
   };
   //------------------------
+
+  exports.getClassesByLevel = async(req,res) =>{
+    const {level} = req.params;
+    try {
+      const classes = await Classe.find(level);
+      res.status(200).json(classes)
+    } catch (error) {
+      console.log(error.message);
+      res.status(500).json({
+        message: error.message,
+      });
+    }
+  }
   /**
    * @description get classe by id
    * @author Aziz Guennichi

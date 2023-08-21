@@ -24,6 +24,19 @@ exports.getAllLevels = async (req, res, nest) => {
         return res.status(500).json({ message: "Internal Server Error" });
     }
 };
+
+exports.getSpecialitiesLevels = async(req,res) =>{
+    const {specility} = req.params;
+    try {
+        const levels = await Level.find(specility);
+        res.status(200).json(levels)
+    } catch (error) {
+         // Log error message to console
+         console.log(error.message);
+         // Return a 500 Internal Server Error with a message
+         return res.status(500).json({ message: "Internal Server Error" });
+    }
+}
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-level/:levelId
 /**
  * Get one level by ID

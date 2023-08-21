@@ -22,6 +22,20 @@ exports.getAllSpecialities = async (req, res, next) => {
         return res.status(500).json({ message: "Internal Server Error" });
     }
 };
+
+//-------------------------------------
+exports.getSpecialityByDepartementId = async(req,res) =>{
+    const {departmentId} = req.params;
+    try {
+        const specialities = await Speciality.find({departmentId});
+        res.status(200).json({specialities})
+    } catch (error) {
+         // Log error message to console
+         console.log(error.message);
+         // Return a 500 Internal Server Error with a message
+         return res.status(500).json({ message: "Internal Server Error" });
+    }
+}
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-speciality/:specialitiId
 /**
  * Retrieves a speciality by its ID from the database and sends it as a JSON response
