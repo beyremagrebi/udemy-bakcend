@@ -234,7 +234,7 @@ exports.createSubjectss = async(req,res) =>{
         facilityId:facilityExisit._id,
         module:__module && __module._id
       });
-      __module && __module.subjects.push(subject._id);
+      __module && __module.subjectId.push(subject._id);
       __module && await __module.save();
       subject.classes = classes && classes.map(cls=>cls._id);
       subject.specialities = speciality && speciality.map(spec=>spec._id);
