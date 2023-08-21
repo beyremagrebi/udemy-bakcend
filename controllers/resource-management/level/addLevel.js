@@ -113,7 +113,7 @@ exports.addLevel = async (req,res,next) =>{
                 if(!mongoose.isValidObjectId(levelData.speciality)){
                     return res.status(404).json({message:"Speciality not found"})
                 }
-                specialityFound = Speciality.findById(levelData.speciality);
+                specialityFound = await Speciality.findById(levelData.speciality);
             }
                const level = new Level({
                    ...levelData,
