@@ -106,7 +106,7 @@ exports.createModules = async (req,res) =>{
       });
       newModule.subjectId = matiers && matiers.map(mtr=>mtr._id);
       if(level){
-        level.module = newModule._id;
+        level.modules = newModule._id;
         await level.save();
       }
       addedModules.push(newModule);

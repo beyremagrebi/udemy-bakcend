@@ -295,7 +295,7 @@ exports.addResponsable = async (req, res, next) => {
     });
     // If responsible type is B2C or B2B and students were provided, create student users
     if (responsableType === "B2C" || responsableType === "B2B") {
-      const { students } = req.body;
+      const students = JSON.parse(req.body.students);
       if (!students || students.length === 0) {
         savedResponsable.deleteOne();
         deleteFiles(filesPaths)
