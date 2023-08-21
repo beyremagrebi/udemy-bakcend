@@ -57,6 +57,19 @@ const factureSchema = new Schema({
     lateInterest: String,
     closingTxt: String
   },
+  paymentDetail: {
+    amount: Number,
+    date: Date,
+    transactionNumber: String, // in case: paymentMethod === 'Virement bancaire'
+    attachedFile: String, // url of an attached file
+
+    // in case: paymentMethod === 'Chèque'
+    type: String,
+    chequeNumber: String,
+    percentage: Number,
+    startDate: Date,
+    endDate: Date
+  },
   footerTxt: String,
   noneTvaTxt: String,
 

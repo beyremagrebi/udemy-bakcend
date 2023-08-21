@@ -31,7 +31,7 @@ const notifRoutes = require('./routes/notifRoutes');
 
 const app = express();
 
-
+const verifyToken = require('./middlewares/guardAuth');
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
 app.use((req, res, next) => {
@@ -61,6 +61,15 @@ app.use((req, res, next) => {
 
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
 app.use("/", express.static(path.join(__dirname, "./uploads")));
+
+
+// TODO - FILES ACCESS CONTROLE ENDPOINT
+/**
+ app.use("/files", verifyToken, (req, res, next) => {
+   const filePath = req.query.filePath;
+   res.status(200).sendFile(path.resolve('files', `enterprise-${req.user.enterprise}`, filePath));
+ });
+*/
 
 
 
