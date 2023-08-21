@@ -8,6 +8,7 @@ const specialitySchema  = new mongoose.Schema({
     departmentId: { type: mongoose.Types.ObjectId, ref: "departement"},
     enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
     classes:[{type: mongoose.Types.ObjectId, ref: "Classe"}],
+    modules:[{ type: mongoose.Types.ObjectId, ref: "module" }],
     subjects:[{type: mongoose.Types.ObjectId, ref: "Subject"}],
     levels:[{type: mongoose.Types.ObjectId, ref: "Level"}],
 });

@@ -8,6 +8,7 @@ const departementSchema = new mongoose.Schema({
   levels:[{type:mongoose.Types.ObjectId,ref:"Level"}],
   specialities: [{ type: mongoose.Types.ObjectId, ref: "speciality" }],
   subjects:[{ type: mongoose.Types.ObjectId, ref: "subject" }],
+  modules:[{type: mongoose.Types.ObjectId, ref: "Subject"}]
 });
 
 const departementModel = mongoose.model(

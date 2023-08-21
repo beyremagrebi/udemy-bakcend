@@ -15,7 +15,7 @@ const Classe = require('../../../models/Classe.js')
 exports.getAllSpecialities = async (req, res, next) => {
     const {facilityId} = req.params // Get Speciality ID from request parameters
     try {
-        const specialitie = await Speciality.find({facilityId}).populate("departmentId")// Find all specialities for the given enterprise ID
+        const specialitie = await Speciality.find({facilityId}).populate("departmentId modules")// Find all specialities for the given enterprise ID
         res.status(200).json(specialitie)// Respond with the specialities data
     } catch (error) {
         console.log(error.message);

@@ -4,7 +4,8 @@ const ErrorHandler = require("../../../utils/ErrorHandler");
 const Salle = require("../../../models/Salle");
 const Enterprise = require("../../../models/Enterprise");
 const User = require("../../../models/User");
-const Facility = require('../../../models/Facility')
+const Facility = require('../../../models/Facility');
+const _Module = require("../../../models/_Module");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-department/:enterpriseId
 /**
@@ -53,11 +54,20 @@ exports.createDepartement = async (req, res, next) => {
 
     // Iterate over the department objects and create new departments
     for (const departmentData of departments) {
+      const modules = await _Module.find({_id:{$in:departmentData.modules}});
       const department = new Departement({
         name: departmentData.name,
         facility: facilityType._id,
       });
+      department.modules = modules && modules.map(mod=>mod._id);
+     
       const savedDepartment = await department.save();
+      if(modules){
+        for(const mod of modules){
+          mod.departementId = savedDepartment._id;
+          await mod.save();
+        }
+      }
       createdDepartments.push(savedDepartment);
     }
 
