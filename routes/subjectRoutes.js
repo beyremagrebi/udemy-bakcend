@@ -11,9 +11,10 @@ const {
   updateSubject,
 } = require("../controllers/resource-management/subject/index");
 const verifyToken = require("../middlewares/guardAuth.js");
+const { createSubjectss } = require("../controllers/resource-management/subject/addSubject");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
-router.post("/add-subject", verifyToken, addSubject);
+router.post("/add-subjects", verifyToken, createSubjectss);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
 router.post("/add-subjects/:moduleId", verifyToken, addSubjects);
@@ -23,7 +24,7 @@ router.get("/get-subject-by-id/:subjectId", verifyToken, getSubjectById);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-subjects/:enterpriseId
 router.get(
-  "/get-enterprise-subjects/:enterpriseId",
+  "/get-facility-subjects/:facilityId",
   verifyToken,
   getEnterpriseSubjects
 );

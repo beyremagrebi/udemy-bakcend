@@ -16,11 +16,11 @@ const User = require("../../../models/User");
  * @throws {Error}  Handles any error occurred during execution.
  */
 exports.getAllDepartments = async (req, res, next) => {
-    const { enterpriseId } = req.params; // Assuming you have the enterprise ID in the request parameters
+    const { facilityId } = req.params; // Assuming you have the enterprise ID in the request parameters
   
     try {
       // Find the enterprise by ID and populate the "departements" field to retrieve the departments
-      const departement = await Departement.find({enterprise: enterpriseId})
+      const departement = await Departement.find({facility: facilityId})
       // If the enterprise is not found, return a 404 error
       if (!departement) {
         return res.status(404).json({ message: "Enterprise not found" });

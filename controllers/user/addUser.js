@@ -14,6 +14,7 @@ const { v4: uuidv4 } = require("uuid");
 const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const { sendEmail } = require("../../utils/email-sender.js");
+const Facility = require("../../models/Facility");
 
 //----------------------------------------------------------Debrecated !
 /**
@@ -151,30 +152,59 @@ exports.addResponsable = async (req, res, next) => {
     lastName,
     email,
     responsableType,
-    enterprise,
     codeResponsable,
     ...user
   } = req.body;
   const filesPaths = {};
   try {
+    
+    console.log(req.files)
+    const userLogged = req.user;
+    var facility;
     const files = req.files;
     for(const key in files){
       filesPaths[key] = (files[key]).map(file=>file.path);
     }
+    if(userLogged.role === "company-admin"){
+      facility = req.query.facility;
+      if (!req.query.facility) {
+        deleteFiles(filesPaths)
+        return res.status(400).json({ message: "facilityId is required" });
+    };
+    const ownedFacilities = userLogged.ownedFacilities;
+    facility = req.query.facility
+    const matchsIds = ownedFacilities.find(
+      (facility) => facility._id.toString() === facility
+    );
+    if (!matchsIds) {
+      deleteFiles(filesPaths)
+      return res.status(400).json({
+          message: "facilityId does not match any of the user's facilities",
+      });
+    }
+    }else{
+      facility = userLogged.facility;
+    }
+    
     // Check if email already exists
     if (cacheHas(email)) {
       const response = { message: "dublicate inputs" };
       if (cacheHas(email)) response["email"] = email;
+      deleteFiles(filesPaths)
       return res.status(400).json(response);
     }
-
-    // Check if entreprise already exists
-    const entrepriseExists = await Enterprise.findById(enterprise);
-    if (!entrepriseExists) {
-      return res
-        .status(404)
-        .json({ message: "The specified enterprise does not exist" });
+    const facilityExist = await Facility.findById(facility);
+    if(!facilityExist){
+      deleteFiles(filesPaths)
+      return res.status(404).json({message:"facility not found"})
     }
+    // Check if entreprise already exists
+    // const entrepriseExists = await Enterprise.findById(enterprise);
+    // if (!entrepriseExists) {
+    //   return res
+    //     .status(404)
+    //     .json({ message: "The specified enterprise does not exist" });
+    // }
     // Generate a hashed password and a plain password
     const { hashedPassword, plainPassword } = await generatePasswordHashed(
       8,
@@ -197,6 +227,7 @@ exports.addResponsable = async (req, res, next) => {
     }
     // Check if code exists
     if (!codeResponsableb && req.body.codeResponsable) {
+      deleteFiles(filesPaths)
       return res.status(400).json({ message: "Invalid Code" });
     }
     // Create new responsable user
@@ -205,7 +236,8 @@ exports.addResponsable = async (req, res, next) => {
       lastName,
       email,
       responsableType,
-      enterprise: entrepriseExists,
+      // enterprise: entrepriseExists,
+      facility:facility,
       password: hashedPassword,
       imageUrl:files && files['responsable.imageUrl'] && files['responsable.imageUrl'][0].filename,
       files:files && files['responsable.files'] && files['responsable.files'].map(file=>file.filename),
@@ -263,9 +295,10 @@ exports.addResponsable = async (req, res, next) => {
     });
     // If responsible type is B2C or B2B and students were provided, create student users
     if (responsableType === "B2C" || responsableType === "B2B") {
-      const { students } = req.body;
+      const students = JSON.parse(req.body.students);
       if (!students || students.length === 0) {
         savedResponsable.deleteOne();
+        deleteFiles(filesPaths)
         return res.status(400).json({ message: "no students provided" });
       }
       if (Array.isArray(students) && students.length > 0) {
@@ -286,6 +319,8 @@ exports.addResponsable = async (req, res, next) => {
               lastName: student.lastName,
               email: student.email,
               role: "student",
+              imageUrl: filesPaths && filesPaths['studentImage'] && filesPaths['studentImage'][0],
+              files: filesPaths && filesPaths['studentFiles'] && filesPaths['studentFiles'],
               password: hashedPassword,
               plainPassword: plainPassword,
               imageUrl:files && files['student.imageUrl'] && files['student.imageUrl'][0].filename,
@@ -300,6 +335,7 @@ exports.addResponsable = async (req, res, next) => {
         }
         // Check if student emails already exist
         if (existingEmails.length > 0) {
+          deleteFiles(filesPaths)
           return res.status(400).json({
             message: `Emails already used: ${existingEmails.join(", ")}`,
           });
@@ -323,7 +359,7 @@ exports.addResponsable = async (req, res, next) => {
         await savedResponsable.save();
 
         // Send email to each created user
-        savedStudentUsers.forEach(async (studentUser, index) => {
+        savedStudentUsers.forEach(async (studentUser) => {
           const studentMailOptions = {
             from: process.env.EMAIL_ADDRESS,
             to: studentUser.email,
@@ -349,8 +385,10 @@ exports.addResponsable = async (req, res, next) => {
           });
         });
         // Add the created responsible and student users to the enterprise's users array
-        entrepriseExists.users.push(savedResponsable, ...savedStudentUsers);
-        await entrepriseExists.save();
+        facilityExist.users.push(savedResponsable,...savedStudentUsers);
+        await facilityExist.save();
+        // entrepriseExists.users.push(savedResponsable, ...savedStudentUsers);
+        // await entrepriseExists.save();
       }
     }
     // Return the saved responsible user
@@ -393,8 +431,17 @@ exports.addCollaborator = async (req, res, next) => {
     }
 
     // Check for valid enterprise IDs
+    const facilitiesIds = users.map((user)=>user.facilityId.toString());
     const enterpriseIds = users.map((user) => user.enterprise.toString());
 
+    for(let i = 0; i < facilitiesIds.length; i++){
+      const facility = await Facility.findById(facilitiesIds[i]);
+      if(!facility){
+        return res.status(404).json({
+          message:`the enterprise with ID ${enterpriseIds[i]} does not exist`
+        })
+      }
+    }
     for (let i = 0; i < enterpriseIds.length; i++) {
       const enterprise = await Enterprise.findById(enterpriseIds[i]);
       if (!enterprise) {
@@ -530,7 +577,6 @@ exports.addCollaborator = async (req, res, next) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
-
 //----------------------------------------------------------------
 /**
  * Add new user to the system
@@ -548,6 +594,29 @@ exports.addOneUser = async (req, res, next) => {
     for (const key in files) {
       filesPaths[key] = files[key].map((file) => file.path);
     }
+    const userLogged = req.user;
+    let facilityId;
+    if(userLogged.role === "company-admin"){
+      if (!req.query.facilityId) {
+        deleteFiles(filesPaths)
+        return res.status(400).json({ message: "facilityId is required" });
+    };
+    const ownedFacilities = userLogged.ownedFacilities;
+     facilityId = req.query.facilityId
+    const matchsIds = ownedFacilities.find(
+      (facility) => facility._id.toString() === facilityId
+    );
+    if (!matchsIds) {
+      deleteFiles(filesPaths)
+      return res.status(400).json({
+          message: "facilityId does not match any of the user's facilities",
+      });
+    }
+    }else{
+      facilityId = userLogged.facility;
+    }
+
+   
     // Check for duplicate email
     if (cacheHas(email)) {
       deleteFiles(filesPaths);
@@ -562,14 +631,18 @@ exports.addOneUser = async (req, res, next) => {
       return res.status(400).json({message:"Invalid inputs"})
     }
     // Check for valid enterprise ID
-    
-      const enterprisee = await Enterprise.findById(enterprise);
-      if (role !== "commercial" && !enterprisee) {
+      const facility = await Facility.findById(facilityId);
+      if(role !== "commercial" && !facility){
         deleteFiles(filesPaths);
-        return res.status(404).json({
-          message: `The enterprise with ID ${enterprise} does not exist.`,
-        });
+        return res.status(404).json({message:"Facility not found"});
       }
+      // const enterprisee = await Enterprise.findById(enterprise);
+      // if (role !== "commercial" && !enterprisee) {
+      //   deleteFiles(filesPaths);
+      //   return res.status(404).json({
+      //     message: `The enterprise with ID ${enterprise} does not exist.`,
+      //   });
+      // }
   
     
    
@@ -620,7 +693,7 @@ exports.addOneUser = async (req, res, next) => {
       firstName,
       lastName,
       email,
-      enterprise: enterprise,
+      facility:facilityId,
       password: hashedPassword,
       plainPassword: plainPassword,
       imageUrl:req.files && req.files.imageUrl
@@ -663,15 +736,22 @@ exports.addOneUser = async (req, res, next) => {
     };
 
     // Send the email
-    await transporter.sendMail(mailOptions);
+    await transporter.sendMail(mailOptions)
 
     // Update corresponding enterprise with new user ID
-    if (savedUser.role !== "commercial") {
-      const updatedEnterprise = await Enterprise.findByIdAndUpdate(
-        { _id: newUser.enterprise },
-        { $push: { users: savedUser._id } },
-        { new: true }
-      );
+    // if (savedUser.role !== "commercial") {
+    //   const updatedEnterprise = await Enterprise.findByIdAndUpdate(
+    //     { _id: newUser.enterprise },
+    //     { $push: { users: savedUser._id } },
+    //     { new: true }
+    //   );
+    // }
+    if(savedUser.role !== "commercial"){
+      await Facility.findByIdAndUpdate(
+        {_id:newUser.facility},
+        {$push:{users:savedUser._id}},
+        {new:true}
+      )
     }
 
     if (subjects) {
@@ -703,14 +783,44 @@ exports.addOneUser = async (req, res, next) => {
  * @throws {Error}  Handles any error occurred during execution.
  */
 exports.addStudentInSpeceficResponsable = async (req, res, next) => {
+  const filesPaths = {};
   try {
+    const files = req.files;
+    for(const key in files){
+      filesPaths[key] = files[key].map((file)=>file.path);
+    }
+    const userLogged = req.user;
+    let facilityId;
+    if(userLogged === "company-admin"){
+      if(!req.query.facilityId){
+        deleteFiles(filesPaths)
+        return res.status(400).json({message:"FacilityId is required"})
+      };
+      const ownedFacilities = userLogged.ownedFacilities;
+      facilityId = req.query.facilityId
+      const matchsIds = ownedFacilities.find(
+        (facility)=>facility._id.toString() === facilityId
+      );
+      if(!matchsIds){
+        deleteFiles(filesPaths);
+        return res.status(400).json({message:"facilityId does not match any of the user's facilities"})
+      }
+    }else{
+      facilityId = userLogged.facility;
+    }
     // Retrieve the students and responsable id from the request
     const students = Array.isArray(req.body) ? req.body : req.body.students;
     const { responsableId } = req.params;
     // Find the responsable user by id
     const responsable = await User.findById(responsableId);
     if (!responsable) {
+      deleteFiles(filesPaths)
       return res.status(404).json({ message: "Responsable not found" });
+    }
+    const facility = await Facility.findById(responsable.facility);
+    if(!facility){
+      deleteFiles(filesPaths)
+      return res.status(404).json({message:"Facility not found"})
     }
 
     const studentObjects = [];
@@ -729,8 +839,11 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
         lastName,
         email,
         role: "student",
+        imageUrl:files && files['student.imageUrl'] && files['student.imageUrl'][0].filename,
+        files:files && files['student.files'] && files['student.files'].map(file=>file.filename),
         password: hashedPassword,
         plainPassword: plainPassword,
+        facility:responsable.facility,
         enterprise: responsable.enterprise,
         responsable: responsable._id,
       };
@@ -741,6 +854,7 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
       if (cacheHas(email)) {
         const response = { message: "dublicate inputs" };
         if (cacheHas(email)) response["email"] = email;
+        deleteFiles(filesPaths)
         return res.status(400).json(response);
       }
     }
@@ -794,7 +908,9 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
         }
       });
     }
-
+    facility.users.push(
+      ...savedStudents.map((student)=>student._id)
+    );
     // Update the responsableFor field in the responsible object
     responsable.responsableFor.push(
       ...savedStudents.map((student) => student._id)

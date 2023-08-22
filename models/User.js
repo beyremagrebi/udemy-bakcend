@@ -49,8 +49,8 @@ const userSchema = new Schema(
       ],
       required: true,
     },
-    type: [
-      {
+    type: [  
+      {  
         type: String,
         enum: [
           "cresh",
@@ -69,7 +69,7 @@ const userSchema = new Schema(
     responsable: { type: mongoose.Types.ObjectId, ref: "User" },
     responsableType: { type: String, enum: ["B2B", "B2C"] },
     coporationName: { type: String },
-    coporationSerialNumber: { type: String, minlength: 8, maxlength: 16 },
+    coporationSerialNumber: { type: String },
     siteWeb: { type: String, maxlength: 100 },
     datePaiement: { type: Date },
     dateProchainPaiment: { type: Date },
@@ -109,7 +109,8 @@ const userSchema = new Schema(
 
     //-----------------------------------------------------------------------mobile-special-fields
     fcmToken: { type: String }, //a mobile device token used to identify the user's device
-
+    facility:{type:mongoose.Types.ObjectId,ref:"Facility"},
+    ownedFacilities: [{ type: mongoose.Types.ObjectId, ref: "Facility" }],
     files: [{ type: String }],
   },
   { timestamps: true }

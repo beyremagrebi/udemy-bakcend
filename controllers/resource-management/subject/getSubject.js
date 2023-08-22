@@ -7,6 +7,7 @@ const User = require("../../../models/User.js");
 const Speciality = require('../../../models/Speciality.js')
 const _Module = require('../../../models/_Module.js')
 const Departement = require("../../../models/Departement.js");
+const Facility = require("../../../models/Facility.js");
 
 
 
@@ -41,19 +42,19 @@ exports.getSubjectById = async (req, res, next) => {
   //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-subjects/:enterpriseId
   exports.getEnterpriseSubjects = async (req, res, next) => {
     
-    const enterpriseId = req.params['enterpriseId'];
+    const {facilityId} = req.params;
   
     
     try {
   
       // (todo : authorization part...)
   
-      if(!mongoose.isValidObjectId(enterpriseId) || !(await Enterprise.findById(enterpriseId))) {
+      if(!mongoose.isValidObjectId(facilityId) || !(await Facility.findById(facilityId))) {
         // if the sent id is not valid or if it does not exist in our documents of entreprises...
         return res.status(400).json({message: 'invalid enterprise id'});
       }
   
-      const matieres = await Subject.find({ enterpriseId });
+      const matieres = await Subject.find({ facilityId }).populate("module departements specialities")
       res.status(200).json(matieres);
   
     } catch (error) {

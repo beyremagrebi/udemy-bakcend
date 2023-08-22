@@ -4,6 +4,8 @@ const ErrorHandler = require("../../../utils/ErrorHandler");
 const Salle = require("../../../models/Salle");
 const Enterprise = require("../../../models/Enterprise");
 const User = require("../../../models/User");
+const Facility = require('../../../models/Facility');
+const _Module = require("../../../models/_Module");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-department/:enterpriseId
 /**
@@ -21,11 +23,30 @@ exports.createDepartement = async (req, res, next) => {
   const { enterpriseId } = req.params; // Assuming you have the enterprise ID in the request parameters
 
   try {
-    // Find the corresponding enterprise
-    const enterprise = await Enterprise.findById(enterpriseId);
-    // If the enterprise is not found, return a 404 error
-    if (!enterprise) {
-      return res.status(404).json({ message: "Enterprise not found" });
+    const user = req.user;
+    let facilityId;
+
+    if(user.role === "company-admin"){
+      if(!req.query.facilityId){
+        return res.status(400).json({message:"FacilityId is required"})
+      }
+      const ownedFacilities = user.ownedFacilities;
+      const facility = ownedFacilities.find(
+        (facility)=>facility._id.toString() === req.query.facilityId
+      );
+      if(!facility){
+        return res.status(400).json({
+          message:"FacilityId does not match any of the users facilities"
+        })
+      }
+      facilityId = req.query.facilityId;
+    }else{
+      facilityId = user.facility;
+    }
+
+    const facilityType = await Facility.findById(facilityId)
+    if(!facilityType || facilityType && facilityType.type !== "faculty"){
+      return res.status(403).json({message:"you should be have a type faculty"})
     }
 
     // Create an array to store the created departments
@@ -33,19 +54,28 @@ exports.createDepartement = async (req, res, next) => {
 
     // Iterate over the department objects and create new departments
     for (const departmentData of departments) {
+      const modules = await _Module.find({_id:{$in:departmentData.modules}});
       const department = new Departement({
         name: departmentData.name,
-        enterprise: enterpriseId,
+        facility: facilityType._id,
       });
+      department.modules = modules && modules.map(mod=>mod._id);
+     
       const savedDepartment = await department.save();
+      if(modules){
+        for(const mod of modules){
+          mod.departementId = savedDepartment._id;
+          await mod.save();
+        }
+      }
       createdDepartments.push(savedDepartment);
     }
 
     // Update the enterprise's departments array with the IDs of the saved departments
-    enterprise.departements.push(
+    facilityType.departements.push(
       ...createdDepartments.map((department) => department._id)
     );
-    await enterprise.save();
+    await facilityType.save();
 
     // Return the created departments
     res.status(201).json(createdDepartments);

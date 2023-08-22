@@ -1,7 +1,8 @@
 const Speciality = require("../../../models/Speciality.js");
 const Departement = require('../../../models/Departement.js')
 const Enterprise = require('../../../models/Enterprise.js')
-const Classe = require('../../../models/Classe.js')
+const Classe = require('../../../models/Classe.js');
+const Facility = require("../../../models/Facility.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-speciality/:specialityId
 /**
@@ -24,23 +25,18 @@ exports.deleteSpecialityById = async (req, res, next) => {
             return res.status(404).json({message:"Speciality not found"})
         }
         // Find enterprise associated with speciality
-        const enterprise = await Enterprise.findById(specialitie.enterpriseId)
-         // If enterprise not found, return 404
-        if(!enterprise){
-            return res.status(404).json({message:"Enterprise not found"})
-        }
-        // Find departement associated with speciality
+        const facility = await Facility.findById(specialitie.facilityId)
+       
         const departement = await Departement.findById(specialitie.departmentId)
-      if(!departement){
-        // If departement not found, return 404
-        return res.status(404).json({message:"Deparatement not found"})
-      }
+      
       // Delete speciality and remove it from department and enterprise
       await specialitie.deleteOne()
-      await departement.specialities.pull(specialitie._id)
-      await departement.save()
-      await enterprise.speciality.pull(specialitie._id)
-      await enterprise.save()
+      if(departement){
+        await departement.specialities.pull(specialitie._id)
+        await departement.save()
+      }
+     facility && await facility.specialities.pull(specialitie._id);
+     facility && await facility.save();
       // Return success message
       res.status(200).json({message:"Speciality deleted succcessfully"})
     } catch (error) {

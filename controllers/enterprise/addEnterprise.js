@@ -11,6 +11,7 @@ const { deleteFiles } = require("../../utils/fileUtils.js");
 const { cacheUpdate, cacheHas } = require("../cacheController.js");
 const { sendEmail } = require("../../utils/email-sender.js");
 const { emailRegEx, userNameRegEx } = require("../../utils/regular-expressions.js");
+const Facility = require('../../models/Facility.js')
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 
@@ -31,6 +32,7 @@ module.exports = async (req, res, next) => {
 
     const company = JSON.parse(req.body.company);
     const companyAdmin = JSON.parse(req.body.companyAdmin);
+    
     const files = req.files;
     delete company.logoUrl;
     delete company.files;
@@ -71,6 +73,7 @@ module.exports = async (req, res, next) => {
       ...company
     });
 
+    
     // create the company admin user
     const { hashedPassword, plainPassword } = await generatePasswordHashed(8, 50);
     enterpriseAdmin = new User({
@@ -82,12 +85,35 @@ module.exports = async (req, res, next) => {
       files: files && files['companyAdmin.files'] && files['companyAdmin.files'].map(file => file.filename)
     });
 
+
+
     // create the invoices config
     invoicesConfig = new InvoicesConfig({ enterpriseId: newEnterprise._id });
     
     await invoicesConfig.save();
     await enterpriseAdmin.save();
-    
+    //--------------------------------------------------------------------------- Start facility part
+    const facility = JSON.parse(req.body.facility);
+    console.log(req.body.facility);
+    // IF DONT WORK TRY facility = req.body.facility without json.parse
+    const facilitiesToInsert = facility.map(facilityData=>({
+      name:facilityData.name,
+      type:facilityData.type,
+      enterpriseId:newEnterprise._id,
+      users:[enterpriseAdmin._id]
+    }))
+
+    const insertedFacilities = await Facility.insertMany(facilitiesToInsert);
+    // Extract facility IDs from the inserted facilities
+    const insertedFacilityIds = insertedFacilities.map(facility => facility._id);
+
+    // Update the enterprise and admin with the new facility IDs
+    newEnterprise.facilities.push(...insertedFacilityIds);
+    await newEnterprise.save();
+    enterpriseAdmin.ownedFacilities.push(...insertedFacilityIds);
+    await enterpriseAdmin.save();
+   
+    //---------------------------------------------------------------------------End facility part
 
     // assign relation between documents part...
     admin.addedEnterprises.push(newEnterprise._id);

@@ -10,6 +10,7 @@ const classeSchema = new mongoose.Schema({
   departementId: { type: mongoose.Types.ObjectId, ref: "departement" },
   specialitie: { type: mongoose.Types.ObjectId, ref: "speciality" },
   level:{type: mongoose.Types.ObjectId, ref: "Level"},
+  facilityId:{type: mongoose.Types.ObjectId, ref: "Facility"},
   abilityMaximum:{type:String},
   year:{type:String}
 });

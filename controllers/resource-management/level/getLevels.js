@@ -12,9 +12,9 @@ const Speciality = require('../../../models/Speciality.js')
 exports.getAllLevels = async (req, res, nest) => {
     try {
          // Extract enterpriseId from request parameters
-        const enterpriseId = req.params.enterpriseId;
+        const facilityId = req.params.facilityId;
         // Find all levels belonging to the enterpriseId
-        const levels = await Level.find({ enterpriseId });
+        const levels = await Level.find({ facilityId }).populate("departementId specility classes");
         // Return levels as a JSON response
         return res.status(200).json({ levels });
     } catch (error) {
@@ -24,6 +24,19 @@ exports.getAllLevels = async (req, res, nest) => {
         return res.status(500).json({ message: "Internal Server Error" });
     }
 };
+
+exports.getSpecialitiesLevels = async(req,res) =>{
+    const {specility} = req.params;
+    try {
+        const levels = await Level.find({ specility: specility }).populate("departementId specility");
+        res.status(200).json(levels)
+    } catch (error) {
+         // Log error message to console
+         console.log(error.message);
+         // Return a 500 Internal Server Error with a message
+         return res.status(500).json({ message: "Internal Server Error" });
+    }
+}
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-level/:levelId
 /**
  * Get one level by ID

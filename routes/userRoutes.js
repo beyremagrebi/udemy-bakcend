@@ -8,7 +8,7 @@ const {
   addCommentToUser,
   addLike,
   addPost,
-  addPostInEnterprise,
+  addPostInFacility,
   deleteComment,
   deleteLike,
   deletePostInUser,
@@ -40,7 +40,7 @@ const {
 } = require("../controllers/user/index");
 const { upload } = require("../utils/multer");
 const User = require("../models/User");
-const verifyToken = require("../middlewares/guardAuth.js");
+const verifyToken = require("../middlewares/guardAuth");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
 router.post("/add-entreprise-admin", addEntrepriseAdmin);
@@ -51,10 +51,12 @@ router.post("/add-users", addCollaborator);
 //--------
 router.post(
   "/add-One-user",
+  verifyToken,
   upload.fields([
     { name: "imageUrl", maxCount: 1 },
     { name: "files", maxCount: 15 },
   ]),
+
   addOneUser
 );  
 //---------------------------------------add-student-in-specific-responsable
@@ -74,23 +76,23 @@ addResponsable);
 router.post("/change-status-user/:userId", changeStatusUser);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
-router.get("/enterprise/users/:enterpriseId", getAllUsers);
+router.get("/facility/users/:facilityId", getAllUsers);// changed
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user/:id
 router.get("/get-user/:id", getOneUser);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/:enterpriseId
-router.get("/get-user-by-role/:enterpriseId", getUserByRole);
+router.get("/get-user-by-role/:facilityId", getUserByRole);// changed
 //----------------------------------------------------------------------------------------------------------
-router.get("/get-all-users-by-role/:enterpriseId", getAllUsersByRole);
+router.get("/get-all-users-by-role/:facilityId", getAllUsersByRole);// changed
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
-router.get("/get-user-by-role/enAttente/:enterpriseId", getUserByRoleStatus);
+router.get("/get-user-by-role/enAttente/:facilityId", getUserByRoleStatus);//changed
 
 //----------------------------------------------------------------------------------------------------------------------------------GET /api/get-responsable-by-type/:enterpriseId
-router.get("/get-responsable-by-type/:enterpriseId", getResponsableByType);
+router.get("/get-responsable-by-type/:facilityId", getResponsableByType);//changed
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
-router.get("/entreprise/:id/users", getUsers);
+router.get("/facility/:facilityId/users", getUsers);// changed
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
 router.patch(
@@ -106,7 +108,7 @@ router.patch(
 router.put("/password/:id", updateUserPassword);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
-router.delete("/enterprises/:enterpriseId/users/:userId", deleteUser);
+router.delete("/facilities/:facilityId/users/:userId", deleteUser); //changed
 
 router.delete("/user/:userId", deletCommercial);
 
@@ -127,7 +129,7 @@ router.patch("/add-like/:userId", addLike);
 router.patch("/delete-like/:postId", deleteLike);
 router.patch("/add-comment/:userId", addCommentToUser);
 router.patch("/delete-comment/:commentId", deleteComment);
-router.patch("/add-post-enterprise/:enterpriseId", addPostInEnterprise);
+router.patch("/add-post-facility/:facilityId", addPostInFacility);
 // Assuming you are using Express.js
 router.get("/sender-invitations/:senderId", getInvitationBySender);
 router.get("/receiver-invitations/:receiverId", getAllInvitationbyReceiver);

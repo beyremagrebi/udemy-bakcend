@@ -7,7 +7,8 @@ const User = require("../../../models/User");
 const Chat = require("../../../models/Chat");
 const Speciality = require("../../../models/Speciality");
 const Level = require("../../../models/Level");
-const Departement = require('../../../models/Departement')
+const Departement = require('../../../models/Departement');
+const Facility = require("../../../models/Facility");
 
 
 
@@ -27,6 +28,11 @@ exports.deleteClasseById = async (req, res, next) => {
   
       if (!classe) {
         return res.status(400).json({ message: "invalid classe id" });
+      }
+      const facility = await Facility.findById(classe.facilityId);
+      if(facility){
+        facility.classes.pull(classe._id);
+        await facility.save();
       }
   
       // delete all the classes ref ids in the other models that containes a reference to the classe (like the `matiere` model)

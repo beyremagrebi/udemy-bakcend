@@ -39,6 +39,7 @@ async function generatePasswordHashed(minLength = 8, maxLength = 50) {
   const salt = await bcrypt.genSalt(12);
   const hashedPassword = await bcrypt.hash(password, salt);
   // Return the hashed and plain passwords.
+  console.log(password);
   return { hashedPassword, plainPassword: password };
 }
 module.exports = generatePasswordHashed;

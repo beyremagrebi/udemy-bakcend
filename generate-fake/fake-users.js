@@ -3,7 +3,7 @@ const { faker } = require("@faker-js/faker");
 require("dotenv").config();
 
 const User = require("../models/User.js");
-const Enterprise = require("../models/Enterprise.js");
+const Facility = require("../models/Facility.js");
 const generateHashedPassword = require("../utils/generatePassword.js");
 
 
@@ -15,10 +15,10 @@ const generateHashedPassword = require("../utils/generatePassword.js");
  * @param {boolean} fileWrite
  * @returns 
  */
-const generateRandomUsers = async (number, role, enterpriseId, fileWrite) => {
+const generateRandomUsers = async (number, role, facilityId, fileWrite) => {
   const users = [];
   const fileUserInfo = [];
-  const enterpriseIds = (await Enterprise.find({}, {_id: true})).map((enterprise) => enterprise._id.toString() ); // return a list of all existing enterprises ids
+  const facility = await Facility.findById(facilityId);
   try {
     for(let i = 0; i < number; i++) {
       const phoneNumber = faker.phone.number('216########');
@@ -33,7 +33,8 @@ const generateRandomUsers = async (number, role, enterpriseId, fileWrite) => {
         imageUrl: undefined, // default value
         password: hashedPassword,
         stateZip: faker.location.zipCode(),
-        enterprise: enterpriseId || (enterpriseIds.length > 0 && enterpriseIds[faker.number.int({ max: enterpriseIds.length - 1 })]) || "000000000000000000000000",
+        enterprise: facility.enterpriseId,
+        facility: facilityId,
         role: role !== undefined ? role : ["commercial", "admin", "editor", "instructor", "student", "responsable"][faker.number.int({ max: 5 })],
         siteWeb: faker.internet.url(),
         datePaiement: faker.date.recent({ days: 90 }),
@@ -47,9 +48,9 @@ const generateRandomUsers = async (number, role, enterpriseId, fileWrite) => {
         bank: faker.company.name(),
         cnssNumber: faker.string.numeric(16),
         rib: faker.string.numeric(16),
-        posts: [faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase()],
-        likes: [faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase()],
-        comments: [faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase()],
+        posts: [],
+        likes: [],
+        comments: [],
         invitations: [
           {
             sender: faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
@@ -57,7 +58,7 @@ const generateRandomUsers = async (number, role, enterpriseId, fileWrite) => {
             status: ["pending", "accepted", "rejected"][faker.number.int({ max: 2 })],
           },
         ],
-        friends: [faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase()],
+        friends: [],
         classe: faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(),
         classes: [] //[faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase(), faker.string.hexadecimal({ length: 24, prefix: ''}).toLowerCase()]
       }
@@ -69,6 +70,9 @@ const generateRandomUsers = async (number, role, enterpriseId, fileWrite) => {
     }
 
     const insertedUsers = await User.insertMany(users);
+    //push users to facility
+    facility.users = facility.users.concat(insertedUsers.map(user => user._id));
+    await facility.save();
     if (fileWrite) {
       fs.writeFileSync("./generate-fake/fake-generated-users.json", JSON.stringify(fileUserInfo, null, 2));
     }

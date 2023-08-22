@@ -6,22 +6,36 @@ const Classe = require('../../../models/Classe.js')
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-specialities/:enterpriseId
 /**
- * Get all specialities for a given enterprise
+ * Get all specialities for a given facility Id
  * @author Aziz Guennichi
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
  * @param {Function} next - Express next middleware function
  */
 exports.getAllSpecialities = async (req, res, next) => {
-    const {enterpriseId} = req.params // Get enterprise ID from request parameters
+    const {facilityId} = req.params // Get Speciality ID from request parameters
     try {
-        const specialitie = await Speciality.find({enterpriseId})// Find all specialities for the given enterprise ID
+        const specialitie = await Speciality.find({facilityId}).populate("departmentId modules")// Find all specialities for the given enterprise ID
         res.status(200).json(specialitie)// Respond with the specialities data
     } catch (error) {
         console.log(error.message);
         return res.status(500).json({ message: "Internal Server Error" });
     }
 };
+
+//-------------------------------------
+exports.getSpecialityByDepartementId = async(req,res) =>{
+    const {departmentId} = req.params;
+    try {
+        const specialities = await Speciality.find({departmentId});
+        res.status(200).json({specialities})
+    } catch (error) {
+         // Log error message to console
+         console.log(error.message);
+         // Return a 500 Internal Server Error with a message
+         return res.status(500).json({ message: "Internal Server Error" });
+    }
+}
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-speciality/:specialitiId
 /**
  * Retrieves a speciality by its ID from the database and sends it as a JSON response
