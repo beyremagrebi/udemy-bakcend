@@ -173,7 +173,7 @@ class Facture extends Invoice {
     this.doc.text(`Intérêts de retard:  ${this.conditions.lateInterest}`, 25, undefined, { lineBreak: false, width: 265 });
     this.doc.text((ribExisting ? `BIC: ${this.rib.bic}` : ''), 297.64);
 
-    // paymentMethod (if exist) + titulaire (if rib exist) -------------------------------  TODO: the payment details ...
+    // paymentMethod (if exist) + titulaire (if rib exist)
     this.doc.text((this.conditions.paymentMethod ? `Mode de règlement:  ${this.conditions.paymentMethod}` : ''), 25, undefined, { lineBreak: false, width: 265 });
     this.doc.text((ribExisting ? `Titulaire: ${this.rib.titulaire}` : ''), 297.64);
     
@@ -216,7 +216,6 @@ class Facture extends Invoice {
 
 
   async saveInDB(enterpriseId, createdBy, isInsc) {
-    console.log(this.paymentDetail);
     const dbModel = isInsc ? Inscription : FactureModel;
     const facture = new dbModel({numeration: this.numeration,
       purshes: this.purshes,
