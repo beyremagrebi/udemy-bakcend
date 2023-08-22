@@ -57,7 +57,7 @@ const login = async (req, res, next) => {
     }
     const facilityInfo = await Facility.findById(existingUser.facility,{ name:true,type:true, enterpriseId: true });
     existingUser._doc.facilityInfo = facilityInfo;
-    const enterpriseInfo = await Enterprise.findById(facilityInfo.enterpriseId, { name: true, logoUrl: true, type: true });
+    const enterpriseInfo = await Enterprise.findById(( existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true });
     
     existingUser._doc.enterpriseInfo = enterpriseInfo;
 
@@ -143,7 +143,7 @@ const refreshAccessToken = (req, res, next) => {
         }
         const facilityInfo = await Facility.findById(existingUser.facility, { name: true, type: true, enterpriseId: true });
         existingUser._doc.facilityInfo = facilityInfo;
-        const enterpriseInfo = await Enterprise.findById(facilityInfo.enterpriseId, { name: true, logoUrl: true, type: true });
+        const enterpriseInfo = await Enterprise.findById((existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true });
         //find the user.ownedFacilities and add it to the user object
         const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true });
         existingUser._doc.ownedFacilities = ownedFacilities;
