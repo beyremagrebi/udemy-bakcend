@@ -2,7 +2,7 @@ const { sendEmail } = require('../../utils/email-sender');
 
 class Invoice {
 
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes }) {
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, paymentDetail, noneTvaTxt, coordinates, notes }) {
     this.numeration = numeration;
     this.image = image;
     this.creationDate = new Date(createdAt);
@@ -21,7 +21,7 @@ class Invoice {
     this.theme = theme;
     this.coordinates = coordinates;
     this.notes = notes;
-
+    this.paymentDetail = paymentDetail;
     this.tvaMap = {};
     this.totalHT = 0;
 

@@ -10,8 +10,8 @@ const Invoice = require('./Invoice');
 
 class Facture extends Invoice {
   
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes }) {
-    super({numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes});
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, paymentDetail, noneTvaTxt, notes }) {
+    super({numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, paymentDetail, noneTvaTxt, notes});
     this.doc = new PDFDocument({ margins: {top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true});
   }
   
@@ -173,9 +173,26 @@ class Facture extends Invoice {
     this.doc.text(`Intérêts de retard:  ${this.conditions.lateInterest}`, 25, undefined, { lineBreak: false, width: 265 });
     this.doc.text((ribExisting ? `BIC: ${this.rib.bic}` : ''), 297.64);
 
-    // paymentMethod (if exist) + titulaire (if rib exist)
+    // paymentMethod (if exist) + titulaire (if rib exist) -------------------------------  TODO: the payment details ...
     this.doc.text((this.conditions.paymentMethod ? `Mode de règlement:  ${this.conditions.paymentMethod}` : ''), 25, undefined, { lineBreak: false, width: 265 });
     this.doc.text((ribExisting ? `Titulaire: ${this.rib.titulaire}` : ''), 297.64);
+    
+
+    const paymentDetailMap = {
+      amount: 'Montant : ',
+      date: 'Date : ',
+      transactionNumber: 'Numéro de virement : ',
+      attachedFile: 'pièce jointe : ',
+      type: 'Type de chéque : ',
+      chequeNumber: 'Numéro de chéque : ',
+      percentage: 'Pourcentage : %',
+      startDate: 'Date début : ',
+      endDate: 'Date de fin : '
+    };
+
+    for (const title in this.paymentDetail) {
+      this.doc.text((paymentDetailMap[title] + this.paymentDetail[title] + (title === 'amount' ? this.currency : '')), 25, undefined, { width: 265 });
+    }
     
     // closingTxt if exist
     this.doc.text((this.conditions.closingTxt ? `NOTES: ${this.conditions.closingTxt}` : ''), 25, undefined, { lineGap: 3 });
@@ -199,6 +216,7 @@ class Facture extends Invoice {
 
 
   async saveInDB(enterpriseId, createdBy, isInsc) {
+    console.log(this.paymentDetail);
     const dbModel = isInsc ? Inscription : FactureModel;
     const facture = new dbModel({numeration: this.numeration,
       purshes: this.purshes,
@@ -215,6 +233,7 @@ class Facture extends Invoice {
       footerTxt: this.footerTxt,
       noneTvaTxt: this.noneTvaTxt,
       createdBy,
+      paymentDetail: this.paymentDetail,
       notes: this.notes,
       enterpriseId});
 

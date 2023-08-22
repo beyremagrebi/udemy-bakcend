@@ -59,16 +59,16 @@ const factureSchema = new Schema({
   },
   paymentDetail: {
     amount: Number,
-    date: Date,
+    date: Date, // should change to date type...
     transactionNumber: String, // in case: paymentMethod === 'Virement bancaire'
     attachedFile: String, // url of an attached file
 
     // in case: paymentMethod === 'Chèque'
-    type: String,
-    chequeNumber: String,
-    percentage: Number,
-    startDate: Date,
-    endDate: Date
+    type: { type: String, required: false },
+    chequeNumber: { type: String, required: false },
+    percentage: { type: Number, required: false },
+    startDate: { type: Date, required: false },
+    endDate: { type: Date, required: false }
   },
   footerTxt: String,
   noneTvaTxt: String,
