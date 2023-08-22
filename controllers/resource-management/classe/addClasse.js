@@ -328,10 +328,14 @@ exports.createClasses = async(req,res,next) =>{
     
     const createdClasses = [];
     for (const classeData of classes) {
-      const departement = await Departement.findById(classeData.departement);
-      if(facilityExisit.type === "faculty" && !departement){
-        return res.status(404).json({message:"Departement should be exist"})
+      let departement;
+      if (classeData.departement) {
+        departement = await Departement.findById(classeData.departement);
+        if (facilityExisit.type === "faculty" && !departement) {
+          return res.status(404).json({ message: "Departement should be exist" })
+        }
       }
+
       const students = await User.find({_id:{$in:classeData.students}});
       const level = await Level.findById(classeData.level);
       const subjects = await Subject.find({_id:{$in:classeData.subjects}});
@@ -343,7 +347,7 @@ exports.createClasses = async(req,res,next) =>{
         level:level._id,
         specialitie:specialitie && specialitie._id,
         facilityId:facilityExisit._id,
-        departementId:facilityExisit.type === "faculty" && departement._id
+        departementId: departement && departement._id
       });
       if(level){
         level.classes.push(classe._id);
