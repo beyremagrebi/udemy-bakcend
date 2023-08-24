@@ -90,8 +90,8 @@ const invoicesConfigSchema = new Schema({
     closingTxtFR: { type: String, default: '' },
     footerFR: { type: String, default: '' }
   },
-  // 12 preférence bon commande
-  bonCommandePreferences: {
+  // 12 preférence inscription
+  inscriptionPreferences: {
     showMyName: { type: Boolean, default: true },
     introTxtEN: { type: String, default: '' },
     closingTxtEN: { type: String, default: '' },
@@ -114,6 +114,7 @@ const invoicesConfigSchema = new Schema({
     saleTermsFR: { type: String, default: '' },
   },
 
+  facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' },
   enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }
 }, { timestamps: true });
 

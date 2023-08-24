@@ -254,8 +254,7 @@ const updateInvoicesConfig = async (req, res, next) => {
         invoicesConfig.facturePreferences[key] = facturePreferences[key];
       }
     }
-    
-    
+
     const bonCommandePreferences = {
       showMyName: req.body['bonCommandePreferences.showMyName'],
       introTxtEN: req.body['bonCommandePreferences.introTxtEN'],
@@ -269,6 +268,23 @@ const updateInvoicesConfig = async (req, res, next) => {
     for (const key in bonCommandePreferences) {
       if ( bonCommandePreferences[key] !== undefined ) {
         invoicesConfig.bonCommandePreferences[key] = bonCommandePreferences[key];
+      }
+    }
+
+    
+    const inscriptionPreferences = {
+      showMyName: req.body['inscriptionPreferences.showMyName'],
+      introTxtEN: req.body['inscriptionPreferences.introTxtEN'],
+      closingTxtEN:req.body['inscriptionPreferences.closingTxtEN'],
+      footerEN: req.body['inscriptionPreferences.footerEN'],
+      introTxtFR: req.body['inscriptionPreferences.introTxtFR'],
+      closingTxtFR: req.body['inscriptionPreferences.closingTxtFR'],
+      footerFR: req.body['inscriptionPreferences.footerFR']
+    };
+
+    for (const key in inscriptionPreferences) {
+      if ( inscriptionPreferences[key] !== undefined ) {
+        invoicesConfig.inscriptionPreferences[key] = inscriptionPreferences[key];
       }
     }
 

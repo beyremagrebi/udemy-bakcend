@@ -75,6 +75,7 @@ const factureSchema = new Schema({
 
   notes: { type: String },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+  facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' },
   enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }
 }, { timestamps: true });
 

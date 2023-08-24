@@ -59,6 +59,14 @@
   "facturePreferences.introTxtFR": "string",
   "facturePreferences.closingTxtFR": "string",
   "facturePreferences.footerFR": "string",
+  
+  "inscriptionPreferences.showMyName": "boolean",
+  "inscriptionPreferences.introTxtEN": "string",
+  "inscriptionPreferences.closingTxtEN": "string",
+  "inscriptionPreferences.footerEN": "string",
+  "inscriptionPreferences.introTxtFR": "string",
+  "inscriptionPreferences.closingTxtFR": "string",
+  "inscriptionPreferences.footerFR": "string",
 
   "bonCommandePreferences.showMyName": "boolean",
   "bonCommandePreferences.introTxtEN": "string",

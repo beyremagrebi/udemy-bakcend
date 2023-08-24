@@ -28,7 +28,10 @@ const facilitySchema = new mongoose.Schema({
   subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
   //--------------------------------------------------------------End Resource Management
   invoicesConfigId: { type: mongoose.Types.ObjectId, ref: 'InvoicesConfig' },
-  enterpriseId:{type:mongoose.Types.ObjectId,ref:"Enterprise"}
+  factureIds: [{ type: mongoose.Types.ObjectId, ref: 'Facture' }],
+  inscriptionIds: [{ type: mongoose.Types.ObjectId, ref: 'Inscription' }],
+  devisIds: [{ type: mongoose.Types.ObjectId, ref: 'Devis'}],
+  enterpriseId:{type:mongoose.Types.ObjectId, ref:"Enterprise"}
 });
 
 const Facility = mongoose.model("Facility",facilitySchema,"facilities", { strict: false });
