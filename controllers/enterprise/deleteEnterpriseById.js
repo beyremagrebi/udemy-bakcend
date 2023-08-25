@@ -7,6 +7,7 @@ const { deleteFiles } = require("../../utils/fileUtils.js");
 const { cacheUpdate } = require("../cacheController.js");
 const { deletedUserFunction } = require("../user");
 const InvoicesConfig = require("../../models/InvoicesConfig.js");
+const Facility = require('../../models/Facility.js');
 
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /delete-enterprise/:id
@@ -34,8 +35,25 @@ module.exports = async (req, res, next) => {
       };
     });
 
-    // delete the enterprise invoices config
-    await InvoicesConfig.findOneAndDelete(enterprise.invoicesConfigId);
+    // delete the enterprise facilities...
+    enterprise.facilities.forEach( async (facilityId) => {
+      try {
+        // todo delete also the invoices config related to that facility...
+        const facility = await Facility.findById(facilityId);
+        const invoicesConfig = await InvoicesConfig.findById(facility.invoicesConfigId);
+        
+        facility.deleteOne();
+        invoicesConfig.deleteOne();
+        console.log(`delete facility id ${facility._id}`);
+        console.log(`delete invoices config id ${invoicesConfig._id}`);
+
+      } catch (error) {
+        console.log(error.message);
+      }
+    });
+
+    // TO-CHANGE: delete the enterprise invoices config
+    // await InvoicesConfig.findOneAndDelete(enterprise.invoicesConfigId);
 
     // delete the enterprise files folder in files...
     fs.rm(path.resolve('files', `enterprise-${enterprise._id}`), { recursive: true }, (err) => {

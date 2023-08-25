@@ -19,7 +19,8 @@ module.exports = async (req, res, next) => {
   
   let newEnterprise;
   let enterpriseAdmin;
-  let invoicesConfig;
+  const invoicesConfigs = [];
+  const facilities = [];
   const filesPaths = {}; // needs to be visible for both the try and catch blocks
 
   try {
@@ -87,30 +88,35 @@ module.exports = async (req, res, next) => {
 
 
 
-    // create the invoices config
-    invoicesConfig = new InvoicesConfig({ enterpriseId: newEnterprise._id });
     
-    await invoicesConfig.save();
     await enterpriseAdmin.save();
     //--------------------------------------------------------------------------- Start facility part
-    const facility = JSON.parse(req.body.facility);
-    console.log(req.body.facility);
-    // IF DONT WORK TRY facility = req.body.facility without json.parse
-    const facilitiesToInsert = facility.map(facilityData=>({
+    
+    const facilitiesToInsert = JSON.parse(req.body.facility).map(facilityData=>({
       name:facilityData.name,
       type:facilityData.type,
       enterpriseId:newEnterprise._id,
       users:[enterpriseAdmin._id]
-    }))
+    }));
+    
+    
+    for (const facility of facilitiesToInsert) {
 
-    const insertedFacilities = await Facility.insertMany(facilitiesToInsert);
-    // Extract facility IDs from the inserted facilities
-    const insertedFacilityIds = insertedFacilities.map(facility => facility._id);
+      const newFacility = new Facility(facility);
+      // create the invoices config
+      const invoicesConfig = new InvoicesConfig({ enterpriseId: newEnterprise._id, facilityId: newFacility._id });
+      await invoicesConfig.save();
+      newFacility.invoicesConfigId = invoicesConfig._id;
+      await newFacility.save();
+      facilities.push(newFacility);
+      invoicesConfigs.push(invoicesConfig);
+      newEnterprise.facilities.push(newFacility._id);
+
+    }
 
     // Update the enterprise and admin with the new facility IDs
-    newEnterprise.facilities.push(...insertedFacilityIds);
     await newEnterprise.save();
-    enterpriseAdmin.ownedFacilities.push(...insertedFacilityIds);
+    enterpriseAdmin.ownedFacilities.push(...facilities.map(facility => facility._id));
     await enterpriseAdmin.save();
    
     //---------------------------------------------------------------------------End facility part
@@ -119,7 +125,6 @@ module.exports = async (req, res, next) => {
     admin.addedEnterprises.push(newEnterprise._id);
     await admin.save();
     newEnterprise.enterpriseAdmin = enterpriseAdmin._id;
-    newEnterprise.invoicesConfigId = invoicesConfig._id;
     newEnterprise.save();
 
     // send email for the company and for company admin
@@ -188,7 +193,12 @@ module.exports = async (req, res, next) => {
     });
     if (newEnterprise !== undefined) newEnterprise.deleteOne();
     if (enterpriseAdmin !== undefined) enterpriseAdmin.deleteOne();
-    if (invoicesConfig !== undefined) invoicesConfig.deleteOne();
+    invoicesConfigs.forEach((invoicesConfig) => {
+      invoicesConfig.deleteOne();
+    });
+    facilities.forEach((facility) => {
+      facility.deleteOne();
+    });
     console.log(error);
     return res.status(500).json({
       message: error.message,
