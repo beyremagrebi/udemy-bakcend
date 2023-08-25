@@ -2,6 +2,7 @@ const { default: mongoose } = require('mongoose');
 const Enterprise = require('../models/Enterprise');
 const Facility = require('../models/Facility');
 const User = require('../models/User');
+const InvoicesConfig = require('../models/InvoicesConfig');
 
 
 exports.addFacility = async(req,res) =>{
@@ -23,6 +24,13 @@ exports.addFacility = async(req,res) =>{
             enterpriseId,
             users: [companyAdmin._id]
         });
+
+        // Test-me-----------------------------------------------------------------------------------------
+        const invoicesConfig = new InvoicesConfig({ enterpriseId, facilityId: newFacility._id });      //--
+        await invoicesConfig.save();                                                                   //--
+        newFacility.invoicesConfigId = invoicesConfig._id;                                             //--
+        //-------------------------------------------------------------------------------------------------
+
         const savedFacility = await newFacility.save();
         enterprise.facilities.push(savedFacility._id);
         await enterprise.save();
@@ -82,6 +90,7 @@ exports.deleteFacility = async(req,res) =>{
         }
         enterprise.facilities.pull(facility._id);
         await enterprise.save();
+        await InvoicesConfig.findOneAndDelete(facility.invoicesConfigId);
         await facility.deleteOne();
         res.status(200).json({message:"Facility deleted successfully"});
     } catch (error) {
