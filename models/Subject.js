@@ -11,6 +11,7 @@ const subjectSchema = new mongoose.Schema({
   enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
   specialities: [{ type: mongoose.Types.ObjectId, ref: "speciality" }],
   module: { type: mongoose.Types.ObjectId, ref: "module" },
+  usersAccess:[{type:mongoose.Types.ObjectId,ref:"User"}],
   departements: [{ type: mongoose.Types.ObjectId, ref: "departement"}],
 });
 

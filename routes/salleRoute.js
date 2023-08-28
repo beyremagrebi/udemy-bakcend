@@ -14,7 +14,7 @@ const route = require("express").Router();
 route.post("/create-salle",verifyToken, createSalle);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-sales/:departementId
-route.get("/get-sales/:departementId",verifyToken, getAllSallesByDepartement);
+route.get("/get-sales/:facilityId",verifyToken, getAllSallesByDepartement);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-salle/:id
 route.get("/get-salle/:id",verifyToken, getOneSalle);

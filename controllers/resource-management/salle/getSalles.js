@@ -5,6 +5,7 @@ const Departement = require("../../../models/Departement");
 const ErrorHandler = require("../../../utils/ErrorHandler");
 const Classe = require("../../../models/Classe.js");
 const User = require("../../../models/User");
+const Facility = require("../../../models/Facility");
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-sales/:departementId
 /**
@@ -19,15 +20,15 @@ const User = require("../../../models/User");
 exports.getAllSallesByDepartement = async (req, res, next) => {
     try {
       // Retrieve the departement from the database using the provided id
-      const departement = await Departement.findById(req.params.departementId);
-      if (!departement) {
+      const facility = await Facility.findById(req.params.facilityId);
+      if (!facility) {
         // If the departement is not found, return a 404 error
         return res.status(404).json({ message: "Departement not found" });
       }
   
       // Retrieve all salles in the departement from the database
       const salles = await Salle.find({
-        departement: req.params.departementId,
+        facilityId: req.params.facilityId,
       });
       // Respond with the retrieved salles
       res.status(200).json(salles);

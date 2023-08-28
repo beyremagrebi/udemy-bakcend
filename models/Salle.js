@@ -6,6 +6,7 @@ const salleSchema = new mongoose.Schema({
   blocName: { type: String },
   departement: { type: mongoose.Types.ObjectId, ref: "departement" },
   classes: [{ type: mongoose.Types.ObjectId, ref: "Classe" }],
+  facilityId:{ type: mongoose.Types.ObjectId, ref: "Facility" },
 });
 
 const salleModel = mongoose.model("salle", salleSchema, "salles", {
