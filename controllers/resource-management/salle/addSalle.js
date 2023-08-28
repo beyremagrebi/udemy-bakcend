@@ -69,14 +69,16 @@ exports.createSalle = async (req, res, next) => {
         }
   
         // Associate saved salles with their respective classes
-  
-        for (let i = 0; i < classes.length; i++) {
-          const classe = await Classe.findByIdAndUpdate(
-            classes[i],
-            { $push: { classrooms: salleIds } },
-            { new: true }
-          );
+        if (classes.length > 0){
+          for (let i = 0; i < classes.length; i++) {
+            const classe = await Classe.findByIdAndUpdate(
+              classes[i],
+              { $push: { classrooms: salleIds } },
+              { new: true }
+            );
+          }
         }
+        
   
         return res.status(201).json(savedSalles);
       } else {

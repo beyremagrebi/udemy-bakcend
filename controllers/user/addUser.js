@@ -160,22 +160,23 @@ exports.addResponsable = async (req, res, next) => {
     
     console.log(req.files)
     const userLogged = req.user;
-    var facility;
+    var facilityId;
     const files = req.files;
     for(const key in files){
       filesPaths[key] = (files[key]).map(file=>file.path);
     }
     if(userLogged.role === "company-admin"){
-      facility = req.query.facility;
+      facilityId = req.query.facility;
       if (!req.query.facility) {
         deleteFiles(filesPaths)
         return res.status(400).json({ message: "facilityId is required" });
     };
     const ownedFacilities = userLogged.ownedFacilities;
-    facility = req.query.facility
+    facilityId = req.query.facility
     const matchsIds = ownedFacilities.find(
-      (facility) => facility._id.toString() === facility
+      (facility) => facility._id.toString() === facilityId
     );
+
     if (!matchsIds) {
       deleteFiles(filesPaths)
       return res.status(400).json({
@@ -183,7 +184,7 @@ exports.addResponsable = async (req, res, next) => {
       });
     }
     }else{
-      facility = userLogged.facility;
+      facilityId = userLogged.facility;
     }
     
     // Check if email already exists
@@ -193,7 +194,7 @@ exports.addResponsable = async (req, res, next) => {
       deleteFiles(filesPaths)
       return res.status(400).json(response);
     }
-    const facilityExist = await Facility.findById(facility);
+    const facilityExist = await Facility.findById(facilityId);
     if(!facilityExist){
       deleteFiles(filesPaths)
       return res.status(404).json({message:"facility not found"})
@@ -237,7 +238,7 @@ exports.addResponsable = async (req, res, next) => {
       email,
       responsableType,
       // enterprise: entrepriseExists,
-      facility:facility,
+      facility:facilityId,
       password: hashedPassword,
       imageUrl:files && files['responsable.imageUrl'] && files['responsable.imageUrl'][0].filename,
       files:files && files['responsable.files'] && files['responsable.files'].map(file=>file.filename),
