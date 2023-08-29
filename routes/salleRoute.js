@@ -5,6 +5,7 @@ const {
   updateSalle,
   deleteClasseFromSalle,
   deleteSalle,
+  deleteSallee
 } = require("../controllers/resource-management/salle/index");
 const verifyToken = require("../middlewares/guardAuth");
 
@@ -35,5 +36,6 @@ route.delete(
   verifyToken,
   deleteSalle
 );
+route.delete("/delete-salle/:salleId",verifyToken,deleteSallee);
 
 module.exports = route;

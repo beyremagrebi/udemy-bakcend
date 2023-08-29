@@ -99,9 +99,9 @@ exports.createModules = async (req,res) =>{
       const level = await Level.findById(moduleData.level);
       const newModule = new _Module({
         name:moduleData.name,
-        credit:moduleData.credit,
+        credit:moduleData.credit, // todo total all credit of the matiers
         departementId:departement && departement._id,
-        coefficient:moduleData.coefficient,
+        coefficient:moduleData.coefficient, // todo total of all coficient of tha matiers
         levelId:level && level._id,
         facilityId:facilityExisit._id,
       });

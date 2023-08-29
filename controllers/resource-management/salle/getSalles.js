@@ -29,7 +29,7 @@ exports.getAllSallesByDepartement = async (req, res, next) => {
       // Retrieve all salles in the departement from the database
       const salles = await Salle.find({
         facilityId: req.params.facilityId,
-      });
+      }).populate("departement");
       // Respond with the retrieved salles
       res.status(200).json(salles);
     } catch (error) {
