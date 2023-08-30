@@ -108,6 +108,8 @@ exports.deleteClasseFromSalle = async (req, res, next) => {
       if(!salle){
         return res.status(404).json({message:"Salle not found"})
       };
+      const departement = await Departement.findById(salle.departement);
+      departement && departement.salles.pull(salle._id)
       salle && await salle.deleteOne();
       res.status(200).json({message:"Salle deleted successfully"})
     } catch (error) {

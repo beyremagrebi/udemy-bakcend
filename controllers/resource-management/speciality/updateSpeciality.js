@@ -16,18 +16,26 @@ exports.updateSpecialityById = async (req, res, next) => {
     // Extract specialityId from request parameters
     const {specialityId} = req.params
     try {
+        console.log(req.body)
+        const speciality = await Speciality.findById(specialityId);
+        if(!speciality){
+            return res.status(404).json({message:"Speciaality not found"})
+        }
+        if(req.body.departementId && req.body.departementId  !== speciality.departmentId){
+            const oldDepartement = await Departement.findById(speciality.departmentId);
+            oldDepartement.specialities.pull(speciality._id);
+            await oldDepartement.save();
+            const newDepartement = await Departement.findById(req.body.departementId);
+            newDepartement && newDepartement.specialities.push(speciality._id);
+            await newDepartement.save();
+            speciality.departmentId = newDepartement && newDepartement._id
+            await speciality.save();
+        }
         // Find and update speciality by ID using req.body
-       const specialitie = await Speciality.findByIdAndUpdate(specialityId,{
-           $set: req.body
-       },
-       {
-        new: true
-       }
-       )
+        await Speciality.findByIdAndUpdate(specialityId,req.body)
        // If speciality is found, return it. Otherwise, return error message.
-       specialitie 
-       ? res.status(200).json(specialitie) 
-       : res.status(404).json({message:"Speciality not found"})
+        
+       res.status(200).json({message:"Speciality updated successfully"}) 
     } catch (error) {
         // Return internal server error if there is an error
         console.log(error.message);

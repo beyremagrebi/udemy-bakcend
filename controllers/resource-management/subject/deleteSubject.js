@@ -7,7 +7,20 @@ const User = require("../../../models/User.js");
 const Speciality = require('../../../models/Speciality.js')
 const _Module = require('../../../models/_Module.js')
 const Departement = require("../../../models/Departement.js");
+const Facility = require("../../../models/Facility.js");
 
+
+async function removeSubjectReferences(subjectId){
+  try {
+    await _Module.updateMany({subjectId:subjectId},{$pull:{subjectId:subjectId}});
+    await Speciality.updateMany({subjects:subjectId},{$pull:{subjects:subjectId}});
+    await Departement.updateMany({subjects:subjectId},{$pull:{subjects:subjectId}});
+    await Facility.updateMany({subjects:subjectId},{$pull:{subjects:subjectId}});
+  } catch (error) {
+    console.error("Error removing departement references:", error);
+    throw error;
+  }
+}
 
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-subject/:matiereId
@@ -16,44 +29,13 @@ exports.deleteSubjectById = async (req, res, next) => {
     const subjectId = req.params["subjectId"];
   
     try {
-      // (todo : authorization part...)
-  
-      if(!mongoose.isValidObjectId(subjectId)) {
-        // if the sent id is not valid or if it does not exist in our documents of entreprises...
-        return res.status(400).json({message: 'invalid matiere id'});
-      }
-  
-      const subject = await Subject.findById(subjectId);
-      if(!subject) {
-        return res.status(400).json({message: 'invalid subject id'});
-      }
-  
-      // we should loop throw the diffirent classes that have a reference to this `subject` and delete that reference
-      const classesIds = subject['classes'];
-      for(const classeId of classesIds) {
-        const classe = await Classe.findById(classeId);
-        if(classe) {
-            classe['matiers'].pull(subjectId);
-            await classe.save();
-        }
-      }
-  
-      // we should loop throw the diffirent instructors that have a reference to this subject and delete that reference id
-      const instructorIds = subject['instructors'];
-      for(const instructorId of instructorIds) {
-        const instructor = await User.findById(instructorId);
-        if(instructor) {
-          instructor['subjects'].pull(subjectId);
-          await instructor.save();
-        }
-      }
-  
-      const { acknowledged, deletedCount } = await Subject.deleteOne({ '_id': subjectId });
-      if(acknowledged === true) {
-        return res.status(201).json({message: `matiere with id ${subjectId} deleted successfully`});
-      } else {
-        return res.status(400).json({message: `matiere with id ${subjectId} does not deleted`});
-      }
+    const subject = await Subject.findById(subjectId);
+    if(!subject){
+      return res.status(404).json({message:"Subject not found"})
+    };
+    await removeSubjectReferences(subjectId);
+    await subject.deleteOne();
+    res.status(200).json({message:"Subject is deleted successfully"})
   
     } catch (error) {
       console.log(error.message);

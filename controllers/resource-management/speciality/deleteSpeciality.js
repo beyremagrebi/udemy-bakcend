@@ -3,7 +3,26 @@ const Departement = require('../../../models/Departement.js')
 const Enterprise = require('../../../models/Enterprise.js')
 const Classe = require('../../../models/Classe.js');
 const Facility = require("../../../models/Facility.js");
+const Level = require("../../../models/Level.js");
+const Subject = require("../../../models/Subject.js");
 
+
+
+
+
+
+async function removeSpecialityReferences(specialitiId){
+  try {
+    await Level.updateMany({specility:specialitiId},{$unset:{specility:specialitiId}});
+    await Departement.updateMany({specialities:specialitiId},{$pull:{specialities:specialitiId}});
+    await Classe.updateMany({specialitie:specialitiId},{$unset:{specialitie:specialitiId}});
+    await Facility.updateMany({specialities:specialitiId},{$pull:{specialities:specialitiId}});
+    await Subject.updateMany({specialities:specialitiId},{$pull:{specialities:specialitiId}});
+  } catch (error) {
+    console.error("Error removing speciality references:", error);
+    throw error;
+  }
+}
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-speciality/:specialityId
 /**
  * Deletes a speciality by its ID
@@ -24,19 +43,9 @@ exports.deleteSpecialityById = async (req, res, next) => {
         if(!specialitie){
             return res.status(404).json({message:"Speciality not found"})
         }
-        // Find enterprise associated with speciality
-        const facility = await Facility.findById(specialitie.facilityId)
-       
-        const departement = await Departement.findById(specialitie.departmentId)
+      await removeSpecialityReferences(specialitiId);
       
-      // Delete speciality and remove it from department and enterprise
       await specialitie.deleteOne()
-      if(departement){
-        await departement.specialities.pull(specialitie._id)
-        await departement.save()
-      }
-     facility && await facility.specialities.pull(specialitie._id);
-     facility && await facility.save();
       // Return success message
       res.status(200).json({message:"Speciality deleted succcessfully"})
     } catch (error) {

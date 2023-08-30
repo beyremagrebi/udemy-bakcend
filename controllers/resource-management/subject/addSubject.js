@@ -226,7 +226,7 @@ exports.createSubjectss = async(req,res) =>{
       const classes = await Classe.find({_id:{$in:subjectData.classes}});
       const speciality = await Speciality.find({_id:{$in:subjectData.specialities}})
       const __module = await _Module.findById(subjectData.module);
-      const departements = await Speciality.find({_id:{$in:subjectData.departements}})
+      const departements = await Departement.find({_id:{$in:subjectData.departements}})
       let studentAccess=[];
       let instructorAccess=[];
       if (classes && facilityExisit.type === "centreDeFormation") {

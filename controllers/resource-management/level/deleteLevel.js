@@ -1,8 +1,28 @@
+const { default: mongoose } = require('mongoose');
 const Facility = require('../../../models/Facility.js');
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
+const Departement = require('../../../models/Departement.js');
+const _Module = require('../../../models/_Module.js');
+const Classe = require('../../../models/Classe.js');
 
 
+
+async function removeLevelReferences(levelId) {
+    try {
+      
+        await Facility.updateMany({ levels: levelId }, { $pull: { levels: levelId } });
+        await Departement.updateMany({ levels: levelId }, { $pull: { levels: levelId } });
+        await Speciality.updateMany({levels:levelId},{$pull:{levels:levelId}});
+
+        await _Module.updateMany({ levelId: levelId }, { $unset: { levelId: levelId } });
+        await Classe.updateMany({ level: levelId }, { $unset: { level: levelId } });
+
+    } catch (error) {
+        console.error("Error removing level references:", error);
+        throw error;
+    }
+}
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-level/:levelId
 /**
  * Delete a level by ID.
@@ -13,25 +33,20 @@ const Speciality = require('../../../models/Speciality.js')
  */
 
 exports.deleteLevelById = async (req, res, next) => {
-    const {levelId} = req.params;
+    const { levelId } = req.params;
     try {
         const level = await Level.findById(levelId);
-        if(!level){
-            return res.status(404).json({message:"Level not found"})
+        if (!level) {
+            return res.status(404).json({ message: "Level not found" });
         }
-        const facility = await Facility.findById(level.facilityId);
-        if(!facility){
-            return res.status(404).json({message:"Facility not found"})
-        }
-        facility.levels.pull(level._id);
-        await facility.save();
-        await level.deleteOne();
-        res.status(200).json({message:"Level deleted successfully"})
 
+        await removeLevelReferences(levelId); // Remove references
+
+        await Level.deleteOne({ _id: levelId });
+
+        res.status(200).json({ message: "Level deleted successfully" });
     } catch (error) {
-        // Log error message.
-        console.log(error.message);
-        // Return error response.
+        console.error(error.message);
         return res.status(500).json({ message: "Internal Server Error" });
     }
 };
