@@ -72,10 +72,20 @@ exports.updateModuleById = async (req, res, next) => {
       if(req.body.matiers && Array.isArray(req.body.matiers) && req.body.matiers.length > 1){
         const matiersToRemove = req.body.matiers[0];
         const matiersToAdd = req.body.matiers[1];
+
+        let totalRemovedCredit = 0;
+        let totalRemovedCoefficient = 0;
+        let totalAddedCredit = 0;
+        let totalAddedCoefficient = 0;
+      
+
+
         for(const matierId of matiersToRemove){
           moddule.subjectId.pull(matierId);
           const matier = await Subject.findById(matierId);;
           if(matier){
+            totalRemovedCredit += matier.credit;
+            totalRemovedCoefficient += matier.coeff;
             matier.module = null;
             await matier.save();
           }
@@ -84,10 +94,14 @@ exports.updateModuleById = async (req, res, next) => {
           moddule.subjectId.push(matierId);
           const matier = await Subject.findById(matierId);;
           if(matier){
+            totalAddedCredit += matier.credit;
+            totalAddedCoefficient += matier.coeff;
             matier.module = moddule._id;
             await matier.save();
           }
         }
+        moddule.credit += (totalAddedCredit - totalRemovedCredit);
+        moddule.coefficient += (totalAddedCoefficient - totalRemovedCoefficient);
         await moddule.save();
       }
 

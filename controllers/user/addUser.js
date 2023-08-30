@@ -320,8 +320,6 @@ exports.addResponsable = async (req, res, next) => {
               lastName: student.lastName,
               email: student.email,
               role: "student",
-              imageUrl: filesPaths && filesPaths['studentImage'] && filesPaths['studentImage'][0],
-              files: filesPaths && filesPaths['studentFiles'] && filesPaths['studentFiles'],
               password: hashedPassword,
               plainPassword: plainPassword,
               imageUrl:files && files['student.imageUrl'] && files['student.imageUrl'][0].filename,

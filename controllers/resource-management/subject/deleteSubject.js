@@ -35,6 +35,13 @@ exports.deleteSubjectById = async (req, res, next) => {
     };
     await removeSubjectReferences(subjectId);
     await subject.deleteOne();
+
+    const modulesToUpdate = await _Module.find({ subjectId: subjectId });
+    for (const moduleToUpdate of modulesToUpdate) {
+      moduleToUpdate.credit -= subject.credit;
+      moduleToUpdate.coefficient -= subject.coeff;
+      await moduleToUpdate.save();
+    }
     res.status(200).json({message:"Subject is deleted successfully"})
   
     } catch (error) {
