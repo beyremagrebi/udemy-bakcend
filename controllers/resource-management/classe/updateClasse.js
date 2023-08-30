@@ -21,7 +21,7 @@ exports.updateClasse = async (req, res, next) => {
       return res.status(404).json({ message: "Classe not found" });
     }
 
-    if (req.body.departement !== classe.departementId) {
+    if (req.body.departement && req.body.departement !== classe.departementId) {
       const oldDepartement = await Departement.findById(classe.departementId);
       oldDepartement.classes.pull(classe._id);
       await oldDepartement.save();
@@ -33,7 +33,7 @@ exports.updateClasse = async (req, res, next) => {
       await classe.save();
     }
 
-    if(req.body.specialitie !== classe.specialitie){
+    if(req.body.specialitie && req.body.specialitie  !== classe.specialitie){
       const oldSpecialitie = await Speciality.findById(classe.specialitie);
       oldSpecialitie.classes.pull(classe._id);
       await oldSpecialitie.save();
@@ -44,7 +44,7 @@ exports.updateClasse = async (req, res, next) => {
       await classe.save();
     }
 
-    if(req.body.level !== classe.level){
+    if(req.body.level && req.body.level !== classe.level){
       const oldLevel = await Level.findById(classe.level);
       oldLevel.classes.pull(classe._id);
       await oldLevel.save();
@@ -55,7 +55,7 @@ exports.updateClasse = async (req, res, next) => {
       await classe.save();
     }
 
-    if (req.body.students && Array.isArray(req.body.students)) {
+    if (req.body.students && Array.isArray(req.body.students) && req.body.students.length > 1) {
       const studentsToRemove = req.body.students[0]; // Array of student IDs to remove
       const studentsToAdd = req.body.students[1];    // Array of student IDs to add
     
@@ -95,7 +95,7 @@ exports.updateClasse = async (req, res, next) => {
       .status(200)
       .json({ message: "Update the classe with id " + req.params["classeId"] });
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     res.status(500).json({
       message: error.message,
     });

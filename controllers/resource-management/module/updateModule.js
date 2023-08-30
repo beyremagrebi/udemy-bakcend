@@ -46,7 +46,7 @@ exports.updateModuleById = async (req, res, next) => {
             await moddule.save();
         }
         // Similar logic for updating specialities array.
-        if (req.body.specialities && Array.isArray(req.body.specialities)) {
+        if (req.body.specialities && Array.isArray(req.body.specialities) && req.body.specialities.length > 1) {
           const specialitiesToRemove = req.body.specialities[0];
           const specialitiesToAdd = req.body.specialities[1];
 
@@ -69,7 +69,7 @@ exports.updateModuleById = async (req, res, next) => {
           }
           await moddule.save();
         }
-      if(req.body.matiers && Array.isArray(req.body.matiers)){
+      if(req.body.matiers && Array.isArray(req.body.matiers) && req.body.matiers.length > 1){
         const matiersToRemove = req.body.matiers[0];
         const matiersToAdd = req.body.matiers[1];
         for(const matierId of matiersToRemove){

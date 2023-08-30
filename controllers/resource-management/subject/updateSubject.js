@@ -31,7 +31,7 @@ exports.updateSubject = async (req, res, next) => {
         await subject.save();
       }
       
-      if(req.body.specialities && Array.isArray(req.body.specialities)){
+      if(req.body.specialities && Array.isArray(req.body.specialities) && req.body.specialities.length > 1){
         const specialitiesToRemove = req.body.specialities[0];
         const specialitiesToAdd = req.body.specialities[1];
         for(const specialityId of specialitiesToRemove){
@@ -52,7 +52,7 @@ exports.updateSubject = async (req, res, next) => {
         }
         await subject.save();
       }
-      if(req.body.departements && Array.isArray(req.body.departements)){
+      if(req.body.departements && Array.isArray(req.body.departements) && req.body.departements.length > 1){
         const departementsToRemove = req.body.departements[0];
         const departementsToAdd = req.body.departements[1];
         for(const departementId of departementsToRemove){
