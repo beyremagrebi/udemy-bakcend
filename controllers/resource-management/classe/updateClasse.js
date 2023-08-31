@@ -14,6 +14,7 @@ exports.updateClasse = async (req, res, next) => {
   const classeId = req.params["classeId"];
 
   try {
+    delete req.body.students;
     // (todo : authorization part...)
     console.log(req.body)
     const classe = await Classe.findById(classeId);
@@ -54,41 +55,35 @@ exports.updateClasse = async (req, res, next) => {
       classe.level = newLevel && newLevel._id;
       await classe.save();
     }
+    let studentsToDelete = req.body.studentsToDelete;
+    let studentsToAdd = req.body.studentsToAdd;
 
-    if (req.body.students && Array.isArray(req.body.students) && req.body.students.length > 1) {
-      const studentsToRemove = req.body.students[0]; // Array of student IDs to remove
-      const studentsToAdd = req.body.students[1];    // Array of student IDs to add
-    
-      // Remove students from the class's students array
-      for (const studentId of studentsToRemove) {
-        classe.students.pull(studentId);
-    
-        // Update the class for each student being removed
+    if(studentsToDelete && studentsToDelete.length > 0){
+      for(let studentId of studentsToDelete){
         const student = await User.findById(studentId);
-        if (student) {
-          student.classe = null; // Set to null or any default value indicating removal
+        if(student){
+          student.classe = null;
           await student.save();
+          classe.students.pull(student._id);
+          await classe.save();
         }
       }
-    
-      // Add students to the class's students array
-      for (const studentId of studentsToAdd) {
-        classe.students.push(studentId);
-    
-        // Update the class for each student being added
+    };
+
+
+
+
+    if(studentsToAdd && studentsToAdd.length > 0){
+      for(let studentId of studentsToAdd){
         const student = await User.findById(studentId);
-        if (student) {
-          student.classe = classe._id; // Set to the ID of the new class
+        if(student){
+          student.classe = classe._id;
           await student.save();
+          classe.students.push(student._id);
+          await classe.save();
         }
       }
-    
-      // Save the changes to the class and the student lists
-      await classe.save();
     }
-
-
-
     await Classe.findByIdAndUpdate(classeId, req.body);
 
     res

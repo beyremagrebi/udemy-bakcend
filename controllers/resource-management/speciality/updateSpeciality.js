@@ -21,8 +21,8 @@ exports.updateSpecialityById = async (req, res, next) => {
         if(!speciality){
             return res.status(404).json({message:"Speciaality not found"})
         }
-        if(req.body.departementId && req.body.departementId  !== speciality.departmentId){
-            const oldDepartement = await Departement.findById(speciality.departmentId);
+        if(req.body.departementId && req.body.departementId  !== speciality.departementId){
+            const oldDepartement = await Departement.findById(speciality.departementId);
             oldDepartement.specialities.pull(speciality._id);
             await oldDepartement.save();
             const newDepartement = await Departement.findById(req.body.departementId);
