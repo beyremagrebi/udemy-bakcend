@@ -56,7 +56,7 @@ exports.addSpecialities = async (req, res, next) => {
             const speciality = new Speciality({
                 name: specialityData.name,
                 facilityId:facility._id,
-                departmentId:departementFind && departementFind._id
+                departementId:departementFind && departementFind._id
             });
             // speciality.departmentId = departementFind && departementFind._id;
             if(departementFind){

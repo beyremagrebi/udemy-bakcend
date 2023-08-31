@@ -28,7 +28,7 @@ exports.updateSpecialityById = async (req, res, next) => {
             const newDepartement = await Departement.findById(req.body.departementId);
             newDepartement && newDepartement.specialities.push(speciality._id);
             await newDepartement.save();
-            speciality.departmentId = newDepartement && newDepartement._id
+            speciality.departementId = newDepartement && newDepartement._id
             await speciality.save();
         }
         // Find and update speciality by ID using req.body
