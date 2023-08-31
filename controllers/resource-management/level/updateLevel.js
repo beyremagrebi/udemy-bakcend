@@ -1,5 +1,6 @@
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
+const Departement = require('../../../models/Departement')
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-level/:levelId
@@ -15,9 +16,32 @@ exports.updateLevelById = async (req, res, next) => {
         // Extract level ID from request parameters.
         const levelId = req.params.levelId;
         // Extract updated level from request body.
-        const level = req.body;
+       const level = await Level.findById(levelId);
+       if(!level){
+        return res.status(404).json({message:"Level not found"})
+       }
+       if(req.body.departement && req.body.departement !== level.departementId){
+        const oldDepartement = await Departement.findById(level.departementId);
+        oldDepartement.levels.pull(level._id);
+        await oldDepartement.save();
+        const newDepartement = await Departement.findById(req.body.departement);
+        newDepartement && newDepartement.levels.push(level._id);
+        await newDepartement.save();
+        level.departementId = newDepartement && newDepartement._id
+        await level.save();
+       }
+       if(req.body.speciality && req.body.speciality !== level.specility){
+        const oldSpeciality = await Speciality.findById(level.specility);
+        oldSpeciality.levels.pull(level._id);
+        await oldSpeciality.save();
+        const newSpeciality = await Speciality.findById(req.body.speciality);
+        newSpeciality && newSpeciality.levels.push(level._id);
+        await newSpeciality.save();
+        level.specility = newSpeciality && newSpeciality._id
+        await level.save();
+       }
         // Update level in database.
-        await Level.findByIdAndUpdate(levelId, level);
+        await Level.findByIdAndUpdate(levelId, req.body);
         // Return success message.
         res.status(200).json({ message: `level with id ${levelId} updated successfully...`});
 

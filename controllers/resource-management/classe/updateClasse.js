@@ -11,35 +11,97 @@ const Departement = require('../../../models/Departement')
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classeId
 exports.updateClasse = async (req, res, next) => {
-    const classeId = req.params["classeId"];
-  
-    try {
-      // (todo : authorization part...)
-  
-      if (
-        !mongoose.isValidObjectId(classeId) ||
-        !(await Classe.findById(classeId))
-      ) {
-        // if the sent id is not valid or if it does not exist in our documents of classe...
-        return res.status(400).json({ message: "invalid classe id" });
-      }
-  
-      delete req.body["students"];
-      delete req.body["matiers"];
-      delete req.body["enterpriseId"];
-  
-      await Classe.findByIdAndUpdate(classeId, req.body);
-  
-      res
-        .status(200)
-        .json({ message: "update the classe with id " + req.params["classeId"] });
-    } catch (error) {
-      console.log(error.message);
-      res.status(500).json({
-        message: error.message,
-      });
+  const classeId = req.params["classeId"];
+
+  try {
+    // (todo : authorization part...)
+    console.log(req.body)
+    const classe = await Classe.findById(classeId);
+    if (!classe) {
+      return res.status(404).json({ message: "Classe not found" });
     }
-  };
+
+    if (req.body.departement && req.body.departement !== classe.departementId) {
+      const oldDepartement = await Departement.findById(classe.departementId);
+      oldDepartement.classes.pull(classe._id);
+      await oldDepartement.save();
+    
+      const newDepartement = await Departement.findById(req.body.departement);
+      newDepartement && newDepartement.classes.push(classe._id);
+     newDepartement && await newDepartement.save();
+      classe.departementId =newDepartement && newDepartement._id;
+      await classe.save();
+    }
+
+    if(req.body.specialitie && req.body.specialitie  !== classe.specialitie){
+      const oldSpecialitie = await Speciality.findById(classe.specialitie);
+      oldSpecialitie.classes.pull(classe._id);
+      await oldSpecialitie.save();
+      const newSpecialitie = await Speciality.findById(req.body.specialitie);
+      newSpecialitie && newSpecialitie.classes.push(classe._id);
+     newSpecialitie && await newSpecialitie.save();
+      classe.specialitie = newSpecialitie && newSpecialitie._id;
+      await classe.save();
+    }
+
+    if(req.body.level && req.body.level !== classe.level){
+      const oldLevel = await Level.findById(classe.level);
+      oldLevel.classes.pull(classe._id);
+      await oldLevel.save();
+      const newLevel = await Level.findById(req.body.level);
+      newLevel && newLevel.classes.push(classe._id);
+      newLevel && await newLevel.save();
+      classe.level = newLevel && newLevel._id;
+      await classe.save();
+    }
+
+    if (req.body.students && Array.isArray(req.body.students) && req.body.students.length > 1) {
+      const studentsToRemove = req.body.students[0]; // Array of student IDs to remove
+      const studentsToAdd = req.body.students[1];    // Array of student IDs to add
+    
+      // Remove students from the class's students array
+      for (const studentId of studentsToRemove) {
+        classe.students.pull(studentId);
+    
+        // Update the class for each student being removed
+        const student = await User.findById(studentId);
+        if (student) {
+          student.classe = null; // Set to null or any default value indicating removal
+          await student.save();
+        }
+      }
+    
+      // Add students to the class's students array
+      for (const studentId of studentsToAdd) {
+        classe.students.push(studentId);
+    
+        // Update the class for each student being added
+        const student = await User.findById(studentId);
+        if (student) {
+          student.classe = classe._id; // Set to the ID of the new class
+          await student.save();
+        }
+      }
+    
+      // Save the changes to the class and the student lists
+      await classe.save();
+    }
+
+
+
+    await Classe.findByIdAndUpdate(classeId, req.body);
+
+    res
+      .status(200)
+      .json({ message: "Update the classe with id " + req.params["classeId"] });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 
   
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-subjects-to-classe/:classId

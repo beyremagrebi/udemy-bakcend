@@ -97,11 +97,13 @@ exports.createModules = async (req,res) =>{
       const matiers = await Subject.find({_id:{$in:moduleData.matiers}});
       const specialities = await Speciality.find({_id:{$in:moduleData.specialities}})
       const level = await Level.findById(moduleData.level);
+      const totalCredit = matiers ? matiers.reduce((total, matier) => total + matier.credit, 0) : 0;
+      const totalCoefficient = matiers ? matiers.reduce((total, matier) => total + matier.coeff, 0) : 0; 
       const newModule = new _Module({
         name:moduleData.name,
-        credit:moduleData.credit, // todo total all credit of the matiers
+        credit:totalCredit || 0, // todo total all credit of the matiers
         departementId:departement && departement._id,
-        coefficient:moduleData.coefficient, // todo total of all coficient of tha matiers
+        coefficient:totalCoefficient || 0, // todo total of all coficient of tha matiers
         levelId:level && level._id,
         facilityId:facilityExisit._id,
       });
