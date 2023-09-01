@@ -30,11 +30,6 @@ exports.updateSubject = async (req, res, next) => {
         subject.module = newModule && newModule._id;
         await subject.save();
       }
-      
-
-
-
-
       let specialitiesToDelete = req.body.specialitiesToDelete;
       let specialitiesToAdd = req.body.specialitiesToAdd;
 
@@ -85,6 +80,35 @@ exports.updateSubject = async (req, res, next) => {
           await subject.save();
         }
       }
+        // Calculate the differences
+        let creditDifference;
+        let coefficientDifference;
+        const credit = req.body.credit;
+        const coeff = req.body.coeff;
+
+        if (credit !== undefined) {
+          creditDifference = credit - subject.credit;
+          subject.credit = credit;
+          await subject.save();
+        }
+
+        if (coeff !== undefined) {
+          coefficientDifference = coeff - subject.coeff;
+          subject.coeff = coeff;
+          await subject.save();
+        }
+
+        // Update modules that reference the subject
+        const modulesToUpdate = await _Module.find({ subjectId: subjectId });
+        for (const moduleToUpdate of modulesToUpdate) {
+          if(creditDifference !== undefined){
+          moduleToUpdate.credit += creditDifference;
+          }
+          if(coeff !== undefined){
+            moduleToUpdate.coefficient += coefficientDifference;
+          }
+          await moduleToUpdate.save();
+        }
 
       // if(req.body.specialities && Array.isArray(req.body.specialities) && req.body.specialities.length > 1){
       //   const specialitiesToRemove = req.body.specialities[0];
