@@ -93,7 +93,7 @@ exports.updateModuleById = async (req, res, next) => {
               moddule.specialities.push(classe.specialitie);
               moddule.levelId = classe.level;
               let existingIds = moddule.departementId.map((mod)=>mod._id);
-              if(xistingIds === classe.departementId){
+              if(existingIds === classe.departementId){
                 continue;
               }
               moddule.departementId.push(classe.departementId);
