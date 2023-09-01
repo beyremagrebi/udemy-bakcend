@@ -247,6 +247,11 @@ exports.createSubjectss = async(req,res) =>{
           instructors: instructorAccess,
         },
       });
+      if(__module){
+        __module.coefficient = __module.coefficient + subject.coeff;
+        __module.credit = __module.credit + subject.credit;
+        await __module.save();
+      }
       __module && __module.subjectId.push(subject._id);
       __module && await __module.save();
      
