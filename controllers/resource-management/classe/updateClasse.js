@@ -47,8 +47,8 @@ exports.updateClasse = async (req, res, next) => {
 
     if(req.body.level && req.body.level !== classe.level){
       const oldLevel = await Level.findById(classe.level);
-      oldLevel.classes.pull(classe._id);
-      await oldLevel.save();
+     oldLevel && oldLevel.classes.pull(classe._id);
+     oldLevel && await oldLevel.save();
       const newLevel = await Level.findById(req.body.level);
       newLevel && newLevel.classes.push(classe._id);
       newLevel && await newLevel.save();

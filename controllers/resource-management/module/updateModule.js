@@ -81,7 +81,7 @@ exports.updateModuleById = async (req, res, next) => {
               await classe.save();
               moddule.specialities.pull(classe.specialitie);
               moddule.levelId = null;
-              moddule.departementId = null;
+              moddule.departementId.pull(classe.departementId);
               await moddule.save();
             }
           }
@@ -92,7 +92,11 @@ exports.updateModuleById = async (req, res, next) => {
             if(classe){
               moddule.specialities.push(classe.specialitie);
               moddule.levelId = classe.level;
-              moddule.departementId = classe.departementId;
+              let existingIds = moddule.departementId.map((mod)=>mod._id);
+              if(esse.departementId){
+                continue;xistingIds === cla
+              }
+              moddule.departementId.push(classe.departementId);
               await moddule.save();
             }
           }
