@@ -68,6 +68,7 @@ exports.addModules = async (req, res, next) => {
 exports.createModules = async (req,res) =>{
   const modules = req.body;
   try {
+    console.log(req.body)
     const user = req.user;
     let facilityId;
 
@@ -101,6 +102,10 @@ exports.createModules = async (req,res) =>{
       // const level = await Level.findById(moduleData.level);
       const totalCredit = matiers ? matiers.reduce((total, matier) => total + matier.credit, 0) : 0;
       const totalCoefficient = matiers ? matiers.reduce((total, matier) => total + matier.coeff, 0) : 0; 
+      const specialityIds = classes && classes.map(cls => cls.specialitie);
+      const departementIds = classes && classes.map(cls=>cls.departementId);
+      const levelIds = classes && classes.map(cls=>cls.level.toString());
+      console.log("this is level :",levelIds)
       const newModule = new _Module({
         name:moduleData.name,
         credit:totalCredit || 0, // todo total all credit of the matiers
@@ -109,11 +114,23 @@ exports.createModules = async (req,res) =>{
         // levelId:classe.level,
         // specialities:classe.specialitie,
         facilityId:facilityExisit._id,
+        levelId:[...levelIds],
+        departementId:[...departementIds],
+        specialities:[...specialityIds]
       });
-      newModule.levelId = classes && classes.map(cls=>cls.level);
-      newModule.departementId = classes && classes.map(cls=>cls.departementId);
-      newModule.specialities.push(classes && classes.map(cls=>cls.specialitie));
-      // newModule.subjectId = matiers && matiers.map(mtr=>mtr._id);
+      // newModule.levelId = classes && classes.map(cls=>cls.level);
+      // newModule.departementId = classes && classes.map(cls=>cls.departementId);
+      
+      // newModule.specialities.push(classes && classes.map(cls=>cls.specialitie));
+      // console.log(specialityIds);
+      // newModule.specialities.push(...specialityIds);
+      newModule.subjectId = matiers && matiers.map(mtr=>mtr._id);
+      // if(classes){
+      //   for(const cls of classes){
+      //     newModule.specialities.push(cls.specialitie)
+      //   }
+      // }
+      // newModule.classes.push(classes && classes.map(cls=>cls._id));
       // newModule.specialities = specialities && specialities.map(spec=>spec._id);
       // if(specialities){
       //   for(const spec of specialities){
