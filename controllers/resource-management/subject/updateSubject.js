@@ -61,6 +61,30 @@ exports.updateSubject = async (req, res, next) => {
         }
       }
 
+      let departementsToAdd = req.body.departementsToAdd;
+      let departementsToDelete = req.body.departementsToDelete;
+      if(departementsToDelete && departementsToDelete.length > 0){
+        for(const departementId of departementsToDelete){
+          subject.departements.pull(departementId);
+          const departement = await Departement.findById(departementId);
+          if(departement){
+            departement.subjects.pull(subject._id);
+            await departement.save();
+          }
+          await subject.save();
+        }
+      }
+      if(departementsToAdd && departementsToAdd.length > 0){
+        for(const departementId of departementsToAdd){
+          subject.departements.push(departementId);
+          const departement = await Departement.findById(departementId);
+          if(departement){
+            departement.subjects.push(subject._id);
+            await departement.save();
+          }
+          await subject.save();
+        }
+      }
 
       // if(req.body.specialities && Array.isArray(req.body.specialities) && req.body.specialities.length > 1){
       //   const specialitiesToRemove = req.body.specialities[0];
