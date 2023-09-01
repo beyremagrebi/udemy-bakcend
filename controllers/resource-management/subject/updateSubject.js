@@ -109,49 +109,6 @@ exports.updateSubject = async (req, res, next) => {
           }
           await moduleToUpdate.save();
         }
-
-      // if(req.body.specialities && Array.isArray(req.body.specialities) && req.body.specialities.length > 1){
-      //   const specialitiesToRemove = req.body.specialities[0];
-      //   const specialitiesToAdd = req.body.specialities[1];
-      //   for(const specialityId of specialitiesToRemove){
-      //     subject.specialities.pull(specialityId);
-      //     const speciality = await Speciality.findById(specialityId);
-      //     if(speciality){
-      //       speciality.subjects.pull(subject._id);
-      //       await speciality.save();
-      //     }
-      //   }
-      //   for(const specialityId of specialitiesToAdd){
-      //     subject.specialities.push(specialityId);
-      //     const speciality = await Speciality.findById(specialityId);
-      //     if(speciality){
-      //       speciality.subjects.push(subject._id);
-      //       await speciality.save();
-      //     }
-      //   }
-      //   await subject.save();
-      // }
-      // if(req.body.departements && Array.isArray(req.body.departements) && req.body.departements.length > 1){
-      //   const departementsToRemove = req.body.departements[0];
-      //   const departementsToAdd = req.body.departements[1];
-      //   for(const departementId of departementsToRemove){
-      //     subject.departements.pull(departementId);
-      //     const departement = await Departement.findById(departementId);
-      //     if(departement){
-      //       departement.subjects.pull(subject._id);
-      //       await departement.save();
-      //     }
-      //   }
-      //   for(const departementId of departementsToAdd){
-      //     subject.departements.push(departementId);
-      //     const departement = await Departement.findById(departementId);
-      //     if(departement){
-      //       departement.subjects.push(subject._id);
-      //       await departement.save();
-      //     }
-      //   }
-      //   await subject.save();
-      // }
       await Subject.findByIdAndUpdate(subjectId,req.body);
 
       res.status(200).json({ message: `subject with id ${subjectId} updated successfully...`});

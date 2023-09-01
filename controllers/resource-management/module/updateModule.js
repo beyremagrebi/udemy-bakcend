@@ -26,51 +26,7 @@ exports.updateModuleById = async (req, res, next) => {
         if(!moddule){
           return res.status(404).json({message:"Module not found"})
         }
-        // if(req.body.departement && req.body.departement !== moddule.departementId){
-        //     const oldDepartement = await Departement.findById(moddule.departementId);
-        //     oldDepartement.modules.pull(moduleId);
-        //     await oldDepartement.save();
-        //     const newDepartement = await Departement.findById(req.body.departement);
-        //     newDepartement && newDepartement.modules.push(moduleId);
-        //     await newDepartement.save();
-        //     moddule.departementId = newDepartement && newDepartement._id
-        //     await moddule.save();
-        // }
-        // if(req.body.level && req.body.level !== moddule.levelId){
-        //     const oldLevel = await Level.findById(moddule.levelId);
-        //     oldLevel.modules.pull(moduleId);
-        //     await oldLevel.save();
-        //     const newLevel = await Level.findById(req.body.level);
-        //     newLevel && newLevel.modules.push(moduleId);
-        //     await newLevel.save();
-        //     moddule.levelId = newLevel && newLevel._id
-        //     await moddule.save();
-        // }
-        // // Similar logic for updating specialities array.
-        // if (req.body.specialities && Array.isArray(req.body.specialities) && req.body.specialities.length > 1) {
-        //   const specialitiesToRemove = req.body.specialities[0];
-        //   const specialitiesToAdd = req.body.specialities[1];
-
-        //   for(const specialityId of specialitiesToRemove){
-        //     moddule.specialities.pull(specialityId);
-        //     const speciality = await Speciality.findById(specialityId);
-        //     if(speciality){
-        //       speciality.modules.pull(moddule._id);
-        //       await speciality.save();
-        //     }
-        //   }
-
-        //   for(const specialityiId of specialitiesToAdd){
-        //     moddule.specialities.push(specialityiId);
-        //     const speciality = await Speciality.findById(specialityiId);
-        //     if(speciality){
-        //       speciality.modules.push(moddule._id);
-        //       await speciality.save();
-        //     }
-        //   }
-        //   await moddule.save();
-        // }
-
+       
         let classesToDelete = req.body.classesToDelete;
         let classesToAdd = req.body.classesToAdd;
         if(classesToDelete && classesToDelete.length > 0){
