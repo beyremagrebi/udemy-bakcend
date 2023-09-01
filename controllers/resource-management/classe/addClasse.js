@@ -344,7 +344,7 @@ exports.createClasses = async(req,res,next) =>{
         name:classeData.name,
         abilityMaximum:classeData.abilityMaximum,
         year:classeData.year,
-        level:level._id,
+        level:level && level._id,
         specialitie:specialitie && specialitie._id,
         facilityId:facilityExisit._id,
         departementId: departement && departement._id
