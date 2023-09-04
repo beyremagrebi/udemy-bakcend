@@ -1,6 +1,7 @@
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
-const Departement = require('../../../models/Departement')
+const Departement = require('../../../models/Departement');
+const { globalFunction } = require('../resourseHelp.js');
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-level/:levelId
@@ -45,6 +46,12 @@ exports.updateLevelById = async (req, res, next) => {
         await newSpeciality.save();
         level.specility = newSpeciality && newSpeciality._id
         await level.save();
+       }
+       if(req.body.name){
+        const validateName = await globalFunction({levelName:req.body.name});
+        if(!validateName){
+            return res.status(400).json({message:"this name already used"})
+        }
        }
         // Update level in database.
         await Level.findByIdAndUpdate(levelId, req.body);

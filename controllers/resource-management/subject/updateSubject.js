@@ -7,6 +7,7 @@ const User = require("../../../models/User.js");
 const Speciality = require('../../../models/Speciality.js')
 const _Module = require('../../../models/_Module.js')
 const Departement = require("../../../models/Departement.js");
+const { globalFunction } = require("../resourseHelp.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-subject/:subjectId
@@ -108,6 +109,12 @@ exports.updateSubject = async (req, res, next) => {
             moduleToUpdate.coefficient += coefficientDifference;
           }
           await moduleToUpdate.save();
+        }
+        if(req.body.name){
+          const validateName = await globalFunction({subjectName:req.body.name});
+          if(!validateName){
+            return res.status(400).json({message:"this name already used"})
+          }
         }
       await Subject.findByIdAndUpdate(subjectId,req.body);
 

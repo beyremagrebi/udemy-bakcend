@@ -7,7 +7,8 @@ const User = require("../../../models/User");
 const Chat = require("../../../models/Chat");
 const Speciality = require("../../../models/Speciality");
 const Level = require("../../../models/Level");
-const Departement = require('../../../models/Departement')
+const Departement = require('../../../models/Departement');
+const { globalFunction } = require("../resourseHelp");
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classeId
 exports.updateClasse = async (req, res, next) => {
@@ -83,6 +84,12 @@ exports.updateClasse = async (req, res, next) => {
           await classe.save();
         }
       }
+    }
+    if(req.body.name) {
+     const validateName = await globalFunction({classeName:req.body.name});
+     if(!validateName){
+      return res.status(400).json({message:"this name already used"})
+     }
     }
     await Classe.findByIdAndUpdate(classeId, req.body);
 

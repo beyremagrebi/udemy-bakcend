@@ -3,6 +3,7 @@ const Facility = require('../../../models/Facility.js');
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
 const Departement = require("../../../models/Departement.js");
+const { globalFunction } = require('../resourseHelp.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-levels
 /**
@@ -41,6 +42,11 @@ exports.addLevels = async (req, res, next) => {
 
         // Get levels array from request body
         const levels = req.body;
+        const levelName = levels.map(level=>level.name);
+        const validateName = await globalFunction(levelName);
+        if(!validateName){
+            return res.status(400).json({message:"this name already used"})
+        }
         // const speciality = await Speciality.findById(req.params.speciality)
         
         // data validation loop...

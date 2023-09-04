@@ -5,6 +5,7 @@ const Subject = require('../../../models/Subject')
 const Speciality = require('../../../models/Speciality')
 const Departement = require('../../../models/Departement');
 const Classe = require("../../../models/Classe");
+const { globalFunction } = require("../resourseHelp");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-module/:moduleId
@@ -36,7 +37,7 @@ exports.updateModuleById = async (req, res, next) => {
               moddule.specialities.pull(classe.specialitie);
               await classe.save();
               moddule.specialities.pull(classe.specialitie);
-              moddule.levelId = null;
+              moddule.levelId.pull(classe.level);
               moddule.departementId.pull(classe.departementId);
               await moddule.save();
             }
@@ -47,11 +48,11 @@ exports.updateModuleById = async (req, res, next) => {
             const classe = await Classe.findById(classeId);
             if(classe){
               moddule.specialities.push(classe.specialitie);
-              moddule.levelId = classe.level;
-              let existingIds = moddule.departementId.map((mod)=>mod._id);
-              if(existingIds === classe.departementId){
-                continue;
-              }
+              moddule.levelId.push(classe.level);
+              const existingIds = moddule.departementId.map((mod) => mod._id);
+                if (existingIds.includes(classe.departementId)) {
+                  continue;
+                }
               moddule.departementId.push(classe.departementId);
               await moddule.save();
             }
@@ -130,6 +131,12 @@ exports.updateModuleById = async (req, res, next) => {
       // }
 
       // Update the module in the database.
+      if(req.body.name){
+        const validateName = await globalFunction({moduleName:req.body.name});
+        if(!validateName){
+          return res.status(400).json({message:"this name already used"})
+        }
+      }
         await _Module.findByIdAndUpdate(moduleId, req.body);
       // Respond with a success message.
         res.status(200).json({ message: `module with id ${moduleId} updated successfully...`});

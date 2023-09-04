@@ -6,6 +6,7 @@ const Speciality = require("../../../models/Speciality");
 const Departement = require("../../../models/Departement");
 const Facility = require("../../../models/Facility");
 const Classe = require("../../../models/Classe");
+const { globalFunction } = require("../resourseHelp");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-modules
 /**
@@ -27,6 +28,11 @@ exports.addModules = async (req, res, next) => {
     }
     // Extract modules array from request body
     const modules = req.body;
+    const moduleName = modules.map(modulee=>modulee.name);
+    const validateName = await globalFunction(moduleName);
+    if(!validateName){
+      return res.status(400).json({message:"this name already used"})
+    }
 
     // Data validation loop
     if (!modules || !Array.isArray(modules) || modules.length === 0) {

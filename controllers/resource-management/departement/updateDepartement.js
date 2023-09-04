@@ -4,6 +4,7 @@ const ErrorHandler = require("../../../utils/ErrorHandler");
 const Salle = require("../../../models/Salle");
 const Enterprise = require("../../../models/Enterprise");
 const User = require("../../../models/User");
+const { globalFunction } = require("../resourseHelp");
 
 /**
  * Updates a department by its ID
@@ -28,6 +29,12 @@ exports.updateDepartement = async (req, res, next) => {
       //   return res.status(401).json({ message: "unauthorized" });
       // }
       // Update the department with the given ID
+      if(req.body.name){
+        const validateName = await globalFunction({departementName:req.body.name});
+        if(!validateName){
+          return res.status(400).json({message:"this name already used"})
+        }
+      }
       const updateDepartement = await Departement.findByIdAndUpdate(
         id,
         { $set: req.body },

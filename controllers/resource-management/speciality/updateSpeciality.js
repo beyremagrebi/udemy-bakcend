@@ -1,7 +1,8 @@
 const Speciality = require("../../../models/Speciality.js");
 const Departement = require('../../../models/Departement.js')
 const Enterprise = require('../../../models/Enterprise.js')
-const Classe = require('../../../models/Classe.js')
+const Classe = require('../../../models/Classe.js');
+const { globalFunction } = require("../resourseHelp.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-speciality/:specialityId
@@ -30,6 +31,12 @@ exports.updateSpecialityById = async (req, res, next) => {
             await newDepartement.save();
             speciality.departementId = newDepartement && newDepartement._id
             await speciality.save();
+        }
+        if(req.body.name){
+            const validateName = await globalFunction({specialityName:req.body.name});
+            if(!validateName){
+                return res.status(400).json({message:"this name already used"})
+            }
         }
         // Find and update speciality by ID using req.body
         await Speciality.findByIdAndUpdate(specialityId,req.body)

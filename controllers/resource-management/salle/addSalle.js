@@ -6,6 +6,7 @@ const ErrorHandler = require("../../../utils/ErrorHandler");
 const Classe = require("../../../models/Classe.js");
 const User = require("../../../models/User");
 const Facility = require("../../../models/Facility");
+const { globalFunction } = require("../resourseHelp");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-salle
@@ -22,6 +23,11 @@ exports.createSalle = async (req, res, next) => {
     const salles = Array.isArray(req.body) ? req.body : req.body.salles;
   
     try {
+      const salleName = salles.map(salle=>salle.name);
+      const validateName = await globalFunction(salleName);
+      if(!validateName){
+        return res.status(400).json({message:"this name already used"})
+      }
       const userLogged = req.user;
         let facilityId;
         if(userLogged.role === "company-admin"){

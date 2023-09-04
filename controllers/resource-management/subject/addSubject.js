@@ -8,6 +8,7 @@ const Speciality = require("../../../models/Speciality.js");
 const _Module = require("../../../models/_Module.js");
 const Departement = require("../../../models/Departement.js");
 const Facility = require("../../../models/Facility.js");
+const { globalFunction } = require("../resourseHelp.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
 /**
@@ -197,6 +198,11 @@ exports.addSubjects = async (req, res, next) => {
 exports.createSubjectss = async(req,res) =>{
   const subjects = req.body;
   try {
+    const subjectName = subjects.map(sub=>sub.name);
+    const validateName = await globalFunction(subjectName);
+    if(!validateName){
+      return res.status(400).json({message:"this name already used"})
+    }
     const user = req.user;
     let facilityId;
 

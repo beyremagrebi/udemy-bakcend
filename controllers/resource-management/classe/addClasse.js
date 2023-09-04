@@ -10,6 +10,7 @@ const Level = require("../../../models/Level");
 const Departement = require("../../../models/Departement");
 const Facility = require("../../../models/Facility");
 const Subject = require("../../../models/Subject");
+const { globalFunction } = require("../resourseHelp");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-classe ( to be deleted )
 // exports.addClasse = async (req, res, next) => {
@@ -288,7 +289,6 @@ exports.addClasses = async (req, res, next) => {
     });
   }
 };
-
 /**
  * @description Adds classes to the database
  * @async
@@ -301,6 +301,11 @@ exports.addClasses = async (req, res, next) => {
 exports.createClasses = async(req,res,next) =>{
   const classes = req.body;
   try {
+    const classeName = classes.map((classe)=>classe.name);
+    const validate = await globalFunction(classeName);
+    if(!validate){
+      return res.status(400).json({message:`this name already used in Classe Model`})
+    };
     const user = req.user;
     let facilityId;
 
