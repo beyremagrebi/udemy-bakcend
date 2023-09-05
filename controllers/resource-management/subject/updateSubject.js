@@ -11,7 +11,7 @@ const { globalFunction } = require("../resourseHelp.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-subject/:subjectId
-exports.updateSubject = async (req, res, next) => {
+exports.updateSubjectaaa = async (req, res, next) => {
   
     const subjectId = req.params["subjectId"];
   
@@ -131,6 +131,105 @@ exports.updateSubject = async (req, res, next) => {
     }
   
   };
+
+
+  exports.updateSubject = async(req,res) =>{
+    try {
+      const subjectId = req.params["subjectId"];
+        const subject = await Subject.findById(subjectId);
+        if(!subject){
+          return res.status(404).json({message:"Subject not found"})
+        };
+        if(req.body.module && req.body.module !== subject.module){
+          const oldModule = await _Module.findById(subject.module);
+          oldModule.subjectId.pull(subject._id);
+          await oldModule.save();
+          const newModule = await _Module.findById(req.body.module);
+          newModule && newModule.subjectId.push(subject._id);
+          await newModule.save();
+          subject.module = newModule && newModule._id;
+          await subject.save();
+        }
+        const specialities = req.body.specialities || [];
+        const departements = req.body.departements || [];
+
+        
+
+        if(specialities.length > 0 || specialities.length === 0){
+
+          const oldSpecialities = subject.specialities;
+          for(const specId of oldSpecialities){
+            const speciality = await Speciality.findById(specId);
+            if(speciality){
+              speciality.subjects.pull(subject._id);
+              await speciality.save();
+            }
+          }
+          subject.specialities = [];
+          await subject.save();
+          for(const specialityId of specialities){
+            subject.specialities.push(specialityId);
+            await subject.save();
+            const speciality = await Speciality.findById(specialityId);
+            if(speciality){
+              speciality.subjects.push(subject._id);
+              await speciality.save();
+            }
+          } 
+        }
+
+
+        if(departements.length > 0 || departements.length === 0){
+
+          const oldDepartements = subject.departements;
+          for(const depId of oldDepartements){
+            const departement = await Departement.findById(depId);
+            if(departement){
+              departement.subjects.pull(subject._id);
+              await departement.save();
+            }
+          }
+          subject.departements = [];
+          await subject.save();
+          for(const specialityId of specialities){
+            subject.specialities.push(specialityId);
+            await subject.save();
+            const speciality = await Speciality.findById(specialityId);
+            if(speciality){
+              speciality.subjects.push(subject._id);
+              await speciality.save();
+            }
+          } 
+        }
+        let creditDifference;
+        const credit = req.body.credit;
+        const coeff = req.body.coeff;
+
+        if (credit !== undefined) {
+          creditDifference = credit - subject.credit;
+          subject.credit = credit;
+          await subject.save();
+        }
+        // Update modules that reference the subject
+        const modulesToUpdate = await _Module.find({ subjectId: subjectId });
+        for (const moduleToUpdate of modulesToUpdate) {
+          if(creditDifference !== undefined){
+          moduleToUpdate.credit += creditDifference;
+          }
+          await moduleToUpdate.save();
+        }
+
+        await Subject.findByIdAndUpdate(subjectId,req.body);
+
+        res.status(200).json({ message: `subject with id ${subjectId} updated successfully...`});
+    
+    } catch (error) {
+      console.log(error.message);
+      res.status(500).json({
+        message: "Internal Server Error",
+      });
+    }
+  }
 
   //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-instructors-to-subject/:subjectId
 exports.addinstructorsToSubject = async (req, res, next) => {

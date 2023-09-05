@@ -47,12 +47,12 @@ exports.updateLevelById = async (req, res, next) => {
         level.specility = newSpeciality && newSpeciality._id
         await level.save();
        }
-       if(req.body.name){
-        const validateName = await globalFunction({levelName:req.body.name});
-        if(!validateName){
-            return res.status(400).json({message:"this name already used"})
-        }
-       }
+    //    if(req.body.name){
+    //     const validateName = await globalFunction({levelName:req.body.name});
+    //     if(!validateName){
+    //         return res.status(400).json({message:"this name already used"})
+    //     }
+    //    }
         // Update level in database.
         await Level.findByIdAndUpdate(levelId, req.body);
         // Return success message.

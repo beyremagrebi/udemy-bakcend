@@ -254,7 +254,6 @@ exports.createSubjectss = async(req,res) =>{
         },
       });
       if(__module){
-        __module.coefficient = __module.coefficient + subject.coeff;
         __module.credit = __module.credit + subject.credit;
         await __module.save();
       }

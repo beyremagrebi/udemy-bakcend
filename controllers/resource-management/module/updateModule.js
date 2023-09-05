@@ -19,7 +19,7 @@ const { globalFunction } = require("../resourseHelp");
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  */
-exports.updateModuleById = async (req, res, next) => {
+exports.updateModuleByIda = async (req, res, next) => {
     try {
         // Extract the module ID and updated module object from the request.
         const moduleId = req.params.moduleId;
@@ -93,6 +93,42 @@ exports.updateModuleById = async (req, res, next) => {
             }
           }
         }
+        console.log(req.body);
+        const subjects = req.body.matiers;
+        moddule.subjectId.push(...subjects);
+        await moddule.save();
+        if(subjects.length > 0){
+          for(const subject of subjects){
+            moddule.subjectId = [];
+            await moddule.save();
+
+            const subjectFind = await Subject.findById(subject);
+              totalAddedCredit += subjectFind.credit;
+              totalAddedCoefficient += subjectFind.coeff;
+              subjectFind.module = moddule._id;
+              await subjectFind.save();
+              moddule.subjectId.push(...subjects)
+              await moddule.save();
+             
+              
+              for(const idSubject of moddule.subjectId){
+                    console.log(subject.toString() !== idSubject.toString())
+                    if(subject.toString() !== idSubject.toString()){
+                      subjectFind && subjectFind.module === null;
+                      subjectFind && await subjectFind.save();
+                      moddule.subjectId.pull(subject);
+                      await moddule.save();
+                    }
+                  }
+                
+              
+              
+          }
+          
+
+        }else{
+          moddule.subjectId = [];
+        }
         moddule.credit += (totalAddedCredit - totalRemovedCredit);
         moddule.coefficient += (totalAddedCoefficient - totalRemovedCoefficient);
         await moddule.save();
@@ -147,3 +183,62 @@ exports.updateModuleById = async (req, res, next) => {
         return res.status(500).json({ message: "Internal Server Error" });
     }
 };
+
+
+
+exports.updateModuleById = async(req,res) =>{
+  try {
+    const moduleId = req.params.moduleId;
+    const moddule = await _Module.findById(moduleId);
+    if(!moddule){
+      return res.status(404).json({message:"Module not found"})
+    }
+
+    const subjects = req.body.matiers || [];
+    const classes = req.body.classes || [];
+    if(subjects.length > 0 || subjects.length === 0){
+      if(moddule.subjectId.length > 0){
+        const previousIDs = moddule.subjectId.map(sub=>sub._id);
+        moddule.subjectId = [];
+        moddule.credit = 0;
+        // moddule.coefficient = "0";
+        await moddule.save();
+        const updatedSubjects = await Subject.findById(previousIDs);
+        updatedSubjects.module = null;
+       await updatedSubjects.save();
+      }
+      if(classes.length === 0){
+        moddule.departementIds = [];
+        moddule.levelId = [];
+        moddule.specialities = [];
+        await moddule.save();
+      }else if(classes.length > 0){
+        moddule.departementIds = [];
+        moddule.levelId = [];
+        moddule.specialities = [];
+        await moddule.save();
+        const classesExists = await Classe.find({_id:{$in:classes}});
+        const specialitiyIds = classesExists && classesExists.map(cls=>cls.specialitie);
+        const departementIds = classesExists && classesExists.map(cls=>cls.departementId);
+        const levelIds = classesExists && classesExists.map(cls=>cls.level);
+        moddule.specialities = [...specialitiyIds];
+        moddule.departementIds = [...departementIds];
+        moddule.levelId = [...levelIds];
+        await moddule.save();
+      }
+      
+      // const newIds = subjects.map(sub=>sub);
+        const subjectss = await Subject.find({_id:{$in:subjects}});
+        moddule.credit = subjectss ? subjectss.reduce((total,matier)=> total + matier.credit, 0) : 0;
+        moddule.subjectId.push(...subjects);
+        await moddule.save();
+      
+    }
+    await _Module.findByIdAndUpdate(moduleId,req.body);
+    res.status(200).json({ message: `module with id ${moduleId} updated successfully...`});
+  } catch (error) {
+    // Handle any errors that occur during the update process.
+    console.log(error.message);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+}

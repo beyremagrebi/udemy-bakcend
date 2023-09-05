@@ -44,7 +44,7 @@ exports.addSpecialities = async (req, res, next) => {
         const specialities = [];
         for (const specialityData of specialitiesData) {
             const classes = await Classe.find({ _id: { $in: specialityData.classes } }); // Find classes by their IDs
-            const modules = await _Module.find({_id:{$in:specialitiesData.modules}});
+            const modules = specialitiesData.modules && await _Module.find({_id:{$in:specialitiesData.modules}});
             // console.log("spec",specialityData.departementId)
             const departementFind = await Departement.findById(specialityData.departementId);
             // console.log(departementFind)

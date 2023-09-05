@@ -13,9 +13,10 @@ const { globalFunction } = require("../resourseHelp");
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classeId
 exports.updateClasse = async (req, res, next) => {
   const classeId = req.params["classeId"];
+  
 
   try {
-    delete req.body.students;
+    // delete req.body.students;
     // (todo : authorization part...)
     console.log(req.body)
     const classe = await Classe.findById(classeId);
@@ -85,12 +86,14 @@ exports.updateClasse = async (req, res, next) => {
         }
       }
     }
-    if(req.body.name) {
-     const validateName = await globalFunction({classeName:req.body.name});
-     if(!validateName){
-      return res.status(400).json({message:"this name already used"})
-     }
-    }
+    // if(req.body.name) {
+    //  const validateName = await globalFunction({classeName:req.body.name});
+    //  if(!validateName){
+    //   return res.status(400).json({message:"this name already used"})
+    //  }
+    // }
+    classe.students.push(...req.body.students);
+    await classe.save();
     await Classe.findByIdAndUpdate(classeId, req.body);
 
     res

@@ -32,12 +32,12 @@ exports.updateSpecialityById = async (req, res, next) => {
             speciality.departementId = newDepartement && newDepartement._id
             await speciality.save();
         }
-        if(req.body.name){
-            const validateName = await globalFunction({specialityName:req.body.name});
-            if(!validateName){
-                return res.status(400).json({message:"this name already used"})
-            }
-        }
+        // if(req.body.name){
+        //     const validateName = await globalFunction({specialityName:req.body.name});
+        //     if(!validateName){
+        //         return res.status(400).json({message:"this name already used"})
+        //     }
+        // }
         // Find and update speciality by ID using req.body
         await Speciality.findByIdAndUpdate(specialityId,req.body)
        // If speciality is found, return it. Otherwise, return error message.

@@ -107,7 +107,7 @@ exports.createModules = async (req,res) =>{
       // const specialities = await Speciality.find({_id:{$in:moduleData.specialities}})
       // const level = await Level.findById(moduleData.level);
       const totalCredit = matiers ? matiers.reduce((total, matier) => total + matier.credit, 0) : 0;
-      const totalCoefficient = matiers ? matiers.reduce((total, matier) => total + matier.coeff, 0) : 0; 
+      // const totalCoefficient = matiers ? matiers.reduce((total, matier) => total + matier.coeff, 0) : 0; 
       const specialityIds = classes && classes.map(cls => cls.specialitie);
       const departementIds = classes && classes.map(cls=>cls.departementId);
       const levelIds = classes && classes.map(cls=>cls.level.toString());
@@ -116,12 +116,12 @@ exports.createModules = async (req,res) =>{
         name:moduleData.name,
         credit:totalCredit || 0, // todo total all credit of the matiers
         // departementId:classe.departementId,
-        coefficient:totalCoefficient || 0, // todo total of all coficient of tha matiers
+        coefficient:moduleData.coefficient, 
         // levelId:classe.level,
         // specialities:classe.specialitie,
         facilityId:facilityExisit._id,
         levelId:[...levelIds],
-        departementId:[...departementIds],
+        departementIds:[...departementIds],
         specialities:[...specialityIds]
       });
       // newModule.levelId = classes && classes.map(cls=>cls.level);
