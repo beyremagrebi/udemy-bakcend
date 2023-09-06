@@ -117,6 +117,7 @@ exports.createModules = async (req,res) =>{
         credit:totalCredit || 0, // todo total all credit of the matiers
         // departementId:classe.departementId,
         coefficient:moduleData.coefficient, 
+        type:moduleData.type,
         // levelId:classe.level,
         // specialities:classe.specialitie,
         facilityId:facilityExisit._id,
