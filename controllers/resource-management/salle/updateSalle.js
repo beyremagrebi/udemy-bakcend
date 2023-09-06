@@ -5,6 +5,7 @@ const Departement = require("../../../models/Departement");
 const ErrorHandler = require("../../../utils/ErrorHandler");
 const Classe = require("../../../models/Classe.js");
 const User = require("../../../models/User");
+const { globalFunction } = require("../resourseHelp");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-salle/:id
@@ -37,7 +38,12 @@ exports.updateSalle = async (req, res, next) => {
         salle.departement = newDepartement && newDepartement._id
         await salle.save();
       }
-
+      // if(req.body.name){
+      //   const validateName = await globalFunction({salleName:req.body.name});
+      //   if(!validateName){
+      //     return res.status(400).json({message:"this name already used"})
+      //   }
+      // }
       await Salle.findByIdAndUpdate(id,req.body);
       res.status(200).json({message:"Salle updated successfully"});
     } catch (error) {

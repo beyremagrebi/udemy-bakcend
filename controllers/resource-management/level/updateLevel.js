@@ -1,6 +1,7 @@
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
-const Departement = require('../../../models/Departement')
+const Departement = require('../../../models/Departement');
+const { globalFunction } = require('../resourseHelp.js');
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-level/:levelId
@@ -22,8 +23,11 @@ exports.updateLevelById = async (req, res, next) => {
        }
        if(req.body.departement && req.body.departement !== level.departementId){
         const oldDepartement = await Departement.findById(level.departementId);
-        oldDepartement.levels.pull(level._id);
-        await oldDepartement.save();
+        if(oldDepartement){
+            oldDepartement.levels.pull(level._id);
+            await oldDepartement.save();
+        }
+        
         const newDepartement = await Departement.findById(req.body.departement);
         newDepartement && newDepartement.levels.push(level._id);
         await newDepartement.save();
@@ -32,14 +36,23 @@ exports.updateLevelById = async (req, res, next) => {
        }
        if(req.body.speciality && req.body.speciality !== level.specility){
         const oldSpeciality = await Speciality.findById(level.specility);
+        if(oldSpeciality){
         oldSpeciality.levels.pull(level._id);
         await oldSpeciality.save();
+        }
+        
         const newSpeciality = await Speciality.findById(req.body.speciality);
         newSpeciality && newSpeciality.levels.push(level._id);
         await newSpeciality.save();
         level.specility = newSpeciality && newSpeciality._id
         await level.save();
        }
+    //    if(req.body.name){
+    //     const validateName = await globalFunction({levelName:req.body.name});
+    //     if(!validateName){
+    //         return res.status(400).json({message:"this name already used"})
+    //     }
+    //    }
         // Update level in database.
         await Level.findByIdAndUpdate(levelId, req.body);
         // Return success message.
@@ -47,7 +60,7 @@ exports.updateLevelById = async (req, res, next) => {
 
     } catch (error) {
         // Log error message.
-        console.log(error.message);
+        console.log(error);
         // Return error response.
         return res.status(500).json({ message: "Internal Server Error" });
     }

@@ -5,6 +5,8 @@ const Subject = require("../../../models/Subject");
 const Speciality = require("../../../models/Speciality");
 const Departement = require("../../../models/Departement");
 const Facility = require("../../../models/Facility");
+const Classe = require("../../../models/Classe");
+const { globalFunction } = require("../resourseHelp");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-modules
 /**
@@ -26,6 +28,11 @@ exports.addModules = async (req, res, next) => {
     }
     // Extract modules array from request body
     const modules = req.body;
+    const moduleName = modules.map(modulee=>modulee.name);
+    const validateName = await globalFunction(moduleName);
+    if(!validateName){
+      return res.status(400).json({message:"this name already used"})
+    }
 
     // Data validation loop
     if (!modules || !Array.isArray(modules) || modules.length === 0) {
@@ -67,6 +74,7 @@ exports.addModules = async (req, res, next) => {
 exports.createModules = async (req,res) =>{
   const modules = req.body;
   try {
+    console.log(req.body)
     const user = req.user;
     let facilityId;
 
@@ -93,34 +101,55 @@ exports.createModules = async (req,res) =>{
     }
     const addedModules = [];
     for(const moduleData of modules){
-      const departement = await Departement.findById(moduleData.departement);
+      const classes = await Classe.find({_id:{$in:moduleData.classes}});
+      // const departement = await Departement.findById(moduleData.departement);
       const matiers = await Subject.find({_id:{$in:moduleData.matiers}});
-      const specialities = await Speciality.find({_id:{$in:moduleData.specialities}})
-      const level = await Level.findById(moduleData.level);
+      // const specialities = await Speciality.find({_id:{$in:moduleData.specialities}})
+      // const level = await Level.findById(moduleData.level);
       const totalCredit = matiers ? matiers.reduce((total, matier) => total + matier.credit, 0) : 0;
-      const totalCoefficient = matiers ? matiers.reduce((total, matier) => total + matier.coeff, 0) : 0; 
+      // const totalCoefficient = matiers ? matiers.reduce((total, matier) => total + matier.coeff, 0) : 0; 
+      const specialityIds = classes && classes.map(cls => cls.specialitie);
+      const departementIds = classes && classes.map(cls=>cls.departementId);
+      const levelIds = classes && classes.map(cls=>cls.level.toString());
+      console.log("this is level :",levelIds)
       const newModule = new _Module({
         name:moduleData.name,
         credit:totalCredit || 0, // todo total all credit of the matiers
-        departementId:departement && departement._id,
-        coefficient:totalCoefficient || 0, // todo total of all coficient of tha matiers
-        levelId:level && level._id,
+        // departementId:classe.departementId,
+        coefficient:moduleData.coefficient, 
+        type:moduleData.type,
+        // levelId:classe.level,
+        // specialities:classe.specialitie,
         facilityId:facilityExisit._id,
+        levelId:[...levelIds],
+        departementIds:[...departementIds],
+        specialities:[...specialityIds]
       });
+      // newModule.levelId = classes && classes.map(cls=>cls.level);
+      // newModule.departementId = classes && classes.map(cls=>cls.departementId);
+      
+      // newModule.specialities.push(classes && classes.map(cls=>cls.specialitie));
+      // console.log(specialityIds);
+      // newModule.specialities.push(...specialityIds);
       newModule.subjectId = matiers && matiers.map(mtr=>mtr._id);
-      newModule.specialities = specialities && specialities.map(spec=>spec._id);
-      if(specialities){
-        for(const spec of specialities){
-          spec.modules.push(newModule._id)
-          await spec.save();
-        }
-      }
-      if(level){
-        level.modules = newModule._id;
-        await level.save();
-      }
+      // if(classes){
+      //   for(const cls of classes){
+      //     newModule.specialities.push(cls.specialitie)
+      //   }
+      // }
+      // newModule.classes.push(classes && classes.map(cls=>cls._id));
+      // newModule.specialities = specialities && specialities.map(spec=>spec._id);
+      // if(specialities){
+      //   for(const spec of specialities){
+      //     spec.modules.push(newModule._id)
+      //     await spec.save();
+      //   }
+      // }
+      // if(level){
+      //   level.modules = newModule._id;
+      //   await level.save();
+      // }
       addedModules.push(newModule);
-     
       if(matiers){
         for(const mtr of matiers){
           mtr.module = newModule._id
@@ -129,6 +158,7 @@ exports.createModules = async (req,res) =>{
       }
     }
     const savedModule = await _Module.insertMany(addedModules);
+    
     facilityExisit.modules.push(...savedModule.map(mod=>mod._id))
     await facilityExisit.save();
     res.status(201).json({message:"Modules added successfully",savedModule})

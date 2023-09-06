@@ -8,6 +8,7 @@ const Speciality = require("../../../models/Speciality.js");
 const _Module = require("../../../models/_Module.js");
 const Departement = require("../../../models/Departement.js");
 const Facility = require("../../../models/Facility.js");
+const { globalFunction } = require("../resourseHelp.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
 /**
@@ -197,6 +198,11 @@ exports.addSubjects = async (req, res, next) => {
 exports.createSubjectss = async(req,res) =>{
   const subjects = req.body;
   try {
+    const subjectName = subjects.map(sub=>sub.name);
+    const validateName = await globalFunction(subjectName);
+    if(!validateName){
+      return res.status(400).json({message:"this name already used"})
+    }
     const user = req.user;
     let facilityId;
 
@@ -247,6 +253,10 @@ exports.createSubjectss = async(req,res) =>{
           instructors: instructorAccess,
         },
       });
+      if(__module){
+        __module.credit = __module.credit + subject.credit;
+        await __module.save();
+      }
       __module && __module.subjectId.push(subject._id);
       __module && await __module.save();
      

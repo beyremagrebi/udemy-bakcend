@@ -3,7 +3,9 @@ const Enterprise = require('../../../models/Enterprise')
 const Level = require('../../../models/Level')
 const Subject = require('../../../models/Subject')
 const Speciality = require('../../../models/Speciality')
-const Departement = require('../../../models/Departement')
+const Departement = require('../../../models/Departement');
+const Classe = require("../../../models/Classe");
+const { globalFunction } = require("../resourseHelp");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-module/:moduleId
@@ -17,7 +19,7 @@ const Departement = require('../../../models/Departement')
  * @param {Object} res - The response object.
  * @param {Function} next - The next middleware function.
  */
-exports.updateModuleById = async (req, res, next) => {
+exports.updateModuleByIda = async (req, res, next) => {
     try {
         // Extract the module ID and updated module object from the request.
         const moduleId = req.params.moduleId;
@@ -25,87 +27,152 @@ exports.updateModuleById = async (req, res, next) => {
         if(!moddule){
           return res.status(404).json({message:"Module not found"})
         }
-        if(req.body.departement && req.body.departement !== moddule.departementId){
-            const oldDepartement = await Departement.findById(moddule.departementId);
-            oldDepartement.modules.pull(moduleId);
-            await oldDepartement.save();
-            const newDepartement = await Departement.findById(req.body.departement);
-            newDepartement && newDepartement.modules.push(moduleId);
-            await newDepartement.save();
-            moddule.departementId = newDepartement && newDepartement._id
-            await moddule.save();
-        }
-        if(req.body.level && req.body.level !== moddule.levelId){
-            const oldLevel = await Level.findById(moddule.levelId);
-            oldLevel.modules.pull(moduleId);
-            await oldLevel.save();
-            const newLevel = await Level.findById(req.body.level);
-            newLevel && newLevel.modules.push(moduleId);
-            await newLevel.save();
-            moddule.levelId = newLevel && newLevel._id
-            await moddule.save();
-        }
-        // Similar logic for updating specialities array.
-        if (req.body.specialities && Array.isArray(req.body.specialities) && req.body.specialities.length > 1) {
-          const specialitiesToRemove = req.body.specialities[0];
-          const specialitiesToAdd = req.body.specialities[1];
-
-          for(const specialityId of specialitiesToRemove){
-            moddule.specialities.pull(specialityId);
-            const speciality = await Speciality.findById(specialityId);
-            if(speciality){
-              speciality.modules.pull(moddule._id);
-              await speciality.save();
+       
+        let classesToDelete = req.body.classesToDelete;
+        let classesToAdd = req.body.classesToAdd;
+        if(classesToDelete && classesToDelete.length > 0){
+          for (let classeId of classesToDelete){
+            const classe = await Classe.findById(classeId);
+            if(classe){
+              moddule.specialities.pull(classe.specialitie);
+              await classe.save();
+              moddule.specialities.pull(classe.specialitie);
+              moddule.levelId.pull(classe.level);
+              moddule.departementId.pull(classe.departementId);
+              await moddule.save();
             }
           }
-
-          for(const specialityiId of specialitiesToAdd){
-            moddule.specialities.push(specialityiId);
-            const speciality = await Speciality.findById(specialityiId);
-            if(speciality){
-              speciality.modules.push(moddule._id);
-              await speciality.save();
+        }
+        if(classesToAdd && classesToAdd.length > 0){
+          for(let classeId of classesToAdd){
+            const classe = await Classe.findById(classeId);
+            if(classe){
+              moddule.specialities.push(classe.specialitie);
+              moddule.levelId.push(classe.level);
+              const existingIds = moddule.departementId.map((mod) => mod._id);
+                if (existingIds.includes(classe.departementId)) {
+                  continue;
+                }
+              moddule.departementId.push(classe.departementId);
+              await moddule.save();
             }
           }
-          await moddule.save();
         }
-      if(req.body.matiers && Array.isArray(req.body.matiers) && req.body.matiers.length > 1){
-        const matiersToRemove = req.body.matiers[0];
-        const matiersToAdd = req.body.matiers[1];
-
         let totalRemovedCredit = 0;
         let totalRemovedCoefficient = 0;
         let totalAddedCredit = 0;
         let totalAddedCoefficient = 0;
-      
 
+        let matiersToDelete = req.body.matiersToDelete;
+        let matiersToAdd = req.body.matiersToAdd;
 
-        for(const matierId of matiersToRemove){
-          moddule.subjectId.pull(matierId);
-          const matier = await Subject.findById(matierId);;
-          if(matier){
-            totalRemovedCredit += matier.credit;
-            totalRemovedCoefficient += matier.coeff;
-            matier.module = null;
-            await matier.save();
+        if(matiersToDelete && matiersToDelete.length > 0){
+          for (let matierId of matiersToDelete){
+            const matier = await Subject.findById(matierId);
+            if(matier){
+              const matier = await Subject.findById(matierId);;
+              if(matier){
+                moddule.subjectId.pull(matierId);
+                totalRemovedCredit += matier.credit;
+                totalRemovedCoefficient += matier.coeff;
+                matier.module = null;
+                await matier.save();
+              }
+            }
           }
         }
-        for(const matierId of matiersToAdd){
-          moddule.subjectId.push(matierId);
-          const matier = await Subject.findById(matierId);;
-          if(matier){
-            totalAddedCredit += matier.credit;
-            totalAddedCoefficient += matier.coeff;
-            matier.module = moddule._id;
-            await matier.save();
+        if(matiersToAdd && matiersToAdd.length > 0){
+          for(let matierId of matiersToAdd){
+            const matier = await Subject.findById(matierId);;
+            if(matier){
+              totalAddedCredit += matier.credit;
+              totalAddedCoefficient += matier.coeff;
+              moddule.subjectId.push(matierId);
+              matier.module = moddule._id;
+              await matier.save();
+            }
           }
+        }
+        console.log(req.body);
+        const subjects = req.body.matiers;
+        moddule.subjectId.push(...subjects);
+        await moddule.save();
+        if(subjects.length > 0){
+          for(const subject of subjects){
+            moddule.subjectId = [];
+            await moddule.save();
+
+            const subjectFind = await Subject.findById(subject);
+              totalAddedCredit += subjectFind.credit;
+              totalAddedCoefficient += subjectFind.coeff;
+              subjectFind.module = moddule._id;
+              await subjectFind.save();
+              moddule.subjectId.push(...subjects)
+              await moddule.save();
+             
+              
+              for(const idSubject of moddule.subjectId){
+                    console.log(subject.toString() !== idSubject.toString())
+                    if(subject.toString() !== idSubject.toString()){
+                      subjectFind && subjectFind.module === null;
+                      subjectFind && await subjectFind.save();
+                      moddule.subjectId.pull(subject);
+                      await moddule.save();
+                    }
+                  }
+                
+              
+              
+          }
+          
+
+        }else{
+          moddule.subjectId = [];
         }
         moddule.credit += (totalAddedCredit - totalRemovedCredit);
         moddule.coefficient += (totalAddedCoefficient - totalRemovedCoefficient);
         await moddule.save();
-      }
+
+      // if(req.body.matiers && Array.isArray(req.body.matiers) && req.body.matiers.length > 1){
+      //   const matiersToRemove = req.body.matiers[0];
+      //   const matiersToAdd = req.body.matiers[1];
+
+        
+      
+
+
+      //   for(const matierId of matiersToRemove){
+      //     moddule.subjectId.pull(matierId);
+      //     const matier = await Subject.findById(matierId);;
+      //     if(matier){
+      //       totalRemovedCredit += matier.credit;
+      //       totalRemovedCoefficient += matier.coeff;
+      //       matier.module = null;
+      //       await matier.save();
+      //     }
+      //   }
+      //   for(const matierId of matiersToAdd){
+      //     moddule.subjectId.push(matierId);
+      //     const matier = await Subject.findById(matierId);;
+      //     if(matier){
+      //       totalAddedCredit += matier.credit;
+      //       totalAddedCoefficient += matier.coeff;
+      //       matier.module = moddule._id;
+      //       await matier.save();
+      //     }
+      //   }
+      //   moddule.credit += (totalAddedCredit - totalRemovedCredit);
+      //   moddule.coefficient += (totalAddedCoefficient - totalRemovedCoefficient);
+      //   await moddule.save();
+      // }
 
       // Update the module in the database.
+      if(req.body.name){
+        const validateName = await globalFunction({moduleName:req.body.name});
+        if(!validateName){
+          return res.status(400).json({message:"this name already used"})
+        }
+      }
         await _Module.findByIdAndUpdate(moduleId, req.body);
       // Respond with a success message.
         res.status(200).json({ message: `module with id ${moduleId} updated successfully...`});
@@ -116,3 +183,62 @@ exports.updateModuleById = async (req, res, next) => {
         return res.status(500).json({ message: "Internal Server Error" });
     }
 };
+
+
+
+exports.updateModuleById = async(req,res) =>{
+  try {
+    const moduleId = req.params.moduleId;
+    const moddule = await _Module.findById(moduleId);
+    if(!moddule){
+      return res.status(404).json({message:"Module not found"})
+    }
+
+    const subjects = req.body.matiers || [];
+    const classes = req.body.classes || [];
+    if(subjects.length > 0 || subjects.length === 0){
+      if(moddule.subjectId.length > 0){
+        const previousIDs = moddule.subjectId.map(sub=>sub._id);
+        moddule.subjectId = [];
+        moddule.credit = 0;
+        // moddule.coefficient = "0";
+        await moddule.save();
+        const updatedSubjects = await Subject.findById(previousIDs);
+        updatedSubjects.module = null;
+       await updatedSubjects.save();
+      }
+      if(classes.length === 0){
+        moddule.departementIds = [];
+        moddule.levelId = [];
+        moddule.specialities = [];
+        await moddule.save();
+      }else if(classes.length > 0){
+        moddule.departementIds = [];
+        moddule.levelId = [];
+        moddule.specialities = [];
+        await moddule.save();
+        const classesExists = await Classe.find({_id:{$in:classes}});
+        const specialitiyIds = classesExists && classesExists.map(cls=>cls.specialitie);
+        const departementIds = classesExists && classesExists.map(cls=>cls.departementId);
+        const levelIds = classesExists && classesExists.map(cls=>cls.level);
+        moddule.specialities = [...specialitiyIds];
+        moddule.departementIds = [...departementIds];
+        moddule.levelId = [...levelIds];
+        await moddule.save();
+      }
+      
+      // const newIds = subjects.map(sub=>sub);
+        const subjectss = await Subject.find({_id:{$in:subjects}});
+        moddule.credit = subjectss ? subjectss.reduce((total,matier)=> total + matier.credit, 0) : 0;
+        moddule.subjectId.push(...subjects);
+        await moddule.save();
+      
+    }
+    await _Module.findByIdAndUpdate(moduleId,req.body);
+    res.status(200).json({ message: `module with id ${moduleId} updated successfully...`});
+  } catch (error) {
+    // Handle any errors that occur during the update process.
+    console.log(error.message);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+}

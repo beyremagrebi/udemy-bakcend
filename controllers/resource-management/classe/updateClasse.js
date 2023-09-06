@@ -7,13 +7,16 @@ const User = require("../../../models/User");
 const Chat = require("../../../models/Chat");
 const Speciality = require("../../../models/Speciality");
 const Level = require("../../../models/Level");
-const Departement = require('../../../models/Departement')
+const Departement = require('../../../models/Departement');
+const { globalFunction } = require("../resourseHelp");
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classeId
 exports.updateClasse = async (req, res, next) => {
   const classeId = req.params["classeId"];
+  
 
   try {
+    // delete req.body.students;
     // (todo : authorization part...)
     console.log(req.body)
     const classe = await Classe.findById(classeId);
@@ -46,49 +49,51 @@ exports.updateClasse = async (req, res, next) => {
 
     if(req.body.level && req.body.level !== classe.level){
       const oldLevel = await Level.findById(classe.level);
-      oldLevel.classes.pull(classe._id);
-      await oldLevel.save();
+     oldLevel && oldLevel.classes.pull(classe._id);
+     oldLevel && await oldLevel.save();
       const newLevel = await Level.findById(req.body.level);
       newLevel && newLevel.classes.push(classe._id);
       newLevel && await newLevel.save();
       classe.level = newLevel && newLevel._id;
       await classe.save();
     }
+    let studentsToDelete = req.body.studentsToDelete;
+    let studentsToAdd = req.body.studentsToAdd;
 
-    if (req.body.students && Array.isArray(req.body.students) && req.body.students.length > 1) {
-      const studentsToRemove = req.body.students[0]; // Array of student IDs to remove
-      const studentsToAdd = req.body.students[1];    // Array of student IDs to add
-    
-      // Remove students from the class's students array
-      for (const studentId of studentsToRemove) {
-        classe.students.pull(studentId);
-    
-        // Update the class for each student being removed
+    if(studentsToDelete && studentsToDelete.length > 0){
+      for(let studentId of studentsToDelete){
         const student = await User.findById(studentId);
-        if (student) {
-          student.classe = null; // Set to null or any default value indicating removal
+        if(student){
+          student.classe = null;
           await student.save();
+          classe.students.pull(student._id);
+          await classe.save();
         }
       }
-    
-      // Add students to the class's students array
-      for (const studentId of studentsToAdd) {
-        classe.students.push(studentId);
-    
-        // Update the class for each student being added
+    };
+
+
+
+
+    if(studentsToAdd && studentsToAdd.length > 0){
+      for(let studentId of studentsToAdd){
         const student = await User.findById(studentId);
-        if (student) {
-          student.classe = classe._id; // Set to the ID of the new class
+        if(student){
+          student.classe = classe._id;
           await student.save();
+          classe.students.push(student._id);
+          await classe.save();
         }
       }
-    
-      // Save the changes to the class and the student lists
-      await classe.save();
     }
-
-
-
+    // if(req.body.name) {
+    //  const validateName = await globalFunction({classeName:req.body.name});
+    //  if(!validateName){
+    //   return res.status(400).json({message:"this name already used"})
+    //  }
+    // }
+    classe.students.push(...req.body.students);
+    await classe.save();
     await Classe.findByIdAndUpdate(classeId, req.body);
 
     res

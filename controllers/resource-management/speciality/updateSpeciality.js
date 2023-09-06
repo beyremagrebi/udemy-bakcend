@@ -1,7 +1,8 @@
 const Speciality = require("../../../models/Speciality.js");
 const Departement = require('../../../models/Departement.js')
 const Enterprise = require('../../../models/Enterprise.js')
-const Classe = require('../../../models/Classe.js')
+const Classe = require('../../../models/Classe.js');
+const { globalFunction } = require("../resourseHelp.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-speciality/:specialityId
@@ -21,8 +22,8 @@ exports.updateSpecialityById = async (req, res, next) => {
         if(!speciality){
             return res.status(404).json({message:"Speciaality not found"})
         }
-        if(req.body.departementId && req.body.departementId  !== speciality.departmentId){
-            const oldDepartement = await Departement.findById(speciality.departmentId);
+        if(req.body.departementId && req.body.departementId  !== speciality.departementId){
+            const oldDepartement = await Departement.findById(speciality.departementId);
             oldDepartement.specialities.pull(speciality._id);
             await oldDepartement.save();
             const newDepartement = await Departement.findById(req.body.departementId);
@@ -31,6 +32,12 @@ exports.updateSpecialityById = async (req, res, next) => {
             speciality.departementId = newDepartement && newDepartement._id
             await speciality.save();
         }
+        // if(req.body.name){
+        //     const validateName = await globalFunction({specialityName:req.body.name});
+        //     if(!validateName){
+        //         return res.status(400).json({message:"this name already used"})
+        //     }
+        // }
         // Find and update speciality by ID using req.body
         await Speciality.findByIdAndUpdate(specialityId,req.body)
        // If speciality is found, return it. Otherwise, return error message.
