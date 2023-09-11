@@ -239,7 +239,7 @@ exports.addResponsable = async (req, res, next) => {
       responsableType,
       // enterprise: entrepriseExists,
       facility:facilityId,
-      password: hashedPassword,
+      // password: hashedPassword,
       imageUrl:files && files['responsable.imageUrl'] && files['responsable.imageUrl'][0].filename,
       files:files && files['responsable.files'] && files['responsable.files'].map(file=>file.filename),
       coporationName:
@@ -270,6 +270,23 @@ exports.addResponsable = async (req, res, next) => {
       },
     });
 
+    // const responsableMailOptions = {
+    //   from: process.env.EMAIL_ADDRESS,
+    //   to: savedResponsable.email,
+    //   subject: "Welcome to the platform",
+    //   html: `<html>
+    //     <body>
+    //       <p>Dear ${lastName},</p>
+    //       <p>Welcome to our platform!</p>
+    //       <p>Your account has been created successfully.</p>
+    //       <p>Your password is: <strong>${plainPassword}</strong></p>
+    //       <p>Your code is: <strong>${newResponsable.codeResponsable}</strong></p>
+    //       <p>Thank you,</p>
+    //       <p>The Platform Team</p>
+    //     </body>
+    //   </html>`,
+    // };
+
     const responsableMailOptions = {
       from: process.env.EMAIL_ADDRESS,
       to: savedResponsable.email,
@@ -279,7 +296,6 @@ exports.addResponsable = async (req, res, next) => {
           <p>Dear ${lastName},</p>
           <p>Welcome to our platform!</p>
           <p>Your account has been created successfully.</p>
-          <p>Your password is: <strong>${plainPassword}</strong></p>
           <p>Your code is: <strong>${newResponsable.codeResponsable}</strong></p>
           <p>Thank you,</p>
           <p>The Platform Team</p>
@@ -320,7 +336,7 @@ exports.addResponsable = async (req, res, next) => {
               lastName: student.lastName,
               email: student.email,
               role: "student",
-              password: hashedPassword,
+              // password: hashedPassword,
               plainPassword: plainPassword,
               imageUrl:files && files['student.imageUrl'] && files['student.imageUrl'][0].filename,
               files:files && files['student.files'] && files['student.files'].map(file=>file.filename),
@@ -356,7 +372,7 @@ exports.addResponsable = async (req, res, next) => {
           (studentUser) => studentUser._id
         );
         await savedResponsable.save();
-
+        // <p>Your password is: <strong>${studentUser.plainPassword}</strong></p> to be deleted
         // Send email to each created user
         savedStudentUsers.forEach(async (studentUser) => {
           const studentMailOptions = {
@@ -368,7 +384,6 @@ exports.addResponsable = async (req, res, next) => {
                 <p>Dear ${studentUser.lastName},</p>
                 <p>Welcome to our platform!</p>
                 <p>Your account has been created successfully.</p>
-                <p>Your password is: <strong>${studentUser.plainPassword}</strong></p>
                 <p>Thank you,</p>
                 <p>The Platform Team</p>
               </body>
@@ -693,7 +708,7 @@ exports.addOneUser = async (req, res, next) => {
       lastName,
       email,
       facility:facilityId,
-      password: hashedPassword,
+      password:role === "student" ? "" : hashedPassword,
       plainPassword: plainPassword,
       imageUrl:req.files && req.files.imageUrl
         ? path.join(path.basename(req.files.imageUrl[0].filename))
@@ -727,7 +742,7 @@ exports.addOneUser = async (req, res, next) => {
             <p>Dear ${savedUser.lastName},</p>
             <p>Welcome to our platform!</p>
             <p>Your account has been created successfully.</p>
-            <p>Your password is: <strong>${plainPassword}</strong></p>
+            ${savedUser.role === "student" ? "" : `<p>Your password is: <strong>${plainPassword}</strong></p>`}
             <p>Thank you,</p>
             <p>The Platform Team</p>
           </body>
@@ -840,8 +855,9 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
         role: "student",
         imageUrl:files && files['student.imageUrl'] && files['student.imageUrl'][0].filename,
         files:files && files['student.files'] && files['student.files'].map(file=>file.filename),
-        password: hashedPassword,
-        plainPassword: plainPassword,
+        // password: hashedPassword,
+        password:"",
+        // plainPassword: plainPassword,
         facility:responsable.facility,
         enterprise: responsable.enterprise,
         responsable: responsable._id,
@@ -881,7 +897,7 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
         pass: process.env.EMAIL_PASS,
       },
     });
-
+{/* <p>Your password is: <strong>${student.plainPassword}</strong></p> */}
     for (const student of savedStudents) {
       const studentMailOptions = {
         from: process.env.EMAIL_ADDRESS,
@@ -892,7 +908,6 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
               <p>Dear ${student.lastName},</p>
               <p>Welcome to our platform!</p>
               <p>Your account has been created successfully.</p>
-              <p>Your password is: <strong>${student.plainPassword}</strong></p>
               <p>Thank you,</p>
               <p>The Platform Team</p>
             </body>

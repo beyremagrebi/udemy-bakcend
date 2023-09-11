@@ -12,6 +12,7 @@ const generatePasswordHashed = require("../../utils/generatePassword");
 const { v4: uuidv4 } = require("uuid");
 const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
+const jwt = require("jsonwebtoken")
 
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 /**
@@ -227,3 +228,34 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
   }
   
 });
+
+exports.resetPasswordVerification = async (req,res)=>{
+  try {
+    const {activation_Token} = req.params;
+    const {newPassword} = req.body;
+    const verifiedUser = jwt.verify(activation_Token,process.env.JWT_ACCESS_KEY)
+    if(!verifiedUser){
+      return res.status(400).json({message:"Invalid Token"});
+    }
+    const {userEmail} = verifiedUser;
+    if(!userEmail){
+      return res.status(400).json({message:"Activation token is fake"});
+    }
+    const user = await User.findOne({email:userEmail});
+    if(!user){
+      return res.status(400).json({message:"User not found"});
+    }
+    const hashPassword = await bcrypt.hash(newPassword,12);
+    user.password = hashPassword;
+    await user.save();
+    res.status(200).json({message:"Password changed successfully"});
+  } catch (error) {
+    if (error.name === 'JsonWebTokenError') {
+      // Handle invalid token
+      return res.status(400).json({ message: "Invalid Token" });
+    } else {
+      // Handle other errors (e.g., token expired)
+      return res.status(500).json({ message: "Internal Server Error" });
+    }
+  }
+}

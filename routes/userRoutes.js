@@ -37,6 +37,7 @@ const {
   getUsers,
   getUsersByRole,
   getOneUser,
+  resetPasswordVerification
 } = require("../controllers/user/index");
 const { upload } = require("../utils/multer");
 const User = require("../models/User");
@@ -106,6 +107,8 @@ router.patch(
 
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 router.put("/password/:id", updateUserPassword);
+
+router.put("/create-password/:activation_Token",resetPasswordVerification)
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
 router.delete("/facilities/:facilityId/users/:userId", deleteUser); //changed
