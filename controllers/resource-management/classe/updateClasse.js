@@ -7,39 +7,106 @@ const User = require("../../../models/User");
 const Chat = require("../../../models/Chat");
 const Speciality = require("../../../models/Speciality");
 const Level = require("../../../models/Level");
-const Departement = require('../../../models/Departement')
+const Departement = require('../../../models/Departement');
+const { globalFunction } = require("../resourseHelp");
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classeId
 exports.updateClasse = async (req, res, next) => {
-    const classeId = req.params["classeId"];
+  const classeId = req.params["classeId"];
   
-    try {
-      // (todo : authorization part...)
-  
-      if (
-        !mongoose.isValidObjectId(classeId) ||
-        !(await Classe.findById(classeId))
-      ) {
-        // if the sent id is not valid or if it does not exist in our documents of classe...
-        return res.status(400).json({ message: "invalid classe id" });
-      }
-  
-      delete req.body["students"];
-      delete req.body["matiers"];
-      delete req.body["enterpriseId"];
-  
-      await Classe.findByIdAndUpdate(classeId, req.body);
-  
-      res
-        .status(200)
-        .json({ message: "update the classe with id " + req.params["classeId"] });
-    } catch (error) {
-      console.log(error.message);
-      res.status(500).json({
-        message: error.message,
-      });
+
+  try {
+    // delete req.body.students;
+    // (todo : authorization part...)
+    console.log(req.body)
+    const classe = await Classe.findById(classeId);
+    if (!classe) {
+      return res.status(404).json({ message: "Classe not found" });
     }
-  };
+
+    if (req.body.departement && req.body.departement !== classe.departementId) {
+      const oldDepartement = await Departement.findById(classe.departementId);
+      oldDepartement.classes.pull(classe._id);
+      await oldDepartement.save();
+    
+      const newDepartement = await Departement.findById(req.body.departement);
+      newDepartement && newDepartement.classes.push(classe._id);
+     newDepartement && await newDepartement.save();
+      classe.departementId =newDepartement && newDepartement._id;
+      await classe.save();
+    }
+
+    if(req.body.specialitie && req.body.specialitie  !== classe.specialitie){
+      const oldSpecialitie = await Speciality.findById(classe.specialitie);
+      oldSpecialitie.classes.pull(classe._id);
+      await oldSpecialitie.save();
+      const newSpecialitie = await Speciality.findById(req.body.specialitie);
+      newSpecialitie && newSpecialitie.classes.push(classe._id);
+     newSpecialitie && await newSpecialitie.save();
+      classe.specialitie = newSpecialitie && newSpecialitie._id;
+      await classe.save();
+    }
+
+    if(req.body.level && req.body.level !== classe.level){
+      const oldLevel = await Level.findById(classe.level);
+     oldLevel && oldLevel.classes.pull(classe._id);
+     oldLevel && await oldLevel.save();
+      const newLevel = await Level.findById(req.body.level);
+      newLevel && newLevel.classes.push(classe._id);
+      newLevel && await newLevel.save();
+      classe.level = newLevel && newLevel._id;
+      await classe.save();
+    }
+    let studentsToDelete = req.body.studentsToDelete;
+    let studentsToAdd = req.body.studentsToAdd;
+
+    if(studentsToDelete && studentsToDelete.length > 0){
+      for(let studentId of studentsToDelete){
+        const student = await User.findById(studentId);
+        if(student){
+          student.classe = null;
+          await student.save();
+          classe.students.pull(student._id);
+          await classe.save();
+        }
+      }
+    };
+
+
+
+
+    if(studentsToAdd && studentsToAdd.length > 0){
+      for(let studentId of studentsToAdd){
+        const student = await User.findById(studentId);
+        if(student){
+          student.classe = classe._id;
+          await student.save();
+          classe.students.push(student._id);
+          await classe.save();
+        }
+      }
+    }
+    // if(req.body.name) {
+    //  const validateName = await globalFunction({classeName:req.body.name});
+    //  if(!validateName){
+    //   return res.status(400).json({message:"this name already used"})
+    //  }
+    // }
+    classe.students.push(...req.body.students);
+    await classe.save();
+    await Classe.findByIdAndUpdate(classeId, req.body);
+
+    res
+      .status(200)
+      .json({ message: "Update the classe with id " + req.params["classeId"] });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 
   
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-subjects-to-classe/:classId

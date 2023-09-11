@@ -1,5 +1,5 @@
 const {createSalle} = require('./addSalle')
-const {deleteClasseFromSalle,deleteSalle} = require('./deleteSalle')
+const {deleteClasseFromSalle,deleteSalle,deleteSallee} = require('./deleteSalle')
 const {getAllSallesByDepartement,getOneSalle} = require('./getSalles')
 const {updateSalle} = require('./updateSalle')
 
@@ -9,5 +9,6 @@ module.exports = {
     deleteSalle,
     getAllSallesByDepartement,
     getOneSalle,
-    updateSalle
+    updateSalle,
+    deleteSallee
 }

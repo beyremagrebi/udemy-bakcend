@@ -5,6 +5,7 @@ const Departement = require("../../../models/Departement");
 const ErrorHandler = require("../../../utils/ErrorHandler");
 const Classe = require("../../../models/Classe.js");
 const User = require("../../../models/User");
+const { globalFunction } = require("../resourseHelp");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-salle/:id
@@ -21,75 +22,30 @@ exports.updateSalle = async (req, res, next) => {
     const { id } = req.params; // salleId
   
     try {
-      //----------------------------------------------------- user Authorization
-      // const admin = await User.findById(req.user._id);
-      // if (
-      //   !admin ||
-      //   (admin.role !== "superAdmin" &&
-      //     admin.role !== "admin" &&
-      //     admin.role !== "editor")
-      // ) {
-      //   return res.status(401).json({ message: "unauthorized" });
-      // }
-      const classeIds = req.body.classeIds;
-      if (!classeIds) {
-        const updateSalle = await Salle.findByIdAndUpdate(
-          id,
-          {
-            $set: req.body,
-          },
-          { new: true }
-        );
-        return res.status(201).json(updateSalle);
-      }
-      const isValidClassIds = classeIds.every((classeId) =>
-        mongoose.isValidObjectId(classeId)
-      );
-  
-      if (!isValidClassIds) {
-        return res.status(400).json({ message: "Invalid class ID(s)" });
-      }
-  
-      const existingClasses = await Classe.find({
-        _id: { $in: classeIds },
-      });
-  
-      if (existingClasses.length !== classeIds.length) {
-        return res
-          .status(400)
-          .json({ message: "One or more classes do not exist" });
-      }
-  
-      const existingClassIds = existingClasses.map((classe) => classe._id);
-  
+      
       const salle = await Salle.findById(id);
-  
-      if (!salle) {
-        return res
-          .status(404)
-          .json({ message: "There is no salle with this ID" });
+      if(!salle){
+        return res.status(404).json({message:"Salle not found"})
+      };
+
+      if(req.body.departement && req.body.departement !== salle.departement){
+        const oldDepartement = await Departement.findById(salle.departement);
+        oldDepartement.salles.pull(salle._id);
+        await oldDepartement.save();
+        const newDepartement = await Departement.findById(req.body.departement);
+        newDepartement && newDepartement.salles.push(salle._id);
+        await newDepartement.save();
+        salle.departement = newDepartement && newDepartement._id
+        await salle.save();
       }
-  
-      const existingSalleClassIds = salle.classes.map((classId) =>
-        classId.toString()
-      );
-  
-      const newClassIds = classeIds.filter(
-        (classId) => !existingSalleClassIds.includes(classId)
-      );
-  
-      const updatedSalle = await Salle.findByIdAndUpdate(
-        id,
-        {
-          $set: req.body,
-          $push: { classes: { $each: newClassIds } },
-        },
-        { new: true }
-      );
-  
-      res
-        .status(200)
-        .json({ message: "Salle updated successfully", data: updatedSalle });
+      // if(req.body.name){
+      //   const validateName = await globalFunction({salleName:req.body.name});
+      //   if(!validateName){
+      //     return res.status(400).json({message:"this name already used"})
+      //   }
+      // }
+      await Salle.findByIdAndUpdate(id,req.body);
+      res.status(200).json({message:"Salle updated successfully"});
     } catch (error) {
       res
         .status(500)

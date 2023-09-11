@@ -43,6 +43,7 @@ const {
   changeStatusUser,
   updateUser,
   updateUserPassword,
+  resetPasswordVerification
 } = require("./updateUser");
 
 module.exports = {
@@ -82,4 +83,5 @@ module.exports = {
   getUsers,
   getUsersByRole,
   getOneUser,
+  resetPasswordVerification
 };

@@ -9,6 +9,7 @@ const {
   getEnterpriseSubjects,
   getSubjectById,
   updateSubject,
+  getUsersSubjects
 } = require("../controllers/resource-management/subject/index");
 const verifyToken = require("../middlewares/guardAuth.js");
 const { createSubjectss } = require("../controllers/resource-management/subject/addSubject");
@@ -41,5 +42,10 @@ router.patch(
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-subject/:subjectId
 router.delete("/delete-subject/:subjectId", verifyToken, deleteSubjectById);
+
+
+
+//---------------
+router.get("/get-users-subjects/:facilityId",verifyToken,getUsersSubjects)
 
 module.exports = router;

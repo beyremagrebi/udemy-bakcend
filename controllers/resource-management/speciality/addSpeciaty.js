@@ -1,10 +1,8 @@
 const Speciality = require("../../../models/Speciality.js");
 const Departement = require('../../../models/Departement.js')
-const Enterprise = require('../../../models/Enterprise.js')
 const Classe = require('../../../models/Classe.js');
 const Facility = require("../../../models/Facility.js");
-const { default: mongoose } = require("mongoose");
-const _Module = require("../../../models/_Module.js");
+const { globalFunction } = require("../resourseHelp.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
 /**
@@ -41,10 +39,12 @@ exports.addSpecialities = async (req, res, next) => {
        let departement;
         // Add new specialities
         const specialitiesData = req.body;
+        const specialityName = specialitiesData.map(spec=>spec.name);
+        const validateName = await globalFunction(specialityName);
         const specialities = [];
         for (const specialityData of specialitiesData) {
             const classes = await Classe.find({ _id: { $in: specialityData.classes } }); // Find classes by their IDs
-            const modules = await _Module.find({_id:{$in:specialitiesData.modules}});
+            const modules = specialitiesData.modules && await _Module.find({_id:{$in:specialitiesData.modules}});
             // console.log("spec",specialityData.departementId)
             const departementFind = await Departement.findById(specialityData.departementId);
             // console.log(departementFind)
@@ -56,7 +56,7 @@ exports.addSpecialities = async (req, res, next) => {
             const speciality = new Speciality({
                 name: specialityData.name,
                 facilityId:facility._id,
-                departmentId:departementFind && departementFind._id
+                departementId:departementFind && departementFind._id
             });
             // speciality.departmentId = departementFind && departementFind._id;
             if(departementFind){

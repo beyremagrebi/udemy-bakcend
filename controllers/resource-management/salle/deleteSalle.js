@@ -100,3 +100,21 @@ exports.deleteClasseFromSalle = async (req, res, next) => {
         .json({ message: "Internal server error", error: error.message });
     }
   };
+
+  exports.deleteSallee = async(req,res) =>{
+    const {salleId} = req.params;
+    try {
+      const salle = await Salle.findById(salleId);
+      if(!salle){
+        return res.status(404).json({message:"Salle not found"})
+      };
+      const departement = await Departement.findById(salle.departement);
+      departement && departement.salles.pull(salle._id)
+      salle && await salle.deleteOne();
+      res.status(200).json({message:"Salle deleted successfully"})
+    } catch (error) {
+      res
+        .status(500)
+        .json({ message: "Internal server error", error: error.message });      
+    }
+  }

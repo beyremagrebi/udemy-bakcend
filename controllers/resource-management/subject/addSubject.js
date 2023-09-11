@@ -8,6 +8,7 @@ const Speciality = require("../../../models/Speciality.js");
 const _Module = require("../../../models/_Module.js");
 const Departement = require("../../../models/Departement.js");
 const Facility = require("../../../models/Facility.js");
+const { globalFunction } = require("../resourseHelp.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
 /**
@@ -197,6 +198,11 @@ exports.addSubjects = async (req, res, next) => {
 exports.createSubjectss = async(req,res) =>{
   const subjects = req.body;
   try {
+    const subjectName = subjects.map(sub=>sub.name);
+    const validateName = await globalFunction(subjectName);
+    if(!validateName){
+      return res.status(400).json({message:"this name already used"})
+    }
     const user = req.user;
     let facilityId;
 
@@ -226,16 +232,34 @@ exports.createSubjectss = async(req,res) =>{
       const classes = await Classe.find({_id:{$in:subjectData.classes}});
       const speciality = await Speciality.find({_id:{$in:subjectData.specialities}})
       const __module = await _Module.findById(subjectData.module);
-      const departements = await Speciality.find({_id:{$in:subjectData.departements}})
+      const departements = await Departement.find({_id:{$in:subjectData.departements}})
+      let studentAccess=[];
+      let instructorAccess=[];
+      if (classes && facilityExisit.type === "centreDeFormation") {
+        const studentsClasses = classes.flatMap((cls) => cls.students);
+        studentAccess.push(...studentsClasses);
+      
+        const instructorsClasses = classes.flatMap((cls) => cls.instructors);
+        instructorAccess.push(...instructorsClasses);
+      }
       const subject = new Subject({
         name:subjectData.name,
         coeff:subjectData.coeff,
         credit:subjectData.credit,
         facilityId:facilityExisit._id,
-        module:__module && __module._id
+        module:__module && __module._id,
+        usersAccess: {
+          students: studentAccess,
+          instructors: instructorAccess,
+        },
       });
+      if(__module){
+        __module.credit = __module.credit + subject.credit;
+        await __module.save();
+      }
       __module && __module.subjectId.push(subject._id);
       __module && await __module.save();
+     
       subject.classes = classes && classes.map(cls=>cls._id);
       subject.specialities = speciality && speciality.map(spec=>spec._id);
       subject.departements = departements && departements.map(dep=>dep._id)

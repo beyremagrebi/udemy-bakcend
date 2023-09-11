@@ -1,6 +1,6 @@
 const {addSubject,addSubjects} = require('./addSubject')
 const {deleteSubjectById} = require('./deleteSubject')
-const {getEnterpriseSubjects,getSubjectById} = require('./getSubject')
+const {getEnterpriseSubjects,getSubjectById,getUsersSubjects} = require('./getSubject')
 const {addinstructorsToSubject,updateSubject} = require('./updateSubject')
 
 module.exports = {
@@ -10,5 +10,6 @@ module.exports = {
     getEnterpriseSubjects,
     getSubjectById,
     addinstructorsToSubject,
-    updateSubject
+    updateSubject,
+    getUsersSubjects
 }

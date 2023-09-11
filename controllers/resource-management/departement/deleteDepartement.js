@@ -5,8 +5,30 @@ const Salle = require("../../../models/Salle");
 const Enterprise = require("../../../models/Enterprise");
 const User = require("../../../models/User");
 const Facility = require("../../../models/Facility");
+const Speciality = require("../../../models/Speciality");
+const Level = require("../../../models/Level");
+const Classe = require("../../../models/Classe");
+const _Module = require("../../../models/_Module");
+const Subject = require("../../../models/Subject");
 
 
+
+
+async function removeDepartementReferences(id){
+  try {
+   await Facility.updateMany({departements:id},{$pull:{departements:id}});
+   await Speciality.updateMany({departmentId:id},{$unset:{departmentId:id}});
+   await Level.updateMany({departementId:id},{$unset:{departementId:id}});
+   await Salle.updateMany({departement:id},{$unset:{departement:id}});
+   await Classe.updateMany({departementId:id},{$unset:{departementId:id}});
+   await _Module.updateMany({departementId:id},{$unset:{departementId:id}});
+   await Subject.updateMany({departements:id},{$pull:{departements:id}});
+  } catch (error) {
+    console.error("Error removing departement references:", error);
+    throw error;
+}
+
+}
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-departement/:id
 /**
  * Deletes a department and its associated Salles and removes the reference to the department from any enterprise that it is associated with.
@@ -36,16 +58,8 @@ exports.deleteDepartement = async (req, res, next) => {
         // Return a 404 response if the department is not found
         return res.status(404).json({ message: "Departement not found" });
       }
-      const facility = await Facility.findById(departement.facility);
-      if (!facility) {
-        // Return a 404 response if the facility is not found
-        return res.status(404).json({ message: "Facility not found" });
-      }
-      facility.departements.pull(departement._id);
-      await facility.save();
-  
-      // Delete all salles associated with the departement
-      // await Salle.deleteMany({ _id: { $in: departement.salles } });
+      
+      await removeDepartementReferences(id);
   
       // Delete the departement
       await departement.deleteOne();

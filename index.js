@@ -78,6 +78,9 @@ app.use("/", express.static(path.join(__dirname, "./uploads")));
 app.use("/world-countries-and-cities", (req, res, next) => {
   res.status(200).json(require("./utils/world-countries-and-cities.json"));
 });
+app.use("/common-currency",(req,res,next) =>{
+  res.status(200).json(require("./utils/Common-Currency.json"))
+})
 app.use(authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
 app.use(entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
 app.use(userRoutes); //----------------------------------------------------------------------- USER ROUTES

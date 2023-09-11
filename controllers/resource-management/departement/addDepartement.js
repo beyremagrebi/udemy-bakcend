@@ -6,6 +6,7 @@ const Enterprise = require("../../../models/Enterprise");
 const User = require("../../../models/User");
 const Facility = require('../../../models/Facility');
 const _Module = require("../../../models/_Module");
+const { globalFunction } = require("../resourseHelp");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-department/:enterpriseId
 /**
@@ -23,6 +24,11 @@ exports.createDepartement = async (req, res, next) => {
   const { enterpriseId } = req.params; // Assuming you have the enterprise ID in the request parameters
 
   try {
+    const departementName = departments.map((departement)=>departement.name);
+    const validateName = await globalFunction(departementName);
+    if(!validateName){
+      return res.status(400).json({message:"this departement already used"})
+    }
     const user = req.user;
     let facilityId;
 
