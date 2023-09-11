@@ -11,7 +11,7 @@ const { deleteFiles } = require("../../utils/fileUtils.js");
 const { cacheUpdate, cacheHas } = require("../cacheController.js");
 const { sendEmail } = require("../../utils/email-sender.js");
 const { emailRegEx, userNameRegEx } = require("../../utils/regular-expressions.js");
-const Facility = require('../../models/Facility.js')
+const Facility = require('../../models/Facility.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 
@@ -19,7 +19,7 @@ module.exports = async (req, res, next) => {
   
   let newEnterprise;
   let enterpriseAdmin;
-  const invoicesConfigs = [];
+  let invoicesConfig;
   const facilities = [];
   const filesPaths = {}; // needs to be visible for both the try and catch blocks
 
@@ -85,11 +85,14 @@ module.exports = async (req, res, next) => {
       role: "company-admin",
       files: files && files['companyAdmin.files'] && files['companyAdmin.files'].map(file => file.filename)
     });
-
-
-
-    
     await enterpriseAdmin.save();
+
+
+    // create the invoices config part
+    invoicesConfig = new InvoicesConfig({ enterpriseId: newEnterprise._id });
+    await invoicesConfig.save();
+    newEnterprise.invoicesConfigId = invoicesConfig._id;
+
     //--------------------------------------------------------------------------- Start facility part
     
     const facilitiesToInsert = JSON.parse(req.body.facility).map(facilityData=>({
@@ -101,17 +104,10 @@ module.exports = async (req, res, next) => {
     
     
     for (const facility of facilitiesToInsert) {
-
       const newFacility = new Facility(facility);
-      // create the invoices config
-      const invoicesConfig = new InvoicesConfig({ enterpriseId: newEnterprise._id, facilityId: newFacility._id });
-      await invoicesConfig.save();
-      newFacility.invoicesConfigId = invoicesConfig._id;
       await newFacility.save();
       facilities.push(newFacility);
-      invoicesConfigs.push(invoicesConfig);
       newEnterprise.facilities.push(newFacility._id);
-
     }
 
     // Update the enterprise and admin with the new facility IDs
@@ -191,11 +187,11 @@ module.exports = async (req, res, next) => {
     fs.rm(path.resolve('files', `enterprise-${newEnterprise._id}`), { recursive: true }, (err) => {
       if (err) console.log(error);
     });
+    
     if (newEnterprise !== undefined) newEnterprise.deleteOne();
     if (enterpriseAdmin !== undefined) enterpriseAdmin.deleteOne();
-    invoicesConfigs.forEach((invoicesConfig) => {
-      invoicesConfig.deleteOne();
-    });
+    if (invoicesConfig) invoicesConfig.deleteOne();
+
     facilities.forEach((facility) => {
       facility.deleteOne();
     });

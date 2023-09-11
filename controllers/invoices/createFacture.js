@@ -4,11 +4,11 @@ const Facture = require('./Facture.js');
 const Enterprise = require('../../models/Enterprise');
 const InvoicesConfig = require('../../models/InvoicesConfig');
 
-
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-facture
 const createFacture = async (req, res, next) => {
 
   const isInscription = req.query.type === 'inscription';
-  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, paymentDetail, footerTxt, generalDiscount, notes } = req.body; // require('./http-request-body.json'); // source: frontend request
+  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, paymentDetails, footerTxt, generalDiscount, notes } = req.body; // require('./http-request-body.json'); // source: frontend request
 
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise;
@@ -58,7 +58,7 @@ const createFacture = async (req, res, next) => {
       rib,
       conditions,
       footerTxt,
-      paymentDetail,
+      paymentDetails,
       noneTvaTxt,
       notes
     });

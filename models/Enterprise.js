@@ -51,7 +51,7 @@ const enterpriseSchema = new Schema({
   addedBy: { type: mongoose.Types.ObjectId, ref: "User" }, // the id of the `commercial` that add this enterprise
   speciality: [{ type: mongoose.Types.ObjectId, ref: "speciality" }],
   files: [{ type: String }],
-  invoicesConfigId: { type: mongoose.Types.ObjectId, ref: 'InvoicesConfig' }, // TO DELETE...
+  invoicesConfigId: { type: mongoose.Types.ObjectId, ref: 'InvoicesConfig' },
   facilities:[{type:mongoose.Types.ObjectId,ref:"Facility"}]
 }, { timestamps: true });
 

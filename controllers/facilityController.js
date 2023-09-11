@@ -25,12 +25,6 @@ exports.addFacility = async(req,res) =>{
             users: [companyAdmin._id]
         });
 
-        // Test-me-----------------------------------------------------------------------------------------
-        const invoicesConfig = new InvoicesConfig({ enterpriseId, facilityId: newFacility._id });      //--
-        await invoicesConfig.save();                                                                   //--
-        newFacility.invoicesConfigId = invoicesConfig._id;                                             //--
-        //-------------------------------------------------------------------------------------------------
-
         const savedFacility = await newFacility.save();
         enterprise.facilities.push(savedFacility._id);
         await enterprise.save();

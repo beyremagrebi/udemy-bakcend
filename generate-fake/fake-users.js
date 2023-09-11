@@ -33,7 +33,7 @@ const generateRandomUsers = async (number, role, facilityId, fileWrite) => {
         imageUrl: undefined, // default value
         password: hashedPassword,
         stateZip: faker.location.zipCode(),
-        enterprise: facility.enterpriseId,
+        enterprise: facility?.enterpriseId,
         facility: facilityId,
         role: role !== undefined ? role : ["commercial", "admin", "editor", "instructor", "student", "responsable"][faker.number.int({ max: 5 })],
         siteWeb: faker.internet.url(),

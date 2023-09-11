@@ -25,6 +25,7 @@ const factureSchema = new Schema({
     email: String
   },
   recipient: {
+    id: { type: mongoose.Types.ObjectId, ref: 'User' }, // implement-me in the controller... reference to the user
     name: String,
     address: String,
     country: String,
@@ -53,23 +54,26 @@ const factureSchema = new Schema({
   },
   conditions: {
     paymentTerm: String,
-    paymentMethod: String,
+    paymentMethod: String, // TO DELETE ( each amount chunk of payment have it's own payment method, so there is no one general payment method )
     lateInterest: String,
     closingTxt: String
   },
-  paymentDetail: {
+  paymentDetails: [{ // payment can be through multiple chunks so each chunk of payment can have different payment method (espèces, chèque, virement bancaire)
+    _id: false,
+    type: { type: String, required: true },
+    status: { type: String, default: 'unpaid' }, // unpaid or paid
     amount: Number,
-    date: Date, // should change to date type...
+    date: Date,
     transactionNumber: String, // in case: paymentMethod === 'Virement bancaire'
     attachedFile: String, // url of an attached file
 
+
     // in case: paymentMethod === 'Chèque'
-    type: { type: String, required: false },
     chequeNumber: { type: String, required: false },
     percentage: { type: Number, required: false },
     startDate: { type: Date, required: false },
     endDate: { type: Date, required: false }
-  },
+  }],
   footerTxt: String,
   noneTvaTxt: String,
 

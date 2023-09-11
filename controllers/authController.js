@@ -55,14 +55,14 @@ const login = async (req, res, next) => {
     ) {
       return res.status(403).json({ message: "your account is disabled" });
     }
-    const facilityInfo = await Facility.findById(existingUser.facility,{ name:true,type:true, enterpriseId: true, invoicesConfigId: true });
+    const facilityInfo = await Facility.findById(existingUser.facility,{ name:true,type:true, enterpriseId: true });
     existingUser._doc.facilityInfo = facilityInfo;
-    const enterpriseInfo = await Enterprise.findById(( existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true });
+    const enterpriseInfo = await Enterprise.findById(( existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true, invoicesConfigId: true });
     
     existingUser._doc.enterpriseInfo = enterpriseInfo;
 
     //find the user.ownedFacilities and add it to the user object
-    const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true, invoicesConfigId: true });
+    const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true });
     existingUser._doc.ownedFacilities = ownedFacilities;
 
     const { accessToken, refreshToken } = await generateTokens(existingUser);
@@ -141,11 +141,11 @@ const refreshAccessToken = (req, res, next) => {
             message: "user deactivated"
           })
         }
-        const facilityInfo = await Facility.findById(existingUser.facility, { name: true, type: true, enterpriseId: true, invoicesConfigId: true  });
+        const facilityInfo = await Facility.findById(existingUser.facility, { name: true, type: true, enterpriseId: true });
         existingUser._doc.facilityInfo = facilityInfo;
-        const enterpriseInfo = await Enterprise.findById((existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true });
+        const enterpriseInfo = await Enterprise.findById((existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true, invoicesConfigId: true });
         //find the user.ownedFacilities and add it to the user object
-        const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true, invoicesConfigId: true });
+        const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true });
         existingUser._doc.ownedFacilities = ownedFacilities;
         
         const newPayload = { ...existingUser.toObject(), enterpriseInfo, facilityInfo, ownedFacilities };

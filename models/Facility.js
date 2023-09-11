@@ -27,7 +27,7 @@ const facilitySchema = new mongoose.Schema({
   specialities:[{type:mongoose.Types.ObjectId,ref:"Speciality"}],
   subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
   //--------------------------------------------------------------End Resource Management
-  invoicesConfigId: { type: mongoose.Types.ObjectId, ref: 'InvoicesConfig' },
+  invoicesConfigId: { type: mongoose.Types.ObjectId, ref: 'InvoicesConfig' }, // to delete
   factureIds: [{ type: mongoose.Types.ObjectId, ref: 'Facture' }],
   inscriptionIds: [{ type: mongoose.Types.ObjectId, ref: 'Inscription' }],
   devisIds: [{ type: mongoose.Types.ObjectId, ref: 'Devis'}],

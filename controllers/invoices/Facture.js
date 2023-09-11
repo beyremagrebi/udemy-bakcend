@@ -10,8 +10,8 @@ const Invoice = require('./Invoice');
 
 class Facture extends Invoice {
   
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, paymentDetail, noneTvaTxt, notes }) {
-    super({numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, paymentDetail, noneTvaTxt, notes});
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, paymentDetails, noneTvaTxt, notes }) {
+    super({numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, paymentDetails, noneTvaTxt, notes});
     this.doc = new PDFDocument({ margins: {top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true});
   }
   
@@ -183,15 +183,19 @@ class Facture extends Invoice {
       date: 'Date : ',
       transactionNumber: 'Numéro de virement : ',
       attachedFile: 'pièce jointe : ',
-      type: 'Type de chéque : ',
+      type: 'Type: ',
       chequeNumber: 'Numéro de chéque : ',
       percentage: 'Pourcentage : %',
       startDate: 'Date début : ',
       endDate: 'Date de fin : '
     };
 
-    for (const title in this.paymentDetail) {
-      this.doc.text((paymentDetailMap[title] + this.paymentDetail[title] + (title === 'amount' ? this.currency : '')), 25, undefined, { width: 265 });
+    for (let i = 0; i < this.paymentDetails.length; i += 1) {
+      const paymentDetail = this.paymentDetails[i];
+      this.doc.text(`tranche n°${i+1} ${'-'.repeat(40)}`, 25, undefined, { width: 265 });
+      for (const title in paymentDetail) {
+        this.doc.text((paymentDetailMap[title] + paymentDetail[title] + (title === 'amount' ? this.currency : '')), 25, undefined, { width: 265 });
+      }
     }
     
     // closingTxt if exist
@@ -232,7 +236,7 @@ class Facture extends Invoice {
       footerTxt: this.footerTxt,
       noneTvaTxt: this.noneTvaTxt,
       createdBy,
-      paymentDetail: this.paymentDetail,
+      paymentDetails: this.paymentDetails,
       notes: this.notes,
       enterpriseId});
 

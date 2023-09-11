@@ -114,7 +114,7 @@ const invoicesConfigSchema = new Schema({
     saleTermsFR: { type: String, default: '' },
   },
 
-  facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' },
+  facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' }, // TO DELETE ...
   enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }
 }, { timestamps: true });
 
