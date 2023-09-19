@@ -9,7 +9,7 @@ const emailRegEx = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]{1,50}@[a-zA-Z0-9-]+(?:\.[a-
 const userNameRegEx = /^(?!.*\s\s)[\p{L}\s]{2,30}$/u; // old => /^[a-zA-Z]{2,30}$/
 
 // pattern must have lower upper cases letters and / , with a length between: 8 and 16
-const serialNumberRegEx = /^([a-zA-Z0-9/]{8,15})$/;
+const serialNumberRegEx = /^([a-zA-Z0-9/]{5,20})$/;
 
 // pattern must ...
 const phoneRegEx = /^[0-9]{8,16}$/;
