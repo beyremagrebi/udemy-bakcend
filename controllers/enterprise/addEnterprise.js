@@ -16,13 +16,11 @@ const Facility = require('../../models/Facility.js');
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 
 module.exports = async (req, res, next) => {
-  
   let newEnterprise;
   let enterpriseAdmin;
   let invoicesConfig;
   const facilities = [];
   const filesPaths = {}; // needs to be visible for both the try and catch blocks
-
   try {
     // guard: authorization part
     const adminId = req.user["_id"];
@@ -33,7 +31,7 @@ module.exports = async (req, res, next) => {
 
     const company = JSON.parse(req.body.company);
     const companyAdmin = JSON.parse(req.body.companyAdmin);
-    
+   
     const files = req.files;
     delete company.logoUrl;
     delete company.files;
@@ -94,10 +92,9 @@ module.exports = async (req, res, next) => {
     newEnterprise.invoicesConfigId = invoicesConfig._id;
 
     //--------------------------------------------------------------------------- Start facility part
-    
     const facilitiesToInsert = JSON.parse(req.body.facility).map(facilityData=>({
-      name:facilityData.name,
-      type:facilityData.type,
+      name:facilityData.facilityName,
+      type:facilityData.facilityType,
       enterpriseId:newEnterprise._id,
       users:[enterpriseAdmin._id]
     }));
