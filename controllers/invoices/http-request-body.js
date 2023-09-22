@@ -612,4 +612,99 @@ module.exports.example5 = {
   generalDiscount: 5.78,
 };
 
-console.log(JSON.stringify(module.exports.example5));
+
+module.exports.example6 = {
+  transmitter: {
+    name: "string",
+    contact: "string",
+    address: "string",
+    country: "string",
+    email: "string",
+  },
+  recipient: {
+    id: "64f9cd1b6ae6bcfcdbbe7168",
+    name: "esprit",
+    address: "arian / chotrana",
+    country: "Tunisia",
+    phone: "70 000 000",
+    webSite: "esprit.tn",
+    email: "fake.email.pstc@mail.com",
+    tvaNumber: "19",
+    activityCode: "esprit-naf",
+    enterpriseNumber: "esprit-siren",
+  },
+  introTxt: "Factures Texte d'introduction par défaut PSTC",
+  currency: " DT",
+  purshes: [
+    {
+      type: "Formation",
+      description: "Vitest - Javascript Unit Testing",
+      unitPriceHT: 84.99,
+      quantity: 1, // for 1 student...
+      tva: 0,
+      discount: 0,
+      totalHT: 84.99,
+      totalTTC: 84.99,
+    },
+  ],
+  showNoneTvaMsg: true,
+  rib: {
+    iban: "iban-value",
+    bic: "bic-value",
+    titulaire: "titulaire-pstc",
+  },
+  conditions: {
+    paymentTerm: "30 jours fin de mois",
+    paymentMethod: "Virement bancaire",
+    lateInterest: "2% par mois",
+    closingTxt: "Factures Texte de conclusion par défaut PSTC",
+  },
+  "paymentDetails": [{
+    "amount": 10,
+    "date": "2023/08/08",
+    "transactionNumber": "numéro-virement-bancaire",
+
+    "type": "espèces",
+    "percentage": 18.25,
+    "startDate": "2020/07/22",
+    "endDate": "2021/07/22"
+    },
+    {
+        "amount": 12,
+        "date": "2023/08/08",
+        "transactionNumber": "numéro-virement-bancaire",
+        "attachedFile": "file-url",
+
+        "type": "chèque-garantie",
+        "chequeNumber": "N°00132",
+        "percentage": 18.25,
+        "startDate": "2020/07/22",
+        "endDate": "2021/07/22"
+    },
+    {
+        "amount": 14,
+        "date": "2023/08/08",
+        "transactionNumber": "numéro-virement-bancaire",
+        "attachedFile": "file-url",
+
+        "type": "chèque-versable",
+        "chequeNumber": "N°00132",
+        "percentage": 18.25,
+        "startDate": "2020/07/22",
+        "endDate": "2021/07/22"
+    },
+    {
+        "amount": 17,
+        "date": "2023/08/08",
+        "transactionNumber": "numéro-virement-bancaire",
+        "attachedFile": "file-url",
+        "type": "virement bancaire",
+        "percentage": 18.25,
+        "startDate": "2020/07/22",
+        "endDate": "2021/07/22"
+    }],
+  footerTxt: "Factures Pied de page par défaut PSTC",
+  generalDiscount: 0,
+};
+
+console.log(JSON.stringify(module.exports.example6));

@@ -4,12 +4,11 @@ const Facture = require('./Facture.js');
 const Enterprise = require('../../models/Enterprise');
 const InvoicesConfig = require('../../models/InvoicesConfig');
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-facture
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-facture?type=<facture||insc||pre-insc>
 const createFacture = async (req, res, next) => {
 
-  const isInscription = req.query.type === 'inscription';
-  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, paymentDetails, footerTxt, generalDiscount, notes } = req.body; // require('./http-request-body.json'); // source: frontend request
-
+  const isInscription = (req.query.type === 'insc') || (req.query.type === 'pre-insc');
+  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, paymentDetails, footerTxt, generalDiscount, notes } = req.body;
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise;
   let numeration;
@@ -64,10 +63,10 @@ const createFacture = async (req, res, next) => {
     });
 
     const filePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
-    const facturePdfPath = await facture.generatePDF(filePath, isInscription);
+    const facturePdfPath = await facture.generatePDF(filePath, {isInsc: isInscription, type: req.query.type});
 
     // save the facture to the database TODO: save inscripiton in db...
-    await facture.saveInDB(enterpriseId, req.user._id, isInscription);
+    await facture.saveInDB(enterpriseId, req.user._id, {isInsc: isInscription, type: req.query.type});
 
     if (isInscription) invoicesConfig.numbering.inscriptionCounter += 1;
     else invoicesConfig.numbering.factureCounter += 1;
@@ -84,7 +83,7 @@ const createFacture = async (req, res, next) => {
 
   } catch (error) {
     // clean up work
-    console.log(error.message);
+    console.trace(error.message);
     res.status(500).json({ message: 'Internal server error' });
   }
 

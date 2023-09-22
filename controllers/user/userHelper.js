@@ -9,7 +9,7 @@ exports.createChangePasswordLink = async(userId) =>{
             throw new Error("User not found");
         }
         const activation = activationToken(user.email,user._id);
-        const url = `${process.env.FRONT_BASE_URL}reset-password/${activation}`;
+        const url = `${process.env.FRONT_BASE_URL}set-password?token=${activation}`;
         try {
             const emailConfigs =  {
                 service: "Gmail",

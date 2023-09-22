@@ -5,6 +5,7 @@ const createFacture = require('../controllers/invoices/createFacture');
 const createDevis = require('../controllers/invoices/createDevis');
 const { getFactureById, getFacturesByEnterpriseId } = require('../controllers/invoices/getFacture');
 const { getDevisById, getDevisByEnterpriseId } = require('../controllers/invoices/getDevis');
+const { preInscToInsc } = require('../controllers/invoices/preInscToInsc.js');
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-facture
@@ -16,7 +17,8 @@ router.get('/get-facture-by-id/:id', verifyToken, getFactureById);
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-facture-by-enterprise-id/:id
 router.get('/get-facture-by-enterprise-id/:id', verifyToken, getFacturesByEnterpriseId);
 
-
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/pre-inscription-to-inscription/:id
+router.post('/pre-inscription-to-inscription/:id', verifyToken, preInscToInsc);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-devis
 router.post('/create-devis', verifyToken, createDevis);

@@ -245,6 +245,9 @@ exports.resetPasswordVerification = async (req,res)=>{
     if(!user){
       return res.status(400).json({message:"User not found"});
     }
+    if (user.password !== '') { // guard
+      return res.status(400).json({ message: "You have already set your password "});
+    }
     const hashPassword = await bcrypt.hash(newPassword,12);
     user.password = hashPassword;
     await user.save();

@@ -58,22 +58,25 @@ const factureSchema = new Schema({
     lateInterest: String,
     closingTxt: String
   },
-  paymentDetails: [{ // payment can be through multiple chunks so each chunk of payment can have different payment method (espèces, chèque, virement bancaire)
-    _id: false,
-    type: { type: String, required: true },
-    status: { type: String, default: 'unpaid' }, // unpaid or paid
-    amount: Number,
-    date: Date,
-    transactionNumber: String, // in case: paymentMethod === 'Virement bancaire'
-    attachedFile: String, // url of an attached file
+  paymentDetails: [
+    // payment can be through multiple slices so each payment slice can have different payment method (espèces, chèque-garantie, chèque-versable virement bancaire)
+    {
+      _id: false,
+      type: { type: String, required: true },
+      status: { type: String, default: 'unpaid' }, // unpaid or paid
+      amount: Number,
+      date: Date,
+      transactionNumber: String, // in case: paymentMethod === 'Virement bancaire'
+      attachedFile: String, // url of an attached file
 
 
-    // in case: paymentMethod === 'Chèque'
-    chequeNumber: { type: String, required: false },
-    percentage: { type: Number, required: false },
-    startDate: { type: Date, required: false },
-    endDate: { type: Date, required: false }
-  }],
+      // in case: paymentMethod === 'Chèque'
+      chequeNumber: { type: String, required: false },
+      percentage: { type: Number, required: false },
+      startDate: { type: Date, required: false },
+      endDate: { type: Date, required: false }
+    }
+  ],
   footerTxt: String,
   noneTvaTxt: String,
 

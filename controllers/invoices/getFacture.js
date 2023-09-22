@@ -40,15 +40,23 @@ const getFactureById = async (req, res, next) => {
 const getFacturesByEnterpriseId = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const type = req.query.type === 'inscription' ? 'insc' : 'facture';
+    const typeSet = new Set(['facture', 'pre-insc', 'insc']);
+    const type = req.query.type;
+
+    if (!typeSet.has(type)) {
+      return res.status(400).json({ message: `the type should be one of those values ${Array.from(typeSet).join(', ')}`});
+    }
 
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: "invalid enterprise id" });
     }
 
-    let dbModel = type === 'insc' ? Inscription : FactureModel;
-
-    const factures = await dbModel.find({ enterpriseId: id });
+    let factures;
+    if (type === 'insc' || type === 'pre-insc') {
+      factures = await Inscription.find({ enterpriseId: id, type: type });
+    } else {
+      factures = await FactureModel.find({ enterpriseId: id });
+    }
 
     return res.status(200).json(factures);
 

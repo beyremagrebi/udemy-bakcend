@@ -21,7 +21,7 @@ class Invoice {
     this.theme = theme;
     this.coordinates = coordinates;
     this.notes = notes;
-    this.paymentDetails = paymentDetails;
+    this.paymentDetails = (paymentDetails || []);
     this.tvaMap = {};
     this.totalHT = 0;
 

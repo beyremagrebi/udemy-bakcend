@@ -1,0 +1,1470 @@
+{
+	"info": {
+		"_postman_id": "cfe179b4-ad9c-4176-91d2-8e9815118a2c",
+		"name": "square",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "27751867"
+	},
+	"item": [
+		{
+			"name": "main-microservice",
+			"item": [
+				{
+					"name": "authentication",
+					"item": [
+						{
+							"name": "login",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"email\": \"fake-company-admin-email@gmail.com\",\r\n    \"password\": \"XtsYcYh[+SH}ps2UpQmkm];D>EOU=M4cPLSn~yH\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{LOCAL}}/api/login",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "refresh-token",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NGY5Y2QxYjZhZTZiY2ZjZGJiZTcxNjgiLCJmaXJzdE5hbWUiOiJKYXlkYSIsImxhc3ROYW1lIjoiQm95bGUiLCJnZW5kZXIiOiJmZW1hbGUiLCJlbWFpbCI6Ik5lbGRhLkphY29icy1MYWtpbjkzQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2MDk1NDgxMzgiLCJhZGRyZXNzIjoiNTY4MTIgU2NobmVpZGVyIFJ1ZSIsImltYWdlVXJsIjoiZGVmYXVsdC1hdmF0YXItaWNvbi5qcGciLCJyb2xlIjoic3VwZXItYWRtaW4iLCJ0eXBlIjpbXSwicmVzcG9uc2FibGVGb3IiOltdLCJyZXNwb25zYWJsZSI6Ijc2N2IwNWM4MmM5NmVlYjM4ZWYyNjgyYiIsInNpdGVXZWIiOiJodHRwczovL3Nob3J0LXRlcm0taW5zZXJ0Lm5hbWUvIiwiZGF0ZVBhaWVtZW50IjoiMjAyMy0wNi0yNFQxMDo0Mzo1MC4wNTJaIiwiZGF0ZVByb2NoYWluUGFpbWVudCI6IjIwMjQtMDgtMDNUMTM6NTM6MDQuMDY4WiIsIm1vbnRhbnQiOiIxMDI1Ljc4NzQ3NjIzODMyOSIsInJlZmVyZW5jZUZhY3R1cmUiOiJhODliQjNlNmZkREIwNDFCZDJFMSIsImV0YXQiOiJhY3RpdmUiLCJjaXR5IjoiRWFzdCBBZnRvbmJ1cnkiLCJjaW4iOiI4NzkxODYzNiIsImJhbmsiOiJMYWJhZGllIExMQyIsImNuc3NOdW1iZXIiOiI2Mjg2OTczMjgyMTM2MDc1IiwiZmlyc3RMb2dpbiI6MCwicmliIjoiNzM3OTc5NTgwMTg4OTkwMSIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImludml0YXRpb25zIjpbeyJzZW5kZXIiOiI3YzVmMWRkNGZkY2ZlMWYxZWVjNGQzNGMiLCJyZWNlaXZlciI6IjFlNGNmMmM2YjkzZmEyZWFiNTBlYWE0ZCIsInN0YXR1cyI6ImFjY2VwdGVkIiwiX2lkIjoiNjRmOWNkMWI2YWU2YmNmY2RiYmU3MTY5In1dLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sImNsYXNzZSI6ImQ2OGQyYzZlY2JiYjk5OGZlNzdmYWZiZSIsInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6WyI2NGY5ZDIxOTUzNmY4YzhhZWFjYTg2YmEiXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NGY5Y2U4MDU3ZGIzMjg2MTBmZDY5NzQiLCJuYW1lIjoicHJvc2VydmljZXMiLCJ0eXBlIjoiY2VudHJlRGVGb3JtYXRpb24ifV0sImZpbGVzIjpbXSwiX192IjoxLCJjcmVhdGVkQXQiOiIyMDIzLTA5LTA3VDEzOjE2OjExLjUyMVoiLCJ1cGRhdGVkQXQiOiIyMDIzLTA5LTA3VDEzOjM3OjI5LjgxNloiLCJlbnRlcnByaXNlSWQiOiI2NGY5YzkxNGEwNDUxOThkMWJkMjgwMTAiLCJmYWNpbGl0eSI6IjY0ZjljZTgwNTdkYjMyODYxMGZkNjk3NCIsImZhY2lsaXR5SW5mbyI6eyJfaWQiOiI2NGY5Y2U4MDU3ZGIzMjg2MTBmZDY5NzQiLCJuYW1lIjoicHJvc2VydmljZXMiLCJ0eXBlIjoiY2VudHJlRGVGb3JtYXRpb24iLCJlbnRlcnByaXNlSWQiOiI2NGY5YzkxNGEwNDUxOThkMWJkMjgwMTAifSwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjRmOWM5MTRhMDQ1MTk4ZDFiZDI4MDEwIiwibmFtZSI6InByb3NlcnZpY2VzLXRjIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOlsiY3Jlc2giLCJseWNlZSIsImZhY3VsdHkiLCJjZW50cmVEZUZvcm1hdGlvbiJdfSwiaWF0IjoxNjk0MTg0MTQ4fQ.FZ6E9qMARU1UGb6hiG5_StfKv-S6wJpiKmrO_sJA68g",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/refresh-token/",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"refresh-token",
+										""
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "reset-password",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"email\": \"djebby.firas@gmail.com\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{LOCAL}}/api/reset-password",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"reset-password"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "reset-new-password",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"newPassword\": \"cP&.gaQ3(J,>Mc{$1@%)ben?JaFB\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{LOCAL}}/api/reset-password/:userId/:token",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"reset-password",
+										":userId",
+										":token"
+									],
+									"variable": [
+										{
+											"key": "userId",
+											"value": "64ae8374eb507b67df42ce78"
+										},
+										{
+											"key": "token",
+											"value": "bd8070fc96cb174f187c3f8d8df4419ffafeb2b4089ce90e32f0fbb93a120cfe"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "New Request",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"newPassword\": \"Ramy1234*\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://192.168.1.9/reset-password-by-admin/:userId",
+									"protocol": "http",
+									"host": [
+										"192",
+										"168",
+										"1",
+										"9"
+									],
+									"path": [
+										"reset-password-by-admin",
+										":userId"
+									],
+									"variable": [
+										{
+											"key": "userId",
+											"value": null
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "subjects",
+					"item": [
+						{
+							"name": "add-subjects",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "[\r\n    {\r\n        \"name\": \"python\",\r\n        \"coeff\": 3,\r\n        \"status\": false,\r\n        \"instructors\": [],\r\n        \"classes\": []\r\n    },\r\n    {\r\n        \"name\": \"python algorithm & datastructures\",\r\n        \"coeff\": 3,\r\n        \"status\": true,\r\n        \"instructors\": [],\r\n        \"classes\": []\r\n    },\r\n    {\r\n        \"name\": \"django\",\r\n        \"coeff\": 3,\r\n        \"status\": true,\r\n        \"instructors\": [],\r\n        \"classes\": []\r\n    },\r\n    {\r\n        \"name\": \"fast-api\",\r\n        \"coeff\": 3,\r\n        \"status\": true,\r\n        \"instructors\": [],\r\n        \"classes\": []\r\n    }\r\n]",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/add-subjects/",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"add-subjects",
+										""
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "New Request",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/get-subject-by-id/64832158bf72023030f5fef5",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"get-subject-by-id",
+										"64832158bf72023030f5fef5"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "enterprises",
+					"item": [
+						{
+							"name": "add-enterprise-with-company-admin",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "company",
+											"value": "{\"name\":\"Rutherford Inc\",\"email\":\"Trenton66@yahoo.com\",\"phone\":\"21660705273\",\"serialNumber\":\"0xxSerialNum\",\"country\":\"Tunisia\",\"city\":\"Ariana\",\"type\":[\"cresh\",\"jardinDenfent\",\"ecolePrimaire\",\"college\",\"lycee\",\"faculty\",\"centreDeFormation\"]}",
+											"type": "text"
+										},
+										{
+											"key": "companyAdmin",
+											"value": "{\"firstName\":\"moez\",\"lastName\":\"zermani\",\"gender\":\"male\",\"email\":\"fake-company-admin-email@gmail.com\",\"country\":\"Tunisia\",\"phoneNumber\":\"58744349\",\"city\":\"Ariana\"}",
+											"type": "text"
+										},
+										{
+											"key": "company.logo",
+											"type": "file",
+											"src": []
+										},
+										{
+											"key": "company.files",
+											"type": "file",
+											"src": []
+										},
+										{
+											"key": "companyAdmin.image",
+											"type": "file",
+											"src": []
+										},
+										{
+											"key": "companyAdmin.files",
+											"type": "file",
+											"src": []
+										},
+										{
+											"key": "facility",
+											"value": "[{\"type\":\"cresh\",\"name\":\"cresh-facility\"},{\"type\":\"jardinDenfent\",\"name\":\"jardinDenfent-facility\"},{\"type\":\"ecolePrimaire\",\"name\":\"ecolePrimaire-facility\"},{\"type\":\"college\",\"name\":\"college-facility\"},{\"type\":\"lycee\",\"name\":\"lycee-facility\"},{\"type\":\"faculty\",\"name\":\"faculty-facility\"},{\"type\":\"centreDeFormation\",\"name\":\"centreDeformation-facility\"}]",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{LOCAL}}/api/add-enterprise",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"add-enterprise"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "update-enterprise",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "company",
+											"value": "{\"email\":\"Trenton67@yahoo.com\",\"serialNumber\":\"0xhexSerialNum\"}",
+											"type": "text",
+											"disabled": true
+										},
+										{
+											"key": "company.logo",
+											"type": "file",
+											"src": "/C:/Users/Lenovo/Downloads/random-files/random-enterprise-logo1.28.jpg",
+											"disabled": true
+										},
+										{
+											"key": "company.files",
+											"type": "file",
+											"src": [
+												"/C:/Users/Lenovo/Downloads/random-files/random-pdf3.99.pdf",
+												"/C:/Users/Lenovo/Downloads/random-files/random-pdf8.75.pdf",
+												"/C:/Users/Lenovo/Downloads/random-files/random-pdf47.85.pdf"
+											],
+											"disabled": true
+										},
+										{
+											"key": "filesToDelete",
+											"value": "[\"aziz.pdf\",\"random-pdf3.99-1690381627032_786798309.pdf\"]",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{LOCAL}}/api/update-enterprise/:id",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"update-enterprise",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "64c12d3b8082bb90c73a307b"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "get-enterprises",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{BACKEND}}/api/get-enterprises",
+									"host": [
+										"{{BACKEND}}"
+									],
+									"path": [
+										"api",
+										"get-enterprises"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "delete enterprise",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/delete-enterprise/:id?withFiles=true",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"delete-enterprise",
+										":id"
+									],
+									"query": [
+										{
+											"key": "withFiles",
+											"value": "true"
+										}
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "64f9d219536f8c8aeaca86ba"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "get-enterprise/:id",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/get-enterprise/:id",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"get-enterprise",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "64c129b153d0c10f45fcc4c5"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "class",
+					"item": [
+						{
+							"name": "get enterprise classes",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/get-enterprise-classes/6475fb1dc36a95311eff4d16",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"get-enterprise-classes",
+										"6475fb1dc36a95311eff4d16"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "New Request",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/get-classes-by-classroomId/6470d6adeb29475a4df09215",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"get-classes-by-classroomId",
+										"6470d6adeb29475a4df09215"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "specialities",
+					"item": [
+						{
+							"name": "add-specialities",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "[\r\n    {\r\n        \"name\": \"MOBILE DEV\",\r\n        \"enterpriseId\": \"6475fb1dc36a95311eff4d16\"\r\n    },\r\n    {\r\n        \"name\": \"WEB DEV\",\r\n        \"enterpriseId\": \"6475fb1dc36a95311eff4d16\"\r\n    },\r\n    {\r\n        \"name\": \"CLOUD\",\r\n        \"enterpriseId\": \"6475fb1dc36a95311eff4d16\"\r\n    }\r\n]",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/add-specialities",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"add-specialities"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "get-enterprise-specialities",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/get-enterprise-specialities/6475fb1dc36a95311eff4d17",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"get-enterprise-specialities",
+										"6475fb1dc36a95311eff4d17"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "update-speciality",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"name\": \"MOBILE DEV\",\r\n    \"enterpriseId\": \"6475fb1dc36a95311eff4d17\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/update-speciality/6489d69d0810d22ed8388a7b",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"update-speciality",
+										"6489d69d0810d22ed8388a7b"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "delete-speciality",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/delete-speciality/6489d69d0810d22ed8388a7d",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"delete-speciality",
+										"6489d69d0810d22ed8388a7d"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "levels",
+					"item": [
+						{
+							"name": "add-levels",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "[\r\n    {\r\n        \"name\": \"1ere...\"\r\n    },\r\n    {\r\n        \"name\": \"2eme...\"\r\n    },\r\n    {\r\n        \"name\": \"3eme...\"\r\n    }\r\n]",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/add-levels",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"add-levels"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "get-enterprise-levels",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/get-enterprise-levels/6475fb1dc36a95311eff4d16",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"get-enterprise-levels",
+										"6475fb1dc36a95311eff4d16"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "New Request",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"enterpriseId\": \"6475fb1dc36a95311eff4d16\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/update-level/6489cf38c921ec93fa66a2f5",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"update-level",
+										"6489cf38c921ec93fa66a2f5"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "New Request",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/delete-level/6489cf38c921ec93fa66a2f3",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"delete-level",
+										"6489cf38c921ec93fa66a2f3"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "module",
+					"item": [
+						{
+							"name": "add-modules",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "[\r\n    {\r\n        \"name\": \"MATH\"\r\n    },\r\n    {\r\n        \"name\": \"ALLGORITHM\"\r\n    },\r\n    {\r\n        \"name\": \"PYHISICS\"\r\n    }\r\n]",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/add-modules",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"add-modules"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "New Request",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/delete-module/6489d49c0624b742cc2ead35",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"delete-module",
+										"6489d49c0624b742cc2ead35"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "update-module",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"enterpriseId\": \"6475fb1dc36a95311eff4d16\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/update-module/6489d455c3a385683947a97e",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"update-module",
+										"6489d455c3a385683947a97e"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "get-enterprise-module",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/get-enterprise-module/6475fb1dc36a95311eff4d16",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"get-enterprise-module",
+										"6475fb1dc36a95311eff4d16"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "validator",
+					"item": [
+						{
+							"name": "validation",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"type\": \"ENTERPRISE_VALIDATION\",\r\n    \"payload\": {\r\n        \"email\": \"Trenton65@yahoo.com\",\r\n        \"serialNumber\": \"0xhSerialNum\"\r\n    }\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/validation",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"validation"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "invoices-config",
+					"item": [
+						{
+							"name": "get-invoices-config",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/get-invoices-config?invoicesConfigId=64ff10a62001589926efdf87",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"get-invoices-config"
+									],
+									"query": [
+										{
+											"key": "enterpriseId",
+											"value": "64c12d3b8082bb90c73a307b",
+											"disabled": true
+										},
+										{
+											"key": "invoicesConfigId",
+											"value": "64ff10a62001589926efdf87"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "update-invoices-config",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"general.country\": \"Algeria\",\r\n  \"general.devis\": \"Algerian DT\",\r\n  \"general.articleType\": \"Inscription\",\r\n  \"general.tva\": 19,\r\n  \"general.tvaApplication\": true,\r\n  \"general.noneTvaFRText\": \"updated - TVA non applicable, art. 293 B du CGI\",\r\n  \"general.noneTvaENText\": \"updated - Reverse charge VAT\",\r\n  \"general.paymentTerm\": \"À réception\",\r\n  \"general.paymentMethod\": \"Chèque\",\r\n  \"general.lateInterest\": {\r\n    \"description\": \"2% par mois\",\r\n    \"value\": 2\r\n  },\r\n\r\n  \"tva\": [{ \"name\": \"tva-2023\", \"value\": 18 }, { \"name\": \"tva-2024\", \"value\": 17 }, { \"name\": \"tva-2025\", \"value\": 16 }],\r\n\r\n  \"stampDuty\": [{ \"name\": \"stamp-duty-2023\", \"value\": 1 }, { \"name\": \"stamp-duty-2024\", \"value\": 0.6 }],\r\n\r\n  \"tds\": [{ \"name\": \"tds-2023\", \"value\": 3 }, { \"name\": \"tds-2024\", \"value\": 5 }],\r\n\r\n  \"paymentTerms\": [\r\n      \"updated-payment-terms\", \"À réception\", \"Fin de mois\", \"10 jours\",\r\n      \"30 jours\", \"30 jours fin de mois\", \"45 jours\", \"45 jours fin de mois\",\r\n      \"60 jours\", \"60 jours fin de mois\", \"90 jours\", \"90 jours fin de mois\", \"120 jours\"\r\n    ],\r\n\r\n  \"paymentMethods\": [\r\n      \"updated-payment-methods\", \"Non spécifié\", \"Espèces\", \"Chèque\", \"Virement bancaire\",\r\n      \"Carte bancaire\", \"PayPal\", \"Prélèvement\", \"Letter de change\", \"Lettre de change relevé\",\r\n      \"Lettre de change sans acceptation\", \"Billet à ordre\"\r\n    ],\r\n\r\n  \"lateInterests\": [\r\n      { \"description\": \"Pas d'intérêts de retard\", \"value\": 0}, { \"description\": \"1% par mois\", \"value\": 1 },\r\n      { \"description\": \"1.5% par mois\", \"value\": 1.5 }, { \"description\": \"2% par mois\", \"value\": 2 },\r\n      { \"description\": \"Taux d'intérêt légal en vigueur\", \"value\": 5 }, { \"description\": \"3% par mois\", \"value\": 3 }\r\n    ],\r\n\r\n  \"articleTypes\": [\"Consulting\", \"Licence\", \"Inscription\", \"Formation\"],\r\n\r\n  \"bankAccounts\": [\r\n    { \"iban\": \"updated-ibn\", \"bic\": \"updated-bic\", \"titulaire\": \"updated-titulaire\", \"label\": \"updated-label\" },\r\n    { \"iban\": \"updated-ibn-2\", \"bic\": \"updated-bic-2\", \"titulaire\": \"updated-titulaire-2\", \"label\": \"updated-label-2\" }\r\n  ],\r\n\r\n  \"numbering.minCmpDigits\": 10,\r\n  \"numbering.devisCmpStart\": 5,\r\n  \"numbering.factureCmpStart\": 5,\r\n  \"numbering.bonCommandeCmpStart\": 5,\r\n  \"numbering.inscriptionCmpStart\": 74,\r\n\r\n  \"theme.font\": \"Lato\",\r\n  \"theme.color\": \"#7f47e6\",\r\n\r\n  \"devisPreferences.showMyName\": true,\r\n  \"devisPreferences.showSignBlock\": true,\r\n  \"devisPreferences.introTxtEN\": \"updated - devisPreferences.introTxtEN\",\r\n  \"devisPreferences.closingTxtEN\": \"updated - devisPreferences.closingTxtEN\",\r\n  \"devisPreferences.footerEN\": \"updated - devisPreferences.footerEN\",\r\n  \"devisPreferences.introTxtFR\": \"updated - devisPreferences.introTxtFR\",\r\n  \"devisPreferences.closingTxtFR\": \"updated - devisPreferences.closingTxtFR\",\r\n  \"devisPreferences.footerFR\": \"updated - devisPreferences.footerFR\",\r\n  \"devisPreferences.saleTermsEN\": \"updatd - devisPreferences.saleTermsEN\",\r\n  \"devisPreferences.saleTermsFR\": \"updated - devisPreferences.saleTermsFR\",\r\n\r\n  \"facturePreferences.showMyName\": false,\r\n  \"facturePreferences.introTxtEN\": \"facturePreferences.introTxtEN\",\r\n  \"facturePreferences.closingTxtEN\": \"facturePreferences.closingTxtEN\",\r\n  \"facturePreferences.footerEN\": \"facturePreferences.footerEN\",\r\n  \"facturePreferences.introTxtFR\": \"facturePreferences.introTxtFR\",\r\n  \"facturePreferences.closingTxtFR\": \"facturePreferences.closingTxtFR\",\r\n  \"facturePreferences.footerFR\": \"facturePreferences.footerFR\",\r\n\r\n  \"inscriptionPreferences.showMyName\": \"boolean\",\r\n  \"inscriptionPreferences.introTxtEN\": \"string\",\r\n  \"inscriptionPreferences.closingTxtEN\": \"string\",\r\n  \"inscriptionPreferences.footerEN\": \"string\",\r\n  \"inscriptionPreferences.introTxtFR\": \"string\",\r\n  \"inscriptionPreferences.closingTxtFR\": \"string\",\r\n  \"inscriptionPreferences.footerFR\": \"string\",\r\n\r\n  \"bonCommandePreferences.showMyName\": true,\r\n  \"bonCommandePreferences.introTxtEN\": \"bonCommandePreferences.introTxtEN\",\r\n  \"bonCommandePreferences.closingTxtEN\": \"bonCommandePreferences.closingTxtEN\",\r\n  \"bonCommandePreferences.footerEN\": \"bonCommandePreferences.footerEN\",\r\n  \"bonCommandePreferences.introTxtFR\": \"bonCommandePreferences.introTxtFR\",\r\n  \"bonCommandePreferences.closingTxtFR\": \"bonCommandePreferences.closingTxtFR\",\r\n  \"bonCommandePreferences.footerFR\": \"bonCommandePreferences.footerFR\"\r\n\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{LOCAL}}/api/update-invoices-config/:invoicesConfigId",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"update-invoices-config",
+										":invoicesConfigId"
+									],
+									"variable": [
+										{
+											"key": "invoicesConfigId",
+											"value": "64c12d3c8082bb90c73a307e"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "invoices",
+					"item": [
+						{
+							"name": "create-facture",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"transmitter\": {\r\n        \"name\": \"string\",\r\n        \"contact\": \"string\",\r\n        \"address\": \"string\",\r\n        \"country\": \"string\",\r\n        \"email\": \"string\"\r\n    },\r\n    \"recipient\": {\r\n        \"id\": \"64f9cd1b6ae6bcfcdbbe7168\",\r\n        \"name\": \"esprit\",\r\n        \"address\": \"arian / chotrana\",\r\n        \"country\": \"Tunisia\",\r\n        \"phone\": \"70 000 000\",\r\n        \"webSite\": \"esprit.tn\",\r\n        \"email\": \"fake.email.pstc@mail.com\",\r\n        \"tvaNumber\": \"19\",\r\n        \"activityCode\": \"esprit-naf\",\r\n        \"enterpriseNumber\": \"esprit-siren\"\r\n    },\r\n    \"introTxt\": \"Factures Texte d'introduction par défaut PSTC\",\r\n    \"currency\": \" DT\",\r\n    \"purshes\": [\r\n        {\r\n            \"type\": \"Formation\",\r\n            \"description\": \"Data - Power BI, Talend, PL 300\",\r\n            \"unitPriceHT\": 283,\r\n            \"quantity\": 43,\r\n            \"tva\": 6.8,\r\n            \"discount\": 7,\r\n            \"totalHT\": 11317.17,\r\n            \"totalTTC\": 12086.74\r\n        },\r\n        {\r\n            \"type\": \"Formation\",\r\n            \"description\": \"Management - Agile Scrum, Product Owner, Scrum Master, Administration JIRA\",\r\n            \"unitPriceHT\": 579,\r\n            \"quantity\": 82,\r\n            \"tva\": 17.8,\r\n            \"discount\": 4.5,\r\n            \"totalHT\": 45341.49,\r\n            \"totalTTC\": 53412.28\r\n        },\r\n        {\r\n            \"type\": \"Formation\",\r\n            \"description\": \"Développement Web - Full Stack JS, Full Stack MERN\",\r\n            \"unitPriceHT\": 442,\r\n            \"quantity\": 89,\r\n            \"tva\": 6.06,\r\n            \"discount\": 71,\r\n            \"totalHT\": 11408.02,\r\n            \"totalTTC\": 12099.35\r\n        },\r\n        {\r\n            \"type\": \"Formation\",\r\n            \"description\": \"Test et validation - ISTQB, Test Manuel, Test automatique, Test des API, Business Analytics, Test web services\",\r\n            \"unitPriceHT\": 613,\r\n            \"quantity\": 4,\r\n            \"tva\": 12.95,\r\n            \"discount\": 7.9,\r\n            \"totalHT\": 2258.29,\r\n            \"totalTTC\": 2550.74\r\n        },\r\n        {\r\n            \"type\": \"Formation\",\r\n            \"description\": \"Marketing - Marketing Digital, Référencement SEO\",\r\n            \"unitPriceHT\": 934,\r\n            \"quantity\": 2,\r\n            \"tva\": 18.51,\r\n            \"discount\": 32,\r\n            \"totalHT\": 1270.24,\r\n            \"totalTTC\": 1505.36\r\n        },\r\n        {\r\n            \"type\": \"Formation\",\r\n            \"description\": \"Design - Design Graphique\",\r\n            \"unitPriceHT\": 285,\r\n            \"quantity\": 94,\r\n            \"tva\": 16.6,\r\n            \"discount\": 0.78,\r\n            \"totalHT\": 26581.04,\r\n            \"totalTTC\": 30993.49\r\n        },\r\n        {\r\n            \"type\": \"Formation\",\r\n            \"description\": \"Système - DevOps\",\r\n            \"unitPriceHT\": 434,\r\n            \"quantity\": 82,\r\n            \"tva\": 0.74,\r\n            \"discount\": 30,\r\n            \"totalHT\": 24911.6,\r\n            \"totalTTC\": 25095.95\r\n        },\r\n        {\r\n            \"type\": \"Formation\",\r\n            \"description\": \"Vitest - Javascript Unit Testing\",\r\n            \"unitPriceHT\": 84.99,\r\n            \"quantity\": 30,\r\n            \"tva\": 19,\r\n            \"discount\": 8.77,\r\n            \"totalHT\": 2326.09,\r\n            \"totalTTC\": 2768.05\r\n        }\r\n    ],\r\n    \"showNoneTvaMsg\": false,\r\n    \"rib\": {\r\n        \"iban\": \"iban-value\",\r\n        \"bic\": \"bic-value\",\r\n        \"titulaire\": \"titulaire-pstc\"\r\n    },\r\n    \"conditions\": {\r\n        \"paymentTerm\": \"30 jours fin de mois\",\r\n        \"paymentMethod\": \"Virement bancaire\",\r\n        \"lateInterest\": \"2% par mois\",\r\n        \"closingTxt\": \"Factures Texte de conclusion par défaut PSTC\"\r\n    },\r\n    \"paymentDetails\": [{\r\n        \"amount\": 10,\r\n        \"date\": \"2023/08/08\",\r\n        \"transactionNumber\": \"numéro-virement-bancaire\",\r\n\r\n        \"type\": \"espèces\",\r\n        \"percentage\": 18.25,\r\n        \"startDate\": \"2020/07/22\",\r\n        \"endDate\": \"2021/07/22\"\r\n    },\r\n    {\r\n        \"amount\": 12,\r\n        \"date\": \"2023/08/08\",\r\n        \"transactionNumber\": \"numéro-virement-bancaire\",\r\n        \"attachedFile\": \"file-url\",\r\n\r\n        \"type\": \"chèque-garantie\",\r\n        \"chequeNumber\": \"N°00132\",\r\n        \"percentage\": 18.25,\r\n        \"startDate\": \"2020/07/22\",\r\n        \"endDate\": \"2021/07/22\"\r\n    },\r\n    {\r\n        \"amount\": 14,\r\n        \"date\": \"2023/08/08\",\r\n        \"transactionNumber\": \"numéro-virement-bancaire\",\r\n        \"attachedFile\": \"file-url\",\r\n\r\n        \"type\": \"chèque-versable\",\r\n        \"chequeNumber\": \"N°00132\",\r\n        \"percentage\": 18.25,\r\n        \"startDate\": \"2020/07/22\",\r\n        \"endDate\": \"2021/07/22\"\r\n    },\r\n    {\r\n        \"amount\": 17,\r\n        \"date\": \"2023/08/08\",\r\n        \"transactionNumber\": \"numéro-virement-bancaire\",\r\n        \"attachedFile\": \"file-url\",\r\n        \"type\": \"virement bancaire\",\r\n        \"percentage\": 18.25,\r\n        \"startDate\": \"2020/07/22\",\r\n        \"endDate\": \"2021/07/22\"\r\n    }],\r\n    \"footerTxt\": \"Factures Pied de page par défaut PSTC\",\r\n    \"generalDiscount\": 0\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{LOCAL}}/api/create-facture?type=facture",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"create-facture"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "facture"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "create-devis",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"transmitter\": {\r\n    \"name\": \"proservices training company\",\r\n    \"contact\": \"(+216) 31 558 273\",\r\n    \"address\": \"4 rue André Ampère Zone Industrielle Chotrana Ariana\",\r\n    \"country\": \"Tunisia\",\r\n    \"email\": \"hamza.ramy.ing@gmail.com\"\r\n  },\r\n  \"recipient\": {\r\n    \"name\": \"esprit\",\r\n    \"address\": \"4 rue André Ampère Zone Industrielle Chotrana Ariana\",\r\n    \"country\": \"Tunisia\",\r\n    \"phone\": \"70 000 000\",\r\n    \"webSite\": \"esprit.tn\",\r\n    \"email\": \"fake.email.pstc@mail.com\",\r\n    \"tvaNumber\": \"19\",\r\n    \"activityCode\": \"esprit-naf\",\r\n    \"enterpriseNumber\": \"esprit-siren\"\r\n  },\r\n  \"introTxt\": \"proservices training company - votre satisfaction est notre priorité\",\r\n  \"currency\": \" DT\",\r\n  \"purshes\": [\r\n      {\r\n      \"type\": \"Formation\",\r\n      \"description\": \"Data - Power BI, Talend, PL 300\",\r\n      \"unitPriceHT\": 283,\r\n      \"quantity\": 43,\r\n      \"tva\": 6.8,\r\n      \"discount\": 7,\r\n      \"totalHT\": 11317.17,\r\n      \"totalTTC\": 12086.74\r\n    },\r\n    {\r\n      \"type\": \"Formation\",\r\n      \"description\": \"Management - Agile Scrum, Product Owner, Scrum Master, Administration JIRA\",\r\n      \"unitPriceHT\": 579,\r\n      \"quantity\": 82,\r\n      \"tva\": 17.8,\r\n      \"discount\": 4.5,\r\n      \"totalHT\": 45341.49,\r\n      \"totalTTC\": 53412.28\r\n    },\r\n    {\r\n      \"type\": \"Formation\",\r\n      \"description\": \"Développement Web - Full Stack JS, Full Stack MERN\",\r\n      \"unitPriceHT\": 442,\r\n      \"quantity\": 89,\r\n      \"tva\": 6.06,\r\n      \"discount\": 71,\r\n      \"totalHT\": 11408.02,\r\n      \"totalTTC\": 12099.35\r\n    },\r\n    {\r\n      \"type\": \"Formation\",\r\n      \"description\": \"Test et validation - ISTQB, Test Manuel, Test automatique, Test des API, Business Analytics, Test web services\",\r\n      \"unitPriceHT\": 613,\r\n      \"quantity\": 4,\r\n      \"tva\": 12.95,\r\n      \"discount\": 7.9,\r\n      \"totalHT\": 2258.29,\r\n      \"totalTTC\": 2550.74\r\n    },\r\n    {\r\n      \"type\": \"Formation\",\r\n      \"description\": \"Marketing - Marketing Digital, Référencement SEO\",\r\n      \"unitPriceHT\": 934,\r\n      \"quantity\": 2,\r\n      \"tva\": 18.51,\r\n      \"discount\": 32,\r\n      \"totalHT\": 1270.24,\r\n      \"totalTTC\": 1505.36\r\n    },\r\n    {\r\n      \"type\": \"Formation\",\r\n      \"description\": \"Design - Design Graphique\",\r\n      \"unitPriceHT\": 285,\r\n      \"quantity\": 94,\r\n      \"tva\": 16.6,\r\n      \"discount\": 0.78,\r\n      \"totalHT\": 26581.04,\r\n      \"totalTTC\": 30993.49\r\n    },\r\n    {\r\n      \"type\": \"Formation\",\r\n      \"description\": \"Système - DevOps\",\r\n      \"unitPriceHT\": 434,\r\n      \"quantity\": 82,\r\n      \"tva\": 0.74,\r\n      \"discount\": 30,\r\n      \"totalHT\": 24911.6,\r\n      \"totalTTC\": 25095.95\r\n    },\r\n    {\r\n        \"type\": \"Formation\",\r\n        \"description\": \"Vitest - Javascript Unit Testing\",\r\n        \"unitPriceHT\": 84.99,\r\n        \"quantity\": 30,\r\n        \"tva\": 19,\r\n        \"discount\": 8.77,\r\n        \"totalHT\": 2326.09,\r\n        \"totalTTC\": 2768.05\r\n    }\r\n  ],\r\n  \"showNoneTvaMsg\": false,\r\n  \"conditions\": {\r\n    \"paymentTerm\": \"30 jours fin de mois\",\r\n    \"paymentMethod\": \"Virement bancaire\",\r\n    \"lateInterest\": \"2% par mois\",\r\n    \"closingTxt\": \"Factures Texte de conclusion par défaut PSTC\",\r\n    \"devisValidity\": 30,\r\n    \"generalCondition\": \"conditions générales de vents ....\"\r\n  },\r\n  \"footerTxt\": \"Proservices - Your Gateway to excellence\",\r\n  \"generalDiscount\": 0,\r\n  \"coordinates\": {\r\n    \"userLocation\": \"V5XR+M37, En Nekhilet, Cebalat Ben Ammar, Gouvernorat de l'Ariana, , Tunisia\",\r\n    \"userLongitude\": \"10.1906517\",\r\n    \"userLatitude\": \"36.89895\"\r\n  },\r\n  \"notes\": \"non printable notes - non printable notes - non printable notes\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{LOCAL}}/api/create-devis",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"create-devis"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "get-facture-by-id",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/get-facture-by-id/:id?resType=pdf&type=inscription",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"get-facture-by-id",
+										":id"
+									],
+									"query": [
+										{
+											"key": "resType",
+											"value": "pdf"
+										},
+										{
+											"key": "type",
+											"value": "inscription"
+										}
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "64ff22dfcf971c1c6dcc6b64"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "get-devis-by-id",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/get-devis-by-id/:id",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"get-devis-by-id",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "64db6c6b3312b8c21fcff42e"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "get-facture-by-enterprise-id",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/get-facture-by-enterprise-id/:id?type=facture",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"get-facture-by-enterprise-id",
+										":id"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "facture"
+										}
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "64c12d3b8082bb90c73a307b"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "get-devis-by-enterprise-id",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/get-devis-by-enterprise-id/:id",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"get-devis-by-enterprise-id",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "64c12d3b8082bb90c73a307b"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "files",
+					"item": [
+						{
+							"name": "fetch-files",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/files?filePath=invoices/F23000000008.pdf",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"files"
+									],
+									"query": [
+										{
+											"key": "filePath",
+											"value": "invoices/F23000000008.pdf"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "facilities",
+					"item": [
+						{
+							"name": "get-facility",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/getOneFacility/:id",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"getOneFacility",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "64e8c90f059a422fcfc70080"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "get-facilities",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/getFacilities/:enterpriseId",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"getFacilities",
+										":enterpriseId"
+									],
+									"variable": [
+										{
+											"key": "enterpriseId",
+											"value": "64e8c90e059a422fcfc7007c"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "add-facility",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NGU4YzkwZjA1OWE0MjJmY2ZjNzAwN2UiLCJmaXJzdE5hbWUiOiJmaXJhcyIsImxhc3ROYW1lIjoiZGplYmJ5IiwiZ2VuZGVyIjoibWFsZSIsImVtYWlsIjoiZGplYmJpLmZpcmFzQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiNTg3NDQzNDkiLCJpbWFnZVVybCI6ImF2YXRhYWFycy0xNjkyOTc3NDIyNzQ4XzM5NTk5Njk0My5wbmciLCJlbnRlcnByaXNlIjoiNjRlOGM5MGUwNTlhNDIyZmNmYzcwMDdjIiwicm9sZSI6ImNvbXBhbnktYWRtaW4iLCJ0eXBlIjpbXSwicmVzcG9uc2FibGVGb3IiOltdLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IlR1bmlzaWEiLCJjaXR5IjoiQXJpYW5hIiwiZmlyc3RMb2dpbiI6MSwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY0ZThjOTBmMDU5YTQyMmZjZmM3MDA4MCIsIm5hbWUiOiJjcmVzaC1mYWNpbGl0eSIsInR5cGUiOiJjcmVzaCIsImludm9pY2VzQ29uZmlnSWQiOiI2NGU4YzkwZjA1OWE0MjJmY2ZjNzAwODEifSx7Il9pZCI6IjY0ZThjOTBmMDU5YTQyMmZjZmM3MDA4NCIsIm5hbWUiOiJqYXJkaW5EZW5mZW50LWZhY2lsaXR5IiwidHlwZSI6ImphcmRpbkRlbmZlbnQiLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjRlOGM5MGYwNTlhNDIyZmNmYzcwMDg1In0seyJfaWQiOiI2NGU4YzkwZjA1OWE0MjJmY2ZjNzAwODgiLCJuYW1lIjoiZWNvbGVQcmltYWlyZS1mYWNpbGl0eSIsInR5cGUiOiJlY29sZVByaW1haXJlIiwiaW52b2ljZXNDb25maWdJZCI6IjY0ZThjOTBmMDU5YTQyMmZjZmM3MDA4OSJ9LHsiX2lkIjoiNjRlOGM5MGYwNTlhNDIyZmNmYzcwMDhjIiwibmFtZSI6ImNvbGxlZ2UtZmFjaWxpdHkiLCJ0eXBlIjoiY29sbGVnZSIsImludm9pY2VzQ29uZmlnSWQiOiI2NGU4YzkwZjA1OWE0MjJmY2ZjNzAwOGQifSx7Il9pZCI6IjY0ZThjOTBmMDU5YTQyMmZjZmM3MDA5MCIsIm5hbWUiOiJseWNlZS1mYWNpbGl0eSIsInR5cGUiOiJseWNlZSIsImludm9pY2VzQ29uZmlnSWQiOiI2NGU4YzkwZjA1OWE0MjJmY2ZjNzAwOTEifSx7Il9pZCI6IjY0ZThjOTBmMDU5YTQyMmZjZmM3MDA5NCIsIm5hbWUiOiJmYWN1bHR5LWZhY2lsaXR5IiwidHlwZSI6ImZhY3VsdHkiLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjRlOGM5MGYwNTlhNDIyZmNmYzcwMDk1In0seyJfaWQiOiI2NGU4YzkwZjA1OWE0MjJmY2ZjNzAwOTgiLCJuYW1lIjoidXBkYXRlLW5hbWUiLCJ0eXBlIjoiamFyZGluRGVuZmVudCIsImludm9pY2VzQ29uZmlnSWQiOiI2NGU4YzkwZjA1OWE0MjJmY2ZjNzAwOTkifV0sImZpbGVzIjpbXSwiaW52aXRhdGlvbnMiOltdLCJjcmVhdGVkQXQiOiIyMDIzLTA4LTI1VDE1OjMwOjIzLjMyOFoiLCJ1cGRhdGVkQXQiOiIyMDIzLTA4LTI1VDE1OjQ3OjExLjQ5NFoiLCJfX3YiOjIsImZhY2lsaXR5SW5mbyI6bnVsbCwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjRlOGM5MGUwNTlhNDIyZmNmYzcwMDdjIiwibmFtZSI6IlJ1dGhlcmZvcmQgSW5jIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOlsiY3Jlc2giLCJqYXJkaW5EZW5mZW50IiwiZWNvbGVQcmltYWlyZSIsImNvbGxlZ2UiLCJseWNlZSIsImZhY3VsdHkiLCJjZW50cmVEZUZvcm1hdGlvbiJdfSwiaWF0IjoxNjkzMjA4NjUzLCJleHAiOjE2OTMyMjMwNTN9.H801Bl4fcL8R4IHS-N8uHfhgecXG5REI7U7OSRsmx-M",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"name\": \"additional-facility\",\r\n    \"type\": \"faculty\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{LOCAL}}/api/addFacility/",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"addFacility",
+										""
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "delete-facility",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/deleteFacility/:id",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"deleteFacility",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "update-facility",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"name\": \"update-name\",\r\n    \"type\": \"jardinDenfent\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{LOCAL}}/api/updateFacility/:id",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"updateFacility",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "64e8c90f059a422fcfc70098"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "schedule",
+					"item": [
+						{
+							"name": "create-schedule",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"type\": \"class-sched\",\r\n  \"from\": \"2023-01-23\",\r\n  \"to\": \"2023-06-26\",\r\n  \"dailyStart\": 510,\r\n  \"dailyEnd\": 1140,\r\n  \"mon\": [\r\n    {\r\n      \"startAt\": 510,\r\n      \"endAt\": 600,\r\n      \"week\": \"AB\",\r\n      \"type\": \"C\",\r\n      \"subjectId\": \"64832158bf72023030f5fef6\",\r\n      \"classroomId\": \"6470d6adeb29475a4df09215\",\r\n      \"instructorIds\": [\"64c280dfcf7cf9c52d2ed41d\"]\r\n    },\r\n    {\r\n      \"startAt\": 615,\r\n      \"endAt\": 705,\r\n      \"week\": \"AB\",\r\n      \"type\": \"TD\",\r\n      \"subjectId\": \"64832158bf72023030f5fef6\",\r\n      \"classroomId\": \"6470d6adeb29475a4df09215\",\r\n      \"instructorIds\": [\"64c280dfcf7cf9c52d2ed41d\"]\r\n    },\r\n    {\r\n      \"startAt\": 825,\r\n      \"endAt\": 915,\r\n      \"week\": \"AB\",\r\n      \"type\": \"C\",\r\n      \"subjectId\": \"64832158bf72023030f5fef6\",\r\n      \"classroomId\": \"6470d6adeb29475a4df09215\",\r\n      \"instructorIds\": [\"64c280dfcf7cf9c52d2ed41d\"]\r\n    },\r\n    {\r\n      \"startAt\": 930,\r\n      \"endAt\": 1020,\r\n      \"week\": \"AB\",\r\n      \"type\": \"TD\",\r\n      \"subjectId\": \"64832158bf72023030f5fef6\",\r\n      \"classroomId\": \"6470d6adeb29475a4df09215\",\r\n      \"instructorIds\": [\"64c280dfcf7cf9c52d2ed41d\"]\r\n    }\r\n  ],\r\n  \"tue\": [\r\n    {\r\n      \"startAt\": 510,\r\n      \"endAt\": 600,\r\n      \"week\": \"A\",\r\n      \"type\": \"TD\",\r\n      \"subjectId\": \"64832158bf72023030f5fef6\",\r\n      \"classroomId\": \"6470d6adeb29475a4df09215\",\r\n      \"instructorIds\": [\"64c280dfcf7cf9c52d2ed41d\"]\r\n    },\r\n    {\r\n      \"startAt\": 510,\r\n      \"endAt\": 600,\r\n      \"week\": \"B\",\r\n      \"type\": \"TD\",\r\n      \"subjectId\": \"64832158bf72023030f5fef6\",\r\n      \"classroomId\": \"6470d6adeb29475a4df09215\",\r\n      \"instructorIds\": [\"64c280dfcf7cf9c52d2ed41d\"]\r\n    },\r\n    {\r\n      \"startAt\": 615,\r\n      \"endAt\": 705,\r\n      \"week\": \"AB\",\r\n      \"type\": \"C\",\r\n      \"subjectId\": \"64832158bf72023030f5fef6\",\r\n      \"classroomId\": \"6470d6adeb29475a4df09215\",\r\n      \"instructorIds\": [\"64c280dfcf7cf9c52d2ed41d\"]\r\n    },\r\n    {\r\n      \"startAt\": 720,\r\n      \"endAt\": 810,\r\n      \"week\": \"AB\",\r\n      \"type\": \"C\",\r\n      \"subjectId\": \"64832158bf72023030f5fef6\",\r\n      \"classroomId\": \"6470d6adeb29475a4df09215\",\r\n      \"instructorIds\": [\"64c280dfcf7cf9c52d2ed41d\"]\r\n    },\r\n    {\r\n      \"startAt\": 855,\r\n      \"endAt\": 945,\r\n      \"week\": \"AB\",\r\n      \"type\": \"TD\",\r\n      \"subjectId\": \"64832158bf72023030f5fef6\",\r\n      \"classroomId\": \"6470d6adeb29475a4df09215\",\r\n      \"instructorIds\": [\"64c280dfcf7cf9c52d2ed41d\"]\r\n    },\r\n    {\r\n      \"startAt\": 960,\r\n      \"endAt\": 1050,\r\n      \"week\": \"AB\",\r\n      \"type\": \"TD\",\r\n      \"subjectId\": \"64832158bf72023030f5fef6\",\r\n      \"classroomId\": \"6470d6adeb29475a4df09215\",\r\n      \"instructorIds\": [\"64c280dfcf7cf9c52d2ed41d\"]\r\n    }\r\n  ],\r\n  \"wed\": [],\r\n  \"thu\": [],\r\n  \"fri\": [],\r\n  \"sat\": [],\r\n  \"sun\": [],\r\n  \"classId\": \"6471c77982abe61c66b6266c\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{LOCAL}}/api/create-schedule",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"create-schedule"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "get-schedule",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/get-schedule/:id",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"get-schedule",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "64f0b5bf44912e4be012e952"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "social-media-microservice",
+			"item": [
+				{
+					"name": "fake-request",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BACKEND}}/api/social-media",
+							"host": [
+								"{{BACKEND}}"
+							],
+							"path": [
+								"api",
+								"social-media"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "New Request",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"payload\": {\r\n        \"event\": \"EVENT_TYPE\",\r\n        \"data\": {\r\n            \"key\": \"value\",\r\n            \"boolean\": true,\r\n            \"number\": 1.59\r\n        } \r\n    }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://127.0.0.1:4001/app-events",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "4001",
+							"path": [
+								"app-events"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NGZmMTBhNjIwMDE1ODk5MjZlZmRmODUiLCJmaXJzdE5hbWUiOiJtb2V6IiwibGFzdE5hbWUiOiJ6ZXJtYW5pIiwiZ2VuZGVyIjoibWFsZSIsImVtYWlsIjoiZmFrZS1jb21wYW55LWFkbWluLWVtYWlsQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiNTg3NDQzNDkiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwiZW50ZXJwcmlzZSI6IjY0ZmYxMGE1MjAwMTU4OTkyNmVmZGY4MyIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwiZXRhdCI6ImFjdGl2ZSIsImNvdW50cnkiOiJUdW5pc2lhIiwiY2l0eSI6IkFyaWFuYSIsImZpcnN0TG9naW4iOjEsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NGZmMTBhNjIwMDE1ODk5MjZlZmRmODkiLCJuYW1lIjoiY3Jlc2gtZmFjaWxpdHkiLCJ0eXBlIjoiY3Jlc2gifSx7Il9pZCI6IjY0ZmYxMGE2MjAwMTU4OTkyNmVmZGY4YiIsIm5hbWUiOiJqYXJkaW5EZW5mZW50LWZhY2lsaXR5IiwidHlwZSI6ImphcmRpbkRlbmZlbnQifSx7Il9pZCI6IjY0ZmYxMGE2MjAwMTU4OTkyNmVmZGY4ZCIsIm5hbWUiOiJlY29sZVByaW1haXJlLWZhY2lsaXR5IiwidHlwZSI6ImVjb2xlUHJpbWFpcmUifSx7Il9pZCI6IjY0ZmYxMGE2MjAwMTU4OTkyNmVmZGY4ZiIsIm5hbWUiOiJjb2xsZWdlLWZhY2lsaXR5IiwidHlwZSI6ImNvbGxlZ2UifSx7Il9pZCI6IjY0ZmYxMGE2MjAwMTU4OTkyNmVmZGY5MSIsIm5hbWUiOiJseWNlZS1mYWNpbGl0eSIsInR5cGUiOiJseWNlZSJ9LHsiX2lkIjoiNjRmZjEwYTYyMDAxNTg5OTI2ZWZkZjkzIiwibmFtZSI6ImZhY3VsdHktZmFjaWxpdHkiLCJ0eXBlIjoiZmFjdWx0eSJ9LHsiX2lkIjoiNjRmZjEwYTYyMDAxNTg5OTI2ZWZkZjk1IiwibmFtZSI6ImNlbnRyZURlZm9ybWF0aW9uLWZhY2lsaXR5IiwidHlwZSI6ImNlbnRyZURlRm9ybWF0aW9uIn1dLCJmaWxlcyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyMy0wOS0xMVQxMzowNTo0Mi4xODBaIiwidXBkYXRlZEF0IjoiMjAyMy0wOS0xMVQxMzoxNzozMC40MTJaIiwiX192IjoxLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY0ZmYxMGE1MjAwMTU4OTkyNmVmZGY4MyIsIm5hbWUiOiJSdXRoZXJmb3JkIEluYyIsImxvZ29VcmwiOiJkZWZhdWx0LWVudGVycHJpc2UtaWNvbi5qcGciLCJ0eXBlIjpbImNyZXNoIiwiamFyZGluRGVuZmVudCIsImVjb2xlUHJpbWFpcmUiLCJjb2xsZWdlIiwibHljZWUiLCJmYWN1bHR5IiwiY2VudHJlRGVGb3JtYXRpb24iXX0sImlhdCI6MTY5NDQzODI1MCwiZXhwIjoxNjk0NDUyNjUwfQ.ZGDe83Rzy_4l77o2ufNyTVnIEJ3WT6x69kPA2RIwFWg",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "BACKEND",
+			"value": "https://square-gateway.vercel.app",
+			"type": "string"
+		},
+		{
+			"key": "LOCAL",
+			"value": "http://127.0.0.1:4000",
+			"type": "string"
+		},
+		{
+			"key": "SERVER",
+			"value": "http://192.168.1.195:4000",
+			"type": "string"
+		}
+	]
+}

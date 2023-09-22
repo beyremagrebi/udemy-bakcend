@@ -26,21 +26,21 @@ const login = async (req, res, next) => {
     if (!existingUser) {
       // email does not exist in the database
       return res.status(401).json({
-        message: "invalid credentials",
+        message: "les informations d'identification invalides",
       });
     }
 
     // guard: the user stat (active or not)
     if (existingUser.etat === "desactive") {
       return res.status(400).json({
-        message: "your account is disabled"
+        message: "votre compte est désactivé"
       })
     }
 
     // verify password with bcrypt...
     if (!(await bcrypt.compare(password, existingUser["password"]))) {
       return res.status(401).json({
-        message: "invalid credentials",
+        message: "les informations d'identification invalides",
       });
     }
 
@@ -53,7 +53,7 @@ const login = async (req, res, next) => {
       existingUser.firstLogin > 0 &&
       existingUser.etat === "desactive"
     ) {
-      return res.status(403).json({ message: "your account is disabled" });
+      return res.status(403).json({ message: "votre compte est désactivé" });
     }
     const facilityInfo = await Facility.findById(existingUser.facility,{ name:true,type:true, enterpriseId: true });
     existingUser._doc.facilityInfo = facilityInfo;
@@ -78,7 +78,7 @@ const login = async (req, res, next) => {
     console.log(error.message);
     return res.status(500).json({
       error: true,
-      message: "Internal Server Error",
+      message: "Erreur interne du serveur",
     });
   }
 };
@@ -107,7 +107,7 @@ const logout = async (req, res, next) => {
   } catch (error) {
     console.log(error.message);
     return res.status(500).json({
-      message: "Internal Server Error",
+      message: "Erreur interne du serveur",
     });
   }
 };
@@ -166,7 +166,7 @@ const refreshAccessToken = (req, res, next) => {
     console.log(error.message);
     return res.status(500).json({
       error: true,
-      message: "Internal Server Error",
+      message: "Erreur interne du serveur",
     });
   }
 };
@@ -203,7 +203,7 @@ const resetPassByAdmin = async (req, res, next) => {
   } catch (error) {
     console.log(error.message);
     res.status(500).json({
-      message: "Internal Server Error",
+      message: "Erreur interne du serveur",
     });
   }
 
@@ -218,7 +218,7 @@ const resetPasswordRequest = async (req, res, next) => {
     if (!user) {
       return res
         .status(400)
-        .json({ message: "user with given email doesn't exist" });
+        .json({ message: "l'utilisateur avec l'e-mail donné n'existe pas" });
     }
 
     let token = await Token.findOne({ userId: user["_id"] });
@@ -249,7 +249,7 @@ const resetPasswordRequest = async (req, res, next) => {
   } catch (error) {
     console.log(error.message);
     res.status(500).json({
-      message: "Internal Server Error",
+      message: "Erreur interne du serveur",
     });
   }
 };
@@ -261,19 +261,19 @@ const resetPasswordVerification = async (req, res, next) => {
     // check if the comming userId is valid as a MongoDB ObjectId
     if (!mongoose.isValidObjectId(req.params["userId"])) {
       console.log("invalid userId: ", req.params["userId"]);
-      return res.status(400).json({ message: "invalid link" });
+      return res.status(400).json({ message: "lien invalide" });
     }
 
     const user = await User.findById(req.params.userId);
     
     // guard: no user found with the provided user id
     if (!user) {
-      return res.status(400).json({ message: "invalid link" });
+      return res.status(400).json({ message: "lien invalide" });
     }
 
     // guard: the new password validity check
     if (!passwordRegEx.test(req.body.newPassword)) {
-      return res.status(422).json({ message: `the new password format: ${req.body.newPassword} is invalid` });
+      return res.status(422).json({ message: `le nouveau format de mot de passe: ${req.body.newPassword}  n'est pas valide` });
     }
 
     const token = await Token.findOne({
@@ -282,7 +282,7 @@ const resetPasswordVerification = async (req, res, next) => {
     });
 
     if (!token) {
-      return res.status(400).json({ message: "link invalid or expired" });
+      return res.status(400).json({ message: "lien invalide ou expiré" });
     }
 
     // the password changing part...

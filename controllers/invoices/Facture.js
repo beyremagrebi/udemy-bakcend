@@ -15,7 +15,7 @@ class Facture extends Invoice {
     this.doc = new PDFDocument({ margins: {top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true});
   }
   
-  async generatePDF(filePath, isInscription) {
+  async generatePDF(filePath, {isInsc, type}) {
 
     // guard: check purshes details validity...
     const { isValid, messages } = super.validatePurshesCalc();
@@ -46,9 +46,17 @@ class Facture extends Invoice {
     if (!fontsPaths.hasOwnProperty(this.theme.font)) {
       throw new Error('Invalid font name ' + this.theme.font);
     }
-  
+    
+    const title = ['Facture'];
+    if (isInsc && type === 'insc') {
+      title.push('Inscription');
+    } else if (type === 'pre-insc') {
+      title.push('Pré-inscription');
+    }
+    title.push(this.numeration);
+
     this.doc.fillColor(this.theme.color).font(fontsPaths[this.theme.font])
-    .fontSize(20).text(`Facture ${isInscription ? 'Inscription' : ''} ${this.numeration}`);
+    .fontSize(20).text(title.join(' '));
 
     this.doc.fillColor('#757575').fontSize(15).text(`${this.creationDate.getDate()} ${months[this.creationDate.getMonth()]} ${this.creationDate.getFullYear()}`);
 
@@ -190,6 +198,7 @@ class Facture extends Invoice {
       endDate: 'Date de fin : '
     };
 
+    
     for (let i = 0; i < this.paymentDetails.length; i += 1) {
       const paymentDetail = this.paymentDetails[i];
       this.doc.text(`tranche n°${i+1} ${'-'.repeat(40)}`, 25, undefined, { width: 265 });
@@ -219,9 +228,11 @@ class Facture extends Invoice {
   }
 
 
-  async saveInDB(enterpriseId, createdBy, isInsc) {
+  async saveInDB(enterpriseId, createdBy, {isInsc, type}) {
     const dbModel = isInsc ? Inscription : FactureModel;
-    const facture = new dbModel({numeration: this.numeration,
+    const facture = new dbModel({
+      type,
+      numeration: this.numeration,
       purshes: this.purshes,
       currency: this.currency,
       transmitter: this.transmitter,
