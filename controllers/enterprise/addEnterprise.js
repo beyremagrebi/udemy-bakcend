@@ -92,25 +92,54 @@ module.exports = async (req, res, next) => {
     newEnterprise.invoicesConfigId = invoicesConfig._id;
 
     //--------------------------------------------------------------------------- Start facility part
-    const facilitiesToInsert = JSON.parse(req.body.facility).map(facilityData=>({
-      name:facilityData.facilityName,
-      type:facilityData.facilityType,
-      enterpriseId:newEnterprise._id,
-      users:[enterpriseAdmin._id]
-    }));
-    
-    
-    for (const facility of facilitiesToInsert) {
-      const newFacility = new Facility(facility);
-      await newFacility.save();
-      facilities.push(newFacility);
-      newEnterprise.facilities.push(newFacility._id);
+    const facilitiesToInsert = JSON.parse(req.body.facility);
+    if(facilitiesToInsert.length > 1){
+      facilitiesToInsert.map(facilityData=>({
+        name:facilityData.facilityName,
+        type:facilityData.facilityType,
+        enterpriseId:newEnterprise._id,
+        users:[enterpriseAdmin._id]
+      }));
+      
+      
+      for (const facility of facilitiesToInsert) {
+        const newFacility = new Facility(facility);
+        await newFacility.save();
+        facilities.push(newFacility);
+        newEnterprise.facilities.push(newFacility._id);
+      }
+  
+      // Update the enterprise and admin with the new facility IDs
+      await newEnterprise.save();
+      enterpriseAdmin.ownedFacilities.push(...facilities.map(facility => facility._id));
+      await enterpriseAdmin.save();
+    }else if(facilitiesToInsert.length === 1){
+      const facility = new Facility({
+        name:newEnterprise.name,
+        type:facilitiesToInsert.map(facility=>facility.facilityTyoe),
+        phone:newEnterprise.phone,
+        secondaryPhone:newEnterprise.secondaryPhone,
+        description:newEnterprise.description,
+        physiqualAddress:newEnterprise.physiqualAddress,
+        logoUrl:newEnterprise.logoUrl,
+        siteWeb:newEnterprise.siteWeb,
+        paymentDate:newEnterprise.paymentDate,
+        nextPaymentDate:newEnterprise.nextPaymentDate,
+        montant:newEnterprise.montant,
+        enterpriseAdmin:newEnterprise.enterpriseAdmin,
+        serialNumber:newEnterprise.serialNumber,
+        files:newEnterprise.files,
+        enterpriseId:newEnterprise._id
+      });
+      const savedFacility = await facility.save();
+      newEnterprise.facilities.push(savedFacility._id);
+      enterpriseAdmin.ownedFacilities.push(savedFacility._id);
+      await newEnterprise.save();
+      await enterpriseAdmin.save();
+    }else{
+      return res.status(400).json({message:"You should be have a facility"})
     }
-
-    // Update the enterprise and admin with the new facility IDs
-    await newEnterprise.save();
-    enterpriseAdmin.ownedFacilities.push(...facilities.map(facility => facility._id));
-    await enterpriseAdmin.save();
+    
    
     //---------------------------------------------------------------------------End facility part
 

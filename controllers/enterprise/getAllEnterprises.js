@@ -18,6 +18,9 @@ module.exports = async (req, res, next) => {
     ).populate({
       path: "addedBy",
       select: "firstName lastName email imageUrl"
+    }).populate({
+      path:"facilities",
+      select:"name type serialNumber"
     });
     res.status(200).json(enterprises);
   } catch (error) {
