@@ -90,9 +90,10 @@ module.exports = async (req, res, next) => {
     invoicesConfig = new InvoicesConfig({ enterpriseId: newEnterprise._id });
     await invoicesConfig.save();
     newEnterprise.invoicesConfigId = invoicesConfig._id;
-
+    
     //--------------------------------------------------------------------------- Start facility part
     const facilitiesToInsert = JSON.parse(req.body.facility);
+    
     if(facilitiesToInsert.length > 1){
       facilitiesToInsert.map(facilityData=>({
         name:facilityData.facilityName,
@@ -103,20 +104,29 @@ module.exports = async (req, res, next) => {
       
       
       for (const facility of facilitiesToInsert) {
-        const newFacility = new Facility(facility);
+       
+        const newFacility = new Facility({
+          name:facility.facilityName,
+          type:facility.facilityType,
+          serialNumber:facility.serialNumber,
+          enterpriseId:newEnterprise._id,
+          users:[enterpriseAdmin._id]
+        });
         await newFacility.save();
         facilities.push(newFacility);
         newEnterprise.facilities.push(newFacility._id);
       }
-  
+      
       // Update the enterprise and admin with the new facility IDs
       await newEnterprise.save();
       enterpriseAdmin.ownedFacilities.push(...facilities.map(facility => facility._id));
       await enterpriseAdmin.save();
     }else if(facilitiesToInsert.length === 1){
+      const facilityTypes = facilitiesToInsert.map(facility => facility.facilityType);
+      const facilityTypesString = facilityTypes.join(', ');
       const facility = new Facility({
         name:newEnterprise.name,
-        type:facilitiesToInsert.map(facility=>facility.facilityTyoe),
+        type:facilityTypesString,
         phone:newEnterprise.phone,
         secondaryPhone:newEnterprise.secondaryPhone,
         description:newEnterprise.description,

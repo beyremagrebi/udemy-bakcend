@@ -15,7 +15,7 @@ const facilitySchema = new mongoose.Schema({
       "centreDeFormation",
     ],
   },
-  phone: { type: String, required: true },
+  phone: { type: String},
   secondaryPhone: { type: String },
   description: { type: String, maxlength: 251 },
   physiqualAddress: { type: String },
