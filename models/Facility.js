@@ -15,8 +15,31 @@ const facilitySchema = new mongoose.Schema({
       "centreDeFormation",
     ],
   },
+  phone: { type: String},
+  secondaryPhone: { type: String },
+  description: { type: String, maxlength: 251 },
+  physiqualAddress: { type: String },
+  logoUrl: {
+    type: String,
+    default: "default-enterprise-icon.jpg",
+  },
+  siteWeb: { type: String },
+  paymentDate: { type: String }, // datePaiement
+  nextPaymentDate: { type: String }, // dateProchainPaiment
+  montant: { type: String },
+  billReference: { type: String }, // referenceFacture
+  active: { type: Boolean }, // active or not
+  paymentState: { type: String, default: "pending" }, // pending - paid - unpaid
+  postCode: { type: String },
+  country: { type: String },
+  city: { type: String },
+  classes:[{type:mongoose.Types.ObjectId,ref:"Classe"}],
+  comment: { type: String },
+  enterpriseAdmin: { type: mongoose.Types.ObjectId, ref: "User" }, // refrence to the company-admin id
+  serialNumber:{type: String,required: true,unique: true,minlength: 5,maxlength: 20},
   users: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   posts: [],
+  addedBy: { type: mongoose.Types.ObjectId, ref: "User" }, // the id of the `commercial` that add this enterprise
   files: [{ type: String }],
   //---------------------------------------------------------------Start Resource Management
   departements:[{type:mongoose.Types.ObjectId,ref:"Departement"}],

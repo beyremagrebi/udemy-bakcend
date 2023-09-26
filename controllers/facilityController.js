@@ -39,6 +39,34 @@ exports.addFacility = async(req,res) =>{
         res.status(500).json({message:error.message});
     }
 }
+exports.addFacilities = async(req,res) =>{
+    const facilities = req.body;
+    try {
+        const facilitiesCreated = [];
+        for(const facilityData of facilities){
+            const enterprises = await Enterprise.findById(facilityData.enterprise);
+            if(!enterprises){
+                return res.status(404).json({message:"Enterprise not found"})
+            }
+            const facility = new Facility({
+                name:facilityData.name,
+                type:facilityData.type,
+                enterpriseId:facilityData.enterprise,
+                serialNumber:facilityData.serialNumber,
+                users:[enterprises.enterpriseAdmin]
+            });
+            enterprises && enterprises.facilities.push(facility._id);
+            enterprises && await enterprises.save();
+            facilitiesCreated.push(facility);
+        }
+        const savedFacilities = await Facility.insertMany(facilitiesCreated);
+        res.status(201).json({message:"Facilities are created successfully"});
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({message:error.message});
+    }
+}
+
 exports.getFacilities = async(req,res) =>{
     try {
         const facilities = await Facility.find({enterpriseId : req.params.enterpriseId});

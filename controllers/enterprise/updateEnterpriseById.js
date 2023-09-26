@@ -8,6 +8,7 @@ const Enterprise = require("../../models/Enterprise.js");
 const { enterpriseValidateDefinedValues } = require('../../utils/inputValidators.js');
 const { deleteFiles } = require("../../utils/fileUtils.js");
 const { cacheUpdate, cacheHas } = require("../cacheController.js");
+const Facility = require("../../models/Facility.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
 module.exports = async (req, res, next) => {
@@ -36,6 +37,8 @@ module.exports = async (req, res, next) => {
 
     const company = JSON.parse((req.body.company || "{}"));
     const filesToDelete = JSON.parse((req.body.filesToDelete || "[]")); // ["filename1.ext", "filename2.ext", "filename3.ext", "filename4.ext"]
+    const facilitiesToDelete = JSON.parse(req.body.facilitiesToDelete || "[]"); // ["id1","id2","id3"]
+    const facilitiesToAdd = JSON.parse(req.body.facilitiesToAdd || "[]");
     delete company.logoUrl;
     delete company.files;
     delete company.deletedFiles;
@@ -60,6 +63,57 @@ module.exports = async (req, res, next) => {
     // company["users"] = company["users"] && company["users"].split(",");
     // company["posts"] = company["posts"] && company["posts"].split(",");
 
+    const facilities = JSON.parse(req.body.facilities || "[]");
+
+      if (facilities.length > 0) {
+        await Promise.all(facilities.map(async (facility) => {
+          if (facility._id) {
+            const facilityExist = await Facility.findById(facility._id);
+            if (facilityExist) {
+              // Update existing facility if it exists
+              facilityExist.name = facility.facilityName;
+              facilityExist.type = facility.facilityType;
+              await facilityExist.save();
+            }
+          } else {
+            // Create a new facility if _id is not provided
+            const newFacility = new Facility({
+              name: facility.facilityName,
+              type: facility.facilityType,
+              serialNumber:facility.serialNumber,
+              enterpriseId: enterprise._id,
+              users:[enterprise.enterpriseAdmin]
+            });
+            await newFacility.save();
+            enterprise.facilities.push(newFacility._id);
+          }
+        }));
+        await enterprise.save();
+      }
+
+
+    const enterpriseFacilitySet = new Set(enterprise.facilities);
+    for(const facility of facilitiesToDelete){
+      if(!enterpriseFacilitySet.has(facility)) continue;
+      enterprise.facilities.pull(facility);
+      const deletedFacility = await Facility.findOne(facility);
+      if(deletedFacility){
+        await deletedFacility.deleteOne();
+      }else{  
+        continue;
+      }
+    };
+    for(const facility of facilitiesToAdd){
+      const facilityToAdd = new Facility({
+        name:facility.name,
+        type:facility.type,
+        enterpriseId:enterprise._id,
+        serialNumber:facility.serialNumber,
+        users:[enterprise.enterpriseAdmin]
+      });
+     const savedFacility =  await facilityToAdd.save();
+     enterprise.facilities.push(savedFacility._id);
+    }
 
     // delete the list of files, after checking that they belong to this enterprise
     const enterpriseFileSet = new Set(enterprise.files);
