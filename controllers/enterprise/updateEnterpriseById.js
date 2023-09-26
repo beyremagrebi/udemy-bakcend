@@ -63,6 +63,34 @@ module.exports = async (req, res, next) => {
     // company["users"] = company["users"] && company["users"].split(",");
     // company["posts"] = company["posts"] && company["posts"].split(",");
 
+    const facilities = JSON.parse(req.body.facilities || "[]");
+
+      if (facilities.length > 0) {
+        await Promise.all(facilities.map(async (facility) => {
+          if (facility._id) {
+            const facilityExist = await Facility.findById(facility._id);
+            if (facilityExist) {
+              // Update existing facility if it exists
+              facilityExist.name = facility.facilityName;
+              facilityExist.type = facility.facilityType;
+              await facilityExist.save();
+            }
+          } else {
+            // Create a new facility if _id is not provided
+            const newFacility = new Facility({
+              name: facility.facilityName,
+              type: facility.facilityType,
+              serialNumber:facility.serialNumber,
+              enterpriseId: enterprise._id,
+              users:[enterprise.enterpriseAdmin]
+            });
+            await newFacility.save();
+            enterprise.facilities.push(newFacility._id);
+          }
+        }));
+        await enterprise.save();
+      }
+
 
     const enterpriseFacilitySet = new Set(enterprise.facilities);
     for(const facility of facilitiesToDelete){

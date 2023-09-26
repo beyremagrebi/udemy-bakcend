@@ -108,7 +108,7 @@ module.exports = async (req, res, next) => {
         const newFacility = new Facility({
           name:facility.facilityName,
           type:facility.facilityType,
-          serialNumber:facility.serialNumber,
+          serialNumber:facility.facilitySerialNumber,
           enterpriseId:newEnterprise._id,
           users:[enterpriseAdmin._id]
         });
