@@ -83,7 +83,7 @@ const userSchema = new Schema(
     },
     country: { type: String },
     city: { type: String },
-    cin: { type: String, minlength: 8, maxlength: 8 },
+    cin: { type: String, minlength: 5, maxlength: 30 },
     passeport: { type: String, maxlength: 30 },
     bank: { type: String },
     cnssNumber: { type: String, maxlength: 30 },
