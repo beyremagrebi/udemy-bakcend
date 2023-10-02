@@ -646,7 +646,7 @@ exports.addOneUser = async (req, res, next) => {
     }
     // Check for valid enterprise ID
       const facility = await Facility.findById(facilityId);
-      if(role !== "commercial" && !facility){
+      if(role !== "commercial" || role !== "super-admin" && !facility){
         deleteFiles(filesPaths);
         return res.status(404).json({message:"Facility not found"});
       }
@@ -760,7 +760,7 @@ exports.addOneUser = async (req, res, next) => {
     //     { new: true }
     //   );
     // }
-    if(savedUser.role !== "commercial"){
+    if(savedUser.role !== "commercial" || savedUser.role !== "super-admin"){
       await Facility.findByIdAndUpdate(
         {_id:newUser.facility},
         {$push:{users:savedUser._id}},
