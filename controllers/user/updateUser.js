@@ -185,6 +185,9 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
       if (key !== "files" && key !== "imageUrl") {
         if (key === "email") {
           const cacheUpdates = [];
+          if(user.email !== updates["email"] && cacheHas(updates["email"])) {
+            return res.status(400).json({ message: `the new email ${updates["email"]} exist already in our database`});
+          }
           cacheUpdates.push({ oldKey: user.email, newKey: updates["email"] });
           cacheUpdate("REPLACE", cacheUpdates);
           if (!userValidatorDefinedValues(undefined, undefined, undefined, updates["email"])) {
