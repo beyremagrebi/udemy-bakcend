@@ -16,7 +16,7 @@ pipeline {
     }
     stage('Push') {
       steps {
-        sh 'docker push sofieneproservices/back-end:back-1.0'
+        sh 'docker push sofieneproservices/back-end:back-1.1'
       }
     }
   }

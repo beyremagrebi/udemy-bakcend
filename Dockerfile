@@ -3,7 +3,7 @@ FROM node:18.17-alpine
 WORKDIR /home/app
 # Cache and Install dependencies
 COPY package.json .
-RUN npm install
+RUN npm install 
 # Copy app files
 COPY . .
 # Expose port
