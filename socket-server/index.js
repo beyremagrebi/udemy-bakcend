@@ -62,7 +62,7 @@ io.on("connection", (socket) => {
             //find the user in the connectedUsers map
             reciever = connectedUsers.get(user._id);
             //if the user is is offline, undefined, null or false, send them a notification
-            if ((!reciever && user.fcmToken)) {
+            if ((!reciever && user.fcmToken) || (reciever && reciever.status === "offline")) {
                 console.log("sending notification to " + user.firstName + " " + user.lastName)
                     //send the notification
                 const result = await sendNotificationToUser(
