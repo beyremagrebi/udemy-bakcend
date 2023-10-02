@@ -6,7 +6,7 @@ pipeline {
   stages {
     stage('Build') {
       steps {
-        sh 'docker build -t sofieneproservices/back-end:back-1.0 .'
+        sh 'docker build -t sofieneproservices/back-end:back-1.1 .'
       }
     }
     stage('Login') {
