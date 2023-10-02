@@ -2,7 +2,7 @@ FROM node:18.17-alpine
 # Add a work directory
 WORKDIR /home/app
 # Cache and Install dependencies
-COPY package.json package-lock.json .
+COPY package.json .
 RUN npm install --force
 # Copy app files
 COPY . .
