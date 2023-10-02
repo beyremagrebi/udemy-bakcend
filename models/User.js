@@ -19,7 +19,7 @@ const userSchema = new Schema(
     },
     occupation: { type: String },
     password: { type: String },
-    zipCode: { type: String, minlength: 4, maxlength: 4 },
+    zipCode: { type: String, minlength: 4, maxlength: 20 },
     comment: { type: String, maxlength: 251 }, // this comment field is a b2c responsable user specification IT IS DIFFIRENT FROM THE COMMENTS ARRAY FIELD BLOW
     enterprise: { type: mongoose.Types.ObjectId, ref: "Enterprise" }, // it represent a reference to the entreprise that this user belongs to
     /**
