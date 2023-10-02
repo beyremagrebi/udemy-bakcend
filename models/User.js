@@ -10,7 +10,7 @@ const userSchema = new Schema(
     birthPlace: { type: String },
     email: { type: String, required: true, maxlength: 50 },
     phoneNumber: { type: String, required: true, minlength: 8, maxlength: 16 },
-    secondaryPhoneNumber: { type: String, minlength: 2, maxlength: 16 },
+    secondaryPhoneNumber: { type: String},
     address: { type: String, maxlength: 50 },
     imageUrl: {
       type: String,
