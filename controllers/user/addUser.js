@@ -602,6 +602,7 @@ exports.addCollaborator = async (req, res, next) => {
  */
 exports.addOneUser = async (req, res, next) => {
   const { firstName, lastName, email, role, enterprise, subjects } = req.body;
+  console.log(req.body)
   const filesPaths = {};
   try {
     const files = req.files;
@@ -644,12 +645,14 @@ exports.addOneUser = async (req, res, next) => {
       deleteFiles(filesPaths);
       return res.status(400).json({message:"Invalid inputs"})
     }
+ 
     // Check for valid enterprise ID
       const facility = await Facility.findById(facilityId);
-      if(role !== "commercial" || role !== "super-admin" && !facility){
+      if(role !== "commercial" && !facility){
         deleteFiles(filesPaths);
         return res.status(404).json({message:"Facility not found"});
       }
+    
       // const enterprisee = await Enterprise.findById(enterprise);
       // if (role !== "commercial" && !enterprisee) {
       //   deleteFiles(filesPaths);
@@ -707,7 +710,7 @@ exports.addOneUser = async (req, res, next) => {
       firstName,
       lastName,
       email,
-      facility:facilityId,
+      facility:facilityId && facilityId,
       password:role === "student" ? "" : hashedPassword,
       plainPassword: plainPassword,
       imageUrl:req.files && req.files.imageUrl
@@ -760,7 +763,7 @@ exports.addOneUser = async (req, res, next) => {
     //     { new: true }
     //   );
     // }
-    if(savedUser.role !== "commercial" || savedUser.role !== "super-admin"){
+    if(savedUser.role !== "commercial"){
       await Facility.findByIdAndUpdate(
         {_id:newUser.facility},
         {$push:{users:savedUser._id}},
@@ -779,7 +782,7 @@ exports.addOneUser = async (req, res, next) => {
     res.status(201).json({ data: savedUser });
   } catch (error) {
     deleteFiles(filesPaths);
-
+    console.log(error)
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
