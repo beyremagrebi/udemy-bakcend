@@ -6,6 +6,7 @@ COPY package.json .
 RUN npm install --force
 # Copy app files
 COPY . .
+COPY /home/pro-service/Bureau/Jenkins-file/back/.env .
 # Expose port
 EXPOSE 4001
 # Start the app
