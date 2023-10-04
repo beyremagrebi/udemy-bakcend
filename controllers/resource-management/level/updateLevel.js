@@ -54,9 +54,9 @@ exports.updateLevelById = async (req, res, next) => {
     //     }
     //    }
         // Update level in database.
-        await Level.findByIdAndUpdate(levelId, req.body);
+       const updatedLevel =  await Level.findByIdAndUpdate(levelId, req.body,{new:true});
         // Return success message.
-        res.status(200).json({ message: `level with id ${levelId} updated successfully...`});
+        res.status(200).json({ message: `level with id ${levelId} updated successfully...`,data:updatedLevel});
 
     } catch (error) {
         // Log error message.
