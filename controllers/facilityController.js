@@ -58,6 +58,9 @@ exports.addFacilities = async(req,res) =>{
             enterprises && enterprises.facilities.push(facility._id);
             enterprises && await enterprises.save();
             facilitiesCreated.push(facility);
+            const user = await User.findById(enterprises.enterpriseAdmin);
+            user.ownedFacilities.push(facility._id);
+            await user.save();
         }
         const savedFacilities = await Facility.insertMany(facilitiesCreated);
         res.status(201).json({message:"Facilities are created successfully"});
