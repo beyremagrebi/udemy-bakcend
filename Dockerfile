@@ -6,7 +6,7 @@ COPY package.json .
 RUN npm install --force
 # Copy app files
 COPY . .
-COPY .env .
+COPY .env .env
 # Expose port
 EXPOSE 4001
 # Start the app
