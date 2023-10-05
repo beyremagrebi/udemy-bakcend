@@ -9,6 +9,7 @@ const _Module = require("../../../models/_Module.js");
 const Departement = require("../../../models/Departement.js");
 const Facility = require("../../../models/Facility.js");
 const { globalFunction } = require("../resourseHelp.js");
+const Level = require("../../../models/Level.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
 /**
@@ -229,7 +230,8 @@ exports.createSubjectss = async(req,res) =>{
     }
     const subjectsCreated = [];
     for(const subjectData of subjects){
-      const classes = await Classe.find({_id:{$in:subjectData.classes}});
+      const levels = await Level.find({_id:{$in:subjectData.levels}});
+      const classes = await Classe.find({_id:{$in:levels.flatMap(level=>level.classes)}});
       const speciality = await Speciality.find({_id:{$in:subjectData.specialities}})
       const __module = await _Module.findById(subjectData.module);
       const departements = await Departement.find({_id:{$in:subjectData.departements}})

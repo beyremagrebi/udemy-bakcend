@@ -101,17 +101,23 @@ exports.createModules = async (req,res) =>{
     }
     const addedModules = [];
     for(const moduleData of modules){
-      const classes = await Classe.find({_id:{$in:moduleData.classes}});
+      const levels = await Level.find({_id:{$in:moduleData.levels}});
       // const departement = await Departement.findById(moduleData.departement);
       const matiers = await Subject.find({_id:{$in:moduleData.matiers}});
       // const specialities = await Speciality.find({_id:{$in:moduleData.specialities}})
       // const level = await Level.findById(moduleData.level);
       const totalCredit = matiers ? matiers.reduce((total, matier) => total + matier.credit, 0) : 0;
       // const totalCoefficient = matiers ? matiers.reduce((total, matier) => total + matier.coeff, 0) : 0; 
-      const specialityIds = classes && classes.map(cls => cls.specialitie);
-      const departementIds = classes && classes.map(cls=>cls.departementId);
-      const levelIds = classes && classes.map(cls=>cls.level.toString());
-      console.log("this is level :",levelIds)
+      const specialityIds = levels && levels.map(cls => cls.specility);
+      const departementIds = levels && levels.map(cls=>cls.departementId);
+      const classesIds = levels && levels.map(cls=>cls.classes.map(cl=>cl.toString()));
+      let finalClasses = [];
+      //for each array of classes we have to loop through it and get the classes
+      for(const cls of classesIds){
+        for(const cl of cls){
+          finalClasses.push(cl);
+        }
+      }
       const newModule = new _Module({
         name:moduleData.name,
         credit:totalCredit || 0, // todo total all credit of the matiers
@@ -121,10 +127,14 @@ exports.createModules = async (req,res) =>{
         // levelId:classe.level,
         // specialities:classe.specialitie,
         facilityId:facilityExisit._id,
-        levelId:[...levelIds],
+        levelId: [...levels],
         departementIds:[...departementIds],
-        specialities:[...specialityIds]
+        specialities:[...specialityIds],
+        classes:[...finalClasses],
       });
+
+      
+
       // newModule.levelId = classes && classes.map(cls=>cls.level);
       // newModule.departementId = classes && classes.map(cls=>cls.departementId);
       
