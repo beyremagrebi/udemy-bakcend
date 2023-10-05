@@ -2,8 +2,6 @@ const express = require("express");
 const router = express.Router();
 
 const {
-  addSubject,
-  addSubjects,
   addinstructorsToSubject,
   deleteSubjectById,
   getEnterpriseSubjects,
@@ -18,7 +16,7 @@ const { createSubjectss } = require("../controllers/resource-management/subject/
 router.post("/add-subjects", verifyToken, createSubjectss);
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
-router.post("/add-subjects/:moduleId", verifyToken, addSubjects);
+// router.post("/add-subjects/:moduleId", verifyToken, addSubjects);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-subject-by-id/:subjectId
 router.get("/get-subject-by-id/:subjectId", verifyToken, getSubjectById);

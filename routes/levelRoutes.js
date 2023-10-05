@@ -5,7 +5,7 @@ const { addLevels, getAllLevels, updateLevelById, deleteLevelById,getOneLevel,ge
 const verifyToken = require("../middlewares/guardAuth.js");
 const { addLevel } = require('../controllers/resource-management/level/addLevel');
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-levels
-router.post('/add-levels/:speciality',verifyToken, addLevels);
+// router.post('/add-levels/:speciality',verifyToken, addLevels);
 
 // new
 router.post("/add-level",verifyToken,addLevel);

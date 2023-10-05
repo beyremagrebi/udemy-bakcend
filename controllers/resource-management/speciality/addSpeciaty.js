@@ -24,7 +24,7 @@ exports.addSpecialities = async (req, res, next) => {
             return res.status(400).json({message:"FacilityId is required"})
         }
         const ownedFacilities = user.ownedFacilities;
-        facilityId = req.query.facilityId
+        facilityId = req.query.facilityId;
         const matchsIds = ownedFacilities.find(
             (facility)=>facility._id.toString() === facilityId
         )
@@ -86,11 +86,6 @@ exports.addSpecialities = async (req, res, next) => {
         
         // Save specialities to the database
         const savedSpecialities = await Speciality.insertMany(specialities);
-        
-        // Add new specialities to department
-    //    departementFind && departementFind.specialities.push(...savedSpecialities.map(speciality => speciality._id));
-    //    departementFind && await departementFind.save();
-        
         facility.specialities.push(...savedSpecialities.map(speciality=> speciality._id));
         await facility.save();
         
