@@ -85,210 +85,210 @@ const { globalFunction } = require("../resourseHelp");
  * @param {Object} res - Express response object
  * @param {Function} next - Express next middleware function
  */
-exports.addClasses = async (req, res, next) => {
-  const classes = req.body;
-  // const { departementId } = req.params;
-  try {
-    // (todo : authorization part...)
-    // const departement = await Departement.findById(departementId);
-    // if (!departement) {
-    //   // return res.status(404).json({ message: "Departement not found" });
-    // }
-    const user = req.user;
-    let facilityId;
+// exports.addClasses = async (req, res, next) => {
+//   const classes = req.body;
+//   // const { departementId } = req.params;
+//   try {
+//     // (todo : authorization part...)
+//     // const departement = await Departement.findById(departementId);
+//     // if (!departement) {
+//     //   // return res.status(404).json({ message: "Departement not found" });
+//     // }
+//     const user = req.user;
+//     let facilityId;
 
-    if(user.role === "company-admin"){
-      if(!req.query.facilityId){
-        return res.status(400).json({message:"FacilityId is required"})
-      }
-      const ownedFacilities = user.ownedFacilities;
-      const facility = ownedFacilities.find(
-        (facility)=>facility._id.toString() === req.query.facilityId
-      );
-      if(!facility){
-        return res.status(400).json({
-          message:"FacilityId does not match any of the users facilities"
-        })
-      }
-      facilityId = req.query.facilityId;
-    }else{
-      facilityId = user.facility;
-    }
-    const facilityExisit = await Facility.findById(facilityId);
-    if(!facilityExisit){
-      return res.status(404).json({message:"Facility not found"})
-    }
+//     if(user.role === "company-admin"){
+//       if(!req.query.facilityId){
+//         return res.status(400).json({message:"FacilityId is required"})
+//       }
+//       const ownedFacilities = user.ownedFacilities;
+//       const facility = ownedFacilities.find(
+//         (facility)=>facility._id.toString() === req.query.facilityId
+//       );
+//       if(!facility){
+//         return res.status(400).json({
+//           message:"FacilityId does not match any of the users facilities"
+//         })
+//       }
+//       facilityId = req.query.facilityId;
+//     }else{
+//       facilityId = user.facility;
+//     }
+//     const facilityExisit = await Facility.findById(facilityId);
+//     if(!facilityExisit){
+//       return res.status(404).json({message:"Facility not found"})
+//     }
 
-    const enterpriseId = req.user["enterprise"];
+//     const enterpriseId = req.user["enterprise"];
 
     
-    // const enterprise = await Enterprise.findById(enterpriseId);
-    let invalidMatiereIds = new Set();
-    let invalidInstructorIds = new Set(),
-      validInstructorIds = new Set();
-    let invalidStudentIds = new Set(),
-      validStudentIds = new Set();
+//     // const enterprise = await Enterprise.findById(enterpriseId);
+//     let invalidMatiereIds = new Set();
+//     let invalidInstructorIds = new Set(),
+//       validInstructorIds = new Set();
+//     let invalidStudentIds = new Set(),
+//       validStudentIds = new Set();
 
-    for (const classe of classes) {
-      let specialitie;
-      if (classe.specialitie) {
-        specialitie = await Speciality.findById(classe.specialitie);
-        if (!specialitie) {
-          return res.status(404).json({ message: "speciality not found" });
-        }
-      }
-      // Retrieve class information from request body
-      let level;
-      if (classe.level) {
-        level = await Level.findById(classe["level"]);
-        if (!level) {
-          return res.status(404).json({ message: "Level not found" });
-        }
-      }
+//     for (const classe of classes) {
+//       let specialitie;
+//       if (classe.specialitie) {
+//         specialitie = await Speciality.findById(classe.specialitie);
+//         if (!specialitie) {
+//           return res.status(404).json({ message: "speciality not found" });
+//         }
+//       }
+//       // Retrieve class information from request body
+//       let level;
+//       if (classe.level) {
+//         level = await Level.findById(classe["level"]);
+//         if (!level) {
+//           return res.status(404).json({ message: "Level not found" });
+//         }
+//       }
 
-      const name = classe["name"];
-      const type = classe["type"];
-      const abilityMaximum = classe["abilityMaximum"];
-      const year = classe["year"];
-      // skip the classes with invalid names or types
-      if (!name || !type || name.length < 2 || type.length < 5) {
-        continue;
-      }
-      const students = classe["students"];
-      const instructors = classe["instructors"];
-      const matiers = classe["matiers"];
-      // Create new Classe object and save to database
-      const newClasse = new Classe({
-        name,
-        type,
-        abilityMaximum,
-        year,
-        specialitie,
-        level,
-      });
-      await newClasse.save();
-      level.classes.push(newClasse["_id"]);
-      await level.save();
-      if (matiers) {
-        for (const matiereId of matiers) {
-          const matiere = await Matiere.findById(matiereId);
-          if (matiere) {
-            matiere.classes.push(newClasse["_id"]);
-            newClasse.matiers.push(matiereId);
-            await matiere.save();
-          } else {
-            invalidMatiereIds.add(matiereId);
-          }
-        }
-      }
+//       const name = classe["name"];
+//       const type = classe["type"];
+//       const abilityMaximum = classe["abilityMaximum"];
+//       const year = classe["year"];
+//       // skip the classes with invalid names or types
+//       if (!name || !type || name.length < 2 || type.length < 5) {
+//         continue;
+//       }
+//       const students = classe["students"];
+//       const instructors = classe["instructors"];
+//       const matiers = classe["matiers"];
+//       // Create new Classe object and save to database
+//       const newClasse = new Classe({
+//         name,
+//         type,
+//         abilityMaximum,
+//         year,
+//         specialitie,
+//         level,
+//       });
+//       await newClasse.save();
+//       level.classes.push(newClasse["_id"]);
+//       await level.save();
+//       if (matiers) {
+//         for (const matiereId of matiers) {
+//           const matiere = await Matiere.findById(matiereId);
+//           if (matiere) {
+//             matiere.classes.push(newClasse["_id"]);
+//             newClasse.matiers.push(matiereId);
+//             await matiere.save();
+//           } else {
+//             invalidMatiereIds.add(matiereId);
+//           }
+//         }
+//       }
 
-      if (students && Array.isArray(students)) {
-        //... add students after id verification
+//       if (students && Array.isArray(students)) {
+//         //... add students after id verification
 
-        for (const studentId of students) {
-          const student = await User.findById(studentId);
-          if (
-            student &&
-            student.role == "student" &&
-            !invalidStudentIds.has(studentId) &&
-            !validStudentIds.has(studentId)
-          ) {
-            // if there is a valid student with this id in our database and it has not alredy processed
-            student.classe = newClasse["_id"];
-            newClasse.students.push(studentId);
-            await student.save();
-            validStudentIds.add(studentId);
-          } else {
-            invalidStudentIds.add(studentId);
-          }
-        }
-      }
+//         for (const studentId of students) {
+//           const student = await User.findById(studentId);
+//           if (
+//             student &&
+//             student.role == "student" &&
+//             !invalidStudentIds.has(studentId) &&
+//             !validStudentIds.has(studentId)
+//           ) {
+//             // if there is a valid student with this id in our database and it has not alredy processed
+//             student.classe = newClasse["_id"];
+//             newClasse.students.push(studentId);
+//             await student.save();
+//             validStudentIds.add(studentId);
+//           } else {
+//             invalidStudentIds.add(studentId);
+//           }
+//         }
+//       }
 
-      if (instructors && Array.isArray(instructors)) {
-        //... add instructors after id verification
-        for (const instructorId of instructors) {
-          const instructor = await User.findById(instructorId);
+//       if (instructors && Array.isArray(instructors)) {
+//         //... add instructors after id verification
+//         for (const instructorId of instructors) {
+//           const instructor = await User.findById(instructorId);
 
-          if (
-            instructor &&
-            instructor.role == "instructor" &&
-            !invalidInstructorIds.has(instructorId) &&
-            !validInstructorIds.has(instructorId)
-          ) {
-            // if there is a valid instructor with the given id in our database and it has not already processed (to avoid duplication)
-            instructor.classes.push(newClasse["_id"]);
-            await instructor.save();
-            newClasse.instructors.push(instructorId);
-            validInstructorIds.add(instructorId);
-          } else {
-            invalidInstructorIds.add(instructorId);
-          }
-        }
-      }
+//           if (
+//             instructor &&
+//             instructor.role == "instructor" &&
+//             !invalidInstructorIds.has(instructorId) &&
+//             !validInstructorIds.has(instructorId)
+//           ) {
+//             // if there is a valid instructor with the given id in our database and it has not already processed (to avoid duplication)
+//             instructor.classes.push(newClasse["_id"]);
+//             await instructor.save();
+//             newClasse.instructors.push(instructorId);
+//             validInstructorIds.add(instructorId);
+//           } else {
+//             invalidInstructorIds.add(instructorId);
+//           }
+//         }
+//       }
 
-      await newClasse.save();
-      enterprise && enterprise.classes.push(newClasse._id);
-      await enterprise.save();
+//       await newClasse.save();
+//       enterprise && enterprise.classes.push(newClasse._id);
+//       await enterprise.save();
 
-      if (specialitie) {
-        specialitie.classes.push(newClasse["_id"]);
-        await specialitie.save();
-      }
-      if (level) {
-        level.classes.push(newClasse["_id"]);
-        await level.save();
-      }
-     departement && departement.classes.push(newClasse._id);
-     departement && await departement.save();
+//       if (specialitie) {
+//         specialitie.classes.push(newClasse["_id"]);
+//         await specialitie.save();
+//       }
+//       if (level) {
+//         level.classes.push(newClasse["_id"]);
+//         await level.save();
+//       }
+//      departement && departement.classes.push(newClasse._id);
+//      departement && await departement.save();
       
-      // Create chat for the class
+//       // Create chat for the class
 
-      const users = [];
-      // if the users exist in the req.body
-      if (students) {
-        users.push(...students);
-      }
-      // if the instructors exists in the req.body
-      if (instructors) {
-        users.push(...instructors);
-      }
-      // console.log(users);
-      // check if the users length > 0
-      if (users.length > 0) {
-        // retrive all users with the role admin
-        const admins = await User.find({
-          enterprise: enterpriseId,
-          role: "admin",
-        });
-        // add the users to the chat
-        const chatUsers = [...users, ...admins];
-        // create a new chat
-        const newChat = new Chat({
-          chatName: name,
-          isGroupChat: true,
-          users: chatUsers,
-          groupAdmin: admins,
-        });
-        // save the new chat
-        await newChat.save();
+//       const users = [];
+//       // if the users exist in the req.body
+//       if (students) {
+//         users.push(...students);
+//       }
+//       // if the instructors exists in the req.body
+//       if (instructors) {
+//         users.push(...instructors);
+//       }
+//       // console.log(users);
+//       // check if the users length > 0
+//       if (users.length > 0) {
+//         // retrive all users with the role admin
+//         const admins = await User.find({
+//           enterprise: enterpriseId,
+//           role: "admin",
+//         });
+//         // add the users to the chat
+//         const chatUsers = [...users, ...admins];
+//         // create a new chat
+//         const newChat = new Chat({
+//           chatName: name,
+//           isGroupChat: true,
+//           users: chatUsers,
+//           groupAdmin: admins,
+//         });
+//         // save the new chat
+//         await newChat.save();
 
-        newClasse.chat = newChat["_id"];
-        await newClasse.save();
-      }
-    }
-    return res.status(201).json({
-      message: "classe added successfully",
-      "invalid-matiere-ids": Array.from(invalidMatiereIds),
-      "invalid-instructors-ids": Array.from(invalidInstructorIds),
-      "invalid-student-ids": Array.from(invalidStudentIds),
-    });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({
-      message: "Internal Server Error",
-    });
-  }
-};
+//         newClasse.chat = newChat["_id"];
+//         await newClasse.save();
+//       }
+//     }
+//     return res.status(201).json({
+//       message: "classe added successfully",
+//       "invalid-matiere-ids": Array.from(invalidMatiereIds),
+//       "invalid-instructors-ids": Array.from(invalidInstructorIds),
+//       "invalid-student-ids": Array.from(invalidStudentIds),
+//     });
+//   } catch (error) {
+//     console.log(error);
+//     res.status(500).json({
+//       message: "Internal Server Error",
+//     });
+//   }
+// };
 /**
  * @description Adds classes to the database
  * @async
@@ -352,13 +352,15 @@ exports.createClasses = async(req,res,next) =>{
         level:level && level._id,
         specialitie:specialitie && specialitie._id,
         facilityId:facilityExisit._id,
-        departementId: departement && departement._id
+        departementId: specialitie && specialitie.departementId
       });
       if(level){
         level.classes.push(classe._id);
+        if(facilityExisit.type === "faculty"){
+          level.departementId = specialitie && specialitie.departementId;
+          level.specility = specialitie && specialitie._id;
+        }
         await level.save();
-        // level.departementId = departement._id;
-        // level.specility = specialitie && specialitie._id
       }
       classe.students = students && students.map(std=>std._id);
       classe.subjects = subjects && subjects.map(sbj=>sbj._id);

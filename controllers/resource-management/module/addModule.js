@@ -17,59 +17,59 @@ const { globalFunction } = require("../resourseHelp");
  * @param {Function} next - The next middleware function
  * @returns {Object} Returns a JSON object with message and addedModules properties
  */
-exports.addModules = async (req, res, next) => {
-  // Extract enterpriseId from request parameters
-  const { enterpriseId } = req.params;
-  try {
-    // Check if the enterprise exists
-    const enterprise = await Enterprise.findById(enterpriseId);
-    if (!enterprise) {
-      return res.status(404).json({ message: "Enterprise not found" });
-    }
-    // Extract modules array from request body
-    const modules = req.body;
-    const moduleName = modules.map(modulee=>modulee.name);
-    const validateName = await globalFunction(moduleName);
-    if(!validateName){
-      return res.status(400).json({message:"this name already used"})
-    }
+// exports.addModules = async (req, res, next) => {
+//   // Extract enterpriseId from request parameters
+//   const { enterpriseId } = req.params;
+//   try {
+//     // Check if the enterprise exists
+//     const enterprise = await Enterprise.findById(enterpriseId);
+//     if (!enterprise) {
+//       return res.status(404).json({ message: "Enterprise not found" });
+//     }
+//     // Extract modules array from request body
+//     const modules = req.body;
+//     const moduleName = modules.map(modulee=>modulee.name);
+//     const validateName = await globalFunction(moduleName);
+//     if(!validateName){
+//       return res.status(400).json({message:"this name already used"})
+//     }
 
-    // Data validation loop
-    if (!modules || !Array.isArray(modules) || modules.length === 0) {
-      return res
-        .status(400)
-        .json({ message: "Please provide a valid array of modules" });
-    }
-    // Loop through each module
-    for (const module of modules) {
-      // Check if module data is valid
-      if (!module.name || !module.coefficient || !module.credit) {
-        return res.status(400).json({ message: "Invalid module data" });
-      }
+//     // Data validation loop
+//     if (!modules || !Array.isArray(modules) || modules.length === 0) {
+//       return res
+//         .status(400)
+//         .json({ message: "Please provide a valid array of modules" });
+//     }
+//     // Loop through each module
+//     for (const module of modules) {
+//       // Check if module data is valid
+//       if (!module.name || !module.coefficient || !module.credit) {
+//         return res.status(400).json({ message: "Invalid module data" });
+//       }
 
-      const departement = await Departement.findById(module.departementId);
-      if (!departement) {
-        continue;
-      }
-    }
+//       const departement = await Departement.findById(module.departementId);
+//       if (!departement) {
+//         continue;
+//       }
+//     }
 
-    const addedModules = [];
-    // Loop through each module and save it in the database
-    for (const module of modules) {
-      const newModule = new _Module(module);
-      newModule.enterpriseId = enterpriseId;
-      newModule.departementId = module?.departementId;
-      addedModules.push(await newModule.save());
-    }
-    // Return success response with added modules
-    return res
-      .status(200)
-      .json({ message: "Modules added successfully", addedModules });
-  } catch (error) {
-    console.log(error.message);
-    return res.status(500).json({ message: "Internal Server Error" });
-  }
-};
+//     const addedModules = [];
+//     // Loop through each module and save it in the database
+//     for (const module of modules) {
+//       const newModule = new _Module(module);
+//       newModule.enterpriseId = enterpriseId;
+//       newModule.departementId = module?.departementId;
+//       addedModules.push(await newModule.save());
+//     }
+//     // Return success response with added modules
+//     return res
+//       .status(200)
+//       .json({ message: "Modules added successfully", addedModules });
+//   } catch (error) {
+//     console.log(error.message);
+//     return res.status(500).json({ message: "Internal Server Error" });
+//   }
+// };
 
 exports.createModules = async (req,res) =>{
   const modules = req.body;
