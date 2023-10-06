@@ -1,9 +1,4 @@
 const Departement = require("../../../models/Departement");
-const ErrorHandler = require("../../../utils/ErrorHandler");
-// const classeModel = require("../../../models/ClasseExample");<
-const Salle = require("../../../models/Salle");
-const Enterprise = require("../../../models/Enterprise");
-const User = require("../../../models/User");
 const Facility = require('../../../models/Facility');
 const _Module = require("../../../models/_Module");
 const { globalFunction } = require("../resourseHelp");

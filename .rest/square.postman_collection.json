@@ -1,9 +1,9 @@
 {
 	"info": {
-		"_postman_id": "cfe179b4-ad9c-4176-91d2-8e9815118a2c",
+		"_postman_id": "94ed10c9-9160-4082-9078-17b4ad8ce0bd",
 		"name": "square",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "27751867"
+		"_exporter_id": "30245904"
 	},
 	"item": [
 		{
@@ -19,7 +19,7 @@
 								"header": [],
 								"body": {
 									"mode": "raw",
-									"raw": "{\r\n    \"email\": \"fake-company-admin-email@gmail.com\",\r\n    \"password\": \"XtsYcYh[+SH}ps2UpQmkm];D>EOU=M4cPLSn~yH\"\r\n}",
+									"raw": "{\r\n    \"email\": \"enjoythetripp@gmail.com\",\r\n    \"password\": \"Nizar1234*\"\r\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -166,68 +166,6 @@
 											"key": "userId",
 											"value": null
 										}
-									]
-								}
-							},
-							"response": []
-						}
-					]
-				},
-				{
-					"name": "subjects",
-					"item": [
-						{
-							"name": "add-subjects",
-							"request": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "[\r\n    {\r\n        \"name\": \"python\",\r\n        \"coeff\": 3,\r\n        \"status\": false,\r\n        \"instructors\": [],\r\n        \"classes\": []\r\n    },\r\n    {\r\n        \"name\": \"python algorithm & datastructures\",\r\n        \"coeff\": 3,\r\n        \"status\": true,\r\n        \"instructors\": [],\r\n        \"classes\": []\r\n    },\r\n    {\r\n        \"name\": \"django\",\r\n        \"coeff\": 3,\r\n        \"status\": true,\r\n        \"instructors\": [],\r\n        \"classes\": []\r\n    },\r\n    {\r\n        \"name\": \"fast-api\",\r\n        \"coeff\": 3,\r\n        \"status\": true,\r\n        \"instructors\": [],\r\n        \"classes\": []\r\n    }\r\n]",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "http://127.0.0.1:4000/api/add-subjects/",
-									"protocol": "http",
-									"host": [
-										"127",
-										"0",
-										"0",
-										"1"
-									],
-									"port": "4000",
-									"path": [
-										"api",
-										"add-subjects",
-										""
-									]
-								}
-							},
-							"response": []
-						},
-						{
-							"name": "New Request",
-							"request": {
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "http://127.0.0.1:4000/api/get-subject-by-id/64832158bf72023030f5fef5",
-									"protocol": "http",
-									"host": [
-										"127",
-										"0",
-										"0",
-										"1"
-									],
-									"port": "4000",
-									"path": [
-										"api",
-										"get-subject-by-id",
-										"64832158bf72023030f5fef5"
 									]
 								}
 							},
@@ -430,8 +368,183 @@
 					]
 				},
 				{
+					"name": "departement",
+					"item": [
+						{
+							"name": "Add departement",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "[\r\n    {\r\n        \"name\" :\"IT\"\r\n    }\r\n]",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{LOCAL}}/api/add-department?facilityId=651d5a4463e3b9a1ff6fc72f",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"add-department"
+									],
+									"query": [
+										{
+											"key": "facilityId",
+											"value": "651d5a4463e3b9a1ff6fc72f"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "subjects",
+					"item": [
+						{
+							"name": "add-subjects",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "[\r\n    {\r\n        \"name\": \"Flutter\",\r\n        \"credit\": 3,\r\n        \"status\": true,\r\n        \"instructors\": [],\r\n        \"levels\": [\"651e76dacef801114a611e76\"],\r\n        \"module\" :  \"651eb4858714a5ed67020c36\",\r\n        \"departements\" : [\"651e7330cef801114a611e42\"],\r\n        \"specialities\" : [\"651e7362cef801114a611e51\"]\r\n    }\r\n]",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/add-subjects?facilityId=651d5a4463e3b9a1ff6fc72f",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"add-subjects"
+									],
+									"query": [
+										{
+											"key": "facilityId",
+											"value": "651d5a4463e3b9a1ff6fc72f"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "New Request",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/get-subject-by-id/64832158bf72023030f5fef5",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"get-subject-by-id",
+										"64832158bf72023030f5fef5"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Delete subject",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/delete-subject/651eb6733e825993513db3ee",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"delete-subject",
+										"651eb6733e825993513db3ee"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
 					"name": "class",
 					"item": [
+						{
+							"name": "create classes",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "[\r\n    {\r\n        \"name\" : \"1\",\r\n        \"abilityMaximum\" : \"30\",\r\n        \"year\" : \"2023/2024\",\r\n        \"level\" : \"651e76dacef801114a611e76\",\r\n        \"specialitie\" : \"651e7362cef801114a611e51\",\r\n        \"departement\" : \"651e7330cef801114a611e42\"\r\n\r\n    },\r\n    {\r\n        \"name\" : \"2\",\r\n        \"abilityMaximum\" : \"30\",\r\n        \"year\" : \"2023/2024\",\r\n        \"level\" : \"651e76dacef801114a611e76\",\r\n        \"specialitie\" : \"651e7362cef801114a611e51\",\r\n        \"departement\" : \"651e7330cef801114a611e42\"\r\n\r\n    },\r\n    {\r\n        \"name\" : \"3\",\r\n        \"abilityMaximum\" : \"30\",\r\n        \"year\" : \"2023/2024\",\r\n        \"level\" : \"651e76dacef801114a611e76\",\r\n        \"specialitie\" : \"651e7362cef801114a611e51\",\r\n        \"departement\" : \"651e7330cef801114a611e42\"\r\n\r\n    },\r\n    {\r\n        \"name\" : \"4\",\r\n        \"abilityMaximum\" : \"30\",\r\n        \"year\" : \"2023/2024\",\r\n        \"level\" : \"651e76dacef801114a611e76\",\r\n        \"specialitie\" : \"651e7362cef801114a611e51\",\r\n        \"departement\" : \"651e7330cef801114a611e42\"\r\n\r\n    }\r\n]",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/add-classes?facilityId=651d5a4463e3b9a1ff6fc72f",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"add-classes"
+									],
+									"query": [
+										{
+											"key": "facilityId",
+											"value": "651d5a4463e3b9a1ff6fc72f"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "New Request",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						},
 						{
 							"name": "get enterprise classes",
 							"request": {
@@ -479,6 +592,30 @@
 								}
 							},
 							"response": []
+						},
+						{
+							"name": "Delete class",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/delete-classe/651ead4409964b5bbb26a577",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"delete-classe",
+										"651ead4409964b5bbb26a577"
+									]
+								}
+							},
+							"response": []
 						}
 					]
 				},
@@ -492,7 +629,7 @@
 								"header": [],
 								"body": {
 									"mode": "raw",
-									"raw": "[\r\n    {\r\n        \"name\": \"MOBILE DEV\",\r\n        \"enterpriseId\": \"6475fb1dc36a95311eff4d16\"\r\n    },\r\n    {\r\n        \"name\": \"WEB DEV\",\r\n        \"enterpriseId\": \"6475fb1dc36a95311eff4d16\"\r\n    },\r\n    {\r\n        \"name\": \"CLOUD\",\r\n        \"enterpriseId\": \"6475fb1dc36a95311eff4d16\"\r\n    }\r\n]",
+									"raw": "[\r\n    {\r\n        \"name\": \"MOBILE DEV\",\r\n        \"departementId\" : \"651e7330cef801114a611e42\"\r\n    }\r\n]",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -500,7 +637,7 @@
 									}
 								},
 								"url": {
-									"raw": "http://127.0.0.1:4000/api/add-specialities",
+									"raw": "http://127.0.0.1:4000/api/add-specialities?facilityId=651d5a4463e3b9a1ff6fc72f",
 									"protocol": "http",
 									"host": [
 										"127",
@@ -512,6 +649,12 @@
 									"path": [
 										"api",
 										"add-specialities"
+									],
+									"query": [
+										{
+											"key": "facilityId",
+											"value": "651d5a4463e3b9a1ff6fc72f"
+										}
 									]
 								}
 							},
@@ -610,7 +753,7 @@
 								"header": [],
 								"body": {
 									"mode": "raw",
-									"raw": "[\r\n    {\r\n        \"name\": \"1ere...\"\r\n    },\r\n    {\r\n        \"name\": \"2eme...\"\r\n    },\r\n    {\r\n        \"name\": \"3eme...\"\r\n    }\r\n]",
+									"raw": "[\r\n    {\r\n        \"name\": \"4SIM\",\r\n        \"speciality\" : \"651e7362cef801114a611e51\",\r\n        \"departement\" : \"651e7330cef801114a611e42\"\r\n    \r\n    },\r\n    {\r\n        \"name\": \"5SIM\",\r\n        \"speciality\" : \"651e7362cef801114a611e51\",\r\n        \"departement\" : \"651e7330cef801114a611e42\"\r\n    }\r\n]",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -618,7 +761,7 @@
 									}
 								},
 								"url": {
-									"raw": "http://127.0.0.1:4000/api/add-levels",
+									"raw": "http://127.0.0.1:4000/api/add-level?facilityId=651d5a4463e3b9a1ff6fc72f",
 									"protocol": "http",
 									"host": [
 										"127",
@@ -629,7 +772,13 @@
 									"port": "4000",
 									"path": [
 										"api",
-										"add-levels"
+										"add-level"
+									],
+									"query": [
+										{
+											"key": "facilityId",
+											"value": "651d5a4463e3b9a1ff6fc72f"
+										}
 									]
 								}
 							},
@@ -728,7 +877,7 @@
 								"header": [],
 								"body": {
 									"mode": "raw",
-									"raw": "[\r\n    {\r\n        \"name\": \"MATH\"\r\n    },\r\n    {\r\n        \"name\": \"ALLGORITHM\"\r\n    },\r\n    {\r\n        \"name\": \"PYHISICS\"\r\n    }\r\n]",
+									"raw": "[\r\n   \r\n    {\r\n        \"name\": \"Mobile Software dev\",\r\n        \"type\" : \"TP\",\r\n        \"coefficient\" : 10,\r\n        \"levels\" : [\"651e76dacef801114a611e76\"]\r\n\r\n    }\r\n]",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -736,7 +885,7 @@
 									}
 								},
 								"url": {
-									"raw": "http://127.0.0.1:4000/api/add-modules",
+									"raw": "http://127.0.0.1:4000/api/add-modules?facilityId=651d5a4463e3b9a1ff6fc72f",
 									"protocol": "http",
 									"host": [
 										"127",
@@ -748,6 +897,12 @@
 									"path": [
 										"api",
 										"add-modules"
+									],
+									"query": [
+										{
+											"key": "facilityId",
+											"value": "651d5a4463e3b9a1ff6fc72f"
+										}
 									]
 								}
 							},
@@ -1359,6 +1514,63 @@
 							"response": []
 						}
 					]
+				},
+				{
+					"name": "lesson",
+					"item": [
+						{
+							"name": "add lesson",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "title",
+											"value": "Intro to flutter",
+											"type": "text"
+										},
+										{
+											"key": "description",
+											"value": "this course should help u get started with flutter",
+											"type": "text"
+										},
+										{
+											"key": "support",
+											"type": "file",
+											"src": [
+												"/C:/Users/n.ferchichi/Downloads/Group 14399.png",
+												"/C:/Users/n.ferchichi/Downloads/Group 1484.png"
+											]
+										}
+									]
+								},
+								"url": {
+									"raw": "http://127.0.0.1:4000/api/add-lesson?subjectId=651eb6e43e825993513db404",
+									"protocol": "http",
+									"host": [
+										"127",
+										"0",
+										"0",
+										"1"
+									],
+									"port": "4000",
+									"path": [
+										"api",
+										"add-lesson"
+									],
+									"query": [
+										{
+											"key": "subjectId",
+											"value": "651eb6e43e825993513db404"
+										}
+									]
+								}
+							},
+							"response": []
+						}
+					]
 				}
 			]
 		},
@@ -1425,7 +1637,7 @@
 		"bearer": [
 			{
 				"key": "token",
-				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NGZmMTBhNjIwMDE1ODk5MjZlZmRmODUiLCJmaXJzdE5hbWUiOiJtb2V6IiwibGFzdE5hbWUiOiJ6ZXJtYW5pIiwiZ2VuZGVyIjoibWFsZSIsImVtYWlsIjoiZmFrZS1jb21wYW55LWFkbWluLWVtYWlsQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiNTg3NDQzNDkiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwiZW50ZXJwcmlzZSI6IjY0ZmYxMGE1MjAwMTU4OTkyNmVmZGY4MyIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwiZXRhdCI6ImFjdGl2ZSIsImNvdW50cnkiOiJUdW5pc2lhIiwiY2l0eSI6IkFyaWFuYSIsImZpcnN0TG9naW4iOjEsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NGZmMTBhNjIwMDE1ODk5MjZlZmRmODkiLCJuYW1lIjoiY3Jlc2gtZmFjaWxpdHkiLCJ0eXBlIjoiY3Jlc2gifSx7Il9pZCI6IjY0ZmYxMGE2MjAwMTU4OTkyNmVmZGY4YiIsIm5hbWUiOiJqYXJkaW5EZW5mZW50LWZhY2lsaXR5IiwidHlwZSI6ImphcmRpbkRlbmZlbnQifSx7Il9pZCI6IjY0ZmYxMGE2MjAwMTU4OTkyNmVmZGY4ZCIsIm5hbWUiOiJlY29sZVByaW1haXJlLWZhY2lsaXR5IiwidHlwZSI6ImVjb2xlUHJpbWFpcmUifSx7Il9pZCI6IjY0ZmYxMGE2MjAwMTU4OTkyNmVmZGY4ZiIsIm5hbWUiOiJjb2xsZWdlLWZhY2lsaXR5IiwidHlwZSI6ImNvbGxlZ2UifSx7Il9pZCI6IjY0ZmYxMGE2MjAwMTU4OTkyNmVmZGY5MSIsIm5hbWUiOiJseWNlZS1mYWNpbGl0eSIsInR5cGUiOiJseWNlZSJ9LHsiX2lkIjoiNjRmZjEwYTYyMDAxNTg5OTI2ZWZkZjkzIiwibmFtZSI6ImZhY3VsdHktZmFjaWxpdHkiLCJ0eXBlIjoiZmFjdWx0eSJ9LHsiX2lkIjoiNjRmZjEwYTYyMDAxNTg5OTI2ZWZkZjk1IiwibmFtZSI6ImNlbnRyZURlZm9ybWF0aW9uLWZhY2lsaXR5IiwidHlwZSI6ImNlbnRyZURlRm9ybWF0aW9uIn1dLCJmaWxlcyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyMy0wOS0xMVQxMzowNTo0Mi4xODBaIiwidXBkYXRlZEF0IjoiMjAyMy0wOS0xMVQxMzoxNzozMC40MTJaIiwiX192IjoxLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY0ZmYxMGE1MjAwMTU4OTkyNmVmZGY4MyIsIm5hbWUiOiJSdXRoZXJmb3JkIEluYyIsImxvZ29VcmwiOiJkZWZhdWx0LWVudGVycHJpc2UtaWNvbi5qcGciLCJ0eXBlIjpbImNyZXNoIiwiamFyZGluRGVuZmVudCIsImVjb2xlUHJpbWFpcmUiLCJjb2xsZWdlIiwibHljZWUiLCJmYWN1bHR5IiwiY2VudHJlRGVGb3JtYXRpb24iXX0sImlhdCI6MTY5NDQzODI1MCwiZXhwIjoxNjk0NDUyNjUwfQ.ZGDe83Rzy_4l77o2ufNyTVnIEJ3WT6x69kPA2RIwFWg",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFkNWE0NDYzZTNiOWExZmY2ZmM3MmIiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmVyY2hpY2hpIiwiZW1haWwiOiJlbmpveXRoZXRyaXBwQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjAxNTA2MDEiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwiZW50ZXJwcmlzZSI6IjY1MWQ1YTQzNjNlM2I5YTFmZjZmYzcyOSIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwiZXRhdCI6ImFjdGl2ZSIsImNvdW50cnkiOiJUdW5pc2lhIiwiY2l0eSI6IkFSSUFOQSIsImZpcnN0TG9naW4iOjEsInBvc3RzIjpbIjY1MWU5MTg3Y2VlMTBlZTdlZDU5NDQ0NyJdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1MWQ1YTQ0NjNlM2I5YTFmZjZmYzcyZiIsIm5hbWUiOiJVbml2ZXJzaXTDqSIsInR5cGUiOiJmYWN1bHR5In0seyJfaWQiOiI2NTFkNWE0NDYzZTNiOWExZmY2ZmM3MzEiLCJuYW1lIjoiTHljw6llIiwidHlwZSI6Imx5Y2VlIn0seyJfaWQiOiI2NTFkNWE0NDYzZTNiOWExZmY2ZmM3MzMiLCJuYW1lIjoiRWNvbGUiLCJ0eXBlIjoiY2VudHJlRGVGb3JtYXRpb24ifV0sImZpbGVzIjpbXSwiaW52aXRhdGlvbnMiOltdLCJjcmVhdGVkQXQiOiIyMDIzLTEwLTA0VDEyOjI3OjQ4LjM5MVoiLCJ1cGRhdGVkQXQiOiIyMDIzLTEwLTA1VDEwOjM2OjAyLjM2MloiLCJfX3YiOjUsImZjbVRva2VuIjoiZXNDWGdtaUNRVVNUbDVLc3V5eENWSjpBUEE5MWJFSTdCZTBFb3VxRFlUaDMtSHlCRnR3V1dsTURZOFdGTGJsazFReU0zT1U0MVd4bm80eGp1N0R5MllxeUd3VVc1azFqX2VpWlR5RE9LRkFHcjJFVzEtaUVPc2hadW83SlFHdS1hWWdHRHdjVUEzOWY1RGxVa1VaU19YU2VCYldHeGVyWkxIdyIsImZhY2lsaXR5SW5mbyI6bnVsbCwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjUxZDVhNDM2M2UzYjlhMWZmNmZjNzI5IiwibmFtZSI6IlBTVEMiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFkNWE0NDYzZTNiOWExZmY2ZmM3MmQifSwiaWF0IjoxNjk2NTA5MTIxLCJleHAiOjE2OTY1MjM1MjF9.kK77d9x_Cj-zh_QzxosX7v9u7E_OqW-ImW9ybAME90E",
 				"type": "string"
 			}
 		]

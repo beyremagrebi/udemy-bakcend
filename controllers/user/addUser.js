@@ -598,7 +598,7 @@ exports.addCollaborator = async (req, res, next) => {
  * @param {Request} req - Express request object
  * @param {Response} res - Express response object
  * @param {NextFunction} next - Express next middleware function
- * @throws {Error}  Handles any error occurred during execution.
+ *  @throws {Error}  Handles any error occurred during execution.
  */
 exports.addOneUser = async (req, res, next) => {
   const { firstName, lastName, email, role, enterprise, subjects } = req.body;

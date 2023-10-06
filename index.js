@@ -30,6 +30,7 @@ const invoicesRoutes = require('./routes/invoicesRoutes');
 const notifRoutes = require('./routes/notifRoutes');
 
 const facilityRoute = require('./routes/facilityRoutes')
+const lessonRoute = require('./routes/lessonRoutes')
 
 const app = express();
 
@@ -106,6 +107,7 @@ app.use(invoicesConfigRoutes); //-----------------------------------------------
 app.use(invoicesRoutes); //------------------------------------------------------------------- INVOICES ROUTES
 
 app.use(facilityRoute);
+app.use(lessonRoute);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
