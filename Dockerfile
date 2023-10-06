@@ -6,7 +6,7 @@ COPY package.json .
 RUN npm install --force
 # Copy app files
 COPY . .
-ADD https://github.com/Sofienbenbrahim/files/blob/main/.env .
+RUN cat /home/app/env.txt > /home/app/.env 
 # Expose port
 EXPOSE 4001
 # Start the app
