@@ -39,10 +39,10 @@ exports.updateSpecialityById = async (req, res, next) => {
         //     }
         // }
         // Find and update speciality by ID using req.body
-        await Speciality.findByIdAndUpdate(specialityId,req.body)
+       const updatedSpeciality =  await Speciality.findByIdAndUpdate(specialityId,req.body,{new:true})
        // If speciality is found, return it. Otherwise, return error message.
         
-       res.status(200).json({message:"Speciality updated successfully"}) 
+       res.status(200).json({message:"Speciality updated successfully",data:updatedSpeciality}) 
     } catch (error) {
         // Return internal server error if there is an error
         console.log(error.message);
