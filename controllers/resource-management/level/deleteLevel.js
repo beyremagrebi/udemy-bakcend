@@ -7,7 +7,12 @@ const _Module = require('../../../models/_Module.js');
 const Classe = require('../../../models/Classe.js');
 
 
-
+/**
+ * Removes all level references from various collections.
+ * @author Med Aziz Guennichi
+ * @param {string} levelId - The ID of the level to remove references from.
+ * @return {Promise<void>} - A promise that resolves when all references are removed.
+ */
 async function removeLevelReferences(levelId) {
     try {
       

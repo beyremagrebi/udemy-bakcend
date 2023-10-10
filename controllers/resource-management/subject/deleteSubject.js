@@ -9,7 +9,12 @@ const _Module = require('../../../models/_Module.js')
 const Departement = require("../../../models/Departement.js");
 const Facility = require("../../../models/Facility.js");
 
-
+/**
+ * Removes all references to a subject from various collections.
+ * @author Med Aziz Guennichi
+ * @param {string} subjectId - The ID of the subject to remove references for.
+ * @return {Promise<void>} - A promise that resolves when all references have been removed.
+ */
 async function removeSubjectReferences(subjectId){
   try {
     await _Module.updateMany({subjectId:subjectId},{$pull:{subjectId:subjectId}});
