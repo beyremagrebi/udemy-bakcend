@@ -10,7 +10,12 @@ const Subject = require("../../../models/Subject.js");
 
 
 
-
+/**
+ * Removes all references to a given speciality ID from various collections.
+ * @author Med Aziz Guennichi
+ * @param {string} specialitiId - The ID of the speciality to remove references for.
+ * @return {Promise<void>} - A promise that resolves when all references are removed.
+ */
 async function removeSpecialityReferences(specialitiId){
   try {
     await Level.updateMany({specility:specialitiId},{$unset:{specility:specialitiId}});

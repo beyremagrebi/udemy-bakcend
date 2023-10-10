@@ -12,8 +12,12 @@ const _Module = require("../../../models/_Module");
 const Subject = require("../../../models/Subject");
 
 
-
-
+/**
+ * Removes references to a department.
+ * @author Med Aziz Guennichi
+ * @param {string} id - The ID of the department to remove references for.
+ * @return {Promise<void>} A promise that resolves when all references have been removed.
+ */
 async function removeDepartementReferences(id){
   try {
    await Facility.updateMany({departements:id},{$pull:{departements:id}});

@@ -10,7 +10,12 @@ const Level = require("../../../models/Level");
 const Departement = require('../../../models/Departement');
 const Facility = require("../../../models/Facility");
 
-
+/**
+ * Removes references to a class from multiple collections.
+ * @author Med Aziz Guennichi
+ * @param {string} classeId - The ID of the class to remove references from.
+ * @throws {Error} If there is an error removing class references.
+ */
 async function removeClasseReferences (classeId){
   try {
     await Facility.updateMany({classes:classeId},{$pull:{classes:classeId}});

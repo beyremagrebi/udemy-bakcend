@@ -7,7 +7,12 @@ const Departement = require('../../../models/Departement');
 const Facility = require("../../../models/Facility");
 
 
-
+/**
+ * Removes module references from various collections.
+ * @author Med Aziz Guennichi
+ * @param {string} moduleId - The ID of the module to remove references for.
+ * @return {Promise} - A Promise that resolves when all references have been successfully removed.
+ */
 async function removeModuleReferences(moduleId){
   try {
     await Facility.updateMany({modules:moduleId},{$pull:{modules:moduleId}});
