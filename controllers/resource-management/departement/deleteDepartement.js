@@ -33,6 +33,68 @@ async function removeDepartementReferences(id){
 }
 
 }
+/**
+ * Deletes all department references.
+ * @author Med Aziz Guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @return {Object} The response object.
+ */
+exports.deleteDepartementReferences = async(req,res,next) =>{
+  const { id } = req.params;
+  try {
+    const departement = await Departement.findById(id);
+    if(!departement){
+      return res.status(404).json({message:"Departement not found"});
+    }
+    departement.classes = [];
+    departement.salles = [];
+    departement.levels = [];
+    departement.specialities = [];
+    departement.subjects = [];
+    departement.modules = [];
+    await departement.save();
+    
+    await Speciality.updateMany({departmentId:id},{$unset:{departmentId:id}});
+    await Level.updateMany({departementId:id},{$unset:{departementId:id}});
+    await Salle.updateMany({departement:id},{$unset:{departement:id}});
+    await Classe.updateMany({departementId:id},{$unset:{departementId:id}});
+    await _Module.updateMany({departementId:id},{$unset:{departementId:id}});
+    await Subject.updateMany({departements:id},{$pull:{departements:id}});
+    res.status(200).json({ message: "Departement references removed successfully" });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+}
+/**
+ * Checks if a department has any references and returns the appropriate response.
+ * @author Med Aziz Guennichi
+ * @param {Object} req - The request object
+ * @param {Object} res - The response object
+ * @param {Function} next - The next middleware function
+ * @return {Object} The response object
+ */
+exports.checkDepartementReferences = async (req, res, next) => {
+  const { id } = req.params;
+  try {
+    const departement = await Departement.findById(id);
+    if (!departement) {
+      return res.status(404).json({ message: "Departement not found" });
+    }
+    const specialities = await Speciality.find({ departementId: id });
+    if (specialities.length > 0) {
+      return res.status(400).json({ message: "Departement has specialities" });
+    }
+    res.status(200).json({ message: "Departement is Ready to delete" });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+}
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-departement/:id
 /**
  * Deletes a department and its associated Salles and removes the reference to the department from any enterprise that it is associated with.

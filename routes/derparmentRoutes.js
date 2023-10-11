@@ -6,6 +6,8 @@ const {
   getAllDepartments,
   getOneDepartement,
   updateDepartement,
+  checkDepartementReferences,
+  deleteDepartementReferences
 } = require("../controllers/resource-management/departement/index");
 const verifyToken = require("../middlewares/guardAuth");
 
@@ -23,5 +25,11 @@ route.patch("/update-departement/:id",verifyToken, updateDepartement);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-departement/:id
 route.delete("/delete-departement/:id",verifyToken, deleteDepartement);
+
+// -----------------------------------------------------------------------------------------------------------------------------------POST /api/check-departement-references/:id
+route.post("/check-departement-references/:id",checkDepartementReferences);
+
+// -----------------------------------------------------------------------------------------------------------------------------------PATCH /api/delete-departement-references/:id
+route.patch("/delete-departement-references/:id",deleteDepartementReferences);
 
 module.exports = route;

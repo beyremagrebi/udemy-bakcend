@@ -28,6 +28,64 @@ async function removeSpecialityReferences(specialitiId){
     throw error;
   }
 }
+
+/**
+ * Deletes the speciality references associated with the given ID.
+ * @author Med Aziz Guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns {Object} The response object with a status and message.
+ */
+exports.deleteSpecailityReferences = async(req,res,next) =>{
+  const {id} =  req.params;
+  try {
+    const speciality = await Speciality.findById(id);
+    if(!speciality){
+      return res.status(404).json({message:"Speciality not found"})
+    }
+      speciality.classes = [];
+      speciality.modules = [];
+      speciality.subjects = [];
+      await speciality.save();
+      await Classe.updateMany({specialitie:id},{$unset:{specialitie:id}});
+      await Subject.updateMany({specialities:id},{$pull:{specialities:id}});
+      res.status(200).json({message:"Speciality references removed successfully"})
+    } catch (error) {
+    res
+    .status(500)
+    .json({ message: "Internal server error", error: error.message });
+    
+  }
+}
+
+/**
+ * Checks if there are any references to a speciality before deleting it.
+ * @author Med Aziz Guennichi
+ * @param {object} req - The request object.
+ * @param {object} res - The response object.
+ * @param {function} next - The next middleware function.
+ * @return {Promise} A promise that resolves to nothing.
+ */
+exports.checkSpecialityReferences = async(req,res,next) =>{
+  const {id} = req.params;
+  try {
+    const speciality = await Speciality.findById(id);
+    if(!speciality){
+      return res.status(404).json({message:"Speciality not found"})
+    }
+    const classes = await Classe.find({specialitie:id});
+    if(classes.length > 0){
+      return res.status(400).json({message:"Speciality has classes"})
+    }
+    res.status(200).json({message:"Specaility is ready to delete"})
+  } catch (error) {
+    res
+    .status(500)
+    .json({ message: "Internal server error", error: error.message });
+  }
+}
+
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-speciality/:specialityId
 /**
  * Deletes a speciality by its ID

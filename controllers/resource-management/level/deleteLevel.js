@@ -15,7 +15,6 @@ const Classe = require('../../../models/Classe.js');
  */
 async function removeLevelReferences(levelId) {
     try {
-      
         await Facility.updateMany({ levels: levelId }, { $pull: { levels: levelId } });
         await Departement.updateMany({ levels: levelId }, { $pull: { levels: levelId } });
         await Speciality.updateMany({levels:levelId},{$pull:{levels:levelId}});
@@ -26,6 +25,56 @@ async function removeLevelReferences(levelId) {
     } catch (error) {
         console.error("Error removing level references:", error);
         throw error;
+    }
+}
+/**
+ * Deletes all references to a level.
+ * @author Med Aziz Guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @return {Promise} A promise that resolves when all references are deleted.
+ */
+exports.deleteLevelReferences = async(req,res,next) =>  {
+    const {id} = req.params;
+    try {
+        const level = await Level.findById(id);
+        if(!level){
+            return res.status(404).json({message:"Level not found"})
+        }
+        level.modules = [];
+        level.classes = [];
+        await level.save();
+
+        await _Module.updateMany({ levelId: id }, { $unset: { levelId: id } });
+        await Classe.updateMany({ level: id }, { $unset: { level: id } });
+        res.status(200).json({message:"Level References removed successfully"})
+    } catch (error) {
+        
+    }
+}
+/**
+ * Checks if there are any level references before deleting a level.
+ * @author Med Aziz Guennichi
+ * @param {object} req - The request object.
+ * @param {object} res - The response object.
+ * @param {function} next - The next middleware function.
+ * @return {object} The response object with a message indicating if the level is ready to delete.
+ */
+exports.checkLevelReferences = async(req,res,next) => {
+    const {id} = req.params;
+    try {
+        const level = await Level.findById(id);
+        if(!level){
+            return res.status(404).json({message:"Level not found"})
+        }
+        const classes = await Classe.find({level:id});
+        if(classes.length > 0){
+            return res.status(400).json({message:"Level has classes"})
+        }
+        res.status(200).json({message:"Level is ready to delete"})
+    } catch (error) {
+        
     }
 }
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-level/:levelId
