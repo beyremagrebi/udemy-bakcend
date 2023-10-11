@@ -42,7 +42,7 @@
   "theme.color": "string (hex value)",
 
   "devisPreferences.showMyName": "boolean",
-  "devisPreferences.showSignBloc": "boolean",
+  "devisPreferences.showSignBlock": "boolean",
   "devisPreferences.introTxtEN": "string",
   "devisPreferences.closingTxtEN": "string",
   "devisPreferences.footerEN": "string",

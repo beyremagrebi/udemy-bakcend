@@ -18,6 +18,73 @@ const updateInvoicesConfig = async (req, res, next) => {
       return res.status(400).json({ message: 'there is no invoices config with this id'});
     }
 
+    // guard - invalid body request
+    const configSet = new Set(
+      [
+        'general.country',
+        'general.devis',
+        'general.tva',
+        'general.articleType',
+        'general.tvaApplication',
+        'general.noneTvaENText',
+        'general.noneTvaFRText',
+        'general.paymentTerm',
+        'general.paymentMethod',
+        'general.lateInterest',
+        'tva',
+        'stampDuty',
+        'tds',
+        'paymentTerms',
+        'paymentMethods',
+        'lateInterests',
+        'articleTypes',
+        'bankAccounts',
+        'numbering.minCmpDigits',
+        'numbering.devisCmpStart',
+        'numbering.factureCmpStart',
+        'numbering.bonCommandeCmpStart',
+        'numbering.inscriptionCmpStart',
+        'devisPreferences.showMyName',
+        'devisPreferences.showSignBlock',
+        'devisPreferences.introTxtEN',
+        'devisPreferences.closingTxtEN',
+        'devisPreferences.footerEN',
+        'devisPreferences.introTxtFR',
+        'devisPreferences.closingTxtFR',
+        'devisPreferences.footerFR',
+        'devisPreferences.saleTermsEN',
+        'devisPreferences.saleTermsFR',
+        'facturePreferences.showMyName',
+        'facturePreferences.introTxtEN',
+        'facturePreferences.closingTxtEN',
+        'facturePreferences.footerEN',
+        'facturePreferences.introTxtFR',
+        'facturePreferences.closingTxtFR',
+        'facturePreferences.footerFR',
+        'bonCommandePreferences.showMyName',
+        'bonCommandePreferences.introTxtEN',
+        'bonCommandePreferences.closingTxtEN',
+        'bonCommandePreferences.footerEN',
+        'bonCommandePreferences.introTxtFR',
+        'bonCommandePreferences.closingTxtFR',
+        'bonCommandePreferences.footerFR',
+        'inscriptionPreferences.showMyName',
+        'inscriptionPreferences.introTxtEN',
+        'inscriptionPreferences.closingTxtEN',
+        'inscriptionPreferences.footerEN',
+        'inscriptionPreferences.introTxtFR',
+        'inscriptionPreferences.closingTxtFR',
+        'inscriptionPreferences.footerFR',
+      ]
+    );
+
+    for (const key in req.body) {
+      if (!configSet.has(key)) {
+        return res.status(400).json({
+          message: `invalid request body key ${key}`
+        })
+      }
+    }
     
     const general = {
       country: req.body['general.country'],
