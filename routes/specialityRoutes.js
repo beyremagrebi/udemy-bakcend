@@ -8,7 +8,9 @@ const {
   updateSpecialityById,
   deleteSpecialityById,
   getSpecialitieById,
-  getSpecialityByDepartementId
+  getSpecialityByDepartementId,
+  checkSpecialityReferences,
+  deleteSpecailityReferences
 } = require("../controllers/resource-management/speciality/index.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
@@ -39,5 +41,9 @@ router.delete(
   verifyToken,
   deleteSpecialityById
 );
+
+router.post("/check-speciality-references/:id",checkSpecialityReferences);
+
+router.patch("/delete-speciality-references/:id",deleteSpecailityReferences);
 
 module.exports = router;

@@ -24,8 +24,8 @@ exports.updateSpecialityById = async (req, res, next) => {
         }
         if(req.body.departementId && req.body.departementId  !== speciality.departementId){
             const oldDepartement = await Departement.findById(speciality.departementId);
-            oldDepartement.specialities.pull(speciality._id);
-            await oldDepartement.save();
+           oldDepartement && oldDepartement.specialities.pull(speciality._id);
+           oldDepartement && await oldDepartement.save();
             const newDepartement = await Departement.findById(req.body.departementId);
             newDepartement && newDepartement.specialities.push(speciality._id);
             await newDepartement.save();
@@ -45,6 +45,7 @@ exports.updateSpecialityById = async (req, res, next) => {
        res.status(200).json({message:"Speciality updated successfully",data:updatedSpeciality}) 
     } catch (error) {
         // Return internal server error if there is an error
+        console.log(error)
         console.log(error.message);
         return res.status(500).json({ message: "Internal Server Error" });
     }

@@ -44,6 +44,11 @@ exports.deleteSpecailityReferences = async(req,res,next) =>{
     if(!speciality){
       return res.status(404).json({message:"Speciality not found"})
     }
+    for(const classe of speciality.classes){
+      const cls = await Classe.findOne({_id:classe});
+      cls.specialitie = null;
+      await cls.save();
+    }
       speciality.classes = [];
       speciality.modules = [];
       speciality.subjects = [];
@@ -76,7 +81,7 @@ exports.checkSpecialityReferences = async(req,res,next) =>{
     }
     const classes = await Classe.find({specialitie:id});
     if(classes.length > 0){
-      return res.status(400).json({message:"Speciality has classes"})
+      return res.status(201).json({message:"Speciality has classes"})
     }
     res.status(200).json({message:"Specaility is ready to delete"})
   } catch (error) {
