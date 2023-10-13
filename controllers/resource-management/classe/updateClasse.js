@@ -92,6 +92,13 @@ exports.updateClasse = async (req, res, next) => {
     //   return res.status(400).json({message:"this name already used"})
     //  }
     // }
+    if(req.body.students) {
+      for(const student of req.body.students){
+        const std = await User.findById(student);
+        std.classe = classe._id;
+        await std.save();
+      }
+    }
     classe.students.push(...req.body.students);
     await classe.save();
     await Classe.findByIdAndUpdate(classeId, req.body);
