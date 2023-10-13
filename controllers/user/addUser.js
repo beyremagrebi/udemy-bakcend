@@ -314,6 +314,7 @@ exports.addResponsable = async (req, res, next) => {
     if (responsableType === "B2C" || responsableType === "B2B") {
       const students = JSON.parse(req.body.students);
       if (!students || students.length === 0) {
+        cacheUpdate("DELETE", [{ key: savedResponsable.email }]);
         savedResponsable.deleteOne();
         deleteFiles(filesPaths)
         return res.status(400).json({ message: "no students provided" });
