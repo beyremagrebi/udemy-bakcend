@@ -38,8 +38,8 @@ exports.updateClasse = async (req, res, next) => {
 
     if(req.body.specialitie && req.body.specialitie  !== classe.specialitie){
       const oldSpecialitie = await Speciality.findById(classe.specialitie);
-      oldSpecialitie.classes.pull(classe._id);
-      await oldSpecialitie.save();
+     oldSpecialitie && oldSpecialitie.classes.pull(classe._id);
+     oldSpecialitie && await oldSpecialitie.save();
       const newSpecialitie = await Speciality.findById(req.body.specialitie);
       newSpecialitie && newSpecialitie.classes.push(classe._id);
      newSpecialitie && await newSpecialitie.save();
