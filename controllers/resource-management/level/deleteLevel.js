@@ -42,6 +42,11 @@ exports.deleteLevelReferences = async(req,res,next) =>  {
         if(!level){
             return res.status(404).json({message:"Level not found"})
         }
+        for(const classe of level.classes){
+            const cls = await Classe.findOne({_id:classe});
+            cls.level = null;
+            await cls.save();
+        }
         level.modules = [];
         level.classes = [];
         await level.save();
@@ -50,7 +55,8 @@ exports.deleteLevelReferences = async(req,res,next) =>  {
         await Classe.updateMany({ level: id }, { $unset: { level: id } });
         res.status(200).json({message:"Level References removed successfully"})
     } catch (error) {
-        
+       console.log(error);
+       res.status(500).json({message:"Something went wrong"})
     }
 }
 /**
@@ -70,11 +76,12 @@ exports.checkLevelReferences = async(req,res,next) => {
         }
         const classes = await Classe.find({level:id});
         if(classes.length > 0){
-            return res.status(400).json({message:"Level has classes"})
+            return res.status(201).json({message:"Level has classes"})
         }
         res.status(200).json({message:"Level is ready to delete"})
     } catch (error) {
-        
+        console.log(error);
+       res.status(500).json({message:"Something went wrong"})
     }
 }
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-level/:levelId

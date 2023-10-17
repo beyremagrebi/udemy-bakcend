@@ -33,6 +33,20 @@ async function removeDepartementReferences(id){
 }
 
 }
+async function removeDepartementAllReferences(id){
+  try {
+   await Speciality.updateMany({departmentId:id},{$unset:{departmentId:id}});
+   await Level.updateMany({departementId:id},{$unset:{departementId:id}});
+   await Salle.updateMany({departement:id},{$unset:{departement:id}});
+   await Classe.updateMany({departementId:id},{$unset:{departementId:id}});
+   await _Module.updateMany({departementId:id},{$unset:{departementId:id}});
+   await Subject.updateMany({departements:id},{$pull:{departements:id}});
+  } catch (error) {
+    console.error("Error removing departement references:", error);
+    throw error;
+}
+
+}
 /**
  * Deletes all department references.
  * @author Med Aziz Guennichi
@@ -48,6 +62,12 @@ exports.deleteDepartementReferences = async(req,res,next) =>{
     if(!departement){
       return res.status(404).json({message:"Departement not found"});
     }
+    for(const specailitie of departement.specialities){
+      const spec = await Speciality.findOne({_id:specailitie});
+       spec.departementId = null;
+       await spec.save();
+    }
+    // await removeDepartementAllReferences(id)
     departement.classes = [];
     departement.salles = [];
     departement.levels = [];
@@ -55,15 +75,18 @@ exports.deleteDepartementReferences = async(req,res,next) =>{
     departement.subjects = [];
     departement.modules = [];
     await departement.save();
-    
-    await Speciality.updateMany({departmentId:id},{$unset:{departmentId:id}});
-    await Level.updateMany({departementId:id},{$unset:{departementId:id}});
-    await Salle.updateMany({departement:id},{$unset:{departement:id}});
-    await Classe.updateMany({departementId:id},{$unset:{departementId:id}});
-    await _Module.updateMany({departementId:id},{$unset:{departementId:id}});
-    await Subject.updateMany({departements:id},{$pull:{departements:id}});
+    // update other references
+    // console.log(id)
+    const specialitiesToUpdate = await Speciality.find({ departmentId: id });
+    // console.log(specialitiesToUpdate)
+    specialitiesToUpdate.forEach(async (speciality) => {
+      console.log(speciality);
+      speciality.departementId = undefined;
+      await speciality.save();
+    });    
     res.status(200).json({ message: "Departement references removed successfully" });
   } catch (error) {
+    console.log(error);
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
@@ -86,7 +109,7 @@ exports.checkDepartementReferences = async (req, res, next) => {
     }
     const specialities = await Speciality.find({ departementId: id });
     if (specialities.length > 0) {
-      return res.status(400).json({ message: "Departement has specialities" });
+      return res.status(201).json({ message: "Departement has specialities" });
     }
     res.status(200).json({ message: "Departement is Ready to delete" });
   } catch (error) {

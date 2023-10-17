@@ -38,8 +38,8 @@ exports.updateClasse = async (req, res, next) => {
 
     if(req.body.specialitie && req.body.specialitie  !== classe.specialitie){
       const oldSpecialitie = await Speciality.findById(classe.specialitie);
-      oldSpecialitie.classes.pull(classe._id);
-      await oldSpecialitie.save();
+     oldSpecialitie && oldSpecialitie.classes.pull(classe._id);
+     oldSpecialitie && await oldSpecialitie.save();
       const newSpecialitie = await Speciality.findById(req.body.specialitie);
       newSpecialitie && newSpecialitie.classes.push(classe._id);
      newSpecialitie && await newSpecialitie.save();
@@ -92,6 +92,13 @@ exports.updateClasse = async (req, res, next) => {
     //   return res.status(400).json({message:"this name already used"})
     //  }
     // }
+    if(req.body.students) {
+      for(const student of req.body.students){
+        const std = await User.findById(student);
+        std.classe = classe._id;
+        await std.save();
+      }
+    }
     classe.students.push(...req.body.students);
     await classe.save();
     await Classe.findByIdAndUpdate(classeId, req.body);

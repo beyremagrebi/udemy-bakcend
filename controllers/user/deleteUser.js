@@ -13,6 +13,7 @@ const { v4: uuidv4 } = require("uuid");
 const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const Facility = require("../../models/Facility");
+const Classe = require("../../models/Classe")
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
 /**
@@ -31,6 +32,14 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(facilityId)) {
       return res.status(404).json({ message: "Enterprise not found" });
+    }
+    const user = await User.findById(userId);
+    if(!user){
+
+    }
+    if(user.role === "student" && user.classe){
+      const updatedClasse = await Classe.findByIdAndUpdate(user.classe,{$pull:{students:userId}});
+      updatedClasse && await updatedClasse.save();
     }
     await deletedUserFunction(userId);
     // Delete the user from the enterprise

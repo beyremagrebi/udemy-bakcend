@@ -314,7 +314,8 @@ exports.addResponsable = async (req, res, next) => {
     if (responsableType === "B2C" || responsableType === "B2B") {
       const students = JSON.parse(req.body.students);
       if (!students || students.length === 0) {
-        savedResponsable.deleteOne();
+        cacheUpdate("DELETE", [{ key: savedResponsable.email }]);
+        await savedResponsable.deleteOne();
         deleteFiles(filesPaths)
         return res.status(400).json({ message: "no students provided" });
       }
@@ -350,6 +351,11 @@ exports.addResponsable = async (req, res, next) => {
         }
         // Check if student emails already exist
         if (existingEmails.length > 0) {
+          for(const student of students){
+            await User.deleteOne(student);
+          }
+          cacheUpdate("DELETE", [{ key: savedResponsable.email }]);
+          await savedResponsable.deleteOne();
           deleteFiles(filesPaths)
           return res.status(400).json({
             message: `Emails already used: ${existingEmails.join(", ")}`,

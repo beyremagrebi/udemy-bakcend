@@ -195,7 +195,7 @@ exports.updateModuleById = async(req,res) =>{
     }
 
     const subjects = req.body.matiers || [];
-    const classes = req.body.classes || [];
+    const levels = req.body.level || [];
     if(subjects.length > 0 || subjects.length === 0){
       if(moddule.subjectId.length > 0){
         const previousIDs = moddule.subjectId.map(sub=>sub._id);
@@ -207,23 +207,24 @@ exports.updateModuleById = async(req,res) =>{
         updatedSubjects.module = null;
        await updatedSubjects.save();
       }
-      if(classes.length === 0){
+      if(levels.length === 0){
         moddule.departementIds = [];
         moddule.levelId = [];
         moddule.specialities = [];
         await moddule.save();
-      }else if(classes.length > 0){
+      }else if(levels.length > 0){
         moddule.departementIds = [];
         moddule.levelId = [];
         moddule.specialities = [];
         await moddule.save();
-        const classesExists = await Classe.find({_id:{$in:classes}});
-        const specialitiyIds = classesExists && classesExists.map(cls=>cls.specialitie);
-        const departementIds = classesExists && classesExists.map(cls=>cls.departementId);
-        const levelIds = classesExists && classesExists.map(cls=>cls.level);
+        const levelExists = await Level.find({_id:{$in:levels}});
+        const specialitiyIds = levelExists && levelExists.map(cls=>cls.specility);
+        const departementIds = levelExists && levelExists.map(cls=>cls.departementId);
+        const classesIds = levelExists && levelExists.map(cls=>cls.classes);
         moddule.specialities = [...specialitiyIds];
         moddule.departementIds = [...departementIds];
-        moddule.levelId = [...levelIds];
+        moddule.levelId.push(...levels);
+        // moddule.classes = [...classesIds];
         await moddule.save();
       }
       
@@ -234,11 +235,12 @@ exports.updateModuleById = async(req,res) =>{
         await moddule.save();
       
     }
+    console.log(req.body);
     await _Module.findByIdAndUpdate(moduleId,req.body);
     res.status(200).json({ message: `module with id ${moduleId} updated successfully...`});
   } catch (error) {
     // Handle any errors that occur during the update process.
-    console.log(error.message);
+    console.log(error);
     return res.status(500).json({ message: "Internal Server Error" });
   }
 }
