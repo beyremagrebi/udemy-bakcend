@@ -11,7 +11,7 @@ const createDevis = async (req, res, next) => {
   const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, conditions, footerTxt, generalDiscount, coordinates, notes } = req.body;
 
   const language = 'FR'; // FR or EN
-  const enterpriseId = req.user.enterprise;
+  const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   let numeration;
   try {
     

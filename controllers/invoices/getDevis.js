@@ -1,9 +1,11 @@
+const path = require('path');
 const mongoose = require('mongoose');
 const DevisModel = require('../../models/Devis');
 
 const getDevisById = async (req, res, next) => {
   try {
     const id = req.params.id;
+    const resType = req.query.resType === 'pdf' ? 'pdf' : 'json';
 
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: "invalid devis id" });
@@ -11,14 +13,19 @@ const getDevisById = async (req, res, next) => {
 
     const devis = await DevisModel.findById(id);
 
-    if (devis) {
+    if (!devis) {
+      return res.status(400).json({ message: `Il n'y a pas de devis avec l'identifiant donné: ${id}`});
+    }
+
+    if (resType === 'json') {
       return res.status(200).json(devis);
     } else {
-      return res.status(400).json({ message: `there is no 'devis' with the given id ${id}`});
+      const quotionPdf = path.resolve('files', `enterprise-${devis.enterpriseId}`, 'invoices', `${devis.numeration}.pdf`);
+      return res.status(200).sendFile(quotionPdf);
     }
   } catch (error) {
     console.log(error.message);
-    res.status(500).json({ message: `` });
+    res.status(500).json({ message: `Internal Server Error 500` });
   }
 };
 
