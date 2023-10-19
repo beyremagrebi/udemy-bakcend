@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const FactureModel = require('../../models/Facture');
 const Inscription = require('../../models/Inscription');
 
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-facture-by-id/:id?type=<inscription|facture>&resType=<pdf|json>
 const getFactureById = async (req, res, next) => {
   try {
     const id = req.params.id;
@@ -36,7 +37,7 @@ const getFactureById = async (req, res, next) => {
   }
 };
 
-
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-facture-by-enterprise-id/:id?type=<facture|insc|pre-insc>
 const getFacturesByEnterpriseId = async (req, res, next) => {
   try {
     const id = req.params.id;

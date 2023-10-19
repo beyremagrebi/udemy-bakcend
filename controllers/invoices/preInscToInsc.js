@@ -17,8 +17,6 @@ const preInscToInsc = async (req, res, next) => {
       return res.status(500).json({ message: 'there is no pre-inscription invoice with the given id' });
     }
 
-    console.log('translate pre inscription to inscription process...');
-
     // send the invitation email to the student... 
     await createChangePasswordLink(preInscFact.recipient.id);
 
@@ -26,7 +24,7 @@ const preInscToInsc = async (req, res, next) => {
     preInscFact.type = 'insc';
     await preInscFact.save();
 
-    return res.status(200).json({ message: 'pre-inscription to inscription successfully...'}); 
+    return res.status(200).json({ message: 'pre-inscription to inscription successfully...' });
   } catch (error) {
     console.trace(error);
     res.status().json({ message: error.message });
