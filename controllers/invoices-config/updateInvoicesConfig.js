@@ -256,7 +256,7 @@ const updateInvoicesConfig = async (req, res, next) => {
       return res.status(400).json({ message });
     }
 
-    // guard 13 - minCmpDigits should be a number between 1 and 14 inclusive
+    // guard 13 - minCmpDigits should be an integer between 1 and 14 inclusive
     if ( numbering.minCmpDigits !== undefined && (numbering.minCmpDigits < 1 || numbering.minCmpDigits > 14 ) ) {
       return res.status(400).json({ message: `minCmpDigits (${numbering.minCmpDigits}) should be a NUMBER between 1 and 14 inclusive` });
     }

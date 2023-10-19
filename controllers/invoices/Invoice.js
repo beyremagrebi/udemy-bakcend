@@ -78,6 +78,9 @@ class Invoice {
     return { isValid, messages: messages.join(', ') };
   }
 
+
+
+
   calculateTotal() {
     const detailedCalc = [];
 
@@ -145,8 +148,9 @@ class Invoice {
     }
 
     return detailedCalc;
-
   }
+
+
 
   async sendEmail(filePath, email = (this.recipient && this.recipient.email), fileType) {
     try {

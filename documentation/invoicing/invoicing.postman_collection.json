@@ -1,0 +1,347 @@
+{
+	"info": {
+		"_postman_id": "70752b87-19a1-4246-949f-2ac0039f7cbe",
+		"name": "invoicing",
+		"description": "BASE URL Variables :\n\n| Variable | Value | **Description** |\n| --- | --- | --- |\n| VERCEL | [https://square-gateway.vercel.app](https://square-gateway.vercel.app) | the hosted version of the backend |\n| LOCAL | [http://127.0.0.1:4000](http://127.0.0.1:4000) | localhost the server that runs on you machine |\n| SERVER | [http://192.168.1.191:4000](http://192.168.1.191:4000) | our testing server machine ip - change it with the correct value |",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "27751867"
+	},
+	"item": [
+		{
+			"name": "invoices-config",
+			"item": [
+				{
+					"name": "get-invoices-config",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/get-invoices-config?invoicesConfigId=64f9c914a045198d1bd28013",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"get-invoices-config"
+							],
+							"query": [
+								{
+									"key": "enterpriseId",
+									"value": "64ff10a52001589926efdf83",
+									"disabled": true
+								},
+								{
+									"key": "invoicesConfigId",
+									"value": "64f9c914a045198d1bd28013"
+								}
+							]
+						},
+						"description": "### Description:\n\nendpoint for fetching the invoices config based on her id or base on her enterprise id.\n\n### **Endpoint:**\n\nGET => base-url/api/get-invoices-config?_enterpriseId=id_value_\n\nor\n\nGET => base-url/api/get-invoices-config?_invoicesConfigId=id_value_\n\n#### **Queries:**\n\n_\"enterpriseId\" or \"invoicesConfigId\"_ one of them not both at the same time\n\n### **Response Example:**\n\n``` json\n{\n  \"general\": {\n  \"lateInterest\": {\n      \"description\": \"Taux d'intérêt légal en vigueur\",\n      \"value\": 5\n    },\n    \"country\": \"Tunisie\",\n    \"devis\": \"DT\",\n    \"tva\": 8,\n    \"articleType\": \"Licence\",\n    \"tvaApplication\": true,\n    \"noneTvaENText\": \"Reverse charge VAT---updated\",\n    \"noneTvaFRText\": \"TVA non applicable, art. 293 B du CGI---updated\",\n    \"paymentTerm\": \"60 jours fin de mois\",\n    \"paymentMethod\": \"Espèces\"\n  },\n  \"numbering\": {\n    \"format\": \"<doc><aa><cmp>\",\n    \"minCmpDigits\": 8,\n    \"devisCmpStart\": 3,\n    \"factureCmpStart\": 3,\n    \"bonCommandeCmpStart\": 1,\n    \"inscriptionCmpStart\": 3,\n    \"devisCounter\": 6,\n    \"factureCounter\": 0,\n    \"bonCommandeCounter\": 0,\n    \"inscriptionCounter\": 0,\n    \"counterYear\": 2023\n  },\n  \"theme\": {\n    \"font\": \"Lato\",\n    \"color\": \"#db6ad1\",\n    \"logoUrl\": \"default-enterprise-icon.jpg\"\n  },\n  \"facturePreferences\": {\n    \"showMyName\": true,\n    \"introTxtEN\": \"update, Provident possimus corrupti voluptas deleniti repudiandae occaecati quibusdam ab similique.\",\n    \"closingTxtEN\": \"update, Temporibus saepe eveniet assumenda ad iste ratione perspiciatis numquam nam.\",\n    \"footerEN\": \"updated, Fuga cum saepe aspernatur laboriosam molestias provident sint.\",\n    \"introTxtFR\": \"update, Nulla excepturi eveniet beatae harum repellendus error molestiae occaecati incidunt.\",\n    \"closingTxtFR\": \"updated, Dolorum distinctio veniam dolor ullam.\",\n    \"footerFR\": \"Blanditiis eaque est repellat quas voluptate accusamus architecto.\"\n  },\n  \"inscriptionPreferences\": {\n    \"showMyName\": true,\n    \"introTxtEN\": \"------, updated\",\n    \"closingTxtEN\": \"--------, updated\",\n    \"footerEN\": \"------, updated\",\n    \"introTxtFR\": \"++++++\",\n    \"closingTxtFR\": \"++++++++++++\",\n    \"footerFR\": \"changed - ... fdsqfkqdjsfjiksdl\"\n  },\n  \"devisPreferences\": {\n    \"showMyName\": true,\n    \"introTxtEN\": \"Consectetur animi magni excepturi.\",\n    \"closingTxtEN\": \"In repellendus dignissimos adipisci aliquid ipsam.\",\n    \"footerEN\": \"Aliquid omnis officia in maiores sequi ipsam id ab voluptate.\",\n    \"introTxtFR\": \"Sunt possimus blanditiis tempore officia dignissimos., updatesqsdfqsdfqsdf\",\n    \"closingTxtFR\": \"Dignissimos vitae sit architecto fugqsdfqsdfsdfqsdfa temporibus distinctio incidunt amet., updates\",\n    \"footerFR\": \"Expedita doloribus consequatur incidunt., updates\",\n    \"saleTermsEN\": \"Repellat voluptas repellendus perferendis.\",\n    \"saleTermsFR\": \"Ipsam harusqdfdqsfqsdfm consequuntur optio eius doloribus esse., updates\",\n    \"showSignBlock\": true\n  },\n  \"_id\": \"64f9c914a045198d1bd28013\",\n  \"stampDuty\": [\n    {\n      \"name\": \"stamp-duty-2023\",\n      \"value\": 4.06236840832741\n    },\n    {\n      \"name\": \"stamp-duty-2024\",\n      \"value\": 1.0259765494327922\n    },\n    {\n      \"name\": \"stamp-duty-2025\",\n      \"value\": 5.008634317280148\n    },\n    {\n      \"name\": \"stamp-duty-2026\",\n      \"value\": 1.2546810246864881\n    },\n    {\n      \"name\": \"stamp-duty-2027\",\n      \"value\": 4.030364486589882\n    }\n  ],\n  \"tds\": [\n    {\n      \"name\": \"tds-2023\",\n      \"value\": 3.3432753917054514\n    },\n    {\n      \"name\": \"tds-2024\",\n      \"value\": 6.603922288214365\n    },\n    {\n      \"name\": \"tds-2025\",\n      \"value\": 7.21828015668142\n    },\n    {\n      \"name\": \"tds-2026\",\n      \"value\": 9.542829867225791\n    },\n    {\n      \"name\": \"tds-2027\",\n      \"value\": 0.24019633718777245\n    }\n  ],\n  \"paymentTerms\": [\n    \"À réception\",\n    \"Fin de mois\",\n    \"10 jours\",\n    \"30 jours\",\n    \"30 jours fin de mois\"\n  ],\n  \"paymentMethods\": [\n    \"Non spécifié\",\n    \"Espèces\",\n    \"Chèque\",\n    \"Virement bancaire\",\n    \"Carte bancaire\",\n    \"PayPal\",\n    \"Prélèvement\",\n    \"Letter de change\",\n    \"Lettre de change relevé\",\n    \"Lettre de change sans acceptation\",\n    \"Billet à ordre\"\n  ],\n  \"articleTypes\": [\n    \"Consulting\",\n    \"Licence\",\n    \"Inscription\"\n  ],\n  \"bankAccounts\": [\n    {\n      \"iban\": \"DE32 5034 0079 3002 0093 79\",\n      \"bic\": \"PVQZSE4SXXX\",\n      \"titulaire\": \"Investment Account\",\n      \"label\": \"helpless till louse\"\n    },\n    {\n      \"iban\": \"DE55 1953 3889 8980 8001 76\",\n      \"bic\": \"GWCZHK7F\",\n      \"titulaire\": \"Personal Loan Account\",\n      \"label\": \"tomorrow hairy aside\"\n    },\n    {\n      \"iban\": \"DE34 7812 7934 7416 2875 87\",\n      \"bic\": \"XCQVNAH1\",\n      \"titulaire\": \"Personal Loan Account\",\n      \"label\": \"where delicious searchingly\"\n    }\n  ],\n  \"enterpriseId\": \"64f9c914a045198d1bd28010\",\n  \"lateInterests\": [\n    {\n      \"description\": \"Pas d'intérêts de retard\",\n      \"value\": 0\n    },\n    {\n      \"description\": \"1% par mois\",\n      \"value\": 1\n    },\n    {\n      \"description\": \"1.5% par mois\",\n      \"value\": 1.5\n    },\n    {\n      \"description\": \"2% par mois\",\n      \"value\": 2\n    },\n    {\n      \"description\": \"Taux d'intérêt légal en vigueur\",\n      \"value\": 5\n    }\n  ],\n  \"createdAt\": \"2023-09-07T12:59:00.616Z\",\n  \"updatedAt\": \"2023-10-18T15:42:16.704Z\",\n  \"__v\": 684,\n  \"tva\": [\n    {\n      \"name\": \"tva-2020\",\n      \"value\": 10\n    },\n    {\n      \"name\": \"tva-2021\",\n      \"value\": 11\n    },\n    {\n      \"name\": \"tva-2022\",\n      \"value\": 12\n    },\n    {\n      \"name\": \"tva-2023\",\n      \"value\": 13\n    },\n    {\n      \"name\": \"tva-2024\",\n      \"value\": 14\n    }\n  ]\n}\n\n ```"
+					},
+					"response": []
+				},
+				{
+					"name": "update-invoices-config",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"devisPreferences.showSignBlock\": true,\r\n    \"inscriptionPreferences.footerFR\": \"changed - ....\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{LOCAL}}/api/update-invoices-config/:invoicesConfigId",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"update-invoices-config",
+								":invoicesConfigId"
+							],
+							"variable": [
+								{
+									"key": "invoicesConfigId",
+									"value": "64f9c914a045198d1bd28013"
+								}
+							]
+						},
+						"description": "### Description:\n\nthis endpoint allow you to modifiy the invoices configuration of an enterprise by sending the config name with her corresponding value.\n\n**important: you can send each key value pair by himself and there is no need to send theme with each others.**\n\n### **Endpoint:**\n\n`PATCH => /api/update-invoice-config/:id`\n\n### Request Body:\n\n**general**: modifiy the general settings\n\n- _general.country:_ ( string ) the default country value for the invoices\n- _general.devis:_ ( string ) the default currency DT, $, £... (don't be confused devis here is just reference for the currency and not for the quotation)\n- _general.articleType:_ ( string ) the default article type it should be one of the values of the array articleTypes\n- _general.tva:_ ( number ) the default tva value\n- _general.tvaApplication:_ ( boolean ) apply tva by default or not\n- _general.noneTvaFRText:_ ( string ) default french text that we show if the tva is not applied\n- _general.noneTvaENText:_ ( string ) default english text that we show if the tva is not applied\n- _general.paymentTerm:_ ( string ) default term of payment - (condition de règlement) in french, it should be chosen from one of paymentTerms array field values\n- _general.paymentMethod:_ ( string ) default method of payment - (mode de règlement) in french, it should be chosen from one of paymentMethods array field values\n- _general.lateInterest:_ ( object: { description: string, value: number } ) - default late interest - (interet de retard) in french, it can be chosen from one of lateInterests array field values or any personalized values ( the \"value\" property is not important you can put any number it's not used in any invoices calculation)\n    \n\n_tva_ : ( array of objects { name: string, value: number } ) send a new modified array that contain the updated tva array\n\n_stampDuty_: (array of objects {name: string, value: number} ) \"droit de timbre\" in french send a new modified array that contain all the updates of stampDuty ( it will override the old array in the database with the one that you send it in the request body)\n\n_tds_: (array of objects { name: string, value: number } deduction of tax at source or tax deducted at source - (retenu a la source) in french  \n) send a new modified array that contain all the updates of tds\n\n_paymentTerms_: ( array of strings (condition de reglement) in french ) send a new modified array that contain all the updates\n\n_paymentMethods_: (array of strings methods of payment - (mode de reglement) in french ) send a new modified array that contain all the updates ( adding, modification, updates of an element )\n\n_lateInterests_: (array of objects { description: string, value: number} (interet de retard) in french) send a new modified array that contain all the updates\n\n_articleTypes_: ( array of strings (type d'article) in french ) send a new modified array that contain all the updates\n\n_bankAccounts_: ( array of bank accounts information object { iban: string, bic: string, titulaire: string, label: string } ) send a new modified array that contain all the updates\n\n**numbering :**\n\n- _numbering.minCmpDigits_ : ( number, min: 1, max: 14 ) it represent the minimum digits length that represent the counter value should be an integer between 1 and 14 inclusive\n- _numbering.devisCmpStart:_ ( number, min: 1, max: 32000 ) it's restricted to update it if we have created at least one quotation \\`devis\\` in the current year\n- numbering.factureCmpStart: ( number, min: 1, max: 32000 ) it's restricted to update it if we have created at least one invoice \\`facture\\` in the current year\n- numbering.bonCommandeCmpStart: ( number, min: 1, max: 32000 ) it's restricted to update it if we have created at least one \\`bon de commande\\` in the current year\n- numbering.inscriptionCmpStart: ( number, min: 1, max: 32000 ) it's restricted to update it if we have created at least one inscription in the current year\n    \n\n**theme:**\n\n- _theme.font_: should be one of those strings => \\['Lato', 'Nunito', 'Open Sans', 'Roboto', 'Rubik'\\]\n- _theme.color_: should be a valid hex color value exemple: #075d96\n    \n\n**devisPreferences :**\n\n- _devisPreferences.showMyName_: boolean (true or false)\n- _devisPreferences.showSignBlock:_ boolean (true or false)\n- _devisPreferences.introTxtEN:_ string\n- _devisPreferences.closingTxtEN:_ string\n- _devisPreferences.footerEN:_ string\n- _devisPreferences.introTxtFR:_ string\n- _devisPreferences.closingTxtFR:_ string\n- _devisPreferences.footerFR:_ string\n- _devisPreferences.saleTermsEN:_ string\n- devisPreferences._saleTermsFR:_ string\n    \n\n**facturePreferences:**\n\n- _facturePreferences.showMyName_: boolean (true or false)\n- _facturePreferences.introTxtEN_: string\n- _facturePreferences.closingTxtEN_: string\n- _facturePreferences.footerEN_: string\n- _facturePreferences.introTxtFR_: string\n- _facturePreferences.closingTxtFR_: string\n- _facturePreferences.footerFR_: string\n    \n\n**inscriptionPreferences:**\n\n- _inscriptionPreferences.showMyName:_ boolean (true or false)\n- _inscriptionPreferences.introTxtEN:_ string\n- _inscriptionPreferences.closingTxtEN:_ string\n- _inscriptionPreferences.footerEN:_ string\n- _inscriptionPreferences.introTxtFR:_ string\n- _inscriptionPreferences.closingTxtFR:_ string\n- _inscriptionPreferences.footerFR:_ string\n    \n\n**bonCommandePreferences:**\n\n- _bonCommandePreferences.showMyName_: boolean (true or false)\n- _bonCommandePreferences.introTxtEN_: string\n- _bonCommandePreferences.closingTxtEN_: string\n- _bonCommandePreferences.footerEN_: string\n- _bonCommandePreferences.introTxtFR_: string\n- _bonCommandePreferences.closingTxtFR_: string\n- _bonCommandePreferences.footerFR_: string\n    \n\n``` json\n{\n  \"general.country\": \"string\",\n  \"general.devis\": \"string\",\n  \"general.articleType\": \"string\",\n  \"general.tva\": \"number\",\n  \"general.tvaApplication\": \"boolean\",\n  \"general.noneTvaFRText\": \"string\",\n  \"general.noneTvaENText\": \"string\",\n  \"general.paymentTerm\": \"string\",\n  \"general.paymentMethod\": \"string\",\n  \"general.lateInterest\": {\n    \"description\": \"string\",\n    \"value\": \"number\"\n  },\n  \"tva\": [ { \"name\": \"string\", \"value\": \"number\" }, { \"name\": \"string\", \"value\": \"number\" } ],\n  \"stampDuty\": [ { \"name\": \"string\", \"value\": \"number\" }, { \"name\": \"string\", \"value\": \"number\" } ],\n  \"tds\": [ { \"name\": \"string\", \"value\": \"number\" }, { \"name\": \"string\", \"value\": \"number\" } ],\n  \"paymentTerms\": [\"string\", \"string\"],\n  \"paymentMethods\": [\"string\", \"string\"],\n  \"lateInterests\": [ { \"description\": \"string\", \"value\": \"number\" }, { \"description\": \"string\", \"value\": \"number\" } ],\n  \"articleTypes\": [\"string\", \"string\"],\n  \"bankAccounts\": [\n    { \"iban\": \"string\", \"bic\": \"string\", \"titulaire\": \"string\", \"label\": \"string\" },\n    { \"iban\": \"string\", \"bic\": \"string\", \"titulaire\": \"string\", \"label\": \"string\" }\n  ],\n  \"numbering.minCmpDigits\": \"number (taille minimale du compteur)\",\n  \"numbering.devisCmpStart\": \"number\",\n  \"numbering.factureCmpStart\": \"number\",\n  \"numbering.bonCommandeCmpStart\": \"number\",\n  \"numbering.inscriptionCmpStart\": \"number\",\n  \"theme.font\": \"string\",\n  \"theme.color\": \"string (hex value)\",\n  \"devisPreferences.showMyName\": \"boolean\",\n  \"devisPreferences.showSignBlock\": \"boolean\",\n  \"devisPreferences.introTxtEN\": \"string\",\n  \"devisPreferences.closingTxtEN\": \"string\",\n  \"devisPreferences.footerEN\": \"string\",\n  \"devisPreferences.introTxtFR\": \"string\",\n  \"devisPreferences.closingTxtFR\": \"string\",\n  \"devisPreferences.footerFR\": \"string\",\n  \"devisPreferences.saleTermsEN\": \"string\",\n  \"devisPreferences.saleTermsFR\": \"string\",\n  \"facturePreferences.showMyName\": \"boolean\",\n  \"facturePreferences.introTxtEN\": \"string\",\n  \"facturePreferences.closingTxtEN\": \"string\",\n  \"facturePreferences.footerEN\": \"string\",\n  \"facturePreferences.introTxtFR\": \"string\",\n  \"facturePreferences.closingTxtFR\": \"string\",\n  \"facturePreferences.footerFR\": \"string\",\n  \"inscriptionPreferences.showMyName\": \"boolean\",\n  \"inscriptionPreferences.introTxtEN\": \"string\",\n  \"inscriptionPreferences.closingTxtEN\": \"string\",\n  \"inscriptionPreferences.footerEN\": \"string\",\n  \"inscriptionPreferences.introTxtFR\": \"string\",\n  \"inscriptionPreferences.closingTxtFR\": \"string\",\n  \"inscriptionPreferences.footerFR\": \"string\",\n  \"bonCommandePreferences.showMyName\": \"boolean\",\n  \"bonCommandePreferences.introTxtEN\": \"string\",\n  \"bonCommandePreferences.closingTxtEN\": \"string\",\n  \"bonCommandePreferences.footerEN\": \"string\",\n  \"bonCommandePreferences.introTxtFR\": \"string\",\n  \"bonCommandePreferences.closingTxtFR\": \"string\",\n  \"bonCommandePreferences.footerFR\": \"string\"\n}\n\n ```"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "invoices",
+			"item": [
+				{
+					"name": "create-facture",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"transmitter\": {\r\n        \"name\": \"string\",\r\n        \"contact\": \"string\",\r\n        \"address\": \"string\",\r\n        \"country\": \"string\",\r\n        \"email\": \"string\"\r\n    },\r\n    \"recipient\": {\r\n        \"id\": \"64f9cd1b6ae6bcfcdbbe7168\",\r\n        \"name\": \"esprit\",\r\n        \"address\": \"arian / chotrana\",\r\n        \"country\": \"Tunisia\",\r\n        \"phone\": \"70 000 000\",\r\n        \"webSite\": \"esprit.tn\",\r\n        \"email\": \"fake.email.pstc@mail.com\",\r\n        \"tvaNumber\": \"19\",\r\n        \"activityCode\": \"esprit-naf\",\r\n        \"enterpriseNumber\": \"esprit-siren\"\r\n    },\r\n    \"introTxt\": \"Factures Texte d'introduction par défaut PSTC\",\r\n    \"currency\": \" DT\",\r\n    \"purshes\": [\r\n        {\r\n            \"type\": \"Formation\",\r\n            \"description\": \"Vitest - Javascript Unit Testing\",\r\n            \"unitPriceHT\": 84.99,\r\n            \"quantity\": 1,\r\n            \"tva\": 0,\r\n            \"discount\": 0,\r\n            \"totalHT\": 84.99,\r\n            \"totalTTC\": 84.99\r\n        }\r\n    ],\r\n    \"showNoneTvaMsg\": true,\r\n    \"rib\": {\r\n        \"iban\": \"iban-value\",\r\n        \"bic\": \"bic-value\",\r\n        \"titulaire\": \"titulaire-pstc\"\r\n    },\r\n    \"conditions\": {\r\n        \"paymentTerm\": \"30 jours fin de mois\",\r\n        \"paymentMethod\": \"Virement bancaire\",\r\n        \"lateInterest\": \"2% par mois\",\r\n        \"closingTxt\": \"Factures Texte de conclusion par défaut PSTC\"\r\n    },\r\n    \"paymentDetails\": [{\r\n        \"amount\": 10,\r\n        \"date\": \"2023/08/08\",\r\n        \"transactionNumber\": \"numéro-virement-bancaire\",\r\n\r\n        \"type\": \"espèces\",\r\n        \"percentage\": 18.25,\r\n        \"startDate\": \"2020/07/22\",\r\n        \"endDate\": \"2021/07/22\"\r\n    },\r\n    {\r\n        \"amount\": 12,\r\n        \"date\": \"2023/08/08\",\r\n        \"transactionNumber\": \"numéro-virement-bancaire\",\r\n        \"attachedFile\": \"file-url\",\r\n\r\n        \"type\": \"chèque-garantie\",\r\n        \"chequeNumber\": \"N°00132\",\r\n        \"percentage\": 18.25,\r\n        \"startDate\": \"2020/07/22\",\r\n        \"endDate\": \"2021/07/22\"\r\n    },\r\n    {\r\n        \"amount\": 14,\r\n        \"date\": \"2023/08/08\",\r\n        \"transactionNumber\": \"numéro-virement-bancaire\",\r\n        \"attachedFile\": \"file-url\",\r\n\r\n        \"type\": \"chèque-versable\",\r\n        \"chequeNumber\": \"N°00132\",\r\n        \"percentage\": 18.25,\r\n        \"startDate\": \"2020/07/22\",\r\n        \"endDate\": \"2021/07/22\"\r\n    },\r\n    {\r\n        \"amount\": 17,\r\n        \"date\": \"2023/08/08\",\r\n        \"transactionNumber\": \"numéro-virement-bancaire\",\r\n        \"attachedFile\": \"file-url\",\r\n        \"type\": \"virement bancaire\",\r\n        \"percentage\": 18.25,\r\n        \"startDate\": \"2020/07/22\",\r\n        \"endDate\": \"2021/07/22\"\r\n    }],\r\n    \"footerTxt\": \"Factures Pied de page par défaut PSTC\",\r\n    \"generalDiscount\": 0\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{LOCAL}}/api/create-facture?type=pre-insc",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"create-facture"
+							],
+							"query": [
+								{
+									"key": "type",
+									"value": "pre-insc"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "create-devis",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"transmitter\": {\r\n    \"name\": \"proservices training company\",\r\n    \"contact\": \"(+216) 31 558 273\",\r\n    \"address\": \"4 rue André Ampère Zone Industrielle Chotrana Ariana\",\r\n    \"country\": \"Tunisia\",\r\n    \"email\": \"hamza.ramy.ing@gmail.com\"\r\n  },\r\n  \"recipient\": {\r\n    \"name\": \"esprit\",\r\n    \"address\": \"4 rue André Ampère Zone Industrielle Chotrana Ariana\",\r\n    \"country\": \"Tunisia\",\r\n    \"phone\": \"70 000 000\",\r\n    \"webSite\": \"esprit.tn\",\r\n    \"email\": \"fake.email.pstc@mail.com\",\r\n    \"tvaNumber\": \"19\",\r\n    \"activityCode\": \"esprit-naf\",\r\n    \"enterpriseNumber\": \"esprit-siren\"\r\n  },\r\n  \"introTxt\": \"proservices training company - votre satisfaction est notre priorité\",\r\n  \"currency\": \" DT\",\r\n  \"purshes\": [\r\n    {\r\n        \"type\": \"Formation\",\r\n        \"description\": \"Data - Power BI, Talend, PL 300\",\r\n        \"unitPriceHT\": 25.7103,\r\n        \"quantity\": 5,\r\n        \"tva\": 7,\r\n        \"discount\": 5,\r\n        \"totalHT\": 122.123925,\r\n        \"totalTTC\": 130.67259975\r\n    }\r\n  ],\r\n  \"showNoneTvaMsg\": false,\r\n  \"conditions\": {\r\n    \"paymentTerm\": \"30 jours fin de mois\",\r\n    \"paymentMethod\": \"Virement bancaire\",\r\n    \"lateInterest\": \"2% par mois\",\r\n    \"closingTxt\": \"Factures Texte de conclusion par défaut PSTC\",\r\n    \"devisValidity\": 30,\r\n    \"generalCondition\": \"conditions générales de vents ....\"\r\n  },\r\n  \"footerTxt\": \"Proservices - Your Gateway to excellence\",\r\n  \"generalDiscount\": 0,\r\n  \"coordinates\": {\r\n    \"userLocation\": \"V5XR+M37, En Nekhilet, Cebalat Ben Ammar, Gouvernorat de l'Ariana, , Tunisia\",\r\n    \"userLongitude\": \"10.1906517\",\r\n    \"userLatitude\": \"36.89895\"\r\n  },\r\n  \"notes\": \"non printable notes - non printable notes - non printable notes\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{LOCAL}}/api/create-devis",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"create-devis"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get-facture-by-id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/get-facture-by-id/:id?resType=json&type=inscription",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"get-facture-by-id",
+								":id"
+							],
+							"query": [
+								{
+									"key": "resType",
+									"value": "json"
+								},
+								{
+									"key": "type",
+									"value": "inscription"
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "64ff13dfb2b24b8b4fc2683d"
+								}
+							]
+						},
+						"description": "params : id => invoice id\n\nquerys:\n\n- resType: \"pdf\", \"json\"\n- type: \"inscription\", \"facture\""
+					},
+					"response": []
+				},
+				{
+					"name": "get-devis-by-id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/get-devis-by-id/:id?resType=json",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"get-devis-by-id",
+								":id"
+							],
+							"query": [
+								{
+									"key": "resType",
+									"value": "json"
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "652e4c0686c985f345905d50"
+								}
+							]
+						},
+						"description": "**/api/get-devis-by-id/:id?resType=**\n\n( default response type is json )"
+					},
+					"response": []
+				},
+				{
+					"name": "get-facture-by-enterprise-id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/get-facture-by-enterprise-id/:id?type=insc",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"get-facture-by-enterprise-id",
+								":id"
+							],
+							"query": [
+								{
+									"key": "type",
+									"value": "insc"
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "64ff10a52001589926efdf83"
+								}
+							]
+						},
+						"description": "some documentation that contain a description about this endpoint:\n\nparams: id => the enterprise id\n\nqueryes: type => facture, pre-insc, insc"
+					},
+					"response": []
+				},
+				{
+					"name": "get-devis-by-enterprise-id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/get-devis-by-enterprise-id/:id",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"get-devis-by-enterprise-id",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "64f9c914a045198d1bd28010"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "pre-inscription-to-inscription",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \r\n}"
+						},
+						"url": {
+							"raw": "{{LOCAL}}/api/pre-inscription-to-inscription/:id",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"pre-inscription-to-inscription",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "65002cc3effbe1faae5517a3"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NGY5Y2QxYjZhZTZiY2ZjZGJiZTcxNjgiLCJmaXJzdE5hbWUiOiJKYXlkYSIsImxhc3ROYW1lIjoiQm95bGUiLCJnZW5kZXIiOiJmZW1hbGUiLCJlbWFpbCI6Ik5lbGRhLkphY29icy1MYWtpbjkzQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2MDk1NDgxMzgiLCJhZGRyZXNzIjoiNTY4MTIgU2NobmVpZGVyIFJ1ZSIsImltYWdlVXJsIjoiZGVmYXVsdC1hdmF0YXItaWNvbi5qcGciLCJyb2xlIjoic3VwZXItYWRtaW4iLCJ0eXBlIjpbXSwicmVzcG9uc2FibGVGb3IiOltdLCJyZXNwb25zYWJsZSI6Ijc2N2IwNWM4MmM5NmVlYjM4ZWYyNjgyYiIsInNpdGVXZWIiOiJodHRwczovL3Nob3J0LXRlcm0taW5zZXJ0Lm5hbWUvIiwiZGF0ZVBhaWVtZW50IjoiMjAyMy0wNi0yNFQxMDo0Mzo1MC4wNTJaIiwiZGF0ZVByb2NoYWluUGFpbWVudCI6IjIwMjQtMDgtMDNUMTM6NTM6MDQuMDY4WiIsIm1vbnRhbnQiOiIxMDI1Ljc4NzQ3NjIzODMyOSIsInJlZmVyZW5jZUZhY3R1cmUiOiJhODliQjNlNmZkREIwNDFCZDJFMSIsImV0YXQiOiJhY3RpdmUiLCJjaXR5IjoiRWFzdCBBZnRvbmJ1cnkiLCJjaW4iOiI4NzkxODYzNiIsImJhbmsiOiJMYWJhZGllIExMQyIsImNuc3NOdW1iZXIiOiI2Mjg2OTczMjgyMTM2MDc1IiwiZmlyc3RMb2dpbiI6MCwicmliIjoiNzM3OTc5NTgwMTg4OTkwMSIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImludml0YXRpb25zIjpbeyJzZW5kZXIiOiI3YzVmMWRkNGZkY2ZlMWYxZWVjNGQzNGMiLCJyZWNlaXZlciI6IjFlNGNmMmM2YjkzZmEyZWFiNTBlYWE0ZCIsInN0YXR1cyI6ImFjY2VwdGVkIiwiX2lkIjoiNjRmOWNkMWI2YWU2YmNmY2RiYmU3MTY5In1dLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sImNsYXNzZSI6ImQ2OGQyYzZlY2JiYjk5OGZlNzdmYWZiZSIsInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6WyI2NGY5ZDIxOTUzNmY4YzhhZWFjYTg2YmEiLCI2NGZmMTBhNTIwMDE1ODk5MjZlZmRmODMiXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NGY5Y2U4MDU3ZGIzMjg2MTBmZDY5NzQiLCJuYW1lIjoicHJvc2VydmljZXMiLCJ0eXBlIjoiY2VudHJlRGVGb3JtYXRpb24ifV0sImZpbGVzIjpbXSwiY3JlYXRlZEF0IjoiMjAyMy0wOS0wN1QxMzoxNjoxMS41MjFaIiwidXBkYXRlZEF0IjoiMjAyMy0wOS0yMlQxNDo0NjowMS4zOTlaIiwiZW50ZXJwcmlzZUlkIjoiNjRmOWM5MTRhMDQ1MTk4ZDFiZDI4MDEwIiwiZmFjaWxpdHkiOiI2NGY5Y2U4MDU3ZGIzMjg2MTBmZDY5NzQiLCJmYWNpbGl0eUluZm8iOnsiX2lkIjoiNjRmOWNlODA1N2RiMzI4NjEwZmQ2OTc0IiwibmFtZSI6InByb3NlcnZpY2VzIiwidHlwZSI6ImNlbnRyZURlRm9ybWF0aW9uIiwiZW50ZXJwcmlzZUlkIjoiNjRmOWM5MTRhMDQ1MTk4ZDFiZDI4MDEwIn0sImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY0ZjljOTE0YTA0NTE5OGQxYmQyODAxMCIsIm5hbWUiOiJwcm9zZXJ2aWNlcy10YyIsImxvZ29VcmwiOiJkZWZhdWx0LWVudGVycHJpc2UtaWNvbi5qcGciLCJ0eXBlIjpbImNyZXNoIiwibHljZWUiLCJmYWN1bHR5IiwiY2VudHJlRGVGb3JtYXRpb24iXSwiaW52b2ljZXNDb25maWdJZCI6IjY0ZjljOTE0YTA0NTE5OGQxYmQyODAxMyJ9LCJpYXQiOjE2OTc2NDE5NDksImV4cCI6MTY5NzY1NjM0OX0.UwWwJzFUTxtNQVCZE6vVhfPxv4fRA-BJ45BaFbD5byE",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "VERCEL",
+			"value": "https://square-gateway.vercel.app",
+			"type": "string"
+		},
+		{
+			"key": "LOCAL",
+			"value": "http://127.0.0.1:4000",
+			"type": "string"
+		},
+		{
+			"key": "SERVER",
+			"value": "http://192.168.1.191:4000",
+			"type": "string"
+		}
+	]
+}

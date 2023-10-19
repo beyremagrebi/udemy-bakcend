@@ -707,4 +707,4 @@ module.exports.example6 = {
   generalDiscount: 0,
 };
 
-console.log(JSON.stringify(module.exports.example6));
+console.log(JSON.stringify(module.exports.example1, null, 4));

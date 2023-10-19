@@ -60,10 +60,10 @@ const invoicesConfigSchema = new Schema({
   numbering: {
     format: { type: String, default: '<doc><aa><cmp>' },
     minCmpDigits: { type: Number, default: 5, min: 1, max: 14 }, // the minimum digits length to represent the cmp value if minCmpDigits > cmp.length add (minCmpDigits - cmp.length) leading zeros in the front of cmp value
-    devisCmpStart: { type: Number, default: 1 }, // it's restricted to update it if devisCounter field is greater then zero
-    factureCmpStart: { type: Number, default: 1 }, // it's restricted to update it if factureCounter field is greater then zero
-    bonCommandeCmpStart: { type: Number, default: 1 }, // it's restricted to update it if bonCommandeCounter field is greater then zero
-    inscriptionCmpStart: { type: Number, default: 1 }, // it's restricted to update if inscriptionCounter field is greater then zero
+    devisCmpStart: { type: Number, default: 1, min: 1, max: 32000 }, // it's restricted to update it if devisCounter field is greater then zero
+    factureCmpStart: { type: Number, default: 1, min: 1, max: 32000 }, // it's restricted to update it if factureCounter field is greater then zero
+    bonCommandeCmpStart: { type: Number, default: 1, min: 1, max: 32000 }, // it's restricted to update it if bonCommandeCounter field is greater then zero
+    inscriptionCmpStart: { type: Number, default: 1, min: 1, max: 32000 }, // it's restricted to update if inscriptionCounter field is greater then zero
 
     /* 
     * the year of counting it's essentiel to decide wether we will need to reset the counters or not...
@@ -78,7 +78,7 @@ const invoicesConfigSchema = new Schema({
   // 10 theme 
   theme: {
     font: { type: String, default: 'Lato' },
-    color: { type: String, default: "#000000" }
+    color: { type: String, default: '#000000' }
   },
   // 11 préférence facture
   facturePreferences: {
