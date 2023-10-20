@@ -4,6 +4,7 @@ const ErrorHandler = require("../../../utils/ErrorHandler");
 const Salle = require("../../../models/Salle");
 const Enterprise = require("../../../models/Enterprise");
 const User = require("../../../models/User");
+const Facility = require("../../../models/Facility");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/all-departements
@@ -35,7 +36,40 @@ exports.getAllDepartments = async (req, res, next) => {
         .json({ message: "Internal server error", error: error.message });
     }
   };
-  
+
+  /**
+ * Retrieve all departments with pagination.
+ * @author Med Aziz Guennichi
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ * @returns {Object} - The response object.
+ */
+  exports.getAllDepartementsWithPagination = async (req, res) => {
+      // Extract the page and size from the request parameters
+      const page = parseInt(req.query.page);
+      const size = parseInt(req.query.size);
+      // Extract the facilityId from the request parameters
+      const {facilityId} = req.params;
+    try {
+
+      const facility = await Facility.findById(facilityId);
+      if(!facility){
+        return res.status(404).json({ message: "Facility not found" });
+      }
+     
+     if(size === 0) {
+      res.status(200).json([]);
+     }
+     const departements = await Departement.find({facility:facilityId})
+     .limit(size)
+     .skip(page)
+
+     return res.status(200).json(departements);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: "Internal Server Error" });
+    }
+  };
   //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-departement/:id
   /**
    * Retrieve a single department by its id
