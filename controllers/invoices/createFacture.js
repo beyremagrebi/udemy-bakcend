@@ -4,20 +4,20 @@ const Facture = require('./Facture.js');
 const Enterprise = require('../../models/Enterprise');
 const InvoicesConfig = require('../../models/InvoicesConfig');
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-facture?type=<facture||insc||pre-insc>
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-facture?type=<facture|insc|pre-insc>
 const createFacture = async (req, res, next) => {
 
   const isInscription = (req.query.type === 'insc') || (req.query.type === 'pre-insc');
   const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, paymentDetails, footerTxt, generalDiscount, notes } = req.body;
   const language = 'FR'; // FR or EN
-  const enterpriseId = req.user.enterprise;
+  const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   let numeration;
   try {
     
     const enterprise = await Enterprise.findById(enterpriseId);
     const invoicesConfig = await InvoicesConfig.findById(enterprise.invoicesConfigId);
 
-    // important check
+    // important: check if the current year is greater than the year of the counters
     const currentYear = new Date().getFullYear();
     if ( currentYear > invoicesConfig.numbering.counterYear ) {
       // reset the counters if the current year !== (InvoicesConfig -> numbering -> counterYear)
@@ -65,7 +65,7 @@ const createFacture = async (req, res, next) => {
     const filePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
     const facturePdfPath = await facture.generatePDF(filePath, {isInsc: isInscription, type: req.query.type});
 
-    // save the facture to the database TODO: save inscripiton in db...
+    // save the facture to the database
     await facture.saveInDB(enterpriseId, req.user._id, {isInsc: isInscription, type: req.query.type});
 
     if (isInscription) invoicesConfig.numbering.inscriptionCounter += 1;

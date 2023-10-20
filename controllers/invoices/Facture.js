@@ -125,19 +125,19 @@ class Facture extends Invoice {
     headers.push({ label: 'Total HT', width: totalWidth*0.14, headerColor: this.theme.color });
 
 
-    // table content
+    // table content (purshases rows)
     const rows = this.purshes.map(purshe => {
-      const row = [purshe.type, purshe.description, purshe.unitPriceHT.toFixed(2)+' DT', purshe.quantity];
+      const row = [purshe.type, purshe.description, `(${Number(purshe.unitPriceHT)} DT)`, purshe.quantity];
 
       if (this.applayTVA) {
-        row.push(purshe.tva + ' %');
+        row.push(`(${purshe.tva} %)`);
       }
 
       if (showReducCol) {
-        row.push(purshe.discount + ' %');
+        row.push(`(${purshe.discount} %)`);
       }
 
-      row.push(purshe.totalHT.toFixed(2) + ' ' + this.currency);
+      row.push(`(${purshe.totalHT.toFixed(3)} ${this.currency})`);
       return row;
     });
 

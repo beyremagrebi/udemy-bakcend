@@ -31,11 +31,13 @@ class Invoice {
     this.total;
   }
 
+  // ---------------------------------------------------------------------- most important method - that check and calculate each purchase row
   validatePurshesCalc() {
 
     let isValid = true;
     let messages = [];
 
+    // guard - check the properties types
     for (const purshe of this.purshes) {
       if (
         typeof purshe.unitPriceHT !== 'number'
@@ -50,10 +52,13 @@ class Invoice {
         break;
       }
 
-      const totalHT = Number(((purshe.unitPriceHT * purshe.quantity) - ((purshe.discount / 100) * (purshe.unitPriceHT * purshe.quantity))).toFixed(2));
+      const totalPrice = purshe.unitPriceHT * purshe.quantity;
+      const discountAmount = (purshe.discount / 100) * totalPrice;
+
+      const totalHT = totalPrice - discountAmount;
       
-      if ( totalHT !== Number(purshe.totalHT.toFixed(2)) ) {
-        messages.push(`totalHT(${totalHT}) !== Number(purshe.totalHT.toFixed(2))(${Number(purshe.totalHT.toFixed(2))})`);
+      if (totalHT !== purshe.totalHT) {
+        messages.push(`the correct totalHT = ${totalPrice - discountAmount} is different from the provided one (${purshe.totalHT})`);
         isValid = false;
       }
 
@@ -62,10 +67,10 @@ class Invoice {
         isValid = false;
       }
 
-      const totalTTC = Number((totalHT + totalHT * (purshe.tva / 100)).toFixed(2));
+      const totalTTC = totalHT + totalHT * (purshe.tva / 100);
 
-      if ( totalTTC !== Number(purshe.totalTTC.toFixed(2)) ) {
-        messages.push(`totalTTC(${totalTTC}) !== Number(purshe.totalTTC.toFixed(2))(${Number(purshe.totalTTC.toFixed(2))})`);
+      if ( totalTTC !== Number(purshe.totalTTC) ) {
+        messages.push(`the correct totalTTC = ${totalTTC} is different from the provided one = ${purshe.totalTTC}`);
         isValid = false;
       }
 
@@ -80,7 +85,7 @@ class Invoice {
 
 
 
-
+  // ----------------------------------------------------------------------- calculate totals of the invoice
   calculateTotal() {
     const detailedCalc = [];
 
@@ -102,7 +107,7 @@ class Invoice {
 
         // tvaList
         if (!tvaMap.hasOwnProperty(tva)) tvaMap[tva] = 0;
-        if ( this.generalDiscount > 0 && Object.keys(tvaMap).length > 1 ) throw new Error('we can not applay a general discount if we have a set of different tva pourcentage'); 
+        if ( this.generalDiscount > 0 && Object.keys(tvaMap).length > 1 ) throw new Error('we can not applay a general discount if we have a set of different tva pourcentage');
         tvaMap[tva] += (tva/100) * totalHT;
       }
 

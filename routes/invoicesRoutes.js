@@ -8,7 +8,7 @@ const { getDevisById, getDevisByEnterpriseId } = require('../controllers/invoice
 const { preInscToInsc } = require('../controllers/invoices/preInscToInsc.js');
 
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-facture
+//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-facture?type=<facture|insc|pre-insc>
 router.post('/create-facture', verifyToken, createFacture);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-facture-by-id/:id?type=<inscription|facture>&resType=<pdf|json>
