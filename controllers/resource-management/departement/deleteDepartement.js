@@ -1,9 +1,5 @@
 const Departement = require("../../../models/Departement");
-const ErrorHandler = require("../../../utils/ErrorHandler");
-// const classeModel = require("../../../models/ClasseExample");<
 const Salle = require("../../../models/Salle");
-const Enterprise = require("../../../models/Enterprise");
-const User = require("../../../models/User");
 const Facility = require("../../../models/Facility");
 const Speciality = require("../../../models/Speciality");
 const Level = require("../../../models/Level");
@@ -21,20 +17,6 @@ const Subject = require("../../../models/Subject");
 async function removeDepartementReferences(id){
   try {
    await Facility.updateMany({departements:id},{$pull:{departements:id}});
-   await Speciality.updateMany({departmentId:id},{$unset:{departmentId:id}});
-   await Level.updateMany({departementId:id},{$unset:{departementId:id}});
-   await Salle.updateMany({departement:id},{$unset:{departement:id}});
-   await Classe.updateMany({departementId:id},{$unset:{departementId:id}});
-   await _Module.updateMany({departementId:id},{$unset:{departementId:id}});
-   await Subject.updateMany({departements:id},{$pull:{departements:id}});
-  } catch (error) {
-    console.error("Error removing departement references:", error);
-    throw error;
-}
-
-}
-async function removeDepartementAllReferences(id){
-  try {
    await Speciality.updateMany({departmentId:id},{$unset:{departmentId:id}});
    await Level.updateMany({departementId:id},{$unset:{departementId:id}});
    await Salle.updateMany({departement:id},{$unset:{departement:id}});
@@ -67,7 +49,6 @@ exports.deleteDepartementReferences = async(req,res,next) =>{
        spec.departementId = null;
        await spec.save();
     }
-    // await removeDepartementAllReferences(id)
     departement.classes = [];
     departement.salles = [];
     departement.levels = [];
@@ -132,16 +113,6 @@ exports.deleteDepartement = async (req, res, next) => {
     const { id } = req.params;
   
     try {
-      //----------------------------------------------------- user Authorization
-      // const admin = await User.findById(req.user._id);
-      // if (
-      //   !admin ||
-      //   (admin.role !== "superAdmin" &&
-      //     admin.role !== "admin" &&
-      //     admin.role !== "editor")
-      // ) {
-      //   return res.status(401).json({ message: "unauthorized" });
-      // }
       const departement = await Departement.findById(id);
       if (!departement) {
         // Return a 404 response if the department is not found

@@ -18,24 +18,6 @@ exports.updateDepartement = async (req, res, next) => {
     // Get the department ID from the request parameters
     const { id } = req.params;
     try {
-      console.log(req.body)
-      //----------------------------------------------------- user Authorization
-      // const admin = await User.findById(req.user._id);
-      // if (
-      //   !admin ||
-      //   (admin.role !== "superAdmin" &&
-      //     admin.role !== "admin" &&
-      //     admin.role !== "editor")
-      // ) {
-      //   return res.status(401).json({ message: "unauthorized" });
-      // }
-      // Update the department with the given ID
-      // if(req.body.name){
-      //   const validateName = await globalFunction({departementName:req.body.name});
-      //   if(!validateName){
-      //     return res.status(400).json({message:"this name already used"})
-      //   }
-      // }
       const updateDepartement = await Departement.findByIdAndUpdate(
         id,
         { $set: req.body },

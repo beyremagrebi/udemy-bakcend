@@ -323,32 +323,43 @@ exports.addResponsable = async (req, res, next) => {
         const studentUsers = [];
         const existingEmails = [];
         // Loop through provided students and create new student users if email is not already in use
-        for (const student of students) {
-          const isStudentEmailExist = await User.findOne({
-            email: student.email,
-          });
-          if (isStudentEmailExist) {
-            existingEmails.push(student.email);
-          } else {
-            const { hashedPassword, plainPassword } =
-              await generatePasswordHashed(8, 50);
-            const studentUser = new User({
-              firstName: student.firstName,
-              lastName: student.lastName,
+        await Promise.all(
+          students.map(async(student,index) => {
+            console.log("hello student",index,student);
+            console.log("hello files name",files["studentImage"][index].filename);
+            
+            const isStudentEmailExist = await User.findOne({
               email: student.email,
-              role: "student",
-              // password: hashedPassword,
-              plainPassword: plainPassword,
-              imageUrl:files && files['student.imageUrl'] && files['student.imageUrl'][0].filename,
-              files:files && files['student.files'] && files['student.files'].map(file=>file.filename),
-              enterprise: savedResponsable.enterprise,
-              responsable: savedResponsable._id, // Assign the ID of the responsible to the student
-              ...student,
             });
-
-            studentUsers.push(await studentUser.save());
-          }
-        }
+            if (isStudentEmailExist) {
+              existingEmails.push(student.email);
+            } else {
+              const { hashedPassword, plainPassword } =
+                await generatePasswordHashed(8, 50);
+              const studentUser = new User({
+                firstName: student.firstName,
+                lastName: student.lastName,
+                email: student.email,
+                role: "student",
+                // password: hashedPassword,
+                plainPassword: plainPassword,
+                imageUrl: files && files['studentImage'] && files.studentImage[index]?.filename,
+                // imageUrl:student.studentImage.name,
+                files:files && files['student.files'] && files['student.files'].map(file=>file.filename),
+                enterprise: savedResponsable.enterprise,
+                responsable: savedResponsable._id, // Assign the ID of the responsible to the student
+                ...student,
+              });
+              await studentUser.save();
+              studentUsers.push(studentUser);
+            }
+          
+          })
+        )
+        
+        // await User.insertMany(studentUsers);
+        
+          
         // Check if student emails already exist
         if (existingEmails.length > 0) {
           for(const student of students){
@@ -414,6 +425,7 @@ exports.addResponsable = async (req, res, next) => {
     // Return the saved responsible user
     res.status(201).json(savedResponsable);
   } catch (error) {
+    
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });

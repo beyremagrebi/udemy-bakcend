@@ -1,7 +1,7 @@
 const {addClasse,addClasses} = require('./addClasse')
 const {deleteClasseById} = require('./deleteClasse')
 const {getClassesByClassroomId,getClassesByDepartementId,getClassesBySearch,getClasseById,getClassesByLevel} = require('./getClasses')
-const {addInstructorsToClasse,addSalleInClasse,addSubjectsToClasse,updateClasse} = require('./updateClasse')
+const {addInstructorsToClasse,addSalleInClasse,addSubjectsToClasse,updateClasse,addDepartementToClasse,addLevelToClasse,addSpecialityToClasse,addStudentsToClasse} = require('./updateClasse')
 
 
 module.exports = {
@@ -16,5 +16,9 @@ module.exports = {
     addSubjectsToClasse,
     updateClasse,
     getClasseById,
-    getClassesByLevel
+    getClassesByLevel,
+    addDepartementToClasse,
+    addSpecialityToClasse,
+    addStudentsToClasse,
+    addLevelToClasse
 }
