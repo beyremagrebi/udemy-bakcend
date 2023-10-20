@@ -1,0 +1,307 @@
+{
+	"info": {
+		"_postman_id": "e89b1aed-e30f-42ae-a565-bba52b726f22",
+		"name": "classe",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "28302405"
+	},
+	"item": [
+		{
+			"name": "create classes",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n    {\r\n        \"name\" : \"1\",\r\n        \"abilityMaximum\" : \"30\",\r\n        \"year\" : \"2023/2024\",\r\n        \"level\" : \"651e76dacef801114a611e76\",\r\n        \"specialitie\" : \"651e7362cef801114a611e51\",\r\n        \"departement\" : \"651e7330cef801114a611e42\"\r\n\r\n    },\r\n    {\r\n        \"name\" : \"2\",\r\n        \"abilityMaximum\" : \"30\",\r\n        \"year\" : \"2023/2024\",\r\n        \"level\" : \"651e76dacef801114a611e76\",\r\n        \"specialitie\" : \"651e7362cef801114a611e51\",\r\n        \"departement\" : \"651e7330cef801114a611e42\"\r\n\r\n    },\r\n    {\r\n        \"name\" : \"3\",\r\n        \"abilityMaximum\" : \"30\",\r\n        \"year\" : \"2023/2024\",\r\n        \"level\" : \"651e76dacef801114a611e76\",\r\n        \"specialitie\" : \"651e7362cef801114a611e51\",\r\n        \"departement\" : \"651e7330cef801114a611e42\"\r\n\r\n    },\r\n    {\r\n        \"name\" : \"4\",\r\n        \"abilityMaximum\" : \"30\",\r\n        \"year\" : \"2023/2024\",\r\n        \"level\" : \"651e76dacef801114a611e76\",\r\n        \"specialitie\" : \"651e7362cef801114a611e51\",\r\n        \"departement\" : \"651e7330cef801114a611e42\"\r\n\r\n    }\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:4000/api/add-classes?facilityId=651d5a4463e3b9a1ff6fc72f",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"add-classes"
+					],
+					"query": [
+						{
+							"key": "facilityId",
+							"value": "651d5a4463e3b9a1ff6fc72f"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "New Request",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": ""
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get enterprise classes",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://127.0.0.1:4000/api/get-enterprise-classes/6475fb1dc36a95311eff4d16",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"get-enterprise-classes",
+						"6475fb1dc36a95311eff4d16"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "New Request",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://127.0.0.1:4000/api/get-classes-by-classroomId/6470d6adeb29475a4df09215",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"get-classes-by-classroomId",
+						"6470d6adeb29475a4df09215"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete class",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://127.0.0.1:4000/api/delete-classe/651ead4409964b5bbb26a577",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"delete-classe",
+						"651ead4409964b5bbb26a577"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "add-departement-to-classe",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NGM3NzVhY2U3NTRlYWEzODkwNTZlZTciLCJmaXJzdE5hbWUiOiJNYWRpbHluIiwibGFzdE5hbWUiOiJHcmVlbmhvbHQiLCJnZW5kZXIiOiJmZW1hbGUiLCJlbWFpbCI6Im1lZGF6aXpndWVubmljaGlAZ21haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMTY1MDk2MTQ5MSIsImFkZHJlc3MiOiI4MjYxIFRoYWxpYSBTcHJpbmdzIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NGNiOTdlMzRlYzdjNTI3MWZkNTBmMDYiLCJyb2xlIjoic3VwZXItYWRtaW4iLCJ0eXBlIjpbXSwicmVzcG9uc2FibGVGb3IiOltdLCJyZXNwb25zYWJsZSI6ImNmYWZmZDI5ZjdiMTliZGNhMWUxZWFhZiIsInNpdGVXZWIiOiJodHRwczovL2hhcm1mdWwtbm9ybS5iaXoiLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA3LTAyVDEzOjEzOjA5LjI0MloiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyNC0wMi0wOVQxNToyNjo0My4zNTdaIiwibW9udGFudCI6IjYzNzkuNjQ0NjQzMzY1NDA1NSIsInJlZmVyZW5jZUZhY3R1cmUiOiJEQmZiMmNFZTRhYzlDMjU3RTRCRiIsImV0YXQiOiJhY3RpdmUiLCJjaXR5IjoiQm9kZXZpZXciLCJjaW4iOiIxNDUwNjUwMiIsImJhbmsiOiJKb25lcyAtIFdoaXRlIiwiY25zc051bWJlciI6IjMxMjk2MzczMDQ3Mzg3OTEiLCJmaXJzdExvZ2luIjowLCJyaWIiOiI3Nzg4NDQxOTUwNzY5NzM5IiwicG9zdHMiOlsiYTVlNWQ2MTUxZGUwZWFmYWQ4OWZlMmQ2IiwiYjc4MjBjY2Y4MzFlNzNhNmQ5ZGU1Y2FjIiwiYWJmZTI4YWJjMGRkMGU5ZGU1ZDkyZmNkIl0sImxpa2VzIjpbIjlkYzdkYWFhNjI4YmY3MjgzOGRkMTM0ZCIsIjZiYThiZTFjZmNhZDRlYWMwZTZhZDFjZiIsIjM5MmYzZWU1NWViOWI0ZGYzODE3YzEzMiJdLCJjb21tZW50cyI6WyJiMTkwNjZmYWI5Y2YzMDlkMTVhZDMzMjgiLCJhNTljM2EwYmVmN2NkZWI4NzIyYzJmZDIiLCI5ZTljZWE3MWJlNjNhODE0N2NlM2RiODciXSwiaW52aXRhdGlvbnMiOlt7InNlbmRlciI6ImQ5ZDVkNGRiYWQ1ZjFmYjA0ODNhNzAyZiIsInJlY2VpdmVyIjoiNWVjYWZkNDBmMzRhOWYzOTQzODJkYmU1Iiwic3RhdHVzIjoicmVqZWN0ZWQiLCJfaWQiOiI2NGM3NzVhY2U3NTRlYWEzODkwNTZlZTgifV0sImZyaWVuZHMiOlsiZmZlYWMyN2FjZmMzNjA0ZmNhZDRiYjBmIiwiMDdhMzNhYjZlYmQ1Y2EwYTJiYWZlM2JhIiwiZmI3YTMxY2JlZmZjNWYzYWYyYzhiZWNkIl0sImNsYXNzZXMiOltdLCJjbGFzc2UiOiJjYzljNjNkNmM0M2NhYzMxYmQ1ZDEwY2EiLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOlsiNjRmOGNjYmFkMjg1ODgzOGQxODUxZDc5IiwiNjUxYzEwODgzZDRkYTY2MTY2ZDhiNDI3IiwiNjUxZmU1ZWU4NzVmN2Q2YzA1YTE4OWUzIiwiNjUxZmU3NTk4NzVmN2Q2YzA1YTE4YTAxIiwiNjUxZmU4NGI4NzVmN2Q2YzA1YTE4YTEzIiwiNjUxZmU5Njc0NTE5ODU3ZGU4ZWUxMDI4IiwiNjUxZmU5ZGY0NTE5ODU3ZGU4ZWUxMDNhIiwiNjUxZmViMTgzZDVhYTUyZDM0NjkxNGYzIiwiNjUxZmVjZmUzZDVhYTUyZDM0NjkxNTE3Il0sImZpbGVzIjpbXSwiX192IjoxMCwiY3JlYXRlZEF0IjoiMjAyMy0wNy0zMVQwODo0OTo0OC43ODRaIiwidXBkYXRlZEF0IjoiMjAyMy0xMC0wNlQxMToxODoyMi40MDhaIiwib3duZWRGYWNpbGl0aWVzIjpbXSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6bnVsbCwiaWF0IjoxNjk3NzkyNjIyLCJleHAiOjE2OTc3OTM1MjJ9.WsjoBAQMx5JE1AQud_fIWFKJHl0Xg2eOtonPlcUIYGU",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"departementId\":\"64f9e100ac55d3add8ca75c1\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:4000/api/add-departement-to-classe/65295dadac19890ce16c1a53",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"add-departement-to-classe",
+						"65295dadac19890ce16c1a53"
+					]
+				},
+				"description": "### Add Department to Class\n\n**Endpoint:** `PATCH /api/add-departement-to-classe/:classeId`\n\nThis endpoint allows you to add a department to a class. It associates a specific class (identified by `classeId`) with a department (provided in the request body). If the class already had a department, it will be replaced with the new department. If the class did not have a department previously, the new department will be assigned to it.\n\n#### Request\n\n- **Method:** `PATCH`\n- **URL Parameters:**\n    - `classeId` (string, required): The unique identifier of the class to which you want to add the department.\n- **Request Body:**\n    - `departementId` (string, required): The unique identifier of the department you want to associate with the class.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n    - `{ \"message\": \"Class updated successfully\" }`\n\n**Error Responses:**\n\n- **Status Code:** `404 Not Found`\n    - **Response Body:**\n        - `{ \"message\": \"Class not found\" }` - The specified class with the given `classeId` does not exist.\n        - `{ \"message\": \"Department not found\" }` - The specified department with the given `departementId` does not exist.\n        - `{ \"message\": \"Old Department not found, you should clear the old data in the database\" }` - The previous department associated with the class (if any) could not be found. You may need to clear the old data in the database.\n- **Status Code:** `500 Internal Server Error`\n    - **Response Body:**\n        - `{ \"message\": \"Internal Server error\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`PATCH /api/add-departement-to-classe/:classeId Content-Type: application/json`\n\n`{ \"departementId\": \"67890\" }`\n\nThis request will add the department with ID \"67890\" to the class with ID \"12345.\""
+			},
+			"response": []
+		},
+		{
+			"name": "add-level-to-classe",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NGM3NzVhY2U3NTRlYWEzODkwNTZlZTciLCJmaXJzdE5hbWUiOiJNYWRpbHluIiwibGFzdE5hbWUiOiJHcmVlbmhvbHQiLCJnZW5kZXIiOiJmZW1hbGUiLCJlbWFpbCI6Im1lZGF6aXpndWVubmljaGlAZ21haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMTY1MDk2MTQ5MSIsImFkZHJlc3MiOiI4MjYxIFRoYWxpYSBTcHJpbmdzIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NGNiOTdlMzRlYzdjNTI3MWZkNTBmMDYiLCJyb2xlIjoic3VwZXItYWRtaW4iLCJ0eXBlIjpbXSwicmVzcG9uc2FibGVGb3IiOltdLCJyZXNwb25zYWJsZSI6ImNmYWZmZDI5ZjdiMTliZGNhMWUxZWFhZiIsInNpdGVXZWIiOiJodHRwczovL2hhcm1mdWwtbm9ybS5iaXoiLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA3LTAyVDEzOjEzOjA5LjI0MloiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyNC0wMi0wOVQxNToyNjo0My4zNTdaIiwibW9udGFudCI6IjYzNzkuNjQ0NjQzMzY1NDA1NSIsInJlZmVyZW5jZUZhY3R1cmUiOiJEQmZiMmNFZTRhYzlDMjU3RTRCRiIsImV0YXQiOiJhY3RpdmUiLCJjaXR5IjoiQm9kZXZpZXciLCJjaW4iOiIxNDUwNjUwMiIsImJhbmsiOiJKb25lcyAtIFdoaXRlIiwiY25zc051bWJlciI6IjMxMjk2MzczMDQ3Mzg3OTEiLCJmaXJzdExvZ2luIjowLCJyaWIiOiI3Nzg4NDQxOTUwNzY5NzM5IiwicG9zdHMiOlsiYTVlNWQ2MTUxZGUwZWFmYWQ4OWZlMmQ2IiwiYjc4MjBjY2Y4MzFlNzNhNmQ5ZGU1Y2FjIiwiYWJmZTI4YWJjMGRkMGU5ZGU1ZDkyZmNkIl0sImxpa2VzIjpbIjlkYzdkYWFhNjI4YmY3MjgzOGRkMTM0ZCIsIjZiYThiZTFjZmNhZDRlYWMwZTZhZDFjZiIsIjM5MmYzZWU1NWViOWI0ZGYzODE3YzEzMiJdLCJjb21tZW50cyI6WyJiMTkwNjZmYWI5Y2YzMDlkMTVhZDMzMjgiLCJhNTljM2EwYmVmN2NkZWI4NzIyYzJmZDIiLCI5ZTljZWE3MWJlNjNhODE0N2NlM2RiODciXSwiaW52aXRhdGlvbnMiOlt7InNlbmRlciI6ImQ5ZDVkNGRiYWQ1ZjFmYjA0ODNhNzAyZiIsInJlY2VpdmVyIjoiNWVjYWZkNDBmMzRhOWYzOTQzODJkYmU1Iiwic3RhdHVzIjoicmVqZWN0ZWQiLCJfaWQiOiI2NGM3NzVhY2U3NTRlYWEzODkwNTZlZTgifV0sImZyaWVuZHMiOlsiZmZlYWMyN2FjZmMzNjA0ZmNhZDRiYjBmIiwiMDdhMzNhYjZlYmQ1Y2EwYTJiYWZlM2JhIiwiZmI3YTMxY2JlZmZjNWYzYWYyYzhiZWNkIl0sImNsYXNzZXMiOltdLCJjbGFzc2UiOiJjYzljNjNkNmM0M2NhYzMxYmQ1ZDEwY2EiLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOlsiNjRmOGNjYmFkMjg1ODgzOGQxODUxZDc5IiwiNjUxYzEwODgzZDRkYTY2MTY2ZDhiNDI3IiwiNjUxZmU1ZWU4NzVmN2Q2YzA1YTE4OWUzIiwiNjUxZmU3NTk4NzVmN2Q2YzA1YTE4YTAxIiwiNjUxZmU4NGI4NzVmN2Q2YzA1YTE4YTEzIiwiNjUxZmU5Njc0NTE5ODU3ZGU4ZWUxMDI4IiwiNjUxZmU5ZGY0NTE5ODU3ZGU4ZWUxMDNhIiwiNjUxZmViMTgzZDVhYTUyZDM0NjkxNGYzIiwiNjUxZmVjZmUzZDVhYTUyZDM0NjkxNTE3Il0sImZpbGVzIjpbXSwiX192IjoxMCwiY3JlYXRlZEF0IjoiMjAyMy0wNy0zMVQwODo0OTo0OC43ODRaIiwidXBkYXRlZEF0IjoiMjAyMy0xMC0wNlQxMToxODoyMi40MDhaIiwib3duZWRGYWNpbGl0aWVzIjpbXSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6bnVsbCwiaWF0IjoxNjk3NzkyOTA0LCJleHAiOjE2OTc3OTM4MDR9.mHRf_werOdvbqRsbjTtygSm1hud7RkkFvb6XcdU7dgg",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"levelId\":\"651e8ac041c23f07cad60881\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:4000/api/add-level-to-classe/65295dadac19890ce16c1a53",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"add-level-to-classe",
+						"65295dadac19890ce16c1a53"
+					]
+				},
+				"description": "### Add Department to Class\n\n**Endpoint:** `PATCH /api/add-level-to-classe/:classeId`\n\nThis endpoint allows you to add a level to a class. It associates a specific class (identified by `classeId`) with a level (provided in the request body). If the class already had a level, it will be replaced with the new level. If the class did not have a level previously, the new level will be assigned to it.\n\n#### Request\n\n- **Method:** `PATCH`\n- **URL Parameters:**\n    - `classeId` (string, required): The unique identifier of the class to which you want to add the department.\n- **Request Body:**\n    - `levelId` (string, required): The unique identifier of the level you want to associate with the class.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n    - `{ \"message\": \"Class updated successfully\" }`\n\n**Error Responses:**\n\n- **Status Code:** `404 Not Found`\n    - **Response Body:**\n        - `{ \"message\": \"Class not found\" }` - The specified class with the given `classeId` does not exist.\n        - `{ \"message\": \"level not found\" }` - The specified level with the given `levelId` does not exist.\n        - `{ \"message\": \"Old Level not found, you should clear the old data in the database\" }` - The previous level associated with the class (if any) could not be found. You may need to clear the old data in the database.\n- **Status Code:** `500 Internal Server Error`\n    - **Response Body:**\n        - `{ \"message\": \"Internal Server error\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`PATCH /api/add-level-to-classe/:classeId Content-Type: application/json`\n\n`{ \"levelId\": \"67890\" }`\n\nThis request will add the level with ID \"67890\" to the class with ID \"12345.\""
+			},
+			"response": []
+		},
+		{
+			"name": "add-specaility-to-classe",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NGM3NzVhY2U3NTRlYWEzODkwNTZlZTciLCJmaXJzdE5hbWUiOiJNYWRpbHluIiwibGFzdE5hbWUiOiJHcmVlbmhvbHQiLCJnZW5kZXIiOiJmZW1hbGUiLCJlbWFpbCI6Im1lZGF6aXpndWVubmljaGlAZ21haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMTY1MDk2MTQ5MSIsImFkZHJlc3MiOiI4MjYxIFRoYWxpYSBTcHJpbmdzIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NGNiOTdlMzRlYzdjNTI3MWZkNTBmMDYiLCJyb2xlIjoic3VwZXItYWRtaW4iLCJ0eXBlIjpbXSwicmVzcG9uc2FibGVGb3IiOltdLCJyZXNwb25zYWJsZSI6ImNmYWZmZDI5ZjdiMTliZGNhMWUxZWFhZiIsInNpdGVXZWIiOiJodHRwczovL2hhcm1mdWwtbm9ybS5iaXoiLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA3LTAyVDEzOjEzOjA5LjI0MloiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyNC0wMi0wOVQxNToyNjo0My4zNTdaIiwibW9udGFudCI6IjYzNzkuNjQ0NjQzMzY1NDA1NSIsInJlZmVyZW5jZUZhY3R1cmUiOiJEQmZiMmNFZTRhYzlDMjU3RTRCRiIsImV0YXQiOiJhY3RpdmUiLCJjaXR5IjoiQm9kZXZpZXciLCJjaW4iOiIxNDUwNjUwMiIsImJhbmsiOiJKb25lcyAtIFdoaXRlIiwiY25zc051bWJlciI6IjMxMjk2MzczMDQ3Mzg3OTEiLCJmaXJzdExvZ2luIjowLCJyaWIiOiI3Nzg4NDQxOTUwNzY5NzM5IiwicG9zdHMiOlsiYTVlNWQ2MTUxZGUwZWFmYWQ4OWZlMmQ2IiwiYjc4MjBjY2Y4MzFlNzNhNmQ5ZGU1Y2FjIiwiYWJmZTI4YWJjMGRkMGU5ZGU1ZDkyZmNkIl0sImxpa2VzIjpbIjlkYzdkYWFhNjI4YmY3MjgzOGRkMTM0ZCIsIjZiYThiZTFjZmNhZDRlYWMwZTZhZDFjZiIsIjM5MmYzZWU1NWViOWI0ZGYzODE3YzEzMiJdLCJjb21tZW50cyI6WyJiMTkwNjZmYWI5Y2YzMDlkMTVhZDMzMjgiLCJhNTljM2EwYmVmN2NkZWI4NzIyYzJmZDIiLCI5ZTljZWE3MWJlNjNhODE0N2NlM2RiODciXSwiaW52aXRhdGlvbnMiOlt7InNlbmRlciI6ImQ5ZDVkNGRiYWQ1ZjFmYjA0ODNhNzAyZiIsInJlY2VpdmVyIjoiNWVjYWZkNDBmMzRhOWYzOTQzODJkYmU1Iiwic3RhdHVzIjoicmVqZWN0ZWQiLCJfaWQiOiI2NGM3NzVhY2U3NTRlYWEzODkwNTZlZTgifV0sImZyaWVuZHMiOlsiZmZlYWMyN2FjZmMzNjA0ZmNhZDRiYjBmIiwiMDdhMzNhYjZlYmQ1Y2EwYTJiYWZlM2JhIiwiZmI3YTMxY2JlZmZjNWYzYWYyYzhiZWNkIl0sImNsYXNzZXMiOltdLCJjbGFzc2UiOiJjYzljNjNkNmM0M2NhYzMxYmQ1ZDEwY2EiLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOlsiNjRmOGNjYmFkMjg1ODgzOGQxODUxZDc5IiwiNjUxYzEwODgzZDRkYTY2MTY2ZDhiNDI3IiwiNjUxZmU1ZWU4NzVmN2Q2YzA1YTE4OWUzIiwiNjUxZmU3NTk4NzVmN2Q2YzA1YTE4YTAxIiwiNjUxZmU4NGI4NzVmN2Q2YzA1YTE4YTEzIiwiNjUxZmU5Njc0NTE5ODU3ZGU4ZWUxMDI4IiwiNjUxZmU5ZGY0NTE5ODU3ZGU4ZWUxMDNhIiwiNjUxZmViMTgzZDVhYTUyZDM0NjkxNGYzIiwiNjUxZmVjZmUzZDVhYTUyZDM0NjkxNTE3Il0sImZpbGVzIjpbXSwiX192IjoxMCwiY3JlYXRlZEF0IjoiMjAyMy0wNy0zMVQwODo0OTo0OC43ODRaIiwidXBkYXRlZEF0IjoiMjAyMy0xMC0wNlQxMToxODoyMi40MDhaIiwib3duZWRGYWNpbGl0aWVzIjpbXSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6bnVsbCwiaWF0IjoxNjk3NzkyOTA0LCJleHAiOjE2OTc3OTM4MDR9.mHRf_werOdvbqRsbjTtygSm1hud7RkkFvb6XcdU7dgg",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"specialityId\":\"6527f384ab4fc0c2e1373cfe\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:4000/api/add-speciality-to-classe/65295dadac19890ce16c1a53",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"add-speciality-to-classe",
+						"65295dadac19890ce16c1a53"
+					]
+				},
+				"description": "### Add Department to Class\n\n**Endpoint:** `PATCH /api/add-speciality-to-classe/:classeId`\n\nThis endpoint allows you to add a speciality to a class. It associates a specific class (identified by `classeId`) with a speciality (provided in the request body). If the class already had a speciality, it will be replaced with the new speciality. If the class did not have a speciality previously, the new speciality will be assigned to it.\n\n#### Request\n\n- **Method:** `PATCH`\n- **URL Parameters:**\n    - `classeId` (string, required): The unique identifier of the class to which you want to add the department.\n- **Request Body:**\n    - `specialityId` (string, required): The unique identifier of the speciality you want to associate with the class.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n    - `{ \"message\": \"Class updated successfully\" }`\n\n**Error Responses:**\n\n- **Status Code:** `404 Not Found`\n    - **Response Body:**\n        - `{ \"message\": \"Class not found\" }` - The specified class with the given `classeId` does not exist.\n        - `{ \"message\": \"speciality not found\" }` - The specified level with the given `specialityId` does not exist.\n        - `{ \"message\": \"Old speciality not found, you should clear the old data in the database\" }` - The previous speciality associated with the class (if any) could not be found. You may need to clear the old data in the database.\n- **Status Code:** `500 Internal Server Error`\n    - **Response Body:**\n        - `{ \"message\": \"Internal Server error\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`PATCH /api/add-speciality-to-classe/:classeId Content-Type: application/json`\n\n`{ \"levelId\": \"67890\" }`\n\nThis request will add the level with ID \"67890\" to the class with ID \"12345.\""
+			},
+			"response": []
+		},
+		{
+			"name": "add-students-to-classe",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NGM3NzVhY2U3NTRlYWEzODkwNTZlZTciLCJmaXJzdE5hbWUiOiJNYWRpbHluIiwibGFzdE5hbWUiOiJHcmVlbmhvbHQiLCJnZW5kZXIiOiJmZW1hbGUiLCJlbWFpbCI6Im1lZGF6aXpndWVubmljaGlAZ21haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMTY1MDk2MTQ5MSIsImFkZHJlc3MiOiI4MjYxIFRoYWxpYSBTcHJpbmdzIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NGNiOTdlMzRlYzdjNTI3MWZkNTBmMDYiLCJyb2xlIjoic3VwZXItYWRtaW4iLCJ0eXBlIjpbXSwicmVzcG9uc2FibGVGb3IiOltdLCJyZXNwb25zYWJsZSI6ImNmYWZmZDI5ZjdiMTliZGNhMWUxZWFhZiIsInNpdGVXZWIiOiJodHRwczovL2hhcm1mdWwtbm9ybS5iaXoiLCJkYXRlUGFpZW1lbnQiOiIyMDIzLTA3LTAyVDEzOjEzOjA5LjI0MloiLCJkYXRlUHJvY2hhaW5QYWltZW50IjoiMjAyNC0wMi0wOVQxNToyNjo0My4zNTdaIiwibW9udGFudCI6IjYzNzkuNjQ0NjQzMzY1NDA1NSIsInJlZmVyZW5jZUZhY3R1cmUiOiJEQmZiMmNFZTRhYzlDMjU3RTRCRiIsImV0YXQiOiJhY3RpdmUiLCJjaXR5IjoiQm9kZXZpZXciLCJjaW4iOiIxNDUwNjUwMiIsImJhbmsiOiJKb25lcyAtIFdoaXRlIiwiY25zc051bWJlciI6IjMxMjk2MzczMDQ3Mzg3OTEiLCJmaXJzdExvZ2luIjowLCJyaWIiOiI3Nzg4NDQxOTUwNzY5NzM5IiwicG9zdHMiOlsiYTVlNWQ2MTUxZGUwZWFmYWQ4OWZlMmQ2IiwiYjc4MjBjY2Y4MzFlNzNhNmQ5ZGU1Y2FjIiwiYWJmZTI4YWJjMGRkMGU5ZGU1ZDkyZmNkIl0sImxpa2VzIjpbIjlkYzdkYWFhNjI4YmY3MjgzOGRkMTM0ZCIsIjZiYThiZTFjZmNhZDRlYWMwZTZhZDFjZiIsIjM5MmYzZWU1NWViOWI0ZGYzODE3YzEzMiJdLCJjb21tZW50cyI6WyJiMTkwNjZmYWI5Y2YzMDlkMTVhZDMzMjgiLCJhNTljM2EwYmVmN2NkZWI4NzIyYzJmZDIiLCI5ZTljZWE3MWJlNjNhODE0N2NlM2RiODciXSwiaW52aXRhdGlvbnMiOlt7InNlbmRlciI6ImQ5ZDVkNGRiYWQ1ZjFmYjA0ODNhNzAyZiIsInJlY2VpdmVyIjoiNWVjYWZkNDBmMzRhOWYzOTQzODJkYmU1Iiwic3RhdHVzIjoicmVqZWN0ZWQiLCJfaWQiOiI2NGM3NzVhY2U3NTRlYWEzODkwNTZlZTgifV0sImZyaWVuZHMiOlsiZmZlYWMyN2FjZmMzNjA0ZmNhZDRiYjBmIiwiMDdhMzNhYjZlYmQ1Y2EwYTJiYWZlM2JhIiwiZmI3YTMxY2JlZmZjNWYzYWYyYzhiZWNkIl0sImNsYXNzZXMiOltdLCJjbGFzc2UiOiJjYzljNjNkNmM0M2NhYzMxYmQ1ZDEwY2EiLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOlsiNjRmOGNjYmFkMjg1ODgzOGQxODUxZDc5IiwiNjUxYzEwODgzZDRkYTY2MTY2ZDhiNDI3IiwiNjUxZmU1ZWU4NzVmN2Q2YzA1YTE4OWUzIiwiNjUxZmU3NTk4NzVmN2Q2YzA1YTE4YTAxIiwiNjUxZmU4NGI4NzVmN2Q2YzA1YTE4YTEzIiwiNjUxZmU5Njc0NTE5ODU3ZGU4ZWUxMDI4IiwiNjUxZmU5ZGY0NTE5ODU3ZGU4ZWUxMDNhIiwiNjUxZmViMTgzZDVhYTUyZDM0NjkxNGYzIiwiNjUxZmVjZmUzZDVhYTUyZDM0NjkxNTE3Il0sImZpbGVzIjpbXSwiX192IjoxMCwiY3JlYXRlZEF0IjoiMjAyMy0wNy0zMVQwODo0OTo0OC43ODRaIiwidXBkYXRlZEF0IjoiMjAyMy0xMC0wNlQxMToxODoyMi40MDhaIiwib3duZWRGYWNpbGl0aWVzIjpbXSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6bnVsbCwiaWF0IjoxNjk3NzkzMzQ4LCJleHAiOjE2OTc3OTQyNDh9.zni2SxlOART1l3-PUerZLeBvUah62I4exyM8RYnSF8Q",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"students\":[\n        \"652ef1f00acd35b9d542f887\"\n    ],\n    \"studentsToDelete\":[\n        \"651c0eefbe825160c3b0ae89\"\n    ]\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://127.0.0.1:4000/api/add-students-to-classe/65295dadac19890ce16c1a53",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"add-students-to-classe",
+						"65295dadac19890ce16c1a53"
+					]
+				},
+				"description": "### Add Students to Class\n\n**Endpoint:** `PATCH /api/add-students-to-classe/:classeId`\n\nThis endpoint allows you to add students to a class. It associates a list of students with a specific class (identified by `classeId`). You can also provide a list of students to remove from the class using the `studentsToDelete` array. This operation allows you to manage the students associated with the class.\n\n#### Request\n\n- **Method:** `POST`\n- **URL Parameters:**\n    - `classeId` (string, required): The unique identifier of the class to which you want to add or remove students.\n- **Request Body:**\n    - `students` (array of strings, required): A list of unique student IDs to add to the class.\n    - `studentsToDelete` (array of strings, optional): A list of unique student IDs to remove from the class.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n\n#### Example Request\n\n`PATCH /api/add-students-to-classe/:classeId Content-Type: application/json`\n\n`{   \"students\": [\"student1\", \"student2\"],   \"studentsToDelete\": [\"student3\", \"student4\"]   }`\n\nThis request will add \"student1\" and \"student2\" to the class with ID \"12345\" and remove \"student3\" and \"student4\" from the same class."
+			},
+			"response": []
+		}
+	]
+}
