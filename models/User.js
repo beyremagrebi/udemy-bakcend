@@ -14,7 +14,6 @@ const userSchema = new Schema(
     address: { type: String, maxlength: 50 },
     imageUrl: {
       type: String,
-      required: true,
       default: "default-avatar-icon.jpg",
     },
     occupation: { type: String },
