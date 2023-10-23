@@ -3,7 +3,8 @@ const Enterprise = require('../../../models/Enterprise')
 const Level = require('../../../models/Level')
 const Subject = require('../../../models/Subject')
 const Speciality = require('../../../models/Speciality')
-const Departement = require('../../../models/Departement')
+const Departement = require('../../../models/Departement');
+const Facility = require("../../../models/Facility");
 
 
 
@@ -18,7 +19,10 @@ const Departement = require('../../../models/Departement')
 exports.getAllModules = async (req, res, next) => {
     const {facilityId} = req.params;
     try {
-                
+        const facility = await Facility.findById(facilityId);
+        if(!facility){
+            return res.status(404).json({message:"Facility not found"})
+        }
         // Find all modules for the given enterprise ID
         const modules = await _Module.find({ facilityId }).populate("subjectId levelId specialities");
         // Return modules as a JSON response
