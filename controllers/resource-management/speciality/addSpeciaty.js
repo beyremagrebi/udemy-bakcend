@@ -3,6 +3,7 @@ const Departement = require('../../../models/Departement.js')
 const Classe = require('../../../models/Classe.js');
 const Facility = require("../../../models/Facility.js");
 const { globalFunction } = require("../resourseHelp.js");
+const _Module = require("../../../models/_Module.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
 /**
@@ -45,9 +46,9 @@ exports.addSpecialities = async (req, res, next) => {
         for (const specialityData of specialitiesData) {
             const classes = await Classe.find({ _id: { $in: specialityData.classes } }); // Find classes by their IDs
             const modules = specialitiesData.modules && await _Module.find({_id:{$in:specialitiesData.modules}});
-            // console.log("spec",specialityData.departementId)
+            
             const departementFind = await Departement.findById(specialityData.departementId);
-            // console.log(departementFind)
+            
 
             if(facility.type === "faculty" && !departementFind){
                 return res.status(404).json({message:"Departement not found"})

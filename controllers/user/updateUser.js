@@ -157,6 +157,13 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
       return res.status(404).json({ message: "User not found " });
     }
     const filesToDelete = JSON.parse(req.body.filesToDelete || "[]");
+    const imageUrlToDelete = updates["imageUrlToDelete"];
+    console.log(imageUrlToDelete);
+    if(imageUrlToDelete){
+      deleteFiles(path.resolve("uploads",imageUrlToDelete));
+      user.imageUrl = "default-avatar.icon.jpg";
+      await user.save();
+    }
     for (const filename of filesToDelete) {
       user.files.pull(filename);
       await user.save();

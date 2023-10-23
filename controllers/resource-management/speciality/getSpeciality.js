@@ -1,7 +1,9 @@
 const Speciality = require("../../../models/Speciality.js");
 const Departement = require('../../../models/Departement.js')
 const Enterprise = require('../../../models/Enterprise.js')
-const Classe = require('../../../models/Classe.js')
+const Classe = require('../../../models/Classe.js');
+const { default: mongoose } = require("mongoose");
+const Facility = require("../../../models/Facility.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-specialities/:enterpriseId
@@ -15,6 +17,10 @@ const Classe = require('../../../models/Classe.js')
 exports.getAllSpecialities = async (req, res, next) => {
     const {facilityId} = req.params // Get Speciality ID from request parameters
     try {
+        const facility = await Facility.findById(facilityId);
+        if(!facility){
+            return res.status(404).json({message:"Facility not found"});
+        }
         const specialitie = await Speciality.find({facilityId}).populate("departementId modules")// Find all specialities for the given enterprise ID
         res.status(200).json(specialitie)// Respond with the specialities data
     } catch (error) {
@@ -27,6 +33,9 @@ exports.getAllSpecialities = async (req, res, next) => {
 exports.getSpecialityByDepartementId = async(req,res) =>{
     const {departmentId} = req.params;
     try {
+        if(!mongoose.Types.ObjectId.isValid(departmentId)){
+            return res.status(404).json({message:"Departement not found"})
+        }
         const specialities = await Speciality.find({departementId:departmentId});
         res.status(200).json({specialities})
     } catch (error) {
