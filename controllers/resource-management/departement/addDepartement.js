@@ -17,7 +17,7 @@ exports.createDepartement = async (req, res, next) => {
 
   try {
     // get the departement name from the departements[]
-    const departementName = departments.map((departement)=>departement.name);
+    // const departementName = departments.map((departement)=>departement.name);
     const user = req.user;
     let facilityId;
 
