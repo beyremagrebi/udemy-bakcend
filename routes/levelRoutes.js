@@ -21,7 +21,7 @@ router.patch("/update-level/:levelId",verifyToken, updateLevelById);
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-level/:levelId
 router.delete("/delete-level/:levelId",verifyToken, deleteLevelById);
 
-router.get("/get-speciality-levels/:specility",getSpecialitiesLevels);
+router.get("/get-speciality-levels/:speciality",getSpecialitiesLevels);
 
 router.post("/check-level-references/:id",checkLevelReferences);
 
