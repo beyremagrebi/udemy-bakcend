@@ -17,27 +17,30 @@ exports.updateSpecialityById = async (req, res, next) => {
     // Extract specialityId from request parameters
     const {specialityId} = req.params
     try {
-        console.log(req.body)
         const speciality = await Speciality.findById(specialityId);
         if(!speciality){
             return res.status(404).json({message:"Speciaality not found"})
         }
-        if(req.body.departementId && req.body.departementId  !== speciality.departementId){
+       // Check if the departementId in the request body is provided and different from the current departementId of the speciality
+        if (req.body.departementId && req.body.departementId !== speciality.departementId) {
+            // Find the old departement based on the current departementId of the speciality
             const oldDepartement = await Departement.findById(speciality.departementId);
-           oldDepartement && oldDepartement.specialities.pull(speciality._id);
-           oldDepartement && await oldDepartement.save();
+            
+            // Remove the speciality from the old departement's specialities array
+            oldDepartement && oldDepartement.specialities.pull(speciality._id);
+            oldDepartement && await oldDepartement.save();
+            
+            // Find the new departement based on the departementId in the request body
             const newDepartement = await Departement.findById(req.body.departementId);
+            
+            // Add the speciality to the new departement's specialities array
             newDepartement && newDepartement.specialities.push(speciality._id);
             await newDepartement.save();
-            speciality.departementId = newDepartement && newDepartement._id
+            
+            // Update the departementId of the speciality to the new departement's _id
+            speciality.departementId = newDepartement && newDepartement._id;
             await speciality.save();
         }
-        // if(req.body.name){
-        //     const validateName = await globalFunction({specialityName:req.body.name});
-        //     if(!validateName){
-        //         return res.status(400).json({message:"this name already used"})
-        //     }
-        // }
         // Find and update speciality by ID using req.body
        const updatedSpeciality =  await Speciality.findByIdAndUpdate(specialityId,req.body,{new:true})
        // If speciality is found, return it. Otherwise, return error message.
@@ -45,8 +48,7 @@ exports.updateSpecialityById = async (req, res, next) => {
        res.status(200).json({message:"Speciality updated successfully",data:updatedSpeciality}) 
     } catch (error) {
         // Return internal server error if there is an error
-        console.log(error)
-        console.log(error.message);
+        console.log(error);
         return res.status(500).json({ message: "Internal Server Error" });
     }
 };
