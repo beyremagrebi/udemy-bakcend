@@ -40,7 +40,7 @@ exports.getSubjectById = async (req, res, next) => {
   
   
   //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-subjects/:enterpriseId
-  exports.getEnterpriseSubjects = async (req, res, next) => {
+  exports.getFacilitySubjects = async (req, res, next) => {
     
     const {facilityId} = req.params;
   
