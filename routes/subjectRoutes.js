@@ -4,7 +4,7 @@ const router = express.Router();
 const {
   addinstructorsToSubject,
   deleteSubjectById,
-  getEnterpriseSubjects,
+  getFacilitySubjects,
   getSubjectById,
   updateSubject,
   getUsersSubjects
@@ -25,7 +25,7 @@ router.get("/get-subject-by-id/:subjectId", verifyToken, getSubjectById);
 router.get(
   "/get-facility-subjects/:facilityId",
   verifyToken,
-  getEnterpriseSubjects
+  getFacilitySubjects
 );
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-subject/:subjectId
