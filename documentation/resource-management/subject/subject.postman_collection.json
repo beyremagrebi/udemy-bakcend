@@ -1,0 +1,193 @@
+{
+	"info": {
+		"_postman_id": "d50a0bdf-b712-405c-8b44-06f776321d40",
+		"name": "subject",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "28302405"
+	},
+	"item": [
+		{
+			"name": "add-subject",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDc1NDM5LCJleHAiOjE2OTgwNzYzMzl9.hxN6gVFZd2ovXFNLyxVz2l93PbVHsWhUoB1QdWPxpXs",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "[\n    {\n        \"name\":\"this is the first subject with postman\",\n        \"coeff\":10,\n        \"credit\":39,\n        \"levels\":[\"653628af188d228df7786b65\"],\n        \"specialities\":[\"6529166720df0bf6311a3227\"],\n        \"departements\":[\"6527b3a1cada1aec4fc0fb84\"]\n    }\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/add-subjects?facilityId=651c10883d4da66166d8b42d",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"add-subjects"
+					],
+					"query": [
+						{
+							"key": "facilityId",
+							"value": "651c10883d4da66166d8b42d"
+						}
+					]
+				},
+				"description": "### Create Subjects\n\n**Endpoint:** `POST /api/add-subjects`\n\nThis endpoint allows you to create multiple subjects in the system. Each subject can be associated with specific levels, classes, specialities, and modules, and it can be accessible to students and instructors.\n\n#### Request\n\n- **Method:** `POST`\n- **Path Parameters:** None\n- **Query Parameters:**\n    - `facilityId` (string, required for company-admin role): The unique identifier of the facility where the subjects will be created.\n- **Request Body:** (JSON object)\n    - `subjects` (array): An array containing the details of the subjects to be created. Each subject should include the following information:\n        - `name` (string): The name of the subject.\n        - `coeff` (number): The coefficient of the subject.\n        - `credit` (number): The credit value of the subject.\n        - `levels` (array of strings): The IDs of the levels associated with the subject.\n        - `specialities` (array of strings): The IDs of the specialities associated with the subject.\n        - `module` (string): The ID of the module associated with the subject.\n        - `departements` (array of strings): The IDs of the departments associated with the subject.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `201 Created`\n    - **Response Body:** (JSON object)\n        - The response contains the details of the subjects that have been successfully created.\n- **Error Responses:**\n    - **Status Code:** `400 Bad Request`\n        - **Response Body:**\n            - `{ \"message\": \"FacilityId is required\" }` - If the facility ID is not provided as a query parameter in the request.\n            - `{ \"message\": \"FacilityId does not match any of the users' facilities\" }` - If the provided facility ID does not match any of the facilities associated with the user.\n            - `{ \"message\": \"this name already used\" }` - If the name of the subject is already used for another subject in the system.\n    - **Status Code:** `404 Not Found`\n        - **Response Body:**\n            - `{ \"message\": \"Facility not found\" }` - If the facility with the specified ID is not found in the database.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:**\n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`POST /api/add-subjects?facilityId=60f1e431be614c0c581c1285 Content-Type: application/json { \"subjects\": [ { \"name\": \"Mathematics\", \"coeff\": 2, \"credit\": 4, \"levels\": [\"60f1e431be614c0c581c1285\", \"60f1e431be614c0c581c1286\"], \"specialities\": [\"60f1e431be614c0c581c1287\", \"60f1e431be614c0c581c1288\"], \"module\": \"60f1e431be614c0c581c1289\", \"departements\": [\"60f1e431be614c0c581c1290\", \"60f1e431be614c0c581c1291\"] } ] }`\n\nThis request creates a subject named \"Mathematics\" with the specified coefficient, credit, associated levels, specialities, module, and departments in the facility with the ID `60f1e431be614c0c581c1285`."
+			},
+			"response": []
+		},
+		{
+			"name": "delete-subject",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MTU5Mjg2LCJleHAiOjE2OTgxNjAxODZ9.Aq-mDl1HPjpj5YZtkh6SjZGAelomDGCugfr-3Cb4GYE",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/delete-subject/652d35dcea202b9246360caa",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"delete-subject",
+						"652d35dcea202b9246360caa"
+					]
+				},
+				"description": "### Delete Subject by ID\n\n**Endpoint:** `DELETE /api/delete-subject/:subjectId`\n\nThis endpoint allows you to delete a subject from the system based on its unique identifier.\n\n#### Request\n\n- **Method:** `DELETE`\n    \n- **Path Parameters:**\n    \n    - `subjectId` (string, required): The unique identifier of the subject to be deleted.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON object)\n        \n        - `{ \"message\": \"Subject is deleted successfully\" }` - Indicates that the subject has been successfully deleted.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:** `{ \"message\": \"Subject not found\" }` - If the subject with the specified ID is not found in the database.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\n`DELETE /api/delete-subject/60f1e431be614c0c581c1285`\n\nThis request deletes the subject with the ID `60f1e431be614c0c581c1285` from the system."
+			},
+			"response": []
+		},
+		{
+			"name": "get-all-subject-by-facilityId",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-facility-subjects/651c10883d4da66166d8b42d",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-facility-subjects",
+						"651c10883d4da66166d8b42d"
+					]
+				},
+				"description": "### Get Facility Subjects\n\n**Endpoint:** `GET /api/get-facility-subjects/:facilityId`\n\nThis endpoint allows you to retrieve a list of subjects associated with a specific facility based on the facility's unique identifier.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **Path Parameters:**\n    \n    - `facilityId` (string, required): The unique identifier of the facility for which you want to retrieve subjects.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON array)\n        \n        - An array of subject objects associated with the specified facility. Each subject object includes details such as the subject's name, module, departments, and specialities.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `400 Bad Request`\n        \n        - **Response Body:** `{ \"message\": \"Invalid facility id\" }` - If the `facilityId` provided is not a valid identifier or does not exist in the system.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\nGET`/api/get-facility-subjects/60f1e431be614c0c581c1285`\n\nThis request retrieves a list of subjects associated with the facility having the ID `60f1e431be614c0c581c1285`."
+			},
+			"response": []
+		},
+		{
+			"name": "get-subject-by-id",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-subject-by-id/652d13a8c851112be20c7b8e",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-subject-by-id",
+						"652d13a8c851112be20c7b8e"
+					]
+				},
+				"description": "### Get Subject by ID\n\n**Endpoint:** `GET /api/get-subject-by-id/:subjectId`\n\nThis endpoint allows you to retrieve detailed information about a subject based on its unique identifier.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **Path Parameters:**\n    \n    - `subjectId` (string, required): The unique identifier of the subject you want to retrieve details for.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON object)\n        \n        - A JSON object containing detailed information about the subject, including its name, associated module, departments, specialities, coefficient, and credit.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `400 Bad Request`\n        \n        - **Response Body:** `{ \"message\": \"Invalid subject id\" }` - If the `subjectId` provided is not a valid identifier or does not exist in the system.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\n`GET /api/get-subject-by-id/60f1e431be614c0c581c1285`\n\nThis request retrieves detailed information about the subject with the ID `60f1e431be614c0c581c1285`."
+			},
+			"response": []
+		},
+		{
+			"name": "update-subject",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MTYyMjA3LCJleHAiOjE2OTgxNjMxMDd9.J8y_yuivsBwAkjD6XIifTbqzftv69f7sMilc0iJkp-M",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\":\"first update for module\",\n    \"specialities\":[\"6529166720df0bf6311a3227\"],\n    \"departements\":[\"6527b3a1cada1aec4fc0fb84\"],\n    \"credit\":45,\n    \"coeff\":1\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/update-subject/652d13a8c851112be20c7b8e",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"update-subject",
+						"652d13a8c851112be20c7b8e"
+					]
+				},
+				"description": "### Update Subject\n\n**Endpoint:** `PATCH /api/update-subject/:subjectId`\n\nThis endpoint allows you to update the details of a subject based on its unique identifier.\n\n#### Request\n\n- **Method:** `PATCH`\n    \n- **Path Parameters:**\n    \n    - `subjectId` (string, required): The unique identifier of the subject you want to update.\n        \n- **Request Body:** (JSON object)\n    \n    - The request body should contain the updated details of the subject, such as the associated module, specialities, departements, credit, and other properties you want to modify.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON object)\n        \n        - A JSON object with a success message indicating that the subject has been updated successfully.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `400 Bad Request`\n        \n        - **Response Body:** `{ \"message\": \"Invalid subject id\" }` - If the `subjectId` provided is not a valid identifier or does not exist in the system.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\n`PATCH /api/update-subject/60f1e431be614c0c581c1285`\n\nThis request updates the details of the subject with the ID `60f1e431be614c0c581c1285` by providing the updated properties in the request body.\n\n`{   \"name\": \"Module 2\",   \"specialities\": [\"Speciality Y\", \"Speciality Z\"],   \"departements\": [\"Department B\"],   \"credit\": 6   }`\n\nThis request updates the associated module, specialities, departements, and credit of the subject.\n\n#### Example Response\n\n`{   \"message\": \"Subject with id 60f1e431be614c0c581c1285 updated successfully...\"   }`\n\nThis response indicates that the subject has been updated successfully."
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MTU5NDk3LCJleHAiOjE2OTgxNjAzOTd9.UYTmjLteOyn0B86HdyY9NUbi2_hZZuK8uOAY96o8s2U",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}
