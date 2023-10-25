@@ -10,7 +10,8 @@ const {
   getSpecialitieById,
   getSpecialityByDepartementId,
   checkSpecialityReferences,
-  deleteSpecailityReferences
+  deleteSpecailityReferences,
+  getSpecialitiesWithPagination
 } = require("../controllers/resource-management/speciality/index.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
@@ -22,6 +23,14 @@ router.get(
   verifyToken,
   getAllSpecialities
 );
+// ---------------------------------------------------------------------------------
+
+router.get(
+  "/get-specialities-with-pagination/:facilityId",
+  verifyToken,
+  getSpecialitiesWithPagination
+);
+// ----------------------------------------------------------------------------------------
 
 router.get("/get-departement-speciality/:departmentId",verifyToken,getSpecialityByDepartementId);
 
