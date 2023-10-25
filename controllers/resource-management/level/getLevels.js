@@ -70,3 +70,27 @@ exports.getOneLevel = async(req,res) =>{
         res.status(500).json({message:"Internal server error"})
     }
 }
+// --------------------------------------------------------------------------------
+exports.getLevelsWithPagination = async(req,res,next) =>{
+    const page = parseInt(req.query.page);
+    const size = parseInt(req.query.size);
+    const {facilityId} = req.params;
+    try {
+        const facility = await Facility.findById(facilityId);
+        if(!facility){
+            return res.status(404).json({message:"Facility not found"})
+        }
+        if(size === 0){
+            return res.status(200).json([]);
+        }
+        const levels = await Level.find({facilityId}).populate("departementId speciality classes")
+        .limit(size)
+        .skip(page)
+        res.status(200).json(levels);
+
+    } catch (error) {
+        console.log(error);
+        // return a 500 insernal server error with a message
+        res.status(500).json({message:"Internal server error"})
+    }
+}

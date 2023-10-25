@@ -127,7 +127,7 @@ exports.getClassesByFacilityId = async (req, res, next) => {
         return res.status(200).json([]);
       }
       // find the classes and limit them to the page count and the size count
-      const classes = await Classe.find({facilityId})
+      const classes = await Classe.find({facilityId}).populate("level departementId specialitie")
       .limit(size)
       .skip(page);
       res.status(200).json(classes);
