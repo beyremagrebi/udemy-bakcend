@@ -168,6 +168,36 @@
 				"description": "### Update Module by ID\n\n**Endpoint:** `PATCH /api/update-module/:moduleId`\n\nThis endpoint allows you to update information for a specific module based on its unique identifier.\n\n#### Request\n\n- **Method:** PATCH\n    \n- **URL Parameters:**\n    \n    - `moduleId` (string, required): The unique identifier of the module you want to update.\n        \n- **Request Body:** (JSON object, required)\n    \n    - You can provide the data you want to update for the module in the request body. This may include fields like `matiers`, `level`, and other relevant data.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:**\n        \n        - `{ \"message\": \"Module with id {moduleId} updated successfully...\" }` - The module was updated successfully.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Module not found\" }` - The specified module with the given ID does not exist in the database.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`PATCH /api/update-module/67890   Content-Type: application/json`\n\n`{   \"matiers\": [\"subjectId1\", \"subjectId2\"],   \"level\": [\"levelId1\", \"levelId2\"],   // Additional fields to update   }`\n\nThis request will update the module with the ID `67890` based on the provided data in the request body. The response will confirm whether the update was successful or return an appropriate error message."
 			},
 			"response": []
+		},
+		{
+			"name": "get-modules-with-pagination",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-modules-with-pagination/651c10883d4da66166d8b42d?page=0&size=1",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-modules-with-pagination",
+						"651c10883d4da66166d8b42d"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "0"
+						},
+						{
+							"key": "size",
+							"value": "1"
+						}
+					]
+				},
+				"description": "### Get Modules with Pagination\n\n**Endpoint:** `GET /api/get-modules-with-pagination/:facilityId`\n\nThis endpoint allows you to retrieve modules within a specific facility with pagination for easier navigation.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **URL Parameters:**\n    \n    - `facilityId` (string): The unique identifier of the facility for which you want to retrieve the modules.\n        \n- **Query Parameters:**\n    \n    - `page` (integer): The page number for pagination. Example: `1`.\n        \n    - `size` (integer): The number of modules to include per page. Example: `10`.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON array)\n        \n        - An array containing module objects within the specified facility based on the provided pagination parameters (`page` and `size`). Each module object includes information about the module, including its associated subjects, levels, specialities, and other relevant details.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:** `{ \"message\": \"Facility not found\" }` - If the provided `facilityId` is not a valid object ID or if it does not correspond to an existing facility.\n            \n    - **Status Code:** `200 OK`\n        \n        - **Response Body:** `[]` - If the `size` parameter is set to `0`, indicating an empty result.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\n`GET /api/get-modules-with-pagination/60f1e431be614c0c581c1285?page=1&size=10`\n\nThis request retrieves a page of modules within the facility with the specified ID (`60f1e431be614c0c581c1285`) with pagination. It includes 10 modules from page 1."
+			},
+			"response": []
 		}
 	]
 }

@@ -56,3 +56,28 @@ exports.getOneModule = async (req,res) =>{
         res.status(500).json({message:"Internal Server Error"})
     }
 }
+
+// --------------------------------------------------------------------
+exports.getModulesWithPagination = async(req,res,next) =>{
+     const page = parseInt(req.query.page);
+     const size = parseInt(req.query.size);
+     const {facilityId} = req.params;
+    try {
+        const facility = await Facility.findById(facilityId);
+        if(!facility){
+            return res.status(404).json({message:"Facility not found"})
+        }
+        if(size === 0){
+            return res.status(200).json([]);
+        }
+        const modules = await _Module.find({facilityId}).populate("subjectId levelId specialities")
+        .limit(size)
+        .skip(page)
+        return res.status(200).json(modules);
+        
+    } catch (error) {
+        console.log(error);
+        // If there was an error, return a 500 status code with an error message
+        res.status(500).json({message:"Internal Server Error"})
+    }
+}
