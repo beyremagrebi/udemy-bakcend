@@ -158,6 +158,46 @@
 				"description": "### Update Subject\n\n**Endpoint:** `PATCH /api/update-subject/:subjectId`\n\nThis endpoint allows you to update the details of a subject based on its unique identifier.\n\n#### Request\n\n- **Method:** `PATCH`\n    \n- **Path Parameters:**\n    \n    - `subjectId` (string, required): The unique identifier of the subject you want to update.\n        \n- **Request Body:** (JSON object)\n    \n    - The request body should contain the updated details of the subject, such as the associated module, specialities, departements, credit, and other properties you want to modify.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON object)\n        \n        - A JSON object with a success message indicating that the subject has been updated successfully.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `400 Bad Request`\n        \n        - **Response Body:** `{ \"message\": \"Invalid subject id\" }` - If the `subjectId` provided is not a valid identifier or does not exist in the system.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\n`PATCH /api/update-subject/60f1e431be614c0c581c1285`\n\nThis request updates the details of the subject with the ID `60f1e431be614c0c581c1285` by providing the updated properties in the request body.\n\n`{   \"name\": \"Module 2\",   \"specialities\": [\"Speciality Y\", \"Speciality Z\"],   \"departements\": [\"Department B\"],   \"credit\": 6   }`\n\nThis request updates the associated module, specialities, departements, and credit of the subject.\n\n#### Example Response\n\n`{   \"message\": \"Subject with id 60f1e431be614c0c581c1285 updated successfully...\"   }`\n\nThis response indicates that the subject has been updated successfully."
 			},
 			"response": []
+		},
+		{
+			"name": "get-subject-with-pagination",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MjUwNjY2LCJleHAiOjE2OTgyNTE1NjZ9.U297Tx9VPXVPndtN0CF1MAI2d3QlVVBS1N5ZzSakT-8",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-subjects-with-pagination/651c10883d4da66166d8b42d?page=0&size=1",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-subjects-with-pagination",
+						"651c10883d4da66166d8b42d"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "0"
+						},
+						{
+							"key": "size",
+							"value": "1"
+						}
+					]
+				},
+				"description": "### Get Subjects with Pagination\n\n**Endpoint:** `GET /api/get-subjects-with-pagination/:facilityId`\n\nThis endpoint allows you to retrieve subjects within a specific facility with pagination for easier navigation.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **URL Parameters:**\n    \n    - `facilityId` (string): The unique identifier of the facility for which you want to retrieve the subjects.\n        \n- **Query Parameters:**\n    \n    - `page` (integer): The page number for pagination. Example: `1`.\n        \n    - `size` (integer): The number of subjects to include per page. Example: `10`.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON array)\n        \n        - An array containing subject objects within the specified facility based on the provided pagination parameters (`page` and `size`). Each subject object includes information about the subject, its associated module, departements, specialities, and other relevant details.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:** `{ \"message\": \"Facility not found\" }` - If the provided `facilityId` is not a valid object ID or if it does not correspond to an existing facility.\n            \n    - **Status Code:** `200 OK`\n        \n        - **Response Body:** `[]` - If the `size` parameter is set to `0`, indicating an empty result.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\n`GET /api/get-subjects-with-pagination/60f1e431be614c0c581c1285?page=1&size=10`\n\nThis request retrieves a page of subjects within the facility with the specified ID (`60f1e431be614c0c581c1285`) with pagination. It includes 10 subjects from page 1."
+			},
+			"response": []
 		}
 	],
 	"auth": {
