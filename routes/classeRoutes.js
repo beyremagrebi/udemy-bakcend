@@ -7,15 +7,16 @@ const {
   addSubjectsToClasse,
   deleteClasseById,
   getClassesByClassroomId,
-  getClassesByDepartementId,
+  getClassesByFacilityId,
   getClassesBySearch,
   updateClasse,
   getClassesByLevel,
   addDepartementToClasse,
   addLevelToClasse,
   addSpecialityToClasse,
-  addStudentsToClasse
-  
+  addStudentsToClasse,
+  getClassesByPagination
+
 } = require("../controllers/resource-management/classe/index");
 const verifyToken = require("../middlewares/guardAuth.js");
 const { createClasses } = require("../controllers/resource-management/classe/addClasse");
@@ -27,8 +28,10 @@ router.post("/add-classes", verifyToken, createClasses);
 router.get(
   "/get-facility-classes/:facilityId",
   verifyToken,
-  getClassesByDepartementId
+  getClassesByFacilityId
 );
+// --------------------------------------------------------------------
+router.get("/get-classes-by-pagination/:facilityId",verifyToken, getClassesByPagination);
 
 router.get("/get-classe-by-id/:classeId", getClasseById);
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classId

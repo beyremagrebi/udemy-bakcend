@@ -40,28 +40,18 @@
 							"value": "651d5a4463e3b9a1ff6fc72f"
 						}
 					]
-				}
+				},
+				"description": "### Create Classes\n\n**Endpoint:** `POST /api/add-classes`\n\nThis endpoint allows you to create one or more classes within a facility.\n\n#### Request\n\n- **Method:** `POST`\n    \n- Example Request Body for Creating Two Classes:\n    \n    - The request body should be an array containing the details of the classes you want to create. Each class should include properties like name, abilityMaximum, year, level, specialitie, students, subjects, and optionally a departement.\n        \n\n`[   {   \"name\": \"Class A\",   \"abilityMaximum\": 30,   \"year\": 2023,   \"level\": \"Level 1\",   \"specialitie\": \"Speciality X\",   \"students\": [\"Student 1\", \"Student 2\"],   \"subjects\": [\"Subject 1\", \"Subject 2\"]   },   {   \"name\": \"Class B\",   \"abilityMaximum\": 25,   \"year\": 2023,   \"level\": \"Level 2\",   \"specialitie\": \"Speciality Y\",   \"students\": [\"Student 3\", \"Student 4\"],   \"subjects\": [\"Subject 2\", \"Subject 3\"],   \"departement\": \"Department A\"   }   ]`\n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `201 Created`\n        \n    - **Response Body:** (JSON array)\n        \n        - An array containing the created class objects. Each class object will include a unique identifier (classId) that you can use for future references.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `400 Bad Request`\n        \n        - **Response Body:** `{ \"message\": \"This name already used in Classe Model\" }` - If the provided class name already exists in the system.\n            \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:** `{ \"message\": \"Department should be exist\" }` - If the department specified for a class in a faculty-type facility does not exist.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n  \n\n#### Example Request\n\n`POST /api/add-classes`\n\nThis request creates two classes named \"Class A\" and \"Class B\" with their respective properties, including the level, speciality, students, subjects, and optionally a departement.\n\n#### Example Request Body\n\n`[   {   \"name\": \"Class A\",   \"abilityMaximum\": 30,   \"year\": 2023,   \"level\": \"Level 1\",   \"specialitie\": \"Speciality X\",   \"students\": [\"Student 1\", \"Student 2\"],   \"subjects\": [\"Subject 1\", \"Subject 2\"]   },   {   \"name\": \"Class B\",   \"abilityMaximum\": 25,   \"year\": 2023,   \"level\": \"Level 2\",   \"specialitie\": \"Speciality Y\",   \"students\": [\"Student 3\", \"Student 4\"],   \"subjects\": [\"Subject 2\", \"Subject 3\"],   \"departement\": \"Department A\"   }   ]`\n\nThis request creates two classes within the facility and specifies their properties."
 			},
 			"response": []
 		},
 		{
-			"name": "New Request",
+			"name": "get facility classes",
 			"request": {
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": ""
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "get enterprise classes",
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "http://127.0.0.1:4000/api/get-enterprise-classes/6475fb1dc36a95311eff4d16",
+					"raw": "http://127.0.0.1:4000/api/get-facility-classes/651c10883d4da66166d8b42d",
 					"protocol": "http",
 					"host": [
 						"127",
@@ -72,34 +62,11 @@
 					"port": "4000",
 					"path": [
 						"api",
-						"get-enterprise-classes",
-						"6475fb1dc36a95311eff4d16"
+						"get-facility-classes",
+						"651c10883d4da66166d8b42d"
 					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "New Request",
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "http://127.0.0.1:4000/api/get-classes-by-classroomId/6470d6adeb29475a4df09215",
-					"protocol": "http",
-					"host": [
-						"127",
-						"0",
-						"0",
-						"1"
-					],
-					"port": "4000",
-					"path": [
-						"api",
-						"get-classes-by-classroomId",
-						"6470d6adeb29475a4df09215"
-					]
-				}
+				},
+				"description": "### Get Classes by Facility ID\n\n**Endpoint:** `GET /api/get-facility-classes/:facilityId`\n\nThis endpoint allows you to retrieve all classes within a specific facility based on the facility's unique identifier.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **URL Parameters:**\n    \n    - `facilityId` (string): The unique identifier of the facility for which you want to retrieve the classes.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON array)\n        \n        - An array containing class objects within the specified facility. Each class object includes information about the class, including its name, ability maximum, year, level, departement (if applicable), specialitie, and other relevant details.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `400 Bad Request`\n        \n        - **Response Body:** `{ \"message\": \"Invalid facility id\" }` - If the provided `facilityId` is not a valid object ID or if it does not correspond to an existing facility.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\n`GET /api/get-facility-classes/60f1e431be614c0c581c1285`\n\nThis request retrieves all classes within the facility with the specified ID (`60f1e431be614c0c581c1285`)."
 			},
 			"response": []
 		},
@@ -302,6 +269,71 @@
 				"description": "### Add Students to Class\n\n**Endpoint:** `PATCH /api/add-students-to-classe/:classeId`\n\nThis endpoint allows you to add students to a class. It associates a list of students with a specific class (identified by `classeId`). You can also provide a list of students to remove from the class using the `studentsToDelete` array. This operation allows you to manage the students associated with the class.\n\n#### Request\n\n- **Method:** `POST`\n- **URL Parameters:**\n    - `classeId` (string, required): The unique identifier of the class to which you want to add or remove students.\n- **Request Body:**\n    - `students` (array of strings, required): A list of unique student IDs to add to the class.\n    - `studentsToDelete` (array of strings, optional): A list of unique student IDs to remove from the class.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n\n#### Example Request\n\n`PATCH /api/add-students-to-classe/:classeId Content-Type: application/json`\n\n`{   \"students\": [\"student1\", \"student2\"],   \"studentsToDelete\": [\"student3\", \"student4\"]   }`\n\nThis request will add \"student1\" and \"student2\" to the class with ID \"12345\" and remove \"student3\" and \"student4\" from the same class."
 			},
 			"response": []
+		},
+		{
+			"name": "get-classes-by-pagination",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://127.0.0.1:4000/api/get-classes-by-pagination/651c10883d4da66166d8b42d?page=1&size=3",
+					"protocol": "http",
+					"host": [
+						"127",
+						"0",
+						"0",
+						"1"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"get-classes-by-pagination",
+						"651c10883d4da66166d8b42d"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "1"
+						},
+						{
+							"key": "size",
+							"value": "3"
+						}
+					]
+				},
+				"description": "### Get Classes by Pagination\n\n**Endpoint:** `GET /api/get-classes-by-pagination/:facilityId`\n\nThis endpoint allows you to retrieve classes within a specific facility with pagination for easier navigation.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **URL Parameters:**\n    \n    - `facilityId` (string): The unique identifier of the facility for which you want to retrieve the classes.\n        \n- **Query Parameters:**\n    \n    - `page` (integer): The page number for pagination. Example: `1`.\n        \n    - `size` (integer): The number of classes to include per page. Example: `10`.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON array)\n        \n        - An array containing class objects within the specified facility based on the provided pagination parameters (`page` and `size`). Each class object includes information about the class, including its name, ability maximum, year, level, departement (if applicable), specialitie, and other relevant details.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:** `{ \"message\": \"Invalid facility id\" }` - If the provided `facilityId` is not a valid object ID or if it does not correspond to an existing facility.\n            \n    - **Status Code:** `200 OK`\n        \n        - **Response Body:** `[]` - If the `size` parameter is set to `0`, indicating an empty result.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\n`GET /api/GET /api/get-classes-by-pagination/60f1e431be614c0c581c1285?page=1&size=10`\n\nThis request retrieves a page of classes within the facility with the specified ID (`60f1e431be614c0c581c1285`) with pagination. It includes 10 classes from page 1."
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MjQ4MDY1LCJleHAiOjE2OTgyNDg5NjV9.v-Aj4zypFkKwdAvqboNj5-wlgGdYzx8qbza0cddFXLg",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
 		}
 	]
 }

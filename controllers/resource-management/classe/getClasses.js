@@ -11,7 +11,7 @@ const Departement = require('../../../models/Departement');
 const Facility = require("../../../models/Facility");
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-classes/:enterpriseId
-exports.getClassesByDepartementId = async (req, res, next) => {
+exports.getClassesByFacilityId = async (req, res, next) => {
     const {facilityId} = req.params
   
     try {
@@ -111,3 +111,28 @@ exports.getClassesByDepartementId = async (req, res, next) => {
     console.log(classroomId);
   };
   
+  exports.getClassesByPagination = async(req,res,next) =>{
+    const page = parseInt(req.query.page);
+    const size = parseInt(req.query.size);
+    const {facilityId} = req.params;
+    try {
+      // if the req.params.facilityId is not valid or if it does not exist in our documents of facilities...
+      if(!mongoose.isValidObjectId(facilityId) || !(await Facility.findById(facilityId))){
+        // return an 404 error
+        return res.status(404).json({message:"Invalid facility id"})
+      }
+      // if size is not valid
+      if(size === 0){
+        // return an empty array
+        return res.status(200).json([]);
+      }
+      // find the classes and limit them to the page count and the size count
+      const classes = await Classe.find({facilityId})
+      .limit(size)
+      .skip(page);
+      res.status(200).json(classes);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({message:"Internal server error"})
+    }
+  }
