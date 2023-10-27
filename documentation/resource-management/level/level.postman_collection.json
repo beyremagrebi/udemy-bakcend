@@ -31,13 +31,12 @@
 					}
 				},
 				"url": {
-					"raw": "{{LOCAL}}/api//add-level?facilityId=651c10883d4da66166d8b42d",
+					"raw": "{{LOCAL}}/api/add-level?facilityId=651c10883d4da66166d8b42d",
 					"host": [
 						"{{LOCAL}}"
 					],
 					"path": [
 						"api",
-						"",
 						"add-level"
 					],
 					"query": [
@@ -237,6 +236,46 @@
 					]
 				},
 				"description": "  \nCertainly! Here's a description for the function `deleteLevelById` that you can include in your Postman documentation:\n\n---\n\n### Delete Level by ID\n\n**Endpoint:** `DELETE /api/delete-level/:levelId`\n\nThis endpoint allows you to delete a specific level based on its unique identifier (`levelId`). The function will also remove associated references, such as classes, modules, and clear the level's own modules and classes arrays.\n\n#### Request\n\n- **Method:** `DELETE`\n    \n- **URL Parameters:**\n    \n    - `levelId` (string, required): The unique identifier of the level you want to delete.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:**\n        \n        - A success message indicating that the level has been deleted successfully.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Level not found\" }` - The specified level with the given `levelId` does not exist.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\nDELETE /api/levels/12345\n\n  \nCertainly! Here's a description for the function `deleteLevelById` that you can include in your Postman documentation:\n\n---\n\n### Delete Level by ID\n\n**Endpoint:** `DELETE /api/levels/:levelId`\n\nThis endpoint allows you to delete a specific level based on its unique identifier (`levelId`). The function will also remove associated references, such as classes, modules, and clear the level's own modules and classes arrays.\n\n#### Request\n\n- **Method:** `DELETE`\n    \n- **URL Parameters:**\n    \n    - `levelId` (string, required): The unique identifier of the level you want to delete.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:**\n        \n        - A success message indicating that the level has been deleted successfully.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Level not found\" }` - The specified level with the given `levelId` does not exist.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`DELETE /api/delete-level/12345   `\n\nThis request will delete the level with ID \"12345,\" including the removal of associated references."
+			},
+			"response": []
+		},
+		{
+			"name": "get-levels-with-pagination",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MjQ4ODA1LCJleHAiOjE2OTgyNDk3MDV9.ygcliSTFGWxIEvzMJeFeWr9maPc-B2A9nDgNzGCh0r8",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-levels-with-pagination/651c10883d4da66166d8b42d?page=0&size=1",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-levels-with-pagination",
+						"651c10883d4da66166d8b42d"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "0"
+						},
+						{
+							"key": "size",
+							"value": "1"
+						}
+					]
+				},
+				"description": "### Get Levels with Pagination\n\n**Endpoint:** `GET /api/get-levels-with-pagination/:facilityId`\n\nThis endpoint allows you to retrieve levels within a specific facility with pagination for easier navigation.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **URL Parameters:**\n    \n    - `facilityId` (string): The unique identifier of the facility for which you want to retrieve the levels.\n        \n- **Query Parameters:**\n    \n    - `page` (integer): The page number for pagination. Example: `1`.\n        \n    - `size` (integer): The number of levels to include per page. Example: `10`.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON array)\n        \n        - An array containing level objects within the specified facility based on the provided pagination parameters (`page` and `size`). Each level object includes information about the level, including its name, departement (if applicable), speciality, associated classes, and other relevant details.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:** `{ \"message\": \"Facility not found\" }` - If the provided `facilityId` is not a valid object ID or if it does not correspond to an existing facility.\n            \n    - **Status Code:** `200 OK`\n        \n        - **Response Body:** `[]` - If the `size` parameter is set to `0`, indicating an empty result.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\n`GET /api/get-levels-with-pagination/60f1e431be614c0c581c1285?page=1&size=10`\n\nThis request retrieves a page of levels within the facility with the specified ID (`60f1e431be614c0c581c1285`) with pagination. It includes 10 levels from page 1."
 			},
 			"response": []
 		}

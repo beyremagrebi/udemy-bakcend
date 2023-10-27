@@ -69,3 +69,22 @@ exports.getSpecialitieById = async (req,res) =>{
         return res.status(500).json({ message: "Internal Server Error" });
     }
 }
+
+exports.getSpecialitiesWithPagination = async(req,res,next) => {
+    const page = parseInt(req.query.page);
+    const size = parseInt(req.query.size);
+    const {facilityId} = req.params;
+    try {
+        const facility = await Facility.findById(facilityId);
+        if(!facility){
+            return res.status(404).json({message:"Facility not found"})
+        }
+        const specialities = await Speciality.find({facilityId}).populate("departementId modules")
+        .limit(size)
+        .skip(page);
+        res.status(200).json(specialities)
+    } catch(error){
+        console.log(error.message);
+        return res.status(500).json({message:"Internal Server Error"})
+    }
+}
