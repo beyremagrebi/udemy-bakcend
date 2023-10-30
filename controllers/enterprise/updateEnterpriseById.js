@@ -127,7 +127,12 @@ module.exports = async (req, res, next) => {
     const updatedFields = {
       ...company
     };
-
+    const logoUrlToDelete = updatedFields.logoUrlToDelete;
+    if(logoUrlToDelete){
+      deleteFiles(path.resolve("uploads",logoUrlToDelete));
+      enterprise.logoUrl = "default-enterprise-icon.jpg";
+      await enterprise.save();
+    }
     // if there is a new enterprise logo image file, DELETE THE OLD ONE...
     if (files && files['company.logo']) {
       deleteFiles([path.resolve("uploads", enterprise.logoUrl)]);
