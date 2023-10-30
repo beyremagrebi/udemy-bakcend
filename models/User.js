@@ -5,7 +5,7 @@ const userSchema = new Schema(
   {
     firstName: { type: String, required: true, minlength: 2, maxlength: 30 },
     lastName: { type: String, required: true, minlength: 2, maxlength: 30 },
-    gender: { type: String, enum: ["male", "female", "other"] },
+    gender: { type: String, enum: ["homme", "femme", "autre"] },
     birthday: { type: String },
     birthPlace: { type: String },
     email: { type: String, required: true, maxlength: 50 },
