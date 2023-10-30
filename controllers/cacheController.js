@@ -92,8 +92,8 @@ const inputValidation = async (req, res, next) => {
           .status(400)
           .json({
             message: "some field are invalid",
-            email: cache.has(email) ? `This email is already in use` : true,
-            serialNumber: cache.has(serialNumber) ? `This serial number is already in use` : true,
+            email: cache.has(email) ? `Ce email est déja utilise` : true,
+            serialNumber: cache.has(serialNumber) ? `Ce numéro de série est déja utilise` : true,
           });
       }
       return res.status(200).json({ message: "validation success" });
