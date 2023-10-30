@@ -38,7 +38,7 @@ const enterpriseSchema = new Schema({
     maxlength: 20,
   }, // matriculeFiscal
   active: { type: Boolean }, // active or not
-  paymentState: { type: String, default: "pending" }, // pending - paid - unpaid
+  paymentState: { type: String, default: "enAttente" }, // pending - paid - unpaid
   postCode: { type: String },
   country: { type: String },
   city: { type: String },
