@@ -102,7 +102,7 @@ exports.updateFacility = async(req,res) =>{
         res.status(200).json(updateFaciliti)
     } catch (error) {
         if(error.code === 11000){
-            return res.status(400).json({message:"Ce numéro de série de l'etablissement est déja utilise"})
+            return res.status(400).json({message:`Ce numéro de série : ${error.keyValue.serialNumber} de l'etablissement est déja utilise`})
           }
         res.status(500).json({message:error.message});
     }

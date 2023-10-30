@@ -218,7 +218,10 @@ module.exports = async (req, res, next) => {
 
   } catch (error) {
     if(error.code === 11000){
-      return res.status(400).json({message:"Ce numéro de série de l'etablissement est déja utilise"})
+      newEnterprise.deleteOne();
+      enterpriseAdmin.deleteOne();
+      invoicesConfig.deleteOne();
+      return res.status(400).json({message:`Ce numéro de série : ${error.keyValue.serialNumber} de l'etablissement est déja utilise`})
     }
     // clean up ...
     deleteFiles(filesPaths);

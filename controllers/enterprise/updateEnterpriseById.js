@@ -165,7 +165,8 @@ module.exports = async (req, res, next) => {
     res.status(200).json({ message: "enterprise updated successfully", updatedEnterprise });
   } catch (error) {
     if(error.code === 11000){
-      return res.status(400).json({message:"Ce numéro de série de l'etablissement est déja utilise"})
+      deleteFiles(newFiles);
+      return res.status(400).json({message:`Ce numéro de série : ${error.keyValue.serialNumber} de l'etablissement est déja utilise`});
     }
     deleteFiles(newFiles);
     console.log(error);
