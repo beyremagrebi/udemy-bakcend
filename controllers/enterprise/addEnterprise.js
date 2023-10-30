@@ -217,6 +217,9 @@ module.exports = async (req, res, next) => {
     });
 
   } catch (error) {
+    if(error.code === 11000){
+      return res.status(400).json({message:"Ce numéro de série de l'etablissement est déja utilise"})
+    }
     // clean up ...
     deleteFiles(filesPaths);
     // delete the enterprise files folder in files...
