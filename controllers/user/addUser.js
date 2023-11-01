@@ -313,6 +313,7 @@ exports.addResponsable = async (req, res, next) => {
     // If responsible type is B2C or B2B and students were provided, create student users
     if (responsableType === "B2C" || responsableType === "B2B") {
       const students = JSON.parse(req.body.students);
+      console.log("blabla",files['student.files']);
       if (!students || students.length === 0) {
         cacheUpdate("DELETE", [{ key: savedResponsable.email }]);
         await savedResponsable.deleteOne();
@@ -325,9 +326,13 @@ exports.addResponsable = async (req, res, next) => {
         // Loop through provided students and create new student users if email is not already in use
         await Promise.all(
           students.map(async(student,index) => {
-            console.log("hello student",index,student);
-            console.log("hello files name",files["studentImage"][index].filename);
-            
+            let studentsFiles;
+            if(student.filesName && student.filesName.length > 0 && files['student.files'] && files['student.files'].length > 0){ 
+              const fileName = files && files['student.files'] && files['student.files'].map(file=>file.originalname);
+              const ownedFiles = fileName.filter((file)=>student.filesName.includes(file));
+
+              studentsFiles = ownedFiles;
+            }
             const isStudentEmailExist = await User.findOne({
               email: student.email,
             });
@@ -345,7 +350,8 @@ exports.addResponsable = async (req, res, next) => {
                 plainPassword: plainPassword,
                 imageUrl: files && files['studentImage'] && files.studentImage[index]?.filename,
                 // imageUrl:student.studentImage.name,
-                files:files && files['student.files'] && files['student.files'].map(file=>file.filename),
+                files:files && files['student.files'] && files['student.files'].filter(file => studentsFiles.includes(file.originalname))
+                .map(file => file.filename),
                 enterprise: savedResponsable.enterprise,
                 responsable: savedResponsable._id, // Assign the ID of the responsible to the student
                 ...student,

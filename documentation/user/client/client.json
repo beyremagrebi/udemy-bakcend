@@ -1,0 +1,110 @@
+{
+	"info": {
+		"_postman_id": "d57d716c-4a70-499b-81b4-5c06caa879ac",
+		"name": "user",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "28302405"
+	},
+	"item": [
+		{
+			"name": "add-client",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4NzU3NzkxLCJleHAiOjE2OTg3NTg2OTF9.3Vs1qcrr6Deb97LA-69GZ5JdBTXV7AcSu2Q94SPsrTI",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "firstName",
+							"value": "aziz",
+							"type": "text"
+						},
+						{
+							"key": "lastName",
+							"value": "guennichi",
+							"type": "text"
+						},
+						{
+							"key": "email",
+							"value": "asqsaqddqsdaszdizsqdqadq@gmail.com",
+							"type": "text"
+						},
+						{
+							"key": "responsableType",
+							"value": "B2C",
+							"type": "text"
+						},
+						{
+							"key": "responsable.imageUrl",
+							"type": "file",
+							"src": "/home/speedy/Downloads/anonym.jpg"
+						},
+						{
+							"key": "responsable.files",
+							"type": "file",
+							"src": "/home/speedy/Downloads/tiktok-logo-white.png"
+						},
+						{
+							"key": "phoneNumber",
+							"value": "233223232323",
+							"type": "text"
+						},
+						{
+							"key": "students",
+							"value": "[\n  {\"firstName\":\"aziz\",\"lastName\":\"guennichi\",\"email\":\"aadzffsqffdqsdqs@gmail.com\",\"phoneNumber\":\"11221121221\",\"filesName\":[\"download.jpeg\"]},\n{\"firstName\":\"aziz\",\"lastName\":\"guennichi\",\"email\":\"bldadafgabla@gmail.com\",\"phoneNumber\":\"3232232323\",\"filesName\":[\"default-avatar-icon.jpg\"]}\n]",
+							"type": "text"
+						},
+						{
+							"key": "studentImage",
+							"type": "file",
+							"src": "/home/speedy/Downloads/loop.png"
+						},
+						{
+							"key": "studentImage",
+							"type": "file",
+							"src": "/home/speedy/Downloads/mobile-case.png"
+						},
+						{
+							"key": "student.files",
+							"type": "file",
+							"src": "/home/speedy/Downloads/download.jpeg"
+						},
+						{
+							"key": "student.files",
+							"type": "file",
+							"src": "/home/speedy/Downloads/default-avatar-icon.jpg"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/add-responsable?facility=651c10883d4da66166d8b42d",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"add-responsable"
+					],
+					"query": [
+						{
+							"key": "facility",
+							"value": "651c10883d4da66166d8b42d"
+						}
+					]
+				},
+				"description": "### Add a Responsable User\n\n**Endpoint:** `POST /api/add-responsable`\n\nThis endpoint allows you to add a responsible user to your platform. You can provide information about the responsible user, such as first name, last name, email, responsible type, and additional user-specific data. The endpoint also supports adding students under the responsible user.\n\n#### Request\n\n- **Method:** `POST`\n- **Request Body:** JSON object containing the following fields:\n    - `firstName` (string): The first name of the responsible user.\n    - `lastName` (string): The last name of the responsible user.\n    - `email` (string): The email address of the responsible user.\n    - `responsableType` (string): The type of the responsible user (e.g., \"B2C\" or \"B2B\").\n    - `codeResponsable` (string, optional): An optional code for the responsible user.\n    - `...user` (object): Additional user-specific data.\n    - `students` (string, optional): A JSON array of student data to be associated with the responsible user. Each student data object should contain the student's first name, last name, and email.\n- **Query Parameters:**\n    - `facility` (string, optional): The facility ID to which the responsible user belongs. Required if the user adding the responsible is a \"company-admin.\"\n- **Form Data (Multi-part Form):**\n    - You can upload files along with the request to store user images and other files. These files include:\n        - `responsable.imageUrl`: Responsible user's image.\n        - `responsable.files`: Files associated with the responsible user.\n        - `studentImage`: Images for the students (if any).\n        - `student.files`: Files for the students (if any).\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `201 Created`\n    - **Response Body:** (JSON object)\n        - Information about the created responsible user. The response includes details such as the user's first and last name, email, and any associated students if provided.\n- **Error Responses:**\n    - **Status Code:** `400 Bad Request`\n        - **Response Body:** (JSON object)\n            - `{ \"message\": \"Invalid coporation\" }` - If the `coporationName` and `coporationSerialNumber` are not provided for a \"B2B\" responsible user.\n            - `{ \"message\": \"no students provided\" }` - If no students are provided for a \"B2C\" or \"B2B\" responsible user.\n            - `{ \"message\": \"Emails already used: [existingEmails]\" }` - If one or more student emails already exist in the system.\n            - `{ \"message\": \"Invalid Code\" }` - If the provided `codeResponsable` is invalid.\n            - `{ \"message\": \"dublicate inputs\", \"email\": \"email\" }` - If the provided email already exists in the system.\n            - `{ \"message\": \"facilityId is required\" }` - If the `facility` query parameter is missing.\n    - **Status Code:** `404 Not Found`\n        - **Response Body:** `{ \"message\": \"facility not found\" }` - If the provided facility ID is not found in the system.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:** `{ \"message\": \"Internal Server Error\", \"error\": \"error details\" }` - If an internal server error occurs during the request.\n\n#### Example Request\n\n`POST /api/add-responsable?facility=60f1e431be614c0c581c1285 Content-Type: multipart/form-data`\n\n`Body:`\n\n- `firstName: Aziz`\n- `lastName: Guennichi`\n- `email:` [<code>aziz.guennichi@example.com</code>](https://mailto:alice.johnson@example.com)\n- `responsableType: B2C`\n- `students: [ { \"firstName\": \"Student1\", \"lastName\": \"Smith\", \"email\": \"`[<code>student1@example.com</code>](https://mailto:student1@example.com)`\" }, { \"firstName\": \"Student2\", \"lastName\": \"Doe\", \"email\": \"`[<code>student2@example.com</code>](https://mailto:student2@example.com)`\" } ]`\n- `studentImage: [student1_image.png, student2_image.png]`\n- `student.files: [student1_file.pdf, student2_file.pdf]`\n- `responsable.imageUrl: responsable_image.png`\n- `responsable.files: [responsable_file.pdf]`\n    \n\nThis request adds a responsible user named Aziz Guennichi, associated with two students: Student1 and Student2. It includes images and files for both students and the responsible user.\n\n#### Example Response\n\n`{ \"firstName\": \"Aziz\", \"lastName\": \"Guennichi\", \"email\": \"`[<code>aziz.guennichi@example.com</code>](https://mailto:alice.johnson@example.com)`\", \"responsableType\": \"B2C\", \"students\": [ { \"firstName\": \"Student1\", \"lastName\": \"Smith\", \"email\": \"`[<code>student1@example.com</code>](https://mailto:student1@example.com)`\" }, { \"firstName\": \"Student2\", \"lastName\": \"Doe\", \"email\": \"`[<code>student2@example.com</code>](https://mailto:student2@example.com)`\" } } }`\n\nThis response provides information about the created responsible user and the associated students."
+			},
+			"response": []
+		}
+	]
+}
