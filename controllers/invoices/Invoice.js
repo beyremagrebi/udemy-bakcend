@@ -52,6 +52,7 @@ class Invoice {
         break;
       }
 
+      // important note: when we calculate the totals of each purchase w do not round theme, we round the totals of the list of all purchases
       const totalPrice = purshe.unitPriceHT * purshe.quantity;
       const discountAmount = (purshe.discount / 100) * totalPrice;
 
