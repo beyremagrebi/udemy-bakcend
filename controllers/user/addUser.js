@@ -850,7 +850,7 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
       facilityId = userLogged.facility;
     }
     // Retrieve the students and responsable id from the request
-    const students = Array.isArray(req.body) ? req.body : req.body.students;
+    const students = JSON.parse(req.body.students);
     const { responsableId } = req.params;
     // Find the responsable user by id
     const responsable = await User.findById(responsableId);
@@ -867,9 +867,15 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
     const studentObjects = [];
 
     // Iterate over each student
-    for (const student of students) {
+    for (const [index, student] of students.entries()) {
+      let studentsFiles;
+      if(student.filesName && student.filesName.length > 0 && files['student.files'] && files['student.files'].length > 0){
+        const fileName = files && files['student.files'] && files['student.files'].map(file=>file.originalname);
+        const ownedFiles = fileName.filter((file)=>student.filesName.includes(file));
+        studentsFiles = ownedFiles;
+      }
       const { firstName, lastName, email } = student;
-
+      console.log(index,student);
       // Generate a new hashed password and plain password for the student
       const { hashedPassword, plainPassword } = generatePasswordHashed(8, 50);
 
@@ -880,8 +886,9 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
         lastName,
         email,
         role: "student",
-        imageUrl:files && files['student.imageUrl'] && files['student.imageUrl'][0].filename,
-        files:files && files['student.files'] && files['student.files'].map(file=>file.filename),
+        imageUrl:files && files['student.imageUrl'] && files['student.imageUrl'][index].filename,
+        files:files && files['student.files'] && files['student.files'].filter(file=>studentsFiles.includes(file.originalname))
+        .map(file=>file.filename),
         // password: hashedPassword,
         password:"",
         // plainPassword: plainPassword,

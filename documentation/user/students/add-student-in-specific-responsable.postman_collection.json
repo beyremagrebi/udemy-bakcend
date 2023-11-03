@@ -1,0 +1,76 @@
+{
+	"info": {
+		"_postman_id": "4e1bdbba-fd3f-4eca-932f-069204f43a4c",
+		"name": "add-student-in-specific-responsable",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "28302405"
+	},
+	"item": [
+		{
+			"name": "add-student-in-specific-responsable",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk5MDAxMzIzLCJleHAiOjE2OTkwMDIyMjN9.NdZWaUXM2qCyTWAvEzQqXW0hyznfdDLqKsRVr11Nbho",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "students",
+							"value": "[\n  {\"firstName\":\"aziz\",\"lastName\":\"guennichi\",\"email\":\"thisdisFirst@gmail.com\",\"phoneNumber\":\"11221121221\",\"filesName\":[\"tiktok-logo-small.png\"]},\n{\"firstName\":\"aziz\",\"lastName\":\"guennichi\",\"email\":\"aaddsqda@gmail.com\",\"phoneNumber\":\"3232232323\",\"filesName\":[\"loop.png\"]}\n]",
+							"type": "text"
+						},
+						{
+							"key": "student.imageUrl",
+							"type": "file",
+							"src": "/home/speedy/Downloads/logo (1).svg"
+						},
+						{
+							"key": "student.imageUrl",
+							"type": "file",
+							"src": "/home/speedy/Downloads/mobile-case.png"
+						},
+						{
+							"key": "student.files",
+							"type": "file",
+							"src": "/home/speedy/Downloads/tiktok-logo-small.png"
+						},
+						{
+							"key": "student.files",
+							"type": "file",
+							"src": "/home/speedy/Downloads/loop.png"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/add-student-in-specific-responsable/6540fca9d6757ea93e99cd29?facility=651c10883d4da66166d8b42d",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"add-student-in-specific-responsable",
+						"6540fca9d6757ea93e99cd29"
+					],
+					"query": [
+						{
+							"key": "facility",
+							"value": "651c10883d4da66166d8b42d"
+						}
+					]
+				},
+				"description": "### Add Students to a Specific Responsible User\n\n**Endpoint:** `POST /api/add-student-in-specific-responsable/:responsableId`\n\nThis endpoint allows you to add students to a specific responsible user. You can provide a list of student details, including first name, last name, email, and additional user-specific data. The students will be associated with the specified responsible user.\n\n#### Request\n\n- **Method:** `POST`\n- **Request Body:** JSON object containing the following fields:\n    - `students` (array): An array of student data objects. Each student object should include the following fields:\n        - `firstName` (string): The first name of the student.\n        - `lastName` (string): The last name of the student.\n        - `email` (string): The email address of the student.\n        - Additional user-specific data.\n- **Query Parameters:**\n    - `facilityId` (string, optional): The facility ID to which the students will be added. Required if the user adding the students is a \"company-admin.\"\n- **Form Data (Multi-part Form):**\n    - You can upload files along with the request to store user images and other files. These files include:\n        - `student.imageUrl`: Images for the students.\n        - `student.files`: Files for the students.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `201 Created`\n    - **Response Body:** (JSON array)\n        - An array containing information about the created student users. Each object in the array includes details such as the user's first and last name, email, and any additional user-specific data.\n- **Error Responses:**\n    - **Status Code:** `400 Bad Request`\n        - **Response Body:** (JSON object)\n            - `{ \"message\": \"dublicate inputs\", \"email\": \"email\" }` - If one or more student emails already exist in the system.\n    - **Status Code:** `404 Not Found`\n        - **Response Body:** `{ \"message\": \"Responsable not found\" }` - If the specified responsible user (by `responsableId`) is not found.\n        - **Response Body:** `{ \"message\": \"Facility not found\" }` - If the specified facility ID (by `facilityId`) is not found.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:** `{ \"message\": \"Internal Server Error\", \"error\": \"error details\" }` - If an internal server error occurs during the request.\n\n#### Example Request\n\n`POST /api/add-students/60f1e431be614c0c581c1285?facilityId=60f1e431be614c0c581c1285 Content-Type: multipart/form-data`\n\n`Body:`\n\n- `students: [ { \"firstName\": \"Student1\", \"lastName\": \"Smith\", \"email\": \"`[<code>student1@example.com</code>](https://mailto:student1@example.com)`\" }, { \"firstName\": \"Student2\", \"lastName\": \"Doe\", \"email\": \"`[<code>student2@example.com</code>](https://mailto:student2@example.com)`\" } ]`\n- `student.imageUrl: [student1_image.png, student2_image.png]`\n- `student.files: [student1_file.pdf, student2_file.pdf]`\n    \n\nThis request adds two student users to the specified responsible user with the ID `60f1e431be614c0c581c1285`. It includes images and files for both students."
+			},
+			"response": []
+		}
+	]
+}

@@ -65,7 +65,7 @@ router.post(
 router.post(
   "/add-student-in-specific-responsable/:responsableId",
   verifyToken,
-  upload.fields([{name:"student.imageUrl",maxCount:1},{name:"student.files",maxCount:15}]),
+  upload.fields([{name:"student.imageUrl"},{name:"student.files"}]),
   addStudentInSpeceficResponsable
 );
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
