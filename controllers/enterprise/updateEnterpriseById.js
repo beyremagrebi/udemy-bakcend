@@ -127,7 +127,12 @@ module.exports = async (req, res, next) => {
     const updatedFields = {
       ...company
     };
-
+    const logoUrlToDelete = updatedFields.logoUrlToDelete;
+    if(logoUrlToDelete){
+      deleteFiles(path.resolve("uploads",logoUrlToDelete));
+      enterprise.logoUrl = "default-enterprise-icon.jpg";
+      await enterprise.save();
+    }
     // if there is a new enterprise logo image file, DELETE THE OLD ONE...
     if (files && files['company.logo']) {
       deleteFiles([path.resolve("uploads", enterprise.logoUrl)]);
@@ -159,6 +164,10 @@ module.exports = async (req, res, next) => {
 
     res.status(200).json({ message: "enterprise updated successfully", updatedEnterprise });
   } catch (error) {
+    if(error.code === 11000){
+      deleteFiles(newFiles);
+      return res.status(400).json({message:`Ce numéro de série : ${error.keyValue.serialNumber} de l'etablissement est déja utilise`});
+    }
     deleteFiles(newFiles);
     console.log(error);
     return res.status(500).json({ message: "Internal server error" });

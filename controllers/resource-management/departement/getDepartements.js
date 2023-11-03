@@ -58,7 +58,7 @@ exports.getAllDepartments = async (req, res, next) => {
       }
      
      if(size === 0) {
-      res.status(200).json([]);
+      return res.status(200).json([]);
      }
      const departements = await Departement.find({facility:facilityId})
      .limit(size)

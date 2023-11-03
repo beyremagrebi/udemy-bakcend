@@ -38,23 +38,30 @@ async function removeLevelReferences(levelId) {
 exports.deleteLevelReferences = async(req,res,next) =>  {
     const {id} = req.params;
     try {
+        // Find the level by its ID
         const level = await Level.findById(id);
+        // If the level is not found, return a 404 response
         if(!level){
             return res.status(404).json({message:"Level not found"})
         }
+         // Remove the level reference from all associated classes
         for(const classe of level.classes){
             const cls = await Classe.findOne({_id:classe});
             cls.level = null;
             await cls.save();
         }
+        // Clear the modules and classes arrays in the level
         level.modules = [];
         level.classes = [];
         await level.save();
-
+         // Remove the levelId field from all associated modules
         await _Module.updateMany({ levelId: id }, { $unset: { levelId: id } });
+        // Remove the level field from all associated classes
         await Classe.updateMany({ level: id }, { $unset: { level: id } });
+         // Return a 200 response with a success message
         res.status(200).json({message:"Level References removed successfully"})
     } catch (error) {
+        // If an error occurs, log the error and return a 500 response
        console.log(error);
        res.status(500).json({message:"Something went wrong"})
     }

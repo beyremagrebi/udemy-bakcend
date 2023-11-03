@@ -37,7 +37,8 @@ const {
   getUsers,
   getUsersByRole,
   getOneUser,
-  resetPasswordVerification
+  resetPasswordVerification,
+  getStudentsWithoutClasse
 } = require("../controllers/user/index");
 const { upload } = require("../utils/multer");
 const User = require("../models/User");
@@ -70,7 +71,7 @@ router.post(
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 router.post("/add-responsable",
 verifyToken,
-upload.fields([{name:'responsable.imageUrl',maxCount:1},{name:'responsable.files',maxCount:15},{name:"studentImage"},{name:"student.files",maxCount:15}]),
+upload.fields([{name:'responsable.imageUrl',maxCount:1},{name:'responsable.files',maxCount:15},{name:"studentImage"},{name:"student.files"}]),
 addResponsable);
 
 // change etat
@@ -94,7 +95,9 @@ router.get("/get-responsable-by-type/:facilityId", getResponsableByType);//chang
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
 router.get("/facility/:facilityId/users", getUsers);// changed
+// ----------------------------------------------------------------------------------------------------------------
 
+router.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse);// new
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
 router.patch(
   "/userUpdate/:userId",

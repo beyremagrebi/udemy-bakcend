@@ -1,0 +1,326 @@
+{
+	"info": {
+		"_postman_id": "91e8e0ab-06fb-4786-8cee-75a53f8c7fa9",
+		"name": "speciality",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "28302405"
+	},
+	"item": [
+		{
+			"name": "add-speciality",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDY1Nzk5LCJleHAiOjE2OTgwNjY2OTl9.SpZ6uvHmQimLN8BYiWArGCPjxCsLGaUnqAG2o8KHgUY",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "[\n    {\n        \"name\":\"this is the first with postman\",\n        \"departementId\":\"6527b3a1cada1aec4fc0fb84\"\n    }\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/add-specialities?facilityId=651c10883d4da66166d8b42d",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"add-specialities"
+					],
+					"query": [
+						{
+							"key": "facilityId",
+							"value": "651c10883d4da66166d8b42d"
+						}
+					]
+				},
+				"description": "### Add Specialities\n\n**Endpoint:** `POST /api/add/specialities`\n\nThis endpoint allows you to add new specialities to a facility. Specialities are academic or professional fields of study within a department.\n\n#### Request\n\n- **Method:** `POST`\n- **Query Parameters:** (required for company-admin users)\n    - `facilityId` (string): The unique identifier of the facility where specialities will be added.\n- **Request Headers:**\n    - `Authorization` (string, required): User authentication token to verify user identity.\n- **Request Body:** (JSON object, required)\n    - `specialities` (array, required): An array of speciality objects to be added. Each object should contain the following fields:\n        - `name` (string, required): The name of the speciality.\n        - `departementId` (string): The ID of the department to which the speciality belongs.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `201 Created`\n    - **Response Body:** (JSON object)\n        - The response will contain an array of the newly created specialities, including their unique identifiers and details.\n- **Error Responses:**\n    - **Status Code:** `400 Bad Request`\n        - **Response Body:**\n            - `{ \"message\": \"FacilityId is required\" }` - If the `facilityId` query parameter is not provided for company-admin users.\n            - `{ \"message\": \"FacilityId does not match any of the user's facilities\" }` - If the provided `facilityId` does not match any of the facilities owned by the user.\n            - `{ \"message\": \"Departement not found\" }` - If the facility type is \"faculty\" and the specified department is not found.\n    - **Status Code:** `403 Forbidden`\n        - **Response Body:**\n            - `{ \"message\": \"You should be logged in\" }` - If the request is made without a valid user authentication token.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:**\n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`POST /api/add-specialities?facilityId=12345 Authorization: Bearer your_auth_token Content-Type: application/json`\n\n`{ \"specialities\": [ { \"name\": \"Speciality 1\", \"departementId\": \"67890\"}, { \"name\": \"Speciality 2\", \"departementId\": \"67891\", } // Additional speciality objects ] }`\n\nThis request allows you to add new specialities to the facility with the ID `12345`. Make sure to include a valid user authentication token in the request headers. The response will confirm the successful addition of the specialities."
+			},
+			"response": []
+		},
+		{
+			"name": "get-all-specialities",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDY2MTg1LCJleHAiOjE2OTgwNjcwODV9.wblorVYxrZ9WBcSc6LEOfBZYh36AKAOJUU1o1-Yctpo",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-facility-specialities/651c10883d4da66166d8b42d",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-facility-specialities",
+						"651c10883d4da66166d8b42d"
+					]
+				},
+				"description": "### Get All Specialities\n\n**Endpoint:** `GET /api/get-facility-specialities`\n\nThis endpoint allows you to retrieve a list of specialities associated with a specific facility.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **Path Parameters:**\n    \n    - `facilityId` (string): The unique identifier of the facility for which you want to retrieve specialities.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON object)\n        \n        - The response contains an array of speciality objects associated with the specified facility. Each speciality object includes details such as its unique identifier, name, department, and modules.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Facility not found\" }` - If the facility with the specified ID is not found.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`GET /api/get-facility-specialities/12345`\n\nThis request retrieves a list of specialities associated with the facility with the ID `12345`. The response will include details about each speciality, including their unique identifiers, names, departments, and modules."
+			},
+			"response": []
+		},
+		{
+			"name": "get-specaility-with-departement",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDY2NTU5LCJleHAiOjE2OTgwNjc0NTl9.QPghYnIPQdfVBLeqKYkZ6aUXkBGpJsBlm-X9heTjoAg",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-departement-speciality/6526879f1b5d686ffb2adb85",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-departement-speciality",
+						"6526879f1b5d686ffb2adb85"
+					]
+				},
+				"description": "### Get Specialities by Department ID\n\n**Endpoint:** `GET /api/get-departement-speciality`\n\nThis endpoint allows you to retrieve a list of specialities associated with a specific department based on its unique identifier.\n\n#### Request\n\n- **Method:** `GET`\n- **Path Parameters:**\n    - `departmentId` (string): The unique identifier of the department for which you want to retrieve associated specialities.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:** (JSON object)\n        - The response contains an array of speciality objects that are associated with the specified department. Each speciality object includes details such as its unique identifier, name, and any related modules.\n- **Error Responses:**\n    - **Status Code:** `404 Not Found`\n        - **Response Body:**\n            - `{ \"message\": \"Department not found\" }` - If the department with the specified ID is not found or the `departmentId` provided is not a valid ObjectId.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:**\n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`GET /api/get-departement-speciality/60f1e431be614c0c581c1285`\n\nThis request retrieves a list of specialities associated with the department with the ID `60f1e431be614c0c581c1285`. The response will include details about each speciality, including their unique identifiers, names, and any related modules."
+			},
+			"response": []
+		},
+		{
+			"name": "get-one-speciality",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-speciality/6529166720df0bf6311a3227",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-speciality",
+						"6529166720df0bf6311a3227"
+					]
+				},
+				"description": "### Get Speciality by ID\n\n**Endpoint:** `GET /api/get-speciality/:specialitiId`\n\nThis endpoint allows you to retrieve details of a specific speciality by providing its unique identifier.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **Path Parameters:**\n    \n    - `specialitiId` (string): The unique identifier of the speciality you want to retrieve.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON object)\n        \n        - The response contains detailed information about the speciality, including its unique identifier, name, associated modules, and any related classes.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Speciality not found\" }` - If the speciality with the specified ID is not found in the database.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`GET /api/get-speciality/60f1e431be614c0c581c1285`\n\nThis request retrieves detailed information about the speciality with the ID `60f1e431be614c0c581c1285`. The response includes data such as the speciality's name, associated modules, and related classes."
+			},
+			"response": []
+		},
+		{
+			"name": "update-speciality",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDY3NDgzLCJleHAiOjE2OTgwNjgzODN9.H31VMnCMkxiZXylYYjVNVasJ75zTZ4k61gmvwGkYcYU",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\":\"this is the first update with postman\",\n    \"departementId\":\"64f9e100ac55d3add8ca75c1\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/update-speciality/65366d95f66b4902a44fb2c2",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"update-speciality",
+						"65366d95f66b4902a44fb2c2"
+					]
+				},
+				"description": "### Update Speciality by ID\n\n**Endpoint:** `PATCH /api/update-speciality/:specialityId`\n\nThis endpoint allows you to update the details of a specific speciality by providing its unique identifier.\n\n#### Request\n\n- **Method:** `PATCH`\n    \n- **Path Parameters:**\n    \n    - `specialityId` (string): The unique identifier of the speciality you want to update.\n        \n- **Request Body:** (JSON object)\n    \n    - You can provide a JSON object in the request body to specify the updated details of the speciality. You can modify properties such as the speciality's name, associated departement, or other relevant information.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON object)\n        \n        - The response confirms that the speciality has been successfully updated. It includes a message indicating the success and the updated data for the speciality.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Speciality not found\" }` - If the speciality with the specified ID is not found in the database.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`PATCH /api/update-speciality/60f1e431be614c0c581c1285   {   \"name\": \"Updated Speciality Name\",   \"departementId\": \"60f1e431be614c0c581c1286\"   }`\n\nThis request updates the speciality with the ID `60f1e431be614c0c581c1285`. It changes the name of the speciality and associates it with a different departement. The response confirms that the speciality has been updated successfully."
+			},
+			"response": []
+		},
+		{
+			"name": "check-references",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": ""
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/check-speciality-references/65366d95f66b4902a44fb2c2",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"check-speciality-references",
+						"65366d95f66b4902a44fb2c2"
+					]
+				},
+				"description": "### Check Speciality References\n\n**Endpoint:** `POST /api/check-speciality-references/:id`\n\nThis endpoint allows you to check if a specific speciality has references or associations with other entities. It's useful for verifying if it's safe to delete the speciality.\n\n#### Request\n\n- **Method:** `POST`\n- **Path Parameters:**\n    - `id` (string): The unique identifier of the speciality you want to check for references.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:** (JSON object)\n        - The response indicates whether the speciality has references or not. If there are classes associated with the speciality, it returns a message confirming that the speciality has classes. If there are no references, it returns a message stating that the speciality is ready to be deleted.\n- **Error Responses:**\n    - **Status Code:** `404 Not Found`\n        - **Response Body:**\n            - `{ \"message\": \"Speciality not found\" }` - If the speciality with the specified ID is not found in the database.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:**\n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`POST /api/check-speciality-references/2837347474767474`\n\nThis request checks the references of the speciality with the ID `2837347474767474`. The response indicates whether the speciality has classes (references) or is ready to be deleted."
+			},
+			"response": []
+		},
+		{
+			"name": "delete-references",
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/delete-speciality-references/65366d95f66b4902a44fb2c2",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"delete-speciality-references",
+						"65366d95f66b4902a44fb2c2"
+					]
+				},
+				"description": "### Delete Speciality References\n\n**Endpoint:** `PATCH /api/delete-speciality-references/:id`\n\nThis endpoint allows you to delete references or associations of a specific speciality with other entities, such as classes, modules, and subjects. This operation is useful when you want to remove a speciality from the system.\n\n#### Request\n\n- **Method:** `PATCH`\n    \n- **Path Parameters:**\n    \n    - `id` (string): The unique identifier of the speciality for which you want to delete references.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON object)\n        \n        - The response confirms that the references of the speciality have been successfully removed.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Speciality not found\" }` - If the speciality with the specified ID is not found in the database.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`PATCH /api/delete-speciality-references/60f1e431be614c0c581c1285`\n\nThis request deletes the references of the speciality with the ID `60f1e431be614c0c581c1285`. The references include clearing associated classes and subjects, and removing the speciality from modules."
+			},
+			"response": []
+		},
+		{
+			"name": "delete-speciality",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDY4MTA2LCJleHAiOjE2OTgwNjkwMDZ9.0w6D2yHW5ttvctd1x8HaEB2tJZdc2f5IoRFPl0UagLc",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/delete-speciality/65366d95f66b4902a44fb2c2",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"delete-speciality",
+						"65366d95f66b4902a44fb2c2"
+					]
+				},
+				"description": "### Delete Speciality by ID\n\n**Endpoint:** `DELETE /api/delete-speciality/:specialitiId`\n\nThis endpoint allows you to delete a specific speciality from the system. Deleting a speciality will also remove its associated references, such as classes, modules, and subjects.\n\n#### Request\n\n- **Method:** `DELETE`\n    \n- **Path Parameters:**\n    \n    - `specialitiId` (string): The unique identifier of the speciality you want to delete.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON object)\n        \n        - The response confirms that the speciality has been successfully deleted along with its references.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Speciality not found\" }` - If the speciality with the specified ID is not found in the database.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`DELETE /api/delete-speciality/60f1e431be614c0c581c1285`\n\nThis request deletes the speciality with the ID `60f1e431be614c0c581c1285` and all of its associated references, including classes, modules, and subjects."
+			},
+			"response": []
+		},
+		{
+			"name": "get-specialities-with-pagination",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MjUwMjA1LCJleHAiOjE2OTgyNTExMDV9.2karRO0AVhZxx5yx1e0EgCrWf3ZG2WXeFduoaHotqcQ",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-specialities-with-pagination/651c10883d4da66166d8b42d?page=0&size=1",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-specialities-with-pagination",
+						"651c10883d4da66166d8b42d"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "0"
+						},
+						{
+							"key": "size",
+							"value": "1"
+						}
+					]
+				},
+				"description": "### Get Specialities with Pagination\n\n**Endpoint:** `GET /api/get-specialities-with-pagination/:facilityId`\n\nThis endpoint allows you to retrieve specialities within a specific facility with pagination for easier navigation.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **URL Parameters:**\n    \n    - `facilityId` (string): The unique identifier of the facility for which you want to retrieve the specialities.\n        \n- **Query Parameters:**\n    \n    - `page` (integer): The page number for pagination. Example: `1`.\n        \n    - `size` (integer): The number of specialities to include per page. Example: `10`.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON array)\n        \n        - An array containing speciality objects within the specified facility based on the provided pagination parameters (`page` and `size`). Each speciality object includes information about the speciality, its associated departement, modules, and other relevant details.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:** `{ \"message\": \"Facility not found\" }` - If the provided `facilityId` is not a valid object ID or if it does not correspond to an existing facility.\n            \n    - **Status Code:** `200 OK`\n        \n        - **Response Body:** `[]` - If the `size` parameter is set to `0`, indicating an empty result.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\n`GET /api/get-specialities-with-pagination/60f1e431be614c0c581c1285?page=1&size=10`\n\nThis request retrieves a page of specialities within the facility with the specified ID (`60f1e431be614c0c581c1285`) with pagination. It includes 10 specialities from page 1."
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDY2NTU5LCJleHAiOjE2OTgwNjc0NTl9.QPghYnIPQdfVBLeqKYkZ6aUXkBGpJsBlm-X9heTjoAg",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}

@@ -40,7 +40,7 @@ exports.getSubjectById = async (req, res, next) => {
   
   
   //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-subjects/:enterpriseId
-  exports.getEnterpriseSubjects = async (req, res, next) => {
+  exports.getFacilitySubjects = async (req, res, next) => {
     
     const {facilityId} = req.params;
   
@@ -88,3 +88,27 @@ exports.getSubjectById = async (req, res, next) => {
       res.status(500).json({ message: 'An error occurred' });
     }
   };
+
+  exports.getSubjectsWithPagination = async(req,res,next) =>{
+    const {facilityId} = req.params;
+    const page = parseInt(req.query.page);
+    const size = parseInt(req.query.size);
+    try {
+      if(!mongoose.isValidObjectId(facilityId) || !(await Facility.findById(facilityId))) {
+        // if the sent id is not valid or if it does not exist in our documents of entreprises...
+        return res.status(400).json({message: 'invalid facility id'});
+      }
+      if(size === 0){
+        return res.status(200).json([]);
+      }
+      const matieres = await Subject.find({ facilityId })
+      .populate("module departements specialities")
+      .limit(size)
+      .skip(page);
+      res.status(200).json(matieres);
+      
+    } catch (error) {
+      console.error(error.message);
+      res.status(500).json({ message: 'An error occurred' });
+    }
+  }

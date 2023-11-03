@@ -1,0 +1,203 @@
+{
+	"info": {
+		"_postman_id": "82d10859-786b-4512-8259-1313ea5294e9",
+		"name": "module",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "28302405"
+	},
+	"item": [
+		{
+			"name": "add-module",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDU3MzM1LCJleHAiOjE2OTgwNTgyMzV9.jivFnxsroWM8Ncz0kZo2UAVD3IjzPOm8ppBJoNgN2VM",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "[\n    {\n    \"name\":\"this is the first with postman\",\n    \"matiers\":[\"652d35dcea202b9246360caa\"],\n    \"levels\":[\"653628af188d228df7786b65\"],\n    \"type\":\"TP\"\n}\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/add-modules?facilityId=651c10883d4da66166d8b42d",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"add-modules"
+					],
+					"query": [
+						{
+							"key": "facilityId",
+							"value": "651c10883d4da66166d8b42d"
+						}
+					]
+				},
+				"description": "### Create Modules\n\n**Endpoint:** `POST /api/add-modules`\n\nThis endpoint allows you to create multiple modules within a facility. Modules can be associated with specific levels, departments, specialities, and classes.\n\n#### Request\n\n- **Method:** `POST`\n    \n- **Request Body:**\n    \n    - An array of module objects, each containing the following fields:\n        \n        - `name` (string, required): The name of the module.\n            \n        - `levels` (array of strings, required): An array of level IDs associated with the module.\n            \n        - `matiers` (array of strings, required): An array of subject (matier) IDs that the module encompasses.\n            \n        - `coefficient` (number, required): The coefficient of the module.\n            \n        - `type` (string, required): The type of the module.\n            \n- **Query Parameters:**\n    \n    - `facilityId` (string, optional): The unique identifier of the facility where the modules will be created. (Only required for company-admin users)\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `201 Created`\n        \n    - **Response Body:**\n        \n        - A success message indicating that the modules have been created successfully.\n            \n        - An array of created module objects.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `400 Bad Request`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"FacilityId is required\" }` - Facility ID is required for company-admin users.\n                \n            - `{ \"message\": \"FacilityId does not match any of the users' facilities\" }` - The provided FacilityId does not match any of the user's facilities.\n                \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Facility not found\" }` - The specified facility does not exist.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`POST /api/add-modules?facilityId=12345   Content-Type: application/json`\n\n`[   {   \"name\": \"Module 1\",   \"levels\": [\"level1\", \"level2\"],   \"matiers\": [\"subject1\", \"subject2\"],   \"coefficient\": 2,   \"type\": \"Type A\"   },   {   \"name\": \"Module 2\",   \"levels\": [\"level2\", \"level3\"],   \"matiers\": [\"subject3\", \"subject4\"],   \"coefficient\": 3,   \"type\": \"Type B\"   }   ]`\n\nThis request will create two modules within the specified facility, each associated with levels, subjects, coefficients, and types."
+			},
+			"response": []
+		},
+		{
+			"name": "delete-module",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDU4MjYwLCJleHAiOjE2OTgwNTkxNjB9.i5ddJ6voRaTFc_4DyN_hH0pbUF8vGUJkZZlFqZc3kkQ",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/delete-module/65295f69f5c336da2e05ed12",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"delete-module",
+						"65295f69f5c336da2e05ed12"
+					]
+				},
+				"description": "### Delete Module by ID\n\n**Endpoint:** `DELETE /api/delete-module/:moduleId`\n\nThis endpoint allows you to delete a module by its unique identifier (ID).\n\n#### Request\n\n- **Method:** `DELETE`\n    \n- **URL Parameters:**\n    \n    - `moduleId` (string, required): The unique identifier of the module to be deleted.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `201 Created`\n        \n    - **Response Body:**\n        \n        - A success message indicating that the module with the specified ID has been deleted successfully.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `400 Bad Request`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"level with id does not deleted because it does not exist in our database\" }` - The module with the specified ID does not exist in the database.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`DELETE /api/delete-module/12345`\n\nThis request will attempt to delete the module with the ID `12345`. If the module exists, it will be deleted, and a success message will be returned. If the module does not exist, an appropriate error message will be returned."
+			},
+			"response": []
+		},
+		{
+			"name": "get-all-modules",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-facility-module/651c10883d4da66166d8b42d",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-facility-module",
+						"651c10883d4da66166d8b42d"
+					]
+				},
+				"description": "### Get All Modules\n\n**Endpoint:** `GET /api/get-facility-module/:facilityId`\n\nThis endpoint allows you to retrieve a list of all modules associated with a specific facility.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **URL Parameters:**\n    \n    - `facilityId` (string, required): The unique identifier of the facility for which you want to retrieve modules.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:**\n        \n        - An array of module objects, each containing details about a module, including subject information, level, and specialities.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Facility not found\" }` - The specified facility with the given ID does not exist in the database.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`GET /api/get-facility-module/12345`\n\nThis request will retrieve a list of modules associated with the facility with the ID `12345`. If the facility exists, the modules will be returned as a JSON response. If the facility does not exist, an appropriate error message will be returned."
+			},
+			"response": []
+		},
+		{
+			"name": "get-one-module",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDU4NzIwLCJleHAiOjE2OTgwNTk2MjB9.TrLBEzgI7ptszNkwB7wjarXIwt6eM7bUk6xU-o3JZTc",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-module/65291ccf20df0bf6311a3391",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-module",
+						"65291ccf20df0bf6311a3391"
+					]
+				},
+				"description": "  \nCertainly! Here's a description for the function `getOneModule` that you can include in your Postman documentation:\n\n---\n\n### Get a Single Module\n\n**Endpoint:** `GET /api/get-module/:moduleId`\n\nThis endpoint allows you to retrieve information about a single module based on its unique identifier.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **URL Parameters:**\n    \n    - `moduleId` (string, required): The unique identifier of the module you want to retrieve.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:**\n        \n        - A JSON object containing details about the module, including subject information, level, specialities, and other relevant data.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Module not found\" }` - The specified module with the given ID does not exist in the database.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`GET /api/get-module/67890`\n\nThis request will retrieve details about the module with the ID `67890`. If the module exists, it will be returned as a JSON response with a status code of 200. If the module does not exist, an appropriate error message with a status code of 404 will be returned."
+			},
+			"response": []
+		},
+		{
+			"name": "update-module",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDU5MzU1LCJleHAiOjE2OTgwNjAyNTV9.4zOFuKFUE7fbcEaCSKvtXpaGUATeSyKaG2alRpdsyTo",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\":\"this is the first update with postman\",\n    \"matiers\":[\"652d13a8c851112be20c7b8e\"],\n    \"level\":[\"651e8ac041c23f07cad60881\"]\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/update-module/65364c9a2bcdc3cb33436bb1",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"update-module",
+						"65364c9a2bcdc3cb33436bb1"
+					]
+				},
+				"description": "### Update Module by ID\n\n**Endpoint:** `PATCH /api/update-module/:moduleId`\n\nThis endpoint allows you to update information for a specific module based on its unique identifier.\n\n#### Request\n\n- **Method:** PATCH\n    \n- **URL Parameters:**\n    \n    - `moduleId` (string, required): The unique identifier of the module you want to update.\n        \n- **Request Body:** (JSON object, required)\n    \n    - You can provide the data you want to update for the module in the request body. This may include fields like `matiers`, `level`, and other relevant data.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:**\n        \n        - `{ \"message\": \"Module with id {moduleId} updated successfully...\" }` - The module was updated successfully.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Module not found\" }` - The specified module with the given ID does not exist in the database.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`PATCH /api/update-module/67890   Content-Type: application/json`\n\n`{   \"matiers\": [\"subjectId1\", \"subjectId2\"],   \"level\": [\"levelId1\", \"levelId2\"],   // Additional fields to update   }`\n\nThis request will update the module with the ID `67890` based on the provided data in the request body. The response will confirm whether the update was successful or return an appropriate error message."
+			},
+			"response": []
+		},
+		{
+			"name": "get-modules-with-pagination",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-modules-with-pagination/651c10883d4da66166d8b42d?page=0&size=1",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-modules-with-pagination",
+						"651c10883d4da66166d8b42d"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "0"
+						},
+						{
+							"key": "size",
+							"value": "1"
+						}
+					]
+				},
+				"description": "### Get Modules with Pagination\n\n**Endpoint:** `GET /api/get-modules-with-pagination/:facilityId`\n\nThis endpoint allows you to retrieve modules within a specific facility with pagination for easier navigation.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **URL Parameters:**\n    \n    - `facilityId` (string): The unique identifier of the facility for which you want to retrieve the modules.\n        \n- **Query Parameters:**\n    \n    - `page` (integer): The page number for pagination. Example: `1`.\n        \n    - `size` (integer): The number of modules to include per page. Example: `10`.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON array)\n        \n        - An array containing module objects within the specified facility based on the provided pagination parameters (`page` and `size`). Each module object includes information about the module, including its associated subjects, levels, specialities, and other relevant details.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:** `{ \"message\": \"Facility not found\" }` - If the provided `facilityId` is not a valid object ID or if it does not correspond to an existing facility.\n            \n    - **Status Code:** `200 OK`\n        \n        - **Response Body:** `[]` - If the `size` parameter is set to `0`, indicating an empty result.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\n`GET /api/get-modules-with-pagination/60f1e431be614c0c581c1285?page=1&size=10`\n\nThis request retrieves a page of modules within the facility with the specified ID (`60f1e431be614c0c581c1285`) with pagination. It includes 10 modules from page 1."
+			},
+			"response": []
+		}
+	]
+}

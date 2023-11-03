@@ -4,10 +4,11 @@ const router = express.Router();
 const {
   addinstructorsToSubject,
   deleteSubjectById,
-  getEnterpriseSubjects,
+  getFacilitySubjects,
   getSubjectById,
   updateSubject,
-  getUsersSubjects
+  getUsersSubjects,
+  getSubjectsWithPagination
 } = require("../controllers/resource-management/subject/index");
 const verifyToken = require("../middlewares/guardAuth.js");
 const { createSubjectss } = require("../controllers/resource-management/subject/addSubject");
@@ -25,7 +26,12 @@ router.get("/get-subject-by-id/:subjectId", verifyToken, getSubjectById);
 router.get(
   "/get-facility-subjects/:facilityId",
   verifyToken,
-  getEnterpriseSubjects
+  getFacilitySubjects
+);
+router.get(
+  "/get-subjects-with-pagination/:facilityId",
+  verifyToken,
+  getSubjectsWithPagination
 );
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-subject/:subjectId

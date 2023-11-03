@@ -5,7 +5,7 @@ const userSchema = new Schema(
   {
     firstName: { type: String, required: true, minlength: 2, maxlength: 30 },
     lastName: { type: String, required: true, minlength: 2, maxlength: 30 },
-    gender: { type: String, enum: ["male", "female", "other"] },
+    gender: { type: String, enum: ["homme", "femme", "autre"] },
     birthday: { type: String },
     birthPlace: { type: String },
     email: { type: String, required: true, maxlength: 50 },
@@ -18,7 +18,7 @@ const userSchema = new Schema(
     },
     occupation: { type: String },
     password: { type: String },
-    zipCode: { type: String, minlength: 4, maxlength: 20 },
+    zipCode: { type: String },
     comment: { type: String, maxlength: 251 }, // this comment field is a b2c responsable user specification IT IS DIFFIRENT FROM THE COMMENTS ARRAY FIELD BLOW
     enterprise: { type: mongoose.Types.ObjectId, ref: "Enterprise" }, // it represent a reference to the entreprise that this user belongs to
     /**

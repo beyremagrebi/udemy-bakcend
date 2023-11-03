@@ -1,3 +1,4 @@
+const Facility = require('../../../models/Facility.js');
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
 
@@ -13,8 +14,12 @@ exports.getAllLevels = async (req, res, nest) => {
     try {
          // Extract enterpriseId from request parameters
         const facilityId = req.params.facilityId;
+        const facility = await Facility.findById(facilityId);
+        if(!facility){
+            return res.status(404).json({message:"Facility not found"})
+        }
         // Find all levels belonging to the enterpriseId
-        const levels = await Level.find({ facilityId }).populate("departementId specility classes");
+        const levels = await Level.find({ facilityId }).populate("departementId speciality classes");
         // Return levels as a JSON response
         return res.status(200).json({ levels });
     } catch (error) {
@@ -26,9 +31,13 @@ exports.getAllLevels = async (req, res, nest) => {
 };
 
 exports.getSpecialitiesLevels = async(req,res) =>{
-    const {specility} = req.params;
+    const {speciality} = req.params;
     try {
-        const levels = await Level.find({ specility: specility }).populate("departementId specility");
+        const specialityFind = await Speciality.findById(speciality);
+        if(!specialityFind){
+            return res.status(404).json({message:"Speciality not found"})
+        };
+        const levels = await Level.find({ speciality: speciality }).populate("departementId speciality");
         res.status(200).json(levels)
     } catch (error) {
          // Log error message to console
@@ -57,6 +66,30 @@ exports.getOneLevel = async(req,res) =>{
         // return a error response 
         : res.status(404).json({message:"Level not found"})       
     } catch (error) {
+        // return a 500 insernal server error with a message
+        res.status(500).json({message:"Internal server error"})
+    }
+}
+// --------------------------------------------------------------------------------
+exports.getLevelsWithPagination = async(req,res,next) =>{
+    const page = parseInt(req.query.page);
+    const size = parseInt(req.query.size);
+    const {facilityId} = req.params;
+    try {
+        const facility = await Facility.findById(facilityId);
+        if(!facility){
+            return res.status(404).json({message:"Facility not found"})
+        }
+        if(size === 0){
+            return res.status(200).json([]);
+        }
+        const levels = await Level.find({facilityId}).populate("departementId speciality classes")
+        .limit(size)
+        .skip(page)
+        res.status(200).json(levels);
+
+    } catch (error) {
+        console.log(error);
         // return a 500 insernal server error with a message
         res.status(500).json({message:"Internal server error"})
     }

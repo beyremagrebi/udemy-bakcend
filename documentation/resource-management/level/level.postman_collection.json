@@ -1,0 +1,283 @@
+{
+	"info": {
+		"_postman_id": "1f4eea95-1943-4b97-8272-5098996abebb",
+		"name": "level",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "28302405"
+	},
+	"item": [
+		{
+			"name": "add-level",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDQ3ODA3LCJleHAiOjE2OTgwNDg3MDd9.EBiahW4ZrrisUhMPXXQT27g4zGi9Lvt6hhu2wgTAyd0",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "[\n    {\n        \"name\":\"first level\",\n        \"speciality\":\"6529166720df0bf6311a3227\",\n        \"departement\":\"6527b3a1cada1aec4fc0fb84\"\n    }\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/add-level?facilityId=651c10883d4da66166d8b42d",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"add-level"
+					],
+					"query": [
+						{
+							"key": "facilityId",
+							"value": "651c10883d4da66166d8b42d"
+						}
+					]
+				},
+				"description": "  \nCertainly! Here's a description for the function `addLevel` that you can include in your Postman documentation:\n\n---\n\n### Add Levels to a Facility\n\n**Endpoint:** `POST /api/add-level`\n\nThis endpoint allows you to add one or more levels to a facility. Levels can be associated with a speciality and/or a department, and they are created based on the data provided in the request body.\n\n#### Request\n\n- **Method:** `POST`\n    \n- **Request Body:**\n    \n    - `levels` (array of objects, required): An array of level objects to be created. Each level object should include the following properties:\n        \n        - `name` (string, required): The name of the level.\n            \n        - `speciality` (string, optional): The unique identifier (ObjectId) of the associated speciality, if applicable.\n            \n        - `departement` (string, optional): The unique identifier (ObjectId) of the associated department, if applicable.\n            \n\n#### Authorization (Company Admin):\n\n- If the user has a role of \"company-admin,\" they must provide a `facilityId` in the request query to specify the facility in which the levels will be created.\n    \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `201 Created`\n        \n    - **Response Body:**\n        \n        - An object with a success message and the details of the created levels.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `400 Bad Request`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"FacilityId is required\" }` - The `facilityId` is required in the request query for company-admin users.\n                \n            - `{ \"message\": \"FacilityId does not match any of the user's facilities\" }` - The provided `facilityId` does not match any of the facilities owned by the company-admin user.\n                \n            - `{ \"message\": \"Speciality not found\" }` - The specified speciality in the request body does not exist.\n                \n            - `{ \"message\": \"Department not found\" }` - The specified department in the request body does not exist.\n                \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Facility not found\" }` - The specified facility with the given `facilityId` does not exist.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server error\", \"error\": \"Error message\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`POST /api/levels   Content-Type: application/json`\n\n`{   \"levels\": [   {   \"name\": \"Level A\",   \"speciality\": \"speciality1\"   },   {   \"name\": \"Level B\",   \"departement\": \"department1\"   }   ]   }`\n\nThis request will create two levels, \"Level A\" and \"Level B,\" and associate them with the specified speciality and department."
+			},
+			"response": []
+		},
+		{
+			"name": "get-all-levels",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDQ5MzE5LCJleHAiOjE2OTgwNTAyMTl9.8Y34jTNCZmM5G0-4AQV2KBePVIfO2DZ3a1UFC8Dfdpk",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-facility-levels/651c10883d4da66166d8b42d",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-facility-levels",
+						"651c10883d4da66166d8b42d"
+					]
+				},
+				"description": "### Get All Levels for a Facility\n\n**Endpoint:** `GET /api/get-facility-levels/:facilityId`\n\nThis endpoint allows you to retrieve a list of all levels associated with a specific facility, identified by its `facilityId`.\n\n#### Request\n\n- **Method:** `GET`\n- **URL Parameters:**\n    - `facilityId` (string, required): The unique identifier of the facility for which you want to retrieve the levels.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n        - An array of level objects associated with the specified facility. Each level object may include details of associated departments, specialities, and classes.\n- **Error Responses:**\n    \n- **Status Code**: `404 Not Found`\n    \n    - `{ \"message\": \"Facility not found\" }` - An Not Found error occurred while processing the request. Please change the facility id.\n        \n- **Status Code:** `500 Internal Server Error`\n    \n    - **Response Body:**\n        - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`GET /api/facilities/12345/levels`\n\nThis request will retrieve a list of levels associated with the facility with ID \"12345.\""
+			},
+			"response": []
+		},
+		{
+			"name": "get-one-level",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDQ5NTkwLCJleHAiOjE2OTgwNTA0OTB9.aOLNHAvtnt1GELKFW1gbkqJITR9e7CkuoSWmeMX9G7w",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-level/653628af188d228df7786b65",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-level",
+						"653628af188d228df7786b65"
+					]
+				},
+				"description": "### Get Level by ID\n\n**Endpoint:** `GET /api/get-level/:levelId`\n\nThis endpoint allows you to retrieve information about a specific level based on its unique identifier (`levelId`).\n\n#### Request\n\n- **Method:** `GET`\n    \n- **URL Parameters:**\n    \n    - `levelId` (string, required): The unique identifier of the level you want to retrieve.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:**\n        \n        - The level object with details.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Level not found\" }` - The specified level with the given `levelId` does not exist.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`GET /api/get-level/12345`\n\nThis request will retrieve information about the level with ID \"12345.\""
+			},
+			"response": []
+		},
+		{
+			"name": "get-speciality-levels",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-speciality-levels/6529166720df0bf6311a3227",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-speciality-levels",
+						"6529166720df0bf6311a3227"
+					]
+				},
+				"description": "### Get Levels by Speciality\n\n**Endpoint:** `GET /api/get-speciality-levels/:speciality`\n\nThis endpoint allows you to retrieve a list of levels associated with a specific speciality, identified by its unique identifier (`speciality`).\n\n#### Request\n\n- **Method:** `GET`\n    \n- **URL Parameters:**\n    \n    - `speciality` (string, required): The unique identifier of the speciality for which you want to retrieve the associated levels.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:**\n        \n        - An array of level objects associated with the specified speciality. Each level object may include details of associated departments and specialities.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Speciality not found\" }` - The specified speciality with the given `speciality` does not exist.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`GET /api/get-speciality-levels/12345`\n\nThis request will retrieve a list of levels associated with the speciality with ID \"12345.\""
+			},
+			"response": []
+		},
+		{
+			"name": "update-level",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDUyMDIyLCJleHAiOjE2OTgwNTI5MjJ9.9p4yhBG7wf5aIAymjz_YeALDfc6EPKHrO8f-sVotcrI",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"speciality\":\"651c7e179d2c888be29d114b\",\n    \"departement\":\"64f9e100ac55d3add8ca75c1\",\n    \"name\":\"update bla\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/update-level/653628af188d228df7786b65",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"update-level",
+						"653628af188d228df7786b65"
+					]
+				},
+				"description": "### Update Level by ID\n\n**Endpoint:** `PATCH /api/update-level/:levelId`\n\nThis endpoint allows you to update information about a specific level based on its unique identifier (`levelId`). You can modify the level's properties, including its associated department and speciality.\n\n#### Request\n\n- **Method:** `PUT`\n    \n- **URL Parameters:**\n    \n    - `levelId` (string, required): The unique identifier of the level you want to update.\n        \n- **Request Body:**\n    \n    - Updated level information, including optional changes to the associated department and speciality.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:**\n        \n        - An object with a success message and the updated level data.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Level not found\" }` - The specified level with the given `levelId` does not exist.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`PATCH /api/update-level/12345   Content-Type: application/json`\n\n`{   \"name\": \"Updated Level Name\",   \"speciality\": \"speciality1\",   \"departement\": \"department1\"   }`\n\nThis request will update the level with ID \"12345,\" including changes to its name, associated speciality, and department."
+			},
+			"response": []
+		},
+		{
+			"name": "delete-references",
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/delete-level-references/653628af188d228df7786b65",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"delete-level-references",
+						"653628af188d228df7786b65"
+					]
+				},
+				"description": "### Delete Level References\n\n**Endpoint:** `PATCH /api/delete-level-references/:levelId`\n\nThis endpoint allows you to remove references associated with a specific level, identified by its unique identifier (`levelId`). This includes removing references from associated classes, modules, and clearing the level's own modules and classes arrays.\n\n#### Request\n\n- **Method:** PATCH\n    \n- **URL Parameters:**\n    - `levelId` (string, required): The unique identifier of the level for which you want to remove references.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n        - A success message indicating that level references have been removed successfully.\n- **Error Responses:**\n    - **Status Code:** `404 Not Found`\n        - **Response Body:**\n            - `{ \"message\": \"Level not found\" }` - The specified level with the given `levelId` does not exist.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:**\n            - `{ \"message\": \"Something went wrong\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`PATCH /api/delete-level-references/12345`\n\nThis request will remove references associated with the level with ID \"12345.\""
+			},
+			"response": []
+		},
+		{
+			"name": "check-references",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/check-level-references/653628af188d228df7786b65",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"check-level-references",
+						"653628af188d228df7786b65"
+					]
+				},
+				"description": "### Check Level References\n\n**Endpoint:** `POST /api/check-level-references/:levelId`\n\nThis endpoint allows you to check whether a specific level, identified by its unique identifier (`levelId`), has references associated with it, such as classes.\n\n#### Request\n\n- **Method:** POST\n- **URL Parameters:**\n    - `levelId` (string, required): The unique identifier of the level for which you want to check references.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n        - A message indicating that the level is ready to be deleted as there are no references associated with it.\n- **Error Responses:**\n    - **Status Code:** `404 Not Found`\n        - **Response Body:**\n            - `{ \"message\": \"Level not found\" }` - The specified level with the given `levelId` does not exist.\n    - **Status Code:** `201 Created`\n        - **Response Body:**\n            - `{ \"message\": \"Level has classes\" }` - The level has classes associated with it, and it cannot be deleted until the references are removed.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:**\n            - `{ \"message\": \"Something went wrong\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`POST /api/check-level-references/12345`\n\nThis request will check whether the level with ID \"12345\" has any references associated with it."
+			},
+			"response": []
+		},
+		{
+			"name": "delete-level",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDU0OTkzLCJleHAiOjE2OTgwNTU4OTN9.GWml8bLEpxTe2wXDgMGEvP5YTcT4jxqwet2bFfsD2Qs",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/delete-level/6529167020df0bf6311a3233",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"delete-level",
+						"6529167020df0bf6311a3233"
+					]
+				},
+				"description": "  \nCertainly! Here's a description for the function `deleteLevelById` that you can include in your Postman documentation:\n\n---\n\n### Delete Level by ID\n\n**Endpoint:** `DELETE /api/delete-level/:levelId`\n\nThis endpoint allows you to delete a specific level based on its unique identifier (`levelId`). The function will also remove associated references, such as classes, modules, and clear the level's own modules and classes arrays.\n\n#### Request\n\n- **Method:** `DELETE`\n    \n- **URL Parameters:**\n    \n    - `levelId` (string, required): The unique identifier of the level you want to delete.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:**\n        \n        - A success message indicating that the level has been deleted successfully.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Level not found\" }` - The specified level with the given `levelId` does not exist.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\nDELETE /api/levels/12345\n\n  \nCertainly! Here's a description for the function `deleteLevelById` that you can include in your Postman documentation:\n\n---\n\n### Delete Level by ID\n\n**Endpoint:** `DELETE /api/levels/:levelId`\n\nThis endpoint allows you to delete a specific level based on its unique identifier (`levelId`). The function will also remove associated references, such as classes, modules, and clear the level's own modules and classes arrays.\n\n#### Request\n\n- **Method:** `DELETE`\n    \n- **URL Parameters:**\n    \n    - `levelId` (string, required): The unique identifier of the level you want to delete.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:**\n        \n        - A success message indicating that the level has been deleted successfully.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Level not found\" }` - The specified level with the given `levelId` does not exist.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`DELETE /api/delete-level/12345   `\n\nThis request will delete the level with ID \"12345,\" including the removal of associated references."
+			},
+			"response": []
+		},
+		{
+			"name": "get-levels-with-pagination",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MjQ4ODA1LCJleHAiOjE2OTgyNDk3MDV9.ygcliSTFGWxIEvzMJeFeWr9maPc-B2A9nDgNzGCh0r8",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/get-levels-with-pagination/651c10883d4da66166d8b42d?page=0&size=1",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"get-levels-with-pagination",
+						"651c10883d4da66166d8b42d"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "0"
+						},
+						{
+							"key": "size",
+							"value": "1"
+						}
+					]
+				},
+				"description": "### Get Levels with Pagination\n\n**Endpoint:** `GET /api/get-levels-with-pagination/:facilityId`\n\nThis endpoint allows you to retrieve levels within a specific facility with pagination for easier navigation.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **URL Parameters:**\n    \n    - `facilityId` (string): The unique identifier of the facility for which you want to retrieve the levels.\n        \n- **Query Parameters:**\n    \n    - `page` (integer): The page number for pagination. Example: `1`.\n        \n    - `size` (integer): The number of levels to include per page. Example: `10`.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON array)\n        \n        - An array containing level objects within the specified facility based on the provided pagination parameters (`page` and `size`). Each level object includes information about the level, including its name, departement (if applicable), speciality, associated classes, and other relevant details.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:** `{ \"message\": \"Facility not found\" }` - If the provided `facilityId` is not a valid object ID or if it does not correspond to an existing facility.\n            \n    - **Status Code:** `200 OK`\n        \n        - **Response Body:** `[]` - If the `size` parameter is set to `0`, indicating an empty result.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\n`GET /api/get-levels-with-pagination/60f1e431be614c0c581c1285?page=1&size=10`\n\nThis request retrieves a page of levels within the facility with the specified ID (`60f1e431be614c0c581c1285`) with pagination. It includes 10 levels from page 1."
+			},
+			"response": []
+		}
+	]
+}

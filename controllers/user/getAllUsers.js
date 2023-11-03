@@ -283,3 +283,38 @@ exports.getUsers = catchAsyncError(async (req, res, next) => {
       .json({ message: "Internal server error", error: error.message });
   }
 });
+
+exports.getStudentsWithoutClasse = async(req,res) =>{
+ // get the users have status enAttente
+  
+ const facilityId = req.params.facilityId;
+ const role = "student"; // Assuming the role value is passed in the query parameter
+
+ try {
+   // Use the Enterprise model to find an enterprise by ID and populate its user data
+   const facility = await Facility.findById(facilityId).populate(
+     "users"
+   );
+   // console.log(enterprise);
+   if (!facility || !facility.users) {
+     // if enterprise or users not found
+     return res.status(404).json({ message: "Facility or users not found" });
+   }
+   // Filter the enterprise's users array to include only those with a matching role
+   const data = facility.users.filter((user) => {
+     if (user.role === role && !user.classe) {
+       // Test the user's role against the regular expression, returning true if it matches
+       return true;
+     }
+     // If the user has no role or etat, exclude them from the results
+     return false;
+   });
+   // If the user search is successful, send a 200 response with a JSON body containing the found users
+   res.status(200).json(data);
+ } catch (error) {
+   // If an error occurs, send a 500 response with a JSON body containing a message and the error information
+   res
+     .status(500)
+     .json({ message: "Internal server error", error: error.message });
+ }
+}
