@@ -251,7 +251,7 @@ class Facture extends Invoice {
       notes: this.notes,
       enterpriseId});
 
-      await facture.save();
+    return await facture.save();
   }
 
 

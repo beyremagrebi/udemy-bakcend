@@ -232,7 +232,7 @@ class Devis extends Invoice {
       enterpriseId
     });
 
-    await devis.save();
+    return await devis.save();
   }
 
 }

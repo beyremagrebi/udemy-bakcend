@@ -66,7 +66,7 @@ const createFacture = async (req, res, next) => {
     const facturePdfPath = await facture.generatePDF(filePath, {isInsc: isInscription, type: req.query.type});
 
     // save the facture to the database
-    await facture.saveInDB(enterpriseId, req.user._id, {isInsc: isInscription, type: req.query.type});
+    const result = await facture.saveInDB(enterpriseId, req.user._id, {isInsc: isInscription, type: req.query.type});
 
     if (isInscription) invoicesConfig.numbering.inscriptionCounter += 1;
     else invoicesConfig.numbering.factureCounter += 1;
@@ -77,7 +77,7 @@ const createFacture = async (req, res, next) => {
     // wait some time until the pdf file is generated and send it... ( maybe 1000 ms ok, you can increase it )
     setTimeout(async () => {
       await facture.sendEmail(facturePdfPath, undefined, (isInscription ? "Facture d'inscription" : 'Facture'));
-      res.sendFile(facturePdfPath);
+      res.status(201).json(result);
     }, 1000);
     
 

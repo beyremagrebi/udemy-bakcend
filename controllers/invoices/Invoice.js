@@ -115,6 +115,7 @@ class Invoice {
       detailedCalc.push({ title: 'Total HT ', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });
 
       if (this.generalDiscount > 0) {
+        for(const tva in tvaMap) tvaMap[tva] -= tvaMap[tva] * (this.generalDiscount / 100);
         totalDiscount = (this.generalDiscount / 100) * generalTotalHT;
         detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%) `, value: `${totalDiscount.toFixed(2)} ${this.currency}`});
         finalTotalHT = generalTotalHT - totalDiscount;

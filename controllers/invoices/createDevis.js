@@ -67,7 +67,7 @@ const createDevis = async (req, res, next) => {
     const devisPdfPath = await devis.generatePDF(filePath);
 
     // save the 'devis' to the database
-    await devis.saveInDB(enterpriseId, req.user._id);
+    const result = await devis.saveInDB(enterpriseId, req.user._id);
 
     // increment the counter of 'devis'
     invoicesConfig.numbering.devisCounter += 1;
@@ -78,7 +78,7 @@ const createDevis = async (req, res, next) => {
     // wait some time until the pdf file is generated and send it... ( maybe 1000 ms ok, you can increase it )
     setTimeout(async () => {
       await devis.sendEmail(devisPdfPath, undefined, 'Devis');
-      res.sendFile(devisPdfPath);
+      res.status(201).json(result);
     }, 1000);
     
 
