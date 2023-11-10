@@ -50,7 +50,7 @@ exports.createClasses = async(req,res,next) =>{
     }else{
       facilityId = user.facility;
     }
-    const facilityExisit = await Facility.findById(facilityId);
+    const facilityExisit = await Facility.findById(facilityId).populate("users");
     if(!facilityExisit){
       return res.status(404).json({message:"Facility not found"})
     }
@@ -82,7 +82,7 @@ exports.createClasses = async(req,res,next) =>{
         level.classes.push(classe._id);
         if(facilityExisit.type === "faculty"){
           level.departementId = specialitie && specialitie.departementId;
-          level.specility = specialitie && specialitie._id;
+          level.speciality = specialitie && specialitie._id;
         }
         await level.save();
       }
@@ -112,6 +112,19 @@ exports.createClasses = async(req,res,next) =>{
 
     }
     const savedClasses = await Classe.insertMany(createdClasses);
+    const allowedchat = ["company-admin", "admin", "editor"];
+    const admins = facilityExisit.users.filter(user => allowedchat.includes(user.role)); 
+    // create chat of each classe
+    for(const classe of savedClasses){
+      const chat = new Chat({
+        classeId:classe._id,
+        isGroupChat:true,
+        chatName:classe.name,
+        users:classe.students,
+        groupAdmin:[...admins]
+      });
+      await chat.save();
+    }
     facilityExisit.classes.push(...savedClasses.map(classe=>classe._id));
     await facilityExisit.save();
     res.status(201).json(savedClasses);

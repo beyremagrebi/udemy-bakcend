@@ -128,3 +128,84 @@ exports.sendMessage = async (req, res, next) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
+
+exports.sendMessagesToClasse = async(req,res) =>{
+  const {message} = req.body;
+  const classes = req.body.classes;
+
+  if(!message || !classes || classes.length === 0 || typeof message !== "string"){
+    return res.status(400).json({message:"Message and classes are required"});
+  }
+  try {
+    for(const classe of classes){
+      const chat = await Chat.findOne({classeId:classe});
+      if(chat){
+        const newMessage = {
+          author: req.user._id,
+          text: message,
+          roomId: chat._id,
+          type: "text",
+        };
+        const messageCreated = new Message(newMessage);
+        await messageCreated.save();
+     } else {
+      return res.status(400).json({message:"Chat not found"});
+     }
+    }
+    return res.status(200).json({message:"Messages sent successfully"});
+  } catch (error) {
+    console.log(error);
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+}
+
+exports.sendMessageToUsers = async(req,res) => {
+  const {message} = req.body;
+  const users = req.body.users;
+  if(!message || !users || users.length === 0 || typeof message !== "string"){
+    return res.status(400).json({message:"Message and classes are required"});
+  }
+  try {
+    for(const user of users){
+      var isChat = await Chat.find({
+          isGroupChat: false,
+          $and: [
+            { users: { $elemMatch: { $eq: user } } },
+            { users: { $elemMatch: { $eq: req.user._id } } },
+          ],
+      })
+      .populate("users", "imageUrl firstName lastName")
+      .populate("latestMessage");
+      isChat = await User.populate(isChat, {
+        path: "latestMessage.sender",
+        select: "name imageUrl email",
+      });
+      if(isChat.length > 0){
+        const newMessage = {
+          author: req.user._id,
+          text: message,
+          roomId: isChat[0]._id,
+          type: "text",
+        };
+        const messageCreated = new Message(newMessage);
+        await messageCreated.save();
+      } else {
+        var chatData = {
+          chatName: "Personal Chat",
+          isGroupChat: false,
+          users: [user, req.user._id],
+        }
+        const createdChat = new Chat(chatData);
+        await createdChat.save();
+      }
+    }
+    return res.status(200).json({message:"Messages sent successfully"});
+  } catch (error) {
+    console.log(error);
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+}

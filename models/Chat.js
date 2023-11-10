@@ -10,6 +10,7 @@ const chatSchema = new mongoose.Schema(
       ref: "Message",
     },
     groupAdmin: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+    classeId: { type: mongoose.Schema.Types.ObjectId, ref: "Classe" },
   },
   { timestamps: true }
 );
