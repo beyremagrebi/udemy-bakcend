@@ -18,7 +18,8 @@ const {
   getUserByRoleStatus,
   getUsers,
   getUsersByRole,
-  getStudentsWithoutClasse
+  getStudentsWithoutClasse,
+  getStudentsByResponsableId
 } = require("./getAllUsers");
 const { getOneUser } = require("./getOneUser");
 const {
@@ -85,5 +86,6 @@ module.exports = {
   getUsersByRole,
   getOneUser,
   resetPasswordVerification,
-  getStudentsWithoutClasse
+  getStudentsWithoutClasse,
+  getStudentsByResponsableId
 };
