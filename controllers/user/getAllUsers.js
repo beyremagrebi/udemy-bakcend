@@ -317,4 +317,16 @@ exports.getStudentsWithoutClasse = async(req,res) =>{
      .status(500)
      .json({ message: "Internal server error", error: error.message });
  }
+};
+exports.getStudentsByResponsableId = async(req,res) => {
+  const {responsableId} = req.params;
+  try {
+    const users = await User.find({responsable:responsableId});
+    res.status(200).json(users);
+  } catch (error) {
+    console.log(error);
+    res
+     .status(500)
+     .json({ message: "Internal server error", error: error.message });
+  }
 }

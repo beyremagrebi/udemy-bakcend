@@ -38,7 +38,8 @@ const {
   getUsersByRole,
   getOneUser,
   resetPasswordVerification,
-  getStudentsWithoutClasse
+  getStudentsWithoutClasse,
+  getStudentsByResponsableId
 } = require("../controllers/user/index");
 const { upload } = require("../utils/multer");
 const User = require("../models/User");
@@ -142,4 +143,5 @@ router.get("/receiver-invitations/:receiverId", getAllInvitationbyReceiver);
 router.get("/get-friends/:userId", getUserFriends);
 
 router.get("/get-user-commercial", getUsersByRole);
+router.get("/get-students-by-responsable-id/:responsableId", getStudentsByResponsableId);
 module.exports = router;
