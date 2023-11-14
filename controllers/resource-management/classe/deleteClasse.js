@@ -22,6 +22,7 @@ async function removeClasseReferences (classeId){
     await Speciality.updateMany({classes:classeId},{$pull:{classes:classeId}});
     await Departement.updateMany({classes:classeId},{$pull:{classes:classeId}});
     await Level.updateMany({classes:classeId},{$pull:{classes:classeId}});
+    await User.updateMany({classe:classeId},{$unset:{classe:classeId}});
   } catch (error) {
     console.error("Error removing classe references:", error);
     throw error;

@@ -39,7 +39,8 @@ const {
   getOneUser,
   resetPasswordVerification,
   getStudentsWithoutClasse,
-  getStudentsByResponsableId
+  getStudentsByResponsableId,
+  getUsersByClasseId
 } = require("../controllers/user/index");
 const { upload } = require("../utils/multer");
 const User = require("../models/User");
@@ -99,6 +100,8 @@ router.get("/facility/:facilityId/users", getUsers);// changed
 // ----------------------------------------------------------------------------------------------------------------
 
 router.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse);// new
+
+router.get("/get-students/:facilityId/classe/:classeId", getUsersByClasseId);// new
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
 router.patch(
   "/userUpdate/:userId",
