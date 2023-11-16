@@ -1,6 +1,12 @@
 const mongoose = require('mongoose');
+const path = require('path');
 const Inscription = require('../../models/Inscription');
+const Facture = require('./Facture.js');
+const InvoicesConfig = require('../../models/InvoicesConfig');
+const Enterprise = require('../../models/Enterprise');
+
 const { createChangePasswordLink } = require('../user/userHelper');
+const { deleteFiles } = require('../../utils/fileUtils');
 
 
 const preInscToInsc = async (req, res, next) => {
@@ -18,13 +24,75 @@ const preInscToInsc = async (req, res, next) => {
     }
 
     // send the invitation email to the student... 
-    await createChangePasswordLink(preInscFact.recipient.id);
+    // await createChangePasswordLink(preInscFact.recipient.id); ------------------------- uncomment me...
 
-    // change the document type (pre-insc -to-> insc)
-    preInscFact.type = 'insc';
+    preInscFact.type = 'insc'; // change the document type (pre-insc -to-> insc)
     await preInscFact.save();
 
+    // delete the old pdf of the pre-inscription and generate a new one for the newlly added inscription
+    const {
+      numeration,
+      purshes,
+      currency,
+      transmitter,
+      recipient,
+      introTxt,
+      imageUrl,
+      showNoneTvaMsg,
+      generalDiscount,
+      rib,
+      conditions,
+      footerTxt,
+      paymentDetails,
+      noneTvaTxt,
+      notes,
+      enterpriseId
+    } = preInscFact;
+
+    // fetch the theme
+    const enterprise = await Enterprise.findById(enterpriseId);
+    const invoicesConfig = await InvoicesConfig.findById(enterprise.invoicesConfigId);
+    const theme = { ...invoicesConfig.theme };
+
+    const newInscription = new Facture({
+      numeration,
+      purshes,
+      theme,
+      currency,
+      createdAt: new Date(),
+      transmitter,
+      recipient,
+      introTxt,
+      image: { path: path.resolve('files', `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl), name: enterprise.logoUrl },
+      showNoneTvaMsg,
+      generalDiscount,
+      rib,
+      conditions,
+      footerTxt,
+      paymentDetails: paymentDetails.map(({ type, status, amount, date, transactionNumber, percentage, startDate, endDate }) => {
+        return {
+          amount: Number(amount),
+          date: new Date(date).toISOString()?.split('T')[0],
+          transactionNumber: String(transactionNumber),
+          type: String(type),
+          percentage: Number(percentage),
+          startDate: new Date(startDate).toISOString()?.split('T')[0],
+          endDate: new Date(endDate).toISOString()?.split('T')[0]
+        }
+      }),
+      noneTvaTxt,
+      notes
+    });
+
+    // delete the old preinscription PDF
+    const pdfFilePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
+    deleteFiles([pdfFilePath]);
+
+    // generate the new inscription PDF
+    await newInscription.generatePDF(pdfFilePath, {isInsc: true, type: 'insc'});
+
     return res.status(200).json({ message: 'pre-inscription to inscription successfully...' });
+
   } catch (error) {
     console.trace(error);
     res.status().json({ message: error.message });

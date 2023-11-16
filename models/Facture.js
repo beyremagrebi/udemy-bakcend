@@ -25,7 +25,7 @@ const factureSchema = new Schema({
     email: String
   },
   recipient: {
-    id: { type: mongoose.Types.ObjectId, ref: 'User' }, // implement-me in the controller... reference to the user
+    id: { type: mongoose.Types.ObjectId, ref: 'User', default: null }, // implement-me in the controller... reference to the user
     name: String,
     address: String,
     country: String,
