@@ -27,3 +27,17 @@ exports.getAllNotification = async (req,res) =>{
         res.status(500).json({message:error.message})
     }
 }
+
+exports.updateNotification = async(req,res) =>{
+    const {notifId} = req.params;
+    try {
+        const notification = await Notification.findByIdAndUpdate(
+            notifId,
+            {$set:req.body},
+            {new:true}
+        )
+        res.status(200).json(notification)
+    } catch (error) {
+        
+    }
+}

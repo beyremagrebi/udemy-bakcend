@@ -45,6 +45,7 @@ io.on("connection", (socket) => {
 
     // listen for the "new message" event, which is emitted by the client when they send a new message
     socket.on("new message", (newMessageRecieved) => {
+        console.log(JSON.parse(newMessageRecieved));
         //decode newMessageRecieved object
         newMessageRecieved = JSON.parse(newMessageRecieved);
         var chat = newMessageRecieved[1];
