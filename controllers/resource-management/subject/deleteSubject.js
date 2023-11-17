@@ -38,15 +38,16 @@ exports.deleteSubjectById = async (req, res, next) => {
     if(!subject){
       return res.status(404).json({message:"Subject not found"})
     };
-    await removeSubjectReferences(subjectId);
-    await subject.deleteOne();
-
-    const modulesToUpdate = await _Module.find({ subjectId: subjectId });
+    
+    const modulesToUpdate = await _Module.find({ subjectId: { $in: [subjectId] } });
     for (const moduleToUpdate of modulesToUpdate) {
-      moduleToUpdate.credit -= subject.credit;
-      moduleToUpdate.coefficient -= subject.coeff;
+      moduleToUpdate.credit = moduleToUpdate.credit -= subject.credit;
+      // Ensure that moduleToUpdate.save() is successful
       await moduleToUpdate.save();
     }
+    
+    await removeSubjectReferences(subjectId);
+    await subject.deleteOne();
     res.status(200).json({message:"Subject is deleted successfully"})
   
     } catch (error) {

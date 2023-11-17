@@ -15,12 +15,14 @@ const { globalFunction } = require("../resourseHelp.js");
 // Helper function to update the subject's module
 async function updateSubjectModule(subject, newModuleId) {
   const oldModule = await _Module.findById(subject.module);
-  oldModule.subjectId.pull(subject._id);
-  await oldModule.save();
+  oldModule && oldModule.subjectId.pull(subject._id);
+  oldModule && (oldModule.credit -= subject.credit);
+  oldModule && await oldModule.save();
 
   const newModule = await _Module.findById(newModuleId);
   if (newModule) {
     newModule.subjectId.push(subject._id);
+    newModule.credit += subject.credit;
     await newModule.save();
     subject.module = newModule._id;
     await subject.save();

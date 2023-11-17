@@ -43,10 +43,10 @@ exports.addStudentsToClasse = async(req,res,next) =>{
       return res.status(404).json({message:"Classe not found"})
     }
     // check if the req.body.students is provided 
-    if(!students || students.length === 0){
-      // if the req.body.students is not provided return 400 error
-      return res.status(400).json({message:"please provide a list of valid students ids"})
-    }
+    // if(!students || students.length === 0){
+    //   // if the req.body.students is not provided return 400 error
+    //   return res.status(400).json({message:"please provide a list of valid students ids"})
+    // }
 
     if(studentsToDelete && studentsToDelete.length > 0){ // check if the req.body.studentsToDelete is provided
       // loop for each student in the req.body.studentsToDelete
