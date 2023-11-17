@@ -5,8 +5,15 @@ const notifSchema = new mongoose.Schema({
     title:{type:String},
     body:{type:String},
     screen:{type:String},
-    image:{type:String}
-})
+    image:{type:String},
+    status: {
+        type: String,
+        enum: ["read", "unread"],
+        default: "unread"
+    },
+},
+{timestamps:true}
+)
 
 const Notification = mongoose.model("Notification",notifSchema)
 module.exports = Notification;
