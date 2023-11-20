@@ -74,6 +74,7 @@ module.exports = async (req, res, next) => {
               // Update existing facility if it exists
               facilityExist.name = facility.facilityName;
               facilityExist.type = facility.facilityType;
+              facilityExist.serialNumber = facility.serialNumber;
               await facilityExist.save();
             }
           } else {

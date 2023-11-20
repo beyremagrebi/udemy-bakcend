@@ -317,7 +317,7 @@ exports.addResponsable = async (req, res, next) => {
       if (!students || students.length === 0) {
         cacheUpdate("DELETE", [{ key: savedResponsable.email }]);
         await savedResponsable.deleteOne();
-        deleteFiles(filesPaths)
+        deleteFiles(filesPaths);
         return res.status(400).json({ message: "no students provided" });
       }
       if (Array.isArray(students) && students.length > 0) {
@@ -369,11 +369,11 @@ exports.addResponsable = async (req, res, next) => {
         // Check if student emails already exist
         if (existingEmails.length > 0) {
           for(const student of students){
+            savedResponsable && await savedResponsable.deleteOne();
             await User.deleteOne(student);
           }
           cacheUpdate("DELETE", [{ key: savedResponsable.email }]);
-          await savedResponsable.deleteOne();
-          deleteFiles(filesPaths)
+          deleteFiles(filesPaths);
           return res.status(400).json({
             message: `Emails already used: ${existingEmails.join(", ")}`,
           });
