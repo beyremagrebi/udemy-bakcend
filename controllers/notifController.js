@@ -22,7 +22,7 @@ exports.getAllNotification = async (req,res) =>{
     const userId = req.user._id
     try {
         const notif = await Notification.find({userId})
-        res.status(200).json(notif)
+        res.status(200).json(notif.reverse())
     } catch (error) {
         res.status(500).json({message:error.message})
     }
