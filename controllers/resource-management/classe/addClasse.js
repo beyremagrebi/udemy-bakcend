@@ -76,7 +76,9 @@ exports.createClasses = async(req,res,next) =>{
         level:level && level._id,
         specialitie:specialitie && specialitie._id,
         facilityId:facilityExisit._id,
-        departementId: departement && departement._id
+        departementId: departement && departement._id,
+        startDate:classeData.startDate,
+        endDate:classeData.endDate
       });
       if(level){
         level.classes.push(classe._id);
