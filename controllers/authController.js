@@ -57,7 +57,7 @@ const login = async (req, res, next) => {
     }
     const facilityInfo = await Facility.findById(existingUser.facility,{ name:true,type:true, enterpriseId: true });
     existingUser._doc.facilityInfo = facilityInfo;
-    const enterpriseInfo = await Enterprise.findById(( existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true, invoicesConfigId: true });
+    const enterpriseInfo = existingUser.role !== "commercial" && await Enterprise.findById(( existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true, invoicesConfigId: true });
     
     existingUser._doc.enterpriseInfo = enterpriseInfo;
 
@@ -75,7 +75,7 @@ const login = async (req, res, next) => {
       etat: existingUser.etat,
     });
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     return res.status(500).json({
       error: true,
       message: "Erreur interne du serveur",
