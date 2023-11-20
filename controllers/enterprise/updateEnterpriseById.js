@@ -64,6 +64,7 @@ module.exports = async (req, res, next) => {
     // company["posts"] = company["posts"] && company["posts"].split(",");
 
     const facilities = JSON.parse(req.body.facilities || "[]");
+    const companyAdmin = await User.findById(enterprise.enterpriseAdmin)
 
       if (facilities.length > 0) {
         await Promise.all(facilities.map(async (facility) => {
@@ -86,8 +87,10 @@ module.exports = async (req, res, next) => {
             });
             await newFacility.save();
             enterprise.facilities.push(newFacility._id);
+            companyAdmin.ownedFacilities.push(newFacility._id);
           }
         }));
+        await companyAdmin.save();
         await enterprise.save();
       }
 
@@ -96,6 +99,7 @@ module.exports = async (req, res, next) => {
     for(const facility of facilitiesToDelete){
       if(!enterpriseFacilitySet.has(facility)) continue;
       enterprise.facilities.pull(facility);
+      companyAdmin.ownedFacilities.pull(facility);
       const deletedFacility = await Facility.findOne(facility);
       if(deletedFacility){
         await deletedFacility.deleteOne();
@@ -123,6 +127,7 @@ module.exports = async (req, res, next) => {
       enterprise.files.pull(filename);
     }
     await enterprise.save();
+    await companyAdmin.save();
 
     const updatedFields = {
       ...company
