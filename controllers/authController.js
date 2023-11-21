@@ -55,16 +55,16 @@ const login = async (req, res, next) => {
     ) {
       return res.status(403).json({ message: "votre compte est désactivé" });
     }
-    if(existingUser.role === "super-admin" || existingUser.role === "commercial"){
-      const {accessToken, refreshToken} = await generateTokens(existingUser);
-      return res.status(200).json({
-        accessToken,
-        refreshToken,
-        message: "user logged in successfully",
-        isFirstLogin: !existingUser.accessToken,
-        etat: existingUser.etat
-      })
-    }
+    // if(existingUser.role === "super-admin" || existingUser.role === "commercial"){
+    //   const {accessToken, refreshToken} = await generateTokens(existingUser);
+    //   return res.status(200).json({
+    //     accessToken,
+    //     refreshToken,
+    //     message: "user logged in successfully",
+    //     isFirstLogin: !existingUser.accessToken,
+    //     etat: existingUser.etat
+    //   })
+    // }
     const facilityInfo = await Facility.findById(existingUser.facility,{ name:true,type:true, enterpriseId: true });
     existingUser._doc.facilityInfo = facilityInfo;
     const enterpriseInfo = existingUser.role !== "commercial" && await Enterprise.findById(( existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true, invoicesConfigId: true });
@@ -151,17 +151,17 @@ const refreshAccessToken = (req, res, next) => {
             message: "user deactivated"
           })
         }
-        if(existingUser.role === "super-admin" || existingUser.role === "commercial"){
-          const newPayload = {...existingUser.toObject()};
-          const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
-            expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || "15m"),
-          })
-          return res.status(200).json({
-            refreshToken,
-            accessToken,
-            message: "access token refreshed successfully",
-          })
-        }
+        // if(existingUser.role === "super-admin" || existingUser.role === "commercial"){
+        //   const newPayload = {...existingUser.toObject()};
+        //   const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
+        //     expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || "15m"),
+        //   })
+        //   return res.status(200).json({
+        //     refreshToken,
+        //     accessToken,
+        //     message: "access token refreshed successfully",
+        //   })
+        // }
         const facilityInfo = await Facility.findById(existingUser.facility, { name: true, type: true, enterpriseId: true });
         existingUser._doc.facilityInfo = facilityInfo;
         const enterpriseInfo = await Enterprise.findById((existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true, invoicesConfigId: true });
