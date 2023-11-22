@@ -19,6 +19,9 @@ exports.getAllMessages = async (req, res, next) => {
     const lastMessage = await Message.findOne({
       roomId: req.params.chatId,
     }).sort({ createdAt: -1 });
+    if(!lastMessage){
+      return res.status(200).json([]);
+    }
     if (lastMessage.author._id != req.user._id) {
       //update the readBy field if the user is not already in the readBy array
       if (!lastMessage.readBy.includes(req.user._id)) {
@@ -31,6 +34,9 @@ exports.getAllMessages = async (req, res, next) => {
       "author",
       "firstName lastName imageUrl"
     );
+    if(!message || message.length === 0){
+      return res.status(200).json([]);
+    }
 
     var messages = [];
     for (let i = 0; i < message.length; i++) {
@@ -63,6 +69,7 @@ exports.getAllMessages = async (req, res, next) => {
     res.status(200).json(messages.reverse());
   } catch (error) {
     // If an error occurs, pass it to the next middleware function
+    console.log(error);
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
