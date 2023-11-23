@@ -17,24 +17,24 @@ const invoicesConfigSchema = new Schema({
     lateInterest : { description: { type: String, default: 'Pas d\'intérêts de retard' }, value: {type: Number, default: 0} }, // default late interest - (interet de retard) in french, it can be chosen from one of lateInterests array field values or any personalized values
   },
   // 1 tva
-  tva: [{ _id: false, name: {type: String}, value: {type: Number} }],
+  tva: [{ _id: false, name: {type: String, maxLength: 50}, value: {type: Number} }],
   // 2 stamp duty - (droit de timbre) in french
-  stampDuty: [{ _id: false, name: {type: String}, value: {type: Number} }],
+  stampDuty: [{ _id: false, name: {type: String, maxLength: 50}, value: {type: Number} }],
   // 3 deduction of tax at source or tax deducted at source - (retenu a la source) in french
-  tds: [{ _id: false, name: {type: String}, value: {type: Number} }],
+  tds: [{ _id: false, name: {type: String, maxLength: 50}, value: {type: Number} }],
   // 4 terms of payment - (condition de reglement) in french
   paymentTerms: {
-    type: [{ type: String }],
+    type: [{ type: String, maxLength: 1000 }],
     default: ['À réception', 'Fin de mois', '10 jours', '30 jours', '30 jours fin de mois', '45 jours', '45 jours fin de mois', '60 jours', '60 jours fin de mois', '90 jours', '90 jours fin de mois', '120 jours']  
   },
   // 5 methods of payment - (mode de reglement) in french
   paymentMethods: {
-    type: [{ type: String }],
+    type: [{ type: String, maxLength: 100 }],
     default: ['Non spécifié', 'Espèces', 'Chèque', 'Virement bancaire', 'Carte bancaire', 'PayPal', 'Prélèvement', 'Letter de change', 'Lettre de change relevé', 'Lettre de change sans acceptation', 'Billet à ordre']
   },
   // 6 late interest - (interet de retard) in french
   lateInterests: {
-    type: [{ _id: false, description: String, value: Number }],
+    type: [{ _id: false, description: {type: String, maxLength: 50}, value: Number }],
     default: [
       { description: 'Pas d\'intérêts de retard', value: 0},
       { description: '1% par mois', value: 1 },
@@ -45,16 +45,16 @@ const invoicesConfigSchema = new Schema({
   },
   // 7 ( type d'article ) in french
   articleTypes: {
-    type: [{ type: String }],
+    type: [{ type: String, maxLength: 100 }],
     default: ['Consulting', 'Licence', 'Inscription']
   },
   // 8 compte bancaires
   bankAccounts: [{
     _id: false,
-    iban: { type: String, require: true },
-    bic: { type: String, require: true },
-    titulaire: { type: String, require: true },
-    label: { type: String, require: true }
+    iban: { type: String, maxLength: 50, require: true },
+    bic: { type: String, maxLength: 50, require: true },
+    titulaire: { type: String, maxLength: 50, require: true },
+    label: { type: String, maxLength: 50, require: true }
   }],
   // 9 numérotation
   numbering: {
@@ -83,35 +83,35 @@ const invoicesConfigSchema = new Schema({
   // 11 préférence facture
   facturePreferences: {
     showMyName: { type: Boolean, default: true },
-    introTxtEN: { type: String, default: '' },
-    closingTxtEN: { type: String, default: '' },
-    footerEN: { type: String, default: '' },
-    introTxtFR: { type: String, default: '' },
-    closingTxtFR: { type: String, default: '' },
-    footerFR: { type: String, default: '' }
+    introTxtEN: { type: String,  maxLength: 1200, default: '' },
+    closingTxtEN: { type: String, maxLength: 8000, default: '' },
+    footerEN: { type: String, maxLength: 300, default: '' },
+    introTxtFR: { type: String, maxLength: 1200, default: '' },
+    closingTxtFR: { type: String, maxLength: 8000, default: '' },
+    footerFR: { type: String, maxLength: 300, default: '' }
   },
   // 12 preférence inscription
   inscriptionPreferences: {
     showMyName: { type: Boolean, default: true },
-    introTxtEN: { type: String, default: '' },
-    closingTxtEN: { type: String, default: '' },
-    footerEN: { type: String, default: '' },
-    introTxtFR: { type: String, default: '' },
-    closingTxtFR: { type: String, default: '' },
-    footerFR: { type: String, default: '' }
+    introTxtEN: { type: String, maxLength: 1200, default: '' },
+    closingTxtEN: { type: String, maxLength: 8000, default: '' },
+    footerEN: { type: String, maxLength: 300, default: '' },
+    introTxtFR: { type: String, maxLength: 1200, default: '' },
+    closingTxtFR: { type: String, maxLength: 8000, default: '' },
+    footerFR: { type: String, maxLength: 300, default: '' }
   },
   // 13 préférence devis
   devisPreferences: {
     showMyName: { type: Boolean, default: true },
     showSignBlock: { type: Boolean, default: false },
-    introTxtEN: { type: String, default: '' },
-    closingTxtEN: { type: String, default: '' },
-    footerEN: { type: String, default: '' },
-    introTxtFR: { type: String, default: '' },
-    closingTxtFR: { type: String, default: '' },
-    footerFR: { type: String, default: '' },
-    saleTermsEN: { type: String, default: '' },
-    saleTermsFR: { type: String, default: '' },
+    introTxtEN: { type: String, maxLength: 1200, default: '' },
+    closingTxtEN: { type: String, maxLength: 800, default: '' },
+    footerEN: { type: String, maxLength: 300, default: '' },
+    introTxtFR: { type: String, maxLength: 1200, default: '' },
+    closingTxtFR: { type: String, maxLength: 8000, default: '' },
+    footerFR: { type: String, maxLength: 300, default: '' },
+    saleTermsEN: { type: String, maxLength: 42000, default: '' },
+    saleTermsFR: { type: String, maxLength: 42000, default: '' },
   },
 
   facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' }, // TO DELETE ...
