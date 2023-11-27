@@ -11,8 +11,7 @@ const departementSchema = new mongoose.Schema({
   modules:[{type: mongoose.Types.ObjectId, ref: "Subject"}]
 });
 
-const departementModel = mongoose.model(
-  "departement",
+const departementModel = mongoose.model("departement",
   departementSchema,
   "departements",
   { strict: false }
