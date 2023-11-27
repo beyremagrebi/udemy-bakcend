@@ -4,7 +4,7 @@ const mongoose = require("mongoose");
 const domaineSchema = new mongoose.Schema({
     name: { type: String },
     code:{type:String,unique:true},
-    departementId: { type: mongoose.Types.ObjectId, ref: "departement" },
+    departements: [{ type: mongoose.Types.ObjectId, ref: "departement" }],
     facilityId: { type: mongoose.Types.ObjectId, ref: "Facility" },
 },
 {timestamps:true}
