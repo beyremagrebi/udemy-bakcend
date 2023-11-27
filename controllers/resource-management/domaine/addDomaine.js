@@ -60,7 +60,7 @@ const createDomaine = async (req, res, next) => {
                 code = generateUniqueCode();
             }
             while(existingDomainName.has(domaine.name)){
-                return res.status(400).json({ message: `this domaine name is already in use : ${domaine.name}` });
+                return res.status(400).json({ message: `Le nom du domaine existant :${domaine.name}, merci de saisir un autre nom !` });
             }
 
             const newDomaine = new Domaine({
