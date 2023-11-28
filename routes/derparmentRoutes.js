@@ -28,12 +28,12 @@ route.get("/get-departement/:code", getOneDepartement);
 route.patch("/update-departement/:id", updateDepartement);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-departement/:id
-route.delete("/delete-departement/:id", deleteDepartement);
+route.delete("/delete-departement/:code", deleteDepartement);
 
 // -----------------------------------------------------------------------------------------------------------------------------------POST /api/check-departement-references/:id
-route.post("/check-departement-references/:id",checkDepartementReferences);
+route.post("/check-departement-references/:code",checkDepartementReferences);
 
 // -----------------------------------------------------------------------------------------------------------------------------------PATCH /api/delete-departement-references/:id
-route.patch("/delete-departement-references/:id",deleteDepartementReferences);
+route.patch("/delete-departement-references/:code",deleteDepartementReferences);
 
 module.exports = route;
