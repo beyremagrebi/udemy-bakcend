@@ -1,7 +1,7 @@
 const {createDepartement} = require('./addDepartement')
 const {deleteDepartement,checkDepartementReferences,deleteDepartementReferences} = require('./deleteDepartement')
 const {getAllDepartments,getOneDepartement,getAllDepartementsWithPagination} = require('./getDepartements')
-const {updateDepartement} = require('./updateDepartement')
+const {updateDepartement,updateDepartementDomaine} = require('./updateDepartement')
 
 module.exports = {
     createDepartement,
@@ -11,5 +11,6 @@ module.exports = {
     updateDepartement,
     checkDepartementReferences,
     deleteDepartementReferences,
-    getAllDepartementsWithPagination
+    getAllDepartementsWithPagination,
+    updateDepartementDomaine
 }

@@ -21,7 +21,7 @@ exports.getAllDepartments = async (req, res, next) => {
   
     try {
       // Find the enterprise by ID and populate the "departements" field to retrieve the departments
-      const departement = await Departement.find({facility: facilityId})
+      const departement = await Departement.find({facility: facilityId}).populate("specialities domaine")
       // If the enterprise is not found, return a 404 error
       if (!departement) {
         return res.status(404).json({ message: "Enterprise not found" });
@@ -60,7 +60,7 @@ exports.getAllDepartments = async (req, res, next) => {
      if(size === 0) {
       return res.status(200).json([]);
      }
-     const departements = await Departement.find({facility:facilityId})
+     const departements = await Departement.find({facility:facilityId}).populate("specialities domaine")
      .limit(size)
      .skip(page)
 
@@ -81,14 +81,14 @@ exports.getAllDepartments = async (req, res, next) => {
    * @throws {Error}  Handles any error occurred during execution.
    */
   exports.getOneDepartement = async (req, res, next) => {
-    const { id } = req.params; // Extract id from request parameters
+    const { code } = req.params; // Extract id from request parameters
     try {
-      const departement = await Departement.findById(id); // Find department by id
+      const departement = await Departement.findOne({code}).populate("specialities domaine"); // Find department by id
       departement
         ? res.status(200).json(departement) // Send department data if found
         : res
             .status(404)
-            .json({ message: "there is no departement with this id" }); // Send error message if department not found
+            .json({ message: "there is no departement with this code" }); // Send error message if department not found
     } catch (error) {
       res
         .status(500)

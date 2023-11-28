@@ -6,6 +6,7 @@ const Level = require("../../../models/Level");
 const Classe = require("../../../models/Classe");
 const _Module = require("../../../models/_Module");
 const Subject = require("../../../models/Subject");
+const Domaine = require("../../../models/Domaine");
 
 
 /**
@@ -16,6 +17,7 @@ const Subject = require("../../../models/Subject");
  */
 async function removeDepartementReferences(id){
   try {
+   await Domaine.updateMany({departements:id},{$pull:{departements:id}});
    await Facility.updateMany({departements:id},{$pull:{departements:id}});
    await Speciality.updateMany({departmentId:id},{$unset:{departmentId:id}});
    await Level.updateMany({departementId:id},{$unset:{departementId:id}});
@@ -38,9 +40,9 @@ async function removeDepartementReferences(id){
  * @return {Object} The response object.
  */
 exports.deleteDepartementReferences = async(req,res,next) =>{
-  const { id } = req.params;
+  const { code } = req.params;
   try {
-    const departement = await Departement.findById(id);
+    const departement = await Departement.findOne({code});
     if(!departement){
       return res.status(404).json({message:"Departement not found"});
     }
@@ -58,7 +60,7 @@ exports.deleteDepartementReferences = async(req,res,next) =>{
     await departement.save();
     // update other references
     // console.log(id)
-    const specialitiesToUpdate = await Speciality.find({ departmentId: id });
+    const specialitiesToUpdate = await Speciality.find({ departmentId: departement._id });
     // console.log(specialitiesToUpdate)
     specialitiesToUpdate.forEach(async (speciality) => {
       console.log(speciality);
@@ -82,13 +84,13 @@ exports.deleteDepartementReferences = async(req,res,next) =>{
  * @return {Object} The response object
  */
 exports.checkDepartementReferences = async (req, res, next) => {
-  const { id } = req.params;
+  const { code } = req.params;
   try {
-    const departement = await Departement.findById(id);
+    const departement = await Departement.findOne({code});
     if (!departement) {
       return res.status(404).json({ message: "Departement not found" });
     }
-    const specialities = await Speciality.find({ departementId: id });
+    const specialities = await Speciality.find({ departementId: departement._id });
     if (specialities.length > 0) {
       return res.status(201).json({ message: "Departement has specialities" });
     }
@@ -110,16 +112,16 @@ exports.checkDepartementReferences = async (req, res, next) => {
  * @throws {Error}  Handles any error occurred during execution.
  */
 exports.deleteDepartement = async (req, res, next) => {
-    const { id } = req.params;
+    const { code } = req.params;
   
     try {
-      const departement = await Departement.findById(id);
+      const departement = await Departement.findOne({code});
       if (!departement) {
         // Return a 404 response if the department is not found
         return res.status(404).json({ message: "Departement not found" });
       }
       
-      await removeDepartementReferences(id);
+      await removeDepartementReferences(departement._id);
   
       // Delete the departement
       await departement.deleteOne();

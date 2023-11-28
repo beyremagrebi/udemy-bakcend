@@ -15,12 +15,19 @@ const updateDomain = async (req, res) => {
       if (req.body.name === "") {
         return res.status(400).json({ message: "Name is required" });
       }
-      // Find and update the domain by code
-      const domaine = await Domaine.findOneAndUpdate({ code },{ $set: { name: req.body.name } },{ new: true });
-       // If the domain is not found, return a 404 error
+      const domaine = await Domaine.findOne({ code });
       if (!domaine) {
         return res.status(404).json({ message: "Domaine not found" });
       }
+
+      const existingDomaneName = await Domaine.findOne({ name: req.body.name });
+      if (existingDomaneName && existingDomaneName.code !== code && existingDomaneName.facilityId.toString() === domaine.facilityId.toString()) {
+        return res.status(400).json({ message: `Le nom du domaine existant :${req.body.name}, merci de saisir un autre nom !` });
+      }
+    
+      domaine.name = req.body.name;
+      await domaine.save();
+          
       // Return the updated domain object
       res.status(200).json(domaine);
     } catch (error) {
