@@ -49,7 +49,7 @@ const createDomaine = async (req, res, next) => {
         );
         const existingDomainName = new Set(
             (await Domaine.find({ facilityId })).map((domaine) => domaine.name)
-        )
+        );
 
         const domainesToInsert = [];
         for (const domaine of domaines) {
