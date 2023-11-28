@@ -9,10 +9,10 @@ router.post("/create-domaine",verifyToken,createDomaine);
 router.get("/all-domaines/:facilityId",verifyToken,getAllDomain);
 router.get("/domaine/:code",verifyToken,getDomainByCode);
 
-router.patch("/update-domaine/:code",updateDomain);
+router.patch("/update-domaine/:code",verifyToken,updateDomain);
 
 
-router.delete("/delete-domaine/:code",deleteDomaine);
+router.delete("/delete-domaine/:code",verifyToken,deleteDomaine);
 router.post("/check-domaine-references/:code",verifyToken,checkDomaineReferences);
 router.patch("/delete-domaine-references/:code",verifyToken,deleteDomaineReferences);
 
