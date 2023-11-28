@@ -1,7 +1,7 @@
 const {addSpecialities} = require('./addSpeciaty')
 const {deleteSpecialityById,checkSpecialityReferences,deleteSpecailityReferences} = require('./deleteSpeciality')
 const {getAllSpecialities,getSpecialitieById,getSpecialityByDepartementId,getSpecialitiesWithPagination} = require('./getSpeciality')
-const {updateSpecialityById} = require('./updateSpeciality')
+const {updateSpecialityById,updateSpecialityDepartement} = require('./updateSpeciality')
 
 module.exports = {
     addSpecialities,
@@ -12,5 +12,6 @@ module.exports = {
     updateSpecialityById,
     getSpecialityByDepartementId,
     checkSpecialityReferences,
-    deleteSpecailityReferences
+    deleteSpecailityReferences,
+    updateSpecialityDepartement
 }
