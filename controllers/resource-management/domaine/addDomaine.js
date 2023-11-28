@@ -1,7 +1,6 @@
 const Domaine = require("../../../models/Domaine");
 const Facility = require("../../../models/Facility");
-const { generateUniqueCode } = require("../resourseHelp");
-
+const { v4: uuidv4 } = require("uuid");
 
 /**
  * Create domaines
@@ -10,7 +9,7 @@ const { generateUniqueCode } = require("../resourseHelp");
  * @param {Object} res - The response object
  * @param {Function} next - The next middleware function
  */
-const createDomaine = async (req, res, next) => {
+const createDomaine = async (req, res) => {
     const domaines = req.body;
     try {
         const user = req.user;
@@ -44,33 +43,24 @@ const createDomaine = async (req, res, next) => {
         }
 
         // Fetch existing domain codes and names for the facility
-        const existingDomainCodes = new Set(
-            (await Domaine.find({ facilityId })).map((domaine) => domaine.code)
-        );
         const existingDomainName = new Set(
             (await Domaine.find({ facilityId })).map((domaine) => domaine.name)
         );
 
         const domainesToInsert = [];
         for (const domaine of domaines) {
-            let code = generateUniqueCode();
-
-            // Ensure the generated code is unique within the facility
-            while (existingDomainCodes.has(code)) {
-                code = generateUniqueCode();
-            }
+            
             while(existingDomainName.has(domaine.name)){
                 return res.status(400).json({ message: `Le nom du domaine existant :${domaine.name}, merci de saisir un autre nom !` });
             }
 
             const newDomaine = new Domaine({
                 name: domaine.name,
-                code: code,
+                code: uuidv4(),
                 facilityId,
             });
 
             domainesToInsert.push(newDomaine);
-            existingDomainCodes.add(code);
             existingDomainName.add(domaine.name);
         }
         // Insert domaines into the database

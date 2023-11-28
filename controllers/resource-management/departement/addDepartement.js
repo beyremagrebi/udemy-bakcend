@@ -1,8 +1,7 @@
 const Departement = require("../../../models/Departement");
 const Domaine = require("../../../models/Domaine");
 const Facility = require('../../../models/Facility');
-const { generateUniqueCode } = require("../resourseHelp");
-const {isValidObjectId} = require("mongoose")
+const { v4: uuidv4 } = require("uuid");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-department/:enterpriseId
 /**
@@ -13,7 +12,7 @@ const {isValidObjectId} = require("mongoose")
  * @param {Function} next - The next function in the middleware chain
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.createDepartement = async (req, res, next) => {
+exports.createDepartement = async (req, res) => {
   // Get the department names from request body and enterprise ID from request parameters
   const departments = req.body; // Assuming the request body is an array of department objects
 
@@ -46,9 +45,7 @@ exports.createDepartement = async (req, res, next) => {
       return res.status(403).json({message:"you should be have a type faculty"})
     }
 
-    const existingDepartementCodes = new Set(
-      (await Departement.find({facility:facilityType._id})).map((departement)=>departement.code)
-    );
+    
     const existingDepatementName = new Set(
       (await Departement.find({facility:facilityType._id})).map((departement)=>departement.name)
     );
@@ -61,20 +58,17 @@ exports.createDepartement = async (req, res, next) => {
       if(!domaine){
         return res.status(404).json({ message: "Domaine not found" });
       }
-      let code = generateUniqueCode();
-      while (existingDepartementCodes.has(code)){
-        code = generateUniqueCode();
-      }
+    
       while(existingDepatementName.has(departmentData.name)){
         return res.status(400).json({ message: `Le nom du departement existant :${departmentData.name}, merci de saisir un autre nom !` });
       }
       const department = new Departement({
         name: departmentData.name,
         facility: facilityType._id,
-        code:code,
+        code:uuidv4(),
         domaine:domaine._id
       });
-      existingDepartementCodes.add(code);
+      
       existingDepatementName.add(departmentData.name);
       const savedDepartment = await department.save();
       createdDepartments.push(savedDepartment);

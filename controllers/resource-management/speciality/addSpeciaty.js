@@ -1,9 +1,7 @@
 const Speciality = require("../../../models/Speciality.js");
 const Departement = require('../../../models/Departement.js')
-const Classe = require('../../../models/Classe.js');
 const Facility = require("../../../models/Facility.js");
-const { globalFunction, generateUniqueCode } = require("../resourseHelp.js");
-const _Module = require("../../../models/_Module.js");
+const { v4: uuidv4 } = require("uuid");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
 /**
@@ -13,7 +11,7 @@ const _Module = require("../../../models/_Module.js");
  * @param {object} res - Response object
  * @param {Function} next - Next middleware function
  */
-exports.addSpecialities = async (req, res, next) => {
+exports.addSpecialities = async (req, res) => {
     try {
         const user = req.user;
         if(!user){
@@ -41,9 +39,7 @@ exports.addSpecialities = async (req, res, next) => {
         return res.status(404).json({message:"Facility not found"})
        }
        // Fetch existing domain codes and names for the facility
-       const existingDomainCodes = new Set(
-        (await Speciality.find({ facilityId })).map((speciality) => speciality.code)
-    );
+       
     const existingDomainName = new Set(
         (await Speciality.find({ facilityId })).map((speciality) => speciality.name)
     );
@@ -51,22 +47,18 @@ exports.addSpecialities = async (req, res, next) => {
         const specialitiesData = req.body;
         const specialities = [];
         for (const specialityData of specialitiesData) {
-            let code = generateUniqueCode();
             const departementFind = await Departement.findOne({code:specialityData.departement});
             if(facility.type === "faculty" && !departementFind){
                 return res.status(404).json({message:"Departement not found"})
             }
-            // Ensure the generated code is unique within the facility
-            while (existingDomainCodes.has(code)) {
-                code = generateUniqueCode();
-            }
+            
             while(existingDomainName.has(specialityData.name)){
                 return res.status(400).json({ message: `Le nom du specialite existant :${specialityData.name}, merci de saisir un autre nom !` });
             }
             const speciality = new Speciality({
                 name: specialityData.name,
                 facilityId:facility._id,
-                code:code,
+                code:uuidv4(),
                 departement:departementFind && departementFind._id
             });
             // speciality.departmentId = departementFind && departementFind._id;
@@ -75,7 +67,6 @@ exports.addSpecialities = async (req, res, next) => {
                 await departementFind.save();
             }
             specialities.push(speciality);
-            existingDomainCodes.add(code);
             existingDomainName.add(specialityData.name);
             
         }
