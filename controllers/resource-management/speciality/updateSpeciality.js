@@ -1,8 +1,6 @@
 const Speciality = require("../../../models/Speciality.js");
 const Departement = require('../../../models/Departement.js')
-const Enterprise = require('../../../models/Enterprise.js')
-const Classe = require('../../../models/Classe.js');
-const { globalFunction } = require("../resourseHelp.js");
+
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-speciality/:specialityId
@@ -14,41 +12,51 @@ const { globalFunction } = require("../resourseHelp.js");
  * @param {Function} next - Next middleware function.
  */
 exports.updateSpecialityById = async (req, res, next) => {
-    // Extract specialityId from request parameters
-    const {specialityId} = req.params
+    const {code} = req.params;
     try {
-        const speciality = await Speciality.findById(specialityId);
+        if(req.body.name === ""){
+            return res.status(400).json({message:"Name is required"});
+        }
+        const speciality = await Speciality.findOne({code});
         if(!speciality){
-            return res.status(404).json({message:"Speciaality not found"})
+            return res.status(404).json({message:"Speciality not found"});
         }
-       // Check if the departementId in the request body is provided and different from the current departementId of the speciality
-        if (req.body.departementId && req.body.departementId !== speciality.departementId) {
-            // Find the old departement based on the current departementId of the speciality
-            const oldDepartement = await Departement.findById(speciality.departementId);
-            
-            // Remove the speciality from the old departement's specialities array
-            oldDepartement && oldDepartement.specialities.pull(speciality._id);
-            oldDepartement && await oldDepartement.save();
-            
-            // Find the new departement based on the departementId in the request body
-            const newDepartement = await Departement.findById(req.body.departementId);
-            
-            // Add the speciality to the new departement's specialities array
-            newDepartement && newDepartement.specialities.push(speciality._id);
-            await newDepartement.save();
-            
-            // Update the departementId of the speciality to the new departement's _id
-            speciality.departementId = newDepartement && newDepartement._id;
-            await speciality.save();
+        const existingSpecialityName = await Speciality.findOne({name:req.body.name});
+        if(existingSpecialityName && existingSpecialityName.code !== code && existingSpecialityName.facilityId.toString() === speciality.facilityId.toString()){
+            return res.status(400).json({message:`Le nom du specialite existant :${req.body.name}, merci de saisir un autre nom !`});
         }
-        // Find and update speciality by ID using req.body
-       const updatedSpeciality =  await Speciality.findByIdAndUpdate(specialityId,req.body,{new:true})
-       // If speciality is found, return it. Otherwise, return error message.
-        
-       res.status(200).json({message:"Speciality updated successfully",data:updatedSpeciality}) 
+        speciality.name = req.body.name;
+        await speciality.save();
+        return res.status(200).json({message:"Speciality updated successfully"});
     } catch (error) {
-        // Return internal server error if there is an error
         console.log(error);
-        return res.status(500).json({ message: "Internal Server Error" });
+        return res.status(500).json({message:"Internal server error"});
     }
 };
+
+exports.updateSpecialityDepartement = async(req,res) =>{
+    const {code} = req.params;
+    try {
+        const speciality = await Speciality.findOne({code});
+        if(!speciality){
+            return res.status(404).json({message:"Speciality not found"});
+        }
+        const oldDepartement = await Departement.findById(speciality.departement);
+        const departement = await Departement.findOne({code:req.body.departement});
+        if(!departement){
+            return res.status(404).json({message:"Departement not found"});
+        }
+        if(oldDepartement){
+            oldDepartement.specialities.pull(speciality._id);
+            await oldDepartement.save();
+        }
+        departement.specialities.push(speciality._id);
+        await departement.save();
+        speciality.departement = departement._id;
+        await speciality.save();
+        return res.status(200).json({message:"Speciality updated successfully"});
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({message:"Internal Server Error"})
+    }
+}
