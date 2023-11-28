@@ -57,10 +57,7 @@ exports.createDepartement = async (req, res, next) => {
 
     // Iterate over the department objects and create new departments
     for (const departmentData of departments) {
-      if(!isValidObjectId(departmentData.domaine)){
-        return res.status(404).json({ message: "Domaine not found" });
-      }
-      const domaine = await Domaine.findById(departmentData.domaine);
+      const domaine = await Domaine.findOne({code:departmentData.domaine});
       if(!domaine){
         return res.status(404).json({ message: "Domaine not found" });
       }

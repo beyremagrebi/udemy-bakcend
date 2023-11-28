@@ -8,7 +8,8 @@ const {
   updateDepartement,
   checkDepartementReferences,
   deleteDepartementReferences,
-  getAllDepartementsWithPagination
+  getAllDepartementsWithPagination,
+  updateDepartementDomaine
 } = require("../controllers/resource-management/departement/index");
 const verifyToken = require("../middlewares/guardAuth");
 
@@ -25,7 +26,7 @@ route.get("/all-departements-pagination/:facilityId",getAllDepartementsWithPagin
 route.get("/get-departement/:code", getOneDepartement);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-departement/:id
-route.patch("/update-departement/:id", updateDepartement);
+route.patch("/update-departement/:code", updateDepartement);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-departement/:id
 route.delete("/delete-departement/:code", deleteDepartement);
@@ -35,5 +36,7 @@ route.post("/check-departement-references/:code",checkDepartementReferences);
 
 // -----------------------------------------------------------------------------------------------------------------------------------PATCH /api/delete-departement-references/:id
 route.patch("/delete-departement-references/:code",deleteDepartementReferences);
+
+route.patch("/update-departement-domaine/:code",updateDepartementDomaine)
 
 module.exports = route;
