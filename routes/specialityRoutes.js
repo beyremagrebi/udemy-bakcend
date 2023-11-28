@@ -35,7 +35,7 @@ router.get(
 router.get("/get-departement-speciality/:departmentId",verifyToken,getSpecialityByDepartementId);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-speciality/:specialitiId
-router.get("/get-speciality/:specialitiId", verifyToken, getSpecialitieById);
+router.get("/get-speciality/:code", verifyToken, getSpecialitieById);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-speciality/:specialityId
 router.patch(
