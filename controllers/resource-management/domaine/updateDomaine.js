@@ -22,7 +22,7 @@ const updateDomain = async (req, res) => {
 
       const existingDomaneName = await Domaine.findOne({ name: req.body.name });
       if (existingDomaneName && existingDomaneName.code !== code && existingDomaneName.facilityId.toString() === domaine.facilityId.toString()) {
-        return res.status(400).json({ message: "Domaine name already exists" });
+        return res.status(400).json({ message: `Le nom du domaine existant :${req.body.name}, merci de saisir un autre nom !` });
       }
     
       domaine.name = req.body.name;
