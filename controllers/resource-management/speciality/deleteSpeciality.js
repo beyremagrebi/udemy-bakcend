@@ -1,6 +1,5 @@
 const Speciality = require("../../../models/Speciality.js");
 const Departement = require('../../../models/Departement.js')
-const Enterprise = require('../../../models/Enterprise.js')
 const Classe = require('../../../models/Classe.js');
 const Facility = require("../../../models/Facility.js");
 const Level = require("../../../models/Level.js");
@@ -37,10 +36,10 @@ async function removeSpecialityReferences(specialitiId){
  * @param {Function} next - The next middleware function.
  * @returns {Object} The response object with a status and message.
  */
-exports.deleteSpecailityReferences = async(req,res,next) =>{
-  const {id} =  req.params;
+exports.deleteSpecailityReferences = async(req,res) =>{
+  const {code} =  req.params;
   try {
-    const speciality = await Speciality.findById(id);
+    const speciality = await Speciality.findOne({code});
     if(!speciality){
       return res.status(404).json({message:"Speciality not found"})
     }
@@ -53,8 +52,8 @@ exports.deleteSpecailityReferences = async(req,res,next) =>{
       speciality.modules = [];
       speciality.subjects = [];
       await speciality.save();
-      await Classe.updateMany({specialitie:id},{$unset:{specialitie:id}});
-      await Subject.updateMany({specialities:id},{$pull:{specialities:id}});
+      await Classe.updateMany({specialitie:speciality._id},{$unset:{specialitie:speciality._id}});
+      await Subject.updateMany({specialities:speciality._id},{$pull:{specialities:speciality._id}});
       res.status(200).json({message:"Speciality references removed successfully"})
     } catch (error) {
     res
@@ -72,14 +71,14 @@ exports.deleteSpecailityReferences = async(req,res,next) =>{
  * @param {function} next - The next middleware function.
  * @return {Promise} A promise that resolves to nothing.
  */
-exports.checkSpecialityReferences = async(req,res,next) =>{
-  const {id} = req.params;
+exports.checkSpecialityReferences = async(req,res) =>{
+  const {code} = req.params;
   try {
-    const speciality = await Speciality.findById(id);
+    const speciality = await Speciality.findOne({code});
     if(!speciality){
       return res.status(404).json({message:"Speciality not found"})
     }
-    const classes = await Classe.find({specialitie:id});
+    const classes = await Classe.find({specialitie:speciality._id});
     if(classes.length > 0){
       return res.status(201).json({message:"Speciality has classes"})
     }
@@ -101,17 +100,17 @@ exports.checkSpecialityReferences = async(req,res,next) =>{
  * @returns {Object} - Express response object
  */
 
-exports.deleteSpecialityById = async (req, res, next) => {
+exports.deleteSpecialityById = async (req, res) => {
     // Extract specialityId from request params
-    const {specialitiId} = req.params
+    const {code} = req.params;
     try {
         // Find speciality by ID
-        const specialitie = await Speciality.findById(specialitiId)
+        const specialitie = await Speciality.findOne({code})
          // If speciality not found, return 404
         if(!specialitie){
             return res.status(404).json({message:"Speciality not found"})
         }
-      await removeSpecialityReferences(specialitiId);
+      await removeSpecialityReferences(specialitie._id);
       
       await specialitie.deleteOne()
       // Return success message

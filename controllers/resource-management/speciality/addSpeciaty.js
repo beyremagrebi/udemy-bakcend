@@ -2,7 +2,7 @@ const Speciality = require("../../../models/Speciality.js");
 const Departement = require('../../../models/Departement.js')
 const Classe = require('../../../models/Classe.js');
 const Facility = require("../../../models/Facility.js");
-const { globalFunction } = require("../resourseHelp.js");
+const { globalFunction, generateUniqueCode } = require("../resourseHelp.js");
 const _Module = require("../../../models/_Module.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
@@ -37,51 +37,46 @@ exports.addSpecialities = async (req, res, next) => {
        }
        const facility = await Facility.findById(facilityId)
      
-       let departement;
-        // Add new specialities
+       if(!facility){
+        return res.status(404).json({message:"Facility not found"})
+       }
+       // Fetch existing domain codes and names for the facility
+       const existingDomainCodes = new Set(
+        (await Speciality.find({ facilityId })).map((speciality) => speciality.code)
+    );
+    const existingDomainName = new Set(
+        (await Speciality.find({ facilityId })).map((speciality) => speciality.name)
+    );
+       // Add new specialities
         const specialitiesData = req.body;
-        const specialityName = specialitiesData.map(spec=>spec.name);
-        const validateName = await globalFunction(specialityName);
         const specialities = [];
         for (const specialityData of specialitiesData) {
-            const classes = await Classe.find({ _id: { $in: specialityData.classes } }); // Find classes by their IDs
-            const modules = specialitiesData.modules && await _Module.find({_id:{$in:specialitiesData.modules}});
-            
-            const departementFind = await Departement.findById(specialityData.departementId);
-            
-
+            let code = generateUniqueCode();
+            const departementFind = await Departement.findOne({code:specialityData.departement});
             if(facility.type === "faculty" && !departementFind){
                 return res.status(404).json({message:"Departement not found"})
             }
-            
+            // Ensure the generated code is unique within the facility
+            while (existingDomainCodes.has(code)) {
+                code = generateUniqueCode();
+            }
+            while(existingDomainName.has(specialityData.name)){
+                return res.status(400).json({ message: `Le nom du specialite existant :${specialityData.name}, merci de saisir un autre nom !` });
+            }
             const speciality = new Speciality({
                 name: specialityData.name,
                 facilityId:facility._id,
-                departementId:departementFind && departementFind._id
+                code:code,
+                departement:departementFind && departementFind._id
             });
             // speciality.departmentId = departementFind && departementFind._id;
             if(departementFind){
                 departementFind.specialities.push(speciality._id);
                 await departementFind.save();
             }
-            speciality.modules = modules && modules.map(mod=>mod._id);
-            speciality.classes = classes && classes.map(cls => cls._id); // Assign the IDs of the classes to the speciality
             specialities.push(speciality);
-            if(modules){
-                for(const mod of modules){
-                    mod.specialities.push(speciality._id)
-                    await mod.save();
-                }
-            }
-            if(classes){
-               // Update the speciality ID in each class
-            for (const cls of classes) {
-                cls.specialitie = speciality._id;
-                await cls.save();
-            } 
-         }else{
-            continue;
-         }
+            existingDomainCodes.add(code);
+            existingDomainName.add(specialityData.name);
             
         }
         

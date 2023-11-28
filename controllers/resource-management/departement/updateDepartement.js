@@ -57,6 +57,7 @@ exports.updateDepartement = async (req, res, next) => {
       await domaine.save();
       res.status(200).json({message:"Departement updated successfully"});
     } catch (error) {
-      
+      console.log(error);
+      return res.status(500).json({message:"Internal server error"});
     }
   }

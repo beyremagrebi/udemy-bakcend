@@ -11,7 +11,8 @@ const {
   getSpecialityByDepartementId,
   checkSpecialityReferences,
   deleteSpecailityReferences,
-  getSpecialitiesWithPagination
+  getSpecialitiesWithPagination,
+  updateSpecialityDepartement
 } = require("../controllers/resource-management/speciality/index.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
@@ -35,24 +36,26 @@ router.get(
 router.get("/get-departement-speciality/:departmentId",verifyToken,getSpecialityByDepartementId);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-speciality/:specialitiId
-router.get("/get-speciality/:specialitiId", verifyToken, getSpecialitieById);
+router.get("/get-speciality/:code", verifyToken, getSpecialitieById);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-speciality/:specialityId
 router.patch(
-  "/update-speciality/:specialityId",
+  "/update-speciality/:code",
   verifyToken,
   updateSpecialityById
 );
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-speciality/:specialityId
 router.delete(
-  "/delete-speciality/:specialitiId",
+  "/delete-speciality/:code",
   verifyToken,
   deleteSpecialityById
 );
 
-router.post("/check-speciality-references/:id",checkSpecialityReferences);
+router.post("/check-speciality-references/:code",checkSpecialityReferences);
 
-router.patch("/delete-speciality-references/:id",deleteSpecailityReferences);
+router.patch("/delete-speciality-references/:code",deleteSpecailityReferences);
+
+router.patch("/update-speciality-departement/:code",updateSpecialityDepartement);
 
 module.exports = router;

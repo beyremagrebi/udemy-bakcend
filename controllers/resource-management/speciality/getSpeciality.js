@@ -21,7 +21,7 @@ exports.getAllSpecialities = async (req, res, next) => {
         if(!facility){
             return res.status(404).json({message:"Facility not found"});
         }
-        const specialitie = await Speciality.find({facilityId}).populate("departementId modules")// Find all specialities for the given enterprise ID
+        const specialitie = await Speciality.find({facilityId}).populate("departement levels")// Find all specialities for the given enterprise ID
         res.status(200).json(specialitie)// Respond with the specialities data
     } catch (error) {
         console.log(error.message);
@@ -54,10 +54,10 @@ exports.getSpecialityByDepartementId = async(req,res) =>{
  */
 exports.getSpecialitieById = async (req,res) =>{
     // Extract the speciality ID from the params of the request
-    const {specialitiId} = req.params
+    const {code} = req.params;
     try {
         // Find the speciality in the database by its ID
-        const specialitie = await Speciality.findById(specialitiId)
+        const specialitie = await Speciality.findOne({code}).populate("departement levels")
     // If the speciality exists, send it as a JSON response with a 200 status code
     // Otherwise, send a 404 status code with an error message
         specialitie 
@@ -79,7 +79,7 @@ exports.getSpecialitiesWithPagination = async(req,res,next) => {
         if(!facility){
             return res.status(404).json({message:"Facility not found"})
         }
-        const specialities = await Speciality.find({facilityId}).populate("departementId modules")
+        const specialities = await Speciality.find({facilityId}).populate("departement levels")
         .limit(size)
         .skip(page);
         res.status(200).json(specialities)
