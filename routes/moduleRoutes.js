@@ -19,7 +19,7 @@ router.get("/get-module/:code",verifyToken, getOneModule)
 router.patch("/update-module/:code",verifyToken, updateModuleById);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-module/:moduleId
-router.delete("/delete-module/:moduleId",verifyToken, deleteModuleById);
+router.delete("/delete-module/:code",verifyToken, deleteModuleById);
 
 router.patch("/update-module-level/:code",verifyToken,updateModuleLevel);
 

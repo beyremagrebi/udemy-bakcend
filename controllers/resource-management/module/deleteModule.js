@@ -1,8 +1,6 @@
 const _Module = require("../../../models/_Module");
-const Enterprise = require('../../../models/Enterprise')
 const Level = require('../../../models/Level')
 const Subject = require('../../../models/Subject')
-const Speciality = require('../../../models/Speciality')
 const Departement = require('../../../models/Departement');
 const Facility = require("../../../models/Facility");
 
@@ -33,21 +31,16 @@ async function removeModuleReferences(moduleId){
  * @param {Function} next - The next middleware function.
  * @returns {Object} - The HTTP response object.
  */
-exports.deleteModuleById = async (req, res, next) => {
-    try {
-      // Extract the module ID from the request parameters.
-        const moduleId = req.params.moduleId;
-      // Delete the module with the specified ID from the database.
-        const { acknowledged, deletedCount } = await _Module.deleteOne({ '_id': moduleId });
-        await removeModuleReferences(moduleId);
-        // If the module was successfully deleted, return a 201 response.
-        if(acknowledged === true && deletedCount > 0) {
-            return res.status(201).json({message: `level with id ${moduleId} deleted successfully`});
-        } else {
-          // If the module was not deleted, return a 400 response with an appropriate error message.
-            return res.status(400).json({message: `level with id ${moduleId} does not deleted ${ deletedCount === 0 && 'becouse it does not exist in our database'}`});
-        }
-
+exports.deleteModuleById = async (req, res) => {
+    const {code} = req.params;  
+  try {
+      const _module = await _Module.findOne({code});
+      if(!_module){
+          return res.status(404).json({message:"Module not found"});
+      }
+      await removeModuleReferences(_module._id);
+      await _module.deleteOne();
+      return res.status(200).json({message:"Module deleted successfully"});
     } catch (error) {
         // Handle any errors that occur during the deletion process.
         console.log(error.message);
