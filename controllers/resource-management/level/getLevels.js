@@ -1,6 +1,7 @@
 const Facility = require('../../../models/Facility.js');
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
+const Departement = require('../../../models/Departement.js')
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-levels/:enterpriseId
 /**
@@ -8,9 +9,9 @@ const Speciality = require('../../../models/Speciality.js')
  * @author Aziz Guennichi
  * @param {Object} req - Express request object
  * @param {Object} res - Express response object
- * @param {Function} nest - Express middleware function
+ * @param {Function} next - Express middleware function
  */
-exports.getAllLevels = async (req, res, nest) => {
+exports.getAllLevels = async (req, res) => {
     try {
          // Extract enterpriseId from request parameters
         const facilityId = req.params.facilityId;
@@ -19,7 +20,9 @@ exports.getAllLevels = async (req, res, nest) => {
             return res.status(404).json({message:"Facility not found"})
         }
         // Find all levels belonging to the enterpriseId
-        const levels = await Level.find({ facilityId }).populate("departementId speciality classes");
+        const levels = await Level.find({ facilityId }).populate("speciality classes modules");
+        const departementAffecte = await Departement.findById(levels.map(level => level.speciality.departement));
+        levels.map(level=>level.speciality.departement = departementAffecte);
         // Return levels as a JSON response
         return res.status(200).json({ levels });
     } catch (error) {
@@ -36,7 +39,7 @@ exports.getSpecialitiesLevels = async(req,res) =>{
         const specialityFind = await Speciality.findById(speciality);
         if(!specialityFind){
             return res.status(404).json({message:"Speciality not found"})
-        };
+        }
         const levels = await Level.find({ speciality: speciality }).populate("departementId speciality");
         res.status(200).json(levels)
     } catch (error) {
@@ -56,10 +59,10 @@ exports.getSpecialitiesLevels = async(req,res) =>{
  */
 exports.getOneLevel = async(req,res) =>{
     // Extract levelId from request parameters
-    const {levelId} = req.params
+    const {code} = req.params
     try {
         // Find the level in the database by its ID
-        const level = await Level.findById(levelId) 
+        const level = await Level.findOne({code}).populate("speciality classes modules") 
         level 
         // return a success response
         ? res.status(200).json(level)
@@ -71,7 +74,7 @@ exports.getOneLevel = async(req,res) =>{
     }
 }
 // --------------------------------------------------------------------------------
-exports.getLevelsWithPagination = async(req,res,next) =>{
+exports.getLevelsWithPagination = async(req,res) =>{
     const page = parseInt(req.query.page);
     const size = parseInt(req.query.size);
     const {facilityId} = req.params;

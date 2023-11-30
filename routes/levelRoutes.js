@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
-const { addLevels, getAllLevels, updateLevelById, deleteLevelById,getOneLevel,getLevelsWithPagination,getSpecialitiesLevels,checkLevelReferences,deleteLevelReferences } = require('../controllers/resource-management/level/index');
+const { getAllLevels, updateLevelById, deleteLevelById,getOneLevel,getLevelsWithPagination,getSpecialitiesLevels,checkLevelReferences,deleteLevelReferences } = require('../controllers/resource-management/level/index');
 const verifyToken = require("../middlewares/guardAuth.js");
 const { addLevel } = require('../controllers/resource-management/level/addLevel');
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-levels
@@ -16,7 +16,7 @@ router.get("/get-facility-levels/:facilityId",verifyToken, getAllLevels);
 router.get("/get-levels-with-pagination/:facilityId",verifyToken, getLevelsWithPagination);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-level/:levelId
-router.get("/get-level/:levelId",verifyToken, getOneLevel);
+router.get("/get-level/:code",verifyToken, getOneLevel);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-level/:levelId
 router.patch("/update-level/:levelId",verifyToken, updateLevelById);
