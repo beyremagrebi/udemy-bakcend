@@ -1,4 +1,3 @@
-const { default: mongoose } = require('mongoose');
 const Facility = require('../../../models/Facility.js');
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
@@ -35,11 +34,11 @@ async function removeLevelReferences(levelId) {
  * @param {Function} next - The next middleware function.
  * @return {Promise} A promise that resolves when all references are deleted.
  */
-exports.deleteLevelReferences = async(req,res,next) =>  {
-    const {id} = req.params;
+exports.deleteLevelReferences = async(req,res) =>  {
+    const {code} = req.params;
     try {
         // Find the level by its ID
-        const level = await Level.findById(id);
+        const level = await Level.findOne({code});
         // If the level is not found, return a 404 response
         if(!level){
             return res.status(404).json({message:"Level not found"})
@@ -55,9 +54,9 @@ exports.deleteLevelReferences = async(req,res,next) =>  {
         level.classes = [];
         await level.save();
          // Remove the levelId field from all associated modules
-        await _Module.updateMany({ levelId: id }, { $unset: { levelId: id } });
+        await _Module.updateMany({ levelId: level._id }, { $unset: { levelId: level._id } });
         // Remove the level field from all associated classes
-        await Classe.updateMany({ level: id }, { $unset: { level: id } });
+        await Classe.updateMany({ level: level._id }, { $unset: { level: level._id } });
          // Return a 200 response with a success message
         res.status(200).json({message:"Level References removed successfully"})
     } catch (error) {
@@ -74,14 +73,14 @@ exports.deleteLevelReferences = async(req,res,next) =>  {
  * @param {function} next - The next middleware function.
  * @return {object} The response object with a message indicating if the level is ready to delete.
  */
-exports.checkLevelReferences = async(req,res,next) => {
-    const {id} = req.params;
+exports.checkLevelReferences = async(req,res) => {
+    const {code} = req.params;
     try {
-        const level = await Level.findById(id);
+        const level = await Level.findOne({code});
         if(!level){
             return res.status(404).json({message:"Level not found"})
         }
-        const classes = await Classe.find({level:id});
+        const classes = await Classe.find({level:level._id});
         if(classes.length > 0){
             return res.status(201).json({message:"Level has classes"})
         }
@@ -100,17 +99,17 @@ exports.checkLevelReferences = async(req,res,next) => {
  * @param {Function} next - Express next function.
  */
 
-exports.deleteLevelById = async (req, res, next) => {
-    const { levelId } = req.params;
+exports.deleteLevelById = async (req, res) => {
+    const { code } = req.params;
     try {
-        const level = await Level.findById(levelId);
+        const level = await Level.findOne({code});
         if (!level) {
             return res.status(404).json({ message: "Level not found" });
         }
 
-        await removeLevelReferences(levelId); // Remove references
+        await removeLevelReferences(level._id); // Remove references
 
-        await Level.deleteOne({ _id: levelId });
+        await Level.deleteOne({ _id: level._id });
 
         res.status(200).json({ message: "Level deleted successfully" });
     } catch (error) {
