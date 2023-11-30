@@ -64,7 +64,7 @@ exports.createModules = async (req,res) =>{
         coefficient:moduleData.coefficient, 
         type:moduleData.type,
         facilityId:facilityExisit._id,
-        levelId: level._id,
+        level: level._id,
       });
       level.modules.push(newModule._id);
       await level.save();
