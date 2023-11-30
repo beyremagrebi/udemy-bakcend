@@ -1,12 +1,7 @@
 const _Module = require("../../../models/_Module");
-const Enterprise = require("../../../models/Enterprise");
 const Level = require("../../../models/Level");
-const Subject = require("../../../models/Subject");
-const Speciality = require("../../../models/Speciality");
-const Departement = require("../../../models/Departement");
 const Facility = require("../../../models/Facility");
-const Classe = require("../../../models/Classe");
-const { globalFunction } = require("../resourseHelp");
+const { v4: uuidv4 } = require("uuid");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-modules
 /**
@@ -47,40 +42,34 @@ exports.createModules = async (req,res) =>{
       // If the facility is not found, return a 404 error
       return res.status(404).json({message:"Facility not found"})
     }
+    const existingModulesName = new Set(
+      (await _Module.find({facilityId})).map((mod)=>mod.name)
+    );
     const addedModules = [];
     for(const moduleData of modules){
-      const levels = await Level.find({_id:{$in:moduleData.levels}});
-      const matiers = await Subject.find({_id:{$in:moduleData.matiers}});
-      const totalCredit = matiers ? matiers.reduce((total, matier) => total + matier.credit, 0) : 0;
-      const specialityIds = levels && levels.map(cls => cls.speciality);
-      const departementIds = levels && levels.map(cls=>cls.departementId);
-      const classesIds = levels && levels.map(cls=>cls.classes.map(cl=>cl.toString()));
-      let finalClasses = [];
-      //for each array of classes we have to loop through it and get the classes
-      for(const cls of classesIds){
-        for(const cl of cls){
-          finalClasses.push(cl);
-        }
+      const level = await Level.findOne({code:moduleData.level});
+      if(!level){
+        return res.status(404).json({message:"Level not found"});
+      }
+      while(existingModulesName.has(moduleData.name)){
+        return res.status(400).json({
+          message: `Le nom du module existant :${moduleData.name}, merci de saisir un autre nom !`,
+        });
       }
       const newModule = new _Module({
         name:moduleData.name,
-        credit:totalCredit || 0, // todo total all credit of the matiers
+        credit:0,
+        semestre:moduleData.semestre,
+        code:uuidv4(),
         coefficient:moduleData.coefficient, 
         type:moduleData.type,
         facilityId:facilityExisit._id,
-        levelId: [...levels],
-        departementIds:[...departementIds],
-        specialities:[...specialityIds],
-        classes:[...finalClasses],
+        level: level._id,
       });
-      newModule.subjectId = matiers && matiers.map(mtr=>mtr._id);
+      level.modules.push(newModule._id);
+      await level.save();
       addedModules.push(newModule);
-      if(matiers){
-        for(const mtr of matiers){
-          mtr.module = newModule._id
-          await mtr.save();
-        }
-      }
+      existingModulesName.add(moduleData.name);
     }
     const savedModule = await _Module.insertMany(addedModules);
     

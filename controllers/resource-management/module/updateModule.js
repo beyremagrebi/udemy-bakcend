@@ -1,11 +1,6 @@
+const Level = require("../../../models/Level");
 const _Module = require("../../../models/_Module");
-const Enterprise = require('../../../models/Enterprise')
-const Level = require('../../../models/Level')
-const Subject = require('../../../models/Subject')
-const Speciality = require('../../../models/Speciality')
-const Departement = require('../../../models/Departement');
-const Classe = require("../../../models/Classe");
-const { globalFunction } = require("../resourseHelp");
+
 
 /**
  * Update a module by its ID.
@@ -15,62 +10,54 @@ const { globalFunction } = require("../resourseHelp");
  * @returns {Object} - The response object.
  */
 exports.updateModuleById = async (req, res) => {
+    const {code} = req.params;
   try {
-      const moduleId = req.params.moduleId;
-      const module = await _Module.findById(moduleId);
-      if (!module) {
-          return res.status(404).json({ message: "Module not found" });
-      }
-
-      const subjects = req.body.matiers || [];
-      const levels = req.body.level || [];
-
-      if (subjects.length > 0 || subjects.length === 0) {
-          // Clear previous subjects and credits if there are new subjects or if subjects are being removed.
-          if (module.subjectId.length > 0) {
-              module.subjectId = [];
-              module.credit = 0;
-              await module.save();
-              const updatedSubjects = await Subject.find({ _id: { $in: module.subjectId } });
-              for (const subject of updatedSubjects) {
-                  subject.module = null;
-                  await subject.save();
-              }
-          }
-
-          if (levels.length === 0) {
-              // Clear related level, departement, and speciality information.
-              module.departementIds = [];
-              module.levelId = [];
-              module.specialities = [];
-              await module.save();
-          } else if (levels.length > 0) {
-              // Clear related information and update with new data.
-              module.departementIds = [];
-              module.levelId = [];
-              module.specialities = [];
-              await module.save();
-              const levelExists = await Level.find({ _id: { $in: levels } });
-              const specialityIds = levelExists.map(cls => cls.speciality);
-              const departementIds = levelExists.map(cls => cls.departementId);
-              module.specialities = specialityIds;
-              module.departementIds = departementIds;
-              module.levelId.push(...levels);
-              await module.save();
-          }
-
-          const subjectss = await Subject.find({ _id: { $in: subjects } });
-          module.credit = subjectss ? subjectss.reduce((total, matier) => total + matier.credit, 0) : 0;
-          module.subjectId.push(...subjects);
-          await module.save();
-      }
-
-      // Update the module in the database.
-      await _Module.findByIdAndUpdate(moduleId, req.body);
-      res.status(200).json({ message: `Module with id ${moduleId} updated successfully...` });
+    if(req.body.name === ""){
+        return res.status(400).json({message:"Name is required"});
+    }
+     const _module = await _Module.findOne({code});
+     if(!_module){
+        return res.status(404).json({message:"Module not found"});
+     }
+     const existanModuleName = await _Module.findOne({name:req.body.name});
+     if(existanModuleName && existanModuleName.code !== code && existanModuleName.facilityId.toString() === _module.facilityId.toString()){
+        return res.status(400).json({message:`Le nom du module existant :${req.body.name}, merci de saisir un autre nom !`});
+     }
+     _module.name = req.body.name;
+     _module.coefficient = req.body.coefficient || _module.coefficient;
+     _module.semestre = req.body.semestre || _module.semestre;
+     await _module.save();
+      res.status(200).json({ message: `Module updated successfully...` });
   } catch (error) {
       // Log error message or details.
       console.log(error);
       return res.status(500).json({ message: "Internal Server Error" });
   }
+}
+
+exports.updateModuleLevel = async(req,res) =>{
+    const {code} = req.params;
+    try {
+        const _module = await _Module.findOne({code});
+        if(!_module){
+            return res.status(404).json({message:"Module not found"});
+        }
+        const oldLevel = await Level.findById(_module.level);
+        const level = await Level.findOne({code:req.body.level});
+        if(!level){
+            return res.status(404).json({message:"Level not found"});
+        }
+        if(oldLevel){
+            oldLevel.modules.pull(_module._id);
+            await oldLevel.save();
+        }
+        level.modules.push(_module._id);
+        await level.save();
+        _module.level = level._id;
+        await _module.save();
+        res.status(200).json({message:"Module updated successfully"});
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({message:"Internal Server Error"});
+    }
 }
