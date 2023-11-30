@@ -22,13 +22,13 @@ router.get("/get-level/:code",verifyToken, getOneLevel);
 router.patch("/update-level/:code",verifyToken, updateLevelById);
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-level/:levelId
-router.delete("/delete-level/:levelId",verifyToken, deleteLevelById);
+router.delete("/delete-level/:code",verifyToken, deleteLevelById);
 
 router.get("/get-speciality-levels/:speciality",getSpecialitiesLevels);
 
-router.post("/check-level-references/:id",checkLevelReferences);
+router.post("/check-level-references/:code",checkLevelReferences);
 
-router.patch("/delete-level-references/:id",deleteLevelReferences);
+router.patch("/delete-level-references/:code",deleteLevelReferences);
 
 router.patch("/update-level-speciality/:code",updateLevelSpeciality)
 
