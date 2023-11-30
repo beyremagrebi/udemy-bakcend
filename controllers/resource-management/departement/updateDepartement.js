@@ -9,7 +9,7 @@ const Domaine = require("../../../models/Domaine");
  * @param {function} next - The next middleware function
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.updateDepartement = async (req, res, next) => {
+exports.updateDepartement = async (req, res) => {
     // Get the department ID from the request parameters
     const { code } = req.params;
     try {
@@ -35,7 +35,7 @@ exports.updateDepartement = async (req, res, next) => {
     }
   };
 
-  exports.updateDepartementDomaine = async(req,res,next) =>{
+  exports.updateDepartementDomaine = async(req,res) =>{
     const {code} = req.params;
     try {
       const departement = await Departement.findOne({code});
