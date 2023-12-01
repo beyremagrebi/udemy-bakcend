@@ -1,0 +1,227 @@
+{
+	"info": {
+		"_postman_id": "7bc8c476-35af-4ebe-9a1c-a1982382178d",
+		"name": "domaine",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "28302405"
+	},
+	"item": [
+		{
+			"name": "add-domaine",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTY0NzUzZmViYzMyZmJiM2M5YTFkNzciLCJmaXJzdE5hbWUiOiJzZHFkc3EiLCJsYXN0TmFtZSI6InFzZHFkIiwiZ2VuZGVyIjoiaG9tbWUiLCJlbWFpbCI6Imd1ZW5uaWNoaWF6aXo0N0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjIzNDI0MjQzMjQiLCJzZWNvbmRhcnlQaG9uZU51bWJlciI6IiIsImFkZHJlc3MiOiIiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIiLCJjb21tZW50IjoiIiwiZW50ZXJwcmlzZSI6IjY1NjQ3NTNmZWJjMzJmYmIzYzlhMWQ3NSIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwic2l0ZVdlYiI6IiIsImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiIiwiY2l0eSI6IiIsImNpbiI6IiIsInBhc3NlcG9ydCI6IiIsImJhbmsiOiIiLCJjbnNzTnVtYmVyIjoiIiwiZmlyc3RMb2dpbiI6MSwicmliIjoiIiwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1NjQ3NTNmZWJjMzJmYmIzYzlhMWQ3YyIsIm5hbWUiOiJmYWMiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTEtMjdUMTA6NTM6NTEuNzk5WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTEtMjdUMTA6NTU6MjYuMjUyWiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTY0NzUzZmViYzMyZmJiM2M5YTFkNzUiLCJuYW1lIjoic3FkcXNkIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjU2NDc1M2ZlYmMzMmZiYjNjOWExZDc5In0sImlhdCI6MTcwMTA4NDc1OSwiZXhwIjoxNzAxMDg1NjU5fQ.Vg3bdLZVs0lpNduQ0UJ5viCvP7LMn5EP00H0Pm-Zh-o",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n    {\r\n        \"name\":\"third\"\r\n    },\r\n    {\r\n        \"name\":\"third\"\r\n    }\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/create-domaine?facilityId=6564753febc32fbb3c9a1d7c",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"create-domaine"
+					],
+					"query": [
+						{
+							"key": "facilityId",
+							"value": "6564753febc32fbb3c9a1d7c"
+						}
+					]
+				},
+				"description": "### `POST /api/create-domaine`\n\n#### Description\n\nCreate one or more domaines within a facility. Only company admins or users associated with a specific facility are allowed to create domaines.\n\n#### Request\n\n- **Endpoint**: `/api/create-domaine`\n    \n- **Method**: `POST`\n- **Authentication**: Required (Bearer Token)\n    \n\n##### Request Headers\n\n- `Content-Type: application/json`\n- `Authorization: Bearer`\n    \n\n`{ \"domaines\": [ { \"name\": \"Domaine 1\" }, { \"name\": \"Domaine 2\" }, // Add more domaines as needed ] }`\n\n- `domaines`: An array containing objects with the `name` property representing the name of the domaine to be created.\n    \n\n##### Query Parameters\n\n- `facilityId`: (Required for company admins) The unique identifier of the facility where the domaines will be created.\n    \n\n#### Response\n\n##### Success Response (200 OK)\n\n`{ \"message\": \"Domaines created successfully\", \"savedDomaines\": [ { \"_id\": \"domaine_id_1\", \"name\": \"Domaine 1\", \"code\": \"generated_uuid_1\", \"facilityId\": \"facility_id\" }, { \"_id\": \"domaine_id_2\", \"name\": \"Domaine 2\", \"code\": \"generated_uuid_2\", \"facilityId\": \"facility_id\" }, // Add more details for each created domaine ] }`\n\n##### Error Responses\n\n- 400 Bad Request\n    - If `facilityId` is missing for company admins.\n    - If `facilityId` does not match any of the user's owned facilities.\n    - If a domaine with the same name already exists in the facility.\n\n`{ \"message\": \"FacilityId is required\" }`\n\n`{ \"message\": \"facilityId does not match any of the user's facilities\" }`\n\n`{ \"message\": \"Le nom du domaine existant :Domaine 1, merci de saisir un autre nom !\" }`\n\n404 Not Found\n\n- If the specified facility is not found.\n    \n\n`{ \"message\": \"facility not found\" }`\n\n500 Internal Server Error\n\n- If there's an internal server error during the process.\n    \n\n`{ \"message\": \"Internal Server Error\" }`"
+			},
+			"response": []
+		},
+		{
+			"name": "get-all-domaines",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:4000/api/all-domaines/6564753febc32fbb3c9a1d7c",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"all-domaines",
+						"6564753febc32fbb3c9a1d7c"
+					]
+				},
+				"description": "### `GET /api/all-domaines/:facilityId`\n\n#### Description\n\nRetrieve all domaines associated with a specific facility.\n\n#### Request\n\n- **Endpoint**: `/api/all-domaines/:facilityId`\n    \n- **Method**: `GET`\n    \n- **Authentication**: Required (Bearer Token)\n    \n\n##### Request Headers\n\n- `Content-Type: application/json`\n    \n- `Authorization: Bearer`\n    \n\n##### Path Parameters\n\n- `facilityId`: (Required) The unique identifier of the facility for which domaines are to be retrieved.\n    \n\n#### Response\n\n##### Success Response (200 OK)\n\n`[   {   \"_id\": \"domaine_id_1\",   \"name\": \"Domaine 1\",   \"code\": \"generated_uuid_1\",   \"facilityId\": \"facility_id\"   },   {   \"_id\": \"domaine_id_2\",   \"name\": \"Domaine 2\",   \"code\": \"generated_uuid_2\",   \"facilityId\": \"facility_id\"   },   ]`\n\n##### Error Responses\n\n- 500 Internal Server Error\n    \n    - If there's an internal server error during the process.\n        \n\n`{   \"message\": \"Internal Server Error\"   }`"
+			},
+			"response": []
+		},
+		{
+			"name": "delete-domaine",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:4000/api/delete-domaine/zVWmPT",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"delete-domaine",
+						"zVWmPT"
+					]
+				},
+				"description": "This API endpoint is used to delete a specific domain with the given CODE. Upon a successful deletion, it returns a 200 status with an empty message.\n\nNo request body is required for this endpoint.\n\n### Response\n\n- Status: 200\n    \n    - `message`: \"Domaine deleted successfully\"\n        \n- Status:404\n    \n    - `message`: \"Domaine not found\""
+			},
+			"response": []
+		},
+		{
+			"name": "update-domaine",
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\":\"first\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/update-domaine/zVWmPT",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"update-domaine",
+						"zVWmPT"
+					]
+				},
+				"description": "### `PATCH /api/update-domaine/:code`\n\n#### Description\n\nUpdate the name of a specific domaine identified by its unique code.\n\n#### Request\n\n- **Endpoint**: `/api/update-domaine/:code`\n- **Method**: PATCH\n    \n- **Authentication**: Required (Bearer Token)\n    \n\n##### Request Headers\n\n- `Content-Type: application/json`\n- `Authorization: Bearer`\n    \n\n##### Path Parameters\n\n- `code`: (Required) The unique code of the domaine to be updated.\n    \n\n##### Request Body\n\n`{ \"name\": \"New Domaine Name\" }`\n\n`name`: (Required) The new name for the domaine.\n\n#### Response\n\n##### Success Response (200 OK)\n\n`{ \"_id\": \"domaine_id\", \"name\": \"New Domaine Name\", \"code\": \"generated_uuid\", \"facilityId\": \"facility_id\" }`\n\n##### Error Responses\n\n- 400 Bad Request\n    - If the name is empty.\n\n`{ \"message\": \"Name is required\" }`\n\n404 Not Found\n\n- If the specified domain code is not found.\n    \n\n`{ \"message\": \"Domaine not found\" }`\n\n- 400 Bad Request\n    - If a domaine with the same name already exists in the facility.\n\n`{ \"message\": \"Le nom du domaine existant :New Domaine Name, merci de saisir un autre nom !\" }`"
+			},
+			"response": []
+		},
+		{
+			"name": "get-one-domaine",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:4000/api/domaine/zVWmPT",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"domaine",
+						"zVWmPT"
+					]
+				},
+				"description": "### `GET /api/domains/:code`\n\n#### Description\n\nRetrieve a specific domaine by its unique code and populate its associated departements.\n\n#### Request\n\n- **Endpoint**: `/api/domains/:code`\n- **Method**: `GET`\n- **Authentication**: Required (Bearer Token)\n    \n\n##### Request Headers\n\n- `Content-Type: application/json`\n- `Authorization: Bearer`\n    \n\n##### Path Parameters\n\n- `code`: (Required) The unique code of the domaine to be retrieved.\n    \n\n#### Response\n\n##### Success Response (200 OK)\n\n`{ \"_id\": \"domaine_id\", \"name\": \"Domaine Name\", \"code\": \"generated_uuid\", \"facilityId\": \"facility_id\", \"departements\": [ { \"_id\": \"departement_id_1\", \"name\": \"Departement 1\" }, { \"_id\": \"departement_id_2\", \"name\": \"Departement 2\" }, // Add more details for each departement ] }`\n\n##### Error Responses\n\n- 404 Not Found\n    \n    - If the specified domain code is not found.  \n        `{   \"message\": \"Domaine not found\"   }`\n        \n\nStartFragment\n\n- 500 Internal Server Error\n    \n    - If there's an internal server error during the process.\n        \n\n`{   \"message\": \"Internal Server Error\"   }`"
+			},
+			"response": []
+		},
+		{
+			"name": "check-domaine-reference",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:4000/api/check-domaine-references/vTOcal",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"check-domaine-references",
+						"vTOcal"
+					]
+				},
+				"description": "### Check Domain References\n\nThis endpoint allows you to check domain references.\n\n**HTTP Request**  \n`POST http://localhost:4000/api/check-domaine-references/:code`\n\n**Response**\n\n- Status: 201\n- { \"message\": \"Domaine has references to departements\" }\n    \n\n- Status: 404\n- { \"message\": \"Domaine not found\" }"
+			},
+			"response": []
+		},
+		{
+			"name": "delete-domaine-references",
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:4000/api/delete-domaine-references/vTOcal",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"delete-domaine-references",
+						"vTOcal"
+					]
+				},
+				"description": "This HTTP PATCH request is used to delete references to a specific domain. The request should be sent to http://localhost:4000/api/delete-domaine-references/:code.\n\nThe request payload for this endpoint has an undefined body type, and the last call used a null payload.\n\n### Response\n\n- Status: 200\n- `{\"message\": \"Domaine references deleted successfully\"}`\n    \n\n- Status: 404\n    \n\n``` json\n{\"message\":\"Domaine not found\"}\n\n ```\n\nThis endpoint returns a status 200 along with a message in the response body."
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTY0NzUzZmViYzMyZmJiM2M5YTFkNzciLCJmaXJzdE5hbWUiOiJzZHFkc3EiLCJsYXN0TmFtZSI6InFzZHFkIiwiZ2VuZGVyIjoiaG9tbWUiLCJlbWFpbCI6Imd1ZW5uaWNoaWF6aXo0N0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjIzNDI0MjQzMjQiLCJzZWNvbmRhcnlQaG9uZU51bWJlciI6IiIsImFkZHJlc3MiOiIiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIiLCJjb21tZW50IjoiIiwiZW50ZXJwcmlzZSI6IjY1NjQ3NTNmZWJjMzJmYmIzYzlhMWQ3NSIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwic2l0ZVdlYiI6IiIsImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiIiwiY2l0eSI6IiIsImNpbiI6IiIsInBhc3NlcG9ydCI6IiIsImJhbmsiOiIiLCJjbnNzTnVtYmVyIjoiIiwiZmlyc3RMb2dpbiI6MSwicmliIjoiIiwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1NjQ3NTNmZWJjMzJmYmIzYzlhMWQ3YyIsIm5hbWUiOiJmYWMiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTEtMjdUMTA6NTM6NTEuNzk5WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTEtMjdUMTA6NTU6MjYuMjUyWiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTY0NzUzZmViYzMyZmJiM2M5YTFkNzUiLCJuYW1lIjoic3FkcXNkIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjU2NDc1M2ZlYmMzMmZiYjNjOWExZDc5In0sImlhdCI6MTcwMTQzODA4NSwiZXhwIjoxNzAxNDM4OTg1fQ.AmonwhFkvcz2LdgNhq4rk0yFeYhKbiRhUS_J0QhvqQU",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}
