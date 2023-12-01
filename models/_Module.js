@@ -14,13 +14,9 @@ const moduleSchema  = new mongoose.Schema({
     coefficient:{type:Number},
     credit:{type:Number},
     type:{type:String,enum:["TD","Cour","TP"]},
-    departementIds:[{type:mongoose.Types.ObjectId,ref:"departement"}],
     facilityId:{type:mongoose.Types.ObjectId,ref:"Facility"},
-    specialities:[{type:mongoose.Types.ObjectId,ref:"speciality"}],
-    subjectId:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
+    subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
     level:{type:mongoose.Types.ObjectId,ref:"Level"},
-    classes:[{type:mongoose.Types.ObjectId,ref:"Classe"}],
-    enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" },
 });
 
 

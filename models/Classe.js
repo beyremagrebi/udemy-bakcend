@@ -5,16 +5,13 @@ const classeSchema = new mongoose.Schema({
   type: { type: String }, // onsite or online
   students: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  matiers: [{ type: mongoose.Types.ObjectId, ref: "Subject" }],
   classrooms: [{type: mongoose.Types.ObjectId, ref: "Salle" }],
-  departementId: { type: mongoose.Types.ObjectId, ref: "departement" },
-  specialitie: { type: mongoose.Types.ObjectId, ref: "speciality" },
   level:{type: mongoose.Types.ObjectId, ref: "Level"},
   facilityId:{type: mongoose.Types.ObjectId, ref: "Facility"},
-  abilityMaximum:{type:String},
+  abilityMaximum:{type:Number},
   year:{type:String},
-  startDate:{type:String},
-  endDate:{type:String},
+  startDate:{type:Date},
+  endDate:{type:Date},
 });
 
 module.exports = mongoose.model("Classe", classeSchema, "classes", { strict: false });
