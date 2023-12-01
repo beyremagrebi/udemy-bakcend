@@ -10,8 +10,8 @@ const classeSchema = new mongoose.Schema({
   facilityId:{type: mongoose.Types.ObjectId, ref: "Facility"},
   abilityMaximum:{type:Number},
   year:{type:String},
-  startDate:{type:String},
-  endDate:{type:String},
+  startDate:{type:Date},
+  endDate:{type:Date},
 });
 
 module.exports = mongoose.model("Classe", classeSchema, "classes", { strict: false });
