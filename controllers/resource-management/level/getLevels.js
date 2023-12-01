@@ -21,8 +21,12 @@ exports.getAllLevels = async (req, res) => {
         }
         // Find all levels belonging to the enterpriseId
         const levels = await Level.find({ facilityId }).populate("speciality classes modules");
-        const departementAffecte = await Departement.findById(levels.map(level => level.speciality.departement));
-        levels.map(level=>level.speciality.departement = departementAffecte);
+
+        for (const level of levels) {
+            const speciality = level.speciality;
+            const departementAffecte = await Departement.findById(speciality.departement);
+            level.speciality.departement = departementAffecte;
+        }
         // Return levels as a JSON response
         return res.status(200).json({ levels });
     } catch (error) {
