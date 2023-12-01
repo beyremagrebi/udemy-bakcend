@@ -48,7 +48,7 @@ exports.addLevel = async (req, res) => {
     }
 
     const existingLevelName = new Set(
-      (await Level.find({ facilityId })).map((level) => level.name)
+      (await Level.find({ facilityId })).map((level) => level.name.toLowerCase())
     );
     const createdLevels = [];
 
@@ -57,7 +57,7 @@ exports.addLevel = async (req, res) => {
       if (!speciality) {
         return res.status(404).json({ message: "Speciality not found" });
       }
-      while (existingLevelName.has(level.name)) {
+      if (existingLevelName.has(level.name.toLowerCase())) {
         return res.status(400).json({
           message: `Le nom du niveau existant :${level.name}, merci de saisir un autre nom !`,
         });

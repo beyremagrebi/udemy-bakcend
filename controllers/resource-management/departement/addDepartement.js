@@ -47,7 +47,7 @@ exports.createDepartement = async (req, res) => {
 
     
     const existingDepatementName = new Set(
-      (await Departement.find({facility:facilityType._id})).map((departement)=>departement.name)
+      (await Departement.find({facility:facilityType._id})).map((departement)=>departement.name.toLowerCase())
     );
     // Create an array to store the created departments
     const createdDepartments = [];
@@ -59,7 +59,7 @@ exports.createDepartement = async (req, res) => {
         return res.status(404).json({ message: "Domaine not found" });
       }
     
-      while(existingDepatementName.has(departmentData.name)){
+      if(existingDepatementName.has(departmentData.name.toLowerCase())){
         return res.status(400).json({ message: `Le nom du departement existant :${departmentData.name}, merci de saisir un autre nom !` });
       }
       const department = new Departement({

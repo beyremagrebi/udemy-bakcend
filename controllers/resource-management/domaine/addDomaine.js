@@ -44,13 +44,13 @@ const createDomaine = async (req, res) => {
 
         // Fetch existing domain codes and names for the facility
         const existingDomainName = new Set(
-            (await Domaine.find({ facilityId })).map((domaine) => domaine.name)
+            (await Domaine.find({ facilityId })).map((domaine) => domaine.name.toUpperCase())
         );
 
         const domainesToInsert = [];
         for (const domaine of domaines) {
             
-            while(existingDomainName.has(domaine.name)){
+            if(existingDomainName.has(domaine.name.toUpperCase())){
                 return res.status(400).json({ message: `Le nom du domaine existant :${domaine.name}, merci de saisir un autre nom !` });
             }
 
