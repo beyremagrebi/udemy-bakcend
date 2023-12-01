@@ -13,7 +13,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "[\r\n    {\r\n        \"name\" :\"IT\"\r\n    }\r\n]",
+					"raw": "[\r\n    {\r\n        \"name\" :\"ITsd\",\r\n        \"domaine\":\"WvpueV\"\r\n    }\r\n]",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -21,7 +21,7 @@
 					}
 				},
 				"url": {
-					"raw": "{{LOCAL}}/api/add-department?facilityId=651d5a4463e3b9a1ff6fc72f",
+					"raw": "{{LOCAL}}/api/add-department?facilityId=6564753febc32fbb3c9a1d7c",
 					"host": [
 						"{{LOCAL}}"
 					],
@@ -32,11 +32,11 @@
 					"query": [
 						{
 							"key": "facilityId",
-							"value": "651d5a4463e3b9a1ff6fc72f"
+							"value": "6564753febc32fbb3c9a1d7c"
 						}
 					]
 				},
-				"description": "Certainly! Here's a description for the function `createDepartement` that you can include in your Postman documentation:\n\n---\n\n### Create Departments\n\n**Endpoint:** `POST /api/add-department`\n\nThis endpoint allows you to create one or more departments within a facility. Departments are associated with a specific facility and may include modules. The departments are created based on the data provided in the request body.\n\n#### Request\n\n- **Method:** `POST`\n- **Request Body:**\n    - `departments` (array of objects, required): An array of department objects to be created. Each department object should include the following properties:\n        - `name` (string, required): The name of the department.\n        - `modules` (array of strings, optional): An array of unique module IDs associated with the department.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `201 Created`\n    - **Response Body:**\n        - An array of the created department objects with their respective details.\n- **Error Responses:**\n    - **Status Code:** `400 Bad Request`\n        - **Response Body:**\n            - `{ \"message\": \"FacilityId is required\" }` - The `facilityId` is required in the request query for company-admin users.\n            - `{ \"message\": \"FacilityId does not match any of the user's facilities\" }` - The provided `facilityId` does not match any of the facilities owned by the company-admin user.\n    - **Status Code:** `403 Forbidden`\n        - **Response Body:**\n            - `{ \"message\": \"You should have a facility type of 'faculty'\" }` - The user must have a facility type of \"faculty\" to create departments.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:**\n            - `{ \"message\": \"Internal Server error\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`POST /api/departments Content-Type: application/json`\n\n`{ \"departments\": [ { \"name\": \"Department A\", \"modules\": [\"module1\", \"module2\"] }, { \"name\": \"Department B\", \"modules\": [\"module3\", \"module4\"] } ] }`\n\nThis request will create two departments, \"Department A\" and \"Department B,\" and associate them with the specified modules."
+				"description": "Certainly! Here's a description for the function `createDepartement` that you can include in your Postman documentation:\n\n---\n\n### Create Departments\n\n**Endpoint:** `POST /api/add-department`\n\nThis endpoint allows you to create one or more departments within a facility. Departments are associated with a specific facility and may include modules. The departments are created based on the data provided in the request body.\n\n#### Request\n\n- **Method:** `POST`\n- **Request Body:**\n    - `departments` (array of objects, required): An array of department objects to be created. Each department object should include the following properties:\n        - `name` (string, required): The name of the department.\n        - `modules` (array of strings, optional): An array of unique module IDs associated with the department.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `201 Created`\n    - **Response Body:**\n        - An array of the created department objects with their respective details.\n- **Error Responses:**\n    \n    - **Status Code:** `400 Bad Request`\n        - **Response Body:**\n            - `{ \"message\": \"FacilityId is required\" }` - The `facilityId` is required in the request query for company-admin users.\n            - `{ \"message\": \"FacilityId does not match any of the user's facilities\" }` - The provided `facilityId` does not match any of the facilities owned by the company-admin user.\n    - **Status Code:** `403 Forbidden`\n        - **Response Body:**\n            - `{ \"message\": \"You should have a facility type of 'faculty'\" }` - The user must have a facility type of \"faculty\" to create departments.\n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server error\" }` - An internal server error occurred while processing the request. Please try again later."
 			},
 			"response": []
 		},
@@ -46,17 +46,17 @@
 				"method": "POST",
 				"header": [],
 				"url": {
-					"raw": "{{LOCAL}}/api/check-departement-references/651c44829d2c888be29d0343",
+					"raw": "{{LOCAL}}/api/check-departement-references/rDikxA",
 					"host": [
 						"{{LOCAL}}"
 					],
 					"path": [
 						"api",
 						"check-departement-references",
-						"651c44829d2c888be29d0343"
+						"rDikxA"
 					]
 				},
-				"description": "### Check Department References\n\n**Endpoint:** `GET /api/check-departement-references/:id`\n\nThis endpoint allows you to check if a specific department, identified by its unique identifier (`id`), has any references or associations with other entities, such as specialities. It helps you determine if the department can be safely deleted.\n\n#### Request\n\n- **Method:** `GET`\n- **URL Parameters:**\n    - `id` (string, required): The unique identifier of the department you want to check for references.\n\n#### Responses\n\n- **Success Response (No References):**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n        - `{ \"message\": \"Department is ready to delete\" }` - The department does not have any references and can be safely deleted.\n- **Success Response (References Found):**\n    - **Status Code:** `201 Created`\n    - **Response Body:**\n        - `{ \"message\": \"Department has specialities\" }` - The department is associated with one or more specialities and cannot be deleted until these references are resolved.\n- **Error Responses:**\n    - **Status Code:** `404 Not Found`\n        - **Response Body:**\n            - `{ \"message\": \"Department not found\" }` - The specified department with the given `id` does not exist.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:**\n            - `{ \"message\": \"Internal Server error\", \"error\": \"Error message\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`GET /api/check-departement-references/12345`\n\nThis request will check if the department with ID \"12345\" has any references, and it will provide information about whether the department can be safely deleted or if it has associated specialities."
+				"description": "### Check Department References\n\n**Endpoint:** `GET /api/check-departement-references/:code`\n\nThis endpoint allows you to check if a specific department, identified by its unique identifier (`id`), has any references or associations with other entities, such as specialities. It helps you determine if the department can be safely deleted.\n\n#### Request\n\n- **Method:** `GET`\n- **URL Parameters:**\n    \n    - `code` (string, required): The unique identifier of the department you want to check for references.\n        \n\n#### Responses\n\n- **Success Response (No References):**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n        - `{ \"message\": \"Department is ready to delete\" }` - The department does not have any references and can be safely deleted.\n- **Success Response (References Found):**\n    - **Status Code:** `201 Created`\n    - **Response Body:**\n        - `{ \"message\": \"Department has specialities\" }` - The department is associated with one or more specialities and cannot be deleted until these references are resolved.\n- **Error Responses:**\n    - **Status Code:** `404 Not Found`\n        - **Response Body:**\n            - `{ \"message\": \"Department not found\" }` - The specified department with the given `id` does not exist.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:**\n            - `{ \"message\": \"Internal Server error\", \"error\": \"Error message\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`GET /api/check-departement-references/12345`\n\nThis request will check if the department with ID \"12345\" has any references, and it will provide information about whether the department can be safely deleted or if it has associated specialities."
 			},
 			"response": []
 		},
@@ -66,14 +66,14 @@
 				"method": "PATCH",
 				"header": [],
 				"url": {
-					"raw": "{{LOCAL}}/api/delete-departement-references/651c44829d2c888be29d0343",
+					"raw": "{{LOCAL}}/api/delete-departement-references/rDikxA",
 					"host": [
 						"{{LOCAL}}"
 					],
 					"path": [
 						"api",
 						"delete-departement-references",
-						"651c44829d2c888be29d0343"
+						"rDikxA"
 					]
 				},
 				"description": "### Delete Department References\n\n**Endpoint:** `PATCH /api/delete-departement-references/:id`\n\nThis endpoint allows you to remove references and associations of a specific department, identified by its unique identifier (`id`), with other entities. This operation is useful when you want to prepare a department for deletion.\n\n#### Request\n\n- **Method:** `DELETE`\n- **URL Parameters:**\n    - `id` (string, required): The unique identifier of the department for which you want to remove references.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n        - `{ \"message\": \"Department references removed successfully\" }` - The references and associations of the department have been successfully removed.\n- **Error Responses:**\n    - **Status Code:** `404 Not Found`\n        - **Response Body:**\n            - `{ \"message\": \"Department not found\" }` - The specified department with the given `id` does not exist.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:**\n            - `{ \"message\": \"Internal Server error\", \"error\": \"Error message\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`PATCH /api/delete-departement-references/12345`\n\nThis request will remove references and associations of the department with ID \"12345,\" including specialities, classes, salles, levels, subjects, modules, and other references."
@@ -116,14 +116,14 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "{{LOCAL}}/api/all-departements/651c10883d4da66166d8b42d",
+					"raw": "{{LOCAL}}/api/all-departements/6564753febc32fbb3c9a1d7c",
 					"host": [
 						"{{LOCAL}}"
 					],
 					"path": [
 						"api",
 						"all-departements",
-						"651c10883d4da66166d8b42d"
+						"6564753febc32fbb3c9a1d7c"
 					]
 				},
 				"description": "### Get All Departments for a Facility\n\n**Endpoint:** `GET /api/all-departements/:facilityId`\n\nThis endpoint allows you to retrieve a list of all departments associated with a specific facility, identified by its `facilityId`.\n\n#### Request\n\n- **Method:** `GET`\n- **URL Parameters:**\n    - `facilityId` (string, required): The unique identifier of the facility for which you want to retrieve the departments.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n        - An array of department objects associated with the specified facility.\n- **Error Responses:**\n    - **Status Code:** `404 Not Found`\n        - **Response Body:**\n            - `{ \"message\": \"Enterprise not found\" }` - The specified facility with the given `facilityId` does not exist.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:**\n            - `{ \"message\": \"Internal Server error\", \"error\": \"Error message\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`GET /api/all-departements/12345`\n\nThis request will retrieve a list of departments associated with the facility with ID \"12345.\""
@@ -131,22 +131,22 @@
 			"response": []
 		},
 		{
-			"name": "get-departement-by-id",
+			"name": "get-departement-by-code",
 			"request": {
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "{{LOCAL}}/api/get-departement/651c512b9d2c888be29d0419",
+					"raw": "{{LOCAL}}/api/get-departement/rDikxA",
 					"host": [
 						"{{LOCAL}}"
 					],
 					"path": [
 						"api",
 						"get-departement",
-						"651c512b9d2c888be29d0419"
+						"rDikxA"
 					]
 				},
-				"description": "### Get Department by ID\n\n**Endpoint:** `GET /api/get-departement/:id`\n\nThis endpoint allows you to retrieve information about a specific department based on its unique identifier (`id`).\n\n#### Request\n\n- **Method:** `GET`\n    \n- **URL Parameters:**\n    \n    - `id` (string, required): The unique identifier of the department you want to retrieve.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:**\n        \n        - The department object with details.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"There is no department with this id\" }` - The specified department with the given `id` does not exist.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server error\", \"error\": \"Error message\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`GET /api/get-department/12345`\n\nThis request will retrieve information about the department with ID \"12345.\""
+				"description": "### Get Department by CODE\n\n**Endpoint:** `GET /api/get-departement/:id`\n\nThis endpoint allows you to retrieve information about a specific department based on its unique identifier (`id`).\n\n#### Request\n\n- **Method:** `GET`\n- **URL Parameters:**\n    \n    - `code` (string, required): The unique identifier of the department you want to retrieve.\n        \n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n        - The department object with details.\n- **Error Responses:**\n    - **Status Code:** `404 Not Found`\n        - **Response Body:**\n            - `{ \"message\": \"There is no department with this id\" }` - The specified department with the given `id` does not exist.\n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:**\n            - `{ \"message\": \"Internal Server error\", \"error\": \"Error message\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`GET /api/get-department/12345`\n\nThis request will retrieve information about the department with ID \"12345.\""
 			},
 			"response": []
 		},
@@ -156,7 +156,7 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "{{LOCAL}}/api/all-departements-pagination/651c10883d4da66166d8b42d?page=0&size=0",
+					"raw": "{{LOCAL}}/api/all-departements-pagination/651c10883d4da66166d8b42d?page=0",
 					"host": [
 						"{{LOCAL}}"
 					],
@@ -168,10 +168,6 @@
 					"query": [
 						{
 							"key": "page",
-							"value": "0"
-						},
-						{
-							"key": "size",
 							"value": "0"
 						}
 					]
@@ -195,19 +191,78 @@
 					}
 				},
 				"url": {
-					"raw": "{{LOCAL}}/api/update-departement/651c512b9d2c888be29d0419",
+					"raw": "{{LOCAL}}/api/update-departement/rDikxA",
 					"host": [
 						"{{LOCAL}}"
 					],
 					"path": [
 						"api",
 						"update-departement",
-						"651c512b9d2c888be29d0419"
+						"rDikxA"
 					]
 				},
-				"description": "### Update Department\n\n**Endpoint:** `PUT /api/update-departement/:id`\n\nThis endpoint allows you to update the details of a specific department based on its unique identifier (`id`).\n\n#### Request\n\n- **Method:** `PUT`\n    \n- **URL Parameters:**\n    \n    - `id` (string, required): The unique identifier of the department you want to update.\n        \n- **Request Body:**\n    \n    - A JSON object containing the properties you want to update for the department.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:**\n        \n        - An object with a success message and the updated department data.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"There is no department with this id\" }` - The specified department with the given `id` does not exist.\n                \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"Internal Server error\", \"error\": \"Error message\" }` - An internal server error occurred while processing the request. Please try again later.\n                \n\n#### Example Request\n\n`PUT /api/update-departement/12345   Content-Type: application/json`\n\n`{   \"name\": \"Updated Department Name\",   \"modules\": [\"module1\", \"module2\", \"module3\"]   }`\n\nThis request will update the department with ID \"12345\" with the provided data in the request body."
+				"description": "### Update Department\n\n**Endpoint:** `PATCH /api/update-departement/:code`\n\nThis endpoint allows you to update the details of a specific department based on its unique identifier (`code`).\n\n#### Request\n\n- **Method:** `PATCH`\n    \n- **URL Parameters:**\n    \n    - `code` (string, required): The unique identifier of the department you want to update.\n        \n- **Request Body:**\n    - A JSON object containing the properties you want to update for the department.\n\n#### Responses\n\n- **Success Response:**\n    - **Status Code:** `200 OK`\n    - **Response Body:**\n        - An object with a success message and the updated department data.\n- **Error Responses:**\n    \n    - **Status Code:** `404 Not Found`\n        \n        - **Response Body:**\n            \n            - `{ \"message\": \"There is no department with this code\" }` - The specified department with the given `id` does not exist.\n                \n    - **Status Code:** `500 Internal Server Error`\n        - **Response Body:**\n            - `{ \"message\": \"Internal Server error\", \"error\": \"Error message\" }` - An internal server error occurred while processing the request. Please try again later.\n\n#### Example Request\n\n`PUT /api/update-departement/12345 Content-Type: application/json`\n\n`{ \"name\": \"Updated Department Name\", \"modules\": [\"module1\", \"module2\", \"module3\"] }`\n\nThis request will update the department with ID \"12345\" with the provided data in the request body."
 			},
 			"response": []
+		},
+		{
+			"name": "update-departement-domaine",
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"domaine\":\"5e17c85d-94ac-4b89-baa4-8cb71ccd7f7b\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/update-departement-domaine/rDikxA",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"update-departement-domaine",
+						"rDikxA"
+					]
+				},
+				"description": "This HTTP PATCH request is used to update the domain of a department with a specific CODE. The request should be sent to {{LOCAL}}/api/update-departement-domaine/rDikxA.\n\n### Request Body\n\nThe request body should be in raw format and include the following parameter:\n\n- `domaine`: (string) The new domain for the department.\n    \n\n### Response\n\nUpon successful execution, the response will have a status code of 200 and include the following:\n\n- `message`: A message indicating the status of the update operation."
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTY0NzUzZmViYzMyZmJiM2M5YTFkNzciLCJmaXJzdE5hbWUiOiJzZHFkc3EiLCJsYXN0TmFtZSI6InFzZHFkIiwiZ2VuZGVyIjoiaG9tbWUiLCJlbWFpbCI6Imd1ZW5uaWNoaWF6aXo0N0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjIzNDI0MjQzMjQiLCJzZWNvbmRhcnlQaG9uZU51bWJlciI6IiIsImFkZHJlc3MiOiIiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIiLCJjb21tZW50IjoiIiwiZW50ZXJwcmlzZSI6IjY1NjQ3NTNmZWJjMzJmYmIzYzlhMWQ3NSIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwic2l0ZVdlYiI6IiIsImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiIiwiY2l0eSI6IiIsImNpbiI6IiIsInBhc3NlcG9ydCI6IiIsImJhbmsiOiIiLCJjbnNzTnVtYmVyIjoiIiwiZmlyc3RMb2dpbiI6MSwicmliIjoiIiwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1NjQ3NTNmZWJjMzJmYmIzYzlhMWQ3YyIsIm5hbWUiOiJmYWMiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTEtMjdUMTA6NTM6NTEuNzk5WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTEtMjdUMTA6NTU6MjYuMjUyWiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTY0NzUzZmViYzMyZmJiM2M5YTFkNzUiLCJuYW1lIjoic3FkcXNkIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjU2NDc1M2ZlYmMzMmZiYjNjOWExZDc5In0sImlhdCI6MTcwMTQ0MDIwMiwiZXhwIjoxNzAxNDQxMTAyfQ.ykQpjMaq9LA9dCSnctV_PzUO8Ue8wmHOt1xu5HuQdPU",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
 		}
 	]
 }
