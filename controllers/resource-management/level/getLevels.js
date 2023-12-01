@@ -24,6 +24,7 @@ exports.getAllLevels = async (req, res) => {
 
         for (const level of levels) {
             const speciality = level.speciality;
+            if(!speciality) continue;
             const departementAffecte = await Departement.findById(speciality.departement);
             level.speciality.departement = departementAffecte;
         }
@@ -31,7 +32,7 @@ exports.getAllLevels = async (req, res) => {
         return res.status(200).json({ levels });
     } catch (error) {
          // Log error message to console
-        console.log(error.message);
+        console.log(error);
         // Return a 500 Internal Server Error with a message
         return res.status(500).json({ message: "Internal Server Error" });
     }
@@ -48,7 +49,7 @@ exports.getSpecialitiesLevels = async(req,res) =>{
         res.status(200).json(levels)
     } catch (error) {
          // Log error message to console
-         console.log(error.message);
+         console.log(error);
          // Return a 500 Internal Server Error with a message
          return res.status(500).json({ message: "Internal Server Error" });
     }
