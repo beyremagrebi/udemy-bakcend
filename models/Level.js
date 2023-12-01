@@ -9,6 +9,7 @@ const levelSchema  = new mongoose.Schema({
     modules:[{type:mongoose.Types.ObjectId,ref:"module"}],
     classes:[{type:mongoose.Types.ObjectId, ref: "Classe"}],
     speciality: { type: mongoose.Types.ObjectId, ref: "speciality" },
+    subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}], // TODO : will be added to the documentation
 });
 
 module.exports = mongoose.model("Level", levelSchema, "levels", { strict: false });
