@@ -41,7 +41,7 @@ exports.addSpecialities = async (req, res) => {
        // Fetch existing domain codes and names for the facility
        
     const existingDomainName = new Set(
-        (await Speciality.find({ facilityId })).map((speciality) => speciality.name)
+        (await Speciality.find({ facilityId })).map((speciality) => speciality.name.toLowerCase())
     );
        // Add new specialities
         const specialitiesData = req.body;
@@ -52,7 +52,7 @@ exports.addSpecialities = async (req, res) => {
                 return res.status(404).json({message:"Departement not found"})
             }
             
-            while(existingDomainName.has(specialityData.name)){
+            if(existingDomainName.has(specialityData.name.toLowerCase())){
                 return res.status(400).json({ message: `Le nom du specialite existant :${specialityData.name}, merci de saisir un autre nom !` });
             }
             const speciality = new Speciality({

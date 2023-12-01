@@ -43,7 +43,7 @@ exports.createModules = async (req,res) =>{
       return res.status(404).json({message:"Facility not found"})
     }
     const existingModulesName = new Set(
-      (await _Module.find({facilityId})).map((mod)=>mod.name)
+      (await _Module.find({facilityId})).map((mod)=>mod.name.toLowerCase())
     );
     const addedModules = [];
     for(const moduleData of modules){
@@ -51,7 +51,7 @@ exports.createModules = async (req,res) =>{
       if(!level){
         return res.status(404).json({message:"Level not found"});
       }
-      while(existingModulesName.has(moduleData.name)){
+      if(existingModulesName.has(moduleData.name.toLowerCase())){
         return res.status(400).json({
           message: `Le nom du module existant :${moduleData.name}, merci de saisir un autre nom !`,
         });
