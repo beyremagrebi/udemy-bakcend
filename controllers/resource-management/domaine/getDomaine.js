@@ -10,7 +10,7 @@ const getAllDomain = async (req, res) => {
     const { facilityId } = req.params;
     try {
         // Retrieve all domaines with the specified facility ID
-        const domaines = await Domaine.find({ facilityId });
+        const domaines = await Domaine.find({ facilityId }).populate("departements");
         
         // Return the domaines as a JSON response with a status code of 200
         res.status(200).json(domaines);

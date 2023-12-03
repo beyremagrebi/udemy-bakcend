@@ -20,6 +20,10 @@ exports.getAllModules = async (req, res) => {
         }
         // Find all modules for the given enterprise ID
         const modules = await _Module.find({ facilityId }).populate("subjects level");
+        for(const _module of modules){
+            const specialiteAffecte = await Speciality.findById(_module.level.speciality).populate("departement");
+            _module.level.speciality = specialiteAffecte;
+        }
         // Return modules as a JSON response
         return res.status(200).json({ modules });
     } catch (error) {
