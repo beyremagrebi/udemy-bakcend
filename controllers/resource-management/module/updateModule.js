@@ -19,9 +19,15 @@ exports.updateModuleById = async (req, res) => {
      if(!_module){
         return res.status(404).json({message:"Module not found"});
      }
-     const existanModuleName = await _Module.findOne({name:req.body.name});
-     if(existanModuleName && existanModuleName.code !== code && existanModuleName.facilityId.toString() === _module.facilityId.toString()){
-        return res.status(400).json({message:`Le nom du module existant :${req.body.name}, merci de saisir un autre nom !`});
+     const otherModules = await _Module.find({facilityId:_module.facilityId});
+     let dublicateNameFound = false;
+     otherModules.forEach((m)=>{
+         if(m.name.toUpperCase() === req.body.name.toUpperCase() && m.code !== code){
+             dublicateNameFound = true;
+         }
+     });
+     if(dublicateNameFound){
+         return res.status(400).json({message:`Le nom du module existant :${req.body.name}, merci de saisir un autre nom !`});
      }
      _module.name = req.body.name;
      _module.coefficient = req.body.coefficient || _module.coefficient;

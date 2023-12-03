@@ -20,10 +20,18 @@ exports.updateDepartement = async (req, res) => {
        if(!departement){
         return res.status(404).json({message:"Departement not found"});
        }
-       const existingDepartementName = await Departement.findOne({name:req.body.name});
-       if(existingDepartementName && existingDepartementName.code !== code && existingDepartementName.facility.toString() === departement.facility.toString()){
-        return res.status(400).json({message:`Le nom du departement existant :${req.body.name}, merci de saisir un autre nom !`});
+       const otherDepartements = await Departement.find({facility:departement.facility});
+       let dublicateNameFound = false;
+       otherDepartements.forEach((d)=>{
+        if(d.name.toUpperCase() === req.body.name.toUpperCase() && d.code !== code){
+          dublicateNameFound = true;
+        }
+       });
+       if(dublicateNameFound){
+        return res.status(400).json({ message: `Le nom du departement existant :${req.body.name}, merci de saisir un autre nom !` });
        }
+
+
        departement.name = req.body.name;
        await departement.save();
        res.status(200).json({message:"Departement updated successfully"});

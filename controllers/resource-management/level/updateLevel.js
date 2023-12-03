@@ -20,10 +20,17 @@ exports.updateLevelById = async (req, res) => {
        if(!level){
         return res.status(404).json({message:"Level not found"});
        }
-       const existantLevelName = await Level.findOne({name:req.body.name});
-       if(existantLevelName && existantLevelName.code !== code && existantLevelName.facilityId.toString() === level.facilityId.toString()){
-        return res.status(400).json({message:`Le nom du niveau existant :${req.body.name}, merci de saisir un autre nom !`});
-       }
+        const otherLevels = await Level.find({facilityId:level.facilityId});
+        let dublicateNameFound = false;
+        otherLevels.forEach((l)=>{
+            if(l.name.toUpperCase() === req.body.name.toUpperCase() && l.code !== code){
+                dublicateNameFound = true;
+            }
+        });
+        if(dublicateNameFound){
+            return res.status(400).json({ message: `Le nom du niveau existant :${req.body.name}, merci de saisir un autre nom !` });
+        } 
+
        level.name = req.body.name;
        await level.save();
        res.status(200).json({message:"Level updated successfully"});

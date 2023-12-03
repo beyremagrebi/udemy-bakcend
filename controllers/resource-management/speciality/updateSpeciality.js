@@ -21,9 +21,15 @@ exports.updateSpecialityById = async (req, res, next) => {
         if(!speciality){
             return res.status(404).json({message:"Speciality not found"});
         }
-        const existingSpecialityName = await Speciality.findOne({name:req.body.name});
-        if(existingSpecialityName && existingSpecialityName.code !== code && existingSpecialityName.facilityId.toString() === speciality.facilityId.toString()){
-            return res.status(400).json({message:`Le nom du specialite existant :${req.body.name}, merci de saisir un autre nom !`});
+        const otherSpecialities = await Speciality.find({facilityId:speciality.facilityId});
+        let dublicateNameFound = false;
+        otherSpecialities.forEach((s)=>{
+            if(s.name.toUpperCase() === req.body.name.toUpperCase() && s.code !== code){
+                dublicateNameFound = true;
+            }
+        });
+        if(dublicateNameFound){
+            return res.status(400).json({message:`Le nom de la spécialité existante :${req.body.name}, merci de saisir un autre nom !`});
         }
         speciality.name = req.body.name;
         await speciality.save();
