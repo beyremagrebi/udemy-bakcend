@@ -2,7 +2,7 @@ const { sendEmail } = require('../../utils/email-sender');
 
 class Invoice {
 
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, paymentDetails, noneTvaTxt, coordinates, notes }) {
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, paymentDetails, noneTvaTxt, coordinates, notes, allowedTVAs}) {
     this.numeration = numeration;
     this.image = image;
     this.creationDate = new Date(createdAt);
@@ -29,6 +29,8 @@ class Invoice {
     this.noneTvaTxt = noneTvaTxt;
 
     this.total;
+
+    this.allowedTVAs = new Set(allowedTVAs);
   }
 
   // ---------------------------------------------------------------------- most important method - that check and calculate each purchase row
@@ -51,6 +53,14 @@ class Invoice {
         isValid = false;
         break;
       }
+
+      // guard - check if the tva value is out of the declared tva list in the invoices configs...
+      if (purshe.tva > 0 && !this.allowedTVAs.has(purshe.tva)) {
+        messages.push(`tva value (${purshe.tva}) should be one of the declared values in the configuration : ${[...this.allowedTVAs].join(', ')}`);
+        isValid = false;
+        break;
+      }
+      
 
       // important note: when we calculate the totals of each purchase w do not round theme, we round the totals of the list of all purchases
       const totalPrice = purshe.unitPriceHT * purshe.quantity;

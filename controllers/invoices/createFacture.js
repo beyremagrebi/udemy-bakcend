@@ -42,6 +42,8 @@ const createFacture = async (req, res, next) => {
     
     const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> theme
 
+    const allowedTVAs = invoicesConfig.tva.map(({value}) => value);; // source: database -> InvoicesConfig -> tva
+
     const facture = new Facture({
       numeration,
       purshes,
@@ -59,7 +61,8 @@ const createFacture = async (req, res, next) => {
       footerTxt,
       paymentDetails,
       noneTvaTxt,
-      notes
+      notes,
+      allowedTVAs
     });
 
     const filePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);

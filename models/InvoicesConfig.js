@@ -7,7 +7,7 @@ const invoicesConfigSchema = new Schema({
   general: {
     country: { type: String, required: true, default: 'Tunisia' }, // default country
     devis: { type: String, required: true, default: 'DT' }, // default devis $, £, DT...
-    tva: { type: Number, default: 0 }, // tva default value
+    tva: { type: String, default: null }, // tva default value (store the name of the default tva) default is null indicate that no tva applied by default
     articleType: { type: String, default: 'Inscription' }, // default article type , it should be chosen from one of articleTypes array field values
     tvaApplication: { type: Boolean, default: false }, // apply tva by default or not
     noneTvaENText : { type: String, default: 'Reverse charge VAT' }, // english text to show by default if tva is not applied
@@ -17,7 +17,7 @@ const invoicesConfigSchema = new Schema({
     lateInterest : { description: { type: String, default: 'Pas d\'intérêts de retard' }, value: {type: Number, default: 0} }, // default late interest - (interet de retard) in french, it can be chosen from one of lateInterests array field values or any personalized values
   },
   // 1 tva
-  tva: [{ _id: false, name: {type: String, maxLength: 50}, value: {type: Number} }],
+  tva: [{ _id: false, name: {type: String, maxLength: 50}, value: {type: Number} }], // needs - guard : no duplicate names
   // 2 stamp duty - (droit de timbre) in french
   stampDuty: [{ _id: false, name: {type: String, maxLength: 50}, value: {type: Number} }],
   // 3 deduction of tax at source or tax deducted at source - (retenu a la source) in french

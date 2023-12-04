@@ -89,7 +89,7 @@ const updateInvoicesConfig = async (req, res, next) => {
     const general = {
       country: req.body['general.country'],
       devis: req.body['general.devis'],
-      tva: req.body['general.tva'],
+      tva: req.body['general.tva'], // TODO - NEEDS GUARD - default tva name should be chosen from one of tva array field values
       articleType: req.body['general.articleType'], // NEEDS GUARD - default article type , it should be chosen from one of articleTypes array field values
       tvaApplication: req.body['general.tvaApplication'],
       noneTvaENText : req.body['general.noneTvaENText'],
@@ -102,10 +102,18 @@ const updateInvoicesConfig = async (req, res, next) => {
       }
     };
 
+    // guard - invalid default tva
+    if (general.tva && typeof general.tva !== 'string') return res.status(400).json({ message: 'general.tva should be a string '});
+    if (general.tva !== undefined && general.tva !== null && invoicesConfig.tva.find((tva) => (tva.name === general.tva)) === undefined) {
+      return res.status(400).json({
+        message: `invalid default tva name : '${general.tva}' - default tva should be a name from one of this elements: [${invoicesConfig.tva.map(tva => `{ name: ${tva.name}, value: ${tva.value} }`).join(', ')}]`
+      });
+    }
+
     // guard 02 - invalid default article type
     if (general.articleType !== undefined && invoicesConfig.articleTypes.find(article => (article ===  general.articleType)) === undefined) {
       return res.status(400).json({
-        message: `invlalid article type: '${general.articleType}' - article type value should be chosen from one of this predefined values ${invoicesConfig.articleTypes.join(', ')}`
+        message: `invalid article type: '${general.articleType}' - article type value should be chosen from one of this predefined values ${invoicesConfig.articleTypes.join(', ')}`
       });
     }
 
@@ -113,14 +121,14 @@ const updateInvoicesConfig = async (req, res, next) => {
     // guard 03 - invalid default payment term
     if (general.paymentTerm !== undefined && invoicesConfig.paymentTerms.find(paymentTerm => (paymentTerm ===  general.paymentTerm)) === undefined) {
       return res.status(400).json({
-        message: `invlalid payment term: '${general.paymentTerm}' - article type value should be chosen from one of this predefined values: ${invoicesConfig.paymentTerms.join(', ')}`
+        message: `invalid payment term: '${general.paymentTerm}' - article type value should be chosen from one of this predefined values: ${invoicesConfig.paymentTerms.join(', ')}`
       });
     }
 
     // guard 04 - invalid default payment method
     if (general.paymentMethod !== undefined && invoicesConfig.paymentMethods.find(paymentMethod => (paymentMethod ===  general.paymentMethod)) === undefined) {
       return res.status(400).json({
-        message: `invlalid payment term: '${general.paymentMethod}' - article type value should be chosen from one of this predefined values: ${invoicesConfig.paymentMethods.join(', ')}`
+        message: `invalid payment term: '${general.paymentMethod}' - article type value should be chosen from one of this predefined values: ${invoicesConfig.paymentMethods.join(', ')}`
       });
     }
 
@@ -133,16 +141,25 @@ const updateInvoicesConfig = async (req, res, next) => {
 
     const tva = req.body['tva'];
     if (tva !== undefined) {
-      // guard 05 - invalid tva format
+      // guard 05 - invalid tva format - TODO : if we delete a tva that is chosen as a default value we need to reset the default tva to non tva 
       if (!Array.isArray(tva)) {
         return res.status(400).json({message: `tva should be an array that must respect this format [{ name: <name>, value: <value> }, { name: <name>, value: <value> }]`});
       }
+      const tvaNameSet = new Set();
+      let defaultTvaDeleted = true; // true until we found one of the tva items name === invoicesConfig.general.tva
       for (const item of tva) {
-       if (typeof item !== 'object' || item.name === undefined || typeof item.name !== 'string' || item.value === undefined || typeof item.value !== 'number') {
-        return res.status(400).json({message: `tva should be an array that must respect this format [{ name: <name>, value: <value> }, { name: <name>, value: <value> }]`});
-       }
+        if (typeof item !== 'object' || item.name === undefined || typeof item.name !== 'string' || item.value === undefined || typeof item.value !== 'number') {
+          return res.status(400).json({message: `tva should be an array that must respect this format [{ name: <name>, value: <value> }, { name: <name>, value: <value> }]`});
+        } else if (tvaNameSet.has(item.name.trim().toLowerCase())) {
+          return res.status(400).json({ message: `we found duplicate tva names : ${item.name} tva names should be unique`});
+        }
+        tvaNameSet.add(item.name.trim().toLowerCase());
+        if (item.name === invoicesConfig.general.tva) defaultTvaDeleted = false;
       }
-      invoicesConfig.tva = tva;
+      invoicesConfig.tva = tva.map(({name, value}) => ({name: name.trim(), value}));
+      if (defaultTvaDeleted) {
+        invoicesConfig.general.tva = null;
+      };
     }
     
     const stampDuty = req.body['stampDuty'];
@@ -357,8 +374,8 @@ const updateInvoicesConfig = async (req, res, next) => {
 
 
 
-    await invoicesConfig.save();
-    return res.status(200).json({ message: 'invoices config updated successfully' });
+    const updated = await invoicesConfig.save();
+    return res.status(200).json({ message: 'invoices config updated successfully', updated });
 
   } catch (error) {
     console.log(error.message);

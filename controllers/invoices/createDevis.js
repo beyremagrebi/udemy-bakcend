@@ -43,6 +43,8 @@ const createDevis = async (req, res, next) => {
     
     const showSignBlock = invoicesConfig.devisPreferences.showSignBlock;
 
+    const allowedTVAs = invoicesConfig.tva.map(({value}) => value); // source: database -> InvoicesConfig -> tva
+
     const devis = new Devis({
       numeration,
       purshes,
@@ -60,7 +62,8 @@ const createDevis = async (req, res, next) => {
       noneTvaTxt,
       coordinates,
       notes,
-      showSignBlock
+      showSignBlock,
+      allowedTVAs,
     });
 
     const filePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
