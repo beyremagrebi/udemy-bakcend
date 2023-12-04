@@ -19,7 +19,11 @@ exports.getAllModules = async (req, res) => {
             return res.status(404).json({message:"Facility not found"})
         }
         // Find all modules for the given enterprise ID
-        const modules = await _Module.find({ facilityId }).populate("subjectId level specialities");
+        const modules = await _Module.find({ facilityId }).populate("subjects level");
+        for(const _module of modules){
+            const specialiteAffecte = await Speciality.findById(_module.level.speciality).populate("departement");
+            _module.level.speciality = specialiteAffecte;
+        }
         // Return modules as a JSON response
         return res.status(200).json({ modules });
     } catch (error) {
@@ -40,7 +44,7 @@ exports.getOneModule = async (req,res) =>{
     const {code} = req.params;
     try {
         // Find the module by its ID
-        const _module = await _Module.findOne({code}).populate("subjectId level specialities");
+        const _module = await _Module.findOne({code}).populate("subjects level");
         const specialiteAffecte = await Speciality.findById(_module.level.speciality).populate("departement");
         _module.level.speciality = specialiteAffecte;
 
@@ -69,7 +73,7 @@ exports.getModulesWithPagination = async(req,res) =>{
         if(size === 0){
             return res.status(200).json([]);
         }
-        const modules = await _Module.find({facilityId}).populate("subjectId levelId specialities")
+        const modules = await _Module.find({facilityId}).populate("subjects levelId")
         .limit(size)
         .skip(page)
         return res.status(200).json(modules);

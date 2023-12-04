@@ -43,17 +43,14 @@ exports.deleteSpecailityReferences = async(req,res) =>{
     if(!speciality){
       return res.status(404).json({message:"Speciality not found"})
     }
-    for(const classe of speciality.classes){
-      const cls = await Classe.findOne({_id:classe});
-      cls.specialitie = null;
-      await cls.save();
+    for(const level of speciality.levels){
+      const lvl = await Level.findOne({_id:level})
+     
+      lvl.speciality = null;
+      await lvl.save();
     }
-      speciality.classes = [];
-      speciality.modules = [];
-      speciality.subjects = [];
+      speciality.levels = [];
       await speciality.save();
-      await Classe.updateMany({specialitie:speciality._id},{$unset:{specialitie:speciality._id}});
-      await Subject.updateMany({specialities:speciality._id},{$pull:{specialities:speciality._id}});
       res.status(200).json({message:"Speciality references removed successfully"})
     } catch (error) {
     res
@@ -78,9 +75,9 @@ exports.checkSpecialityReferences = async(req,res) =>{
     if(!speciality){
       return res.status(404).json({message:"Speciality not found"})
     }
-    const classes = await Classe.find({specialitie:speciality._id});
-    if(classes.length > 0){
-      return res.status(201).json({message:"Speciality has classes"})
+    const levels = await Level.find({speciality:speciality._id});
+    if(levels.length > 0){
+      return res.status(201).json({message:"Speciality has levels"});
     }
     res.status(200).json({message:"Specaility is ready to delete"})
   } catch (error) {

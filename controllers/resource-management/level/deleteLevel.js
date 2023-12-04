@@ -4,6 +4,7 @@ const Speciality = require('../../../models/Speciality.js')
 const Departement = require('../../../models/Departement.js');
 const _Module = require('../../../models/_Module.js');
 const Classe = require('../../../models/Classe.js');
+const Subject = require('../../../models/Subject.js');
 
 
 /**
@@ -50,6 +51,7 @@ exports.deleteLevelReferences = async(req,res) =>  {
             await cls.save();
         }
         // Clear the modules and classes arrays in the level
+        level.subjects = [];
         level.modules = [];
         level.classes = [];
         await level.save();
@@ -79,6 +81,14 @@ exports.checkLevelReferences = async(req,res) => {
         const level = await Level.findOne({code});
         if(!level){
             return res.status(404).json({message:"Level not found"})
+        }
+        const subjects = await Subject.find({level:level._id});
+        if(subjects.length > 0){
+            return res.status(201).json({message:"Level has subjects"})
+        }
+        const modules = await _Module.find({level:level._id});
+        if(modules.length > 0){
+            return res.status(201).json({message:"Level has modules"})
         }
         const classes = await Classe.find({level:level._id});
         if(classes.length > 0){
