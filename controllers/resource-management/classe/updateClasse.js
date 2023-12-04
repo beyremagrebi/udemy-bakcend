@@ -1,14 +1,12 @@
 const mongoose = require("mongoose");
 const Salle = require("../../../models/Salle");
 const Classe = require("../../../models/Classe");
-const Enterprise = require("../../../models/Enterprise");
 const Matiere = require("../../../models/Subject");
 const User = require("../../../models/User");
-const Chat = require("../../../models/Chat");
 const Speciality = require("../../../models/Speciality");
 const Level = require("../../../models/Level");
 const Departement = require('../../../models/Departement');
-const { globalFunction } = require("../resourseHelp");
+
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classeId
 exports.updateClasse = async (req, res, next) => {
