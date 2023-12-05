@@ -56,9 +56,9 @@ exports.deleteLevelReferences = async(req,res) =>  {
         level.classes = [];
         await level.save();
          // Remove the levelId field from all associated modules
-        await _Module.updateMany({ levelId: level._id }, { $unset: { levelId: level._id } });
+        await _Module.updateMany({ levelId: level._id }, { $unset: { levelId: true } });
         // Remove the level field from all associated classes
-        await Classe.updateMany({ level: level._id }, { $unset: { level: level._id } });
+        await Classe.updateMany({ level: level._id }, { $unset: { level: true } });
          // Return a 200 response with a success message
         res.status(200).json({message:"Level References removed successfully"})
     } catch (error) {
