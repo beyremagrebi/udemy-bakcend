@@ -1,16 +1,9 @@
-const mongoose = require("mongoose");
-const Salle = require("../../../models/Salle");
 const Classe = require("../../../models/Classe");
-const Enterprise = require("../../../models/Enterprise");
-const Matiere = require("../../../models/Subject");
 const User = require("../../../models/User");
 const Chat = require("../../../models/Chat");
-const Speciality = require("../../../models/Speciality");
 const Level = require("../../../models/Level");
-const Departement = require("../../../models/Departement");
 const Facility = require("../../../models/Facility");
-const Subject = require("../../../models/Subject");
-const { globalFunction } = require("../resourseHelp");
+const { v4: uuidv4 } = require("uuid");
 
 
 /**
@@ -22,14 +15,9 @@ const { globalFunction } = require("../resourseHelp");
  * @param {Function} next 
  * @returns 
  */
-exports.createClasses = async(req,res,next) =>{
+exports.createClasses = async(req,res) =>{
   const classes = req.body;
   try {
-    const classeName = classes.map((classe)=>classe.name);
-    const validate = await globalFunction(classeName);
-    if(!validate){
-      return res.status(400).json({message:`this name already used in Classe Model`})
-    };
     const user = req.user;
     let facilityId;
 
@@ -54,61 +42,40 @@ exports.createClasses = async(req,res,next) =>{
     if(!facilityExisit){
       return res.status(404).json({message:"Facility not found"})
     }
+    const existingClasseName = new Set(
+      (await Classe.find({facilityId})).map((classe)=>classe.name.toLowerCase())
+    );
     
     const createdClasses = [];
     for (const classeData of classes) {
-      let departement;
-      if (classeData.departement) {
-        departement = await Departement.findById(classeData.departement);
-        if (facilityExisit.type === "faculty" && !departement) {
-          return res.status(404).json({ message: "Departement should be exist" })
-        }
-      }
-
       const students = await User.find({_id:{$in:classeData.students}});
-      const level = await Level.findById(classeData.level);
-      const subjects = await Subject.find({_id:{$in:classeData.subjects}});
-      const specialitie = await Speciality.findById(classeData.specialitie);
+      const level = await Level.findOne({code:classeData.level});
+      if(existingClasseName.has(classeData.name.toLowerCase())){
+        return res.status(400).json({message:`Le nom du classe existant :${classeData.name}, merci de saisir un autre nom !`})
+      }
       const classe = new Classe({
         name:classeData.name,
+        type:classeData.type,
         abilityMaximum:classeData.abilityMaximum,
         year:classeData.year,
         level:level && level._id,
-        specialitie:specialitie && specialitie._id,
         facilityId:facilityExisit._id,
-        departementId: departement && departement._id,
         startDate:classeData.startDate,
-        endDate:classeData.endDate
+        endDate:classeData.endDate,
+        students: students && students.map((std) => std._id),
+        code:uuidv4()
       });
       if(level){
         level.classes.push(classe._id);
-        if(facilityExisit.type === "faculty"){
-          level.departementId = specialitie && specialitie.departementId;
-          level.speciality = specialitie && specialitie._id;
-        }
+        
         await level.save();
       }
-      classe.students = students && students.map(std=>std._id);
-      classe.subjects = subjects && subjects.map(sbj=>sbj._id);
       createdClasses.push(classe)
-      if(departement){
-        departement.classes.push(classe._id);
-        await departement.save();
-      }
-      if(specialitie){
-        specialitie.classes.push(classe._id);
-        await specialitie.save();
-      }
+      
       if(students){
         for(const std of students){
           std.classe = classe._id
           await std.save();
-        }
-      }
-      if(subjects){
-        for(const sbj of subjects){
-          sbj.classes.push(classe._id)
-          await sbj.save();
         }
       }
 

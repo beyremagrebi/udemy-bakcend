@@ -1,29 +1,27 @@
 const mongoose = require("mongoose");
 const Salle = require("../../../models/Salle");
 const Classe = require("../../../models/Classe");
-const Enterprise = require("../../../models/Enterprise");
 const Matiere = require("../../../models/Subject");
 const User = require("../../../models/User");
-const Chat = require("../../../models/Chat");
 const Speciality = require("../../../models/Speciality");
 const Level = require("../../../models/Level");
 const Departement = require('../../../models/Departement');
-const { globalFunction } = require("../resourseHelp");
+
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classeId
-exports.updateClasse = async (req, res, next) => {
-  const classeId = req.params["classeId"];
+exports.updateClasse = async (req, res) => {
+  const classeCode = req.params["code"];
   
 
   try {
-   const classe = await Classe.findById(classeId);
+   const classe = await Classe.findOne({code:classeCode});
    if(!classe){
     return res.status(404).json({message:"Classe not found"})
   }
-  await Classe.findByIdAndUpdate(classeId, {$set:req.body},{new:true});
+  await Classe.findByIdAndUpdate(classe._id, {$set:req.body},{new:true});
     res
       .status(200)
-      .json({ message: "Update the classe with id " + req.params["classeId"] });
+      .json({ message: "Update the classe with code " + req.params["code"] });
   } catch (error) {
     console.log(error);
     res.status(500).json({
@@ -32,12 +30,12 @@ exports.updateClasse = async (req, res, next) => {
   }
 };
 
-exports.addStudentsToClasse = async(req,res,next) =>{
-  const {classeId} = req.params;
+exports.addStudentsToClasse = async(req,res) =>{
+  const {code} = req.params;
   const {students,studentsToDelete} = req.body;
   try {
     // find the classe by the id from the req.params.classeId
-    const classe = await Classe.findById(classeId);
+    const classe = await Classe.findOne({code});
     if(!classe){
       // if the classe dosent exist return 404 error
       return res.status(404).json({message:"Classe not found"})
@@ -95,7 +93,7 @@ exports.addStudentsToClasse = async(req,res,next) =>{
   }
 }
 
-exports.addLevelToClasse = async(req,res,next) =>{
+exports.addLevelToClasse = async(req,res) =>{
   const {classeId} = req.params;
   const {levelId} = req.body;
   try {
@@ -148,7 +146,7 @@ exports.addLevelToClasse = async(req,res,next) =>{
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-exports.addSpecialityToClasse = async(req,res,next) =>{
+exports.addSpecialityToClasse = async(req,res) =>{
   const {classeId} = req.params;
   const {specialityId} = req.body;
   try {
@@ -201,7 +199,7 @@ exports.addSpecialityToClasse = async(req,res,next) =>{
 }
 
 // ----------------------------------------------------------------------------------------------------------------------
-exports.addDepartementToClasse = async(req,res,next) =>{
+exports.addDepartementToClasse = async(req,res) =>{
   const {classeId} = req.params;
   const {departementId} = req.body;
   try {
@@ -253,7 +251,7 @@ exports.addDepartementToClasse = async(req,res,next) =>{
 
   
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-subjects-to-classe/:classId
-exports.addSubjectsToClasse = async (req, res, next) => {
+exports.addSubjectsToClasse = async (req, res) => {
     const classeId = req.params["classeId"];
   
     try {
@@ -310,7 +308,7 @@ exports.addSubjectsToClasse = async (req, res, next) => {
 
   
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-instructors-to-classe/:classId
-exports.addInstructorsToClasse = async (req, res, next) => {
+exports.addInstructorsToClasse = async (req, res) => {
     const classeId = req.params["classeId"];
     try {
       // (todo : authorization part...)

@@ -1,10 +1,5 @@
-const mongoose = require("mongoose");
-const Salle = require("../../../models/Salle");
 const Classe = require("../../../models/Classe");
-const Enterprise = require("../../../models/Enterprise");
-const Matiere = require("../../../models/Subject");
 const User = require("../../../models/User");
-const Chat = require("../../../models/Chat");
 const Speciality = require("../../../models/Speciality");
 const Level = require("../../../models/Level");
 const Departement = require('../../../models/Departement');
@@ -31,15 +26,15 @@ async function removeClasseReferences (classeId){
 
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-classe/:classeId
-exports.deleteClasseById = async (req, res, next) => {
-    const classeId = req.params["classeId"];
+exports.deleteClasseById = async (req, res) => {
+    const classeCode = req.params["code"];
   
     try {
-      const classe = await Classe.findById(classeId);
+      const classe = await Classe.findOne({code:classeCode});
       if(!classe){
         return res.status(404).json({message:"Classe not found"})
-      };
-      await removeClasseReferences(classeId);
+      }
+      await removeClasseReferences(classe._id);
       await classe.deleteOne();
       res.status(200).json({message:"Classe deleted succcessfully"})
     } catch (error) {

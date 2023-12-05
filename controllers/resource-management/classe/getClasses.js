@@ -1,17 +1,11 @@
 const mongoose = require("mongoose");
 const Salle = require("../../../models/Salle");
 const Classe = require("../../../models/Classe");
-const Enterprise = require("../../../models/Enterprise");
-const Matiere = require("../../../models/Subject");
-const User = require("../../../models/User");
-const Chat = require("../../../models/Chat");
-const Speciality = require("../../../models/Speciality");
-const Level = require("../../../models/Level");
-const Departement = require('../../../models/Departement');
 const Facility = require("../../../models/Facility");
+const Speciality = require("../../../models/Speciality");
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-classes/:enterpriseId
-exports.getClassesByFacilityId = async (req, res, next) => {
+exports.getClassesByFacilityId = async (req, res) => {
     const {facilityId} = req.params
   
     try {
@@ -25,7 +19,11 @@ exports.getClassesByFacilityId = async (req, res, next) => {
         return res.status(400).json({ message: "invalid facility id" });
       }
   
-      const classes = await Classe.find({ facilityId }).populate("level departementId specialitie");
+      const classes = await Classe.find({ facilityId }).populate("level");
+      for(const classe of classes){
+        const specialitieAffecte = await Speciality.findById(classe.level.speciality).populate("departement");
+        classe.level.speciality = specialitieAffecte;
+      }
       res.status(200).json(classes);
     } catch (error) {
       console.log(error.message);
@@ -105,13 +103,13 @@ exports.getClassesByFacilityId = async (req, res, next) => {
   };
   
   //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-classes-by-classroomId/:classroomId
-  exports.getClassesByClassroomId = async (req, res, next) => {
+  exports.getClassesByClassroomId = async (req) => {
     //--------------------------------------------------------------TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO--TODO
     const classroomId = req.params["classroomId"];
     console.log(classroomId);
   };
   
-  exports.getClassesByPagination = async(req,res,next) =>{
+  exports.getClassesByPagination = async(req,res) =>{
     const page = parseInt(req.query.page);
     const size = parseInt(req.query.size);
     const {facilityId} = req.params;
