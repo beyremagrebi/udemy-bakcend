@@ -23,6 +23,12 @@ async function removeModuleReferences(moduleId){
   }
 }
 
+/**
+ * @author Med Aziz Guennichi
+ * @param {object} req 
+ * @param {object} res 
+ * @returns {String}
+ */
 exports.checkModuleReferences = async(req,res)=>{
   const {code} = req.params;
   try {
@@ -40,7 +46,12 @@ exports.checkModuleReferences = async(req,res)=>{
     res.status(500).json({message:"Internal Server Error"});
   }
 };
-
+/**
+ * @author Med Aziz Guennichi
+ * @param {object} req 
+ * @param {object} res 
+ * @returns {String}
+ */
 exports.deleteModuleReferences = async(req,res)=>{
   const {code} = req.params;
   try {
