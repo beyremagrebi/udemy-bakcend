@@ -1,13 +1,13 @@
 const mongoose = require("mongoose");
 
 const Subject = require("../../../models/Subject.js");
-const Enterprise = require("../../../models/Enterprise.js");
-const Classe = require("../../../models/Classe.js");
+
 const User = require("../../../models/User.js");
 const Speciality = require('../../../models/Speciality.js')
 const _Module = require('../../../models/_Module.js')
 const Departement = require("../../../models/Departement.js");
-const { globalFunction } = require("../resourseHelp.js");
+const Level = require("../../../models/Level.js");
+
 
 
 
@@ -15,13 +15,13 @@ const { globalFunction } = require("../resourseHelp.js");
 // Helper function to update the subject's module
 async function updateSubjectModule(subject, newModuleId) {
   const oldModule = await _Module.findById(subject.module);
-  oldModule && oldModule.subjectId.pull(subject._id);
+  oldModule && oldModule.subjects.pull(subject._id);
   oldModule && (oldModule.credit -= subject.credit);
   oldModule && await oldModule.save();
 
   const newModule = await _Module.findById(newModuleId);
   if (newModule) {
-    newModule.subjectId.push(subject._id);
+    newModule.subjects.push(subject._id);
     newModule.credit += subject.credit;
     await newModule.save();
     subject.module = newModule._id;
@@ -80,6 +80,7 @@ async function updateSubjectDepartements(subject, departements) {
     }
   }
 }
+
 // ----------------------------------------------------------------------------------------END HELPER FUNCTIONS-------------------------------
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-subject/:subjectId
@@ -87,11 +88,25 @@ async function updateSubjectDepartements(subject, departements) {
 // Main function to update a subject
 exports.updateSubject = async (req, res) => {
   try {
-    const subjectId = req.params["subjectId"];
-    const subject = await Subject.findById(subjectId);
+    const subjectCode = req.params["code"];
+    const subject = await Subject.findOne({code:subjectCode});
 
     if (!subject) {
       return res.status(404).json({ message: "Subject not found" });
+    }
+    if(req.body.level && req.body.level !== subject.level){
+      const oldLevel = await Level.findById(subject.level);
+      if(oldLevel){
+        oldLevel.subjects.pull(subject._id);
+        await oldLevel.save();
+      }
+      const newLevel = await Level.findById(req.body.level);
+      if(newLevel){
+        newLevel.subjects.push(subject._id);
+        await newLevel.save();
+        subject.level = newLevel._id;
+        await subject.save();
+      }
     }
 
     if (req.body.module && req.body.module !== subject.module) {
@@ -117,7 +132,7 @@ exports.updateSubject = async (req, res) => {
       await subject.save();
     }
 
-    const modulesToUpdate = await _Module.find({ subjectId: subjectId });
+    const modulesToUpdate = await _Module.find({ subjects: { $in: [subject._id] } });
     for (const moduleToUpdate of modulesToUpdate) {
       if (creditDifference !== undefined) {
         moduleToUpdate.credit += creditDifference;
@@ -125,9 +140,9 @@ exports.updateSubject = async (req, res) => {
       }
     }
 
-    await Subject.findByIdAndUpdate(subjectId, req.body);
+    await Subject.findByIdAndUpdate(subject._id, req.body);
 
-    res.status(200).json({ message: `Subject with id ${subjectId} updated successfully...` });
+    res.status(200).json({ message: `Subject with code ${subject.code} updated successfully...` });
   } catch (error) {
     console.log(error.message);
     res.status(500).json({
@@ -136,7 +151,7 @@ exports.updateSubject = async (req, res) => {
   }
 };
   //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-instructors-to-subject/:subjectId
-exports.addinstructorsToSubject = async (req, res, next) => {
+exports.addinstructorsToSubject = async (req, res) => {
   
   
     try {

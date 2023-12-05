@@ -1,13 +1,7 @@
-const mongoose = require("mongoose");
-
 const Subject = require("../../../models/Subject.js");
-const Enterprise = require("../../../models/Enterprise.js");
-const Classe = require("../../../models/Classe.js");
-const User = require("../../../models/User.js");
-const Speciality = require('../../../models/Speciality.js')
-const _Module = require('../../../models/_Module.js')
-const Departement = require("../../../models/Departement.js");
+const _Module = require('../../../models/_Module.js');
 const Facility = require("../../../models/Facility.js");
+const Level = require("../../../models/Level.js");
 
 /**
  * Removes all references to a subject from various collections.
@@ -17,10 +11,9 @@ const Facility = require("../../../models/Facility.js");
  */
 async function removeSubjectReferences(subjectId){
   try {
-    await _Module.updateMany({subjectId:subjectId},{$pull:{subjectId:subjectId}});
-    await Speciality.updateMany({subjects:subjectId},{$pull:{subjects:subjectId}});
-    await Departement.updateMany({subjects:subjectId},{$pull:{subjects:subjectId}});
+    await _Module.updateMany({subjects:subjectId},{$pull:{subjects:subjectId}});
     await Facility.updateMany({subjects:subjectId},{$pull:{subjects:subjectId}});
+    await Level.updateMany({subjects:subjectId},{$pull:{subjects:subjectId}});
   } catch (error) {
     console.error("Error removing departement references:", error);
     throw error;
@@ -29,24 +22,24 @@ async function removeSubjectReferences(subjectId){
 
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-subject/:matiereId
-exports.deleteSubjectById = async (req, res, next) => {
+exports.deleteSubjectById = async (req, res) => {
 
-    const subjectId = req.params["subjectId"];
+    const subjectCode = req.params["code"];
   
     try {
-    const subject = await Subject.findById(subjectId);
+    const subject = await Subject.findOne({code:subjectCode});
     if(!subject){
       return res.status(404).json({message:"Subject not found"})
-    };
+    }
     
-    const modulesToUpdate = await _Module.find({ subjectId: { $in: [subjectId] } });
+    const modulesToUpdate = await _Module.find({ subjectId: { $in: [subject._id] } });
     for (const moduleToUpdate of modulesToUpdate) {
       moduleToUpdate.credit = moduleToUpdate.credit -= subject.credit;
       // Ensure that moduleToUpdate.save() is successful
       await moduleToUpdate.save();
     }
     
-    await removeSubjectReferences(subjectId);
+    await removeSubjectReferences(subject._id);
     await subject.deleteOne();
     res.status(200).json({message:"Subject is deleted successfully"})
   

@@ -14,7 +14,7 @@
 					"bearer": [
 						{
 							"key": "token",
-							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjkiLCJmaXJzdE5hbWUiOiJocWRnaHFzZGgiLCJsYXN0TmFtZSI6InFzaGRnYnFzaGRxIiwiZ2VuZGVyIjoibWFsZSIsImJpcnRoZGF5IjoiMjAyMy0xMC0xMSIsImVtYWlsIjoiZXp6b2d1ZW5uaWNoaUBnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjkyMTU2MDMwIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoicXNkcWQiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIyMzQyIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY2luIjoiMTIzNDQ0NDMiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmQiLCJuYW1lIjoiemFhbWEiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTAtMDNUMTM6MDA6NTYuNDc3WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTAtMDNUMTU6MjI6MDIuODE0WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MjciLCJuYW1lIjoiaGVsbG8iLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFjMTA4ODNkNGRhNjYxNjZkOGI0MmIifSwiaWF0IjoxNjk4MDc1NDM5LCJleHAiOjE2OTgwNzYzMzl9.hxN6gVFZd2ovXFNLyxVz2l93PbVHsWhUoB1QdWPxpXs",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTY0NzUzZmViYzMyZmJiM2M5YTFkNzciLCJmaXJzdE5hbWUiOiJzZHFkc3EiLCJsYXN0TmFtZSI6InFzZHFkIiwiZ2VuZGVyIjoiaG9tbWUiLCJlbWFpbCI6Imd1ZW5uaWNoaWF6aXo0N0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjIzNDI0MjQzMjQiLCJzZWNvbmRhcnlQaG9uZU51bWJlciI6IiIsImFkZHJlc3MiOiIiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIiLCJjb21tZW50IjoiIiwiZW50ZXJwcmlzZSI6IjY1NjQ3NTNmZWJjMzJmYmIzYzlhMWQ3NSIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwic2l0ZVdlYiI6IiIsImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiIiwiY2l0eSI6IiIsImNpbiI6IiIsInBhc3NlcG9ydCI6IiIsImJhbmsiOiIiLCJjbnNzTnVtYmVyIjoiIiwiZmlyc3RMb2dpbiI6MSwicmliIjoiIiwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1NjQ3NTNmZWJjMzJmYmIzYzlhMWQ3YyIsIm5hbWUiOiJmYWMiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTEtMjdUMTA6NTM6NTEuNzk5WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTEtMjdUMTA6NTU6MjYuMjUyWiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTY0NzUzZmViYzMyZmJiM2M5YTFkNzUiLCJuYW1lIjoic3FkcXNkIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjU2NDc1M2ZlYmMzMmZiYjNjOWExZDc5In0sImlhdCI6MTcwMTc2OTM5MywiZXhwIjoxNzAxNzcwMjkzfQ.m0xADNwRIeXR_IhtJQAGYDWat4U4kspxFaT7tL3GNfk",
 							"type": "string"
 						}
 					]
@@ -23,7 +23,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "[\n    {\n        \"name\":\"this is the first subject with postman\",\n        \"coeff\":10,\n        \"credit\":39,\n        \"levels\":[\"653628af188d228df7786b65\"],\n        \"specialities\":[\"6529166720df0bf6311a3227\"],\n        \"departements\":[\"6527b3a1cada1aec4fc0fb84\"]\n    }\n]",
+					"raw": "[\n    {\n        \"name\":\"second\",\n        \"coeff\":10,\n        \"credit\":39,\n        \"module\":\"ea5dcaeb-d8dd-451c-a72e-827c2c4fb7bd\"\n    }\n]",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -31,7 +31,7 @@
 					}
 				},
 				"url": {
-					"raw": "{{LOCAL}}/api/add-subjects?facilityId=651c10883d4da66166d8b42d",
+					"raw": "{{LOCAL}}/api/add-subjects?facilityId=6564753febc32fbb3c9a1d7c",
 					"host": [
 						"{{LOCAL}}"
 					],
@@ -42,7 +42,7 @@
 					"query": [
 						{
 							"key": "facilityId",
-							"value": "651c10883d4da66166d8b42d"
+							"value": "6564753febc32fbb3c9a1d7c"
 						}
 					]
 				},
@@ -83,17 +83,27 @@
 		{
 			"name": "get-all-subject-by-facilityId",
 			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTY0NzUzZmViYzMyZmJiM2M5YTFkNzciLCJmaXJzdE5hbWUiOiJzZHFkc3EiLCJsYXN0TmFtZSI6InFzZHFkIiwiZ2VuZGVyIjoiaG9tbWUiLCJlbWFpbCI6Imd1ZW5uaWNoaWF6aXo0N0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjIzNDI0MjQzMjQiLCJzZWNvbmRhcnlQaG9uZU51bWJlciI6IiIsImFkZHJlc3MiOiIiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIiLCJjb21tZW50IjoiIiwiZW50ZXJwcmlzZSI6IjY1NjQ3NTNmZWJjMzJmYmIzYzlhMWQ3NSIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwic2l0ZVdlYiI6IiIsImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiIiwiY2l0eSI6IiIsImNpbiI6IiIsInBhc3NlcG9ydCI6IiIsImJhbmsiOiIiLCJjbnNzTnVtYmVyIjoiIiwiZmlyc3RMb2dpbiI6MSwicmliIjoiIiwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1NjQ3NTNmZWJjMzJmYmIzYzlhMWQ3YyIsIm5hbWUiOiJmYWMiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTEtMjdUMTA6NTM6NTEuNzk5WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTEtMjdUMTA6NTU6MjYuMjUyWiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTY0NzUzZmViYzMyZmJiM2M5YTFkNzUiLCJuYW1lIjoic3FkcXNkIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjU2NDc1M2ZlYmMzMmZiYjNjOWExZDc5In0sImlhdCI6MTcwMTc2OTM5MywiZXhwIjoxNzAxNzcwMjkzfQ.m0xADNwRIeXR_IhtJQAGYDWat4U4kspxFaT7tL3GNfk",
+							"type": "string"
+						}
+					]
+				},
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "{{LOCAL}}/api/get-facility-subjects/651c10883d4da66166d8b42d",
+					"raw": "{{LOCAL}}/api/get-facility-subjects/6564753febc32fbb3c9a1d7c",
 					"host": [
 						"{{LOCAL}}"
 					],
 					"path": [
 						"api",
 						"get-facility-subjects",
-						"651c10883d4da66166d8b42d"
+						"6564753febc32fbb3c9a1d7c"
 					]
 				},
 				"description": "### Get Facility Subjects\n\n**Endpoint:** `GET /api/get-facility-subjects/:facilityId`\n\nThis endpoint allows you to retrieve a list of subjects associated with a specific facility based on the facility's unique identifier.\n\n#### Request\n\n- **Method:** `GET`\n    \n- **Path Parameters:**\n    \n    - `facilityId` (string, required): The unique identifier of the facility for which you want to retrieve subjects.\n        \n\n#### Responses\n\n- **Success Response:**\n    \n    - **Status Code:** `200 OK`\n        \n    - **Response Body:** (JSON array)\n        \n        - An array of subject objects associated with the specified facility. Each subject object includes details such as the subject's name, module, departments, and specialities.\n            \n- **Error Responses:**\n    \n    - **Status Code:** `400 Bad Request`\n        \n        - **Response Body:** `{ \"message\": \"Invalid facility id\" }` - If the `facilityId` provided is not a valid identifier or does not exist in the system.\n            \n    - **Status Code:** `500 Internal Server Error`\n        \n        - **Response Body:** `{ \"message\": \"Internal Server Error\" }` - An internal server error occurred while processing the request. Please try again later.\n            \n\n#### Example Request\n\nGET`/api/get-facility-subjects/60f1e431be614c0c581c1285`\n\nThis request retrieves a list of subjects associated with the facility having the ID `60f1e431be614c0c581c1285`."
@@ -137,7 +147,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n    \"name\":\"first update for module\",\n    \"specialities\":[\"6529166720df0bf6311a3227\"],\n    \"departements\":[\"6527b3a1cada1aec4fc0fb84\"],\n    \"credit\":45,\n    \"coeff\":1\n}",
+					"raw": "{\n    \"name\":\"first update for module\",\n    \"credit\":45,\n    \"coeff\":1,\n    \"module\":\"23227347247427\",\n    \"level\":\"347347347348734\"\n}",
 					"options": {
 						"raw": {
 							"language": "json"

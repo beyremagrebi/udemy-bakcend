@@ -1,15 +1,15 @@
-const mongoose = require("mongoose");
+
 
 const Subject = require("../../../models/Subject.js");
-const Enterprise = require("../../../models/Enterprise.js");
-const Classe = require("../../../models/Classe.js");
-const User = require("../../../models/User.js");
-const Speciality = require("../../../models/Speciality.js");
-const _Module = require("../../../models/_Module.js");
-const Departement = require("../../../models/Departement.js");
-const Facility = require("../../../models/Facility.js");
-const { globalFunction } = require("../resourseHelp.js");
+
 const Level = require("../../../models/Level.js");
+
+
+const _Module = require("../../../models/_Module.js");
+
+const Facility = require("../../../models/Facility.js");
+const { v4: uuidv4 } = require("uuid");
+
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
 /**
@@ -23,11 +23,7 @@ const Level = require("../../../models/Level.js");
 exports.createSubjectss = async(req,res) =>{
   const subjects = req.body;
   try {
-    const subjectName = subjects.map(sub=>sub.name);
-    const validateName = await globalFunction(subjectName);
-    if(!validateName){
-      return res.status(400).json({message:"this name already used"})
-    }
+   
     const user = req.user;
     let facilityId;
 
@@ -52,21 +48,16 @@ exports.createSubjectss = async(req,res) =>{
     if(!facilityExisit){
       return res.status(404).json({message:"Facility not found"})
     }
+
+    const existingSubjectsName = new Set(
+      (await Subject.find({facilityId:facilityExisit._id})).map((subject)=>subject.name.toLowerCase())
+    );
     const subjectsCreated = [];
     for(const subjectData of subjects){
-      const levels = await Level.find({_id:{$in:subjectData.levels}});
-      const classes = await Classe.find({_id:{$in:levels.flatMap(level=>level.classes)}});
-      const speciality = await Speciality.find({_id:{$in:subjectData.specialities}})
-      const __module = await _Module.findById(subjectData.module);
-      const departements = await Departement.find({_id:{$in:subjectData.departements}})
-      let studentAccess=[];
-      let instructorAccess=[];
-      if (classes && facilityExisit.type === "centreDeFormation") {
-        const studentsClasses = classes.flatMap((cls) => cls.students);
-        studentAccess.push(...studentsClasses);
-      
-        const instructorsClasses = classes.flatMap((cls) => cls.instructors);
-        instructorAccess.push(...instructorsClasses);
+      const __module = await _Module.findOne({code:subjectData.module});
+      const level = await Level.findOne({code:subjectData.level});
+      if(existingSubjectsName.has(subjectData.name.toLowerCase())){
+        return res.status(400).json({message:`Le nom du matiere existant :${subjectData.name}, merci de saisir un autre nom !`})
       }
       const subject = new Subject({
         name:subjectData.name,
@@ -74,40 +65,20 @@ exports.createSubjectss = async(req,res) =>{
         credit:subjectData.credit,
         facilityId:facilityExisit._id,
         module:__module && __module._id,
-        usersAccess: {
-          students: studentAccess,
-          instructors: instructorAccess,
-        },
+        level:level && level._id,
+        code:uuidv4()
       });
       if(__module){
         __module.credit = __module.credit + subject.credit;
         await __module.save();
       }
-      __module && __module.subjectId.push(subject._id);
+      __module && __module.subjects.push(subject._id);
       __module && await __module.save();
+      level && level.subjects.push(subject._id);
+      level && await level.save();
      
-      subject.classes = classes && classes.map(cls=>cls._id);
-      subject.specialities = speciality && speciality.map(spec=>spec._id);
-      subject.departements = departements && departements.map(dep=>dep._id)
       subjectsCreated.push(subject);
-      if(classes){
-        for(const cls of classes){
-          cls.matiers.push(subject._id)
-          await cls.save();
-        }
-      }
-      if(speciality){
-        for(const spec of speciality){
-          spec.subjects.push(subject._id)
-          await spec.save();
-        }
-      }
-      if(departements){
-        for(const dep of departements){
-          dep.subjects.push(subject._id)
-          await dep.save();
-        }
-      };
+      existingSubjectsName.add(subjectData.name);
     }
     const savedSubjects = await Subject.insertMany(subjectsCreated);
     facilityExisit.subjects.push(...savedSubjects.map(subject=>subject._id));
