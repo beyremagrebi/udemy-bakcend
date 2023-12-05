@@ -60,7 +60,8 @@ exports.getSubjectById = async (req, res) => {
         } else if(matier.module) {
           const levelAffecte = await Level.findById(matier.module.level).populate("speciality");
           specialityAffecte = await Speciality.findById(levelAffecte.speciality).populate("departement");
-          matier.module.level = specialityAffecte;
+          matier.module.level = levelAffecte;
+          levelAffecte.speciality = specialityAffecte;
         } else {
           continue;
         }
