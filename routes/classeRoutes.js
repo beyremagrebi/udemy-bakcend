@@ -32,7 +32,7 @@ router.get(
 // --------------------------------------------------------------------
 router.get("/get-classes-by-pagination/:facilityId",verifyToken, getClassesByPagination);
 
-router.get("/get-classe-by-id/:classeId", getClasseById);
+router.get("/get-classe-by-id/:code", getClasseById);
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classId
 router.patch("/update-classe/:code", verifyToken, updateClasse);
 // ---------------------------------------------------------------------------------------------------
