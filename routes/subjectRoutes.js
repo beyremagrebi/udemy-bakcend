@@ -35,7 +35,7 @@ router.get(
 );
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-subject/:subjectId
-router.patch("/update-subject/:subjectId", verifyToken, updateSubject);
+router.patch("/update-subject/:code", verifyToken, updateSubject);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-instructors-to-subject/:subjectId
 router.patch(
@@ -45,7 +45,7 @@ router.patch(
 );
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-subject/:subjectId
-router.delete("/delete-subject/:subjectId", verifyToken, deleteSubjectById);
+router.delete("/delete-subject/:code", verifyToken, deleteSubjectById);
 
 
 
