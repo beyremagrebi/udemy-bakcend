@@ -66,7 +66,7 @@ router.patch(
 );
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-classe/:classeId
-router.delete("/delete-classe/:classeId", verifyToken, deleteClasseById);
+router.delete("/delete-classe/:code", verifyToken, deleteClasseById);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-salle-to-class/:classeId
 router.patch("/add-salle-to-class/:classeId", verifyToken, addSalleInClasse);
