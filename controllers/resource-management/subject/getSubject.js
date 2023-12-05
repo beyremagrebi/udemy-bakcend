@@ -1,18 +1,15 @@
 const mongoose = require("mongoose");
 
 const Subject = require("../../../models/Subject.js");
-const Enterprise = require("../../../models/Enterprise.js");
-const Classe = require("../../../models/Classe.js");
-const User = require("../../../models/User.js");
-const Speciality = require('../../../models/Speciality.js')
-const _Module = require('../../../models/_Module.js')
-const Departement = require("../../../models/Departement.js");
+
 const Facility = require("../../../models/Facility.js");
+const Speciality = require("../../../models/Speciality.js");
+const Level = require("../../../models/Level.js");
 
 
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-subject-by-id/:subjectId
-exports.getSubjectById = async (req, res, next) => {
+exports.getSubjectById = async (req, res) => {
     try {
       
       // todo authorization part...
@@ -40,7 +37,7 @@ exports.getSubjectById = async (req, res, next) => {
   
   
   //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-subjects/:enterpriseId
-  exports.getFacilitySubjects = async (req, res, next) => {
+  exports.getFacilitySubjects = async (req, res) => {
     
     const {facilityId} = req.params;
   
@@ -54,7 +51,20 @@ exports.getSubjectById = async (req, res, next) => {
         return res.status(400).json({message: 'invalid facility id'});
       }
   
-      const matieres = await Subject.find({ facilityId }).populate("module departements specialities")
+      const matieres = await Subject.find({ facilityId }).populate("level module");
+      for(const matier of matieres){
+        let specialityAffecte;
+        if(matier.level){
+          specialityAffecte = await Speciality.findById(matier.level.speciality).populate("departement");
+          matier.level.speciality = specialityAffecte;
+        } else if(matier.module) {
+          const levelAffecte = await Level.findById(matier.module.level).populate("speciality");
+          specialityAffecte = await Speciality.findById(levelAffecte.speciality).populate("departement");
+          matier.module.level = specialityAffecte;
+        } else {
+          continue;
+        }
+      }
       res.status(200).json(matieres);
   
     } catch (error) {
@@ -89,7 +99,7 @@ exports.getSubjectById = async (req, res, next) => {
     }
   };
 
-  exports.getSubjectsWithPagination = async(req,res,next) =>{
+  exports.getSubjectsWithPagination = async(req,res) =>{
     const {facilityId} = req.params;
     const page = parseInt(req.query.page);
     const size = parseInt(req.query.size);
