@@ -55,9 +55,16 @@ exports.getClassesByFacilityId = async (req, res) => {
   exports.getClasseById = async (req,res) =>{
     const {code} = req.params;
     try {
-      const classe = await Classe.findOne({code}).populate("level");
+      const classe = await Classe.findOne({code}).populate({
+        path: "level",
+        populate: [
+          { path: "modules" },
+          { path: "subjects" }
+        ],
+      });
       const specialityAffecte = await Speciality.findById(classe.level.speciality).populate("departement");
       classe.level.speciality = specialityAffecte;
+
       classe 
       ? res.status(200).json(classe) 
       : res.status(404).json({message: "classe not found"})
