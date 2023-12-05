@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
-const { getAllModules, updateModuleById, deleteModuleById,getOneModule,getModulesWithPagination,updateModuleLevel } = require("../controllers/resource-management/module/index");
+const { getAllModules, updateModuleById, deleteModuleById,getOneModule,getModulesWithPagination,updateModuleLevel,checkModuleReferences,deleteModuleReferences } = require("../controllers/resource-management/module/index");
 const verifyToken = require("../middlewares/guardAuth.js");
 const { createModules } = require('../controllers/resource-management/module/addModule');
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-modules
@@ -23,6 +23,8 @@ router.delete("/delete-module/:code",verifyToken, deleteModuleById);
 
 router.patch("/update-module-level/:code",verifyToken,updateModuleLevel);
 
+router.post("/check-module-references/:code",verifyToken,checkModuleReferences);
 
+router.patch("/delete-module-references/:code",verifyToken,deleteModuleReferences);
 
 module.exports = router;

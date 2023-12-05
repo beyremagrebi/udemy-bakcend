@@ -22,6 +22,56 @@ async function removeModuleReferences(moduleId){
     throw error;
   }
 }
+
+/**
+ * @author Med Aziz Guennichi
+ * @param {object} req 
+ * @param {object} res 
+ * @returns {String}
+ */
+exports.checkModuleReferences = async(req,res)=>{
+  const {code} = req.params;
+  try {
+    const _module = await _Module.findOne({code});
+    if(!_module){
+      return res.status(404).json({message:"Module not found"});
+    }
+    const subjects = await Subject.find({module:_module._id});
+    if(subjects.length > 0){
+      return res.status(201).json({message:"Module has subjects"});
+    }
+    res.status(200).json({message:"Module is ready to delete"});
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({message:"Internal Server Error"});
+  }
+};
+/**
+ * @author Med Aziz Guennichi
+ * @param {object} req 
+ * @param {object} res 
+ * @returns {String}
+ */
+exports.deleteModuleReferences = async(req,res)=>{
+  const {code} = req.params;
+  try {
+    const _module = await _Module.findOne({code});
+    if(!_module){
+      return res.status(404).json({message:"Module not found"});
+    }
+    _module.subjects = [];
+    await _module.save();
+
+    await Subject.updateMany(
+      {module:_module._id},
+      {$unset:{module:true}}
+    );
+    return res.status(200).json({message:"References deleted successfully"});
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({message:"Internal Server Error"});
+  }
+}
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-module/:moduleId
 /**
  * Deletes a module by its ID.
