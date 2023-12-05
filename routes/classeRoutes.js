@@ -6,7 +6,6 @@ const {
   getClasseById,
   addSubjectsToClasse,
   deleteClasseById,
-  getClassesByClassroomId,
   getClassesByFacilityId,
   getClassesBySearch,
   updateClasse,
@@ -35,7 +34,7 @@ router.get("/get-classes-by-pagination/:facilityId",verifyToken, getClassesByPag
 
 router.get("/get-classe-by-id/:classeId", getClasseById);
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classId
-router.patch("/update-classe/:classeId", verifyToken, updateClasse);
+router.patch("/update-classe/:code", verifyToken, updateClasse);
 // ---------------------------------------------------------------------------------------------------
 router.patch("/add-departement-to-classe/:classeId", verifyToken, addDepartementToClasse);
 // ---------------------------------------------------------------------------------------------------
@@ -43,7 +42,7 @@ router.patch("/add-level-to-classe/:classeId", verifyToken, addLevelToClasse);
 // ---------------------------------------------------------------------------------------------------
 router.patch("/add-speciality-to-classe/:classeId", verifyToken, addSpecialityToClasse);
 // ---------------------------------------------------------------------------------------------------
-router.patch("/add-students-to-classe/:classeId", verifyToken, addStudentsToClasse);
+router.patch("/add-students-to-classe/:code", verifyToken, addStudentsToClasse);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-classes-by-recherche/:enterpriseId/:salleId
 router.get(
