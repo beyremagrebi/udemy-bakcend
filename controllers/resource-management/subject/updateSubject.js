@@ -19,7 +19,7 @@ async function updateSubjectModule(subject, newModuleId) {
   oldModule && (oldModule.credit -= subject.credit);
   oldModule && await oldModule.save();
 
-  const newModule = await _Module.findById(newModuleId);
+  const newModule = await _Module.findOne({code:newModuleId});
   if (newModule) {
     newModule.subjects.push(subject._id);
     newModule.credit += subject.credit;
@@ -100,7 +100,7 @@ exports.updateSubject = async (req, res) => {
         oldLevel.subjects.pull(subject._id);
         await oldLevel.save();
       }
-      const newLevel = await Level.findById(req.body.level);
+      const newLevel = await Level.findOne({code:req.body.level});
       if(newLevel){
         newLevel.subjects.push(subject._id);
         await newLevel.save();
