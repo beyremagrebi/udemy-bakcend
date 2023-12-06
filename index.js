@@ -31,7 +31,8 @@ const notifRoutes = require('./routes/notifRoutes');
 
 const facilityRoute = require('./routes/facilityRoutes');
 const lessonRoute = require('./routes/lessonRoutes');
-const domaineRoute = require('./routes/domaineRoutes')
+const domaineRoute = require('./routes/domaineRoutes');
+const semesterRoutes = require("./routes/semesterRoutes");
 
 const app = express();
 
@@ -97,7 +98,8 @@ app.use(levelRoutes); //--------------------------------------------------------
 app.use(classeRoutes); //--------------------------------------------------------------------- CLASSE ROUTES
 app.use(moduleRoutes); //--------------------------------------------------------------------  MODULE ROUTES
 app.use(subjectRoutes); //-------------------------------------------------------------------- SUBJECT ROUTES
-app.use(domaineRoute);
+app.use(domaineRoute); //--------------------------------------------------------------------- DOMAINE ROUTES
+app.use(semesterRoutes); //------------------------------------------------------------------- SEMESTER ROUTES
 
 
 app.use(chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES

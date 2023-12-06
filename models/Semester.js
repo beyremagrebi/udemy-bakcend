@@ -9,8 +9,10 @@ const semesterSchema = new mongoose.Schema({
   classes:[{type:mongoose.Types.ObjectId,ref:"Classe"}],
   subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
   facility:{type:mongoose.Types.ObjectId,ref:"Facility"},
-});
+},
+{timestamps:true}
+);
 
-const Semester = mongoose.Model("Semester",semesterSchema);
+const Semester = mongoose.Model("Semester",semesterSchema,"semesters",{strict:false});
 
 module.exports = Semester;
