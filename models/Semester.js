@@ -13,6 +13,6 @@ const semesterSchema = new mongoose.Schema({
 {timestamps:true}
 );
 
-const Semester = mongoose.Model("Semester",semesterSchema,"semesters",{strict:false});
+const Semester = mongoose.model("Semester",semesterSchema,"semesters",{strict:false});
 
 module.exports = Semester;

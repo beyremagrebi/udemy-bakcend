@@ -1,0 +1,163 @@
+{
+	"info": {
+		"_postman_id": "85cc5fc0-310c-4e83-8396-83a446ffbd7f",
+		"name": "semester",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "28302405"
+	},
+	"item": [
+		{
+			"name": "create-semester",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n    {\r\n        \"name\":\"first\"\r\n    },\r\n    {\r\n        \"name\":\"second\"\r\n    }\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/create-semester?facilityId=6564753febc32fbb3c9a1d7c",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"create-semester"
+					],
+					"query": [
+						{
+							"key": "facilityId",
+							"value": "6564753febc32fbb3c9a1d7c"
+						}
+					]
+				},
+				"description": "### Create Semester\n\n#### Description\n\nCreate one or more semesters for a given facility. The user must have the necessary permissions to perform this action. If the user is a company admin, the `facilityId` must be provided in the query parameters.\n\n#### Endpoint\n\n`POST /create-semester`\n\n#### Request Headers\n\n- Content-Type: `application/json`\n    \n- Authorization: `Bearer [YourAccessToken]` (Replace `[YourAccessToken]` with the valid access token)\n    \n\n#### Responses\n\n- **200 OK**\n    \n    - Description: Semesters created successfully.\n        \n    - Body: `{   \"message\": \"Semesters created successfully\",   \"semesters\": [   {   \"_id\": \"SemesterId1\",   \"name\": \"Spring 2023\",   \"startDate\": \"2023-01-01\",   \"endDate\": \"2023-05-31\",   \"facility\": \"FacilityId1\",   \"code\": \"GeneratedCode1\"   },   {   \"_id\": \"SemesterId2\",   \"name\": \"Summer 2023\",   \"startDate\": \"2023-06-01\",   \"endDate\": \"2023-08-31\",   \"facility\": \"FacilityId1\",   \"code\": \"GeneratedCode2\"   }   ]   }`\n        \n\n**400 Bad Request**\n\n- Description: Invalid or missing parameters.\n    \n- Body: `{   \"message\": \"FacilityId is required\"   }`\n    \n\n**500 Internal Server Error**\n\n- Description: An error occurred on the server.\n    \n- Body:`{   \"message\": \"Internal Server Error\"   }`\n    \n\n#### Notes\n\n- The `Authorization` header should contain a valid JWT access token.\n    \n- Dates should be in the format `YYYY-MM-DD`.\n    \n- The generated `code` is a unique identifier for each semester.\n    \n- Ensure that the user has the necessary permissions to create semesters for the specified facility."
+			},
+			"response": []
+		},
+		{
+			"name": "get-all-semester",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/all-semesters/6564753febc32fbb3c9a1d7c",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"all-semesters",
+						"6564753febc32fbb3c9a1d7c"
+					]
+				},
+				"description": "### Get All Semesters\n\n#### Description\n\nRetrieve all semesters for a specific facility.\n\n#### Endpoint\n\n`GET /all-semesters/:facilityId`\n\n#### Request Headers\n\n- Content-Type: `application/json`\n- Authorization: `Bearer [YourAccessToken]` (Replace `[YourAccessToken]` with the valid access token)\n    \n\n#### Path Parameters\n\n- `facilityId` (required)\n    - Type: `string`\n    - Description: ID of the facility for which to retrieve semesters.\n\n#### Responses\n\n- **200 OK**\n    \n    - Description: Successfully retrieved semesters for the specified facility.\n    - Body:`[   {   \"_id\": \"SemesterId1\",   \"name\": \"Spring 2023\",   \"startDate\": \"2023-01-01\",   \"endDate\": \"2023-05-31\",   \"facility\": \"FacilityId1\",   \"code\": \"GeneratedCode1\"   },   {   \"_id\": \"SemesterId2\",   \"name\": \"Summer 2023\",   \"startDate\": \"2023-06-01\",   \"endDate\": \"2023-08-31\",   \"facility\": \"FacilityId1\",   \"code\": \"GeneratedCode2\"   }   ]`\n        \n\n**500 Internal Server Error**\n\n- Description: An error occurred on the server.\n    \n- Body:\n    \n\n`{   \"message\": \"Internal Server Error\"   }`\n\n#### Notes\n\n- The `Authorization` header should contain a valid JWT access token.\n    \n- Ensure that the user has the necessary permissions to retrieve semesters for the specified facility.\n    \n- The response will be an array of semesters or an empty array if no semesters are found.\n    \n- Dates in the response will be in the format `YYYY-MM-DD`.\n    \n- The `code` is a unique identifier for each semester."
+			},
+			"response": []
+		},
+		{
+			"name": "get-one-semester",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/one-semester/e1743c63-2589-496f-87b9-940d2c22c3f2",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"one-semester",
+						"e1743c63-2589-496f-87b9-940d2c22c3f2"
+					]
+				},
+				"description": "This endpoint makes an HTTP GET request to retrieve information for a specific semester. The request should be made to {{LOCAL}}/api/one-semester/e1743c63-2589-496f-87b9-940d2c22c3f2.\n\nThe response to this request will have a status code of 200 and will include the details of the semester. The response body will contain the semester's unique identifier, name, code, levels, classes, subjects, facility, version, creation date, and last update date."
+			},
+			"response": []
+		},
+		{
+			"name": "update-semester",
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"name\":\"second update\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{LOCAL}}/api/update-semester/e1743c63-2589-496f-87b9-940d2c22c3f2",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"update-semester",
+						"e1743c63-2589-496f-87b9-940d2c22c3f2"
+					]
+				},
+				"description": "This endpoint allows you to update a specific semester using an HTTP PATCH request. The request should be sent to {{LOCAL}}/api/update-semester/e1743c63-2589-496f-87b9-940d2c22c3f2. The request body should be in raw format and include the parameter \"name\" to update the name of the semester.\n\n### Request Body\n\n- name (string, required): The new name for the semester.\n    \n\n### Response\n\nUpon a successful update, the endpoint will return a status code of 200 along with the updated semester object in the response body. The response will include the following fields:\n\n- _id: The ID of the semester\n- name: The name of the semester\n- code: The code of the semester\n- levels: An array of levels associated with the semester\n- classes: An array of classes associated with the semester\n- subjects: An array of subjects associated with the semester\n- facility: The facility associated with the semester\n- __v: Version key\n- createdAt: Timestamp of creation\n- updatedAt: Timestamp of the last update"
+			},
+			"response": []
+		},
+		{
+			"name": "delete-semester",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{LOCAL}}/api/delete-semester/e1743c63-2589-496f-87b9-940d2c22c3f2",
+					"host": [
+						"{{LOCAL}}"
+					],
+					"path": [
+						"api",
+						"delete-semester",
+						"e1743c63-2589-496f-87b9-940d2c22c3f2"
+					]
+				},
+				"description": "This endpoint makes an HTTP DELETE request to {{LOCAL}}/api/delete-semester/e1743c63-2589-496f-87b9-940d2c22c3f2 to delete a specific semester. The request does not include a request body.\n\n### Response\n\n- Status: 200\n    \n\n``` json\n {\"message\":\"Semester deleted successfully\"}\n\n ```\n\nThis indicates that the semester with the specified ID was successfully deleted."
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTY0NzUzZmViYzMyZmJiM2M5YTFkNzciLCJmaXJzdE5hbWUiOiJzZHFkc3EiLCJsYXN0TmFtZSI6InFzZHFkIiwiZ2VuZGVyIjoiaG9tbWUiLCJlbWFpbCI6Imd1ZW5uaWNoaWF6aXo0N0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIxNjIzNDI0MjQzMjQiLCJzZWNvbmRhcnlQaG9uZU51bWJlciI6IiIsImFkZHJlc3MiOiIiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIiLCJjb21tZW50IjoiIiwiZW50ZXJwcmlzZSI6IjY1NjQ3NTNmZWJjMzJmYmIzYzlhMWQ3NSIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwic2l0ZVdlYiI6IiIsImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiIiwiY2l0eSI6IiIsImNpbiI6IiIsInBhc3NlcG9ydCI6IiIsImJhbmsiOiIiLCJjbnNzTnVtYmVyIjoiIiwiZmlyc3RMb2dpbiI6MSwicmliIjoiIiwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1NjQ3NTNmZWJjMzJmYmIzYzlhMWQ3YyIsIm5hbWUiOiJmYWMiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjMtMTEtMjdUMTA6NTM6NTEuNzk5WiIsInVwZGF0ZWRBdCI6IjIwMjMtMTEtMjdUMTA6NTU6MjYuMjUyWiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NTY0NzUzZmViYzMyZmJiM2M5YTFkNzUiLCJuYW1lIjoic3FkcXNkIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjU2NDc1M2ZlYmMzMmZiYjNjOWExZDc5In0sImlhdCI6MTcwMTg4NDExMywiZXhwIjoxNzAxODg1MDEzfQ.9V_bOtvElqQ1Q7jB5zgq_4dy4hKrxdFukeG0KHx2IaA",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}

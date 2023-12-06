@@ -5,8 +5,8 @@ exports.updateSemester = async(req,res) =>{
   try {
     const semester = await Semester.findOne({code});
     if(!semester) return res.status(404).json({message:"Semester not found"});
-    await Semester.findByIdAndUpdate(semester._id, {$set:req.body},{new:true});
-    res.status(200).json(semester);
+    const updatedSemester = await Semester.findByIdAndUpdate(semester._id, {$set:req.body},{new:true});
+    res.status(200).json(updatedSemester);
   } catch (error) {
     console.log(error);
     res.status(500).json({message:"Internal Server Error"});
