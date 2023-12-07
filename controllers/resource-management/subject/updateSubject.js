@@ -3,9 +3,7 @@ const mongoose = require("mongoose");
 const Subject = require("../../../models/Subject.js");
 
 const User = require("../../../models/User.js");
-const Speciality = require('../../../models/Speciality.js')
 const _Module = require('../../../models/_Module.js')
-const Departement = require("../../../models/Departement.js");
 const Level = require("../../../models/Level.js");
 
 
@@ -26,58 +24,6 @@ async function updateSubjectModule(subject, newModuleId) {
     await newModule.save();
     subject.module = newModule._id;
     await subject.save();
-  }
-}
-
-// Helper function to update the subject's specialities
-async function updateSubjectSpecialities(subject, specialities) {
-  const oldSpecialities = subject.specialities;
-  for (const specId of oldSpecialities) {
-    const speciality = await Speciality.findById(specId);
-    if (speciality) {
-      speciality.subjects.pull(subject._id);
-      await speciality.save();
-    }
-  }
-
-  subject.specialities = [];
-  await subject.save();
-
-  for (const specialityId of specialities) {
-    subject.specialities.push(specialityId);
-    await subject.save();
-
-    const speciality = await Speciality.findById(specialityId);
-    if (speciality) {
-      speciality.subjects.push(subject._id);
-      await speciality.save();
-    }
-  }
-}
-
-// Helper function to update the subject's departements
-async function updateSubjectDepartements(subject, departements) {
-  const oldDepartements = subject.departements;
-  for (const depId of oldDepartements) {
-    const departement = await Departement.findById(depId);
-    if (departement) {
-      departement.subjects.pull(subject._id);
-      await departement.save();
-    }
-  }
-
-  subject.departements = [];
-  await subject.save();
-
-  for (const departementId of departements) {
-    subject.departements.push(departementId);
-    await subject.save();
-
-    const departement = await Departement.findById(departementId);
-    if (departement) {
-      departement.subjects.push(subject._id);
-      await departement.save();
-    }
   }
 }
 
@@ -113,16 +59,7 @@ exports.updateSubject = async (req, res) => {
       await updateSubjectModule(subject, req.body.module);
     }
 
-    const specialities = req.body.specialities || [];
-    if (specialities.length >= 0) {
-      await updateSubjectSpecialities(subject, specialities);
-    }
-
-    const departements = req.body.departements || [];
-    if (departements.length >= 0) {
-      await updateSubjectDepartements(subject, departements);
-    }
-
+    
     let creditDifference;
     const credit = req.body.credit;
 
