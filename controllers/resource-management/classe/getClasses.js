@@ -6,32 +6,35 @@ const Speciality = require("../../../models/Speciality");
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-classes/:enterpriseId
 exports.getClassesByFacilityId = async (req, res) => {
-    const {facilityId} = req.params
-  
-    try {
-      // (todo : authorization part...)
-  
-      if (
-        !mongoose.isValidObjectId(facilityId) ||
-        !(await Facility.findById(facilityId))
-      ) {
-        // if the sent id is not valid or if it does not exist in our documents of entreprises...
-        return res.status(400).json({ message: "invalid facility id" });
-      }
-  
-      const classes = await Classe.find({ facilityId }).populate("level");
-      for(const classe of classes){
+  const {facilityId} = req.params
+
+  try {
+    // (todo : authorization part...)
+
+    if (
+      !mongoose.isValidObjectId(facilityId) ||
+      !(await Facility.findById(facilityId))
+    ) {
+      // if the sent id is not valid or if it does not exist in our documents of entreprises...
+      return res.status(400).json({ message: "invalid facility id" });
+    }
+
+    const classes = await Classe.find({ facilityId }).populate("level");
+    for(const classe of classes){
+      if(classe.level){
         const specialitieAffecte = await Speciality.findById(classe.level.speciality).populate("departement");
         classe.level.speciality = specialitieAffecte;
       }
-      res.status(200).json(classes);
-    } catch (error) {
-      console.log(error.message);
-      res.status(500).json({
-        message: error.message,
-      });
+      
     }
-  };
+    res.status(200).json(classes);
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
   //------------------------
 
   exports.getClassesByLevel = async(req,res) =>{
@@ -62,8 +65,11 @@ exports.getClassesByFacilityId = async (req, res) => {
           { path: "subjects" }
         ],
       });
-      const specialityAffecte = await Speciality.findById(classe.level.speciality).populate("departement");
-      classe.level.speciality = specialityAffecte;
+      if(classe.level){
+        const specialityAffecte = await Speciality.findById(classe.level.speciality).populate("departement");
+        classe.level.speciality = specialityAffecte;
+      }
+      
 
       classe 
       ? res.status(200).json(classe) 
