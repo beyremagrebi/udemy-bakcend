@@ -70,18 +70,20 @@ exports.updateSubject = async (req, res) => {
     }
 
     const modulesToUpdate = await _Module.find({ subjects: { $in: [subject._id] } });
+   
     for (const moduleToUpdate of modulesToUpdate) {
       if (creditDifference !== undefined) {
         moduleToUpdate.credit += creditDifference;
         await moduleToUpdate.save();
       }
     }
-
-    await Subject.findByIdAndUpdate(subject._id, req.body);
-
+    subject.name = req.body.name || subject.name;
+    subject.coefficient = req.body.coefficient || subject.coefficient;
+    subject.credit = req.body.credit || subject.credit;
+    await subject.save();
     res.status(200).json({ message: `Subject with code ${subject.code} updated successfully...` });
   } catch (error) {
-    console.log(error.message);
+    console.log(error);
     res.status(500).json({
       message: "Internal Server Error",
     });
