@@ -1,6 +1,7 @@
 const Semester = require("../../../models/Semester");
 const Facility = require("../../../models/Facility");
 const { v4: uuidv4 } = require("uuid");
+const Level = require("../../../models/Level");
 
 /**
  * Creates a new semester.
@@ -41,16 +42,25 @@ exports.createSemester = async(req,res) =>{
 
     const semesterCreated = [];
     const semesters = req.body;
-    // Create a new semester for each entry in the request body
+    // Create a new semester for eachentry in the request body
     for(const semester of semesters){
+      const level = await Level.findOne({code:semester.level});
+      if(!level){
+        return res.status(404).json({message:"Level not found"});
+      }
       const newSemester = new Semester({
         name: semester.name,
         startDate: semester.startDate,
         endDate: semester.endDate,
         facility: facilityExist._id,
+        level:level._id,
         code: uuidv4(),
       });
       semesterCreated.push(newSemester);
+      if(level) {
+        level.semestres.push(newSemester._id);
+        await level.save();
+      }
     }
     // Save the created semesters
    const savedSemesters =  await Semester.insertMany(semesterCreated);
