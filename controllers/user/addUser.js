@@ -1,5 +1,4 @@
 const path = require("path");
-const bcrypt = require("bcryptjs");
 const nodemailer = require("nodemailer");
 const User = require("../../models/User");
 const Subject = require("../../models/Subject");
@@ -8,12 +7,10 @@ const {
   userValidatorDefinedValues,
 } = require("../../utils/inputValidators");
 const Enterprise = require("../../models/Enterprise");
-const catchAsyncError = require("../../middlewares/catchAsyncError");
 const generatePasswordHashed = require("../../utils/generatePassword");
 const { v4: uuidv4 } = require("uuid");
 const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
-const { sendEmail } = require("../../utils/email-sender.js");
 const Facility = require("../../models/Facility");
 
 //----------------------------------------------------------Debrecated !
@@ -25,9 +22,8 @@ Adds a new company admin user to the database
 * @param {Function} next - The next middleware function 
 * @throws {Error}  Handles any error occurred during execution.
 */
-exports.addEntrepriseAdmin = async (req, res, next) => {
+exports.addEntrepriseAdmin = async (req, res) => {
   // Extract route path from the request object
-  let route = req.route.path;
   // Extract user input from the request body
   const {
     firstName,
@@ -712,14 +708,14 @@ exports.addOneUser = async (req, res, next) => {
     const code = uuidv4();
 
     let codeResponsableb;
-    if (role === "student" && req.body.codeResponsable) {
+    if (role === "student" || role === "responsable" && req.body.codeResponsable) {
       // Find and delete the user with the provided codeResponsable
       codeResponsableb = await User.findOneAndUpdate(
         { codeResponsable: req.body.codeResponsable },
         { $unset: { codeResponsable: 1 } },
         { new: true }
       );
-    } else if (role === "student" && !req.body.codeResponsable) {
+    } else if (role === "student" || role === "responsable" && !req.body.codeResponsable) {
       // Generate a new code for student users
       codeResponsableb = code;
     }
