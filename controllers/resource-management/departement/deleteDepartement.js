@@ -39,7 +39,7 @@ async function removeDepartementReferences(id){
  * @param {Function} next - The next middleware function.
  * @return {Object} The response object.
  */
-exports.deleteDepartementReferences = async(req,res,next) =>{
+exports.deleteDepartementReferences = async(req,res) =>{
   const { code } = req.params;
   try {
     const departement = await Departement.findOne({code});
@@ -83,14 +83,14 @@ exports.deleteDepartementReferences = async(req,res,next) =>{
  * @param {Function} next - The next middleware function
  * @return {Object} The response object
  */
-exports.checkDepartementReferences = async (req, res, next) => {
+exports.checkDepartementReferences = async (req, res) => {
   const { code } = req.params;
   try {
     const departement = await Departement.findOne({code});
     if (!departement) {
       return res.status(404).json({ message: "Departement not found" });
     }
-    const specialities = await Speciality.find({ departementId: departement._id });
+    const specialities = await Speciality.find({ departement: departement._id });
     if (specialities.length > 0) {
       return res.status(201).json({ message: "Departement has specialities" });
     }
@@ -111,7 +111,7 @@ exports.checkDepartementReferences = async (req, res, next) => {
  * @returns {Object} - The response object with a success message or an error message and status code
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.deleteDepartement = async (req, res, next) => {
+exports.deleteDepartement = async (req, res) => {
     const { code } = req.params;
   
     try {
