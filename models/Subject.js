@@ -8,6 +8,7 @@ const subjectSchema = new mongoose.Schema({
   facilityId:{ type: mongoose.Types.ObjectId, ref: "Facility" },
   level:{type:mongoose.Types.ObjectId,ref:"Level"},
   module: { type: mongoose.Types.ObjectId, ref: "module" },
+  semester:{type:mongoose.Types.ObjectId,ref:"Semester"},
   usersAccess: {
     students: [{ type: mongoose.Types.ObjectId, ref: 'User' }],
     instructors: [{ type: mongoose.Types.ObjectId, ref: 'User' }],
