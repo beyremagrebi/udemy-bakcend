@@ -9,6 +9,7 @@ const classeSchema = new mongoose.Schema({
   classrooms: [{type: mongoose.Types.ObjectId, ref: "Salle" }],
   level:{type: mongoose.Types.ObjectId, ref: "Level"},
   facilityId:{type: mongoose.Types.ObjectId, ref: "Facility"},
+  semester:{type:mongoose.Types.ObjectId,ref:"Semester"},
   abilityMaximum:{type:Number},
   year:{type:String},
   startDate:{type:Date},

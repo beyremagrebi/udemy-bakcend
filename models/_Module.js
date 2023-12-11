@@ -10,10 +10,10 @@ const mongoose = require('mongoose');
 const moduleSchema  = new mongoose.Schema({
     name: { type: String, required:true, maxlength:50 },
     code:{type:String,unique:true},
-    semestre:{type:String},
     coefficient:{type:Number},
     credit:{type:Number},
     type:{type:String,enum:["TD","Cour","TP"]},
+    semester:{type:mongoose.Types.ObjectId,ref:"Semester"},
     facilityId:{type:mongoose.Types.ObjectId,ref:"Facility"},
     subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
     level:{type:mongoose.Types.ObjectId,ref:"Level"},

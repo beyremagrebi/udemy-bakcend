@@ -1,4 +1,5 @@
 const Semester = require("../../../models/Semester");
+const Speciality = require("../../../models/Speciality");
 
 /**
  * @author Med Aziz Guennichi
@@ -23,7 +24,11 @@ exports.getAllSemesters = async(req,res) =>{
 exports.getAllSemestresByLevel = async(req,res) => {
   const {levelId} = req.params;
   try {
-    const semestres = await Semester.find({level:levelId});
+    const semestres = await Semester.find({level:levelId}).populate("level");
+    for(const semester of semestres){
+      const speciality = await Speciality.findById(semester.level.speciality).populate("departement");
+      if(!speciality) continue;
+    }
     res.status(200).json(semestres);
   } catch (error) {
     console.log(error);
