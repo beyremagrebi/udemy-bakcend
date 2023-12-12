@@ -9,8 +9,12 @@ const Speciality = require("../../../models/Speciality");
 exports.getAllSemesters = async(req,res) =>{
   const {facilityId} = req.params;
   try {
-    const semester = await Semester.find({facility:facilityId});
-    res.status(200).json(semester);
+    const semesters = await Semester.find({facility:facilityId}).populate("level classes subjects modules");
+    for(const semester of semesters){
+      const speciality = await Speciality.findById(semester.level.speciality).populate("departement");
+      if(!speciality) continue;
+    }
+    res.status(200).json(semesters);
   } catch (error) {
     console.log(error);
     res.status(500).json({message:"Internal Server Error"});
