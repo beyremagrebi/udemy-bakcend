@@ -9,6 +9,7 @@ const _Module = require("../../../models/_Module.js");
 
 const Facility = require("../../../models/Facility.js");
 const { v4: uuidv4 } = require("uuid");
+const Semester = require("../../../models/Semester.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
@@ -55,6 +56,7 @@ exports.createSubjectss = async(req,res) =>{
     const subjectsCreated = [];
     for(const subjectData of subjects){
       const __module = await _Module.findOne({code:subjectData.module});
+      const semester = await Semester.findOne({code:subjectData.semester});
       const level = await Level.findOne({code:subjectData.level});
       if(existingSubjectsName.has(subjectData.name.toLowerCase())){
         return res.status(400).json({message:`Le nom du matiere existant :${subjectData.name}, merci de saisir un autre nom !`})
@@ -66,8 +68,13 @@ exports.createSubjectss = async(req,res) =>{
         facilityId:facilityExisit._id,
         module:__module && __module._id,
         level:level && level._id,
-        code:uuidv4()
+        code:uuidv4(),
+        semester:semester && semester._id
       });
+      if(semester){
+        semester.subjects.push(subject._id);
+        await semester.save();
+      }
       if(__module){
         __module.credit = __module.credit + subject.credit;
         await __module.save();

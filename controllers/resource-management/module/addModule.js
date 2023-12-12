@@ -2,6 +2,7 @@ const _Module = require("../../../models/_Module");
 const Level = require("../../../models/Level");
 const Facility = require("../../../models/Facility");
 const { v4: uuidv4 } = require("uuid");
+const Semester = require("../../../models/Semester");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-modules
 /**
@@ -48,6 +49,7 @@ exports.createModules = async (req,res) =>{
     const addedModules = [];
     for(const moduleData of modules){
       const level = await Level.findOne({code:moduleData.level});
+      const semester = await Semester.findOne({code:moduleData.semester});
       if(!level){
         return res.status(404).json({message:"Level not found"});
       }
@@ -65,7 +67,12 @@ exports.createModules = async (req,res) =>{
         type:moduleData.type,
         facilityId:facilityExisit._id,
         level: level._id,
+        semester: semester && semester._id
       });
+      if(semester){
+        semester.modules.push(newModule._id);
+        await semester.save();
+      }
       level.modules.push(newModule._id);
       await level.save();
       addedModules.push(newModule);
