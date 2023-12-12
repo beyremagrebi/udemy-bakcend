@@ -8,7 +8,7 @@ const semesterSchema = new mongoose.Schema({
   level:{type:mongoose.Types.ObjectId,ref:"Level"},
   classes:[{type:mongoose.Types.ObjectId,ref:"Classe"}],
   subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
-  modules:[{type:mongoose.Types.ObjectId,ref:"Module"}],
+  modules:[{type:mongoose.Types.ObjectId,ref:"module"}],
   facility:{type:mongoose.Types.ObjectId,ref:"Facility"},
 },
 {timestamps:true}

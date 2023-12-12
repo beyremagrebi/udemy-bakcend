@@ -11,8 +11,9 @@ exports.getAllSemesters = async(req,res) =>{
   try {
     const semesters = await Semester.find({facility:facilityId}).populate("level classes subjects modules");
     for(const semester of semesters){
-      const speciality = await Speciality.findById(semester.level.speciality).populate("departement");
-      if(!speciality) continue;
+        const speciality = await Speciality.findById(semester.level.speciality).populate("departement");
+        if(!speciality) break;
+        semester.level.speciality = speciality;
     }
     res.status(200).json(semesters);
   } catch (error) {
