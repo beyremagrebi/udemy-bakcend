@@ -14,8 +14,8 @@ const {
   addLevelToClasse,
   addSpecialityToClasse,
   addStudentsToClasse,
-  getClassesByPagination
-
+  getClassesByPagination,
+  updateClasseSemester
 } = require("../controllers/resource-management/classe/index");
 const verifyToken = require("../middlewares/guardAuth.js");
 const { createClasses } = require("../controllers/resource-management/classe/addClasse");
@@ -43,6 +43,8 @@ router.patch("/add-level-to-classe/:classeId", verifyToken, addLevelToClasse);
 router.patch("/add-speciality-to-classe/:classeId", verifyToken, addSpecialityToClasse);
 // ---------------------------------------------------------------------------------------------------
 router.patch("/add-students-to-classe/:code", verifyToken, addStudentsToClasse);
+
+router.patch("/update-classe-semester/:code",verifyToken,updateClasseSemester)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-classes-by-recherche/:enterpriseId/:salleId
 router.get(

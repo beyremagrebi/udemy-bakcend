@@ -8,7 +8,8 @@ const {
   getSubjectById,
   updateSubject,
   getUsersSubjects,
-  getSubjectsWithPagination
+  getSubjectsWithPagination,
+  updateSubjectSemester
 } = require("../controllers/resource-management/subject/index");
 const verifyToken = require("../middlewares/guardAuth.js");
 const { createSubjectss } = require("../controllers/resource-management/subject/addSubject");
@@ -36,6 +37,7 @@ router.get(
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-subject/:subjectId
 router.patch("/update-subject/:code", verifyToken, updateSubject);
+router.patch("/update-subject-semester/:code",verifyToken,updateSubjectSemester);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-instructors-to-subject/:subjectId
 router.patch(
