@@ -6,6 +6,7 @@ const User = require("../../../models/User");
 const Speciality = require("../../../models/Speciality");
 const Level = require("../../../models/Level");
 const Departement = require('../../../models/Departement');
+const Semester = require("../../../models/Semester");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-classe/:classeId
@@ -421,3 +422,26 @@ exports.addInstructorsToClasse = async (req, res) => {
       return res.status(500).json({ message: "Internal server error" });
     }
   };
+
+  exports.updateClasseSemester = async(req,res) =>{
+    const {code} = req.params;
+    try {
+      const classe = await Classe.findOne({code});
+      if(!classe) return res.status(404).json({message:"Classe not found"});
+      const oldSemester = await Semester.findById(classe.semester);
+      const semester = await Semester.findOne({code:req.body.semester});
+      if(!semester) return res.status(404).json({message:"Semester not found"});
+      if(oldSemester){
+        oldSemester.classes.pull(classe._id);
+        await oldSemester.save();
+      }
+      semester.classes.push(classe._id);
+      await semester.save();
+      classe.semester = semester._id;
+      await classe.save();
+      res.status(200).json({message:"Classe is updated successfully"});
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  }
