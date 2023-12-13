@@ -19,7 +19,7 @@ exports.getClassesByFacilityId = async (req, res) => {
       return res.status(400).json({ message: "invalid facility id" });
     }
 
-    const classes = await Classe.find({ facilityId }).populate("level");
+    const classes = await Classe.find({ facilityId }).populate("level semester");
     for(const classe of classes){
       if(classe.level){
         const specialitieAffecte = await Speciality.findById(classe.level.speciality).populate("departement");
