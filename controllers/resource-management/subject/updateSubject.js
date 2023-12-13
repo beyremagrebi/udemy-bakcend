@@ -5,6 +5,7 @@ const Subject = require("../../../models/Subject.js");
 const User = require("../../../models/User.js");
 const _Module = require('../../../models/_Module.js')
 const Level = require("../../../models/Level.js");
+const Semester = require("../../../models/Semester.js");
 
 
 
@@ -150,3 +151,32 @@ exports.addinstructorsToSubject = async (req, res) => {
       });
     }
   };
+
+  exports.updateSubjectSemester = async(req,res) =>{
+    const {code} = req.params;
+    try {
+      const subject = await Subject.findOne({code});
+      if(!subject){
+        return res.status(404).json({message:"Subject not found"});
+      }
+      const oldSemester = await Semester.findById(subject.semester);
+      const semester = await Semester.findOne({code:req.body.semester});
+      if(!semester){
+        return res.status(404).json({message:"Semester not found"});
+      }
+      if(oldSemester){
+        oldSemester.subjects.pull(subject._id);
+        oldSemester.save();
+      }
+      semester.subjects.push(subject._id);
+      await semester.save();
+      subject.semester = semester._id;
+      await subject.save();
+      res.status(200).json({message:"Subject updated successfully"});
+    } catch (error) {
+      console.log(error);
+      return res.status(500).json({
+        message: "Internal Server Error",
+      });
+    }
+  }
