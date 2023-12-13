@@ -19,7 +19,7 @@ exports.getAllModules = async (req, res) => {
             return res.status(404).json({message:"Facility not found"})
         }
         // Find all modules for the given enterprise ID
-        const modules = await _Module.find({ facilityId }).populate("subjects level");
+        const modules = await _Module.find({ facilityId }).populate("subjects level semester");
         for(const _module of modules){
             const specialiteAffecte = await Speciality.findById(_module.level.speciality).populate("departement");
             _module.level.speciality = specialiteAffecte;
