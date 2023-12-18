@@ -76,27 +76,35 @@ exports.deleteLevelReferences = async (req, res) => {
  * @param {function} next - The next middleware function.
  * @return {object} The response object with a message indicating if the level is ready to delete.
  */
-exports.checkLevelReferences = async (req, res) => {
+exports.deleteLevelReferences = async (req, res) => {
   const { code } = req.params;
   try {
+    // Find the level by its ID
     const level = await Level.findOne({ code });
+    // If the level is not found, return a 404 response
     if (!level) {
       return res.status(404).json({ message: "Level not found" })
     }
-    const subjects = await Subject.find({ level: level._id });
-    if (subjects.length > 0) {
-      return res.status(201).json({ message: "Level has subjects" })
+    // Remove the level reference from all associated classes
+    for (const classe of level.classes) {
+      const cls = await Classe.findOne({ _id: classe });
+      cls.level = null;
+      await cls.save();
     }
-    const modules = await _Module.find({ level: level._id });
-    if (modules.length > 0) {
-      return res.status(201).json({ message: "Level has modules" })
-    }
-    const classes = await Classe.find({ level: level._id });
-    if (classes.length > 0) {
-      return res.status(201).json({ message: "Level has classes" })
-    }
-    res.status(200).json({ message: "Level is ready to delete" })
+    // Clear the modules and classes arrays in the level
+    level.subjects = [];
+    level.modules = [];
+    level.classes = [];
+    await level.save();
+    // Remove the levelId field from all associated modules
+    await _Module.updateMany({ level: level._id }, { $unset: { level: true } });
+    // Remove the level field from all associated classes
+    await Classe.updateMany({ level: level._id }, { $unset: { level: true } });
+    await Subject.updateMany({ level: level._id }, { $unset: { level: true } })
+    // Return a 200 response with a success message
+    res.status(200).json({ message: "Level References removed successfully" })
   } catch (error) {
+    // If an error occurs, log the error and return a 500 response
     console.log(error);
     res.status(500).json({ message: "Something went wrong" })
   }
