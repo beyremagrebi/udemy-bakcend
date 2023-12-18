@@ -33,10 +33,10 @@ const facilityRoute = require('./routes/facilityRoutes');
 const lessonRoute = require('./routes/lessonRoutes');
 const domaineRoute = require('./routes/domaineRoutes');
 const semesterRoutes = require("./routes/semesterRoutes");
+const plainRoutes = require("./routes/planRoutes");
 
 const app = express();
 
-const verifyToken = require('./middlewares/guardAuth');
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
 app.use((req, res, next) => {
@@ -100,6 +100,7 @@ app.use(moduleRoutes); //-------------------------------------------------------
 app.use(subjectRoutes); //-------------------------------------------------------------------- SUBJECT ROUTES
 app.use(domaineRoute); //--------------------------------------------------------------------- DOMAINE ROUTES
 app.use(semesterRoutes); //------------------------------------------------------------------- SEMESTER ROUTES
+app.use(plainRoutes); //---------------------------------------------------------------------- PLAIN ROUTES
 
 
 app.use(chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES
