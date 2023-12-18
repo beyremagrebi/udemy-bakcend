@@ -19,7 +19,7 @@ async function removeDepartementReferences(id){
   try {
    await Domaine.updateMany({departements:id},{$pull:{departements:id}});
    await Facility.updateMany({departements:id},{$pull:{departements:id}});
-   await Speciality.updateMany({departmentId:id},{$unset:{departmentId:id}});
+   await Speciality.updateMany({departmentId:id},{$unset:{departement:id}});
    await Level.updateMany({departementId:id},{$unset:{departementId:id}});
    await Salle.updateMany({departement:id},{$unset:{departement:id}});
    await Classe.updateMany({departementId:id},{$unset:{departementId:id}});
@@ -48,7 +48,7 @@ exports.deleteDepartementReferences = async(req,res) =>{
     }
     for(const specailitie of departement.specialities){
       const spec = await Speciality.findOne({_id:specailitie});
-       spec.departementId = null;
+       spec.departement = null;
        await spec.save();
     }
     departement.classes = [];
@@ -60,11 +60,11 @@ exports.deleteDepartementReferences = async(req,res) =>{
     await departement.save();
     // update other references
     // console.log(id)
-    const specialitiesToUpdate = await Speciality.find({ departmentId: departement._id });
+    const specialitiesToUpdate = await Speciality.find({ departement: departement._id });
     // console.log(specialitiesToUpdate)
     specialitiesToUpdate.forEach(async (speciality) => {
       console.log(speciality);
-      speciality.departementId = undefined;
+      speciality.departement = null;
       await speciality.save();
     });    
     res.status(200).json({ message: "Departement references removed successfully" });

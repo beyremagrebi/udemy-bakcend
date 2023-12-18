@@ -1,3 +1,4 @@
+const Level = require("../../../models/Level");
 const Semester = require("../../../models/Semester");
 const Speciality = require("../../../models/Speciality");
 
@@ -27,13 +28,9 @@ exports.getAllSemesters = async(req,res) =>{
  * @param {object} res 
  */
 exports.getAllSemestresByLevel = async(req,res) => {
-  const {levelId} = req.params;
+  const {levelCode} = req.params;
   try {
-    const semestres = await Semester.find({level:levelId}).populate("level");
-    for(const semester of semestres){
-      const speciality = await Speciality.findById(semester.level.speciality).populate("departement");
-      if(!speciality) continue;
-    }
+    const semestres = await Level.findOne({code:levelCode}).populate("semestres");
     res.status(200).json(semestres);
   } catch (error) {
     console.log(error);
