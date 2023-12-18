@@ -51,8 +51,11 @@ exports.getSubjectById = async (req, res) => {
         return res.status(400).json({message: 'invalid facility id'});
       }
   
-      const matieres = await Subject.find({ facilityId }).populate("level module");
+      const matieres = await Subject.find({ facilityId }).populate("level module semester");
       for(const matier of matieres){
+        if(!matier.level ||!matier.module ||!matier.semester || !matier.speciality){
+          continue;
+        }
         let specialityAffecte;
         if(matier.level){
           specialityAffecte = await Speciality.findById(matier.level.speciality).populate("departement");

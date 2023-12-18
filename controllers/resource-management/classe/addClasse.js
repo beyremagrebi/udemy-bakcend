@@ -4,6 +4,7 @@ const Chat = require("../../../models/Chat");
 const Level = require("../../../models/Level");
 const Facility = require("../../../models/Facility");
 const { v4: uuidv4 } = require("uuid");
+const Semester = require("../../../models/Semester");
 
 
 /**
@@ -50,6 +51,7 @@ exports.createClasses = async(req,res) =>{
     for (const classeData of classes) {
       const students = await User.find({_id:{$in:classeData.students}});
       const level = await Level.findOne({code:classeData.level});
+      const semester = await Semester.findOne({code:classeData.semester});
       if(existingClasseName.has(classeData.name.toLowerCase())){
         return res.status(400).json({message:`Le nom du classe existant :${classeData.name}, merci de saisir un autre nom !`})
       }
@@ -63,8 +65,13 @@ exports.createClasses = async(req,res) =>{
         startDate:classeData.startDate,
         endDate:classeData.endDate,
         students: students && students.map((std) => std._id),
+        semester:semester && semester._id,
         code:uuidv4()
       });
+      if(semester){
+        semester.classes.push(classe._id);
+        await semester.save();
+      }
       if(level){
         level.classes.push(classe._id);
         

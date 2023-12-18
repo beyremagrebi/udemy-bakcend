@@ -12,25 +12,28 @@ const Speciality = require("../../../models/Speciality");
  * @param {Function} next - Express next middleware function
  */
 exports.getAllModules = async (req, res) => {
-    const {facilityId} = req.params;
-    try {
-        const facility = await Facility.findById(facilityId);
-        if(!facility){
-            return res.status(404).json({message:"Facility not found"})
-        }
-        // Find all modules for the given enterprise ID
-        const modules = await _Module.find({ facilityId }).populate("subjects level");
-        for(const _module of modules){
-            const specialiteAffecte = await Speciality.findById(_module.level.speciality).populate("departement");
-            _module.level.speciality = specialiteAffecte;
-        }
-        // Return modules as a JSON response
-        return res.status(200).json({ modules });
-    } catch (error) {
-        // Log error message and return an internal server error response
-        console.log(error.message);
-        return res.status(500).json({ message: "Internal Server Error" });
-    }
+  const {facilityId} = req.params;
+  try {
+      const facility = await Facility.findById(facilityId);
+      if(!facility){
+          return res.status(404).json({message:"Facility not found"})
+      }
+      // Find all modules for the given enterprise ID
+      const modules = await _Module.find({ facilityId }).populate("subjects level semester");
+      for(const _module of modules){
+          if(!_module.level || !_module.level.speciality){
+              continue;
+          }
+          const specialiteAffecte = await Speciality.findById(_module.level.speciality).populate("departement");
+          _module.level.speciality = specialiteAffecte;
+      }
+      // Return modules as a JSON response
+      return res.status(200).json({ modules });
+  } catch (error) {
+      // Log error message and return an internal server error response
+      console.log(error.message);
+      return res.status(500).json({ message: "Internal Server Error" });
+  }
 };
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-module/:moduleId
 /**

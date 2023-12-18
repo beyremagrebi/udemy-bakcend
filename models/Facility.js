@@ -33,7 +33,7 @@ const facilitySchema = new mongoose.Schema({
   postCode: { type: String },
   country: { type: String },
   city: { type: String },
-  classes:[{type:mongoose.Types.ObjectId,ref:"Classe"}],
+  // classes:[{type:mongoose.Types.ObjectId,ref:"Classe"}],
   comment: { type: String },
   enterpriseAdmin: { type: mongoose.Types.ObjectId, ref: "User" }, // refrence to the company-admin id
   serialNumber:{type: String,required: true,unique: true,minlength: 5,maxlength: 20},
@@ -43,12 +43,12 @@ const facilitySchema = new mongoose.Schema({
   files: [{ type: String }],
   //---------------------------------------------------------------Start Resource Management
   domaines:[{type:mongoose.Types.ObjectId,ref:"Domaine"}],
-  departements:[{type:mongoose.Types.ObjectId,ref:"Departement"}],
+  departements:[{type:mongoose.Types.ObjectId,ref:"departement"}],
   classes:[{type:mongoose.Types.ObjectId,ref:"Classe"}],
   levels:[{type:mongoose.Types.ObjectId,ref:"Level"}],
   modules:[{type:mongoose.Types.ObjectId,ref:"Module"}],
   salles:[{type:mongoose.Types.ObjectId,ref:"Salle"}],
-  specialities:[{type:mongoose.Types.ObjectId,ref:"Speciality"}],
+  specialities:[{type:mongoose.Types.ObjectId,ref:"speciality"}],
   subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
   //--------------------------------------------------------------End Resource Management
   invoicesConfigId: { type: mongoose.Types.ObjectId, ref: 'InvoicesConfig' }, // to delete

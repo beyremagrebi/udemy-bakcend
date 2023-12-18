@@ -1,4 +1,5 @@
 const Level = require("../../../models/Level");
+const Semester = require("../../../models/Semester");
 const _Module = require("../../../models/_Module");
 
 
@@ -31,7 +32,6 @@ exports.updateModuleById = async (req, res) => {
      }
      _module.name = req.body.name;
      _module.coefficient = req.body.coefficient || _module.coefficient;
-     _module.semestre = req.body.semestre || _module.semestre;
      await _module.save();
       res.status(200).json({ message: `Module updated successfully...` });
   } catch (error) {
@@ -66,4 +66,29 @@ exports.updateModuleLevel = async(req,res) =>{
         console.log(error);
         return res.status(500).json({message:"Internal Server Error"});
     }
+}
+
+exports.updateModuleSemester = async(req,res) =>{
+  const {code} = req.params;
+  try {
+    const _module = await _Module.findOne({code});
+    if(!_module) return res.status(404).json({message:"Module not found"});
+    const oldSemester = await Semester.findById(_module.semester);
+    const semester = await Semester.findOne({code:req.body.semester});
+    if(!semester) {
+      return res.status(404).json({message:"Semester not found"});
+    }
+    if(oldSemester){
+      oldSemester.modules.pull(_module._id);
+      await oldSemester.save();
+    }
+    semester.modules.push(_module._id);
+    await semester.save();
+    _module.semester = semester._id;
+    await _module.save();
+    res.status(200).json({message:"Module updated successfully"});
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({message:"Internal Server Error"});
+  }
 }

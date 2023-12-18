@@ -1,5 +1,6 @@
 const Facility = require("../../../models/Facility.js");
 const Level = require("../../../models/Level.js");
+const Semester = require("../../../models/Semester.js");
 const Speciality = require("../../../models/Speciality.js");
 const { v4: uuidv4 } = require("uuid");
 
@@ -54,6 +55,7 @@ exports.addLevel = async (req, res) => {
 
     for (const level of levels) {
       const speciality = await Speciality.findOne({ code: level.speciality });
+      const semestres = await Semester.find({code:{$in:level.semestres}});
       
       if (existingLevelName.has(level.name.toLowerCase())) {
         return res.status(400).json({
@@ -66,6 +68,13 @@ exports.addLevel = async (req, res) => {
         speciality:speciality && speciality._id,
         code: uuidv4(),
       });
+      createdLevel.semestres = semestres && semestres.map(sem=>sem._id);
+      if(semestres){
+        for(const sem of semestres){
+          sem.level = createdLevel._id;
+          await sem.save();
+        }
+      }
       if (speciality) {
         speciality.levels.push(createdLevel._id);
         await speciality.save();

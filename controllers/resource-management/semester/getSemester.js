@@ -1,3 +1,4 @@
+const Level = require("../../../models/Level");
 const Semester = require("../../../models/Semester");
 const Speciality = require("../../../models/Speciality");
 
@@ -9,8 +10,13 @@ const Speciality = require("../../../models/Speciality");
 exports.getAllSemesters = async(req,res) =>{
   const {facilityId} = req.params;
   try {
-    const semester = await Semester.find({facility:facilityId});
-    res.status(200).json(semester);
+    const semesters = await Semester.find({facility:facilityId}).populate("level classes subjects modules");
+    for(const semester of semesters){
+        const speciality = await Speciality.findById(semester.level.speciality).populate("departement");
+        if(!speciality) break;
+        semester.level.speciality = speciality;
+    }
+    res.status(200).json(semesters);
   } catch (error) {
     console.log(error);
     res.status(500).json({message:"Internal Server Error"});
@@ -22,13 +28,9 @@ exports.getAllSemesters = async(req,res) =>{
  * @param {object} res 
  */
 exports.getAllSemestresByLevel = async(req,res) => {
-  const {levelId} = req.params;
+  const {levelCode} = req.params;
   try {
-    const semestres = await Semester.find({level:levelId}).populate("level");
-    for(const semester of semestres){
-      const speciality = await Speciality.findById(semester.level.speciality).populate("departement");
-      if(!speciality) continue;
-    }
+    const semestres = await Level.findOne({code:levelCode}).populate("semestres");
     res.status(200).json(semestres);
   } catch (error) {
     console.log(error);

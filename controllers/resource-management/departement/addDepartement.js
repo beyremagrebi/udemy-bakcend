@@ -15,7 +15,6 @@ const { v4: uuidv4 } = require("uuid");
 exports.createDepartement = async (req, res) => {
   // Get the department names from request body and enterprise ID from request parameters
   const departments = req.body; // Assuming the request body is an array of department objects
-
   try {
     // get the departement name from the departements[]
     // const departementName = departments.map((departement)=>departement.name);
@@ -51,7 +50,6 @@ exports.createDepartement = async (req, res) => {
     );
     // Create an array to store the created departments
     const createdDepartments = [];
-
     // Iterate over the department objects and create new departments
     for (const departmentData of departments) {
       const domaine = await Domaine.findOne({code:departmentData.domaine});
@@ -70,22 +68,20 @@ exports.createDepartement = async (req, res) => {
       });
       
       existingDepatementName.add(departmentData.name);
-      const savedDepartment = await department.save();
-      createdDepartments.push(savedDepartment);
-      domaine.departements.push(savedDepartment._id);
+      createdDepartments.push(department);
+      domaine.departements.push(department._id);
       await domaine.save();
     }
-
+    const savedDepartments = await Departement.insertMany(createdDepartments);
     // Update the enterprise's departments array with the IDs of the saved departments
     facilityType.departements.push(
-      ...createdDepartments.map((department) => department._id)
+      ...savedDepartments.map((department) => department._id)
     );
     await facilityType.save();
 
     // Return the created departments
     res.status(201).json(createdDepartments);
   } catch (error) {
-    // Pass the error to the next middleware
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
