@@ -5,6 +5,7 @@ const Departement = require('../../../models/Departement.js');
 const _Module = require('../../../models/_Module.js');
 const Classe = require('../../../models/Classe.js');
 const Subject = require('../../../models/Subject.js');
+const Semester = require('../../../models/Semester.js');
 
 
 /**
@@ -54,12 +55,14 @@ exports.deleteLevelReferences = async (req, res) => {
     level.subjects = [];
     level.modules = [];
     level.classes = [];
+    level.semestres = [];
     await level.save();
     // Remove the levelId field from all associated modules
     await _Module.updateMany({ level: level._id }, { $unset: { level: true } });
     // Remove the level field from all associated classes
     await Classe.updateMany({ level: level._id }, { $unset: { level: true } });
-    await Subject.updateMany({ level: level._id }, { $unset: { level: true } })
+    await Subject.updateMany({ level: level._id }, { $unset: { level: true } });
+    await Semester.updateMany({ level: level._id }, { $unset: { level: true } });
     // Return a 200 response with a success message
     res.status(200).json({ message: "Level References removed successfully" })
   } catch (error) {
@@ -82,6 +85,9 @@ exports.checkLevelReferences = async (req, res) => {
     const level = await Level.findOne({ code });
     if (!level) {
       return res.status(404).json({ message: "Level not found" })
+    }
+    if(level.semestres.length > 0){
+      return res.status(201).json({ message: "Level has semestres" });
     }
     const subjects = await Subject.find({ level: level._id });
     if (subjects.length > 0) {
