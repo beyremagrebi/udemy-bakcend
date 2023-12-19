@@ -67,7 +67,12 @@ exports.getOneLevel = async(req,res) =>{
     const {code} = req.params
     try {
         // Find the level in the database by its ID
-        const level = await Level.findOne({code}).populate("speciality classes modules") 
+        const level = await Level.findOne({code}).populate("speciality classes modules semestres subjects") ;
+        const speciality = level.speciality;
+        if(speciality && speciality.departement){
+          const departementAffecte = await Departement.findById(speciality.departement).populate("domaine");
+          level.speciality.departement = departementAffecte;
+        }
         level 
         // return a success response
         ? res.status(200).json(level)

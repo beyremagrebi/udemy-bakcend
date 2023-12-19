@@ -5,7 +5,7 @@ const Semester = require("../../../models/Semester");
 exports.getAllData = async(req,res) =>{
   const {facilityId}= req.params;
   try {
-    const facility = await Facility.findById(facilityId).populate("departements domaines specialities levels");
+    const facility = await Facility.findById(facilityId).populate("specialities levels");
     if(!facility){
       return res.status(404).json({message:"Facility not found"})
     }
@@ -16,6 +16,7 @@ exports.getAllData = async(req,res) =>{
   }
 }
 
+// ---------------------- TO BE DELETED  !!!
 exports.filtredData = async(req,res) =>{
   const {levelCode} = req.params;
   try {
