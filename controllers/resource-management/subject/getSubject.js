@@ -53,9 +53,6 @@ exports.getSubjectById = async (req, res) => {
   
       const matieres = await Subject.find({ facilityId }).populate("level module semester");
       for(const matier of matieres){
-        if(!matier.level ||!matier.module ||!matier.semester || !matier.speciality){
-          continue;
-        }
         let specialityAffecte;
         if(matier.level){
           specialityAffecte = await Speciality.findById(matier.level.speciality).populate("departement");
