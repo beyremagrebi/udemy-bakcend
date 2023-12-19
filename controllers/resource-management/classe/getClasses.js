@@ -61,7 +61,7 @@ exports.getClassesByFacilityId = async (req, res) => {
       const classe = await Classe.findOne({code}).populate({
         path: "level",
         populate: [
-          { path: "modules" },
+          { path: "modules",populate:[{path:"subjects"}] },
           { path: "subjects" }
         ],
       }).populate("semester");
