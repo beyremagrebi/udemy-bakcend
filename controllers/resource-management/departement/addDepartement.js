@@ -50,8 +50,13 @@ exports.createDepartement = async (req, res) => {
     );
     // Create an array to store the created departments
     const createdDepartments = [];
+    const departmentNames = departments.map(d => d.name.toLowerCase());
+
     // Iterate over the department objects and create new departments
     for (const departmentData of departments) {
+      if(departmentNames.includes(departmentData.name.toLowerCase())) {
+        return res.status(400).json({ message: `Le nom du departement existant :${departmentData.name}, merci de saisir un autre nom !` });
+      }
       const domaine = await Domaine.findOne({code:departmentData.domaine});
       if(!domaine){
         return res.status(404).json({ message: "Domaine not found" });
