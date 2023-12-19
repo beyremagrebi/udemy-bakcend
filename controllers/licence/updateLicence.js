@@ -57,7 +57,7 @@ const updateLicence = async (req, res, next) => {
     );
 
     
-    // ---------------------------------------------------------------------ACTIONS-SWITCHER
+    // --------------------------------------------------------------------------ACTIONS-SWITCHER
     if (action === 'INC_STORAGE') {
       if (guard02) {
         return res.status(400).json({ message: `INC_STORAGE action require one and only one of those fields 'inMB': positive integer, 'inGB': positive integer ` });
@@ -134,14 +134,14 @@ const updateLicence = async (req, res, next) => {
           const spot = [activePeriods[i-1].endAt, activePeriods[i].startAt];
           if (spot[1] <= Math.floor(Date.now()/1000) || spot[0] === spot[1]) continue;
           
-          availablePeriods.push(`(P${availablePeriods.length+1}) De : [${new Date(Math.max(Math.floor(Date.now()/1000), activePeriods[i-1].endAt) * 1000)}] jusqu'a [${new Date(activePeriods[i].startAt * 1000)}] `);
+          availablePeriods.push(`(P${availablePeriods.length+1}) De : [${Math.max(Math.floor(Date.now()/1000), activePeriods[i-1].endAt)} unix_sec ${new Date(Math.max(Math.floor(Date.now()/1000), activePeriods[i-1].endAt) * 1000)}] jusqu'a [${activePeriods[i].startAt} unix_sec ${new Date(activePeriods[i].startAt * 1000)}] `);
         }
 
         if (activePeriods.length > 0) {
-          availablePeriods.push(`(P${availablePeriods.length+1}) De : [${new Date(Math.max(Math.floor(Date.now()/1000), activePeriods[activePeriods.length - 1].endAt) * 1000)}] jusqu'a [l'infini]`);
+          availablePeriods.push(`(P${availablePeriods.length+1}) De : [${Math.max(Math.floor(Date.now()/1000), activePeriods[activePeriods.length - 1].endAt)} unix_sec ${new Date(Math.max(Math.floor(Date.now()/1000), activePeriods[activePeriods.length - 1].endAt) * 1000)}] jusqu'a [l'infini]`);
         }
 
-        return res.status(400).json({ message: `SET_NEW_PERIOD the sent period interval is invalid, available spots you can chose from ${availablePeriods.join('')}` });
+        return res.status(400).json({ message: `SET_NEW_PERIOD the sent period interval is invalid, available spots you can chose from the list of the available periods`, availablePeriods });
       }
       
       licence.activePeriods = activePeriods;
@@ -149,16 +149,32 @@ const updateLicence = async (req, res, next) => {
     } else if (action === 'ALTER_PERIOD') {
       if (guard07) {
         return res.status(400).json({
-          message: `ALTER_PERIOD action require a payload that contain field 'index' the index of the period 'startAt' or 'endAt' new unix timestamps in the future expressed in second, current unix timestamp in second ${currUnixTime}, startAt should be less then endAt.`
+          message: `ALTER_PERIOD action require a payload that contain field 'index' represent the index of the period (it must be in bounds), 'startAt' or 'endAt' new unix timestamps in the future expressed in second, current unix timestamp in second ${currUnixTime}, startAt should be less then endAt.`
         });
-      } 
+      }
+      const { index, startAt, endAt } = req.body.payload;
 
-      // TODO: if startAt === endAt => remove the duration with that index
-      // guard check if the modified startAt or endAt does not overlap with the period index-1 and period index+1
-      //...
+      // guard07.01 out of bound error
+      if (index < 0 || licence.activePeriods.length <= index) return res.status(400).json({ message: `index(${index}) out of bounds` });
+
+      // guard07.02 new startAt overlapped with the endAt of the previous period
+      if (startAt && (0 < index) && (startAt < licence.activePeriods[index-1].endAt)) {
+        return res.status(400).json({ message: `new startAt of periods with index(${index}) overlapped with the previous period with index (${index-1}) [startAt: ${licence.activePeriods[index-1].startAt}, endAt: ${licence.activePeriods[index-1].endAt}]` })
+      }
+      // guard07.03 new endAt cros the startAt of the next period
+      if (endAt && (index < licence.activePeriods.length - 2) && (licence.activePeriods[index+1].startAt < endAt)) {
+        return res.status(400).json({ message: `new endAt of periods with index(${index}) overlapped with the next period with index (${index+1}) [startAt: ${licence.activePeriods[index+1].startAt}, endAt: ${licence.activePeriods[index+1].endAt}]` })
+      }
+
+      if (startAt === endAt) {
+        licence.activePeriods = [...licence._doc.activePeriods.slice(0, index), ...licence._doc.activePeriods.slice(index+1)];
+      } else {
+        if (startAt) licence.activePeriods[index].startAt = startAt;
+        if (endAt) licence.activePeriods[index].endAt = endAt;
+      }
 
     } else if (action === 'SUPPORT') {
-      // guardnn
+      // guard08
       if (!payload.hasOwnProperty('setSupport') || typeof payload.setSupport !== 'boolean') {
         return res.status(400).json({ message: `SUPPORT action require a payload that contain a field named setSupport that hold a boolean value(true or false)` });
       }
@@ -167,14 +183,11 @@ const updateLicence = async (req, res, next) => {
     } else {
       return res.status(400).json({ message: `undefined action type ${action}` });
     }
-    
-    console.debug(action, payload);
+
 
     const updated = await licence.save();
     return res.status(200).json({ message: 'Mise à jour de la licence réussie.', updated });
     
-
-
   } catch (error) {
     console.log(error.message);
     res.status(500).json({ message: "Internal server error" });
