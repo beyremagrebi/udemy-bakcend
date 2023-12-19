@@ -4,6 +4,7 @@ const path = require('path');
 const User = require("../../models/User.js");
 const Enterprise = require("../../models/Enterprise.js");
 const InvoicesConfig = require('../../models/InvoicesConfig.js');
+const Licence = require('../../models/Licence.js');
 const generatePasswordHashed = require("../../utils/generatePassword.js");
 
 const { enterpriseValidator, enterpriseValidateDefinedValues } = require('../../utils/inputValidators.js');
@@ -19,6 +20,7 @@ module.exports = async (req, res, next) => {
   let newEnterprise;
   let enterpriseAdmin;
   let invoicesConfig;
+  let licence;
   const facilities = [];
   const filesPaths = {}; // needs to be visible for both the try and catch blocks
   try {
@@ -87,10 +89,19 @@ module.exports = async (req, res, next) => {
     await enterpriseAdmin.save();
 
 
-    // create the invoices config part
+    // create the enterprise invoices config part
     invoicesConfig = new InvoicesConfig({ enterpriseId: newEnterprise._id });
     await invoicesConfig.save();
     newEnterprise.invoicesConfigId = invoicesConfig._id;
+
+    // TODO: generate the enterprise licence use of the platform
+    licence = new Licence({
+      enterpriseId: newEnterprise._id,
+      activePeriods: [{ startAt: Math.floor(Date.now() / 1000), endAt: (Math.floor(Date.now() / 1000) + (6 * 30 * 24 * 60 * 60))}]
+    });
+    await licence.save();
+    newEnterprise.licence = licence._id;
+
     
     //--------------------------------------------------------------------------- Start facility part
     const facilitiesToInsert = JSON.parse(req.body.facility);
@@ -193,6 +204,7 @@ module.exports = async (req, res, next) => {
       newEnterprise.deleteOne();
       enterpriseAdmin.deleteOne();
       invoicesConfig.deleteOne();
+      licence.deleteOne();
       return res.status(400).json({message:`Ce numéro de série : ${error.keyValue.serialNumber} de l'etablissement est déja utilise`})
     }
     // clean up ...
@@ -205,6 +217,7 @@ module.exports = async (req, res, next) => {
     if (newEnterprise !== undefined) newEnterprise.deleteOne();
     if (enterpriseAdmin !== undefined) enterpriseAdmin.deleteOne();
     if (invoicesConfig) invoicesConfig.deleteOne();
+    if (licence) licence.deleteOne();
 
     facilities.forEach((facility) => {
       facility.deleteOne();

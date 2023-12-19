@@ -52,6 +52,7 @@ const enterpriseSchema = new Schema({
   speciality: [{ type: mongoose.Types.ObjectId, ref: "speciality" }],
   files: [{ type: String }],
   invoicesConfigId: { type: mongoose.Types.ObjectId, ref: 'InvoicesConfig' },
+  licence: { type: mongoose.Types.ObjectId, ref: 'Licence' },
   facilities:[{type:mongoose.Types.ObjectId,ref:"Facility"}]
 }, { timestamps: true });
 

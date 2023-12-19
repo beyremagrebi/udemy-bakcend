@@ -3,9 +3,10 @@ const InvoicesConfig = require('../../models/InvoicesConfig');
 
 
 const updateInvoicesConfig = async (req, res, next) => {
-  const id = req.params.invoicesConfigId;
-
+  
   try {
+    const id = req.params.invoicesConfigId;
+    
     // guard 00 - invalid mongodb id
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: "invalid invoices config id" });
