@@ -28,7 +28,6 @@ const {
   addStudentInSpeceficResponsable,
   deletCommercial,
   deleteUser,
-  deletedUserFunction,
   getAllUsers,
   getAllUsersByRole,
   getResponsableByType,
@@ -40,10 +39,11 @@ const {
   resetPasswordVerification,
   getStudentsWithoutClasse,
   getStudentsByResponsableId,
-  getUsersByClasseId
+  getUsersByClasseId,
+  addOneStudentInSpecificResponsable,
+  getStudentsWithResponsableAndWithout
 } = require("../controllers/user/index");
 const { upload } = require("../utils/multer");
-const User = require("../models/User");
 const verifyToken = require("../middlewares/guardAuth");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
@@ -63,6 +63,11 @@ router.post(
 
   addOneUser
 );  
+
+router.post("/add-one-student-in-specific-responsable/:responsableId",verifyToken,upload.fields([
+  {name:"imageUrl",maxCount:1},
+  {name:"files",maxCount:15},
+]), addOneStudentInSpecificResponsable);
 //---------------------------------------add-student-in-specific-responsable
 router.post(
   "/add-student-in-specific-responsable/:responsableId",
@@ -102,6 +107,8 @@ router.get("/facility/:facilityId/users", getUsers);// changed
 router.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse);// new
 
 router.get("/get-students/:facilityId/classe/:classeId", getUsersByClasseId);// new
+
+router.get("/get-all-students-with-and-without-responsable/:facilityId", getStudentsWithResponsableAndWithout);// new
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
 router.patch(
   "/userUpdate/:userId",

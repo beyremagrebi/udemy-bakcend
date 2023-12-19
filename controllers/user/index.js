@@ -4,6 +4,7 @@ const {
   addOneUser,
   addResponsable,
   addStudentInSpeceficResponsable,
+  addOneStudentInSpecificResponsable
 } = require("./addUser");
 const {
   deletCommercial,
@@ -20,7 +21,8 @@ const {
   getUsersByRole,
   getStudentsWithoutClasse,
   getStudentsByResponsableId,
-  getUsersByClasseId
+  getUsersByClasseId,
+  getStudentsWithResponsableAndWithout
 } = require("./getAllUsers");
 const { getOneUser } = require("./getOneUser");
 const {
@@ -89,5 +91,7 @@ module.exports = {
   resetPasswordVerification,
   getStudentsWithoutClasse,
   getStudentsByResponsableId,
-  getUsersByClasseId
+  getUsersByClasseId,
+  addOneStudentInSpecificResponsable,
+  getStudentsWithResponsableAndWithout
 };

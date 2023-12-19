@@ -17,11 +17,11 @@ exports.getAllUsers = catchAsyncError(async (req, res, next) => {
   // Extract the enterpriseId from the request parameters
   const facilityId = req.params.facilityId;
   try {
-    if(!mongoose.isValidObjectId(facilityId)){
-      return res.status(404).json({message:"Facility not found"})
+    if (!mongoose.isValidObjectId(facilityId)) {
+      return res.status(404).json({ message: "Facility not found" })
     }
     // Use the User model to find all users associated with the enterprise ID
-    const users = await User.find({ facility:facilityId })
+    const users = await User.find({ facility: facilityId })
       // Populate the users with their corresponding enterprise data
       .populate("facility");
 
@@ -51,7 +51,7 @@ exports.getAllUsersByRole = catchAsyncError(async (req, res, next) => {
   const role = req.query.role.toLowerCase();
 
   try {
- 
+
     // Use the Enterprise model to find an enterprise by ID and populate its user data
     const facility = await Facility.findById(facilityId).populate(
       "users"
@@ -159,7 +159,7 @@ exports.getUsersByRole = async (req, res) => {
  */
 exports.getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
   // get the users have status enAttente
-  
+
   const facilityId = req.params.facilityId;
   const role = req.query.role; // Assuming the role value is passed in the query parameter
   const status = "enAttente"; // Constant for status
@@ -209,7 +209,7 @@ exports.getResponsableByType = async (req, res) => {
   try {
     // Use the Enterprise model to find an enterprise by ID and populate its user data
     const facility = await Facility.findById(req.params.facilityId).populate("users");
-    
+
 
     // If the enterprise is not found, return a 404 response with a JSON body indicating that the enterprise was not found
     if (!facility) {
@@ -252,7 +252,7 @@ exports.getUsers = catchAsyncError(async (req, res, next) => {
   const page = parseInt(req.query.page);
   const size = parseInt(req.query.size);
   // Extract the enterpriseId from the request parameters
-  const {facilityId} = req.params;
+  const { facilityId } = req.params;
 
   try {
     if (size === 0) {
@@ -273,69 +273,74 @@ exports.getUsers = catchAsyncError(async (req, res, next) => {
   }
 });
 
-exports.getStudentsWithoutClasse = async(req,res) =>{
- // get the users have status enAttente
-  
- const facilityId = req.params.facilityId;
- const role = "student"; // Assuming the role value is passed in the query parameter
+exports.getStudentsWithoutClasse = async (req, res) => {
+  // get the users have status enAttente
 
- try {
-   // Use the Enterprise model to find an enterprise by ID and populate its user data
-   const facility = await Facility.findById(facilityId).populate(
-     "users"
-   );
-   // console.log(enterprise);
-   if (!facility || !facility.users) {
-     // if enterprise or users not found
-     return res.status(404).json({ message: "Facility or users not found" });
-   }
-   // Filter the enterprise's users array to include only those with a matching role
-   const data = facility.users.filter((user) => {
-     if (user.role === role && !user.classe) {
-       // Test the user's role against the regular expression, returning true if it matches
-       return true;
-     }
-     // If the user has no role or etat, exclude them from the results
-     return false;
-   });
-   // If the user search is successful, send a 200 response with a JSON body containing the found users
-   res.status(200).json(data);
- } catch (error) {
-   // If an error occurs, send a 500 response with a JSON body containing a message and the error information
-   res
-     .status(500)
-     .json({ message: "Internal server error", error: error.message });
- }
-};
-exports.getStudentsByResponsableId = async(req,res) => {
-  const {responsableId} = req.params;
+  const facilityId = req.params.facilityId;
+  const role = "student"; // Assuming the role value is passed in the query parameter
+
   try {
-    const users = await User.find({responsable:responsableId});
+    // Use the Enterprise model to find an enterprise by ID and populate its user data
+    const facility = await Facility.findById(facilityId).populate(
+      "users"
+    );
+    // console.log(enterprise);
+    if (!facility || !facility.users) {
+      // if enterprise or users not found
+      return res.status(404).json({ message: "Facility or users not found" });
+    }
+    // Filter the enterprise's users array to include only those with a matching role
+    const data = facility.users.filter((user) => {
+      if (user.role === role && !user.classe) {
+        // Test the user's role against the regular expression, returning true if it matches
+        return true;
+      }
+      // If the user has no role or etat, exclude them from the results
+      return false;
+    });
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
+    res.status(200).json(data);
+  } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+exports.getStudentsByResponsableId = async (req, res) => {
+  const { responsableId } = req.params;
+  try {
+    const users = await User.find({ responsable: responsableId }).populate({
+      path: "classe",
+      populate: [
+        { path: "level" }
+      ]
+    });
     res.status(200).json(users);
   } catch (error) {
     console.log(error);
     res
-     .status(500)
-     .json({ message: "Internal server error", error: error.message });
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 }
 
 
-exports.getUsersByClasseId = async(req,res,next) =>{
+exports.getUsersByClasseId = async (req, res, next) => {
   // get the users have status enAttente
-  
+
   const facilityId = req.params.facilityId;
   const classeId = req.params.classeId;
   const role = "student"; // Assuming the role value is passed in the query parameter
- 
+
   try {
     // Use the Enterprise model to find an enterprise by ID and populate its user data
     const facility = await Facility.findById(facilityId).populate(
       "users"
     );
     const classe = await Classe.findById(classeId);
-    if(!classe){
-      return res.status(404).json({message:"Classe not found"})
+    if (!classe) {
+      return res.status(404).json({ message: "Classe not found" })
     }
     // console.log(enterprise);
     if (!facility || !facility.users) {
@@ -359,11 +364,55 @@ exports.getUsersByClasseId = async(req,res,next) =>{
       return false;
     })
     // If the user search is successful, send a 200 response with a JSON body containing the found users
-    res.status(200).json({studentsWithoutClasse:studentsWithoutClasse,studentInSpecificClasse:studentsInClasse});
+    res.status(200).json({ studentsWithoutClasse: studentsWithoutClasse, studentInSpecificClasse: studentsInClasse });
   } catch (error) {
     console.log(error);
     res
-     .status(500)
-     .json({ message: "Internal server error", error: error.message });
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+}
+
+/**
+* Get students with and without responsable assigned
+* @author Med Aziz Guennichi
+* @param {Object} req - Express request object 
+* @param {Object} res - Express response object
+* @returns {Object} - JSON response object
+*/
+exports.getStudentsWithResponsableAndWithout = async (req, res) => {
+  const { facilityId } = req.params;
+
+  try {
+    // Get facility and populate user data
+    const facility = await Facility.findById(facilityId).populate("users");
+
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" });
+    }
+
+    // Filter users to only students
+    const students = facility.users.filter(user => user.role === "student");
+
+    // Filter students without responsable
+    const studentsWithoutResponsable = students.filter(
+      user => !user.responsable
+    );
+
+    // Filter students with responsable 
+    const studentsWithResponsable = students.filter(
+      user => user.responsable
+    );
+
+    // Return filtered lists of students    
+    res.status(200).json({
+      students: students,
+      studentsWithoutResponsable: studentsWithoutResponsable,
+      studentsWithResponsable: studentsWithResponsable
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 }

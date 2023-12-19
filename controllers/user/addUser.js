@@ -968,3 +968,103 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
+
+exports.addOneStudentInSpecificResponsable = async(req,res)=>{
+  const {firstName,lastName,email,phoneNumber} = req.body;
+  const {responsableId} = req.params;
+  const filesPaths = {};
+  try {
+    const files = req.files;
+    for(const key in files){
+      filesPaths[key] = files[key].map(file=>file.path);
+    }
+    const userLogged = req.user;
+    let facilityId;
+    if(userLogged.role === "company-admin"){
+      if(!req.query.facilityId){
+        deleteFiles(filesPaths);
+        return res.status(400).json({message:"Please specify a facilityId"})
+      }
+      const ownedFacilities = userLogged.ownedFacilities;
+      facilityId = req.query.facilityId;
+      const matchsIds = ownedFacilities.find(
+        (facility)=>facility._id.toString() === facilityId
+      );
+      if(!matchsIds){
+        deleteFiles(filesPaths);
+        return res.status(403).json({message:"You are not allowed to add a student in this facility"});
+      }
+    }else {
+      facilityId = userLogged.facility;
+    }
+    // check for the dublicate email
+    if(cacheHas(email)){
+      deleteFiles(filesPaths);
+      const response = {message:"dublicate inputs"};
+      if(cacheHas(email)) response["email"] = email;
+      return res.status(400).json(response);
+    }
+    const isUserValid = userValidatorDefinedValues(undefined,firstName,lastName,email);
+    if(!isUserValid || !phoneNumber){
+      deleteFiles(filesPaths);
+      return res.status(400).json({message:"Please enter valid values for the fields"});
+    }
+    const responsable = await User.findById(responsableId);
+    if(!responsable){
+      return res.status(404).json({message:"The responsible does not exist"});
+    }
+    // check for valid facility ID
+    const facility = await Facility.findById(facilityId);
+    if(!facility){
+      deleteFiles(filesPaths);
+      return res.status(404).json({message:"The facility does not exist"});
+    }
+    const newUser = {
+      ...req.body,
+      role:"student",
+      phoneNumber:phoneNumber,
+      facility:facilityId,
+      responsable:responsable._id,
+      password:"",
+      plainPassword:"",
+      files:files && files["files"] && files["files"].map((file) => file.filename),
+      imageUrl:req.files && req.files.imageUrl
+      ? path.join(path.basename(req.files.imageUrl[0].filename))
+      : "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg",
+    }
+    const savedUser = await User.create(newUser);
+    cacheUpdate("ADD",[{key:savedUser.email}]);
+    facility.users.push(savedUser._id);
+    await facility.save();
+    responsable.responsableFor.push(savedUser._id);
+
+    const transporter = nodemailer.createTransport({
+      // Configure your email provider settings
+      service: "Gmail",
+      auth: {
+        user: process.env.EMAIL_ADDRESS,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+    const mailOptions = {
+      from: process.env.EMAIL_ADDRESS,
+      to: savedUser.email,
+      subject: "Welcome to Our Platform",
+      html: `<html>
+          <body>
+            <p>Dear ${savedUser.lastName},</p>
+            <p>Welcome to our platform!</p>
+            <p>Your account has been created successfully.</p>
+            <p>Thank you,</p>
+            <p>The Platform Team</p>
+          </body>
+        </html>`, // Email body
+    };
+    await transporter.sendMail(mailOptions);
+    await responsable.save();
+    res.status(201).json(savedUser);
+  } catch (error) {
+    console.log(error);
+    res.status(400).json({message:"Internal Server Error"});
+  }
+}
