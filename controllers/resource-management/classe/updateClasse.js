@@ -96,7 +96,7 @@ exports.addStudentsToClasse = async(req,res) =>{
 
 exports.addLevelToClasse = async(req,res) =>{
   const {classeId} = req.params;
-  const {levelId} = req.body;
+  const {levelCode}  = req.body;
   try {
     // find the classe by the id from the req.params.classeId
     const classe = await Classe.findById(classeId);
@@ -105,7 +105,7 @@ exports.addLevelToClasse = async(req,res) =>{
       return res.status(404).json({message:"Classe not found"})
     }
     // find the level by the levelId from the req.body
-    const level = await Level.findById(levelId);
+    const level = await Level.findOne({code:levelCode});
     if(!level){
       // if the level dosent exist return 404 error
       return res.status(404).json({message:"Level not found"})
