@@ -21,8 +21,6 @@ const {
   removeFriend,
   sendInvitation,
   storeFCMToken,
-  addCollaborator,
-  addEntrepriseAdmin,
   addOneUser,
   addResponsable,
   addStudentInSpeceficResponsable,
@@ -46,13 +44,7 @@ const {
 const { upload } = require("../utils/multer");
 const verifyToken = require("../middlewares/guardAuth");
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
-router.post("/add-entreprise-admin", addEntrepriseAdmin);
-
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
-router.post("/add-users", addCollaborator);
-
-//--------
+//----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
 router.post(
   "/add-One-user",
   verifyToken,
