@@ -45,9 +45,8 @@ exports.deleteSpecailityReferences = async(req,res) =>{
     }
     for(const level of speciality.levels){
       const lvl = await Level.findOne({_id:level})
-     
-      lvl.speciality = null;
-      await lvl.save();
+      if(!lvl) continue;
+      await lvl.updateOne({$unset:{speciality:speciality._id}})
     }
       speciality.levels = [];
       await speciality.save();
