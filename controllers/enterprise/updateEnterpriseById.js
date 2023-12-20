@@ -1,8 +1,5 @@
-const fs = require("fs");
 const path = require("path");
 const mongoose = require("mongoose");
-const nodemailer = require("nodemailer");
-
 const User = require("../../models/User.js");
 const Enterprise = require("../../models/Enterprise.js");
 const { enterpriseValidateDefinedValues } = require('../../utils/inputValidators.js');
@@ -11,7 +8,7 @@ const { cacheUpdate, cacheHas } = require("../cacheController.js");
 const Facility = require("../../models/Facility.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
-module.exports = async (req, res, next) => {
+module.exports = async (req, res) => {
   const id = req.params["id"];
   const AUTHORIZED_ROLES = new Set(["company-admin", "admin"]);
   const newFiles = {}; // new added files to server
@@ -51,6 +48,10 @@ module.exports = async (req, res, next) => {
     // guard: in case that the new email exist already...
     if (company.email && (enterprise.email !== company.email) && cacheHas(company.email)) {
       return res.status(400).json({ message: `the new email ${company.email} exist already in our database`});
+    }
+    // guard: in case that the new name exist already...
+    if(company.name && (enterprise.name !== company.name) && cacheHas(company.name)) {
+      return res.status(400).json({ message: `the new name ${company.name} exist already in our database`});
     }
     
     // guard: in case that new serialNumber exist already...
@@ -107,7 +108,7 @@ module.exports = async (req, res, next) => {
       }else{  
         continue;
       }
-    };
+    }
     for(const facility of facilitiesToAdd){
       const facilityToAdd = new Facility({
         name:facility.name,
@@ -161,8 +162,9 @@ module.exports = async (req, res, next) => {
     if ("email" in company) cacheUpdates.push({ oldKey: enterprise.email, newKey: company.email});
     // the new company information contains a new serialNumber
     if ("serialNumber" in company) cacheUpdates.push({ oldKey: enterprise.serialNumber, newKey: company.serialNumber});
+    // the new company information contains a new name
+    if ("name" in company) cacheUpdates.push({ oldKey: enterprise.name, newKey: company.name});
     
-
     const updatedEnterprise = await Enterprise.findByIdAndUpdate(req.params.id, updatedFields, { new: true });
     
     // cache sync...
