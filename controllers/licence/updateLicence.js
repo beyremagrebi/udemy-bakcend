@@ -102,7 +102,7 @@ const updateLicence = async (req, res, next) => {
       
       if (guard06) {
         return res.status(400).json({
-          message: `SET_NEW_PERIOD action require a payload that contain two field 'startAt' future unix timestamp in second 'endAt' future unix timestamp in second current current unix timestamp in second ${currUnixTime}, startAt should be less then endAt.`
+          message: `SET_NEW_PERIOD action require a payload that contain two field 'startAt' future unix timestamp in second 'endAt' future unix timestamp in second current unix timestamp in second ${currUnixTime}, startAt should be less then endAt.`
         });
       }
 
