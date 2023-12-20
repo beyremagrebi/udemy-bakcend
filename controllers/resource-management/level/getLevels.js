@@ -2,7 +2,8 @@ const Facility = require('../../../models/Facility.js');
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
 const Departement = require('../../../models/Departement.js')
-const _Module = require('../../../models/_Module.js')
+const _Module = require('../../../models/_Module.js');
+const Subject = require('../../../models/Subject.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-levels/:enterpriseId
 /**
@@ -64,32 +65,25 @@ exports.getSpecialitiesLevels = async(req,res) =>{
  * @returns {Object} - JSON response containing the level or an error message
  */
 exports.getOneLevel = async(req,res) =>{
-    // Extract levelId from request parameters
-    const {code} = req.params
+    const {code} = req.params;
     try {
-        // Find the level in the database by its ID
-        const level = await Level.findOne({code}).populate("speciality modules subjects") ;
-        const speciality = level.speciality;
-        if(speciality && speciality.departement){
-          const departementAffecte = await Departement.findById(speciality.departement).populate("domaine");
-          level.speciality.departement = departementAffecte;
-        }
-        const modules = level.modules;
-        if(modules){
-          for(const module of modules){
-            const moduleFind = _Module.findById(module._id).populate("semester subjects");
-            level.modules.push(moduleFind);
-          }
-        }
-       
-        level 
-        // return a success response
-        ? res.status(200).json(level)
-        // return a error response 
-        : res.status(404).json({message:"Level not found"})       
+      const level = await Level.findOne({code}).populate("speciality modules subjects");
+      if(level.speciality && level.speciality.departement){
+        const departementData = await Departement.findById(level.speciality.departement).populate("domaine");
+        level.speciality.departement = departementData;
+      }
+     
+      if(level.modules && level.modules.length > 0){
+        const modules = await _Module.find({level: level._id}).populate("subjects semester");
+        level.modules = modules;
+      } else {
+        const subjects = await Subject.find({level:level._id}).populate("semester");
+        level.subjects = subjects;
+      }
+      
+      res.status(200).json(level);
     } catch (error) {
-        // return a 500 insernal server error with a message
-        res.status(500).json({message:"Internal server error"})
+      console.log(error)
     }
 }
 // --------------------------------------------------------------------------------
