@@ -27,14 +27,15 @@ const reCacheAfter = (Number(process.env.RECACHING_PERIOD) || (60 * 4)) * 1000 *
 
 const init = async () => {
   try {
-    const enterprises = await Enterprise.find({}, { email: true, serialNumber: true });
+    const enterprises = await Enterprise.find({}, { email: true, serialNumber: true,name:true });
     const users = await User.find({}, { email: true });
 
     // enterprises fields insertion...
     let cacheFormat = [];
-    enterprises.forEach(({ email, serialNumber }) => {
+    enterprises.forEach(({ email, serialNumber,name }) => {
       if ( email !== undefined ) cacheFormat.push( { key: email, val: true } );
       if ( serialNumber !== undefined ) cacheFormat.push( { key: serialNumber, val: true } );
+      if ( name !== undefined ) cacheFormat.push( { key: name, val: true } );
     });
     cache.mset(cacheFormat);
     
@@ -87,16 +88,14 @@ const inputValidation = async (req, res, next) => {
   switch (type) {
     case "ENTERPRISE_VALIDATION": {
       const { email, serialNumber,name } = payload;
-      const enterprisesNames = await Enterprise.find({}, { name: true });
-      const isDublicateNames = enterprisesNames.find(enterprise=> enterprise.name === name);
-      if (cache.has(email) || cache.has(serialNumber) || isDublicateNames !== undefined) {
+      if (cache.has(email) || cache.has(serialNumber) || cache.has(name)) {
         return res
           .status(400)
           .json({
             message: "some field are invalid",
             email: cache.has(email) ? `Ce email est déja utilise` : true,
             serialNumber: cache.has(serialNumber) ? `Ce numéro de série est déja utilise` : true,
-            name: isDublicateNames !== undefined ? `Ce nom est deja utilise` : true,
+            name: cache.has(name) ? `Ce nom est deja utilise` : true,
           });
       }
       return res.status(200).json({ message: "validation success" });

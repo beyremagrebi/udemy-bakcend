@@ -58,11 +58,12 @@ module.exports = async (req, res, next) => {
     }
 
     // guard: check - from cache - for duplicates in unique fields (serialNumber and email)
-    if (cacheHas(company.serialNumber) || cacheHas(company.email) || cacheHas(companyAdmin.email)) {
+    if (cacheHas(company.serialNumber) || cacheHas(company.email) || cacheHas(companyAdmin.email) || cacheHas(company.name)) {
       deleteFiles(filesPaths);
       const response = { message: "duplicate inputs" };
       if (cacheHas(company.email)) response["company.email"] = company.email;
       if (cacheHas(company.serialNumber)) response["company.serialNumber"] = company.serialNumber;
+      if (cacheHas(company.name)) response["company.name"] = company.name;
       if (cacheHas(companyAdmin.email)) response["companyAdmin.email"] = companyAdmin.email;
       return res.status(400).json(response);
     }
@@ -189,7 +190,7 @@ module.exports = async (req, res, next) => {
     }
 
     // cache sync...
-    cacheUpdate("ADD", [{ key: newEnterprise.email }, { key: newEnterprise.serialNumber }, { key: enterpriseAdmin.email }]);
+    cacheUpdate("ADD", [{ key: newEnterprise.email }, { key: newEnterprise.serialNumber }, { key: enterpriseAdmin.email }, { key: newEnterprise.name }]);
     
     return res.status(201).json({
       message: "The new enterprise added successfully",
