@@ -2,6 +2,7 @@ const Facility = require('../../../models/Facility.js');
 const Level = require('../../../models/Level.js');
 const Speciality = require('../../../models/Speciality.js')
 const Departement = require('../../../models/Departement.js')
+const _Module = require('../../../models/_Module.js')
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-levels/:enterpriseId
 /**
@@ -67,12 +68,20 @@ exports.getOneLevel = async(req,res) =>{
     const {code} = req.params
     try {
         // Find the level in the database by its ID
-        const level = await Level.findOne({code}).populate("speciality classes modules semestres subjects") ;
+        const level = await Level.findOne({code}).populate("speciality modules subjects") ;
         const speciality = level.speciality;
         if(speciality && speciality.departement){
           const departementAffecte = await Departement.findById(speciality.departement).populate("domaine");
           level.speciality.departement = departementAffecte;
         }
+        const modules = level.modules;
+        if(modules){
+          for(const module of modules){
+            const moduleFind = _Module.findById(module._id).populate("semester subjects");
+            level.modules.push(moduleFind);
+          }
+        }
+       
         level 
         // return a success response
         ? res.status(200).json(level)
