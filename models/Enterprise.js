@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
 const enterpriseSchema = new Schema({
-  name: { type: String, required: true, minlength: 2, maxlength: 30 },
+  name: { type: String, required: true, minlength: 2, maxlength: 30,unique:true },
   email: { type: String, required: true },
   phone: { type: String, required: true },
   secondaryPhone: { type: String },

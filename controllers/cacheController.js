@@ -86,14 +86,17 @@ const inputValidation = async (req, res, next) => {
 
   switch (type) {
     case "ENTERPRISE_VALIDATION": {
-      const { email, serialNumber } = payload;
-      if (cache.has(email) || cache.has(serialNumber)) {
+      const { email, serialNumber,name } = payload;
+      const enterprisesNames = await Enterprise.find({}, { name: true });
+      const isDublicateNames = enterprisesNames.find(enterprise=> enterprise.name === name);
+      if (cache.has(email) || cache.has(serialNumber) || isDublicateNames !== undefined) {
         return res
           .status(400)
           .json({
             message: "some field are invalid",
             email: cache.has(email) ? `Ce email est déja utilise` : true,
             serialNumber: cache.has(serialNumber) ? `Ce numéro de série est déja utilise` : true,
+            name: isDublicateNames !== undefined ? `Ce nom est deja utilise` : true,
           });
       }
       return res.status(200).json({ message: "validation success" });
