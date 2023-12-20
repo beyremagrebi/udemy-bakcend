@@ -68,8 +68,11 @@ exports.getOneLevel = async(req,res) =>{
     const {code} = req.params;
     try {
       const level = await Level.findOne({code}).populate("speciality modules subjects");
-      const departementData = await Departement.findById(level.speciality.departement).populate("domaine");
-      level.speciality.departement = departementData;
+      if(level.speciality && level.speciality.departement){
+        const departementData = await Departement.findById(level.speciality.departement).populate("domaine");
+        level.speciality.departement = departementData;
+      }
+     
       if(level.modules && level.modules.length > 0){
         const modules = await _Module.find({level: level._id}).populate("subjects semester");
         level.modules = modules;
