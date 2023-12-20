@@ -16,7 +16,7 @@ router.get("/get-facility-levels/:facilityId",verifyToken, getAllLevels);
 router.get("/get-levels-with-pagination/:facilityId",verifyToken, getLevelsWithPagination);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-level/:levelId
-router.get("/get-level/:code",verifyToken, getOneLevel);
+router.get("/get-level/:code", getOneLevel);
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-level/:levelId
 router.patch("/update-level/:code",verifyToken, updateLevelById);
