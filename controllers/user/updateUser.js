@@ -1,16 +1,10 @@
 const path = require("path");
 const bcrypt = require("bcryptjs");
 const nodemailer = require("nodemailer");
-const { sendEmail } = require("../../utils/email-sender");
 const User = require("../../models/User");
-const Subject = require("../../models/Subject");
 const { cacheHas, cacheUpdate } = require("../cacheController");
 const { userValidatorDefinedValues } = require("../../utils/inputValidators");
-const Enterprise = require("../../models/Enterprise");
 const catchAsyncError = require("../../middlewares/catchAsyncError");
-const generatePasswordHashed = require("../../utils/generatePassword");
-const { v4: uuidv4 } = require("uuid");
-const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const jwt = require("jsonwebtoken")
 
@@ -24,7 +18,7 @@ const jwt = require("jsonwebtoken")
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.updateUserPassword = async (req, res, next) => {
+exports.updateUserPassword = async (req, res) => {
   // update user password
   const { id } = req.params; //* TODO (it will be retrived from the json web token in the future...)
   const { currentPassword, newPassword } = req.body;
@@ -137,10 +131,10 @@ exports.changeStatusUser = async (req, res) => {
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.updateUser = catchAsyncError(async (req, res, next) => {
+exports.updateUser = catchAsyncError(async (req, res) => {
   try {
     // Extract the enterpriseId and userId from the request parameters
-    const { enterpriseId, userId } = req.params;
+    const { userId } = req.params;
     // Extract the updates from the request body
     const updates = req.body;
     // Extract the uploaded files
