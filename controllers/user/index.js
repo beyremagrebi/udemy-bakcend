@@ -1,6 +1,4 @@
 const {
-  addCollaborator,
-  addEntrepriseAdmin,
   addOneUser,
   addResponsable,
   addStudentInSpeceficResponsable,
@@ -72,8 +70,6 @@ module.exports = {
   removeFriend,
   sendInvitation,
   storeFCMToken,
-  addCollaborator,
-  addEntrepriseAdmin,
   addOneUser,
   addResponsable,
   addStudentInSpeceficResponsable,

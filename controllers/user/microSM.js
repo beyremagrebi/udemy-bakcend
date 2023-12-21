@@ -1,18 +1,5 @@
-const path = require("path");
-const bcrypt = require("bcryptjs");
-const nodemailer = require("nodemailer");
-const { sendEmail } = require("../../utils/email-sender");
 const User = require("../../models/User");
-const Subject = require("../../models/Subject");
-const { cacheHas, cacheUpdate } = require("../cacheController");
-const { userValidator } = require("../../utils/inputValidators");
-const Enterprise = require("../../models/Enterprise");
-const catchAsyncError = require("../../middlewares/catchAsyncError");
-const generatePasswordHashed = require("../../utils/generatePassword");
-const { v4: uuidv4 } = require("uuid");
-const { default: mongoose } = require("mongoose");
 const Facility = require("../../models/Facility");
-const { deleteFiles } = require("../../utils/fileUtils");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/send-invitation
 /**
@@ -24,7 +11,7 @@ const { deleteFiles } = require("../../utils/fileUtils");
  * @returns {Object} - The response object.
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.sendInvitation = async (req, res, next) => {
+exports.sendInvitation = async (req, res) => {
   // Extract the senderId and receiverId
   const { senderId, receiverId } = req.body;
 
@@ -91,7 +78,7 @@ exports.sendInvitation = async (req, res, next) => {
  * @returns {Object} The JSON response indicating whether the invitation was accepted successfully.
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.acceptInvitation = async (req, res, next) => {
+exports.acceptInvitation = async (req, res) => {
   // Extract the sender and receiver IDs from the request body
   const { senderId, receiverId } = req.body;
 
@@ -143,7 +130,7 @@ exports.acceptInvitation = async (req, res, next) => {
  * @param {Function} next - The next middleware function.
  * @throws {Error} Will throw an error if there is a server error.
  */
-exports.rejectInvitation = async (req, res, next) => {
+exports.rejectInvitation = async (req, res) => {
   // Extract sender and receiver IDs from request body
   const { senderId, receiverId } = req.body;
 
@@ -198,7 +185,7 @@ exports.rejectInvitation = async (req, res, next) => {
  * @param {Function} next - Express next middleware function
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.getAllIvitation = async (req, res, next) => {
+exports.getAllIvitation = async (req, res) => {
   // Extract the user ID from the request parameters
   const { id } = req.params;
 
@@ -236,7 +223,7 @@ exports.getAllIvitation = async (req, res, next) => {
  * @returns {Promise<void>} - Promise that resolves when the function completes.
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.getInvitationsByReceiver = async (req, res, next) => {
+exports.getInvitationsByReceiver = async (req, res) => {
   // Extract the user ID from the request parameters
   const { id } = req.params;
 
@@ -274,7 +261,7 @@ exports.getInvitationsByReceiver = async (req, res, next) => {
  * @param {Function} next - Express next middleware function
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.removeFriend = async (req, res, next) => {
+exports.removeFriend = async (req, res) => {
   // Extract the user ID and friend ID from the request body
   const { userId, friendId } = req.body;
 
@@ -329,7 +316,7 @@ exports.removeFriend = async (req, res, next) => {
  * @returns {Object} - The response object.
  * @throws {ErrorHandler}  Handles any error occurred during execution.
  **/
-exports.storeFCMToken = async (req, res, next) => {
+exports.storeFCMToken = async (req, res) => {
   // Extract the user ID and FCM token from the request body
   const { userId, token } = req.body;
 
@@ -547,7 +534,7 @@ exports.deleteComment = async (req, res) => {
   const { commentId } = req.params;
   try {
     // find the user and delete the comment id from the comments array
-    const user = await User.findOneAndUpdate(
+     await User.findOneAndUpdate(
       { comments: commentId },
       { $pull: { comments: commentId } },
       { new: true }
