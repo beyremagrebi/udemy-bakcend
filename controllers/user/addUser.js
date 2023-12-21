@@ -453,7 +453,7 @@ exports.addOneUser = async (req, res) => {
       subjects: subjects,
       role,
       codeResponsable: req.body.codeResponsableb ? "" : code,
-      ...(role === "student" && { responsableType: "B2C" }) // Conditionally include responsableType field
+      ...(role === "student" ? { responsableType: "B2C" } : role === "responsable" && {responsableType:req.body.responsableType}) // Conditionally include responsableType field
     };
 
     const savedUser = await User.create(newUser);

@@ -1,15 +1,7 @@
 const path = require("path");
-const bcrypt = require("bcryptjs");
-const nodemailer = require("nodemailer");
-const { sendEmail } = require("../../utils/email-sender");
 const User = require("../../models/User");
-const Subject = require("../../models/Subject");
-const { cacheHas, cacheUpdate } = require("../cacheController");
-const { userValidator } = require("../../utils/inputValidators");
-const Enterprise = require("../../models/Enterprise");
+const { cacheUpdate } = require("../cacheController");
 const catchAsyncError = require("../../middlewares/catchAsyncError");
-const generatePasswordHashed = require("../../utils/generatePassword");
-const { v4: uuidv4 } = require("uuid");
 const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const Facility = require("../../models/Facility");
@@ -25,7 +17,7 @@ const Classe = require("../../models/Classe")
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-const deleteUser = catchAsyncError(async (req, res, next) => {
+const deleteUser = catchAsyncError(async (req, res) => {
   // Extract the userId
   const userId = req.params.userId;
   const { facilityId } = req.params;
@@ -35,7 +27,7 @@ const deleteUser = catchAsyncError(async (req, res, next) => {
     }
     const user = await User.findById(userId);
     if(!user){
-
+      return res.status(404).json({message:"User not found"});
     }
     if(user.role === "student" && user.classe){
       const updatedClasse = await Classe.findByIdAndUpdate(user.classe,{$pull:{students:userId}});
