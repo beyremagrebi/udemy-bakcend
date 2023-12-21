@@ -35,7 +35,7 @@ const init = async () => {
     enterprises.forEach(({ email, serialNumber,name }) => {
       if ( email !== undefined ) cacheFormat.push( { key: email, val: true } );
       if ( serialNumber !== undefined ) cacheFormat.push( { key: serialNumber, val: true } );
-      if ( name !== undefined ) cacheFormat.push( { key: name, val: true } );
+      if ( name !== undefined ) cacheFormat.push( { key: name.toLowerCase(), val: true } );
     });
     cache.mset(cacheFormat);
     
@@ -88,7 +88,7 @@ const inputValidation = async (req, res, next) => {
   switch (type) {
     case "ENTERPRISE_VALIDATION": {
       const { email, serialNumber,name } = payload;
-      if (cache.has(email) || cache.has(serialNumber) || cache.has(name)) {
+      if (cache.has(email) || cache.has(serialNumber) || cache.has(name.toLowerCase())) {
         return res
           .status(400)
           .json({

@@ -50,7 +50,7 @@ module.exports = async (req, res) => {
       return res.status(400).json({ message: `the new email ${company.email} exist already in our database`});
     }
     // guard: in case that the new name exist already...
-    if(company.name && (enterprise.name !== company.name) && cacheHas(company.name)) {
+    if(company.name && (enterprise.name !== company.name) && cacheHas(company.name.toLowerCase())) {
       return res.status(400).json({ message: `the new name ${company.name} exist already in our database`});
     }
     
@@ -163,7 +163,7 @@ module.exports = async (req, res) => {
     // the new company information contains a new serialNumber
     if ("serialNumber" in company) cacheUpdates.push({ oldKey: enterprise.serialNumber, newKey: company.serialNumber});
     // the new company information contains a new name
-    if ("name" in company) cacheUpdates.push({ oldKey: enterprise.name, newKey: company.name});
+    if ("name" in company) cacheUpdates.push({ oldKey: enterprise.name.toLowerCase(), newKey: company.name.toLowerCase()});
     
     const updatedEnterprise = await Enterprise.findByIdAndUpdate(req.params.id, updatedFields, { new: true });
     
