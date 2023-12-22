@@ -6,7 +6,7 @@ const periodSchema = new Schema({
   startDate: { type: Date },
   endDate: { type: Date },
   classes: [{ type: Types.ObjectId, ref: "Classe" }],
-  modules: [{ type: Types.ObjectId, ref: "Module" }],
+  modules: [{ type: Types.ObjectId, ref: "module" }],
   subjects: [{ type: Types.ObjectId, ref: "Subject" }],
   level: { type: Types.ObjectId, ref: "Level" },
   facility: { type: Types.ObjectId, ref: "Facility" }

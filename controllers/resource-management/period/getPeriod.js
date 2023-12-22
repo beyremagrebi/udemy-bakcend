@@ -1,45 +1,73 @@
-const Facility = require("../../../models/Facility");
-const Level = require("../../../models/Level");
-const Period = require("../../../models/Period");
-const Speciality = require("../../../models/Speciality");
-const { isValidObjectId } = require("mongoose");
+const PeriodHelper = require("./helper/periodHelper");
 
+// Instantiate a PeriodHelper for utility functions
+const periodHelper = new PeriodHelper();
+
+/**
+ * @author Med Aziz Guennichi
+ * Controller function to retrieve all periods associated with a facility.
+ *
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ * @returns {Promise<void>} - A Promise that resolves when the operation is complete.
+ */
 exports.getAllPeriods = async (req, res) => {
   const { facilityId } = req.params;
   try {
-    if (!isValidObjectId(facilityId) || !(await Facility.findById(facilityId))) return res.status(404).json({ message: "Facility not found" });
-    const periods = await Period.find({ facility: facilityId }).populate("level classes subjects modules");
-    for (const period of periods) {
-      const speciality = await Speciality.findById(period.level.speciality).populate("departement");
-      if (!speciality) break;
-      period.level.speciality = speciality;
-    }
+    // Retrieve all periods associated with the specified facility
+    const periods = await periodHelper.getAllPeriods(facilityId);
+
+    // Send a 200 response with the retrieved periods
     res.status(200).json(periods);
   } catch (error) {
+    // Log errors and send a 500 Internal Server Error response
     console.log(error);
-    res.status(500).json({ message: "Internal Server Error" });
+    res.status(500).json({ message: error.message });
   }
-}
+};
 
+/**
+ * @author Med Aziz Guennichi
+ * Controller function to retrieve all periods associated with a given level.
+ *
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ * @returns {Promise<void>} - A Promise that resolves when the operation is complete.
+ */
 exports.getAllPeriodsByLevel = async (req, res) => {
   const { levelCode } = req.params;
   try {
-    const periods = await Level.findOne({ code: levelCode }).populate("periods");
+    // Retrieve all periods associated with the specified level
+    const periods = await periodHelper.getAllPeriodsByLevel(levelCode);
+
+    // Send a 200 response with the retrieved periods
     res.status(200).json(periods);
   } catch (error) {
+    // Log errors and send a 500 Internal Server Error response
     console.log(error);
-    res.status(500).json({ message: "Internal Server Error" });
+    res.status(500).json({ message: error.message });
   }
-}
+};
 
+/**
+ * @author Med Aziz Guennichi
+ * Controller function to retrieve a single period based on its code.
+ *
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ * @returns {Promise<void>} - A Promise that resolves when the operation is complete.
+ */
 exports.getOnePeriod = async (req, res) => {
   const { code } = req.params;
   try {
-    const period = await Period.findOne({ code });
-    if (!period) return res.status(404).json({ message: "Period not found" });
+    // Retrieve a single period based on its code
+    const period = await periodHelper.getOnePeriodByCode(code);
+
+    // Send a 200 response with the retrieved period
     res.status(200).json(period);
   } catch (error) {
+    // Log errors and send a 404 Not Found response if the period is not found
     console.log(error);
-    res.status(500).json({ message: "Internal Server Error" });
+    res.status(500).json({ message: error.message });
   }
-}
+};

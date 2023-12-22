@@ -1,94 +1,56 @@
 const Facility = require("../../../models/Facility");
 const Period = require("../../../models/Period");
-const Level = require("../../../models/Level");
-const { v4: uuidv4 } = require("uuid");
+const PeriodHelper = require("./helper/periodHelper");
 
 /**
- * Adds new periods for a facility. 
  * @author Med Aziz Guennichi
- * Checks user permissions and validates input data.
- * Loops through the periods in the request body, 
- * creates Period objects, saves them to the db.
- * Associates new periods with the facility and levels.
- * Returns the saved periods.
-*/
+ * Controller function to handle the addition of periods to a facility.
+ *
+ * 1. Retrieves the user and facility ID using the PeriodHelper's getFacilityId method.
+ * 2. Fetches the facility document based on the obtained facility ID.
+ * 3. If the facility is not found, sends a 404 response.
+ * 4. Creates new period documents using the PeriodHelper's createPeriods method.
+ * 5. Inserts the created periods into the database using the Period model.
+ * 6. Updates the facility and its associated levels with the saved periods using the PeriodHelper's updateFacilityAndLevels method.
+ * 7. Sends a 201 response with the saved period documents.
+ * 8. Handles errors by logging them and sending a 500 Internal Server Error response.
+ *
+ * @param {Object} req - Express request object.
+ * @param {Object} res - Express response object.
+ * @returns {Promise<void>} - A Promise that resolves when the operation is complete.
+ */
 exports.addPeriod = async (req, res) => {
   try {
+    // Instantiate a PeriodHelper for utility functions
+    const periodHelper = new PeriodHelper();
+
+    // Retrieve the user and facility ID
     const user = req.user;
-    let facilityId;
+    const facilityId = await periodHelper.getFacilityId(req, user);
 
-    // Check if user is company admin
-    if (user.role === "company-admin") {
-
-      // Check if facilityId is provided
-      if (!req.query.facilityId) return res.status(400).json({ message: "You should specified the facility" });
-
-      // Get user owned facilities
-      const ownedFacilities = user.ownedFacilities;
-
-      // Check if user owns the facility
-      const matchIds = ownedFacilities.find(facility => facility._id.toString() === req.query.facilityId);
-      if (!matchIds) return res.status(400).json({ message: "you dont have any access to add in this facility" });
-
-      // Set facilityId
-      facilityId = req.query.facilityId;
-
-    } else {
-
-      // Set facilityId to user's facility
-      facilityId = user.facility;
-
-    }
-
-    // Find facility by id
+    // Fetch the facility document based on the obtained facility ID
     const facility = await Facility.findById(facilityId);
-    if (!facility) return res.status(404).json({ message: "Facility not found" });
 
-    // Array to hold created periods
-    const periodsCreated = [];
-
-    // Get periods from request body
-    const periods = req.body;
-
-    // Loop through periods and create new Period object for each
-    for (const period of periods) {
-
-      // Find level by code
-      const level = await Level.findOne({ code: period.level });
-      if (!level) return res.status(404).json({ message: "Level not found" });
-
-      // Create new Period object
-      const newPeriod = new Period({
-        name: period.name,
-        code: uuidv4(),
-        startDate: period.startDate,
-        endDate: period.endDate,
-        facility: facility._id,
-        level: level._id
-      });
-
-      // Add to periodsCreated array
-      periodsCreated.push(newPeriod);
-
-      // Add period to level
-      level.periods.push(newPeriod._id);
-      await level.save();
+    // If the facility is not found, send a 404 response
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" });
     }
 
-    // Insert created periods
+    // Create new period documents based on the request body and the facility
+    const periodsCreated = await periodHelper.createPeriods(req.body, facility);
+
+    // Insert the created periods into the database
     const savedPeriods = await Period.insertMany(periodsCreated);
 
-    // Add period ids to facility
-    facility.periods.push(savedPeriods.map(per => per._id));
-    await facility.save();
+    // Update the facility and its associated levels with the saved periods
+    await periodHelper.updateFacilityAndLevels(facility, savedPeriods);
 
-    // Return created periods
+    // Send a 201 response with the saved period documents
     res.status(201).json(savedPeriods);
 
   } catch (error) {
-    // Log the error
+    // Log errors and send a 500 Internal Server Error response
     console.log(error);
-    // return internal server error
     res.status(500).json({ message: "Internal Server Error" });
   }
-}
+};
