@@ -282,10 +282,12 @@ exports.updateStudentResponsable = async (req, res) => {
       oldResponsable.responsableFor.pull(user._id);
       await oldResponsable.save();
     }
+    await user.updateOne({$unset:{responsableType:1}});
     newResponsable.responsableFor.push(user._id);
     await newResponsable.save();
     user.responsable = newResponsable._id;
     await user.save();
+    res.status(200).json({message:"Student is updated successfully"});
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Internal Server Error" });
