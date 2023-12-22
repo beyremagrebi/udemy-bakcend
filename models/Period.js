@@ -2,6 +2,7 @@ const { Schema, model, Types } = require("mongoose");
 
 const periodSchema = new Schema({
   name: { type: String },
+  code: { type: String, unique: true },
   startDate: { type: Date },
   endDate: { type: Date },
   classes: [{ type: Types.ObjectId, ref: "Classe" }],

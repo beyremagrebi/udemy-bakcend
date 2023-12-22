@@ -1,6 +1,7 @@
 const Facility = require("../../../models/Facility");
 const Period = require("../../../models/Period");
 const Level = require("../../../models/Level");
+const { v4: uuidv4 } = require("uuid");
 
 /**
  * Adds new periods for a facility. 
@@ -26,7 +27,7 @@ exports.addPeriod = async (req, res) => {
       const ownedFacilities = user.ownedFacilities;
 
       // Check if user owns the facility
-      const matchIds = ownedFacilities.find(facility => facility === req.query.facilityId);
+      const matchIds = ownedFacilities.find(facility => facility._id.toString() === req.query.facilityId);
       if (!matchIds) return res.status(400).json({ message: "you dont have any access to add in this facility" });
 
       // Set facilityId
@@ -59,6 +60,7 @@ exports.addPeriod = async (req, res) => {
       // Create new Period object
       const newPeriod = new Period({
         name: period.name,
+        code: uuidv4(),
         startDate: period.startDate,
         endDate: period.endDate,
         facility: facility._id,
@@ -84,7 +86,9 @@ exports.addPeriod = async (req, res) => {
     res.status(201).json(savedPeriods);
 
   } catch (error) {
+    // Log the error
     console.log(error);
+    // return internal server error
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
