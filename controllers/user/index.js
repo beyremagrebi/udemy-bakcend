@@ -46,7 +46,9 @@ const {
   changeStatusUser,
   updateUser,
   updateUserPassword,
-  resetPasswordVerification
+  resetPasswordVerification,
+  removeResponsableFromUser,
+  updateStudentResponsable
 } = require("./updateUser");
 
 module.exports = {
@@ -89,5 +91,7 @@ module.exports = {
   getStudentsByResponsableId,
   getUsersByClasseId,
   addOneStudentInSpecificResponsable,
-  getStudentsWithResponsableAndWithout
+  getStudentsWithResponsableAndWithout,
+  removeResponsableFromUser,
+  updateStudentResponsable
 };

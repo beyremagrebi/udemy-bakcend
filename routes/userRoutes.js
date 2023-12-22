@@ -39,7 +39,9 @@ const {
   getStudentsByResponsableId,
   getUsersByClasseId,
   addOneStudentInSpecificResponsable,
-  getStudentsWithResponsableAndWithout
+  getStudentsWithResponsableAndWithout,
+  removeResponsableFromUser,
+  updateStudentResponsable
 } = require("../controllers/user/index");
 const { upload } = require("../utils/multer");
 const verifyToken = require("../middlewares/guardAuth");
@@ -145,5 +147,8 @@ router.get("/receiver-invitations/:receiverId", getAllInvitationbyReceiver);
 router.get("/get-friends/:userId", getUserFriends);
 
 router.get("/get-user-commercial", getUsersByRole);
+// ----------------------------------------------------------------------------------------------------Student routes
 router.get("/get-students-by-responsable-id/:responsableId", getStudentsByResponsableId);
+router.patch("/change-student-responsable/:student",updateStudentResponsable);
+router.patch("/remove-responsable-from-student/:student",removeResponsableFromUser)
 module.exports = router;
