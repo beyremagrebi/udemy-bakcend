@@ -102,7 +102,6 @@ router.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse)
 
 router.get("/get-students/:facilityId/classe/:classeId", getUsersByClasseId);// new
 
-router.get("/get-all-students-with-and-without-responsable/:facilityId", getStudentsWithResponsableAndWithout);// new
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
 router.patch(
   "/userUpdate/:userId",
@@ -151,4 +150,5 @@ router.get("/get-user-commercial", getUsersByRole);
 router.get("/get-students-by-responsable-id/:responsableId", getStudentsByResponsableId);
 router.patch("/change-student-responsable/:student",updateStudentResponsable);
 router.patch("/remove-responsable-from-student/:student",removeResponsableFromUser)
+router.get("/get-all-students-with-and-without-responsable/:facilityId", getStudentsWithResponsableAndWithout);
 module.exports = router;
