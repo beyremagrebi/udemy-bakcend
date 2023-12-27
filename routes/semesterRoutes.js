@@ -1,5 +1,5 @@
 const router = require("express").Router();
-const { createSemester, getAllSemestresByPeriod, deleteSemester, getAllSemesters, getOneSemester, updateSemester, getAllSemestresByLevel, updateSemesterLevel, checkSemesterReference, deleteSemesterReference } = require("../controllers/resource-management/semester/index");
+const { createSemester, getAllSemestresByPeriod, deleteSemester, getAllSemesters, getOneSemester, updateSemester, getAllSemestresByLevel, updateSemesterPeriod, checkSemesterReference, deleteSemesterReference } = require("../controllers/resource-management/semester/index");
 const verifyToken = require("../middlewares/guardAuth");
 
 
@@ -10,7 +10,7 @@ router.get("/all-semesters-by-level/:levelCode", verifyToken, getAllSemestresByL
 router.get("/all-semester-by-period/:periodCode", verifyToken, getAllSemestresByPeriod);
 
 router.patch("/update-semester/:code", verifyToken, updateSemester);
-router.patch("/update-semester-period/:code", verifyToken, updateSemesterLevel);
+router.patch("/update-semester-period/:code", verifyToken, updateSemesterPeriod);
 router.delete("/delete-semester/:code", verifyToken, deleteSemester);
 
 router.patch("/delete-semester-references/:code", deleteSemesterReference);

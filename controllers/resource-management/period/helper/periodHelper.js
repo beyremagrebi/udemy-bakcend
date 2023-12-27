@@ -232,7 +232,8 @@ class PeriodHelper {
   async getLevelByCode(levelCode) {
     // Retrieve the level document by querying the levelModel with the provided level code
     const level = await this.levelModel.findOne({ code: levelCode }).populate("periods");
-
+    // Throw an error if the level is not found
+    if (!level) throw new Error("Level not found");
     // Return the level document with the populated "periods" field
     return level;
   }
