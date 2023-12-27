@@ -11,7 +11,7 @@ const Speciality = require("../../../models/Speciality");
 exports.getAllSemesters = async (req, res) => {
   const { facilityId } = req.params;
   try {
-    const semesters = await Semester.find({ facility: facilityId }).populate("level classes subjects modules");
+    const semesters = await Semester.find({ facility: facilityId }).populate("level classes subjects modules period");
     for (const semester of semesters) {
       if (!semester.level || !semester.level.speciality) continue;
       const speciality = await Speciality.findById(semester.level.speciality).populate("departement");
@@ -32,7 +32,7 @@ exports.getAllSemesters = async (req, res) => {
 exports.getAllSemestresByLevel = async (req, res) => {
   const { levelCode } = req.params;
   try {
-    const semestres = await Level.findOne({ code: levelCode }).populate("semestres");
+    const semestres = await Level.findOne({ code: levelCode }).populate("semestres period");
     res.status(200).json(semestres);
   } catch (error) {
     console.log(error);
