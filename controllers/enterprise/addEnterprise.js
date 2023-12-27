@@ -95,13 +95,13 @@ module.exports = async (req, res, next) => {
     await invoicesConfig.save();
     newEnterprise.invoicesConfigId = invoicesConfig._id;
 
-    // TODO: generate the enterprise licence use of the platform
+    // generate the enterprise licence use of the platform
     licence = new Licence({
       enterpriseId: newEnterprise._id,
       activePeriods: [{ startAt: Math.floor(Date.now() / 1000), endAt: (Math.floor(Date.now() / 1000) + (6 * 30 * 24 * 60 * 60))}]
     });
     await licence.save();
-    newEnterprise.licence = licence._id;
+    newEnterprise.licenceId = licence._id;
 
     
     //--------------------------------------------------------------------------- Start facility part

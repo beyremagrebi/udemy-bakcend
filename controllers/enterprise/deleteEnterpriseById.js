@@ -7,6 +7,7 @@ const { deleteFiles } = require("../../utils/fileUtils.js");
 const { cacheUpdate } = require("../cacheController.js");
 const { deletedUserFunction } = require("../user");
 const InvoicesConfig = require("../../models/InvoicesConfig.js");
+const Licence = require("../../models/Licence.js");
 const Facility = require('../../models/Facility.js');
 
 
@@ -54,6 +55,9 @@ module.exports = async (req, res, next) => {
 
     // TO-CHANGE: delete the enterprise invoices config
     // await InvoicesConfig.findOneAndDelete(enterprise.invoicesConfigId);
+
+    // delete the enterprise licence
+    await Licence.findOneAndDelete(enterprise.licenceId);
 
     // delete the enterprise files folder in files...
     fs.rm(path.resolve('files', `enterprise-${enterprise._id}`), { recursive: true }, (err) => {

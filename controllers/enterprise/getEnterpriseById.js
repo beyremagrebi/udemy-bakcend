@@ -40,7 +40,7 @@ module.exports = async (req, res, next) => {
         path: 'invoicesConfigId',
         select: '-enterpriseId -createdAt -updatedAt'
       });
-      console.log(enterprise)
+      // console.log(enterprise)
     if (enterprise) {
       return res.status(200).json(enterprise);
     } else {
