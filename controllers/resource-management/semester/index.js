@@ -1,6 +1,6 @@
 const {createSemester} = require("./addSemester");
 const {deleteSemester,checkSemesterReference,deleteSemesterReference} = require("./deleteSemester");
-const {getAllSemesters,getOneSemester,getAllSemestresByLevel} = require("./getSemester");
+const {getAllSemesters,getOneSemester,getAllSemestresByLevel,getAllSemestresByPeriod} = require("./getSemester");
 const {updateSemester,updateSemesterLevel} = require("./updateSemester");
 
 
@@ -13,5 +13,6 @@ module.exports = {
   getAllSemestresByLevel,
   updateSemesterLevel,
   checkSemesterReference,
-  deleteSemesterReference
+  deleteSemesterReference,
+  getAllSemestresByPeriod
 }
