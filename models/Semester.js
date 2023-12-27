@@ -10,6 +10,7 @@ const semesterSchema = new mongoose.Schema({
   subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
   modules:[{type:mongoose.Types.ObjectId,ref:"module"}],
   facility:{type:mongoose.Types.ObjectId,ref:"Facility"},
+  period:{type:mongoose.Types.ObjectId,ref:"Period"}
 },
 {timestamps:true}
 );
