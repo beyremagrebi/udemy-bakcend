@@ -22,7 +22,7 @@ exports.getAllLevels = async (req, res) => {
             return res.status(404).json({message:"Facility not found"})
         }
         // Find all levels belonging to the enterpriseId
-        const levels = await Level.find({ facilityId }).populate("speciality classes modules semestres");
+        const levels = await Level.find({ facilityId }).populate("speciality classes modules semestres periods");
 
         for (const level of levels) {
             const speciality = level.speciality;
