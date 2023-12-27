@@ -3,7 +3,7 @@ const route = require('express').Router();
 const { addPeriod, getAllPeriods, getAllPeriodsByLevel, getOnePeriod, updatePeriod, updatePeriodLevel, deletePeriod } = require("../controllers/resource-management/period/index");
 
 route.post("/add-period", verifyToken, addPeriod);
-route.get("/get-all-periods/:facilityId", verifyToken, getAllPeriods);
+route.get("/get-all-periods/:facilityId", getAllPeriods);
 route.get("/one-periode/:code", verifyToken, getOnePeriod);
 route.get("/all-periods-by-level/:levelCode", getAllPeriodsByLevel);
 route.patch("/update-period/:code", updatePeriod);
