@@ -57,6 +57,7 @@ const facilitySchema = new mongoose.Schema({
   devisIds: [{ type: mongoose.Types.ObjectId, ref: 'Devis'}],
   enterpriseId:{type:mongoose.Types.ObjectId, ref:"Enterprise"},
   semesters:[{type:mongoose.Types.ObjectId,ref:"Semester"}],
+  periods:[{type:mongoose.Types.ObjectId,ref:"Period"}]
 });
 
 const Facility = mongoose.model("Facility",facilitySchema,"facilities", { strict: false });

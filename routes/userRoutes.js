@@ -21,8 +21,6 @@ const {
   removeFriend,
   sendInvitation,
   storeFCMToken,
-  addCollaborator,
-  addEntrepriseAdmin,
   addOneUser,
   addResponsable,
   addStudentInSpeceficResponsable,
@@ -41,18 +39,14 @@ const {
   getStudentsByResponsableId,
   getUsersByClasseId,
   addOneStudentInSpecificResponsable,
-  getStudentsWithResponsableAndWithout
+  getStudentsWithResponsableAndWithout,
+  removeResponsableFromUser,
+  updateStudentResponsable
 } = require("../controllers/user/index");
 const { upload } = require("../utils/multer");
 const verifyToken = require("../middlewares/guardAuth");
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise-admin
-router.post("/add-entreprise-admin", addEntrepriseAdmin);
-
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
-router.post("/add-users", addCollaborator);
-
-//--------
+//----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
 router.post(
   "/add-One-user",
   verifyToken,
@@ -108,7 +102,6 @@ router.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse)
 
 router.get("/get-students/:facilityId/classe/:classeId", getUsersByClasseId);// new
 
-router.get("/get-all-students-with-and-without-responsable/:facilityId", getStudentsWithResponsableAndWithout);// new
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
 router.patch(
   "/userUpdate/:userId",
@@ -153,5 +146,9 @@ router.get("/receiver-invitations/:receiverId", getAllInvitationbyReceiver);
 router.get("/get-friends/:userId", getUserFriends);
 
 router.get("/get-user-commercial", getUsersByRole);
+// ----------------------------------------------------------------------------------------------------Student routes
 router.get("/get-students-by-responsable-id/:responsableId", getStudentsByResponsableId);
+router.patch("/change-student-responsable/:student",updateStudentResponsable);
+router.patch("/remove-responsable-from-student/:student",removeResponsableFromUser)
+router.get("/get-all-students-with-and-without-responsable/:facilityId", getStudentsWithResponsableAndWithout);
 module.exports = router;

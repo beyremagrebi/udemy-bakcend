@@ -13,7 +13,7 @@ const Classe = require('../../models/Classe')
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.getAllUsers = catchAsyncError(async (req, res, next) => {
+exports.getAllUsers = catchAsyncError(async (req, res) => {
   // Extract the enterpriseId from the request parameters
   const facilityId = req.params.facilityId;
   try {
@@ -44,7 +44,7 @@ exports.getAllUsers = catchAsyncError(async (req, res, next) => {
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.getAllUsersByRole = catchAsyncError(async (req, res, next) => {
+exports.getAllUsersByRole = catchAsyncError(async (req, res) => {
   // Extract the enterpriseId from the request parameters
   const facilityId = req.params.facilityId;
   // Create a regular expression from the query parameter 'role' to match user roles case-insensitively
@@ -89,7 +89,7 @@ exports.getAllUsersByRole = catchAsyncError(async (req, res, next) => {
  * @throws {Error}  Handles any error occurred during execution.
  */
 
-exports.getUserByRole = catchAsyncError(async (req, res, next) => {
+exports.getUserByRole = catchAsyncError(async (req, res) => {
   // Extract the enterpriseId from the request parameters
   const facilityId = req.params.facilityId;
   // Convert the query parameter 'role' to lowercase
@@ -157,7 +157,7 @@ exports.getUsersByRole = async (req, res) => {
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.getUserByRoleStatus = catchAsyncError(async (req, res, next) => {
+exports.getUserByRoleStatus = catchAsyncError(async (req, res) => {
   // get the users have status enAttente
 
   const facilityId = req.params.facilityId;
@@ -247,7 +247,7 @@ exports.getResponsableByType = async (req, res) => {
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.getUsers = catchAsyncError(async (req, res, next) => {
+exports.getUsers = catchAsyncError(async (req, res) => {
   // Extract the page and size from the request parameters
   const page = parseInt(req.query.page);
   const size = parseInt(req.query.size);
@@ -326,7 +326,7 @@ exports.getStudentsByResponsableId = async (req, res) => {
 }
 
 
-exports.getUsersByClasseId = async (req, res, next) => {
+exports.getUsersByClasseId = async (req, res) => {
   // get the users have status enAttente
 
   const facilityId = req.params.facilityId;
@@ -385,7 +385,14 @@ exports.getStudentsWithResponsableAndWithout = async (req, res) => {
 
   try {
     // Get facility and populate user data
-    const facility = await Facility.findById(facilityId).populate("users");
+    const facility = await Facility.findById(facilityId).populate([
+      {
+        path:"users",
+        populate:{
+          path:"responsable"
+        }
+      }
+    ]);
 
     if (!facility) {
       return res.status(404).json({ message: "Facility not found" });

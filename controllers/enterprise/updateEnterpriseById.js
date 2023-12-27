@@ -47,16 +47,16 @@ module.exports = async (req, res) => {
 
     // guard: in case that the new email exist already...
     if (company.email && (enterprise.email !== company.email) && cacheHas(company.email)) {
-      return res.status(400).json({ message: `the new email ${company.email} exist already in our database`});
+      return res.status(400).json({ message: `Le nouveau courriel ${company.email} existe déjà dans notre base de données, merci de saisir un autre courriel` });
     }
     // guard: in case that the new name exist already...
-    if(company.name && (enterprise.name !== company.name) && cacheHas(company.name)) {
-      return res.status(400).json({ message: `the new name ${company.name} exist already in our database`});
-    }
+    if(company.name && (enterprise.name !== company.name) && cacheHas(company.name.toLowerCase())) {
+      return res.status(400).json({ message: `Le nom de l'entreprise existant :${company.name}, merci de saisir un autre nom`});
+    } // Le nom de l’entreprise existant :XX, merci de saisir un autre nom
     
     // guard: in case that new serialNumber exist already...
     if (company.serialNumber && (enterprise.serialNumber !== company.serialNumber) && cacheHas(company.serialNumber)) {
-      return res.status(400).json({ message: `the new serial number ${company.serialNumber} exist already in our database`});
+      return res.status(400).json({ message: `Le numero du série de l'enterprise existant :${company.serialNumber}, merci de saisir un autre numero du série`});
     }
 
 
@@ -163,7 +163,7 @@ module.exports = async (req, res) => {
     // the new company information contains a new serialNumber
     if ("serialNumber" in company) cacheUpdates.push({ oldKey: enterprise.serialNumber, newKey: company.serialNumber});
     // the new company information contains a new name
-    if ("name" in company) cacheUpdates.push({ oldKey: enterprise.name, newKey: company.name});
+    if ("name" in company) cacheUpdates.push({ oldKey: enterprise.name.toLowerCase(), newKey: company.name.toLowerCase()});
     
     const updatedEnterprise = await Enterprise.findByIdAndUpdate(req.params.id, updatedFields, { new: true });
     

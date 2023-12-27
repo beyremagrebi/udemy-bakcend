@@ -1,6 +1,4 @@
 const {
-  addCollaborator,
-  addEntrepriseAdmin,
   addOneUser,
   addResponsable,
   addStudentInSpeceficResponsable,
@@ -48,7 +46,9 @@ const {
   changeStatusUser,
   updateUser,
   updateUserPassword,
-  resetPasswordVerification
+  resetPasswordVerification,
+  removeResponsableFromUser,
+  updateStudentResponsable
 } = require("./updateUser");
 
 module.exports = {
@@ -72,8 +72,6 @@ module.exports = {
   removeFriend,
   sendInvitation,
   storeFCMToken,
-  addCollaborator,
-  addEntrepriseAdmin,
   addOneUser,
   addResponsable,
   addStudentInSpeceficResponsable,
@@ -93,5 +91,7 @@ module.exports = {
   getStudentsByResponsableId,
   getUsersByClasseId,
   addOneStudentInSpecificResponsable,
-  getStudentsWithResponsableAndWithout
+  getStudentsWithResponsableAndWithout,
+  removeResponsableFromUser,
+  updateStudentResponsable
 };

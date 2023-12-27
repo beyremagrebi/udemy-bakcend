@@ -1,4 +1,5 @@
 const Level = require("../../../models/Level");
+const Period = require("../../../models/Period");
 const Semester = require("../../../models/Semester");
 const Speciality = require("../../../models/Speciality");
 
@@ -49,6 +50,16 @@ exports.getOneSemester = async (req, res) => {
     const semester = await Semester.findOne({ code });
     if (!semester) return res.status(404).json({ message: "Semester not found" });
     res.status(200).json(semester);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+exports.getAllSemestresByPeriod = async (req, res) => {
+  const { periodCode } = req.params;
+  try {
+    const semestres = await Period.findOne({ code: periodCode }).populate("semestres");
+    res.status(200).json(semestres);
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Internal Server Error" });

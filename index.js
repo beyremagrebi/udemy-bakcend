@@ -35,6 +35,7 @@ const domaineRoute = require('./routes/domaineRoutes');
 const semesterRoutes = require("./routes/semesterRoutes");
 const licenceRoutes = require('./routes/licenceRoutes');
 const plainRoutes = require("./routes/planRoutes");
+const periodRoutes = require("./routes/periodRoutes.js");
 
 const app = express();
 
@@ -102,6 +103,7 @@ app.use(subjectRoutes); //------------------------------------------------------
 app.use(domaineRoute); //--------------------------------------------------------------------- DOMAINE ROUTES
 app.use(semesterRoutes); //------------------------------------------------------------------- SEMESTER ROUTES
 app.use(plainRoutes); //---------------------------------------------------------------------- PLAIN ROUTES
+app.use(periodRoutes); //--------------------------------------------------------------------- PERIOD ROUTES
 
 
 app.use(chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES

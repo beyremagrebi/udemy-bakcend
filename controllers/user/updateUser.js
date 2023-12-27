@@ -1,16 +1,10 @@
 const path = require("path");
 const bcrypt = require("bcryptjs");
 const nodemailer = require("nodemailer");
-const { sendEmail } = require("../../utils/email-sender");
 const User = require("../../models/User");
-const Subject = require("../../models/Subject");
 const { cacheHas, cacheUpdate } = require("../cacheController");
 const { userValidatorDefinedValues } = require("../../utils/inputValidators");
-const Enterprise = require("../../models/Enterprise");
 const catchAsyncError = require("../../middlewares/catchAsyncError");
-const generatePasswordHashed = require("../../utils/generatePassword");
-const { v4: uuidv4 } = require("uuid");
-const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const jwt = require("jsonwebtoken")
 
@@ -24,7 +18,7 @@ const jwt = require("jsonwebtoken")
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.updateUserPassword = async (req, res, next) => {
+exports.updateUserPassword = async (req, res) => {
   // update user password
   const { id } = req.params; //* TODO (it will be retrived from the json web token in the future...)
   const { currentPassword, newPassword } = req.body;
@@ -137,10 +131,10 @@ exports.changeStatusUser = async (req, res) => {
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.updateUser = catchAsyncError(async (req, res, next) => {
+exports.updateUser = catchAsyncError(async (req, res) => {
   try {
     // Extract the enterpriseId and userId from the request parameters
-    const { enterpriseId, userId } = req.params;
+    const { userId } = req.params;
     // Extract the updates from the request body
     const updates = req.body;
     // Extract the uploaded files
@@ -160,8 +154,8 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
 
     const imageUrlToDelete = updates["imageUrlToDelete"];
     console.log(imageUrlToDelete);
-    if(imageUrlToDelete){
-      deleteFiles(path.resolve("uploads",imageUrlToDelete));
+    if (imageUrlToDelete) {
+      deleteFiles(path.resolve("uploads", imageUrlToDelete));
       user.imageUrl = "default-avatar-icon.jpg";
       await user.save();
     }
@@ -194,8 +188,8 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
       if (key !== "files" && key !== "imageUrl") {
         if (key === "email") {
           const cacheUpdates = [];
-          if(user.email !== updates["email"] && cacheHas(updates["email"])) {
-            return res.status(400).json({ message: `the new email ${updates["email"]} exist already in our database`});
+          if (user.email !== updates["email"] && cacheHas(updates["email"])) {
+            return res.status(400).json({ message: `the new email ${updates["email"]} exist already in our database` });
           }
           cacheUpdates.push({ oldKey: user.email, newKey: updates["email"] });
           cacheUpdate("REPLACE", cacheUpdates);
@@ -218,8 +212,8 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
             errorMessage = "Invalid last name";
           }
         }
-    
-    
+
+
         // Update the user
         user[key] = updates[key];
       }
@@ -238,32 +232,32 @@ exports.updateUser = catchAsyncError(async (req, res, next) => {
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
-  
+
 });
 
-exports.resetPasswordVerification = async (req,res)=>{
+exports.resetPasswordVerification = async (req, res) => {
   try {
-    const {activation_Token} = req.params;
-    const {newPassword} = req.body;
-    const verifiedUser = jwt.verify(activation_Token,process.env.JWT_ACCESS_KEY)
-    if(!verifiedUser){
-      return res.status(400).json({message:"Invalid Token"});
+    const { activation_Token } = req.params;
+    const { newPassword } = req.body;
+    const verifiedUser = jwt.verify(activation_Token, process.env.JWT_ACCESS_KEY)
+    if (!verifiedUser) {
+      return res.status(400).json({ message: "Invalid Token" });
     }
-    const {userEmail} = verifiedUser;
-    if(!userEmail){
-      return res.status(400).json({message:"Activation token is fake"});
+    const { userEmail } = verifiedUser;
+    if (!userEmail) {
+      return res.status(400).json({ message: "Activation token is fake" });
     }
-    const user = await User.findOne({email:userEmail});
-    if(!user){
-      return res.status(400).json({message:"User not found"});
+    const user = await User.findOne({ email: userEmail });
+    if (!user) {
+      return res.status(400).json({ message: "User not found" });
     }
     if (user.password !== '') { // guard
-      return res.status(400).json({ message: "You have already set your password "});
+      return res.status(400).json({ message: "You have already set your password " });
     }
-    const hashPassword = await bcrypt.hash(newPassword,12);
+    const hashPassword = await bcrypt.hash(newPassword, 12);
     user.password = hashPassword;
     await user.save();
-    res.status(200).json({message:"Password changed successfully"});
+    res.status(200).json({ message: "Password changed successfully" });
   } catch (error) {
     if (error.name === 'JsonWebTokenError') {
       // Handle invalid token
@@ -272,5 +266,50 @@ exports.resetPasswordVerification = async (req,res)=>{
       // Handle other errors (e.g., token expired)
       return res.status(500).json({ message: "Internal Server Error" });
     }
+  }
+}
+
+exports.updateStudentResponsable = async (req, res) => {
+  const { student } = req.params;
+  const { responsable } = req.body;
+  try {
+    const user = await User.findById(student);
+    if (!user) return res.status(404).json({ message: "Student not found" });
+    const newResponsable = await User.findById(responsable);
+    if (!newResponsable) return res.status(404).json({ message: "the new responsable is not found" });
+    const oldResponsable = await User.findById(user.responsable);
+    if (oldResponsable) {
+      oldResponsable.responsableFor.pull(user._id);
+      await oldResponsable.save();
+    }
+    await user.updateOne({$unset:{responsableType:1}});
+    newResponsable.responsableFor.push(user._id);
+    await newResponsable.save();
+    user.responsable = newResponsable._id;
+    await user.save();
+    res.status(200).json({message:"Student is updated successfully"});
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+exports.removeResponsableFromUser = async (req, res) => {
+  const { student } = req.params;
+  try {
+    const user = await User.findById(student);
+    if (!user) return res.status(404).json({ message: "Student not found" });
+    const responsable = await User.findById(user.responsable);
+    if (responsable) {
+      responsable.responsableFor.pull(user._id);
+      await responsable.save();
+      await user.updateOne({ $unset: { responsable: 1 } });
+    }
+    user.responsableType = "B2C";
+    await user.save();
+    res.status(200).json({ message: "Student updated successfully" });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server error" })
   }
 }

@@ -75,7 +75,7 @@ module.exports = async (req, res, next) => {
     }
     
     // cache sync ...
-    cacheUpdate("DELETE", [{ key: enterprise.email}, { key: enterprise.serialNumber}, {key: enterprise.name}]);
+    cacheUpdate("DELETE", [{ key: enterprise.email}, { key: enterprise.serialNumber}, {key: enterprise.name.toLowerCase()}]);
   
     return res.status(201).json({ message: `enterprise with id ${id} deleted successfully` });
 

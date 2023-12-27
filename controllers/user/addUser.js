@@ -6,180 +6,77 @@ const { cacheHas, cacheUpdate } = require("../cacheController");
 const {
   userValidatorDefinedValues,
 } = require("../../utils/inputValidators");
-const Enterprise = require("../../models/Enterprise");
 const generatePasswordHashed = require("../../utils/generatePassword");
 const { v4: uuidv4 } = require("uuid");
 const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const Facility = require("../../models/Facility");
-
-//----------------------------------------------------------Debrecated !
-/**
-Adds a new company admin user to the database
-* @author Aziz guennichi
-* @param {Object} req - The request object
-* @param {Object} res - The response object
-* @param {Function} next - The next middleware function 
-* @throws {Error}  Handles any error occurred during execution.
-*/
-exports.addEntrepriseAdmin = async (req, res) => {
-  // Extract route path from the request object
-  // Extract user input from the request body
-  const {
-    firstName,
-    lastName,
-    email,
-    phoneNumber,
-    address,
-    imageUrl,
-    stateZip,
-    enterprise,
-    siteWeb,
-    datePaiement,
-    dateProchainPaiment,
-    montant,
-    referenceFacture,
-    matriculeFiscal,
-    etat,
-    city,
-    cin,
-    bank,
-    cnssNumber,
-    rib,
-  } = req.body;
-
-  try {
-    const isEmailExist = await User.findOne({ email: email });
-    // Check if email already exists
-    if (isEmailExist) {
-      return res.status(400).json({ message: "the email is already used" });
-    }
-    // Chek if the entreprise is exisits
-    const entrepriseExists = await Enterprise.findById(enterprise);
-    if (!entrepriseExists) {
-      return res
-        .status(404)
-        .json({ message: "The specified enterprise does not exist" });
-    }
-    // Generate a hashed password and a plain password
-    const { hashedPassword, plainPassword } = await generatePasswordHashed(
-      8,
-      50
-    );
-    // Create a new User instance
-    const newUser = new User({
-      firstName,
-      lastName,
-      email,
-      phoneNumber,
-      address,
-      imageUrl,
-      password: hashedPassword,
-      stateZip,
-      enterprise: entrepriseExists,
-      role: "company-admin",
-      siteWeb,
-      datePaiement,
-      dateProchainPaiment,
-      montant,
-      referenceFacture,
-      matriculeFiscal,
-      etat,
-      city,
-      cin,
-      bank,
-      cnssNumber,
-      rib,
-    });
-
-    // Save the new user instance to the database
-    const savedUser = await newUser.save();
-    const userId = savedUser._id;
-
-    // Send a welcome email to the new user
-    const transporter = nodemailer.createTransport({
-      service: "Gmail",
-      auth: {
-        user: process.env.EMAIL_ADDRESS,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
-
-    await transporter.sendMail({
-      from: process.env.EMAIL_ADDRESS,
-      to: email,
-      subject: "Welcome to Our Platform",
-      html: `<html>
-            <body>
-              <p>Dear ${lastName},</p>
-              <p>Welcome to our platform!</p>
-              <p>Your account has been created successfully.</p>
-              <p>Your password is: <strong>${plainPassword}</strong></p>
-              <p>Thank you,</p>
-              <p>The Platform Team</p>
-            </body>
-          </html>`,
-    });
-    // Update the enterprise instance with the new company admin's user ID
-    const updatedEnterprise = await Enterprise.findByIdAndUpdate(
-      entrepriseExists,
-      { enterpriseAdmin: userId }
-    );
-    // Send the new user information and the plain password as the response
-    res.status(201).json({ ...savedUser._doc, password: plainPassword });
-    responseSent = true;
-  } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
-  }
-};
 //-----------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 /**
- * Create a new responsable and related users
+ * Adds a new responsable user to the system.
+ * 
+ * This function handles creating a new responsable user, generating credentials, 
+ * saving to the database, sending a welcome email, and returning the new user object.
+ * 
+ * It takes a request and response object, validates input, checks for duplicates,
+ * associates the user with a facility, and handles errors.
  * @author Aziz guennichi
  * @param {Request} req - The HTTP request object
  * @param {Response} res - The HTTP response object
- * @param {function} next - The Express next middleware function
  * @returns {Promise<Response>} The HTTP response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.addResponsable = async (req, res, next) => {
+exports.addResponsable = async (req, res) => {
+  /**
+   * Destructure the request body to get user input values.
+   * 
+   * Extract the firstName, lastName, email, responsableType and spread any remaining 
+   * properties into the user object.
+   */
   const {
     firstName,
     lastName,
     email,
     responsableType,
-    codeResponsable,
     ...user
   } = req.body;
   const filesPaths = {};
   try {
-    
-    console.log(req.files)
+    /**
+     * Gets the facility ID to associate the new user with.
+     * 
+     * If the logged in user is a company admin, get the facility ID from the query parameter.
+     * Validate that the company admin owns that facility.
+     * 
+     * If the logged in user is not a company admin, use their associated facility ID.
+     * 
+     * Also initializes a filesPaths object to store uploaded file paths for cleanup.
+    */
     const userLogged = req.user;
     var facilityId;
     const files = req.files;
-    for(const key in files){
-      filesPaths[key] = (files[key]).map(file=>file.path);
+    for (const key in files) {
+      filesPaths[key] = (files[key]).map(file => file.path);
     }
-    if(userLogged.role === "company-admin"){
+    if (userLogged.role === "company-admin") {
       facilityId = req.query.facility;
       if (!req.query.facility) {
         deleteFiles(filesPaths)
         return res.status(400).json({ message: "facilityId is required" });
-    };
-    const ownedFacilities = userLogged.ownedFacilities;
-    facilityId = req.query.facility
-    const matchsIds = ownedFacilities.find(
-      (facility) => facility._id.toString() === facilityId
-    );
+      }
+      const ownedFacilities = userLogged.ownedFacilities;
+      facilityId = req.query.facility
+      const matchsIds = ownedFacilities.find(
+        (facility) => facility._id.toString() === facilityId
+      );
 
-    if (!matchsIds) {
-      deleteFiles(filesPaths)
-      return res.status(400).json({
+      if (!matchsIds) {
+        deleteFiles(filesPaths)
+        return res.status(400).json({
           message: "facilityId does not match any of the user's facilities",
-      });
-    }
-    }else{
+        });
+      }
+    } else {
       facilityId = userLogged.facility;
     }
     
@@ -195,18 +92,7 @@ exports.addResponsable = async (req, res, next) => {
       deleteFiles(filesPaths)
       return res.status(404).json({message:"facility not found"})
     }
-    // Check if entreprise already exists
-    // const entrepriseExists = await Enterprise.findById(enterprise);
-    // if (!entrepriseExists) {
-    //   return res
-    //     .status(404)
-    //     .json({ message: "The specified enterprise does not exist" });
-    // }
-    // Generate a hashed password and a plain password
-    const { hashedPassword, plainPassword } = await generatePasswordHashed(
-      8,
-      50
-    );
+
     const code = uuidv4();
 
     let codeResponsableb;
@@ -265,24 +151,6 @@ exports.addResponsable = async (req, res, next) => {
         pass: process.env.EMAIL_PASS,
       },
     });
-
-    // const responsableMailOptions = {
-    //   from: process.env.EMAIL_ADDRESS,
-    //   to: savedResponsable.email,
-    //   subject: "Welcome to the platform",
-    //   html: `<html>
-    //     <body>
-    //       <p>Dear ${lastName},</p>
-    //       <p>Welcome to our platform!</p>
-    //       <p>Your account has been created successfully.</p>
-    //       <p>Your password is: <strong>${plainPassword}</strong></p>
-    //       <p>Your code is: <strong>${newResponsable.codeResponsable}</strong></p>
-    //       <p>Thank you,</p>
-    //       <p>The Platform Team</p>
-    //     </body>
-    //   </html>`,
-    // };
-
     const responsableMailOptions = {
       from: process.env.EMAIL_ADDRESS,
       to: savedResponsable.email,
@@ -335,7 +203,7 @@ exports.addResponsable = async (req, res, next) => {
             if (isStudentEmailExist) {
               existingEmails.push(student.email);
             } else {
-              const { hashedPassword, plainPassword } =
+              const { plainPassword } =
                 await generatePasswordHashed(8, 50);
               const studentUser = new User({
                 firstName: student.firstName,
@@ -357,11 +225,7 @@ exports.addResponsable = async (req, res, next) => {
             }
           
           })
-        )
-        
-        // await User.insertMany(studentUsers);
-        
-          
+        )   
         // Check if student emails already exist
         if (existingEmails.length > 0) {
           for(const student of students){
@@ -420,8 +284,6 @@ exports.addResponsable = async (req, res, next) => {
         // Add the created responsible and student users to the enterprise's users array
         facilityExist.users.push(savedResponsable,...savedStudentUsers);
         await facilityExist.save();
-        // entrepriseExists.users.push(savedResponsable, ...savedStudentUsers);
-        // await entrepriseExists.save();
       }
     }
     // Return the saved responsible user
@@ -434,220 +296,79 @@ exports.addResponsable = async (req, res, next) => {
     console.log(error);
   }
 };
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-user
+//----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
 /**
- * Add new collaborators to the system
- * @author Aziz guennichi
- * @param {Request} req - Express request object
- * @param {Response} res - Express response object
- * @param {NextFunction} next - Express next middleware function
- * @throws {Error}  Handles any error occurred during execution.
- */
-exports.addCollaborator = async (req, res, next) => {
+* @author Med Aziz Guennichi
+* Add new user to the system
+* This function allows creating a new user with the provided details like 
+* firstName, lastName, email, role etc.
+* 
+* It handles all the steps needed for complete user creation:
+* - Input validation
+* - Password hashing 
+* - Setting role based fields
+* - Saving user document
+* - Updating related collections 
+* - Sending notifications
+* - API response
+*
+* @param {Object} req - Express request object
+* @param {Object} res - Express response object 
+*/
+exports.addOneUser = async (req, res) => {
+
+  // Destructure user fields from request body
+  const { firstName, lastName, email, role, subjects } = req.body;
+  
+  // Initialize empty filesPaths object
+  const filesPaths = {};
+ 
   try {
-    const users = req.body;
-
-    // Check for duplicate emails
-    const userEmails = users.map((user) => user.email);
-
-    const existingEmails = await User.find({
-      email: { $in: userEmails },
-    }).distinct("email");
-
-    const duplicates = existingEmails.filter((email) =>
-      userEmails.includes(email)
-    );
-
-    if (duplicates.length > 0) {
-      return res.status(400).json({
-        message: `Emails already used: ${duplicates.join(", ")}`,
-      });
+ 
+    // Get uploaded files from request
+    const files = req.files;
+ 
+    // Loop through files and extract file paths
+    for (const key in files) {
+      filesPaths[key] = files[key].map(file => file.path);
     }
-
-    // Check for valid enterprise IDs
-    const facilitiesIds = users.map((user)=>user.facilityId.toString());
-    const enterpriseIds = users.map((user) => user.enterprise.toString());
-
-    for(let i = 0; i < facilitiesIds.length; i++){
-      const facility = await Facility.findById(facilitiesIds[i]);
-      if(!facility){
-        return res.status(404).json({
-          message:`the enterprise with ID ${enterpriseIds[i]} does not exist`
-        })
+ 
+    // Get currently logged in user data
+    const userLogged = req.user;
+ 
+    // Initialize facilityId variable
+    let facilityId;
+ 
+    // If logged user is company admin, validate provided facilityId
+    if(userLogged.role === "company-admin"){
+ 
+      // Check if facilityId is provided
+      if (!req.query.facilityId) {
+        deleteFiles(filesPaths);
+        return res.status(400).json({ message: "facilityId is required" });
       }
-    }
-    for (let i = 0; i < enterpriseIds.length; i++) {
-      const enterprise = await Enterprise.findById(enterpriseIds[i]);
-      if (!enterprise) {
-        return res.status(404).json({
-          message: `The enterprise with ID ${enterpriseIds[i]} does not exist.`,
+ 
+      // Get array of owned facilities from user document
+      const ownedFacilities = userLogged.ownedFacilities;
+      
+      // Assign provided facilityId 
+      facilityId = req.query.facilityId
+ 
+      // Find matching facility in owned facilities array
+      const matchsIds = ownedFacilities.find(
+        facility => facility._id.toString() === facilityId  
+      );
+ 
+      // If no match found, return error response
+      if (!matchsIds) {
+        deleteFiles(filesPaths);
+        return res.status(400).json({
+            message: "facilityId does not match any of the user's facilities",
         });
       }
-    }
-
-    const subjectsIds = users
-      .filter((user) => user.subjects) // Filter out users without subjects
-      .map((user) => user.subjects.toString());
-
-    for (let i = 0; i < subjectsIds.length; i++) {
-      const subject = await Subject.findById(subjectsIds[i]);
-      if (!subject) {
-        continue;
-      }
-    }
-
-    // Create user objects and save to database
-    const savedUsers = await Promise.all(
-      users.map(async (user) => {
-        const { hashedPassword, plainPassword } = await generatePasswordHashed(
-          8,
-          50
-        );
-        const code = uuidv4();
-
-        let codeResponsableb;
-        if (user.role === "student" && user.codeResponsable) {
-          // Find and delete the user with the provided codeResponsable
-          codeResponsableb = await User.findOneAndUpdate(
-            { codeResponsable: user.codeResponsable },
-            { $unset: { codeResponsable: 1 } },
-            { new: true }
-          );
-        } else if (user.role === "student" && !user.codeResponsable) {
-          // Generate a new code for student users
-          codeResponsableb = code;
-        }
-
-        if (!codeResponsableb && user.codeResponsable) {
-          // Check if codeResponsable exists
-          return res.status(400).json({ message: "Invalid Code" });
-        }
-
-        // Create a new user
-        const newUser = {
-          ...user,
-          enterprise: new mongoose.Types.ObjectId(
-            enterpriseIds.find((ent) => ent === user.enterprise).toString()
-          ),
-          password: hashedPassword,
-          plainPassword: plainPassword,
-          codeResponsable: user.codeResponsableb ? "" : code,
-          responsableType: user.role === "student" ? "B2C" : null,
-          subjects: user.subjects || null,
-        };
-
-        return newUser;
-      })
-    );
-
-    const data = await User.insertMany(savedUsers);
-    const usersWithPassword = savedUsers.map((user) => ({
-      password: user.plainPassword,
-    })); // add plain text password to the response
-
-    const transporter = nodemailer.createTransport({
-      service: "Gmail",
-      auth: {
-        user: process.env.EMAIL_ADDRESS,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
-    const emailPromises = savedUsers.map(async (user) => {
-      const mailOptions = {
-        from: process.env.EMAIL_ADDRESS,
-        to: user.email,
-        subject: "Welcome to Our Platform",
-        html: `<html>
-          <body>
-            <p>Dear ${user.lastName},</p>
-            <p>Welcome to our platform!</p>
-            <p>Your account has been created successfully.</p>
-            <p>Your password is: <strong>${user.plainPassword}</strong></p>
-           ${
-             user.role === "student" && !req.body.codeResponsable
-               ? `
-        <p>
-          Your code is: <strong>${user.codeResponsable}</strong>
-        </p>
-        `
-               : ""
-           }
-            <p>Thank you,</p>
-            <p>The Platform Team</p>
-          </body>
-        </html>`, // Email body
-      };
-
-      // Send the email
-      return transporter.sendMail(mailOptions);
-    });
-
-    // Wait for all emails to be sent
-    await Promise.all(emailPromises);
-
-    // Update corresponding enterprises with new user IDs
-    for (let i = 0; i < enterpriseIds.length; i++) {
-      const ent = await Enterprise.findByIdAndUpdate(
-        { _id: enterpriseIds[i] },
-        { $push: { users: data[i]._id } },
-        { new: true }
-      );
-    }
-    if (subjectsIds.length > 0) {
-      for (let i = 0; i < subjectsIds.length; i++) {
-        await Subject.findByIdAndUpdate(
-          { _id: subjectsIds[i] },
-          { $push: { instructors: data[i]._id } },
-          { new: true }
-        );
-      }
-    }
-
-    res.status(201).json({ data });
-  } catch (error) {
-    // console.error(error);
-    res
-      .status(500)
-      .json({ message: "Internal server error", error: error.message });
-  }
-};
-//----------------------------------------------------------------
-/**
- * Add new user to the system
- * @author Aziz guennichi
- * @param {Request} req - Express request object
- * @param {Response} res - Express response object
- * @param {NextFunction} next - Express next middleware function
- *  @throws {Error}  Handles any error occurred during execution.
- */
-exports.addOneUser = async (req, res, next) => {
-  const { firstName, lastName, email, role, enterprise, subjects } = req.body;
-  console.log(req.body)
-  const filesPaths = {};
-  try {
-    const files = req.files;
-    for (const key in files) {
-      filesPaths[key] = files[key].map((file) => file.path);
-    }
-    const userLogged = req.user;
-    let facilityId;
-    if(userLogged.role === "company-admin"){
-      if (!req.query.facilityId) {
-        deleteFiles(filesPaths)
-        return res.status(400).json({ message: "facilityId is required" });
-    };
-    const ownedFacilities = userLogged.ownedFacilities;
-     facilityId = req.query.facilityId
-    const matchsIds = ownedFacilities.find(
-      (facility) => facility._id.toString() === facilityId
-    );
-    if (!matchsIds) {
-      deleteFiles(filesPaths)
-      return res.status(400).json({
-          message: "facilityId does not match any of the user's facilities",
-      });
-    }
-    }else{
+ 
+    // If not company admin, set facilityId to user's facility field
+    } else {
       facilityId = userLogged.facility;
     }
 
@@ -672,15 +393,6 @@ exports.addOneUser = async (req, res, next) => {
         deleteFiles(filesPaths);
         return res.status(404).json({message:"Facility not found"});
       }
-    
-      // const enterprisee = await Enterprise.findById(enterprise);
-      // if (role !== "commercial" && !enterprisee) {
-      //   deleteFiles(filesPaths);
-      //   return res.status(404).json({
-      //     message: `The enterprise with ID ${enterprise} does not exist.`,
-      //   });
-      // }
-  
     
    
     if (subjects) {
@@ -741,7 +453,7 @@ exports.addOneUser = async (req, res, next) => {
       subjects: subjects,
       role,
       codeResponsable: req.body.codeResponsableb ? "" : code,
-      ...(role === "student" && { responsableType: "B2C" }) // Conditionally include responsableType field
+      ...(role === "student" ? { responsableType: "B2C" } : role === "responsable" && {responsableType:req.body.responsableType}) // Conditionally include responsableType field
     };
 
     const savedUser = await User.create(newUser);
@@ -775,14 +487,6 @@ exports.addOneUser = async (req, res, next) => {
     // Send the email
     await transporter.sendMail(mailOptions)
 
-    // Update corresponding enterprise with new user ID
-    // if (savedUser.role !== "commercial") {
-    //   const updatedEnterprise = await Enterprise.findByIdAndUpdate(
-    //     { _id: newUser.enterprise },
-    //     { $push: { users: savedUser._id } },
-    //     { new: true }
-    //   );
-    // }
     if(savedUser.role !== "commercial"){
       await Facility.findByIdAndUpdate(
         {_id:newUser.facility},
@@ -810,6 +514,7 @@ exports.addOneUser = async (req, res, next) => {
   }
 };
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-student-in-specific-responsable/:responsableId
+//! This function is Debricated
 /**
  * Adds one or multiple new students to a specific responsible user.
  * @author Aziz guennichi
@@ -819,7 +524,7 @@ exports.addOneUser = async (req, res, next) => {
  * @returns {Object} - The saved student objects.
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.addStudentInSpeceficResponsable = async (req, res, next) => {
+exports.addStudentInSpeceficResponsable = async (req, res) => {
   const filesPaths = {};
   try {
     const files = req.files;
@@ -832,7 +537,7 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
       if(!req.query.facilityId){
         deleteFiles(filesPaths)
         return res.status(400).json({message:"FacilityId is required"})
-      };
+      }
       const ownedFacilities = userLogged.ownedFacilities;
       facilityId = req.query.facilityId
       const matchsIds = ownedFacilities.find(
@@ -873,7 +578,7 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
       const { firstName, lastName, email } = student;
       console.log(index,student);
       // Generate a new hashed password and plain password for the student
-      const { hashedPassword, plainPassword } = generatePasswordHashed(8, 50);
+      const { plainPassword } = generatePasswordHashed(8, 50);
 
       // Create a new student object with relevant properties
       const newStudent = {
@@ -969,83 +674,146 @@ exports.addStudentInSpeceficResponsable = async (req, res, next) => {
   }
 };
 
-exports.addOneStudentInSpecificResponsable = async(req,res)=>{
-  const {firstName,lastName,email,phoneNumber} = req.body;
+/**
+* Adds a new student user to a specific responsible user
+* @author Med Aziz Guennichi
+* @param {Object} req - Express request object 
+* @param {Object} res - Express response object
+* @returns {Object} res - Express response object
+*/
+
+exports.addOneStudentInSpecificResponsable = async (req, res) => {
+
+  // Destructure user input
+  const {firstName, lastName, email, phoneNumber} = req.body;
+ 
+  // Destructure route params
   const {responsableId} = req.params;
+ 
+  // Initialize empty object to store file paths
   const filesPaths = {};
+ 
   try {
+ 
+    // Get uploaded files
     const files = req.files;
+ 
+    // Loop through files and store paths
     for(const key in files){
-      filesPaths[key] = files[key].map(file=>file.path);
+      filesPaths[key] = files[key].map(file => file.path);
     }
+ 
+    // Get currently logged in user
     const userLogged = req.user;
+ 
+    // Initialize facility ID variable
     let facilityId;
-    if(userLogged.role === "company-admin"){
-      if(!req.query.facilityId){
+ 
+    // If logged in user is company admin
+    if(userLogged.role === "company-admin") {
+ 
+      // Validate facility ID
+      if(!req.query.facilityId) {
         deleteFiles(filesPaths);
-        return res.status(400).json({message:"Please specify a facilityId"})
+        return res.status(400).json({message: "Please specify a facilityId"});
       }
+ 
+      // Get facilities owned by company admin
       const ownedFacilities = userLogged.ownedFacilities;
+ 
+      // Set facility ID
       facilityId = req.query.facilityId;
+ 
+      // Check if company admin owns specified facility  
       const matchsIds = ownedFacilities.find(
-        (facility)=>facility._id.toString() === facilityId
+        facility => facility._id.toString() === facilityId
       );
-      if(!matchsIds){
+ 
+      // If no match, return error
+      if(!matchsIds) {
         deleteFiles(filesPaths);
-        return res.status(403).json({message:"You are not allowed to add a student in this facility"});
+        return res.status(403).json({message: "You are not allowed to add a student in this facility"});
       }
-    }else {
+ 
+    // If regular user, set their facility ID  
+    } else {
       facilityId = userLogged.facility;
     }
-    // check for the dublicate email
-    if(cacheHas(email)){
+ 
+    // Check for duplicate email 
+    if(cacheHas(email)) {
       deleteFiles(filesPaths);
-      const response = {message:"dublicate inputs"};
+      const response = {message: "Duplicate input"};
       if(cacheHas(email)) response["email"] = email;
       return res.status(400).json(response);
     }
-    const isUserValid = userValidatorDefinedValues(undefined,firstName,lastName,email);
-    if(!isUserValid || !phoneNumber){
+ 
+    // Validate user input
+    const isUserValid = userValidatorDefinedValues(undefined, firstName, lastName, email);
+    
+    // Validate phone number
+    if(!isUserValid || !phoneNumber) {
       deleteFiles(filesPaths);
-      return res.status(400).json({message:"Please enter valid values for the fields"});
+      return res.status(400).json({message: "Please enter valid values for the fields"});
     }
+ 
+    // Get specified responsible user
     const responsable = await User.findById(responsableId);
-    if(!responsable){
-      return res.status(404).json({message:"The responsible does not exist"});
+ 
+    // Handle if responsible doesn't exist
+    if(!responsable) {
+      return res.status(404).json({message: "The responsible user does not exist"});
     }
-    // check for valid facility ID
+ 
+    // Get specified facility
     const facility = await Facility.findById(facilityId);
-    if(!facility){
+ 
+    // Handle if facility doesn't exist
+    if(!facility) {
       deleteFiles(filesPaths);
-      return res.status(404).json({message:"The facility does not exist"});
+      return res.status(404).json({message: "The facility does not exist"});
     }
+ 
+    // Create new student user object
     const newUser = {
       ...req.body,
-      role:"student",
-      phoneNumber:phoneNumber,
-      facility:facilityId,
-      responsable:responsable._id,
-      password:"",
-      plainPassword:"",
-      files:files && files["files"] && files["files"].map((file) => file.filename),
-      imageUrl:req.files && req.files.imageUrl
-      ? path.join(path.basename(req.files.imageUrl[0].filename))
-      : "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg",
+      role: "student", 
+      phoneNumber,
+      facility: facilityId,
+      responsable: responsable._id,
+      password: "",
+      plainPassword: "",
+      files: files && files["files"] && files["files"].map(file => file.filename),
+      imageUrl: req.files && req.files.imageUrl
+        ? path.join(path.basename(req.files.imageUrl[0].filename))
+        : "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg",
     }
+ 
+    // Save new user to db
     const savedUser = await User.create(newUser);
-    cacheUpdate("ADD",[{key:savedUser.email}]);
+ 
+    // Update cache
+    cacheUpdate("ADD", [{key: savedUser.email}]);
+ 
+    // Add student to facility users
     facility.users.push(savedUser._id);
+ 
+    // Save facility
     await facility.save();
+ 
+    // Add student to responsible user
     responsable.responsableFor.push(savedUser._id);
-
+ 
+    // Configure email transport
     const transporter = nodemailer.createTransport({
-      // Configure your email provider settings
       service: "Gmail",
       auth: {
         user: process.env.EMAIL_ADDRESS,
-        pass: process.env.EMAIL_PASS,
-      },
+        pass: process.env.EMAIL_PASS
+      }
     });
+ 
+    // Configure welcome email
     const mailOptions = {
       from: process.env.EMAIL_ADDRESS,
       to: savedUser.email,
@@ -1060,11 +828,23 @@ exports.addOneStudentInSpecificResponsable = async(req,res)=>{
           </body>
         </html>`, // Email body
     };
+
+    // Send the email
     await transporter.sendMail(mailOptions);
+
+    // save responsable
     await responsable.save();
+
+    // return response
     res.status(201).json(savedUser);
   } catch (error) {
+    // delete the files
+    deleteFiles(filesPaths);
+
+    // log the error
     console.log(error);
+
+    // return a 500 internal server error with a message
     res.status(400).json({message:"Internal Server Error"});
   }
 }
