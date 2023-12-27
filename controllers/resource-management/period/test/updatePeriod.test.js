@@ -9,7 +9,7 @@ describe('updatePeriodByCode method', () => {
   // Test case for updating an existing period
   it('should update an existing period and return success message', async () => {
     // Assuming you have a test period in your application database with a known code
-    const testPeriodCode = '194ed6eb-f5cd-4f52-ba5f-13370efd7cf5';
+    const testPeriodCode = '0d2761f6-cc5a-428d-8a2d-fb2c54b5a63c';
 
     // Assuming you have some update data
     const updateData = {

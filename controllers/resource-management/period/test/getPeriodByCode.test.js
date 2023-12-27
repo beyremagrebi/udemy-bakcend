@@ -10,7 +10,7 @@ const periodHelper = new PeriodHelper();
 describe('getOnePeriodByCode method', () => {
   // Test case for a valid period CODE
   it('should return the period document', async () => {
-    const testPeriodCode = '194ed6eb-f5cd-4f52-ba5f-13370efd7cf5';
+    const testPeriodCode = '0d2761f6-cc5a-428d-8a2d-fb2c54b5a63c';
 
     // Call the getOnePeriodByCode method
     const period = await periodHelper.getOnePeriodByCode(testPeriodCode);

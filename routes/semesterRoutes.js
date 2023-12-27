@@ -6,7 +6,7 @@ const verifyToken = require("../middlewares/guardAuth");
 router.post("/create-semester", verifyToken, createSemester);
 router.get("/all-semesters/:facilityId", verifyToken, getAllSemesters);
 router.get("/one-semester/:code", verifyToken, getOneSemester);
-router.get("/all-semesters-by-level/:levelCode", verifyToken, getAllSemestresByLevel);
+router.get("/all-semesters-by-level/:levelCode", getAllSemestresByLevel);
 router.get("/all-semester-by-period/:periodCode", verifyToken, getAllSemestresByPeriod);
 
 router.patch("/update-semester/:code", verifyToken, updateSemester);

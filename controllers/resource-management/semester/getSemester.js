@@ -32,7 +32,7 @@ exports.getAllSemesters = async (req, res) => {
 exports.getAllSemestresByLevel = async (req, res) => {
   const { levelCode } = req.params;
   try {
-    const semestres = await Level.findOne({ code: levelCode }).populate("semestres period");
+    const semestres = await Level.findOne({ code: levelCode }).populate("semestres periods");
     res.status(200).json(semestres);
   } catch (error) {
     console.log(error);

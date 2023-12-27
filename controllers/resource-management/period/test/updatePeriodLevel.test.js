@@ -9,7 +9,7 @@ describe('updatePeriodLevelByCode method', () => {
   // Test case for updating the level of an existing period
   it('should update the level of an existing period and return success message', async () => {
     // Assuming you have a test period in your application database with a known code
-    const testPeriodCode = '194ed6eb-f5cd-4f52-ba5f-13370efd7cf5';
+    const testPeriodCode = '0d2761f6-cc5a-428d-8a2d-fb2c54b5a63c';
 
     // Assuming you have a test new level code in your application database with a known code
     const testNewLevelCode = 'fdc33c2c-98e4-4f68-b825-cf2d04bc8bd1';
@@ -39,7 +39,7 @@ describe('updatePeriodLevelByCode method', () => {
   // Test case for updating the level with a non-existing new level
   it('should throw an error for updating the level with a non-existing new level', async () => {
     // Assuming you have a test period in your application database with a known code
-    const testPeriodCode = '194ed6eb-f5cd-4f52-ba5f-13370efd7cf5';
+    const testPeriodCode = '0d2761f6-cc5a-428d-8a2d-fb2c54b5a63c';
 
     // Assuming you have a non-existing new level code
     const nonExistingNewLevelCode = 'NON_EXISTING_NEW_LEVEL_CODE';
