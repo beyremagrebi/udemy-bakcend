@@ -123,7 +123,7 @@ exports.deleteLevelById = async (req, res) => {
 
     await removeLevelReferences(level._id); // Remove references
 
-    await Level.deleteOne({ _id: level._id });
+    await level.deleteOne({ _id: level._id });
 
     res.status(200).json({ message: "Level deleted successfully" });
   } catch (error) {
