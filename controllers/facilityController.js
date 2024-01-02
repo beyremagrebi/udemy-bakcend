@@ -107,6 +107,18 @@ exports.updateFacility = async(req,res) =>{
         res.status(500).json({message:error.message});
     }
 }
+async function deleteCascade(facility) {
+  await mongoose.model("Domaine").deleteMany({_id:{$in:facility.domaines}});
+  await mongoose.model("departement").deleteMany({_id:{$in:facility.departements}}),
+  await mongoose.model("Classe").deleteMany({ _id: { $in: facility.classes } }),
+  await mongoose.model("Level").deleteMany({ _id: { $in: facility.levels } }),
+  await mongoose.model("Module").deleteMany({ _id: { $in: facility.modules } }),
+  await mongoose.model("Salle").deleteMany({ _id: { $in: facility.salles } }),
+  await mongoose.model("speciality").deleteMany({ _id: { $in: facility.specialities } }),
+  await mongoose.model("Subject").deleteMany({ _id: { $in: facility.subjects } }),
+  await mongoose.model("Semester").deleteMany({_id:{$in:facility.semesters}}),
+  await mongoose.model("Period").deleteMany({_id:{$in:facility.periods}})
+}
 
 exports.deleteFacility = async(req,res) =>{
     const {facilityId} = req.params;
@@ -120,6 +132,7 @@ exports.deleteFacility = async(req,res) =>{
         await enterprise.save();
         await InvoicesConfig.findOneAndDelete(facility.invoicesConfigId);
         await facility.deleteOne();
+        await deleteCascade(facility);
         res.status(200).json({message:"Facility deleted successfully"});
     } catch (error) {
         res.status(500).json({message:error.message});

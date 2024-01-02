@@ -163,6 +163,7 @@ class PeriodHelper {
     const periods = await this.periodModel.find({ facility: facilityId }).populate("level classes subjects modules semestres");
     // For each period, fetch the speciality information associated with its level and update the period's level object
     for (const period of periods) {
+      if(!period.level) continue;
       const speciality = await this.getSpecialityWithDepartment(period.level.speciality);
       if (speciality) {
         period.level.speciality = speciality;

@@ -99,10 +99,7 @@ exports.deleteDomaine = async (req, res) => {
   
       // Remove the domaine from the facility's domaines array
       await Facility.updateOne({ _id: domaine.facilityId, "domaines": domaine._id },{ $pull: { "domaines": domaine._id } });
-  
-      // Unset the domaine field in all departements that reference the domaine
-      await Departement.updateMany({ domaine: domaine._id },{ $unset: { domaine: true } });
-  
+    
       // Delete the domaine
       await domaine.deleteOne();
   

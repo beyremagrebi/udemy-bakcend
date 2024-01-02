@@ -50,14 +50,14 @@ const facilitySchema = new mongoose.Schema({
   salles:[{type:mongoose.Types.ObjectId,ref:"Salle"}],
   specialities:[{type:mongoose.Types.ObjectId,ref:"speciality"}],
   subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
+  semesters:[{type:mongoose.Types.ObjectId,ref:"Semester"}],
+  periods:[{type:mongoose.Types.ObjectId,ref:"Period"}],
   //--------------------------------------------------------------End Resource Management
   invoicesConfigId: { type: mongoose.Types.ObjectId, ref: 'InvoicesConfig' }, // to delete
   factureIds: [{ type: mongoose.Types.ObjectId, ref: 'Facture' }],
   inscriptionIds: [{ type: mongoose.Types.ObjectId, ref: 'Inscription' }],
   devisIds: [{ type: mongoose.Types.ObjectId, ref: 'Devis'}],
-  enterpriseId:{type:mongoose.Types.ObjectId, ref:"Enterprise"},
-  semesters:[{type:mongoose.Types.ObjectId,ref:"Semester"}],
-  periods:[{type:mongoose.Types.ObjectId,ref:"Period"}]
+  enterpriseId:{type:mongoose.Types.ObjectId, ref:"Enterprise"}
 });
 
 const Facility = mongoose.model("Facility",facilitySchema,"facilities", { strict: false });
