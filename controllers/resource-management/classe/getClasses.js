@@ -62,9 +62,16 @@ exports.getClassesByFacilityId = async (req, res) => {
         path: "level",
         populate: [
           { path: "modules",populate:[{path:"subjects"}] },
+          
           { path: "subjects" }
         ],
-      }).populate("semester");
+      }).populate({
+        path:"semester",
+        populate:[
+          {path:"period"}
+        ]
+      })
+
       if(classe.level){
         const specialityAffecte = await Speciality.findById(classe.level.speciality).populate("departement");
         classe.level.speciality = specialityAffecte;

@@ -20,9 +20,6 @@ async function removeLevelReferences(levelId) {
     await Departement.updateMany({ levels: levelId }, { $pull: { levels: levelId } });
     await Speciality.updateMany({ levels: levelId }, { $pull: { levels: levelId } });
 
-    await _Module.updateMany({ level: levelId }, { $unset: { level: levelId } });
-    await Classe.updateMany({ level: levelId }, { $unset: { level: levelId } });
-
   } catch (error) {
     console.error("Error removing level references:", error);
     throw error;

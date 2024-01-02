@@ -19,5 +19,33 @@ const moduleSchema  = new mongoose.Schema({
     level:{type:mongoose.Types.ObjectId,ref:"Level"},
 });
 
+moduleSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
+  try {
+    await mongoose.model("Subject").deleteMany({ _id: { $in: this.subjects } });
+    next();
+  } catch (error) {
+    console.error(error);
+    next(error);
+  }
+});
+
+moduleSchema.pre("deleteMany", { document: false, query: true }, async function (next) {
+  try {
+    const subjectModel = mongoose.model("Subject");
+
+    const modules = await this.model.find(this.getQuery());
+
+    const subjectsIds = modules.reduce((ids, _module) => {
+      return ids.concat(_module.subjects.map(id => id));
+    }, []);
+
+    await subjectModel.deleteMany({ _id: { $in: subjectsIds.map(id => new mongoose.Types.ObjectId(id)) } });
+
+    next();
+  } catch (error) {
+    console.error(error);
+    next(error);
+  }
+});
 
 module.exports = mongoose.model("module", moduleSchema, "modules", { strict: false });
