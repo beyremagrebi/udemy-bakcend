@@ -1,11 +1,6 @@
 const Departement = require("../../../models/Departement");
-const Salle = require("../../../models/Salle");
 const Facility = require("../../../models/Facility");
 const Speciality = require("../../../models/Speciality");
-const Level = require("../../../models/Level");
-const Classe = require("../../../models/Classe");
-const _Module = require("../../../models/_Module");
-const Subject = require("../../../models/Subject");
 const Domaine = require("../../../models/Domaine");
 
 
@@ -19,12 +14,6 @@ async function removeDepartementReferences(id){
   try {
    await Domaine.updateMany({departements:id},{$pull:{departements:id}});
    await Facility.updateMany({departements:id},{$pull:{departements:id}});
-   await Speciality.updateMany({departmentId:id},{$unset:{departement:id}});
-   await Level.updateMany({departementId:id},{$unset:{departementId:id}});
-   await Salle.updateMany({departement:id},{$unset:{departement:id}});
-   await Classe.updateMany({departementId:id},{$unset:{departementId:id}});
-   await _Module.updateMany({departementId:id},{$unset:{departementId:id}});
-   await Subject.updateMany({departements:id},{$pull:{departements:id}});
   } catch (error) {
     console.error("Error removing departement references:", error);
     throw error;

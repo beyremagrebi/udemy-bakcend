@@ -1,6 +1,7 @@
 const _Module = require("../../../models/_Module");
 const Facility = require("../../../models/Facility");
 const Speciality = require("../../../models/Speciality");
+const Period = require("../../../models/Period");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-module/:enterpriseId
@@ -26,6 +27,8 @@ exports.getAllModules = async (req, res) => {
           }
           const specialiteAffecte = await Speciality.findById(_module.level.speciality).populate("departement");
           _module.level.speciality = specialiteAffecte;
+          const periodAffecter = await Period.findById(_module.semester.period);
+          _module.semester.period = periodAffecter;
       }
       // Return modules as a JSON response
       return res.status(200).json({ modules });

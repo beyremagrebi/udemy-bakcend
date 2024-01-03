@@ -1,9 +1,7 @@
 const Speciality = require("../../../models/Speciality.js");
 const Departement = require('../../../models/Departement.js')
-const Classe = require('../../../models/Classe.js');
 const Facility = require("../../../models/Facility.js");
 const Level = require("../../../models/Level.js");
-const Subject = require("../../../models/Subject.js");
 
 
 
@@ -17,11 +15,8 @@ const Subject = require("../../../models/Subject.js");
  */
 async function removeSpecialityReferences(specialitiId){
   try {
-    await Level.updateMany({specility:specialitiId},{$unset:{specility:specialitiId}});
     await Departement.updateMany({specialities:specialitiId},{$pull:{specialities:specialitiId}});
-    await Classe.updateMany({specialitie:specialitiId},{$unset:{specialitie:specialitiId}});
     await Facility.updateMany({specialities:specialitiId},{$pull:{specialities:specialitiId}});
-    await Subject.updateMany({specialities:specialitiId},{$pull:{specialities:specialitiId}});
   } catch (error) {
     console.error("Error removing speciality references:", error);
     throw error;
