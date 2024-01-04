@@ -179,6 +179,7 @@ const updateLicence = async (req, res, next) => {
         }
         
         licence.activePeriods = activePeriods;
+        changesLog.push({ timestamp: Math.floor(Date.now() / 1000), action, description: `Création d'une nouvelle période active de ${localeFrenchDate(payload.startAt)} à ${localeFrenchDate(payload.endAt)}` });
 
       } else if (action === 'ALTER_PERIOD') {
         if (guard07) {
@@ -236,8 +237,8 @@ const updateLicence = async (req, res, next) => {
     }
     licence.history.push(...changesLog);
     const updated = await licence.save();
-    return res.status(200).json({ message: 'Mise à jour de la licence réussie.', updated, changesLog });
-    
+    return res.status(200).json({ message: 'Mise à jour de la licence réussie.', updated });
+
   } catch (error) {
     console.log(error.message);
     res.status(500).json({ message: "Internal server error" });
