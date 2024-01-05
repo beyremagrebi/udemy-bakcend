@@ -181,10 +181,74 @@ class PlanningHelper {
     }
   }
 
+  /**
+   * Asynchronous function to update a planning document by its ID.
+   * 1. Calls the `getOnePlaningGlobal` helper function to retrieve the planning document by its ID.
+   * 2. Updates the planning document with the provided updated data using the `updateOne` method.
+   * 3. Returns an object indicating the success status, HTTP status code, and a success message.
+   * @author Med Aziz Guennichi
+   * @param {string} planingId - The ID of the planning document to update.
+   * @param {Object} updatedData - The updated data to apply to the planning document.
+   * @returns {Promise<Object>} - A Promise that resolves to an object indicating the success status, HTTP status code, and a success message.
+   */
   async updatePlaning(planingId, updatedData) {
-      const planing = await this.getOnePlaningGlobal(planingId, false);
-      await planing.updateOne({ $set: updatedData }, { new: true });
-      return {success:true,status:200,message:"Planing updated successfully"};
+    // Calls the helper function to retrieve the planning document by its ID
+    const planing = await this.getOnePlaningGlobal(planingId, false);
+
+    // Updates the planning document with the provided updated data using the updateOne method
+    await planing.updateOne({ $set: updatedData }, { new: true });
+
+    // Returns an object indicating the success status, HTTP status code, and a success message
+    return { success: true, status: 200, message: "Planing updated successfully" };
+  }
+
+  /**
+   * Asynchronous function to delete a planning document by its ID.
+   * 1. Calls the `getOnePlaningGlobal` helper function to retrieve the planning document by its ID.
+   * 2. Calls the `deletePlaningReference` helper function to remove references to the planning document.
+   * 3. Deletes the planning document using the `deleteOne` method.
+   * 4. Returns an object indicating the success status, HTTP status code, and a success message.
+   * @author Med Aziz Guennichi
+   * @param {string} planingId - The ID of the planning document to delete.
+   * @returns {Promise<Object>} - A Promise that resolves to an object indicating the success status, HTTP status code, and a success message.
+   */
+  async deletePlaning(planingId) {
+    // Calls the helper function to retrieve the planning document by its ID
+    const planing = await this.getOnePlaningGlobal(planingId, false);
+
+    // Calls the helper function to remove references to the planning document
+    await this.deletePlaningReference(planing);
+
+    // Deletes the planning document using the deleteOne method
+    await planing.deleteOne();
+
+    // Returns an object indicating the success status, HTTP status code, and a success message
+    return { success: true, status: 200, message: "Planing deleted successfully" };
+  }
+
+  /**
+   * Asynchronous function to remove references to a planning document.
+   * 1. Calls the `getFacility` helper function to retrieve the facility associated with the planning document.
+   * 2. Removes the planning document ID from the facility's planings array and saves the facility.
+   * 3. Retrieves the class associated with the planning document.
+   * 4. Removes the planning document ID from the class's planings array and saves the class.
+   * @author Med Aziz Guennichi
+   * @param {Object} planing - The planning document to remove references for.
+   */
+  async deletePlaningReference(planing) {
+    // Calls the helper function to retrieve the facility associated with the planning document
+    const facility = await this.getFacility(planing.facility);
+
+    // Removes the planning document ID from the facility's planings array and saves the facility
+    facility.planings.pull(planing._id);
+    await facility.save();
+
+    // Retrieves the class associated with the planning document
+    const classe = await this.classeModel.findById(planing.classe);
+
+    // Removes the planning document ID from the class's planings array and saves the class
+    classe.planings.pull(planing._id);
+    await classe.save();
   }
 
 }

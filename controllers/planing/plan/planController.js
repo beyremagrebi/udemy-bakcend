@@ -73,14 +73,57 @@ exports.getOnePlaning = async (req, res) => {
   }
 };
 
-exports.updatePlaning = async (req,res) => {
+/**
+ * ------------------------------------------------------------------------------------------------------------------------- PATCH /update-planing/:planingId
+ * Controller function to handle the update of a planning document by its ID.
+ * 1. Attempts to update the planning document based on the provided planing ID and updated data using the `updatePlaning` helper function.
+ * 2. If successful, sends a JSON response with a success message and the corresponding HTTP status code.
+ * 3. If an error occurs during the process, logs the error, and sends a JSON response with an error message and the corresponding HTTP status code.
+ * @author Med Aziz Guennichi
+ * @param {Object} req - The Express request object.
+ * @param {Object} res - The Express response object.
+ */
+exports.updatePlaning = async (req, res) => {
   try {
+    // Extracts the planing ID from the request parameters
     const { planingId } = req.params;
 
-    const result = await planningHelper.updatePlaning(planingId,req.body);
+    // Calls the helper function to update the planning document by its ID with the provided updated data
+    const result = await planningHelper.updatePlaning(planingId, req.body);
+
+    // Sends a JSON response with a success message and the corresponding HTTP status code
     res.status(result.status).json({ message: result.message });
   } catch (error) {
+    // Logs errors and sends a JSON response with an error message and the corresponding HTTP status code
     console.log(error);
     res.status(error.status || 500).json({ message: error.message || "Internal Server Error" });
   }
-}
+};
+
+/**
+ * ------------------------------------------------------------------------------------------------------------------------- DELETE /delete-planing/:planingId
+ * Controller function to handle the deletion of a planning document by its ID.
+ * 1. Attempts to delete the planning document based on the provided planing ID using the `deletePlaning` helper function.
+ * 2. If successful, sends a JSON response with a success message and the corresponding HTTP status code.
+ * 3. If an error occurs during the process, logs the error, and sends a JSON response with an error message and the corresponding HTTP status code.
+ * @author Med Aziz Guennichi
+ * @param {Object} req - The Express request object.
+ * @param {Object} res - The Express response object.
+ */
+exports.deletePlaning = async (req, res) => {
+  try {
+    // Extracts the planing ID from the request parameters
+    const { planingId } = req.params;
+
+    // Calls the helper function to delete the planning document by its ID
+    const result = await planningHelper.deletePlaning(planingId);
+
+    // Sends a JSON response with a success message and the corresponding HTTP status code
+    res.status(result.status).json({ message: result.message });
+  } catch (error) {
+    // Logs errors and sends a JSON response with an error message and the corresponding HTTP status code
+    console.log(error);
+    res.status(error.status || 500).json({ message: error.message || "Internal Server Error" });
+  }
+};
+
