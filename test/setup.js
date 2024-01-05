@@ -9,6 +9,7 @@ const Subject = require('../models/Subject');
 const _Module = require('../models/_Module');
 const Semester = require('../models/Semester');
 const Departement = require('../models/Departement');
+const Planing = require("../models/planing/Planing");
 
 // Connect to the actual application database in a testing environment
 beforeAll(async () => {
@@ -22,7 +23,7 @@ beforeAll(async () => {
   mongoose.model('Module', _Module.schema);
   mongoose.model('Semester', Semester.schema);
   mongoose.model('Departement', Departement.schema);
-
+  mongoose.model("Planing",Planing.schema);
 });
 
 // Close the database connection after all tests

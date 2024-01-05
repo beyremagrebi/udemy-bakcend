@@ -46,7 +46,6 @@ class PlanningHelper {
       return { success: true, status: 201, data: savedPlaning };
     } catch (error) {
       // Log errors, and return an object with failure status, HTTP status code, and error message
-      console.error(error);
       return { success: false, status: error.status || 500, message: error.message || "Internal Server Error" };
     }
   }
