@@ -20,6 +20,7 @@ exports.addPlanning = async (req, res) => {
   // Send a response with the appropriate status code and either the saved planning data or an error message
   res.status(result.status).json(result.success ? result.data : { message: result.message });
 };
+
 /**
  * ------------------------------------------------------------------------------------------------------------------------- GET /all-planings/:facilityId
  * Controller function to retrieve all planings associated with a facility.
@@ -42,6 +43,33 @@ exports.getAllPlanings = async (req, res) => {
     // Log errors and send a 500 Internal Server Error response
     console.log(error);
     res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+/**
+ * ------------------------------------------------------------------------------------------------------------------------- GET /planing/:planingId
+ * Controller function to handle the retrieval of a single planning document by its ID.
+ * 1. Attempts to retrieve a planning document based on the provided planing ID using the `getOnePlaning` helper function.
+ * 2. If successful, sends a JSON response with the retrieved planning data and the corresponding HTTP status code.
+ * 3. If an error occurs during the process, logs the error, and sends a JSON response with an error message and the corresponding HTTP status code.
+ * @author Med Aziz Guennichi
+ * @param {Object} req - The Express request object.
+ * @param {Object} res - The Express response object.
+ */
+exports.getOnePlaning = async (req, res) => {
+  try {
+    // Extracts the planing ID from the request parameters
+    const { planingId } = req.params;
+
+    // Calls the helper function to retrieve the planning document by its ID
+    const result = await planningHelper.getOnePlaning(planingId);
+
+    // Sends a JSON response with the retrieved planning data and the corresponding HTTP status code
+    res.status(result.status).json(result.data);
+  } catch (error) {
+    // Logs errors, and sends a JSON response with an error message and the corresponding HTTP status code
+    console.log(error);
+    res.status(error.status || 500).json({ message: error.message || "Internal Server Error" });
   }
 };
 

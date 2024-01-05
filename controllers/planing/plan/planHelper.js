@@ -154,6 +154,30 @@ class PlanningHelper {
     // Returns the found facility
     return facility;
   }
+
+  /**
+   * Asynchronous function to retrieve a single planning document by its ID.
+   * 1. Finds a planning document based on the provided planing ID.
+   * 2. Throws an error with status code 404 if the planning document is not found.
+   * 3. Returns the found planning document.
+   * @author Med Aziz Guennichi
+   * @param {string} planingId - The ID of the planning document to retrieve.
+   * @returns {Promise<Object>} - A Promise that resolves to the found planning document.
+   * @throws {Object} - Throws an error with status code 404 if the planning document is not found.
+   */
+  async getOnePlaning(planingId) {
+    // Finds a planning document based on the provided planing ID
+    const planing = await this.planingModel.findById(planingId).populate("classe");
+
+    // Throws an error with status code 404 if the planning document is not found
+    if (!planing) {
+      throw { success: false, status: 404, message: "Planning not found" };
+    }
+
+    // Returns the found planning document
+    return { success: true, status: 200, data: planing };
+  }
+
 }
 
 module.exports = PlanningHelper;
