@@ -1,0 +1,31 @@
+const { model, Schema, Types } = require("mongoose");
+
+// Define a Mongoose schema for representing plans
+const planSchema = new Schema({
+  // Reference to the associated class for the plan
+  classe: { type: Types.ObjectId, ref: "Classe", required: true },
+
+  // Start date of the plan
+  startDate: { type: Date, required: true },
+
+  // End date of the plan
+  endDate: { type: Date, required: true },
+
+  // Days of the week when the plan is scheduled
+  days: [{ type: String, enum: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"] }],
+
+  // Start time of the plan
+  startTime: { type: String, required: true },
+
+  // End time of the plan
+  endTime: { type: String, required: true },
+
+  // Array of session references associated with the plan
+  sessions: [{ type: Types.ObjectId, ref: "Session" }]
+});
+
+// Create a Mongoose model for the Planing schema
+const Planing = model("Planing", planSchema);
+
+// Export the Planing model for use in other files
+module.exports = Planing;
