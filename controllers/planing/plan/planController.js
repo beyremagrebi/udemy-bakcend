@@ -73,3 +73,14 @@ exports.getOnePlaning = async (req, res) => {
   }
 };
 
+exports.updatePlaning = async (req,res) => {
+  try {
+    const { planingId } = req.params;
+
+    const result = await planningHelper.updatePlaning(planingId,req.body);
+    res.status(result.status).json({ message: result.message });
+  } catch (error) {
+    console.log(error);
+    res.status(error.status || 500).json({ message: error.message || "Internal Server Error" });
+  }
+}

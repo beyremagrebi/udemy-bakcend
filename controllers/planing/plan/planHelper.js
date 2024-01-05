@@ -15,6 +15,12 @@ class PlanningHelper {
     this.classeModel = Classe;
     this.planingModel = Planing;
     this.facilityModel = Facility;
+
+    this.getOnePlaningGlobal = async function (planingId, populated) {
+      const planing = await this.planingModel.findById(planingId);
+      if (!planing) throw { success: false, status: 404, message: "Planning not found" };
+      return populated ? await planing.populate("classe") : planing;
+    };
   }
 
   /**
@@ -166,16 +172,19 @@ class PlanningHelper {
    * @throws {Object} - Throws an error with status code 404 if the planning document is not found.
    */
   async getOnePlaning(planingId) {
-    // Finds a planning document based on the provided planing ID
-    const planing = await this.planingModel.findById(planingId).populate("classe");
-
-    // Throws an error with status code 404 if the planning document is not found
-    if (!planing) {
-      throw { success: false, status: 404, message: "Planning not found" };
+    try {
+      const planing = await this.getOnePlaningGlobal(planingId, true);
+      return { success: true, status: 200, data: planing };
+    } catch (error) {
+      // Handle the error thrown by getOnePlaningg
+      return { success: false, status: 404, message: error.message || "Planning not found" };
     }
+  }
 
-    // Returns the found planning document
-    return { success: true, status: 200, data: planing };
+  async updatePlaning(planingId, updatedData) {
+      const planing = await this.getOnePlaningGlobal(planingId, false);
+      await planing.updateOne({ $set: updatedData }, { new: true });
+      return {success:true,status:200,message:"Planing updated successfully"};
   }
 
 }
