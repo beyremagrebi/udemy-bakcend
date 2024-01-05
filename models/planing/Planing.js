@@ -21,11 +21,13 @@ const planSchema = new Schema({
   endTime: { type: String, required: true },
 
   // Array of session references associated with the plan
-  sessions: [{ type: Types.ObjectId, ref: "Session" }]
+  sessions: [{ type: Types.ObjectId, ref: "Session" }],
+
+  // Reference to the associated facility for the plan
+  facility:{type:Types.ObjectId,ref:"Facility"}
 });
 
 // Create a Mongoose model for the Planing schema
 const Planing = model("Planing", planSchema);
 
-// Export the Planing model for use in other files
 module.exports = Planing;

@@ -1,26 +1,29 @@
 const Classe = require("../../../models/Classe");
 const Planing = require("../../../models/planing/Planing");
+const Facility = require("../../../models/Facility");
 
 /**
  * Helper class for managing operations related to planning.
+ * @class
  */
 class PlanningHelper {
   /**
    * Constructor for the PlanningHelper class.
-   * Initializes the classeModel and planingModel properties.
+   * Initializes the classeModel, planingModel, and facilityModel properties.
    */
   constructor() {
     this.classeModel = Classe;
     this.planingModel = Planing;
+    this.facilityModel = Facility;
   }
 
   /**
    * Asynchronous function to add a planning to a class.
-   * @author Med Aziz Guennichi
-   * 1. Finds the class based on the provided class code.
-   * 2. Creates and saves a new planning document for the class.
+   * 1. Tries to find the class based on the provided class code.
+   * 2. If the class is found, creates and saves a new planning document for the class.
    * 3. Returns an object with success status, HTTP status code, and either the saved planning data or an error message.
-   *
+   * 4. If an error occurs during the process, logs the error, and returns an object with failure status, HTTP status code, and error message.
+   * @author Med Aziz Guennichi
    * @param {string} classeCode - The code of the class to which the planning is added.
    * @param {Object} planningData - The data for the new planning document.
    * @returns {Promise<Object>} - A Promise that resolves to an object containing the success status, HTTP status code, and either the saved planning data or an error message.
@@ -42,13 +45,16 @@ class PlanningHelper {
     }
   }
 
+
   /**
    * Asynchronous function to find a class based on its code.
-   * @author Med Aziz Guennichi
+   *
    * 1. Finds a class based on the provided class code.
    * 2. Throws an error with status code 404 if the class is not found.
    * 3. Returns the found class.
    *
+   * @private
+   * @author Med Aziz Guennichi
    * @param {string} classeCode - The code of the class to find.
    * @returns {Promise<Object>} - A Promise that resolves to the found class.
    * @throws {Object} - Throws an error with status code 404 if the class is not found.
@@ -66,23 +72,30 @@ class PlanningHelper {
     return classe;
   }
 
+
   /**
    * Asynchronous function to create and save a new planning document for a class.
    * @author Med Aziz Guennichi
-   * 1. Creates a new planning document with the provided planning data and the class ID.
-   * 2. Saves the new planning document.
-   * 3. Adds the ID of the saved planning document to the class's planings array and saves the class.
-   * 4. Returns the saved planning document.
-   *
+   * @private
+   * 1. Finds the facility with the provided class's facility ID.
+   * 2. Creates a new planning document with the provided planning data, class ID, and facility ID.
+   * 3. Saves the new planning document.
+   * 4. Adds the ID of the saved planning document to the class's planings array and saves the class.
+   * 5. Adds the ID of the saved planning document to the facility's planings array and saves the facility.
+   * 6. Returns the saved planning document.
    * @param {Object} classe - The class for which the planning is created.
    * @param {Object} planningData - The data for the new planning document.
    * @returns {Promise<Object>} - A Promise that resolves to the saved planning document.
    */
   async createAndSavePlanning(classe, planningData) {
-    // Creates a new planning document with the provided planning data and the class ID
+    // Find the facility with the provided class's facility ID
+    const findFacility = await this.getFacility(classe.facilityId);
+
+    // Creates a new planning document with the provided planning data, class ID, and facility ID
     const planing = new this.planingModel({
       ...planningData,
       classe: classe._id,
+      facility: findFacility._id,
     });
 
     // Saves the new planning document
@@ -92,8 +105,55 @@ class PlanningHelper {
     classe.planings.push(savedPlaning._id);
     await classe.save();
 
+    // Adds the ID of the saved planning document to the facility's planings array and saves the facility
+    findFacility.planings.push(savedPlaning._id);
+    await findFacility.save();
+
     // Returns the saved planning document
     return savedPlaning;
   }
+
+  /**
+   * @author Med Aziz Guennichi
+   * Asynchronous function to retrieve all planings associated with a facility.
+   * 1. Finds all planings with the specified facility ID.
+   * 2. Populates the "classe" and "sessions" fields for each planning.
+   * 3. Returns an array containing all the retrieved planings.
+   *
+   * @param {string} facilityId - The ID of the facility to retrieve planings for.
+   * @returns {Promise<Array>} - A Promise that resolves to an array containing all the retrieved planings.
+   */
+  async getAllPlanings(facilityId) {
+    // Finds all planings with the specified facility ID
+    const planings = await this.planingModel.find({ facility: facilityId }).populate("classe");
+
+    // Returns an array containing all the retrieved planings
+    return planings;
+  }
+
+  /**
+  * @private
+  * @author Med Aziz Guennichi 
+  * Asynchronous function to retrieve a facility by its ID.
+  * 1. Finds a facility based on the provided facility ID.
+  * 2. Throws an error with status code 404 if the facility is not found.
+  * 3. Returns the found facility.
+  * @param {string} facilityId - The ID of the facility to retrieve.
+  * @returns {Promise<Object>} - A Promise that resolves to the found facility.
+  * @throws {Object} - Throws an error with status code 404 if the facility is not found.
+  */
+  async getFacility(facilityId) {
+    // Finds a facility based on the provided facility ID
+    const facility = await this.facilityModel.findById(facilityId);
+
+    // Throws an error with status code 404 if the facility is not found
+    if (!facility) {
+      throw { status: 404, message: "Facility not found" };
+    }
+
+    // Returns the found facility
+    return facility;
+  }
 }
+
 module.exports = PlanningHelper;
