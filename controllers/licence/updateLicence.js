@@ -3,6 +3,12 @@ const Licence = require('../../models/Licence');
 
 const updateLicence = async (req, res, next) => {
   try {
+
+    if (req.user.role !== 'super-admin' && req.user.role !== 'commercial') {
+      return res.status(401).json({ message: "you are unauthorized!" });
+    }
+
+    
     const id = req.params.id;
     
     // guard 00 - invalid mongodb id
@@ -236,8 +242,8 @@ const updateLicence = async (req, res, next) => {
       }
     }
     licence.history.push(...changesLog);
-    const updated = await licence.save();
-    return res.status(200).json({ message: 'Mise à jour de la licence réussie.', updated });
+    const updated = (await licence.save()).toJSON();
+    return res.status(200).json({ message: 'Mise à jour de la licence réussie.', updated: {...updated, history: updated.history?.reverse() } });
 
   } catch (error) {
     console.log(error.message);

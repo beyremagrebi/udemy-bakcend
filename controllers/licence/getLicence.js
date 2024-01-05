@@ -3,10 +3,19 @@ const LicenceModel = require('../../models/Licence');
 
 const getLicenceById = async (req, res, next) => {
   try {
+
+    if (req.user.role !== 'super-admin' && req.user.role !== 'commercial') {
+      return res.status(401).json({ message: "you are unauthorized!" });
+    }
+
     const id = req.params.id;
 
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: "invalid licence id" });
+    }
+    
+    if (req.user.role !== 'super-admin' && req.user.role !== 'commercial') {
+      return res.status(401).json({ message: "you are unauthorized!" });
     }
 
     const licence = await LicenceModel.findById(id);
@@ -25,7 +34,7 @@ const getLicenceById = async (req, res, next) => {
     // }
     
 
-    return res.status(200).json(licence_doc);
+    return res.status(200).json({ ...licence_doc, history: licence_doc.history?.reverse() });
 
   } catch (error) {
     console.log(error.message);
@@ -35,12 +44,17 @@ const getLicenceById = async (req, res, next) => {
 
 const getLicenceByEnterpriseId = async (req, res, next) => {
   try {
+
+    if (req.user.role !== 'super-admin' && req.user.role !== 'commercial') {
+      return res.status(401).json({ message: "you are unauthorized!" });
+    }
+
     const id = req.params.enterpriseId;
 
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: `l'identifiant d'entreprise donné: ${id} pas valid` });
     }
-
+    console.debug(req.user);
     const licence = await LicenceModel.findOne({ enterpriseId: id });
 
     if (!licence) {
@@ -57,7 +71,7 @@ const getLicenceByEnterpriseId = async (req, res, next) => {
     } */
     
 
-    return res.status(200).json(licence_doc);
+    return res.status(200).json({ ...licence_doc, history: licence_doc.history?.reverse() });
 
   } catch (error) {
     console.log(error.message);
