@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-
+const Period = require("../../../models/Period");
 const Subject = require("../../../models/Subject.js");
 
 const Facility = require("../../../models/Facility.js");
@@ -38,25 +38,21 @@ exports.getSubjectById = async (req, res) => {
   
   //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-subjects/:enterpriseId
   exports.getFacilitySubjects = async (req, res) => {
-    
     const {facilityId} = req.params;
-  
-    
     try {
-  
       // (todo : authorization part...)
-  
       if(!mongoose.isValidObjectId(facilityId) || !(await Facility.findById(facilityId))) {
         // if the sent id is not valid or if it does not exist in our documents of entreprises...
         return res.status(400).json({message: 'invalid facility id'});
       }
-  
       const matieres = await Subject.find({ facilityId }).populate("level module semester");
       for(const matier of matieres){
         let specialityAffecte;
         if(matier.level){
           specialityAffecte = await Speciality.findById(matier.level.speciality).populate("departement");
           matier.level.speciality = specialityAffecte;
+          const periodAffecter = await Period.findById(matier.semester.period);
+          matier.semester.period = periodAffecter;
         } else if(matier.module) {
           const levelAffecte = await Level.findById(matier.module.level).populate("speciality");
           specialityAffecte = await Speciality.findById(levelAffecte.speciality).populate("departement");
@@ -67,16 +63,12 @@ exports.getSubjectById = async (req, res) => {
         }
       }
       res.status(200).json(matieres);
-  
     } catch (error) {
-  
       console.log(error.message);
       res.status(500).json({
         message: error.message,
       });
-    
     }
-  
   };
   
   exports.getUsersSubjects = async (req, res) => {
