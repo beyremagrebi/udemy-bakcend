@@ -14,6 +14,7 @@ const classeSchema = new mongoose.Schema({
   year:{type:String},
   startDate:{type:Date},
   endDate:{type:Date},
+  planings:[{type:mongoose.Types.ObjectId,ref:"Classe"}]
 });
 
 module.exports = mongoose.model("Classe", classeSchema, "classes", { strict: false });

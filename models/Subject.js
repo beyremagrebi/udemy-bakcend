@@ -16,7 +16,7 @@ const subjectSchema = new mongoose.Schema({
   lessons: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'lesson'
-  }], // TODO : will be deleted or not ?
+  }],
 });
 
 module.exports = mongoose.model("Subject", subjectSchema, "subjects", {

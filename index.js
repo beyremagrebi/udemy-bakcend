@@ -2,7 +2,6 @@ const express = require("express");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 const swaggerUi = require("swagger-ui-express");
-const ErrorHandler = require("./middlewares/error");
 const path = require("path");
 require("dotenv").config();
 const entrepriseRoutes = require("./routes/enterpriseRoutes.js");
@@ -36,6 +35,7 @@ const semesterRoutes = require("./routes/semesterRoutes");
 const licenceRoutes = require('./routes/licenceRoutes');
 const plainRoutes = require("./routes/planRoutes");
 const periodRoutes = require("./routes/periodRoutes.js");
+const planingRoutes = require("./routes/planing/planingRoutes.js");
 
 const app = express();
 
@@ -118,6 +118,7 @@ app.use(invoicesRoutes); //-----------------------------------------------------
 app.use(facilityRoute);
 app.use(lessonRoute);
 app.use(licenceRoutes); //------------------------------------------------------------------- INVOICES ROUTES
+app.use(planingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
