@@ -12,6 +12,7 @@ const licenceSchema = new Schema({
   remainingDataSizeMb : { type: Number, max: Number.MAX_SAFE_INTEGER, default: 5120 }, // MB mega bytes and not mega bits ( default 5GB = 5120MB )
   remainingUser: { type: Number, default: 100 }, // number of user allowed
   support : { type: Boolean, default: false },
+  history: [{ timestamp: Number, description: { type: String, maxLength: 10_000 }, action: { type: String, maxLength: 50 }}],
   enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }
 }, { timestamps: true });
 
