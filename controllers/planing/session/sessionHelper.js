@@ -97,6 +97,16 @@ class SessionHelper {
     planing.sessions.push(session._id);
     await planing.save();
   }
+  async getSessions(req, res) {
+    const { planId } = req.params;
+    try {
+      const sessions = await this.sessionModel.find({planing:planId}).populate("planing");
+      res.status(200).json(sessions);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  }
 }
 
 module.exports = SessionHelper;

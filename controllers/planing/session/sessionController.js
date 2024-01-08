@@ -21,3 +21,13 @@ exports.addSession = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
+
+exports.getAllSessions = async (req, res) => {
+  try {
+    await sessionHelper.getSessions(req, res);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: "Internal Server Error" })
+  }
+}

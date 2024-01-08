@@ -36,14 +36,14 @@ const sessionSchema = new Schema({
   // Array of groups with associated details
   groups: [
     {
-      _id:false,
+      _id: false,
       // Details for the first group
       groupOne: {
         _id: false,
         subject: { type: Types.ObjectId, ref: "Subject" },
         subjectType: { type: String, enum: ["TD", "Cour", "TP", "CI"] },
         salleType: { type: String, enum: ["Presentiel", "En ligne"] },
-        salle: { type: Types.ObjectId,ref:"salle" },
+        salle: { type: Types.ObjectId, ref: "salle" },
         salleLink: { type: String },
         instructor: { type: Types.ObjectId }
       },
@@ -77,7 +77,10 @@ const sessionSchema = new Schema({
   salleLink: { type: String },
 
   // Reference to the instructor for the session
-  instructor: { type: Types.ObjectId }
+  instructor: { type: Types.ObjectId, ref: "User" },
+
+  // Reference to the Planing for the session
+  planing: { type: Types.ObjectId, ref: "Planing" }
 });
 
 // Create a Mongoose model for the Session schema
