@@ -97,22 +97,64 @@ class SessionHelper {
     planing.sessions.push(session._id);
     await planing.save();
   }
+  /**
+  * Asynchronous function to retrieve all sessions associated with a planing document.
+  *
+  * @author Med Aziz Guennichi
+  * @param {Object} req - The Express request object.
+  * @param {Object} res - The Express response object.
+  */
   async getSessions(req, res) {
     const { planId } = req.params;
     try {
+      // Finds all sessions associated with the specified planing document and populates the "planing" field
       const sessions = await this.sessionModel.find({ planing: planId }).populate("planing");
+
+      // Sends a JSON response with a 200 status and the retrieved sessions
       res.status(200).json(sessions);
     } catch (error) {
+      // Logs errors and sends a JSON response with a 500 status and an "Internal Server Error" message
       console.error(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
   }
+
+  /**
+   * Asynchronous function to retrieve details of a specific session.
+   *
+   * @author Med Aziz Guennichi
+   * @param {Object} req - The Express request object.
+   * @param {Object} res - The Express response object.
+   */
   async getOneSession(req, res) {
     const { sessionId } = req.params;
     try {
+      // Finds the session with the specified ID and populates the "planing" field
       const session = await this.sessionModel.findById(sessionId).populate("planing");
+
+      // Sends a JSON response with a 200 status and the retrieved session
       res.status(200).json(session);
     } catch (error) {
+      // Logs errors and sends a JSON response with a 500 status and an "Internal Server Error" message
+      console.error(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  }
+  async _getSession(sessionId) {
+    return await this.sessionModel.findById(sessionId);
+  }
+  async updateSession(req, res) {
+    const { sessionId } = req.params;
+    const { sessionData } = req.body;
+    try {
+      // Finds the session with the specified ID and updates its data
+      const session = await this._getSession(sessionId);
+      session.set(sessionData);
+      await session.save();
+      // Sends a JSON response with a 200 status and the updated session
+      res.status(200).json(session);
+    } catch (error) {
+      // Logs errors and sends a JSON response with a 500 status and an "Internal Server Error" message
       console.error(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
