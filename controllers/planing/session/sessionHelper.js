@@ -140,17 +140,16 @@ class SessionHelper {
       res.status(500).json({ message: "Internal Server Error" });
     }
   }
-  async _getSession(sessionId) {
-    return await this.sessionModel.findById(sessionId);
+  async _updateSession(sessionId, sessionData) {
+    const session = await this.sessionModel.findByIdAndUpdate(sessionId, { $set: sessionData }, { new: true });
+    return session;
   }
   async updateSession(req, res) {
     const { sessionId } = req.params;
-    const { sessionData } = req.body;
+    const sessionData = req.body;
     try {
       // Finds the session with the specified ID and updates its data
-      const session = await this._getSession(sessionId);
-      session.set(sessionData);
-      await session.save();
+      const session = await this._updateSession(sessionId, sessionData);
       // Sends a JSON response with a 200 status and the updated session
       res.status(200).json(session);
     } catch (error) {
