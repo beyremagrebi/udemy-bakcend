@@ -89,7 +89,7 @@ class SessionHelper {
   async _saveSessionWithPlaning(session, planing) {
     // Sets the planing ID in the session instance
     session.planing = planing._id;
-
+    session.classe = planing.classe;
     // Saves the session instance
     await session.save();
 

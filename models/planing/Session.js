@@ -36,13 +36,14 @@ const sessionSchema = new Schema({
   // Array of groups with associated details
   groups: [
     {
+      _id:false,
       // Details for the first group
       groupOne: {
         _id: false,
         subject: { type: Types.ObjectId, ref: "Subject" },
         subjectType: { type: String, enum: ["TD", "Cour", "TP", "CI"] },
         salleType: { type: String, enum: ["Presentiel", "En ligne"] },
-        salle: { type: Types.ObjectId },
+        salle: { type: Types.ObjectId,ref:"salle" },
         salleLink: { type: String },
         instructor: { type: Types.ObjectId }
       },
