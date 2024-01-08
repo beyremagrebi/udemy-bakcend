@@ -36,6 +36,7 @@ const licenceRoutes = require('./routes/licenceRoutes');
 const plainRoutes = require("./routes/planRoutes");
 const periodRoutes = require("./routes/periodRoutes.js");
 const planingRoutes = require("./routes/planing/planingRoutes.js");
+const sessionRoutes = require("./routes/planing/sessionRoutes.js");
 
 const app = express();
 
@@ -119,6 +120,7 @@ app.use(facilityRoute);
 app.use(lessonRoute);
 app.use(licenceRoutes); //------------------------------------------------------------------- INVOICES ROUTES
 app.use(planingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
+app.use(sessionRoutes); //------------------------------------------------------------------- SESSION ROUTES
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 

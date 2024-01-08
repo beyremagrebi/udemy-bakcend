@@ -1,0 +1,102 @@
+const Planing = require("../../../models/planing/Planing");
+const Session = require("../../../models/planing/Session");
+
+/**
+ * Helper class for managing operations related to sessions.
+ */
+class SessionHelper {
+  /**
+   * Constructor for the SessionHelper class.
+   * Initializes the planingModel and sessionModel properties.
+   */
+  constructor() {
+    this.planingModel = Planing;
+    this.sessionModel = Session;
+  }
+
+  /**
+   * Controller function to handle the addition of a session to a planing document.
+   * 1. Attempts to find the planing document based on the provided planing ID using the `_findPlaningById` private function.
+   * 2. If the planing document is not found, sends a JSON response with a 404 status and a "Planing not found" message.
+   * 3. Creates a new session using the `_createSession` private function.
+   * 4. Saves the session with the associated planing document using the `_saveSessionWithPlaning` private function.
+   * 5. Sends a JSON response with a 201 status, a "Session created successfully" message, and the created session data.
+   * 6. If an error occurs during the process, logs the error, and sends a JSON response with a 500 status and an "Internal Server Error" message.
+   *
+   * @author Med Aziz Guennichi
+   * @param {Object} req - The Express request object.
+   * @param {Object} res - The Express response object.
+   */
+  async addSession(req, res) {
+    const { planId } = req.params;
+
+    try {
+      // Attempts to find the planing document based on the provided planing ID
+      const planing = await this._findPlaningById(planId);
+
+      // If the planing document is not found, sends a JSON response with a 404 status and a "Planing not found" message
+      if (!planing) {
+        return res.status(404).json({ message: "Planing not found" });
+      }
+
+      // Creates a new session using the provided session data
+      const session = this._createSession(req.body);
+
+      // Saves the session with the associated planing document
+      await this._saveSessionWithPlaning(session, planing);
+
+      // Sends a JSON response with a 201 status, a "Session created successfully" message, and the created session data
+      res.status(201).json({ message: "Session created successfully", data: session });
+    } catch (error) {
+      // Logs errors and sends a JSON response with a 500 status and an "Internal Server Error" message
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  }
+
+  /**
+   * Private function to find a planing document by its ID.
+   *
+   * @author Med Aziz Guennichi
+   * @private
+   * @param {string} planId - The ID of the planing document to find.
+   * @returns {Promise<Object|null>} - A Promise that resolves to the found planing document or null if not found.
+   */
+  async _findPlaningById(planId) {
+    return await this.planingModel.findById(planId);
+  }
+
+  /**
+   * Private function to create a new session instance with the provided session data.
+   *
+   * @author Med Aziz Guennichi
+   * @private
+   * @param {Object} sessionData - The data for the new session.
+   * @returns {Object} - The created session instance.
+   */
+  _createSession(sessionData) {
+    return new this.sessionModel(sessionData);
+  }
+
+  /**
+   * Private function to save a session with the associated planing document.
+   *
+   * @author Med Aziz Guennichi
+   * @private
+   * @param {Object} session - The session instance to save.
+   * @param {Object} planing - The planing document associated with the session.
+   */
+  async _saveSessionWithPlaning(session, planing) {
+    // Sets the planing ID in the session instance
+    session.planing = planing._id;
+
+    // Saves the session instance
+    await session.save();
+
+    // Adds the session ID to the planing document's sessions array and saves the planing document
+    planing.sessions.push(session._id);
+    await planing.save();
+  }
+}
+
+module.exports = SessionHelper;

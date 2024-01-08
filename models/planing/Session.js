@@ -38,6 +38,7 @@ const sessionSchema = new Schema({
     {
       // Details for the first group
       groupOne: {
+        _id: false,
         subject: { type: Types.ObjectId, ref: "Subject" },
         subjectType: { type: String, enum: ["TD", "Cour", "TP", "CI"] },
         salleType: { type: String, enum: ["Presentiel", "En ligne"] },
@@ -48,6 +49,7 @@ const sessionSchema = new Schema({
 
       // Details for the second group
       groupTwo: {
+        _id: false,
         subject: { type: Types.ObjectId, ref: "Subject" },
         subjectType: { type: String, enum: ["TD", "Cour", "TP", "CI"] },
         salleType: { type: String, enum: ["Presentiel", "En ligne"] },
