@@ -27,7 +27,7 @@ domaineSchema.pre("deleteMany",{ document: false, query: true },async function(n
     console.error(error);
     next(error);
   }
-})
+});
 const Domaine = mongoose.model("Domaine", domaineSchema, "domaines",{ strict: false });
 
 module.exports = Domaine;
