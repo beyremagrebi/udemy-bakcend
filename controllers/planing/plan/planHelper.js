@@ -225,12 +225,12 @@ class PlanningHelper {
   async deletePlaning(planingId) {
     // Calls the helper function to retrieve the planning document by its ID
     const planing = await this.getOnePlaningGlobal(planingId, false);
-
-    // Calls the helper function to remove references to the planning document
-    await this.deletePlaningReference(planing);
-
+    
     // Deletes the planning document using the deleteOne method
     await planing.deleteOne();
+    
+    // Calls the helper function to remove references to the planning document
+    await this.deletePlaningReference(planing);
 
     // Returns an object indicating the success status, HTTP status code, and a success message
     return { success: true, status: 200, message: "Planing deleted successfully" };

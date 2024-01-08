@@ -24,7 +24,32 @@ const planSchema = new Schema({
   sessions: [{ type: Types.ObjectId, ref: "Session" }],
 
   // Reference to the associated facility for the plan
-  facility:{type:Types.ObjectId,ref:"Facility"}
+  facility: { type: Types.ObjectId, ref: "Facility" }
+});
+
+planSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
+  console.log("hello")
+  try {
+    await model("Session").deleteMany({ _id: { $in: this.sessions } });
+    next();
+  } catch (error) {
+    console.error(error);
+    next(error);
+  }
+});
+planSchema.pre("deleteMany", { document: false, query: true }, async function (next) {
+  try {
+    const sessionModel = model("Session");
+    const plans = await this.model.find(this.getQuery());
+    const sessionsIds = plans.reduce((ids, plan) => {
+      return ids.concat(plan.sessions.map(id => id));
+    }, []);
+    await sessionModel.deleteMany({ _id: { $in: sessionsIds.map(id => new Types.ObjectId(id)) } });
+    next();
+  } catch (error) {
+    console.error(error);
+    next(error);
+  }
 });
 
 // Create a Mongoose model for the Planing schema
