@@ -140,24 +140,86 @@ class SessionHelper {
       res.status(500).json({ message: "Internal Server Error" });
     }
   }
-  async _updateSession(sessionId, sessionData) {
-    const session = await this.sessionModel.findByIdAndUpdate(sessionId, { $set: sessionData }, { new: true });
-    return session;
+  /**
+ * Asynchronous function to retrieve a session by its ID.
+ *
+ * @author Med Aziz Guennichi
+ * @private
+ * @param {string} sessionId - The ID of the session to retrieve.
+ * @returns {Promise<Object>} - A Promise that resolves to the found session.
+ */
+  async _getSession(sessionId) {
+    return await this.sessionModel.findById(sessionId);
   }
+
+  /**
+   * Express route handler to update a session.
+   *
+   * @author Med Aziz Guennichi
+   * @param {Object} req - The Express request object.
+   * @param {Object} res - The Express response object.
+   */
   async updateSession(req, res) {
     const { sessionId } = req.params;
     const sessionData = req.body;
     try {
       // Finds the session with the specified ID and updates its data
-      const session = await this._updateSession(sessionId, sessionData);
-      // Sends a JSON response with a 200 status and the updated session
-      res.status(200).json(session);
+      const session = await this._getSession(sessionId);
+      await session.updateOne({ $set: sessionData });
+      // Sends a JSON response with a 200 status and a success message
+      res.status(200).json({ message: "Session updated successfully" });
     } catch (error) {
       // Logs errors and sends a JSON response with a 500 status and an "Internal Server Error" message
       console.error(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
   }
+
+  /**
+   * Express route handler to delete a session.
+   *
+   * @author Med Aziz Guennichi
+   * @param {Object} req - The Express request object.
+   * @param {Object} res - The Express response object.
+   */
+  async deleteSession(req, res) {
+    const { sessionId } = req.params;
+    try {
+      // Retrieves the session by its ID
+      const session = await this._getSession(sessionId);
+      // Deletes references to the session and removes the session
+      await this._deleteReference(session);
+      await session.deleteOne();
+      // Sends a JSON response with a 200 status and a success message
+      res.status(200).json({ message: "Session deleted successfully" });
+    } catch (error) {
+      // Logs errors and sends a JSON response with a 500 status and an "Internal Server Error" message
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  }
+
+  /**
+   * Asynchronous function to delete references to a session.
+   *
+   * @author Med Aziz Guennichi
+   * @private
+   * @param {Object} session - The session to delete references for.
+   */
+  async _deleteReference(session) {
+    const { planing } = session;
+    // Finds the planing model by ID
+    const planingModel = await this.planingModel.findById(planing);
+    if (!planingModel) {
+      return;
+    }
+    // Removes the session ID from the planing model's sessions array
+    planingModel.sessions = planingModel.sessions.filter(
+      (sessionId) => sessionId.toString() !== session._id.toString()
+    );
+    await planingModel.save();
+  }
+
 }
 
 module.exports = SessionHelper;

@@ -24,7 +24,7 @@ exports.addSession = async (req, res) => {
 };
 
 /**
- * ------------------------------------------------------------------------------------------------------------------------- POST /get-all-sessions/:planId
+ * ------------------------------------------------------------------------------------------------------------------------- GET /get-all-sessions/:planId
  * Express route handler to retrieve all sessions associated with a planing document.
  *
  * @author Med Aziz Guennichi
@@ -43,7 +43,7 @@ exports.getAllSessions = async (req, res) => {
 };
 
 /**
- * ------------------------------------------------------------------------------------------------------------------------- POST /get-session/:sessionId
+ * ------------------------------------------------------------------------------------------------------------------------- GET /get-session/:sessionId
  * Express route handler to retrieve details of a specific session.
  *
  * @author Med Aziz Guennichi
@@ -61,11 +61,43 @@ exports.getOneSession = async (req, res) => {
   }
 };
 
+/**
+ * ------------------------------------------------------------------------------------------------------------------------- PATCH /update-session/:sessionId
+ * Express route handler to update a session within a planning.
+ * Handles the HTTP PUT request for updating a session.
+ *
+ * @author Med Aziz Guennichi
+ * @param {Object} req - The Express request object.
+ * @param {Object} res - The Express response object.
+ */
 exports.updateSession = async (req, res) => {
   try {
+    // Calls the updateSession function from the sessionHelper
     await sessionHelper.updateSession(req, res);
   } catch (error) {
+    // Logs errors and sends a JSON response with a 500 status and an "Internal Server Error" message
     console.log(error);
     res.status(500).json({ message: "Internal Server Error" });
   }
-}
+};
+
+/**
+ * ------------------------------------------------------------------------------------------------------------------------- DELETE /delete-session/:sessionId
+ * Express route handler to delete a session within a planning.
+ * Handles the HTTP DELETE request for deleting a session.
+ *
+ * @author Med Aziz Guennichi
+ * @param {Object} req - The Express request object.
+ * @param {Object} res - The Express response object.
+ */
+exports.deleteSession = async (req, res) => {
+  try {
+    // Calls the deleteSession function from the sessionHelper
+    await sessionHelper.deleteSession(req, res);
+  } catch (error) {
+    // Logs errors and sends a JSON response with a 500 status and an "Internal Server Error" message
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
