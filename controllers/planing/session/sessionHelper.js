@@ -100,8 +100,18 @@ class SessionHelper {
   async getSessions(req, res) {
     const { planId } = req.params;
     try {
-      const sessions = await this.sessionModel.find({planing:planId}).populate("planing");
+      const sessions = await this.sessionModel.find({ planing: planId }).populate("planing");
       res.status(200).json(sessions);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  }
+  async getOneSession(req, res) {
+    const { sessionId } = req.params;
+    try {
+      const session = await this.sessionModel.findById(sessionId).populate("planing");
+      res.status(200).json(session);
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: "Internal Server Error" });
