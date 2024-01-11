@@ -186,7 +186,6 @@ module.exports = async (req, res) => {
 
     // cache sync...
     cacheUpdate("ADD", [{ key: newEnterprise.email }, { key: newEnterprise.serialNumber }, { key: enterpriseAdmin.email }, { key: newEnterprise.name.toLowerCase() }]);
-    
     return res.status(201).json({
       message: "The new enterprise added successfully",
       data: {
@@ -197,26 +196,26 @@ module.exports = async (req, res) => {
 
   } catch (error) {
     if(error.code === 11000){
-      newEnterprise !== undefined && newEnterprise.deleteOne();
-      enterpriseAdmin !== undefined && enterpriseAdmin.deleteOne();
-      invoicesConfig !== undefined && invoicesConfig.deleteOne();
-      licence !== undefined && licence.deleteOne();
+      newEnterprise !== undefined && await newEnterprise.deleteOne();
+      enterpriseAdmin !== undefined && await enterpriseAdmin.deleteOne();
+      invoicesConfig !== undefined && await invoicesConfig.deleteOne();
+      licence !== undefined && await licence.deleteOne();
       return res.status(400).json({message:`Ce numéro de série : ${error.keyValue.serialNumber} de l'etablissement est déja utilise`})
     }
     // clean up ...
     deleteFiles(filesPaths);
     // delete the enterprise files folder in files...
     fs.rm(path.resolve('files', `enterprise-${newEnterprise._id}`), { recursive: true }, (err) => {
-      if (err) console.log(error);
+      if (err) console.log(error)
     });
     
-    if (newEnterprise !== undefined) newEnterprise.deleteOne();
-    if (enterpriseAdmin !== undefined) enterpriseAdmin.deleteOne();
-    if (invoicesConfig) invoicesConfig.deleteOne();
-    if (licence) licence.deleteOne();
+    if (newEnterprise !== undefined) await newEnterprise.deleteOne();
+    if (enterpriseAdmin !== undefined) await enterpriseAdmin.deleteOne();
+    if (invoicesConfig) await invoicesConfig.deleteOne();
+    if (licence) await licence.deleteOne();
 
-    facilities.forEach((facility) => {
-      facility.deleteOne();
+    facilities.forEach(async(facility) => {
+      await facility.deleteOne();
     });
     console.log(error);
     return res.status(500).json({
