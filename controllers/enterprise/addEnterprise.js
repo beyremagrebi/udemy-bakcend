@@ -108,12 +108,7 @@ module.exports = async (req, res, next) => {
     const facilitiesToInsert = JSON.parse(req.body.facility);
     if(facilitiesToInsert.length > 0){ 
       
-      for (const facility of facilitiesToInsert) {
-        const findSerialEnterprise = await Enterprise.findOne({serialNumber:facility.facilitySerialNumber});
-        if(findSerialEnterprise){
-          return res.status(400).json({message:`Ce numéro de série : ${findSerialEnterprise.serialNumber} de l'etablissement est déja utilise`})
-        }
-       
+      for (const facility of facilitiesToInsert) { 
         const newFacility = new Facility({
           name:facility.facilityName,
           type:facility.facilityType,

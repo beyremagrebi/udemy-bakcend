@@ -17,7 +17,7 @@ class PlanningHelper {
     this.facilityModel = Facility;
 
     this.getOnePlaningGlobal = async function (planingId, populated) {
-      const planing = await this.planingModel.findById(planingId);
+      const planing = await this.planingModel.findById(planingId).populate("classe sessions");
       if (!planing) throw { success: false, status: 404, message: "Planning not found" };
       return populated ? await planing.populate("classe") : planing;
     };
@@ -130,8 +130,19 @@ class PlanningHelper {
    */
   async getAllPlanings(facilityId) {
     // Finds all planings with the specified facility ID
-    const planings = await this.planingModel.find({ facility: facilityId }).populate("classe");
+    const planings = await this.planingModel.find({ facility: facilityId }).populate([
+      {
+        path: "classe",
+        populate: {
+          path: "semester",
+          populate: [{ path: "period", populate: [{ path: "level",populate:[{path:"speciality",populate:"departement"}] }] },
+          ]
+        }
 
+      }
+    ]).populate([
+      { path: "sessions",populate:"instructor" },
+    ]);
     // Returns an array containing all the retrieved planings
     return planings;
   }
@@ -214,12 +225,12 @@ class PlanningHelper {
   async deletePlaning(planingId) {
     // Calls the helper function to retrieve the planning document by its ID
     const planing = await this.getOnePlaningGlobal(planingId, false);
-
-    // Calls the helper function to remove references to the planning document
-    await this.deletePlaningReference(planing);
-
+    
     // Deletes the planning document using the deleteOne method
     await planing.deleteOne();
+    
+    // Calls the helper function to remove references to the planning document
+    await this.deletePlaningReference(planing);
 
     // Returns an object indicating the success status, HTTP status code, and a success message
     return { success: true, status: 200, message: "Planing deleted successfully" };

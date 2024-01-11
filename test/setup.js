@@ -10,6 +10,7 @@ const _Module = require('../models/_Module');
 const Semester = require('../models/Semester');
 const Departement = require('../models/Departement');
 const Planing = require("../models/planing/Planing");
+const Session = require("../models/planing/Session");
 
 // Connect to the actual application database in a testing environment
 beforeAll(async () => {
@@ -24,6 +25,7 @@ beforeAll(async () => {
   mongoose.model('Semester', Semester.schema);
   mongoose.model('Departement', Departement.schema);
   mongoose.model("Planing",Planing.schema);
+  mongoose.model("Session",Session.schema);
 });
 
 // Close the database connection after all tests

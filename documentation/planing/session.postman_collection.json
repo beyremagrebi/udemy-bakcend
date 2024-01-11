@@ -1,0 +1,149 @@
+{
+	"info": {
+		"_postman_id": "eca6e5d0-2360-4c31-9470-23201482d424",
+		"name": "session",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "28302405"
+	},
+	"item": [
+		{
+			"name": "create-session",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"duree\":2,\r\n    \"day\":\"Lundi\",\r\n    \"startTime\":\"start time\",\r\n    \"endTime\":\"end time\",\r\n    \"week\":\"toute\",\r\n    \"isByGroup\":true,\r\n    \"groups\":[\r\n       {\r\n        \"groupOne\":{\r\n            \"salle\":\"659bb87c634ba15458a7b571\",\r\n            \"salleLink\":\"https://\"\r\n        },\r\n        \"groupTwo\":{\r\n            \"salle\":\"659bb87c634ba15458a7b571\",\r\n            \"salleLink\":\"https://\"\r\n        }\r\n       }\r\n    ],\r\n    \"subject\":\"659bb8e0634ba15458a7b5db\",\r\n    \"subjectType\":\"TD\",\r\n    \"salleType\":\"Presentiel\",\r\n    \"salle\":\"659bb87c634ba15458a7b571\",\r\n    \"salleLink\":\"https://\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/add-session/659bd4a7c55cc3e25679e14e",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"add-session",
+						"659bd4a7c55cc3e25679e14e"
+					]
+				},
+				"description": "This endpoint makes an HTTP POST request to add a session with a specific ID. The request body should be in raw JSON format and include parameters such as 'duree', 'day', 'startTime', 'endTime', 'week', 'isByGroup', 'groups', 'subject', 'subjectType', 'salleType', 'salle', and 'salleLink'. The response will have a status code of 201 and will include a 'message' and 'data' object, with details about the added session including 'duree', 'day', 'startTime', 'endTime', 'classes', 'common', 'week', 'isByGroup', 'groups', 'subject', 'subjectType', 'salleType', 'salle', 'salleLink', '_id', 'planing', 'classe', and '__v'."
+			},
+			"response": []
+		},
+		{
+			"name": "get-all-sessions",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:4000/api/get-all-sessions/659bb769cd066fe17ed07c81",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"get-all-sessions",
+						"659bb769cd066fe17ed07c81"
+					]
+				},
+				"description": "This HTTP GET request retrieves all sessions associated with a specific ID. The request should be made to [http://localhost:4000/api/get-all-sessions/659bb769cd066fe17ed07c81](http://localhost:4000/api/get-all-sessions/659bb769cd066fe17ed07c81).\n\nThe response will include a status code of 200, and an array of session objects. Each session object contains details such as duration, day, start and end time, classes, common indicator, week, group information, subject, subject type, room type, room details, planning details, and class information."
+			},
+			"response": []
+		},
+		{
+			"name": "get-one-session",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:4000/api/get-session/659bbb4572620b5a1e9ed62f",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"get-session",
+						"659bbb4572620b5a1e9ed62f"
+					]
+				},
+				"description": "This API endpoint makes an HTTP GET request to retrieve session details based on the provided session ID. The request should include the session ID in the URL path. The response will contain details about the session, including its duration, day, start and end time, associated classes, subject, salle (room), and other relevant information.\n\nThe last execution of this request returned a 200 status code with a JSON response containing various session details such as duration, day, start and end time, associated classes, subject, salle (room), and other related information."
+			},
+			"response": []
+		},
+		{
+			"name": "update-session",
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"duree\":2,\r\n    \"day\":\"Lundi\",\r\n    \"startTime\":\"start time\",\r\n    \"endTime\":\"end time\",\r\n    \"week\":\"toute\",\r\n    \"isByGroup\":true,\r\n    \"groups\":[\r\n       {\r\n        \"groupOne\":{\r\n            \"salleLink\":\"https://\"\r\n        },\r\n        \"groupTwo\":{\r\n            \"salleLink\":\"https://\"\r\n        }\r\n       }\r\n    ],\r\n    \"subjectType\":\"TD\",\r\n    \"salleType\":\"Presentiel\",\r\n    \"salleLink\":\"https://\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/update-session/659bbb4572620b5a1e9ed62f",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"update-session",
+						"659bbb4572620b5a1e9ed62f"
+					]
+				},
+				"description": "This HTTP PATCH request is used to update a specific session identified by the provided session ID. The request should be sent to [http://localhost:4000/api/update-session/659bbb4572620b5a1e9ed62f](http://localhost:4000/api/update-session/659bbb4572620b5a1e9ed62f).\n\n### Request Body\n\nThe request body should be in raw format and include the following parameters:\n\n- `duree` (number): Duration of the session\n- `day` (string): Day of the session\n- `startTime` (string): Start time of the session\n- `endTime` (string): End time of the session\n- `week` (string): Week of the session\n- `isByGroup` (boolean): Indicates if the session is by group\n- `groups` (array): An array of objects containing group details, including `groupOne` and `groupTwo`, each with a `salleLink` parameter\n- `subjectType` (string): Type of the subject\n- `salleType` (string): Type of the room\n- `salleLink` (string): Link to the room\n    \n\n### Response\n\nUpon successful execution, the endpoint returns a status code of 200 and a JSON response with a message.\n\nExample:\n\n``` json\n{\n    \"message\": \"\"\n}\n\n ```"
+			},
+			"response": []
+		},
+		{
+			"name": "delete-session",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:4000/api/delete-session/659bbb4572620b5a1e9ed62f",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"delete-session",
+						"659bbb4572620b5a1e9ed62f"
+					]
+				},
+				"description": "This endpoint sends an HTTP DELETE request to [http://localhost:4000/api/delete-session/659bbb4572620b5a1e9ed62f](http://localhost:4000/api/delete-session/659bbb4572620b5a1e9ed62f) to delete a specific session.\n\nThe request does not contain a request body.\n\n### Response\n\n- Status: 200\n- `{ \"message\": \"StartFragmentSession deleted successfullyEndFragment\" }`"
+			},
+			"response": []
+		}
+	]
+}
