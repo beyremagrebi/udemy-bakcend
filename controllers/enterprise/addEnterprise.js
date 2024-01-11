@@ -195,13 +195,7 @@ module.exports = async (req, res) => {
     });
 
   } catch (error) {
-    if(error.code === 11000){
-      newEnterprise !== undefined && await newEnterprise.deleteOne();
-      enterpriseAdmin !== undefined && await enterpriseAdmin.deleteOne();
-      invoicesConfig !== undefined && await invoicesConfig.deleteOne();
-      licence !== undefined && await licence.deleteOne();
-      return res.status(400).json({message:`Ce numéro de série : ${error.keyValue.serialNumber} de l'etablissement est déja utilise`})
-    }
+    console.log(error);
     // clean up ...
     deleteFiles(filesPaths);
     // delete the enterprise files folder in files...
@@ -217,7 +211,9 @@ module.exports = async (req, res) => {
     facilities.forEach(async(facility) => {
       await facility.deleteOne();
     });
-    console.log(error);
+    if(error.code === 11000){
+      return res.status(400).json({message:`Ce numéro de série : ${error.keyValue.serialNumber} de l'etablissement est déja utilise`})
+    }
     return res.status(500).json({
       message: error.message,
     });
