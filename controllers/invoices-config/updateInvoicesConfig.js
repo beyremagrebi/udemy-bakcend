@@ -97,10 +97,23 @@ const updateInvoicesConfig = async (req, res, next) => {
       noneTvaFRText : req.body['general.noneTvaFRText'],
       paymentTerm : req.body['general.paymentTerm'], // NEEDS GUARD - condition de règlement in french, it should be chosen from one of paymentTerms array field values
       paymentMethod: req.body['general.paymentMethod'], // NEEDS GUARD - mode de règlement in french, it should be chosen from one of paymentMethods array field values
-      lateInterest : (req.body['general.lateInterest'] && req.body['general.lateInterest']['description'] && req.body['general.lateInterest']['value']) && {
-        description: req.body['general.lateInterest']['description'],
-        value: req.body['general.lateInterest']['value']
-      }
+      lateInterest : (
+        typeof req.body['general.lateInterest'] === "object"
+        && req.body['general.lateInterest'] !== null
+        && req.body['general.lateInterest']['description'] !== undefined
+        && req.body['general.lateInterest']['value'] !== undefined
+        && typeof req.body['general.lateInterest']['description'] === 'string'
+        && typeof req.body['general.lateInterest']['value'] === 'number'
+      )
+      ?
+      (
+        {
+          description: req.body['general.lateInterest']['description'],
+          value: req.body['general.lateInterest']['value']
+        }
+      )
+      :
+      undefined
     };
 
     // guard - invalid default tva

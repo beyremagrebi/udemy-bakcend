@@ -202,10 +202,10 @@ module.exports = async (req, res, next) => {
 
   } catch (error) {
     if(error.code === 11000){
-      newEnterprise.deleteOne();
-      enterpriseAdmin.deleteOne();
-      invoicesConfig.deleteOne();
-      licence.deleteOne();
+      newEnterprise?.deleteOne();
+      enterpriseAdmin?.deleteOne();
+      invoicesConfig?.deleteOne();
+      licence?.deleteOne();
       return res.status(400).json({message:`Ce numéro de série : ${error.keyValue.serialNumber} de l'etablissement est déja utilise`})
     }
     // clean up ...

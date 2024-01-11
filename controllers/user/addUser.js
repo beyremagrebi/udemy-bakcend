@@ -11,6 +11,7 @@ const { v4: uuidv4 } = require("uuid");
 const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const Facility = require("../../models/Facility");
+const Licence = require('../../models/Licence');
 //-----------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 /**
  * Adds a new responsable user to the system.
@@ -502,6 +503,13 @@ exports.addOneUser = async (req, res) => {
         { $push: { instructors: savedUser._id } }
       );
     }
+    
+    // decrement the remainingUser counter field in the enterprise licence by one
+    const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise});
+    if (licence) {
+      licence.remainingUser -= 1;
+      await licence.save();
+    }
 
     res.status(201).json({ data: savedUser });
   } catch (error) {
@@ -565,6 +573,9 @@ exports.addStudentInSpeceficResponsable = async (req, res) => {
       return res.status(404).json({ message: "Facility not found" })
     }
 
+    // decrement the remainingUser counter field in the enterprise licence by one
+    const licence = await Licence.findOne({ enterpriseId: req.user.enterprise });
+
     const studentObjects = [];
 
     // Iterate over each student
@@ -607,7 +618,11 @@ exports.addStudentInSpeceficResponsable = async (req, res) => {
         deleteFiles(filesPaths)
         return res.status(400).json(response);
       }
+
+      licence.remainingUser -= 1;
     }
+
+    await licence.save();
 
     const savedStudents = await User.insertMany(studentObjects);
 
@@ -834,6 +849,13 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
 
     // save responsable
     await responsable.save();
+
+    // decrement the remainingUser counter field in the enterprise licence by one
+    const licence = await Licence.findOne({ enterpriseId: userLogged.enterprise });
+    if (licence) {
+      licence.remainingUser -= 1;
+      await licence.save();
+    }
 
     // return response
     res.status(201).json(savedUser);
