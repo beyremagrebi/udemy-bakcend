@@ -84,6 +84,6 @@ const sessionSchema = new Schema({
 });
 
 // Create a Mongoose model for the Session schema
-const Session = model("Session", sessionSchema);
+const Session = model("Session", sessionSchema,"sessions", { strict: false });
 
 module.exports = Session;
