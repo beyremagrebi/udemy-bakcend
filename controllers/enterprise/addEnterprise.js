@@ -7,7 +7,7 @@ const InvoicesConfig = require('../../models/InvoicesConfig.js');
 const Licence = require('../../models/Licence.js');
 const generatePasswordHashed = require("../../utils/generatePassword.js");
 
-const { enterpriseValidator, enterpriseValidateDefinedValues } = require('../../utils/inputValidators.js');
+const { enterpriseValidator } = require('../../utils/inputValidators.js');
 const { deleteFiles } = require("../../utils/fileUtils.js");
 const { cacheUpdate, cacheHas } = require("../cacheController.js");
 const { sendEmail } = require("../../utils/email-sender.js");
@@ -16,7 +16,7 @@ const Facility = require('../../models/Facility.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 
-module.exports = async (req, res, next) => {
+module.exports = async (req, res) => {
   let newEnterprise;
   let enterpriseAdmin;
   let invoicesConfig;
@@ -197,10 +197,10 @@ module.exports = async (req, res, next) => {
 
   } catch (error) {
     if(error.code === 11000){
-      newEnterprise?.deleteOne();
-      enterpriseAdmin?.deleteOne();
-      invoicesConfig?.deleteOne();
-      licence?.deleteOne();
+      newEnterprise !== undefined && newEnterprise.deleteOne();
+      enterpriseAdmin !== undefined && enterpriseAdmin.deleteOne();
+      invoicesConfig !== undefined && invoicesConfig.deleteOne();
+      licence !== undefined && licence.deleteOne();
       return res.status(400).json({message:`Ce numéro de série : ${error.keyValue.serialNumber} de l'etablissement est déja utilise`})
     }
     // clean up ...
