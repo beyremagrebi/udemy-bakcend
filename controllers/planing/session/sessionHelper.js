@@ -1,3 +1,4 @@
+const User = require("../../../models/User");
 const Planing = require("../../../models/planing/Planing");
 const Session = require("../../../models/planing/Session");
 
@@ -12,6 +13,7 @@ class SessionHelper {
   constructor() {
     this.planingModel = Planing;
     this.sessionModel = Session;
+    this.userModel = User;
   }
 
   /**
@@ -78,6 +80,10 @@ class SessionHelper {
     return new this.sessionModel(sessionData);
   }
 
+  async _findInstructor(instructorId) {
+    return this.userModel.findById(instructorId);
+  }
+
   /**
    * Private function to save a session with the associated planing document.
    *
@@ -87,6 +93,12 @@ class SessionHelper {
    * @param {Object} planing - The planing document associated with the session.
    */
   async _saveSessionWithPlaning(session, planing) {
+    const instructor = await this._findInstructor(session.instructor);
+    if(!instructor) {
+      throw new Error("Instructor not found");
+    }
+    instructor.sessions.push(session._id);
+    await instructor.save();
     // Sets the planing ID in the session instance
     session.planing = planing._id;
     session.classe = planing.classe;

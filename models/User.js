@@ -111,6 +111,7 @@ const userSchema = new Schema(
     facility:{type:mongoose.Types.ObjectId,ref:"Facility"},
     ownedFacilities: [{ type: mongoose.Types.ObjectId, ref: "Facility" }],
     files: [{ type: String }],
+    sessions:[{type:mongoose.Types.ObjectId,ref:"Session"}],
   },
   { timestamps: true }
 );
