@@ -79,7 +79,14 @@ class SessionHelper {
   _createSession(sessionData) {
     return new this.sessionModel(sessionData);
   }
-
+  /**
+   * Private function to find an instructor by its ID.
+   *
+   * @author Med Aziz Guennichi
+   * @private
+   * @param {string} instructorId - The ID of the instructor to find.
+   * @returns {Promise<Object|null>} - A Promise that resolves to the found instructor or null if not found.
+   */
   async _findInstructor(instructorId) {
     return this.userModel.findById(instructorId);
   }
