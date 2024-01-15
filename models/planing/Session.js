@@ -43,9 +43,9 @@ const sessionSchema = new Schema({
         subject: { type: Types.ObjectId, ref: "Subject" },
         subjectType: { type: String, enum: ["TD", "Cour", "TP", "CI"] },
         salleType: { type: String, enum: ["Presentiel", "En ligne"] },
-        salle: { type: Types.ObjectId, ref: "salle" },
+        salle: { type: Types.ObjectId,ref:"Salle" },
         salleLink: { type: String },
-        instructor: { type: Types.ObjectId }
+        instructor: { type: Types.ObjectId, ref: "User" }
       },
 
       // Details for the second group
@@ -54,9 +54,9 @@ const sessionSchema = new Schema({
         subject: { type: Types.ObjectId, ref: "Subject" },
         subjectType: { type: String, enum: ["TD", "Cour", "TP", "CI"] },
         salleType: { type: String, enum: ["Presentiel", "En ligne"] },
-        salle: { type: Types.ObjectId },
+        salle: { type: Types.ObjectId,ref:"Salle" },
         salleLink: { type: String },
-        instructor: { type: Types.ObjectId }
+        instructor: { type: Types.ObjectId, ref: "User"  }
       }
     }
   ],
