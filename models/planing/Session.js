@@ -8,7 +8,7 @@ const sessionSchema = new Schema({
   // Day of the week for the session, with enum validation
   day: {
     type: String,
-    enum: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+    // enum: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
     required: true,
   },
 

@@ -127,7 +127,7 @@ class SessionHelper {
     const { planId } = req.params;
     try {
       // Finds all sessions associated with the specified planing document and populates the "planing" field
-      const sessions = await this.sessionModel.find({ planing: planId }).populate("planing");
+      const sessions = await this.sessionModel.find({ planing: planId }).populate("planing instructor salle subject");
 
       // Sends a JSON response with a 200 status and the retrieved sessions
       res.status(200).json(sessions);
