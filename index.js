@@ -81,10 +81,10 @@ app.use("/", express.static(path.join(__dirname, "./uploads")));
 
 
 
-app.use("/world-countries-and-cities", (req, res, next) => {
+app.use("/world-countries-and-cities", (req, res) => {
   res.status(200).json(require("./utils/world-countries-and-cities.json"));
 });
-app.use("/common-currency",(req,res,next) =>{
+app.use("/common-currency",(req,res) =>{
   res.status(200).json(require("./utils/Common-Currency.json"))
 })
 app.use(authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
@@ -129,7 +129,7 @@ mongoose
   .connect(process.env.DATA_BASE_URL)
   .then(() => {
     console.log("connection with database success...");
-    const server = app.listen(PORT, () =>
+    app.listen(PORT, () =>
       console.log(`the application is running at port ${PORT}`)
     );
   })
