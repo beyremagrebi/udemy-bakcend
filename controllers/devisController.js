@@ -1,4 +1,3 @@
-const User = require("../models/User");
 const Devis = require("../models/Devis");
 const nodemailer = require("nodemailer");
 

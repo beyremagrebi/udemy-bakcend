@@ -5,7 +5,7 @@ const Enterprise = require('../../models/Enterprise');
 const InvoicesConfig = require('../../models/InvoicesConfig');
 
 
-const createDevis = async (req, res, next) => {
+const createDevis = async (req, res) => {
 
   
   const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, conditions, footerTxt, generalDiscount, coordinates, notes } = req.body;

@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const InvoicesConfig = require('../../models/InvoicesConfig');
 
 
-const updateInvoicesConfig = async (req, res, next) => {
+const updateInvoicesConfig = async (req, res) => {
   
   try {
     const id = req.params.invoicesConfigId;
@@ -173,7 +173,7 @@ const updateInvoicesConfig = async (req, res, next) => {
       invoicesConfig.tva = tva.map(({name, value}) => ({name: name.trim(), value}));
       if (defaultTvaDeleted) {
         invoicesConfig.general.tva = null;
-      };
+      }
     }
     
     const stampDuty = req.body['stampDuty'];
