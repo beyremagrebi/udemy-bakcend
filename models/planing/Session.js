@@ -41,9 +41,9 @@ const sessionSchema = new Schema({
       groupOne: {
         _id: false,
         subject: { type: Types.ObjectId, ref: "Subject" },
-        subjectType: { type: String, enum: ["TD", "Cour", "TP", "CI"] },
+        subjectType: { type: String, enum: ["TD", "Cours", "TP", "CI"] },
         salleType: { type: String, enum: ["Presentiel", "En ligne"] },
-        salle: { type: Types.ObjectId,ref:"Salle" },
+        salle: { type: Types.ObjectId, ref: "Salle" },
         salleLink: { type: String },
         instructor: { type: Types.ObjectId, ref: "User" }
       },
@@ -52,11 +52,11 @@ const sessionSchema = new Schema({
       groupTwo: {
         _id: false,
         subject: { type: Types.ObjectId, ref: "Subject" },
-        subjectType: { type: String, enum: ["TD", "Cour", "TP", "CI"] },
+        subjectType: { type: String, enum: ["TD", "Cours", "TP", "CI"] },
         salleType: { type: String, enum: ["Presentiel", "En ligne"] },
-        salle: { type: Types.ObjectId,ref:"Salle" },
+        salle: { type: Types.ObjectId, ref: "Salle" },
         salleLink: { type: String },
-        instructor: { type: Types.ObjectId, ref: "User"  }
+        instructor: { type: Types.ObjectId, ref: "User" }
       }
     }
   ],
@@ -65,13 +65,13 @@ const sessionSchema = new Schema({
   subject: { type: Types.ObjectId, ref: "Subject" },
 
   // Type of the subject session (e.g., "TD", "Cour", "TP", "CI")
-  subjectType: { type: String, enum: ["TD", "Cour", "TP", "CI"] },
+  subjectType: { type: String, enum: ["TD", "Cours", "TP", "CI"] },
 
   // Type of the session location (e.g., "Presentiel", "En ligne")
   salleType: { type: String, enum: ["Presentiel", "En ligne"] },
 
   // Reference to the associated location for the session
-  salle: { type: Types.ObjectId },
+  salle: { type: Types.ObjectId, ref: "Salle" },
 
   // Link for the online session, applicable if salleType is "En ligne"
   salleLink: { type: String },
@@ -84,6 +84,6 @@ const sessionSchema = new Schema({
 });
 
 // Create a Mongoose model for the Session schema
-const Session = model("Session", sessionSchema,"sessions", { strict: false });
+const Session = model("Session", sessionSchema, "sessions", { strict: false });
 
 module.exports = Session;

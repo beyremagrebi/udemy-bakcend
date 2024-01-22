@@ -5,7 +5,7 @@ const Enterprise = require('../../models/Enterprise');
 const InvoicesConfig = require('../../models/InvoicesConfig');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-facture?type=<facture|insc|pre-insc>
-const createFacture = async (req, res, next) => {
+const createFacture = async (req, res) => {
 
   const isInscription = (req.query.type === 'insc') || (req.query.type === 'pre-insc');
   const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, paymentDetails, footerTxt, generalDiscount, notes } = req.body;
@@ -42,7 +42,7 @@ const createFacture = async (req, res, next) => {
     
     const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> theme
 
-    const allowedTVAs = invoicesConfig.tva.map(({value}) => value);; // source: database -> InvoicesConfig -> tva
+    const allowedTVAs = invoicesConfig.tva.map(({value}) => value); // source: database -> InvoicesConfig -> tva
 
     const facture = new Facture({
       numeration,
