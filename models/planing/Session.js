@@ -27,39 +27,13 @@ const sessionSchema = new Schema({
   // Indicates if the session is common for multiple classes
   common: { type: Boolean, default: false },
 
+  parQuinzaine: { type: Boolean, default: false },
+
   // Week type for the session (e.g., "toute", "semaine a", "semaine b")
   week: { type: String, enum: ["toute", "semaine a", "semaine b"] },
 
-  // Indicates if the session is scheduled by group
-  isByGroup: { type: Boolean, default: false },
-
-  // Array of groups with associated details
-  groups: [
-    {
-      _id: false,
-      // Details for the first group
-      groupOne: {
-        _id: false,
-        subject: { type: Types.ObjectId, ref: "Subject" },
-        subjectType: { type: String, enum: ["TD", "Cours", "TP", "CI"] },
-        salleType: { type: String, enum: ["Presentiel", "En ligne"] },
-        salle: { type: Types.ObjectId, ref: "Salle" },
-        salleLink: { type: String },
-        instructor: { type: Types.ObjectId, ref: "User" }
-      },
-
-      // Details for the second group
-      groupTwo: {
-        _id: false,
-        subject: { type: Types.ObjectId, ref: "Subject" },
-        subjectType: { type: String, enum: ["TD", "Cours", "TP", "CI"] },
-        salleType: { type: String, enum: ["Presentiel", "En ligne"] },
-        salle: { type: Types.ObjectId, ref: "Salle" },
-        salleLink: { type: String },
-        instructor: { type: Types.ObjectId, ref: "User" }
-      }
-    }
-  ],
+  // groupe type for the session (e.g., "groupe A", "groupe B")
+  groupe: { type: String, enum: ["groupe A", "groupe B"] },
 
   // Reference to the associated subject for the session
   subject: { type: Types.ObjectId, ref: "Subject" },
@@ -71,7 +45,7 @@ const sessionSchema = new Schema({
   salleType: { type: String, enum: ["Presentiel", "En ligne"] },
 
   // Reference to the associated location for the session
-  salle: { type: Types.ObjectId, ref: "Salle" },
+  salle: { type: Types.ObjectId, ref: "salle" },
 
   // Link for the online session, applicable if salleType is "En ligne"
   salleLink: { type: String },
