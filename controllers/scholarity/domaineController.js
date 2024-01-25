@@ -1,0 +1,83 @@
+const {UniversityScholarityConfig}  = require('../../models/scholarity/ScholarityConfig.js');
+const Domaine = require('../../models/scholarity/faculty/Domaine.js');
+
+
+
+module.exports = {
+
+    async createDomaine(req, res) {
+        const domaines = req.body;
+
+   
+        
+
+        try {
+            const user = req.user;
+            let scholarityConfigId;
+
+            if (user.role === 'company-admin') {
+                if (!req.query.scholarityConfigId) {
+                    return res.status(400).json({ message: 'scholarityConfigId is required' });
+                }
+                scholarityConfigId = req.query.scholarityConfigId;
+                //check if req.body is an array and not empty
+                if (!Array.isArray(domaines) || domaines.length === 0) {
+                    return res.status(400).json({ message: 'Veuillez inserer au moins un domaine' });
+                }
+                const existingDomainName = new Set(
+                    (await Domaine.find({ scholarityConfigId })).map((domaine) => domaine.name.toUpperCase())
+                );
+        
+                const domainesToInsert = [];
+                for (const domaine of domaines) {
+                    
+                    if(existingDomainName.has(domaine.name.toUpperCase())){
+                        return res.status(400).json({ message: `Le nom du domaine existe dejà :${domaine.name}, merci de saisir un autre nom !` });
+                    }
+        
+                    const newDomaine = new Domaine({
+                        name: domaine.name,
+                        scholarityConfigId: scholarityConfigId,
+                    });
+        
+                    domainesToInsert.push(newDomaine);
+                    existingDomainName.add(domaine.name);
+                }
+                // Insert domaines into the database
+                const savedDomaines = await Domaine.insertMany(domainesToInsert);
+               //find the scholarityConfig
+               const config = await UniversityScholarityConfig.findById(req.query.scholarityConfigId);
+               console.log(config);
+                //update the scholarityConfig
+                config.domaines.push(...savedDomaines.map((domaine) => domaine._id));
+                await config.save();
+                return res.status(200).json({ message: 'Domaines ajoutés avec succès', savedDomaines });
+
+            } else {
+                return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
+            }
+            
+        } catch (error) {
+            console.log(error);
+            res.status(500).json( error.message );
+        }
+    },
+
+
+
+    async getAllDomain(req, res) {
+        const { scholarityConfigId } = req.params;
+        try {
+            // Retrieve all domaines with the specified facility ID
+            const domaines = await Domaine.find({ scholarityConfigId })
+
+            // Return the domaines as a JSON response with a status code of 200
+            res.status(200).json(domaines);
+        } catch (error) {
+            console.log(error);
+
+            // Return an error message as a JSON response with a status code of 500
+            res.status(500).json({ message: 'Internal server error' });
+        }
+    },
+}

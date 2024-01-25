@@ -1,0 +1,70 @@
+const Filiere = require('../../models/scholarity/faculty/Filiere');
+const ScholarityConfigModels = require('../../models/scholarity/ScholarityConfig');
+const Formation = require('../../models/scholarity/faculty/Formation');
+const LevelAndFiliere = require('../../models/scholarity/faculty/Niveau');
+
+
+module.exports = {
+    async GenerateLevels(req, res) {
+        const levelAndFilieres = req.body; // Assuming the request body is an array of filiere objects
+        try {
+            const user = req.user;
+            let scholarityConfigId;
+            let savedLevelAndFilieres;
+
+            if (user.role === 'company-admin') {
+                if (!req.query.scholarityConfigId) {
+                    return res.status(400).json({ message: 'scholarityConfigId is required' });
+                }
+                scholarityConfigId = req.query.scholarityConfigId;
+                const existingLevelAndFiliereName = new Set(
+                    (await LevelAndFiliere.find({ scholarityConfigId })).map((levelAndFiliere) => levelAndFiliere.name.toLowerCase())
+                );
+
+                const levelAndFilieresToInsert = [];
+                for (const levelAndFiliere of levelAndFilieres) {
+
+                    //find the filiere 
+                    const filiere = await Filiere.findOne({ _id: levelAndFiliere.filiere });
+                    if (!filiere) {
+                        return res.status(400).json({ message: `La filière n'existe pas` });
+                    }
+                    //find the formation
+                    const formation = await Formation.findOne({ _id: filiere.formation });
+                    if (!formation) {
+                        return res.status(400).json({ message: `La formation n'existe pas` });
+                    }
+                    //for each  formation.nbNiveaux we create a levelAndFiliere 
+
+                    for (let i = 1; i <= formation.nbrNiveaux; i++) {
+
+                        const newLevelAndFiliere = new LevelAndFiliere({
+                            name: `${i} ${formation.name} ${filiere.name} `,
+                            filiere: filiere._id,
+                            level: i,
+                            scholarityConfigId: scholarityConfigId,
+                        });
+
+                        levelAndFilieresToInsert.push(newLevelAndFiliere);
+                        existingLevelAndFiliereName.add(levelAndFiliere.name);
+                    }
+                    // Insert filieres into the database
+                    savedLevelAndFilieres = await LevelAndFiliere.insertMany(levelAndFilieresToInsert);
+                    //update the formation
+
+                    //update the scholarityConfig
+                    ScholarityConfigModels.UniversityScholarityConfig.updateOne(
+                        { _id: scholarityConfigId },
+                        { $push: { levelAndFilieres: savedLevelAndFilieres.map((levelAndFiliere) => levelAndFiliere._id) } }
+                    );
+                }
+
+            } else {
+                return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
+            }
+            res.status(200).json({ message: 'Niveaux et filières ajoutés avec succès', savedLevelAndFilieres });
+        } catch (error) {
+            res.status(500).json({ message: "Internal server error", error: error.message });
+        }
+    },
+};

@@ -13,6 +13,7 @@ const { cacheUpdate, cacheHas } = require("../cacheController.js");
 const { sendEmail } = require("../../utils/email-sender.js");
 const { emailRegEx, userNameRegEx } = require("../../utils/regular-expressions.js");
 const Facility = require('../../models/Facility.js');
+const ScholarityConfigModels = require('../../models/scholarity/ScholarityConfig.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 
@@ -116,8 +117,17 @@ module.exports = async (req, res) => {
           enterpriseId:newEnterprise._id,
           users:[enterpriseAdmin._id]
         });
-        await newFacility.save();
-        facilities.push(newFacility);
+        const facilityResult = await newFacility.save();
+        console.log(facilityResult)
+
+        facilities.push(facilityResult)
+        if (facilityResult.type === 'faculty') {
+          //create scholarity config
+          const scholarityConfig = new ScholarityConfigModels.UniversityScholarityConfig({ facilityId: facilityResult._id, enterpriseId: newEnterprise._id });
+          await scholarityConfig.save();
+          newFacility.scholarityConfigId = scholarityConfig._id;
+          await newFacility.save();
+        }
         newEnterprise.facilities.push(newFacility._id);
       }
       
@@ -139,7 +149,7 @@ module.exports = async (req, res) => {
     newEnterprise.save();
 
     // send email for the company and for company admin
-    const emailConfigs = {
+ /*    const emailConfigs = {
       service: "Gmail",
       user: process.env.EMAIL_ADDRESS,
       pass: process.env.EMAIL_PASS,
@@ -159,7 +169,7 @@ module.exports = async (req, res) => {
           </html>`
     };
 
-    await sendEmail(emailConfigs);
+    await sendEmail(emailConfigs); */
     delete enterpriseAdmin.password;
 
     fs.mkdirSync(path.resolve('files', `enterprise-${newEnterprise._id}`, 'invoices'), { recursive: true }); // invoices folder

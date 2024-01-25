@@ -42,6 +42,9 @@ const facilitySchema = new mongoose.Schema({
   addedBy: { type: mongoose.Types.ObjectId, ref: "User" }, // the id of the `commercial` that add this enterprise
   files: [{ type: String }],
   //---------------------------------------------------------------Start Resource Management
+  
+  scholarityConfigId: { type: mongoose.Types.ObjectId, ref: 'ScholarityConfig' },
+
   domaines:[{type:mongoose.Types.ObjectId,ref:"Domaine"}],
   departements:[{type:mongoose.Types.ObjectId,ref:"departement"}],
   classes:[{type:mongoose.Types.ObjectId,ref:"Classe"}],
