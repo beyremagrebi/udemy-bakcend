@@ -41,7 +41,7 @@ module.exports = {
                     for (let i = 1; i <= formation.nbrNiveaux; i++) {
 
                         const newLevelAndFiliere = new LevelAndFiliere({
-                            name: `${i} ${formation.name} ${filiere.name} `,
+                            name: `${i} ${filiere.name} `,
                             filiere: filiere._id,
                             level: i,
                             code: uuidv4(),
