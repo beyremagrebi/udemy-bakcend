@@ -3,6 +3,7 @@ const {UniversityScholarityConfig}  = require('../../models/scholarity/Scholarit
 const Formation = require('../../models/scholarity/faculty/Formation');
 
 
+
 module.exports = {
     async CreateFiliere(req, res) {
         const filieres = req.body; // Assuming the request body is an array of filiere objects
@@ -31,7 +32,7 @@ module.exports = {
                     formationsToUpadate.push(formation);
                     
                     const newFiliere = new Filiere({
-                        name: filiere.name,
+                        name: `${formation.name} ${filiere.name}`,
                         formation: filiere.formation,
                         scholarityConfigId: scholarityConfigId,
                     });

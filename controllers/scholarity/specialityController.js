@@ -36,7 +36,6 @@ module.exports = {
     
                 const newSpeciality = new Speciality({
                     name: speciality.name,
-                    domaine: speciality.domaine,
                     scholarityConfigId: scholarityConfigId,
                     sousPeriodes : sp
                 });

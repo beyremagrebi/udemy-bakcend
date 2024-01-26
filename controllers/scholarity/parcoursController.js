@@ -1,6 +1,7 @@
 const Parcours = require('../../models/scholarity/faculty/Parcours');
 const {UniversityScholarityConfig}  = require('../../models/scholarity/ScholarityConfig.js');
 const Speciality = require('../../models/scholarity/faculty/Speciality');
+const LevelAndFiliere = require('../../models/scholarity/faculty/Niveau.js');
 
 
 
@@ -39,12 +40,25 @@ module.exports = {
                 return res.status(400).json({ message: 'specialityId is not valid' });
             }
 
+            const level = await LevelAndFiliere.findOne({ _id: parcoursArray[par].niveau });
+
+            if (!level) {
+                return res.status(400).json({ message: 'Niveau is not valid' });
+            }
+
             //for each parcours object, create a new parcours
-            let newParcours = await Parcours.create({ ...parcoursArray[par], scholarityConfigId });
+            let newParcours = await Parcours.create(
+                {
+                    name: `${level.name}- ${speciality.name}`,
+                    speciality: speciality._id,
+                    niveau: level._id,
+                    scholarityConfigId: scholarityConfigId
+                }
+            );
 
             //update the speciality
             await Speciality.updateOne(
-                { _id: parcoursArray[par].specialityId },
+                { _id: speciality._id },
                 { $push: { parcours: newParcours._id } }
             );
 

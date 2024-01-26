@@ -4,7 +4,7 @@ const { v4: uuidv4 } = require('uuid');
 
 
 const filiereSchema  = new mongoose.Schema({
-    code: { type: String, unique: true, default: uuidv4()},
+    code: { type: String, unique: true, default: uuidv4},
     name: { type: String, required:true, maxlength:50 },
     formation : { type: mongoose.Schema.Types.ObjectId, ref: 'Formation' },
     scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },

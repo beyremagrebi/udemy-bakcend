@@ -2,6 +2,8 @@ const Filiere = require('../../models/scholarity/faculty/Filiere');
 const {UniversityScholarityConfig}  = require('../../models/scholarity/ScholarityConfig.js');
 const Formation = require('../../models/scholarity/faculty/Formation');
 const LevelAndFiliere = require('../../models/scholarity/faculty/Niveau');
+const { v4: uuidv4 } = require('uuid');
+
 
 
 module.exports = {
@@ -42,6 +44,7 @@ module.exports = {
                             name: `${i} ${formation.name} ${filiere.name} `,
                             filiere: filiere._id,
                             level: i,
+                            code: uuidv4(),
                             scholarityConfigId: scholarityConfigId,
                         });
 
