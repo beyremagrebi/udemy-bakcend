@@ -68,8 +68,9 @@ module.exports = {
   async getOneDepartement(req, res) {
     try {
       const { departementId } = req.params;
-      const departement = await Departement.find({ _id: departementId });
-      res.status(200).json({ departement });
+      const departement = await Departement.findById(departementId);
+      if(!departement) return res.status(404).json({ message: "Departement non trouvé" });
+      res.status(200).json(departement);
     } catch (error) {
       res.status(500).json({ message: "Internal server error", error: error.message });
 
@@ -80,7 +81,7 @@ module.exports = {
     const { scholarityConfigId } = req.params;
     try {
       // Retrieve all departements with the specified facility ID
-      const departements = await Departement.find({ scholarityConfigId })
+      const departements = await Departement.find({ scholarityConfigId:scholarityConfigId });
 
       // Return the departements as a JSON response with a status code of 200
       res.status(200).json(departements);

@@ -1,8 +1,10 @@
 const router = require('express').Router();
-const {CreateSpecialities} = require("../../../controllers/scholarity/specialityController");
+const {CreateSpecialities,getAllSpecialities,getOneSpeciality} = require("../../../controllers/scholarity/specialityController");
 
 const verifyToken = require('../../../middlewares/guardAuth');
 
 
 router.post("/create-speciality",verifyToken,CreateSpecialities);
+router.get("/all-specialities/:scholarityConfigId",verifyToken,getAllSpecialities);
+router.get("/get-one-speciality/:specialityId",verifyToken,getOneSpeciality);
 module.exports = router;

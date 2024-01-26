@@ -5,7 +5,7 @@ const verifyToken = require('../../../middlewares/guardAuth');
 
 
 router.post("/create-formation",verifyToken,createFormation);
-router.post("/get-all-formations/:scholarityConfigId",verifyToken,getAllFormation);
-router.post("/get-one-formation/:formationId",verifyToken,getOneFormation);
+router.get("/get-all-formations/:scholarityConfigId",verifyToken,getAllFormation);
+router.get("/get-one-formation/:formationId",verifyToken,getOneFormation);
 
 module.exports = router;

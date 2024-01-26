@@ -1,8 +1,10 @@
 const router = require('express').Router();
-const {CreateParcours} = require("../../../controllers/scholarity/parcoursController");
+const { CreateParcours, getAllParcours, getOneParcours } = require("../../../controllers/scholarity/parcoursController");
 
 const verifyToken = require('../../../middlewares/guardAuth');
 
 
-router.post("/create-parcours",verifyToken,CreateParcours);
+router.post("/create-parcours", verifyToken, CreateParcours);
+router.get("/all-parcours/:scholarityConfigId", verifyToken, getAllParcours);
+router.get("/get-one-parcours/:parcoursId", verifyToken, getOneParcours);
 module.exports = router;
