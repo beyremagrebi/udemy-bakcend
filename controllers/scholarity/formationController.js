@@ -59,7 +59,7 @@ module.exports = {
     try {
       // Retrieve all formations with the specified
       const formations = await Formation.find({ scholarityConfigId });
-      res.status(200).json({ formations });
+      res.status(200).json(formations);
     } catch (error) {
       res.status(500).json({ error });
     }
@@ -68,8 +68,9 @@ module.exports = {
   async getOneFormation(req, res) {
     try {
       const { formationId } = req.params;
-      const formation = await Formation.find({ _id: formationId });
-      res.status(200).json({ formation });
+      const formation = await Formation.findById(formationId);
+      if (!formation) return res.status(404).json({ message: "Formation non trouvé" });
+      res.status(200).json(formation);
     } catch (error) {
       res.status(500).json({ message: "Internal server error", error: error.message });
 
