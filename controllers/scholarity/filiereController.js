@@ -1,5 +1,5 @@
 const Filiere = require('../../models/scholarity/faculty/Filiere');
-const ScholarityConfigModels = require('../../models/scholarity/ScholarityConfig');
+const {UniversityScholarityConfig}  = require('../../models/scholarity/ScholarityConfig.js');
 const Formation = require('../../models/scholarity/faculty/Formation');
 
 
@@ -48,10 +48,9 @@ module.exports = {
                     await formation.save();
                 }));
                 //update the scholarityConfig
-                ScholarityConfigModels.UniversityScholarityConfig.updateOne(
-                    { _id: scholarityConfigId },
-                    { $push: { filieres: savedFilieres.map((filiere) => filiere._id) } }
-                );
+                const config = await UniversityScholarityConfig.findById(scholarityConfigId);
+                config.filieres.push(...savedFilieres.map((filiere) => filiere._id));
+                await config.save();
             } else {
                return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
             }

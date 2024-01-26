@@ -1,5 +1,5 @@
 const Parcours = require('../../models/scholarity/faculty/Parcours');
-const ScholarityConfigModels = require('../../models/scholarity/ScholarityConfig');
+const {UniversityScholarityConfig}  = require('../../models/scholarity/ScholarityConfig.js');
 const Speciality = require('../../models/scholarity/faculty/Speciality');
 
 
@@ -27,7 +27,7 @@ module.exports = {
 
 
             //check if the scholarityConfigId is valid
-            const scholarityConfig = await ScholarityConfigModels.ScholarityConfig.findOne({ _id: scholarityConfigId });
+            const scholarityConfig = await UniversityScholarityConfig.findById(scholarityConfigId);
             if (!scholarityConfig) {
                 return res.status(400).json({ message: 'scholarityConfigId is not valid' });
             }
@@ -49,10 +49,8 @@ module.exports = {
             );
 
             //update the scholarityConfig
-            await ScholarityConfigModels.ScholarityConfig.updateOne(
-                { _id: scholarityConfigId },
-                { $push: { parcours: newParcours._id } }
-            );
+            scholarityConfig.parcours.push(newParcours);
+            await scholarityConfig.save();
             parcoursToAdd.push(newParcours);
 
         }

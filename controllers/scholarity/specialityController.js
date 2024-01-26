@@ -1,5 +1,5 @@
 const Speciality = require('../../models/scholarity/faculty/Speciality');
-const ScholarityConfigModels = require('../../models/scholarity/ScholarityConfig');
+const {UniversityScholarityConfig}  = require('../../models/scholarity/ScholarityConfig.js');
 const SousPeriode = require('../../models/scholarity/faculty/SousPeriode');
 
 
@@ -53,11 +53,9 @@ module.exports = {
             }
             //update the scholarityConfig
             const newSpecialities = await Speciality.insertMany(specialitiesToInsert);
-            await ScholarityConfigModels.ScholarityConfig.updateOne(
-                { _id: scholarityConfigId },
-                { $push: { specialities: newSpecialities.map((speciality) => speciality._id) } }
-            );
-
+            const config = await UniversityScholarityConfig.findById(scholarityConfigId);
+            config.specialities.push(...newSpecialities.map(spec=>spec._id));
+            await config.save();
 
             return res.status(200).json({ message: 'Specialities created successfully', newSpecialities });
         } catch (error) {

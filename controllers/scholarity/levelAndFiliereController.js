@@ -1,5 +1,5 @@
 const Filiere = require('../../models/scholarity/faculty/Filiere');
-const ScholarityConfigModels = require('../../models/scholarity/ScholarityConfig');
+const {UniversityScholarityConfig}  = require('../../models/scholarity/ScholarityConfig.js');
 const Formation = require('../../models/scholarity/faculty/Formation');
 const LevelAndFiliere = require('../../models/scholarity/faculty/Niveau');
 
@@ -53,10 +53,9 @@ module.exports = {
                     //update the formation
 
                     //update the scholarityConfig
-                    ScholarityConfigModels.UniversityScholarityConfig.updateOne(
-                        { _id: scholarityConfigId },
-                        { $push: { levelAndFilieres: savedLevelAndFilieres.map((levelAndFiliere) => levelAndFiliere._id) } }
-                    );
+                    const config = await UniversityScholarityConfig.findById(scholarityConfigId);
+                    config.niveaux.push(...savedLevelAndFilieres.map(level=>level._id));
+                    await config.save();
                 }
 
             } else {

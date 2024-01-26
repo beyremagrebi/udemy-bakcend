@@ -1,4 +1,4 @@
-const ScholarityConfigModels = require('../../models/scholarity/ScholarityConfig');
+const {UniversityScholarityConfig}  = require('../../models/scholarity/ScholarityConfig.js');
 const SousPeriode = require('../../models/scholarity/faculty/SousPeriode');
 
 
@@ -22,7 +22,7 @@ module.exports = {
             }
 
             //check if the scholarityConfigId is valid
-            const scholarityConfig = await ScholarityConfigModels.ScholarityConfig.findOne({ _id: scholarityConfigId });
+            const scholarityConfig = await UniversityScholarityConfig.findById(scholarityConfigId);
             if (!scholarityConfig) {
                 return res.status(400).json({ message: 'scholarityConfigId is not valid' });
             }
@@ -31,10 +31,8 @@ module.exports = {
             let newSp = await SousPeriode.create({ ...sp, scholarityConfigId });
 
             //update the scholarityConfig
-            await ScholarityConfigModels.ScholarityConfig.updateOne(
-                { _id: scholarityConfigId },
-                { $push: { sousPeriodes: newSp._id } }
-            );
+            scholarityConfig.sousPeriodes.push(newSp._id);
+            await scholarityConfig.save();
 
             return res.status(200).json({ message: 'Sous periode created successfully', newSp });
             
