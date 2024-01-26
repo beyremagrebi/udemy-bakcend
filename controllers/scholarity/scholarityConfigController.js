@@ -1,6 +1,4 @@
 const { UniversityScholarityConfig } = require('../../models/scholarity/ScholarityConfig.js');
-const SousPeriode = require('../../models/scholarity/faculty/SousPeriode.js');
-const Speciality = require('../../models/scholarity/faculty/Speciality.js');
 
 
 
@@ -9,6 +7,8 @@ module.exports = {
         try {
             const user = req.user;
             let scholarityConfigId;
+            let config;
+
             if (user.role === 'company-admin') {
                 if (!req.query.scholarityConfigId) {
                     return res.status(400).json({ message: 'scholarityConfigId is required' });
@@ -26,70 +26,73 @@ module.exports = {
                     return res.status(400).json({ message: 'scholarityConfigId not found' });
                 }
             }
-            //populate config.domaines
-            const config = await UniversityScholarityConfig.findById(scholarityConfigId).populate({
-                path: "domaines",
-                populate: [
-                    { path: "departements", select: "name" },
-                ]
-            }).populate({
-                path: "departements",
-                populate: [
-                    { path: "domaine", select: "name" },
-                ]
-            }).populate({
 
-                path: "formations",
-                populate: [
-
-                    { path: "filieres", select: "name" },
-                ]
-
-            }).populate({
-                path: "filieres",
-                populate: [
-                    { path: "formation", select: "name nbrNiveaux" },
-                ]
-            }).populate({
-                path: "niveaux",
-                populate: [
-                    { path: "filiere", select: "name" },
-                ]
-            }).populate({
-                path: "parcours",
-                //puplate speciality and the sousPeriodes nested in parcours.speciality.sousPeriodes
-                populate:
-                    [
-                        {
-                            path: "speciality",
-                            model: Speciality,
-                            select: "name sousPeriodes",
-                            populate: [
-                                { path: "sousPeriodes", model: SousPeriode, select: "name" }
-                            ]
-                        },
-                        //poulate niveau
-                        {
-                            path: "niveau",
-                            select: "name level",
-                        }
-
-
+            if (req.query.populate == 'true') {
+                //populate config.domaines
+                config = await UniversityScholarityConfig.findById(scholarityConfigId).populate({
+                    path: "domaines",
+                    populate: [
+                        { path: "departements", select: "name" },
                     ]
-            }).populate({
-                path: "specialities",
-                populate: [
-                    { path: "parcours", select: "name" },
-                    { path: "sousPeriodes", select: "name" },
-                ]
-            }).populate({
-                //sousPeriodes
-                path: "sousPeriodes",
-                select: "name",
-                populate: [
-                    { path: "specialities", select: "name" },
-                ]
-            });
+                }).populate({
+                    path: "departements",
+                    populate: [
+                        { path: "domaine", select: "name" },
+                    ]
+                }).populate({
+
+                    path: "formations",
+                    populate: [
+
+                        { path: "filieres", select: "name" },
+                    ]
+
+                }).populate({
+                    path: "filieres",
+                    populate: [
+                        { path: "formation", select: "name nbrNiveaux" },
+                    ]
+                }).populate({
+                    path: "niveaux",
+                    populate: [
+                        { path: "filiere", select: "name" },
+                    ]
+                }).populate({
+                    path: "parcours",
+                    //puplate speciality and the sousPeriodes nested in parcours.speciality.sousPeriodes
+                    populate:
+                        [
+                            {
+                                path: "speciality",
+                                select: "name sousPeriodes",
+                                populate: [
+                                    { path: "sousPeriodes", select: "name" }
+                                ]
+                            },
+                            //poulate niveau
+                            {
+                                path: "niveau",
+                                select: "name level",
+                            }
+                        ]
+                }).populate({
+                    path: "specialities",
+                    populate: [
+                        { path: "parcours", select: "name" },
+                        { path: "sousPeriodes", select: "name" },
+                    ]
+                }).populate({
+                    //sousPeriodes
+                    path: "sousPeriodes",
+                    select: "name",
+                    populate: [
+                        { path: "specialities", select: "name" },
+                    ]
+                });
+            }
+            else {
+                config = await UniversityScholarityConfig.findById(scholarityConfigId);
+            }
 
             if (!config) {
                 return res.status(400).json({ message: 'Scholarity config not found' });
