@@ -38,6 +38,8 @@ const periodRoutes = require("./routes/periodRoutes.js");
 const planingRoutes = require("./routes/planing/planingRoutes.js");
 const sessionRoutes = require("./routes/planing/sessionRoutes.js");
 
+
+const scholarityConfigRoutes = require("./routes/scholarity/scholarityConfigRoutes.js");
 const domainFacultyRoutes = require("./routes/scholarity/faculty/domaineRoutes.js");
 const formationFacultyRoutes = require("./routes/scholarity/faculty/formationRoutes.js");
 const filiereFacultyRoutes = require("./routes/scholarity/faculty/filiereRoutes.js");
@@ -131,7 +133,12 @@ app.use(licenceRoutes); //------------------------------------------------------
 app.use(planingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
 app.use(sessionRoutes); //------------------------------------------------------------------- SESSION ROUTES
 
-// ------------------------------- FACULTY ROUTES
+
+//---------------------------------------------------------------------------------------------------- SCHOLARITY ROUTES
+app.use(scholarityConfigRoutes);
+
+
+// ---------------------------------------------------------------------------------------------------- FACULTY ROUTES
 app.use("/faculty",domainFacultyRoutes);
 app.use("/faculty",formationFacultyRoutes);
 app.use("/faculty",filiereFacultyRoutes);
@@ -140,6 +147,7 @@ app.use("/faculty",niveauFacultyRoutes);
 app.use("/faculty",specialiteFacultyRoutes);
 app.use("/faculty",departementFacultyRoutes);
 app.use("/faculty",sousPeriodeFacultyRoutes);
+app.use(scholarityConfigRoutes);
 
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
