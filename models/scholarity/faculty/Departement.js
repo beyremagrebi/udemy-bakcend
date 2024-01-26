@@ -8,10 +8,9 @@ const departementSchema = new mongoose.Schema({
   domaine : { type: mongoose.Types.ObjectId, ref: "Domaine" },
   formations: [{ type: mongoose.Types.ObjectId, ref: "Formation" }],
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
-
 });
 
-const departementModel = mongoose.model( "Departement", departementSchema, "departements", { strict: false });
+const departementModel = mongoose.model("DepartementFaculty", departementSchema);
 
 
 module.exports = departementModel;
