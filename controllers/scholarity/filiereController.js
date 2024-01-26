@@ -1,65 +1,85 @@
 const Filiere = require('../../models/scholarity/faculty/Filiere');
-const {UniversityScholarityConfig}  = require('../../models/scholarity/ScholarityConfig.js');
+const { UniversityScholarityConfig } = require('../../models/scholarity/ScholarityConfig.js');
 const Formation = require('../../models/scholarity/faculty/Formation');
 
 
 
 module.exports = {
-    async CreateFiliere(req, res) {
-        const filieres = req.body; // Assuming the request body is an array of filiere objects
-        try {
-            const user = req.user;
-            let scholarityConfigId;
-            let savedFilieres;
-            let formationsToUpadate = [];
+  async CreateFiliere(req, res) {
+    const filieres = req.body; // Assuming the request body is an array of filiere objects
+    try {
+      const user = req.user;
+      let scholarityConfigId;
+      let savedFilieres;
+      let formationsToUpadate = [];
 
-            if (user.role === 'company-admin') {
-                if (!req.query.scholarityConfigId) {
-                    return res.status(400).json({ message: 'scholarityConfigId is required' });
-                }
-                scholarityConfigId = req.query.scholarityConfigId;
-                const existingFiliereName = new Set(
-                    (await Filiere.find({ scholarityConfigId })).map((filiere) => filiere.name.toLowerCase())
-                );
-        
-                const filieresToInsert = [];
-                for (const filiere of filieres) {
-                    
-                  const formation = await Formation.findOne({ _id: filiere.formation });
-                    if (!formation) {
-                        return res.status(400).json({ message: `La formation n'existe pas` });
-                    } 
-                    formationsToUpadate.push(formation);
-                    
-                    const newFiliere = new Filiere({
-                        name: `${formation.name} ${filiere.name}`,
-                        formation: filiere.formation,
-                        scholarityConfigId: scholarityConfigId,
-                    });
-                    
-                    filieresToInsert.push(newFiliere);
-                    existingFiliereName.add(filiere.name);
-                }
-                // Insert filieres into the database
-                savedFilieres = await Filiere.insertMany(filieresToInsert);
-                //update the formation
-
-                await Promise.all(formationsToUpadate.map(async (formation) => {
-                    formation.filieres.push(...savedFilieres.map((filiere) => filiere._id));
-                    await formation.save();
-                }));
-                //update the scholarityConfig
-                const config = await UniversityScholarityConfig.findById(scholarityConfigId);
-                config.filieres.push(...savedFilieres.map((filiere) => filiere._id));
-                await config.save();
-            } else {
-               return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
-            }
-            
-            res.status(200).json({ message: 'Filieres ajoutés avec succès', savedFilieres });
-            
-        } catch (error) {
-            res.status(500).json({ message: "Internal server error", error: error.message });
+      if (user.role === 'company-admin') {
+        if (!req.query.scholarityConfigId) {
+          return res.status(400).json({ message: 'scholarityConfigId is required' });
         }
+        scholarityConfigId = req.query.scholarityConfigId;
+        const existingFiliereName = new Set(
+          (await Filiere.find({ scholarityConfigId })).map((filiere) => filiere.name.toLowerCase())
+        );
+
+        const filieresToInsert = [];
+        for (const filiere of filieres) {
+
+          const formation = await Formation.findOne({ _id: filiere.formation });
+          if (!formation) {
+            return res.status(400).json({ message: `La formation n'existe pas` });
+          }
+          formationsToUpadate.push(formation);
+
+          const newFiliere = new Filiere({
+            name: `${formation.name} ${filiere.name}`,
+            formation: filiere.formation,
+            scholarityConfigId: scholarityConfigId,
+          });
+
+          filieresToInsert.push(newFiliere);
+          existingFiliereName.add(filiere.name);
+        }
+        // Insert filieres into the database
+        savedFilieres = await Filiere.insertMany(filieresToInsert);
+        //update the formation
+
+        await Promise.all(formationsToUpadate.map(async (formation) => {
+          formation.filieres.push(...savedFilieres.map((filiere) => filiere._id));
+          await formation.save();
+        }));
+        //update the scholarityConfig
+        const config = await UniversityScholarityConfig.findById(scholarityConfigId);
+        config.filieres.push(...savedFilieres.map((filiere) => filiere._id));
+        await config.save();
+      } else {
+        return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
+      }
+
+      res.status(200).json({ message: 'Filieres ajoutés avec succès', savedFilieres });
+
+    } catch (error) {
+      res.status(500).json({ message: "Internal server error", error: error.message });
     }
+  },
+  async getAllFiliere(req, res) {
+    const { scholarityConfigId } = req.params;
+    try {
+      const filieres = await Filiere.find({ scholarityConfigId });
+      res.status(200).json(filieres);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  async getOneFiliere(req, res) {
+    const { filiereId } = req.params;
+    try {
+      const filiere = await Filiere.findById(filiereId);
+      if (!filiere) return res.status(404).json({ message: "Filière non trouvé" });
+      res.status(200).json(filiere);
+    } catch (error) {
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  }
 }
