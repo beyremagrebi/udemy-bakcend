@@ -11,13 +11,13 @@ const ScholarityConfig = mongoose.model("ScholarityConfig", scholarityConfigSche
 
 
 const UniversityScholarityConfig = ScholarityConfig.discriminator('faculty', new Schema({
-    domaines: [{ type: mongoose.Types.ObjectId, ref: 'Domaine' }],
-    departements: [{ type: mongoose.Types.ObjectId, ref: 'Departement' }],
+    domaines: [{ type: mongoose.Types.ObjectId, ref: 'DomaineFaculty' }],
+    departements: [{ type: mongoose.Types.ObjectId, ref: 'DepartementFaculty' }],
     formations: [{ type: mongoose.Types.ObjectId, ref: 'Formation' }],
     filieres: [{ type: mongoose.Types.ObjectId, ref: 'Filiere' }],
     niveaux: [{ type: mongoose.Types.ObjectId, ref: 'LevelAndFiliere' }],
     parcours: [{ type: mongoose.Types.ObjectId, ref: 'Parcours' }],
-    specialities: [{ type: mongoose.Types.ObjectId, ref: 'Speciality' }],
+    specialities: [{ type: mongoose.Types.ObjectId, ref: 'specialityFaculty' }],
     sousPeriodes: [{ type: mongoose.Types.ObjectId, ref: 'SousPeriode' }],
 }));
 

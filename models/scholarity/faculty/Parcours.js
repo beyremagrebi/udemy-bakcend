@@ -5,7 +5,7 @@ const { v4: uuidv4 } = require('uuid');
 const parcoursSchema = new mongoose.Schema({
     name: { type: String },
     code: { type: String, unique: true, default: uuidv4 },
-    speciality: { type: mongoose.Types.ObjectId, ref: "Speciality" },
+    speciality: { type: mongoose.Types.ObjectId, ref: "specialityFaculty" },
     niveau: { type: mongoose.Types.ObjectId, ref: "LevelAndFiliere" },
     scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
 

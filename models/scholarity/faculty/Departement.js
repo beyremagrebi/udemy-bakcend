@@ -5,8 +5,7 @@ const { v4: uuidv4 } = require('uuid');
 const departementSchema = new mongoose.Schema({
   name: { type: String, required: true, maxlength: 50 },
   code: { type: String, unique: true, default: uuidv4},
-  domaine : { type: mongoose.Types.ObjectId, ref: "Domaine" },
-  formations: [{ type: mongoose.Types.ObjectId, ref: "Formation" }],
+  domaine : { type: mongoose.Types.ObjectId, ref: "DomaineFaculty" },
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
 });
 
