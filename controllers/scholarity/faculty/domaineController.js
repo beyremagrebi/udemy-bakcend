@@ -63,7 +63,7 @@ module.exports = {
     const { domaineId } = req.params;
     try {
       // Retrieve the domain with the specified ID
-      const domaine = await Domaine.findById(domaineId);
+      const domaine = await Domaine.findById(domaineId).populate('departements');
       if (!domaine) return res.status(404).json({ message: 'Domaine non trouvé' });
       // Return the domain as a JSON response with a status code of 200
       res.status(200).json(domaine);
@@ -79,7 +79,7 @@ module.exports = {
     const { scholarityConfigId } = req.params;
     try {
       // Retrieve all domaines with the specified facility ID
-      const domaines = await Domaine.find({ scholarityConfigId })
+      const domaines = await Domaine.find({ scholarityConfigId }).populate('departements');
 
       // Return the domaines as a JSON response with a status code of 200
       res.status(200).json(domaines);
