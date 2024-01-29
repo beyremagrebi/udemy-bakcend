@@ -7,10 +7,6 @@ module.exports = {
 
   async createDomaine(req, res) {
     const domaines = req.body;
-
-
-
-
     try {
       const user = req.user;
       let scholarityConfigId;

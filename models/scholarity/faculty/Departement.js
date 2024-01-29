@@ -9,7 +9,7 @@ const departementSchema = new mongoose.Schema({
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
 });
 
-const departementModel = mongoose.model("DepartementFaculty", departementSchema);
+const departementModel = mongoose.model("DepartementFaculty", departementSchema, "departementFaculties", { strict: false });
 
 
 module.exports = departementModel;

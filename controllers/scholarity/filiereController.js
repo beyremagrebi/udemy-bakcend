@@ -3,7 +3,6 @@ const { UniversityScholarityConfig } = require('../../models/scholarity/Scholari
 const Formation = require('../../models/scholarity/faculty/Formation');
 
 
-
 module.exports = {
   async CreateFiliere(req, res) {
     const filieres = req.body; // Assuming the request body is an array of filiere objects
@@ -81,5 +80,5 @@ module.exports = {
     } catch (error) {
       res.status(500).json({ message: "Internal Server Error" });
     }
-  }
+  },
 }
