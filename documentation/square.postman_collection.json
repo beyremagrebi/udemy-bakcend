@@ -1,9 +1,9 @@
 {
 	"info": {
-		"_postman_id": "d20b0205-e739-4203-bc61-77a15dffc206",
-		"name": "square Copy",
+		"_postman_id": "5bfd2bd2-496a-4ed8-9987-ce1a6c393436",
+		"name": "square Copy 2",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "28302405"
+		"_exporter_id": "30245904"
 	},
 	"item": [
 		{
@@ -19,7 +19,7 @@
 								"header": [],
 								"body": {
 									"mode": "raw",
-									"raw": "{\r\n    \"email\": \"aaaadsdsds@gmail.com\",\r\n    \"password\": \"Aziz@123\"\r\n}",
+									"raw": "{\r\n    \"email\": \"nizar@gmail.com\",\r\n    \"password\": \"Nizar1234*\"\r\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -1599,7 +1599,7 @@
 													}
 												},
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/create-domaine?scholarityConfigId=65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/create-domaine?scholarityConfigId=65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -1611,7 +1611,7 @@
 													"query": [
 														{
 															"key": "scholarityConfigId",
-															"value": "65b37be98a8181549521db92"
+															"value": "65b279da86729320d521dabf"
 														}
 													]
 												}
@@ -1670,7 +1670,7 @@
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "[\r\n    {\r\n        \"name\" : \"IT\",\r\n        \"domaine\" : \"65b38475e251d409cd8c4a1a\"\r\n    }\r\n]",
+													"raw": "[\r\n    {\r\n        \"name\" : \"IT\",\r\n        \"domaine\" : \"65b3af13f2c320f2808fcc47\"\r\n    }\r\n]",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -1678,7 +1678,7 @@
 													}
 												},
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/add-department?scholarityConfigId=65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/add-department?scholarityConfigId=65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -1690,7 +1690,7 @@
 													"query": [
 														{
 															"key": "scholarityConfigId",
-															"value": "65b37be98a8181549521db92"
+															"value": "65b279da86729320d521dabf"
 														}
 													]
 												}
@@ -1757,7 +1757,7 @@
 													}
 												},
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/create-formation?scholarityConfigId=65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/create-formation?scholarityConfigId=65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -1769,7 +1769,7 @@
 													"query": [
 														{
 															"key": "scholarityConfigId",
-															"value": "65b37be98a8181549521db92"
+															"value": "65b279da86729320d521dabf"
 														}
 													]
 												}
@@ -1828,7 +1828,7 @@
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "[\r\n    {\r\n        \"name\" : \"en IT\",\r\n        \"formation\" : \"65b3848fe251d409cd8c4a26\"\r\n    }\r\n]",
+													"raw": "[\r\n    {\r\n        \"name\" : \"en IT\",\r\n        \"formation\" : \"65b3afa349d6e8290999d102\"\r\n    }\r\n]",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -1836,7 +1836,7 @@
 													}
 												},
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/create-filiere?scholarityConfigId=65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/create-filiere?scholarityConfigId=65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -1848,7 +1848,7 @@
 													"query": [
 														{
 															"key": "scholarityConfigId",
-															"value": "65b37be98a8181549521db92"
+															"value": "65b279da86729320d521dabf"
 														}
 													]
 												}
@@ -1907,7 +1907,7 @@
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "[\r\n    {\r\n        \"filiere\" : \"65b3849ce251d409cd8c4a2c\"\r\n\r\n    }\r\n]",
+													"raw": "[\r\n    {\r\n        \"filiere\" : \"65b3afb449d6e8290999d108\"\r\n\r\n    }\r\n]",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -1915,7 +1915,7 @@
 													}
 												},
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/create-level?scholarityConfigId=65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/create-level?scholarityConfigId=65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -1927,7 +1927,7 @@
 													"query": [
 														{
 															"key": "scholarityConfigId",
-															"value": "65b37be98a8181549521db92"
+															"value": "65b279da86729320d521dabf"
 														}
 													]
 												}
@@ -1994,7 +1994,7 @@
 													}
 												},
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/create-sp?scholarityConfigId=65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/create-sp?scholarityConfigId=65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -2006,7 +2006,7 @@
 													"query": [
 														{
 															"key": "scholarityConfigId",
-															"value": "65b37be98a8181549521db92"
+															"value": "65b279da86729320d521dabf"
 														}
 													]
 												}
@@ -2065,7 +2065,7 @@
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "[\r\n    {\r\n        \"name\" : \"GL\",\r\n        \"sousPeriodes\": [\"65b384b3e251d409cd8c4a3b\", \"65b384b7e251d409cd8c4a3f\"]\r\n    }\r\n]",
+													"raw": "[\r\n    {\r\n        \"name\" : \"GL\",\r\n        \"sousPeriodes\": [\"65b3afe549d6e8290999d117\", \"65b3afea49d6e8290999d11b\"]\r\n    }\r\n]",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -2073,7 +2073,7 @@
 													}
 												},
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/create-speciality?scholarityConfigId=65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/create-speciality?scholarityConfigId=65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -2085,7 +2085,7 @@
 													"query": [
 														{
 															"key": "scholarityConfigId",
-															"value": "65b37be98a8181549521db92"
+															"value": "65b279da86729320d521dabf"
 														}
 													]
 												}
@@ -2144,7 +2144,7 @@
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "[\r\n    {\r\n        \"speciality\" : \"65b384cae251d409cd8c4a44\",\r\n        \"niveau\": \"65b384abe251d409cd8c4a34\"\r\n    }\r\n]",
+													"raw": "[\r\n    {\r\n        \"speciality\" : \"65b3b00449d6e8290999d120\",\r\n        \"niveau\": \"65b3afcd49d6e8290999d110\"\r\n    },\r\n    {\r\n        \"speciality\" : \"65b3b00449d6e8290999d120\",\r\n        \"niveau\": \"65b3afcd49d6e8290999d111\"\r\n    },\r\n     {\r\n        \"speciality\" : \"65b3b00449d6e8290999d120\",\r\n        \"niveau\": \"65b3afcd49d6e8290999d112\"\r\n    }\r\n]",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -2152,7 +2152,7 @@
 													}
 												},
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/create-parcours?scholarityConfigId=65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/create-parcours?scholarityConfigId=65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -2164,7 +2164,7 @@
 													"query": [
 														{
 															"key": "scholarityConfigId",
-															"value": "65b37be98a8181549521db92"
+															"value": "65b279da86729320d521dabf"
 														}
 													]
 												}
@@ -2214,6 +2214,34 @@
 									]
 								}
 							]
+						},
+						{
+							"name": "Get Scholarity Config",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/get-scholarity-info?scholarityConfigId=65b279da86729320d521dabf&populate=true",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"get-scholarity-info"
+									],
+									"query": [
+										{
+											"key": "scholarityConfigId",
+											"value": "65b279da86729320d521dabf"
+										},
+										{
+											"key": "populate",
+											"value": "true"
+										}
+									]
+								}
+							},
+							"response": []
 						}
 					]
 				}
@@ -2223,7 +2251,7 @@
 				"bearer": [
 					{
 						"key": "token",
-						"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWIzN2JlOThhODE4MTU0OTUyMWRiOGEiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoiYWFhYWRzZHNkc0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIyMjIyMjIyIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NWIzN2JlODhhODE4MTU0OTUyMWRiODgiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiVHVuaXNpYSIsImNpdHkiOiJBUklBTkEiLCJmaXJzdExvZ2luIjoxLCJwb3N0cyI6W10sImxpa2VzIjpbXSwiY29tbWVudHMiOltdLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6W10sIm93bmVkRmFjaWxpdGllcyI6W3siX2lkIjoiNjViMzdiZTk4YTgxODE1NDk1MjFkYjkwIiwibmFtZSI6InNjaG9sYXJpdHkiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMS0yNlQwOTozMToyMS4wNTBaIiwidXBkYXRlZEF0IjoiMjAyNC0wMS0yNlQwOTozMjowMC4yMDFaIiwiX192IjoxLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY1YjM3YmU4OGE4MTgxNTQ5NTIxZGI4OCIsIm5hbWUiOiJTdHJ1Y3R1cmUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWIzN2JlOThhODE4MTU0OTUyMWRiOGMifSwiaWF0IjoxNzA2MjY2NjMzLCJleHAiOjE3MDYyNjc1MzN9.IZ7gYnxNHzdhjhlI-I3wrDne0X-Q_VYAWbXNjxSUqLs",
+						"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYjciLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoibml6YXJAZ21haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMjIyMjIyMiIsImltYWdlVXJsIjoiZGVmYXVsdC1hdmF0YXItaWNvbi5qcGciLCJlbnRlcnByaXNlIjoiNjViMjc5ZGE4NjcyOTMyMGQ1MjFkYWI1Iiwicm9sZSI6ImNvbXBhbnktYWRtaW4iLCJ0eXBlIjpbXSwicmVzcG9uc2FibGVGb3IiOltdLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IlR1bmlzaWEiLCJjaXR5IjoiQVJJQU5BIiwiZmlyc3RMb2dpbiI6MSwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1YjI3OWRhODY3MjkzMjBkNTIxZGFiZCIsIm5hbWUiOiJzY2hvbGFyaXR5IiwidHlwZSI6ImZhY3VsdHkiLCJzY2hvbGFyaXR5Q29uZmlnSWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYmYifV0sImZpbGVzIjpbXSwic2Vzc2lvbnMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjQtMDEtMjVUMTU6MTA6MTguNzA4WiIsInVwZGF0ZWRBdCI6IjIwMjQtMDEtMjZUMTA6NDA6MDYuMDI4WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYjUiLCJuYW1lIjoiU3RydWN0dXJlIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjViMjc5ZGE4NjcyOTMyMGQ1MjFkYWI5In0sImlhdCI6MTcwNjI3NDA2MCwiZXhwIjoxNzA2Mjg4NDYwfQ.mC-bxPXpDwdcLJVoU0vjCC4DUf-4r3xCfIKtbN5Jubk",
 						"type": "string"
 					}
 				]
@@ -2312,7 +2340,7 @@
 		"bearer": [
 			{
 				"key": "token",
-				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWIzN2JlOThhODE4MTU0OTUyMWRiOGEiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoiYWFhYWRzZHNkc0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIyMjIyMjIyIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NWIzN2JlODhhODE4MTU0OTUyMWRiODgiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiVHVuaXNpYSIsImNpdHkiOiJBUklBTkEiLCJmaXJzdExvZ2luIjoxLCJwb3N0cyI6W10sImxpa2VzIjpbXSwiY29tbWVudHMiOltdLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6W10sIm93bmVkRmFjaWxpdGllcyI6W3siX2lkIjoiNjViMzdiZTk4YTgxODE1NDk1MjFkYjkwIiwibmFtZSI6InNjaG9sYXJpdHkiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMS0yNlQwOTozMToyMS4wNTBaIiwidXBkYXRlZEF0IjoiMjAyNC0wMS0yNlQwOTozMjowMC4yMDFaIiwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NWIzN2JlODhhODE4MTU0OTUyMWRiODgiLCJuYW1lIjoiU3RydWN0dXJlIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjViMzdiZTk4YTgxODE1NDk1MjFkYjhjIn0sImlhdCI6MTcwNjI2Mjk3OCwiZXhwIjoxNzA2MjYzODc4fQ.5lL0E9q7sBiKeJd5RiwNBK3tIOL9GortLJG_0hrG-WQ",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYjciLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoibml6YXJAZ21haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMjIyMjIyMiIsImltYWdlVXJsIjoiZGVmYXVsdC1hdmF0YXItaWNvbi5qcGciLCJlbnRlcnByaXNlIjoiNjViMjc5ZGE4NjcyOTMyMGQ1MjFkYWI1Iiwicm9sZSI6ImNvbXBhbnktYWRtaW4iLCJ0eXBlIjpbXSwicmVzcG9uc2FibGVGb3IiOltdLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IlR1bmlzaWEiLCJjaXR5IjoiQVJJQU5BIiwiZmlyc3RMb2dpbiI6MSwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1YjI3OWRhODY3MjkzMjBkNTIxZGFiZCIsIm5hbWUiOiJzY2hvbGFyaXR5IiwidHlwZSI6ImZhY3VsdHkiLCJzY2hvbGFyaXR5Q29uZmlnSWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYmYifV0sImZpbGVzIjpbXSwic2Vzc2lvbnMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjQtMDEtMjVUMTU6MTA6MTguNzA4WiIsInVwZGF0ZWRBdCI6IjIwMjQtMDEtMjZUMTA6NDA6MDYuMDI4WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYjUiLCJuYW1lIjoiU3RydWN0dXJlIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjViMjc5ZGE4NjcyOTMyMGQ1MjFkYWI5In0sImlhdCI6MTcwNjI3NDA2MCwiZXhwIjoxNzA2Mjg4NDYwfQ.mC-bxPXpDwdcLJVoU0vjCC4DUf-4r3xCfIKtbN5Jubk",
 				"type": "string"
 			}
 		]

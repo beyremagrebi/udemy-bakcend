@@ -1,3 +1,4 @@
+const { default: mongoose } = require('mongoose');
 const { UniversityScholarityConfig } = require('../../models/scholarity/ScholarityConfig.js');
 const SousPeriode = require('../../models/scholarity/faculty/SousPeriode.js');
 const Speciality = require('../../models/scholarity/faculty/Speciality.js');
@@ -98,5 +99,26 @@ module.exports = {
         } catch (error) {
             return res.status(500).json(error.message);
         }
+    },
+    async deleteScholarity(req, res) {
+      const { scholarityConfigId } = req.params;
+      try {
+        const scholarity = await UniversityScholarityConfig.findById(scholarityConfigId);
+        if (!scholarity) return res.status(404).json({ message: "Filière non trouvé" });
+        await deleteFiliereParCascade(scholarity);
+        await scholarity.deleteOne();
+        res.status(200).json({ message: "Scholarity supprimé avec succès" });
+      } catch (error) {
+
+        console.log(error);
+        res.status(500).json({ message: "Internal Server Error" });
+      }
     }
+}
+async function deleteFiliereParCascade(scholarity) {
+  try {
+    await mongoose.model("DomaineFaculty").deleteMany({_id:{$in:scholarity.domaines}}); 
+  } catch (error) {
+    console.log(error);
+  }
 }
