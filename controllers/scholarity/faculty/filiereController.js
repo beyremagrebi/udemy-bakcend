@@ -86,7 +86,7 @@ module.exports = {
   async getAllFiliere(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const filieres = await Filiere.find({ scholarityConfigId });
+      const filieres = await Filiere.find({ scholarityConfigId }).populate('departement');
       res.status(200).json(filieres);
     } catch (error) {
       console.log(error);

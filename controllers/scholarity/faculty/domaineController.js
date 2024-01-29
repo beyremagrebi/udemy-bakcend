@@ -63,7 +63,7 @@ module.exports = {
     const { domaineId } = req.params;
     try {
       // Retrieve the domain with the specified ID
-      const domaine = await Domaine.findById(domaineId).populate('departements');
+      const domaine = await Domaine.findById(domaineId);
       if (!domaine) return res.status(404).json({ message: 'Domaine non trouvé' });
       // Return the domain as a JSON response with a status code of 200
       res.status(200).json(domaine);

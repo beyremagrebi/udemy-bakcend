@@ -6,7 +6,7 @@ const departementSchema = new mongoose.Schema({
   name: { type: String, required: true, maxlength: 50 },
   code: { type: String, unique: true, default: uuidv4},
   domaine : { type: mongoose.Types.ObjectId, ref: "DomaineFaculty" },
-  filieres : [{ type: mongoose.Schema.Types.ObjectId, ref: 'FiliereFaculty' }],
+  filieres : [{ type: mongoose.Schema.Types.ObjectId, ref: 'Filiere' }],
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
 });
 

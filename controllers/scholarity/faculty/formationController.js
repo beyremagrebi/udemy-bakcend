@@ -58,7 +58,7 @@ module.exports = {
     const { scholarityConfigId } = req.params;
     try {
       // Retrieve all formations with the specified
-      const formations = await Formation.find({ scholarityConfigId });
+      const formations = await Formation.find({ scholarityConfigId }).populate('filieres');
       res.status(200).json(formations);
     } catch (error) {
       res.status(500).json({ error });

@@ -68,7 +68,7 @@ module.exports = {
   async getOneDepartement(req, res) {
     try {
       const { departementId } = req.params;
-      const departement = await Departement.findById(departementId).populate('domaine');
+      const departement = await Departement.findById(departementId);
       if(!departement) return res.status(404).json({ message: "Departement non trouvé" });
       res.status(200).json(departement);
     } catch (error) {
@@ -81,7 +81,7 @@ module.exports = {
     const { scholarityConfigId } = req.params;
     try {
       // Retrieve all departements with the specified facility ID
-      const departements = await Departement.find({ scholarityConfigId:scholarityConfigId });
+      const departements = await Departement.find({ scholarityConfigId:scholarityConfigId }).populate("domaine").populate("filieres");
 
       // Return the departements as a JSON response with a status code of 200
       res.status(200).json(departements);
