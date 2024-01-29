@@ -8,6 +8,8 @@ const sousPeriodeSchema  = new mongoose.Schema({
     specialities : [{ type: mongoose.Schema.Types.ObjectId, ref: 'specialityFaculty' }],
     scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
     //module
+    modules : [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
+
 });
 
 

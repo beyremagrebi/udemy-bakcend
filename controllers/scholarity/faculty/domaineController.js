@@ -90,4 +90,61 @@ module.exports = {
       res.status(500).json({ message: 'Internal server error' });
     }
   },
+
+  async updateDomain (req, res)  {
+    const { id } = req.params;
+    
+    try {
+      //check if company admin
+      if (req.user.role !== 'company-admin') {
+        return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
+      }
+      
+
+        // Check if the name is empty
+      if (req.body.name === "") {
+        return res.status(400).json({ message: "Name is required" });
+      }
+      const domaine = await Domaine.findById(id);
+      if (!domaine) {
+        return res.status(404).json({ message: "Domaine not found" });
+      }
+      //if the domaine scholarityConfigId is not present in one of the user.ownedfacilities return an error
+      const config = await UniversityScholarityConfig.findById(domaine.scholarityConfigId);
+      if (!config) {
+        return res.status(404).json({ message: "ScholarityConfig not found" });
+      }
+      const user = req.user;
+      
+      for (const ownedFacility of user.ownedFacilities) {
+        if (!(ownedFacility._id.toString() === config.facilityId.toString())) {
+          return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
+        }
+      }
+      // find the others domaines in the same config
+      const otherDomaines = await Domaine.find({ facilityId: domaine.scholarityConfigId });
+
+      let dublicateNameFound = false;
+      // check if the name already exists
+      otherDomaines.forEach((d) => {
+        if (d.name.toUpperCase() === req.body.name.toUpperCase() && d.id !== id) {
+          dublicateNameFound = true;
+        }
+      });
+      // if the name already exists, return an error
+      if(dublicateNameFound){
+        return res.status(400).json({ message: `Le nom du domaine existant :${req.body.name}, merci de saisir un autre nom !` });
+      }
+      // update the name
+      domaine.name = req.body.name;
+      await domaine.save();
+          
+      // Return the updated domain object
+      return res.status(200).json(domaine);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  }
+
 }
