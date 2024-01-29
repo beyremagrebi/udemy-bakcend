@@ -87,5 +87,51 @@ module.exports = {
     } catch (error) {
       res.status(500).json({ message: "Internal server error" });
     }
-  }
+  },
+
+
+  async GenerateLevelsByFiliereId(filiereId) {
+    try {
+      const levelAndFilieresToInsert = [];
+      const filiere = await Filiere.findById(filiereId);
+
+      const  config = await UniversityScholarityConfig.findById(filiere.scholarityConfigId);
+     
+      const existingLevelAndFiliereName = new Set(
+        (await LevelAndFiliere.find({ scholarityConfigI: config._id })).map((levelAndFiliere) => levelAndFiliere.name.toLowerCase())
+      );
+
+      const formation = await Formation.findOne({ _id: filiere.formation });
+    
+      //for each  formation.nbNiveaux we create a levelAndFiliere 
+
+      for (let i = 1; i <= formation.nbrNiveaux; i++) {
+
+        const newLevelAndFiliere = new LevelAndFiliere({
+          name: `${i} ${filiere.name} `,
+          filiere: filiere._id,
+          level: i,
+          scholarityConfigId: config._id,
+        });
+
+        levelAndFilieresToInsert.push(newLevelAndFiliere);
+        existingLevelAndFiliereName.add(newLevelAndFiliere.name);
+      }
+      // Insert filieres into the database
+      const savedLevelAndFilieres = await LevelAndFiliere.insertMany(levelAndFilieresToInsert);
+      //update the formation
+
+      //update the scholarityConfig
+      config.niveaux.push(...savedLevelAndFilieres.map(level => level._id));
+      await config.save();
+
+      //return the savedLevelAndFilieres array
+      return savedLevelAndFilieres;
+
+    } catch (error) {
+      console.log(error);
+      return null;
+    }
+  },
+
 };

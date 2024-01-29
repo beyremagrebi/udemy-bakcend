@@ -2,7 +2,7 @@ const Filiere = require('../../../models/scholarity/faculty/Filiere.js');
 const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 const Formation = require('../../../models/scholarity/faculty/Formation.js');
 const Departement = require('../../../models/scholarity/faculty/Departement.js');
-
+const { GenerateLevelsByFiliereId } = require('./levelAndFiliereController.js');
 
 module.exports = {
   async CreateFiliere(req, res) {
@@ -11,6 +11,7 @@ module.exports = {
       const user = req.user;
       let scholarityConfigId;
       let savedFilieres;
+      let savedLevels;
       let formationsToUpadate = [];
       let departementsToUpadate = [];
 
@@ -25,6 +26,7 @@ module.exports = {
 
         const filieresToInsert = [];
         for (const filiere of filieres) {
+          console.log(filiere);
 
           const formation = await Formation.findOne({ _id: filiere.formation });
           if (!formation) {
@@ -32,7 +34,7 @@ module.exports = {
           }
           formationsToUpadate.push(formation);
 
-          const departement = await Departement.findById(formation.departement);
+          const departement = await Departement.findById(filiere.departement);
           if (!departement) {
             return res.status(400).json({ message: `Le departement n'existe pas` });
           }
@@ -42,7 +44,7 @@ module.exports = {
             name: `${formation.name} ${filiere.name}`,
             formation: filiere.formation,
             scholarityConfigId: scholarityConfigId,
-            departement : formation.departement,
+            departement : filiere.departement,
           });
 
           filieresToInsert.push(newFiliere);
@@ -61,6 +63,11 @@ module.exports = {
           await departement.save();
         }
         ));
+        //generate levels for each filiere
+        await Promise.all(savedFilieres.map(async (filiere) => {
+          const levels = await GenerateLevelsByFiliereId(filiere._id);
+          savedLevels = levels;
+        }));
 
         //update the scholarityConfig
         const config = await UniversityScholarityConfig.findById(scholarityConfigId);
@@ -70,7 +77,7 @@ module.exports = {
         return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
       }
 
-      res.status(200).json({ message: 'Filieres ajoutés avec succès', savedFilieres });
+      res.status(200).json({ message: 'Filieres ajoutés avec succès', savedFilieres, savedLevels });
 
     } catch (error) {
       res.status(500).json({ message: "Internal server error", error: error.message });
