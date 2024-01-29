@@ -1,7 +1,7 @@
 {
 	"info": {
 		"_postman_id": "5bfd2bd2-496a-4ed8-9987-ce1a6c393436",
-		"name": "square Copy 2",
+		"name": "square",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "30245904"
 	},
@@ -1624,7 +1624,7 @@
 												"method": "GET",
 												"header": [],
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/all-domaines/65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/all-domaines/65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -1632,7 +1632,7 @@
 														"api",
 														"faculty",
 														"all-domaines",
-														"65b37be98a8181549521db92"
+														"65b279da86729320d521dabf"
 													]
 												}
 											},
@@ -1644,7 +1644,7 @@
 												"method": "GET",
 												"header": [],
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/get-one-domaine/65b37c418a8181549521dba2",
+													"raw": "{{LOCAL}}/api/faculty/get-one-domaine/65b3af13f2c320f2808fcc47",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -1652,7 +1652,36 @@
 														"api",
 														"faculty",
 														"get-one-domaine",
-														"65b37c418a8181549521dba2"
+														"65b3af13f2c320f2808fcc47"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "Update Domaine",
+											"request": {
+												"method": "PUT",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "{\r\n    \"name\" : \"Scientifique\"\r\n}",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/update-domaine/65b3af13f2c320f2808fcc47",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"update-domaine",
+														"65b3af13f2c320f2808fcc47"
 													]
 												}
 											},
@@ -1670,7 +1699,7 @@
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "[\r\n    {\r\n        \"name\" : \"IT\",\r\n        \"domaine\" : \"65b3af13f2c320f2808fcc47\"\r\n    }\r\n]",
+													"raw": "[\r\n    {\r\n        \"name\" : \"IT\",\r\n        \"domaine\" : \"65b7a4bdd8e59e91da348270\"\r\n    }\r\n]",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -1703,7 +1732,7 @@
 												"method": "GET",
 												"header": [],
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/all-departements/65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/all-departements/65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -1711,7 +1740,7 @@
 														"api",
 														"faculty",
 														"all-departements",
-														"65b37be98a8181549521db92"
+														"65b279da86729320d521dabf"
 													]
 												}
 											},
@@ -1723,7 +1752,7 @@
 												"method": "GET",
 												"header": [],
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/get-departement/65b38485e251d409cd8c4a1f",
+													"raw": "{{LOCAL}}/api/faculty/get-departement/65b7a4cad8e59e91da348275",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -1731,7 +1760,36 @@
 														"api",
 														"faculty",
 														"get-departement",
-														"65b38485e251d409cd8c4a1f"
+														"65b7a4cad8e59e91da348275"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "Update Departement",
+											"request": {
+												"method": "PUT",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "{\r\n    \"name\" : \"IT\",\r\n    \"domaine\" : \"65b3af13f2c320f2808fcc47\"\r\n}",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/update-departement/65b3af8d49d6e8290999d0fb",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"update-departement",
+														"65b3af8d49d6e8290999d0fb"
 													]
 												}
 											},
@@ -1782,7 +1840,7 @@
 												"method": "GET",
 												"header": [],
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/get-all-formations/65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/get-all-formations/65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -1790,7 +1848,7 @@
 														"api",
 														"faculty",
 														"get-all-formations",
-														"65b37be98a8181549521db92"
+														"65b279da86729320d521dabf"
 													]
 												}
 											},
@@ -1815,6 +1873,35 @@
 												}
 											},
 											"response": []
+										},
+										{
+											"name": "Update Formation",
+											"request": {
+												"method": "PUT",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "{\r\n    \"name\" : \"IT\",\r\n    \"domaine\" : \"65b3af13f2c320f2808fcc47\"\r\n}",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/update-departement/65b3af8d49d6e8290999d0fb",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"update-departement",
+														"65b3af8d49d6e8290999d0fb"
+													]
+												}
+											},
+											"response": []
 										}
 									]
 								},
@@ -1828,7 +1915,7 @@
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "[\r\n    {\r\n        \"name\" : \"en IT\",\r\n        \"formation\" : \"65b3afa349d6e8290999d102\"\r\n    }\r\n]",
+													"raw": "[\r\n    {\r\n        \"name\" : \"en IT\",\r\n        \"formation\" : \"65b7a4d5d8e59e91da34827c\",\r\n        \"departement\"  : \"65b7a4cad8e59e91da348275\"\r\n    }\r\n]",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -1861,7 +1948,7 @@
 												"method": "GET",
 												"header": [],
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/all-filiere/65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/all-filiere/65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -1869,7 +1956,7 @@
 														"api",
 														"faculty",
 														"all-filiere",
-														"65b37be98a8181549521db92"
+														"65b279da86729320d521dabf"
 													]
 												}
 											},
@@ -1907,7 +1994,7 @@
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "[\r\n    {\r\n        \"filiere\" : \"65b3afb449d6e8290999d108\"\r\n\r\n    }\r\n]",
+													"raw": "[\r\n    {\r\n        \"filiere\" : \"65b3afb449d6e8290999d108\",\r\n\r\n    }\r\n]",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -1940,7 +2027,7 @@
 												"method": "GET",
 												"header": [],
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/get-all-levels/65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/get-all-levels/65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -1948,7 +2035,7 @@
 														"api",
 														"faculty",
 														"get-all-levels",
-														"65b37be98a8181549521db92"
+														"65b279da86729320d521dabf"
 													]
 												}
 											},
@@ -2065,7 +2152,7 @@
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "[\r\n    {\r\n        \"name\" : \"GL\",\r\n        \"sousPeriodes\": [\"65b3afe549d6e8290999d117\", \"65b3afea49d6e8290999d11b\"]\r\n    }\r\n]",
+													"raw": "[\r\n    {\r\n        \"name\" : \"GL\",\r\n        \"sousPeriodes\": [\"65b7bca7c745392a71d0843b\"]\r\n    }\r\n]",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -2098,7 +2185,7 @@
 												"method": "GET",
 												"header": [],
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/all-specialities/65b37be98a8181549521db92",
+													"raw": "{{LOCAL}}/api/faculty/all-specialities/65b279da86729320d521dabf",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -2106,7 +2193,7 @@
 														"api",
 														"faculty",
 														"all-specialities",
-														"65b37be98a8181549521db92"
+														"65b279da86729320d521dabf"
 													]
 												}
 											},
@@ -2144,7 +2231,7 @@
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "[\r\n    {\r\n        \"speciality\" : \"65b3b00449d6e8290999d120\",\r\n        \"niveau\": \"65b3afcd49d6e8290999d110\"\r\n    },\r\n    {\r\n        \"speciality\" : \"65b3b00449d6e8290999d120\",\r\n        \"niveau\": \"65b3afcd49d6e8290999d111\"\r\n    },\r\n     {\r\n        \"speciality\" : \"65b3b00449d6e8290999d120\",\r\n        \"niveau\": \"65b3afcd49d6e8290999d112\"\r\n    }\r\n]",
+													"raw": "[\r\n    {\r\n        \"speciality\" : \"65b7bccfc745392a71d08444\",\r\n        \"niveaux\": [\"65b7bee101a4bf1d07a46e82\", \"65b7bee101a4bf1d07a46e83\"]\r\n    }\r\n]",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -2246,16 +2333,6 @@
 					]
 				}
 			],
-			"auth": {
-				"type": "bearer",
-				"bearer": [
-					{
-						"key": "token",
-						"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYjciLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoibml6YXJAZ21haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMjIyMjIyMiIsImltYWdlVXJsIjoiZGVmYXVsdC1hdmF0YXItaWNvbi5qcGciLCJlbnRlcnByaXNlIjoiNjViMjc5ZGE4NjcyOTMyMGQ1MjFkYWI1Iiwicm9sZSI6ImNvbXBhbnktYWRtaW4iLCJ0eXBlIjpbXSwicmVzcG9uc2FibGVGb3IiOltdLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IlR1bmlzaWEiLCJjaXR5IjoiQVJJQU5BIiwiZmlyc3RMb2dpbiI6MSwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1YjI3OWRhODY3MjkzMjBkNTIxZGFiZCIsIm5hbWUiOiJzY2hvbGFyaXR5IiwidHlwZSI6ImZhY3VsdHkiLCJzY2hvbGFyaXR5Q29uZmlnSWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYmYifV0sImZpbGVzIjpbXSwic2Vzc2lvbnMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjQtMDEtMjVUMTU6MTA6MTguNzA4WiIsInVwZGF0ZWRBdCI6IjIwMjQtMDEtMjZUMTA6NDA6MDYuMDI4WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYjUiLCJuYW1lIjoiU3RydWN0dXJlIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjViMjc5ZGE4NjcyOTMyMGQ1MjFkYWI5In0sImlhdCI6MTcwNjI3NDA2MCwiZXhwIjoxNzA2Mjg4NDYwfQ.mC-bxPXpDwdcLJVoU0vjCC4DUf-4r3xCfIKtbN5Jubk",
-						"type": "string"
-					}
-				]
-			},
 			"event": [
 				{
 					"listen": "prerequest",
@@ -2340,7 +2417,7 @@
 		"bearer": [
 			{
 				"key": "token",
-				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYjciLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoibml6YXJAZ21haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMjIyMjIyMiIsImltYWdlVXJsIjoiZGVmYXVsdC1hdmF0YXItaWNvbi5qcGciLCJlbnRlcnByaXNlIjoiNjViMjc5ZGE4NjcyOTMyMGQ1MjFkYWI1Iiwicm9sZSI6ImNvbXBhbnktYWRtaW4iLCJ0eXBlIjpbXSwicmVzcG9uc2FibGVGb3IiOltdLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IlR1bmlzaWEiLCJjaXR5IjoiQVJJQU5BIiwiZmlyc3RMb2dpbiI6MSwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1YjI3OWRhODY3MjkzMjBkNTIxZGFiZCIsIm5hbWUiOiJzY2hvbGFyaXR5IiwidHlwZSI6ImZhY3VsdHkiLCJzY2hvbGFyaXR5Q29uZmlnSWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYmYifV0sImZpbGVzIjpbXSwic2Vzc2lvbnMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjQtMDEtMjVUMTU6MTA6MTguNzA4WiIsInVwZGF0ZWRBdCI6IjIwMjQtMDEtMjZUMTA6NDA6MDYuMDI4WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYjUiLCJuYW1lIjoiU3RydWN0dXJlIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjViMjc5ZGE4NjcyOTMyMGQ1MjFkYWI5In0sImlhdCI6MTcwNjI3NDA2MCwiZXhwIjoxNzA2Mjg4NDYwfQ.mC-bxPXpDwdcLJVoU0vjCC4DUf-4r3xCfIKtbN5Jubk",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYjciLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoibml6YXJAZ21haWwuY29tIiwicGhvbmVOdW1iZXIiOiIyMjIyMjIyMiIsImltYWdlVXJsIjoiZGVmYXVsdC1hdmF0YXItaWNvbi5qcGciLCJlbnRlcnByaXNlIjoiNjViMjc5ZGE4NjcyOTMyMGQ1MjFkYWI1Iiwicm9sZSI6ImNvbXBhbnktYWRtaW4iLCJ0eXBlIjpbXSwicmVzcG9uc2FibGVGb3IiOltdLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IlR1bmlzaWEiLCJjaXR5IjoiQVJJQU5BIiwiZmlyc3RMb2dpbiI6MSwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1YjI3OWRhODY3MjkzMjBkNTIxZGFiZCIsIm5hbWUiOiJzY2hvbGFyaXR5IiwidHlwZSI6ImZhY3VsdHkiLCJzY2hvbGFyaXR5Q29uZmlnSWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYmYifV0sImZpbGVzIjpbXSwic2Vzc2lvbnMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjQtMDEtMjVUMTU6MTA6MTguNzA4WiIsInVwZGF0ZWRBdCI6IjIwMjQtMDEtMjZUMTA6NDA6MDYuMDI4WiIsIl9fdiI6MSwiZmFjaWxpdHlJbmZvIjpudWxsLCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NWIyNzlkYTg2NzI5MzIwZDUyMWRhYjUiLCJuYW1lIjoiU3RydWN0dXJlIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjViMjc5ZGE4NjcyOTMyMGQ1MjFkYWI5In0sImlhdCI6MTcwNjUzMzY0NywiZXhwIjoxNzA2NTQ4MDQ3fQ.ZKDVSFOhj0DlYgk-TOl9iAaVRETjlLuZY1tB8EME768",
 				"type": "string"
 			}
 		]
