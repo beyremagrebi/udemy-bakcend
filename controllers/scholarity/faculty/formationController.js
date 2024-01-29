@@ -16,6 +16,11 @@ module.exports = {
           return res.status(400).json({ message: 'scholarityConfigId is required' });
         }
         scholarityConfigId = req.query.scholarityConfigId;
+        //check if the scholarityConfigId is valid
+        const config = await UniversityScholarityConfig.findById(scholarityConfigId);
+        if (!config) {
+          return res.status(400).json({ message: 'scholarityConfigId is not valid' });
+        }
         const existingFormationName = new Set(
           (await Formation.find({ scholarityConfigId })).map((formation) => formation.name.toLowerCase())
         );
@@ -39,7 +44,6 @@ module.exports = {
         // Insert formations into the database
         savedFormations = await Formation.insertMany(formationsToInsert);
         //update the scholarityConfig
-        const config = await UniversityScholarityConfig.findById(scholarityConfigId);
         config.formations.push(...savedFormations.map((formation) => formation._id));
         await config.save();
       } else {
