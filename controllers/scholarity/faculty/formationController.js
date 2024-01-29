@@ -49,6 +49,7 @@ module.exports = {
       res.status(200).json({ message: 'Formations ajoutés avec succès', savedFormations });
 
     } catch (error) {
+      console.log(error)
       res.status(500).json({ message: "Internal server error", error: error.message });
     }
 

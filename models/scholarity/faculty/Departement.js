@@ -10,7 +10,28 @@ const departementSchema = new mongoose.Schema({
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
 });
 
-const departementModel = mongoose.model("DepartementFaculty", departementSchema, "departementFaculties", { strict: false });
 
+departementSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
+  await mongoose.model("Filiere").deleteMany({ _id: { $in: this.filieres } });
+  next();
+});
+
+departementSchema.pre("deleteMany",{document: false, query: true}, async function (next) {
+  try {
+    const filiereModel = mongoose.model("Filiere");
+    const departements = await this.model.find(this.getQuery());
+    const filieresIds = departements.reduce((ids, departement) => {
+      return ids.concat(departement.filieres.map(id => id));
+    }, []);
+    await filiereModel.deleteMany({ _id: { $in: filieresIds.map(id => new mongoose.Types.ObjectId(id)) } });
+    next();
+  } catch (error) {
+    console.error(error);
+    next(error);
+  }
+  
+})
+
+const departementModel = mongoose.model("DepartementFaculty", departementSchema, "departementFaculties", { strict: false });
 
 module.exports = departementModel;
