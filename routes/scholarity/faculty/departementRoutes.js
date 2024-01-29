@@ -1,6 +1,6 @@
 const route = require("express").Router();
 
-const {createDepartement, getAllDepartement, getOneDepartement} = require("../../../controllers/scholarity/departementController");
+const {createDepartement, getAllDepartement, getOneDepartement} = require("../../../controllers/scholarity/faculty/departementController");
 
 const verifyToken = require('../../../middlewares/guardAuth');
 

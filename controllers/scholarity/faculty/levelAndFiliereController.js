@@ -1,7 +1,7 @@
-const Filiere = require('../../models/scholarity/faculty/Filiere');
-const { UniversityScholarityConfig } = require('../../models/scholarity/ScholarityConfig.js');
-const Formation = require('../../models/scholarity/faculty/Formation');
-const LevelAndFiliere = require('../../models/scholarity/faculty/Niveau');
+const Filiere = require('../../../models/scholarity/faculty/Filiere.js');
+const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
+const Formation = require('../../../models/scholarity/faculty/Formation.js');
+const LevelAndFiliere = require('../../../models/scholarity/faculty/Niveau.js');
 
 
 

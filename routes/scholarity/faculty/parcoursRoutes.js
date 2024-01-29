@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const { CreateParcours, getAllParcours, getOneParcours } = require("../../../controllers/scholarity/parcoursController");
+const { CreateParcours, getAllParcours, getOneParcours } = require("../../../controllers/scholarity/faculty/parcoursController");
 
 const verifyToken = require('../../../middlewares/guardAuth');
 

@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const { CreateFiliere, getAllFiliere, getOneFiliere } = require("../../../controllers/scholarity/filiereController");
+const { CreateFiliere, getAllFiliere, getOneFiliere } = require("../../../controllers/scholarity/faculty/filiereController");
 
 const verifyToken = require('../../../middlewares/guardAuth');
 

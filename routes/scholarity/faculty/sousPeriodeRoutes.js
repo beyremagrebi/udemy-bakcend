@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const { CreateSousPeriode, getAllSousPeriodes, getOneSousPeriode } = require("../../../controllers/scholarity/sousPeriodeController");
+const { CreateSousPeriode, getAllSousPeriodes, getOneSousPeriode } = require("../../../controllers/scholarity/faculty/sousPeriodeController");
 
 const verifyToken = require('../../../middlewares/guardAuth');
 

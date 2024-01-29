@@ -1,6 +1,6 @@
-const Speciality = require('../../models/scholarity/faculty/Speciality');
-const { UniversityScholarityConfig } = require('../../models/scholarity/ScholarityConfig.js');
-const SousPeriode = require('../../models/scholarity/faculty/SousPeriode');
+const Speciality = require('../../../models/scholarity/faculty/Speciality.js');
+const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
+const SousPeriode = require('../../../models/scholarity/faculty/SousPeriode.js');
 
 
 module.exports = {

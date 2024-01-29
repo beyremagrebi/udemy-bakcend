@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const {createFormation,getAllFormation,getOneFormation} = require("../../../controllers/scholarity/formationController");
+const {createFormation,getAllFormation,getOneFormation} = require("../../../controllers/scholarity/faculty/formationController");
 
 const verifyToken = require('../../../middlewares/guardAuth');
 

@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const {CreateSpecialities,getAllSpecialities,getOneSpeciality} = require("../../../controllers/scholarity/specialityController");
+const {CreateSpecialities,getAllSpecialities,getOneSpeciality} = require("../../../controllers/scholarity/faculty/specialityController");
 
 const verifyToken = require('../../../middlewares/guardAuth');
 

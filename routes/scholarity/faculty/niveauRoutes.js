@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const { GenerateLevels, getAllLevels,getOneLevel } = require("../../../controllers/scholarity/levelAndFiliereController");
+const { GenerateLevels, getAllLevels,getOneLevel } = require("../../../controllers/scholarity/faculty/levelAndFiliereController");
 const verifyToken = require('../../../middlewares/guardAuth');
 
 

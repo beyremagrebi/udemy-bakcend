@@ -1,5 +1,5 @@
-const Formation = require('../../models/scholarity/faculty/Formation');
-const { UniversityScholarityConfig } = require('../../models/scholarity/ScholarityConfig.js');
+const Formation = require('../../../models/scholarity/faculty/Formation.js');
+const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 
 
 module.exports = {

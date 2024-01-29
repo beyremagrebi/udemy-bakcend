@@ -1,7 +1,7 @@
-const Parcours = require('../../models/scholarity/faculty/Parcours');
-const { UniversityScholarityConfig } = require('../../models/scholarity/ScholarityConfig.js');
-const Speciality = require('../../models/scholarity/faculty/Speciality');
-const LevelAndFiliere = require('../../models/scholarity/faculty/Niveau.js');
+const Parcours = require('../../../models/scholarity/faculty/Parcours.js');
+const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
+const Speciality = require('../../../models/scholarity/faculty/Speciality.js');
+const LevelAndFiliere = require('../../../models/scholarity/faculty/Niveau.js');
 
 
 

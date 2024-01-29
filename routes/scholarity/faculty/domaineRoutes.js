@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const { createDomaine, getAllDomain, getOneDomain } = require("../../../controllers/scholarity/domaineController");
+const { createDomaine, getAllDomain, getOneDomain } = require("../../../controllers/scholarity/faculty/domaineController");
 
 const verifyToken = require('../../../middlewares/guardAuth');
 

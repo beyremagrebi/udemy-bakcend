@@ -1,6 +1,6 @@
-const Departement = require('../../models/scholarity/faculty/Departement');
-const { UniversityScholarityConfig } = require('../../models/scholarity/ScholarityConfig.js');
-const Domaine = require('../../models/scholarity/faculty/Domaine');
+const Departement = require('../../../models/scholarity/faculty/Departement.js');
+const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
+const Domaine = require('../../../models/scholarity/faculty/Domaine.js');
 
 
 
