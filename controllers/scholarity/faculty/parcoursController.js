@@ -13,6 +13,7 @@ module.exports = {
   async CreateParcours(req, res) {
     const parcoursArray = req.body; // Assuming the request body is an array of parcours objects
     let parcoursToAdd = [];
+    let levelsIds = [];
     try {
       const user = req.user;
       let scholarityConfigId;
@@ -40,32 +41,38 @@ module.exports = {
           return res.status(400).json({ message: 'specialityId is not valid' });
         }
 
-        const level = await LevelAndFiliere.findOne({ _id: parcoursArray[par].niveau });
+        //check valid levels in parcoursArray[par].niveaux
 
-        if (!level) {
-          return res.status(400).json({ message: 'Niveau is not valid' });
-        }
-
-        //for each parcours object, create a new parcours
-        let newParcours = await Parcours.create(
-          {
-            name: `${level.name}- ${speciality.name}`,
-            speciality: speciality._id,
-            niveau: level._id,
-            scholarityConfigId: scholarityConfigId
+        for (const level in parcoursArray[par].niveaux) {
+          //check if specialityId is valid
+          const speciality = await Speciality.findOne({ _id: parcoursArray[par].speciality });
+          if (!speciality) {
+            return res.status(400).json({ message: 'niveauId is not valid' });
           }
-        );
-
-        //update the speciality
-        await Speciality.updateOne(
-          { _id: speciality._id },
-          { $push: { parcours: newParcours._id } }
-        );
-
-        //update the scholarityConfig
-        scholarityConfig.parcours.push(newParcours);
-        await scholarityConfig.save();
-        parcoursToAdd.push(newParcours);
+          const levelAndFiliere = await LevelAndFiliere.findOne({ _id: parcoursArray[par].niveaux[level] });
+          if (!levelAndFiliere) {
+            return res.status(400).json({ message: 'niveauId is not valid' });
+          }
+          levelsIds.push(levelAndFiliere._id);
+          //for each parcours object, create a new parcours
+          let newParcours = await Parcours.create(
+            {
+              name: `${levelAndFiliere.name}- ${speciality.name}`,
+              speciality: speciality._id,
+              niveau: level._id,
+              scholarityConfigId: scholarityConfigId
+            }
+          );
+          //update the speciality
+          await Speciality.updateOne(
+            { _id: speciality._id },
+            { $push: { parcours: newParcours._id } }
+          );
+          //update the scholarityConfig
+          scholarityConfig.parcours.push(newParcours);
+          await scholarityConfig.save();
+          parcoursToAdd.push(newParcours);
+        }
 
       }
       return res.status(200).json({ message: 'Parcours created successfully', parcoursToAdd });

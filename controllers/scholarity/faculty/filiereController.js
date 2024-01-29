@@ -66,6 +66,9 @@ module.exports = {
         //generate levels for each filiere
         await Promise.all(savedFilieres.map(async (filiere) => {
           const levels = await GenerateLevelsByFiliereId(filiere._id);
+          //uopdate the filiere
+          filiere.niveaux.push(...levels.map((level) => level._id));
+          await filiere.save();
           savedLevels = levels;
         }));
 
@@ -86,7 +89,7 @@ module.exports = {
   async getAllFiliere(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const filieres = await Filiere.find({ scholarityConfigId }).populate('departement');
+      const filieres = await Filiere.find({ scholarityConfigId }).populate('departement formation niveaux');
       res.status(200).json(filieres);
     } catch (error) {
       console.log(error);
