@@ -140,5 +140,47 @@ module.exports = {
       console.log(error);
       return res.status(500).json({message:"Internal server error"});
     }
+  },
+  // Asynchronous function to delete a department
+async deleteDepartement(req, res) {
+  // Extracting the departmentId from request parameters
+  const { departementId } = req.params;
+
+  try {
+      // Finding the department by its ID
+      const departement = await Departement.findById(departementId);
+
+      // If department is not found, return a 404 response
+      if (!departement) {
+          return res.status(404).json({ message: "Department not found" });
+      }
+
+      // Finding the associated UniversityScholarityConfig by its ID
+      const config = await UniversityScholarityConfig.findById(departement.scholarityConfigId);
+
+      // If config is not found, return a 404 response
+      if (!config) {
+          return res.status(404).json({ message: "ScholarityConfig not found" });
+      }
+
+      // Removing the department from the config's list of departments
+      config.departements.pull(departement._id);
+
+      // Saving the updated config
+      await config.save();
+
+      // Deleting the department
+      await departement.deleteOne();
+
+      // Returning a 200 success response
+      return res.status(200).json({ message: "Department deleted successfully" });
+  } catch (error) {
+      // Logging the error
+      console.log(error);
+
+      // Returning a 500 internal server error response
+      return res.status(500).json({ message: "Internal server error" });
   }
+}
+
 }

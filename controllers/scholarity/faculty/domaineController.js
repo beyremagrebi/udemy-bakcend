@@ -91,17 +91,17 @@ module.exports = {
     }
   },
 
-  async updateDomain (req, res)  {
+  async updateDomain(req, res) {
     const { id } = req.params;
-    
+
     try {
       //check if company admin
       if (req.user.role !== 'company-admin') {
         return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
       }
-      
 
-        // Check if the name is empty
+
+      // Check if the name is empty
       if (req.body.name === "") {
         return res.status(400).json({ message: "Name is required" });
       }
@@ -115,7 +115,7 @@ module.exports = {
         return res.status(404).json({ message: "ScholarityConfig not found" });
       }
       const user = req.user;
-      
+
       for (const ownedFacility of user.ownedFacilities) {
         if (!(ownedFacility._id.toString() === config.facilityId.toString())) {
           return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
@@ -132,17 +132,58 @@ module.exports = {
         }
       });
       // if the name already exists, return an error
-      if(dublicateNameFound){
+      if (dublicateNameFound) {
         return res.status(400).json({ message: `Le nom du domaine existant :${req.body.name}, merci de saisir un autre nom !` });
       }
       // update the name
       domaine.name = req.body.name;
       await domaine.save();
-          
+
       // Return the updated domain object
       return res.status(200).json(domaine);
     } catch (error) {
       console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+
+  // Asynchronous function to delete a domaine
+  async deleteDomaine(req, res) {
+    // Extracting the domaineId from request parameters
+    const { id } = req.params;
+
+    try {      // Finding the domaine by its ID
+      const domaine = await Domaine.findById(id);
+
+      // If domaine is not found, return a 404 response
+      if (!domaine) {
+        return res.status(404).json({ message: "Domaine not found" });
+      }
+
+      // Finding the associated UniversityScholarityConfig by its ID
+      const config = await UniversityScholarityConfig.findById(domaine.scholarityConfigId);
+
+      // If config is not found, return a 404 response
+      if (!config) {
+        return res.status(404).json({ message: "ScholarityConfig not found" });
+      }
+
+      // Removing the domaine from the config's list of domaines
+      config.domaines.pull(domaine._id);
+
+      // Saving the updated config
+      await config.save();
+
+      // Deleting the domaine
+      await domaine.deleteOne();
+
+      // Returning a 200 success response
+      res.status(200).json({ message: "Domaine deleted successfully" });
+    } catch (error) {
+      // Logging the error
+      console.log(error);
+
+      // Returning a 500 internal server error response
       res.status(500).json({ message: "Internal Server Error" });
     }
   }
