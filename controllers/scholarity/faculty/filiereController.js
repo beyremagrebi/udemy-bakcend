@@ -1,6 +1,7 @@
 const Filiere = require('../../../models/scholarity/faculty/Filiere.js');
 const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 const Formation = require('../../../models/scholarity/faculty/Formation.js');
+const Departement = require('../../../models/scholarity/faculty/Departement.js');
 
 
 module.exports = {
@@ -11,6 +12,7 @@ module.exports = {
       let scholarityConfigId;
       let savedFilieres;
       let formationsToUpadate = [];
+      let departementsToUpadate = [];
 
       if (user.role === 'company-admin') {
         if (!req.query.scholarityConfigId) {
@@ -30,10 +32,17 @@ module.exports = {
           }
           formationsToUpadate.push(formation);
 
+          const departement = await Departement.findById(formation.departement);
+          if (!departement) {
+            return res.status(400).json({ message: `Le departement n'existe pas` });
+          }
+          departementsToUpadate.push(departement);
+
           const newFiliere = new Filiere({
             name: `${formation.name} ${filiere.name}`,
             formation: filiere.formation,
             scholarityConfigId: scholarityConfigId,
+            departement : formation.departement,
           });
 
           filieresToInsert.push(newFiliere);
@@ -41,12 +50,18 @@ module.exports = {
         }
         // Insert filieres into the database
         savedFilieres = await Filiere.insertMany(filieresToInsert);
-        //update the formation
-
+        //update the formation and departement
+        
         await Promise.all(formationsToUpadate.map(async (formation) => {
           formation.filieres.push(...savedFilieres.map((filiere) => filiere._id));
           await formation.save();
         }));
+        await Promise.all(departementsToUpadate.map(async (departement) => {
+          departement.filieres.push(...savedFilieres.map((filiere) => filiere._id));
+          await departement.save();
+        }
+        ));
+
         //update the scholarityConfig
         const config = await UniversityScholarityConfig.findById(scholarityConfigId);
         config.filieres.push(...savedFilieres.map((filiere) => filiere._id));

@@ -51,6 +51,7 @@ module.exports = {
                 }).populate({
                     path: "filieres",
                     populate: [
+                        { path: "departement", select: "name" },
                         { path: "formation", select: "name nbrNiveaux" },
                     ]
                 }).populate({

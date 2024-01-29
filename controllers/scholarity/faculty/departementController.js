@@ -68,7 +68,7 @@ module.exports = {
   async getOneDepartement(req, res) {
     try {
       const { departementId } = req.params;
-      const departement = await Departement.findById(departementId);
+      const departement = await Departement.findById(departementId).populate('domaine');
       if(!departement) return res.status(404).json({ message: "Departement non trouvé" });
       res.status(200).json(departement);
     } catch (error) {
