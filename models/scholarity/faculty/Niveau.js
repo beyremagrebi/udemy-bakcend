@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { v4: uuidv4 } = require('uuid');
+const { UniversityScholarityConfig } = require('../ScholarityConfig');
 
 
 const levelAndFiliereSchema  = new mongoose.Schema({
@@ -20,6 +21,10 @@ levelAndFiliereSchema.pre("deleteMany",{ document: false, query: true }, async f
   try {
     const parcoursModel = mongoose.model("Parcours");
     const levelAndFiliere = await this.model.find(this.getQuery());
+    const configIds = levelAndFiliere.reduce((ids, levelAndFiliere) => {
+      return ids.concat(levelAndFiliere.scholarityConfigId);
+    },[]);
+    await UniversityScholarityConfig.updateMany({ _id: { $in: configIds } }, { $pull: { niveaux: { $in: levelAndFiliere.map(levelAndFiliere => levelAndFiliere._id) } } });
     const levelAndFiliereIds = levelAndFiliere.reduce((ids, levelAndFiliere) => {
       return ids.concat(levelAndFiliere.parcours.map(id => id));
     }, []);
