@@ -53,13 +53,14 @@ module.exports = {
           if (!levelAndFiliere) {
             return res.status(400).json({ message: 'niveauId is not valid' });
           }
+
           levelsIds.push(levelAndFiliere._id);
           //for each parcours object, create a new parcours
           let newParcours = await Parcours.create(
             {
               name: `${levelAndFiliere.name}- ${speciality.name}`,
               speciality: speciality._id,
-              niveau: level._id,
+              niveau: levelAndFiliere._id,
               scholarityConfigId: scholarityConfigId
             }
           );
@@ -85,7 +86,7 @@ module.exports = {
   async getAllParcours(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const parcours = await Parcours.find({ scholarityConfigId });
+      const parcours = await Parcours.find({ scholarityConfigId }).populate('speciality niveau');
       res.status(200).json(parcours);
     } catch (error) {
       console.log(error);
