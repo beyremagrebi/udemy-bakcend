@@ -1,16 +1,18 @@
 const Speciality = require('../../../models/scholarity/faculty/Speciality.js');
 const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 const SousPeriode = require('../../../models/scholarity/faculty/SousPeriode.js');
+const Departement = require('../../../models/scholarity/faculty/Departement.js');
 
 
 module.exports = {
   async CreateSpecialities(req, res) {
 
-    const specialities = req.body; // Assuming the request body is an array of speciality objects
+    const specialities = req.body; // Assuming the request body is an array of speciality objects*
 
     try {
       const user = req.user;
       let scholarityConfigId;
+      const departementsToUpadate = [];
 
       if (user.role === 'company-admin') {
         if (!req.query.scholarityConfigId) {
@@ -29,13 +31,22 @@ module.exports = {
       for (const speciality of specialities) {
 
         const sp = await SousPeriode.find({ _id: { $in: speciality.sousPeriodes } });
+        if (sp.length !== speciality.sousPeriodes.length) {
+          return res.status(400).json({ message: `L'une des sous-periodes n'existe pas` });
+        }
 
         if (existingDepatementName.has(speciality.name.toLowerCase())) {
           return res.status(400).json({ message: `Le nom de la specialité existe dejà :${speciality.name}, merci de saisir un autre nom !` });
         }
+        const departement = await Departement.findById(speciality.departement);
+        if (!departement) {
+          return res.status(400).json({ message: `Le departement n'existe pas` });
+        }
+        departementsToUpadate.push(departement);
 
         const newSpeciality = new Speciality({
           name: speciality.name,
+          departement: speciality.departement,
           scholarityConfigId: scholarityConfigId,
           sousPeriodes: sp
         });
@@ -52,6 +63,11 @@ module.exports = {
       }
       //update the scholarityConfig
       const newSpecialities = await Speciality.insertMany(specialitiesToInsert);
+      await Promise.all(departementsToUpadate.map(async (departement) => {
+        departement.specialities.push(...newSpecialities.map((speciality) => speciality._id));
+        await departement.save();
+      }
+      ));
       const config = await UniversityScholarityConfig.findById(scholarityConfigId);
       config.specialities.push(...newSpecialities.map(spec => spec._id));
       await config.save();

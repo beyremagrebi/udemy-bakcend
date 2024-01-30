@@ -8,6 +8,7 @@ const departementSchema = new mongoose.Schema({
   code: { type: String, unique: true, default: uuidv4},
   domaine : { type: mongoose.Types.ObjectId, ref: "DomaineFaculty" },
   filieres : [{ type: mongoose.Schema.Types.ObjectId, ref: 'Filiere' }],
+  specialities : [{ type: mongoose.Schema.Types.ObjectId, ref: 'specialityFaculty' }],
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
 });
 

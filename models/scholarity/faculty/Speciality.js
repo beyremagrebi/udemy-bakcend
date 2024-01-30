@@ -11,6 +11,7 @@ const specialitySchema  = new mongoose.Schema({
     sousPeriodes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'SousPeriode' }],
     //parcours
     parcours: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Parcours' }],
+    departement: { type: mongoose.Schema.Types.ObjectId, ref: 'DepartementFaculty' },
 
 });
 
