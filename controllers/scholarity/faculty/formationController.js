@@ -80,6 +80,23 @@ module.exports = {
       res.status(500).json({ message: "Internal server error", error: error.message });
 
     }
+  },
+  async deleteFormation(req, res) {
+    const { id } = req.params;
+    try {
+      const formation = await Formation.findById(id);
+      if (!formation) return res.status(404).json({ message: "Formation not found" });
+      const config = await UniversityScholarityConfig.findById(formation.scholarityConfigId);
+      // --------------------------- if the config not found skip this part
+      config && config.formations.pull(formation._id);
+      config && await config.save();
+      // ---------------------------
+      await formation.deleteOne();
+      res.status(200).json({ message: "Formation deleted" });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal server error", error: error.message });
+    }
   }
 
 }

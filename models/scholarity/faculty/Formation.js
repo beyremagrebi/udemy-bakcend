@@ -7,7 +7,6 @@ const formationSchema = new mongoose.Schema({
     nbrNiveaux: { type: Number },
     filieres : [{ type: mongoose.Types.ObjectId, ref: "Filiere" }],
     scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
-
 },
 {timestamps:true}
 );
