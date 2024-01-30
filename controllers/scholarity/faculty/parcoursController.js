@@ -69,6 +69,10 @@ module.exports = {
             { _id: speciality._id },
             { $push: { parcours: newParcours._id } }
           );
+          await LevelAndFiliere.updateOne(
+            { _id: levelAndFiliere._id },
+            { $push: { parcours: newParcours._id } }
+          );
           //update the scholarityConfig
           scholarityConfig.parcours.push(newParcours);
           await scholarityConfig.save();

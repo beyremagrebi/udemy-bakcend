@@ -8,6 +8,7 @@ const levelAndFiliereSchema  = new mongoose.Schema({
     filiere : { type: mongoose.Schema.Types.ObjectId, ref: 'Filiere' },
     level : { type: Number },
     scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
+    parcours :[ { type: mongoose.Schema.Types.ObjectId, ref: 'Parcours' }],
     //module
 });
 

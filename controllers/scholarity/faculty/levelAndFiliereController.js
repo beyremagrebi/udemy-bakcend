@@ -71,7 +71,7 @@ module.exports = {
   async getAllLevels(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const levels = await LevelAndFiliere.find({ scholarityConfigId });
+      const levels = await LevelAndFiliere.find({ scholarityConfigId }).populate('filiere parcours');
       res.status(200).json(levels);
     } catch (error) {
       console.log(error);
