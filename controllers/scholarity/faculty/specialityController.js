@@ -97,5 +97,20 @@ module.exports = {
       console.log(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
+  },
+  async deleteSpeciality(req,res) {
+    const {id} = req.params;
+    try {
+      const speciality = await Speciality.findById(id);
+      if(!speciality) return res.status(404).json({message:"Speciality not found"});
+      const config = await UniversityScholarityConfig.findById(speciality.scholarityConfigId);
+      config && config.specialities.pull(speciality._id);
+      config && await config.save();
+      await speciality.deleteOne();
+      res.status(200).json({message:"Speciality deleted"});
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({message:"Internal Server Error"});
+    }
   }
 }

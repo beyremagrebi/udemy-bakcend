@@ -62,5 +62,20 @@ module.exports = {
       console.log(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
+  },
+  async deleteSousPeriode(req,res) {
+    const {id} = req.params;
+    try {
+      const sousPeriode = await SousPeriode.findById(id);
+      if(!sousPeriode) return res.status(404).json({message:"Sous periode not found"});
+      const config = await UniversityScholarityConfig.findById(sousPeriode.scholarityConfigId);
+      config && config.sousPeriodes.pull(sousPeriode._id);
+      config && await config.save();
+      await sousPeriode.deleteOne();
+      res.status(200).json({message:"Sous periode deleted"});
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({message:"Internale Server Error"});
+    }
   }
 }

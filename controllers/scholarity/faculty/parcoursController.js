@@ -107,5 +107,20 @@ module.exports = {
       console.log(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
+  },
+  async deleteParcour(req,res)  {
+    const {id} = req.params;
+    try {
+      const parcour = await Parcours.findById(id);
+      if(!parcour) return res.status(404).json({message:"Pacour not found"});
+      const config = await UniversityScholarityConfig.findById(parcour.scholarityConfigId);
+      config && config.parcours.pull(parcour._id);
+      config && await config.save();
+      await parcour.deleteOne();
+      res.status(200).json({message:"Parcour deleted"});
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({message:"Internal Server Error"});
+    }
   }
 }

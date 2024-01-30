@@ -16,6 +16,12 @@ const specialitySchema = new mongoose.Schema({
 
 });
 
+specialitySchema.pre("deleteOne",{document:true,query:false},async function(next) {
+  await mongoose.model("SousPeriode").updateMany({ _id: { $in: this.sousPeriodes } }, { $pull: { specialities: this._id } });
+  await mongoose.model("Parcours").deleteMany({ _id: { $in: this.parcours } });
+  next();
+})
+
 specialitySchema.pre("deleteMany", { document: false, query: true }, async function (next) {
   try {
     const sousPeriodeModel = mongoose.model("SousPeriode");

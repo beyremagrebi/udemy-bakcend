@@ -15,6 +15,8 @@ const filiereSchema  = new mongoose.Schema({
 
 
 filiereSchema.pre("deleteOne",{ document: true, query: false }, async function (next) {
+  await mongoose.model("Formation").updateMany({ _id: { $in: this.formation } }, { $pull: { filieres: this._id } });
+  await mongoose.model("DepartementFaculty").updateMany({ _id: { $in: this.departement } }, { $pull: { filieres: this._id } });
   await mongoose.model("LevelAndFiliere").deleteMany({ _id: { $in: this.niveaux } });
   next();
 });

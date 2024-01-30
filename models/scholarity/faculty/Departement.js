@@ -14,6 +14,7 @@ const departementSchema = new mongoose.Schema({
 
 
 departementSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
+  await mongoose.model("DomaineFaculty").updateMany({ _id: { $in: this.domaine } }, { $pull: { departements: this._id } });
   await mongoose.model("Filiere").deleteMany({ _id: { $in: this.filieres } });
   await mongoose.model("specialityFaculty").deleteMany({ _id: { $in: this.specialities } });
   next();

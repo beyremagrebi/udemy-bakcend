@@ -14,6 +14,7 @@ const levelAndFiliereSchema  = new mongoose.Schema({
 });
 
 levelAndFiliereSchema.pre("deleteOne",{ document: true, query: false }, async function (next) {
+  await mongoose.model("Filiere").updateMany({ _id: { $in: this.filiere } }, { $pull: { niveaux: this._id } });
   await mongoose.model("Parcours").deleteMany({ _id: { $in: this.parcours } });
   next();
 });

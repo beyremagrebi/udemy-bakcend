@@ -106,4 +106,19 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  async deleteFiliere(req,res) {
+    const {id} = req.prams;
+    try {
+      const filiere = await Filiere.findById(id);
+      if(!filiere) return res.status(404).json({message:"Filier not found"});
+      const config = await UniversityScholarityConfig.findById(filiere.scholarityConfigId);
+      config && config.filieres.pull(filiere._id);
+      config && await config.save();
+      await filiere.deleteOne();
+      res.status(200).json({message:"Filière deleted"});
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({message:"Internal Server Error"});
+    }
+  }
 }

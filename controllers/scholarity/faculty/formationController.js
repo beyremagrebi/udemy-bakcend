@@ -1,3 +1,4 @@
+const Filiere = require('../../../models/scholarity/faculty/Filiere.js');
 const Formation = require('../../../models/scholarity/faculty/Formation.js');
 const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 
@@ -91,6 +92,7 @@ module.exports = {
       config && config.formations.pull(formation._id);
       config && await config.save();
       // ---------------------------
+      await Filiere.deleteMany({ formation: formation._id });
       await formation.deleteOne();
       res.status(200).json({ message: "Formation deleted" });
     } catch (error) {

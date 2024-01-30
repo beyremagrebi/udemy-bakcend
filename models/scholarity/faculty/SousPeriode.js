@@ -11,6 +11,11 @@ const sousPeriodeSchema  = new mongoose.Schema({
     modules : [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
 
 });
+sousPeriodeSchema.pre("deleteOne",{document:true,query:false},async function(next){
+    await mongoose.model("specialityFaculty").updateMany({ _id: { $in: this.specialities } }, { $pull: { sousPeriodes: this._id } });
+    // TODO: it will be the same in modules
+    next();
+})
 
 
 const SousPeriode = mongoose.model("SousPeriode", sousPeriodeSchema, "sousPeriodes", { strict: false });
