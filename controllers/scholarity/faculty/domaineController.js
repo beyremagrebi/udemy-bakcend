@@ -160,6 +160,9 @@ module.exports = {
         return res.status(404).json({ message: "Domaine not found" });
       }
 
+      // Deleting the domaine
+      await domaine.deleteOne();
+
       // Finding the associated UniversityScholarityConfig by its ID
       const config = await UniversityScholarityConfig.findById(domaine.scholarityConfigId);
 
@@ -173,9 +176,6 @@ module.exports = {
 
       // Saving the updated config
       await config.save();
-
-      // Deleting the domaine
-      await domaine.deleteOne();
 
       // Returning a 200 success response
       res.status(200).json({ message: "Domaine deleted successfully" });
