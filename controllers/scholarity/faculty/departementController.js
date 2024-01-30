@@ -144,11 +144,11 @@ module.exports = {
   // Asynchronous function to delete a department
 async deleteDepartement(req, res) {
   // Extracting the departmentId from request parameters
-  const { departementId } = req.params;
+  const { id } = req.params;
 
   try {
       // Finding the department by its ID
-      const departement = await Departement.findById(departementId);
+      const departement = await Departement.findById(id);
 
       // If department is not found, return a 404 response
       if (!departement) {
