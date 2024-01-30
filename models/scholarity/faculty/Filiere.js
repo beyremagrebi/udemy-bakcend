@@ -13,6 +13,25 @@ const filiereSchema  = new mongoose.Schema({
 });
 
 
+filiereSchema.pre("deleteOne",{ document: true, query: false }, async function (next) {
+  await mongoose.model("LevelAndFiliere").deleteMany({ _id: { $in: this.niveaux } });
+  next();
+});
+filiereSchema.pre("deleteMany",{ document: false, query: true }, async function (next) {
+  try {
+    const levelAndFiliereModel = mongoose.model("LevelAndFiliere");
+    const filieres = await this.model.find(this.getQuery());
+    const levelAndFiliereIds = filieres.reduce((ids, filiere) => {
+      return ids.concat(filiere.niveaux.map(id => id));
+    }, []);
+    await levelAndFiliereModel.deleteMany({ _id: { $in: levelAndFiliereIds.map(id => new mongoose.Types.ObjectId(id)) } });
+    next();
+  } catch (error) {
+    console.error(error);
+    next(error);
+  }
+})
+
 const Filiere = mongoose.model("Filiere", filiereSchema, "filieres", { strict: false });
 
 module.exports = Filiere;

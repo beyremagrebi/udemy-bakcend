@@ -12,6 +12,24 @@ const levelAndFiliereSchema  = new mongoose.Schema({
     //module
 });
 
+levelAndFiliereSchema.pre("deleteOne",{ document: true, query: false }, async function (next) {
+  await mongoose.model("Parcours").deleteMany({ _id: { $in: this.parcours } });
+  next();
+});
+levelAndFiliereSchema.pre("deleteMany",{ document: false, query: true }, async function (next) {
+  try {
+    const parcoursModel = mongoose.model("Parcours");
+    const levelAndFiliere = await this.model.find(this.getQuery());
+    const levelAndFiliereIds = levelAndFiliere.reduce((ids, levelAndFiliere) => {
+      return ids.concat(levelAndFiliere.parcours.map(id => id));
+    }, []);
+    await parcoursModel.deleteMany({ _id: { $in: levelAndFiliereIds.map(id => new mongoose.Types.ObjectId(id)) } });
+    next();
+  } catch (error) {
+    console.error(error);
+    next(error);
+  } 
+})
 
 const LevelAndFiliere = mongoose.model("LevelAndFiliere", levelAndFiliereSchema, "levelsAndFilieres", { strict: false });
 
