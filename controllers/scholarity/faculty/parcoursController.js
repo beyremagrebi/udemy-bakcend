@@ -108,19 +108,57 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
-  async deleteParcour(req,res)  {
-    const {id} = req.params;
+  async updateParcour(req, res) {
+    const { id } = req.params;
     try {
       const parcour = await Parcours.findById(id);
-      if(!parcour) return res.status(404).json({message:"Pacour not found"});
+      if (!parcour) return res.status(404).json({ message: "Parcour not found" });
+
+      if (req.body.name && req.body.name === "") return res.status(400).json({ message: "Name is required" });
+
+      const allParcours = await Parcours.find({ scholarityConfigId: parcour.scholarityConfigId });
+
+      let dublicateNameFound = false;
+
+      allParcours.forEach((parc) => {
+        if (parc.name.toLowerCase() === req.body.name.toLowerCase() && parc._id.toString() !== id) {
+          dublicateNameFound = true;
+        }
+      });
+      if (dublicateNameFound) return res.status(400).json({ message: `Le nom de la parcour existant : ${req.body.name}` });
+
+      parcour.name = req.body.name;
+
+      if (req.body.niveau && req.body.niveau !== parcour.niveau) {
+        const oldLevel = await LevelAndFiliere.findById(parcour.niveau);
+        oldLevel && oldLevel.parcours.pull(parcour._id);
+        const newLevel = await LevelAndFiliere.findById(req.body.niveau);
+        if (!newLevel) return res.status(404).json({ message: "The new level is not found" });
+        newLevel.parcours.push(parcour._id);
+        await oldLevel.save();
+        parcour.niveau = newLevel._id;
+        await newLevel.save();
+      }
+      await parcour.save();
+      res.status(200).json(parcour);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  async deleteParcour(req, res) {
+    const { id } = req.params;
+    try {
+      const parcour = await Parcours.findById(id);
+      if (!parcour) return res.status(404).json({ message: "Pacour not found" });
       const config = await UniversityScholarityConfig.findById(parcour.scholarityConfigId);
       config && config.parcours.pull(parcour._id);
       config && await config.save();
       await parcour.deleteOne();
-      res.status(200).json({message:"Parcour deleted"});
+      res.status(200).json({ message: "Parcour deleted" });
     } catch (error) {
       console.log(error);
-      res.status(500).json({message:"Internal Server Error"});
+      res.status(500).json({ message: "Internal Server Error" });
     }
   }
 }
