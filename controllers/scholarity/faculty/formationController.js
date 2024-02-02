@@ -82,6 +82,45 @@ module.exports = {
 
     }
   },
+
+  /**
+   * @author Med Aziz Guennichi
+   * @param {object} req 
+   * @param {object} res 
+   * @returns 
+   */
+  async updateFormation(req, res) {
+    // retrieve the id from the request.params;
+    const { id } = req.params;
+    try {
+      // find formation by the id
+      const formation = await Formation.findById(id);
+      // if the formation not found return 404 error
+      if (!formation) return res.status(404).json({ message: "Formation not found" });
+      // if the name is empty return 400 error
+      if (req.body.name === "") return res.status(400).json({ message: "Name is required" });
+      // check if the name already exists
+      const otherFormations = await Formation.find({ scholarityConfigId: formation.scholarityConfigId });
+      let dublicateNameFound = false;
+      
+      otherFormations.forEach((f) => {
+        if (f.name.toUpperCase() === req.body.name.toUpperCase() && f._id.toString() !== id) {
+          dublicateNameFound = true;
+        }
+      });
+      // if the name already exists return 400 error
+      if (dublicateNameFound) return res.status(400).json({ message: `Le nom de formation existant : ${req.body.name}` });
+      // update the formation
+      formation.name = req.body.name;
+      formation.nbrNiveaux = req.body.nbrNiveaux || formation.nbrNiveaux;
+      await formation.save();
+      // return the updated formation
+      res.status(200).json(formation);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal server error", error: error.message });
+    }
+  },
   async deleteFormation(req, res) {
     const { id } = req.params;
     try {
