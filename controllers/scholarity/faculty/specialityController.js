@@ -98,19 +98,102 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
-  async deleteSpeciality(req,res) {
-    const {id} = req.params;
+
+/**
+ * Asynchronous function to update a speciality
+ * @author Med Aziz Guennichi
+ * @param {object} req 
+ * @param {object} res 
+ * @returns 
+ */
+  async updateSpeciality(req, res) {
+    // Extracting parameters from request
+    const { id } = req.params;
+
+    try {
+      // Finding the speciality by its ID
+      const speciality = await Speciality.findById(id);
+
+      // If speciality is not found, return a 404 response
+      if (!speciality) return res.status(404).json({ message: "Speciality not found" });
+
+      // Checking if the name is provided and not empty
+      if (req.body.name && req.body.name === "") return res.status(400).json({ message: "The name is required" });
+
+      // Finding all specialities in the same scholarityConfig
+      const allSpecialities = await Speciality.find({ scholarityConfigId: speciality.scholarityConfigId });
+
+      // Checking for duplicate names
+      let duplicateNameFound = false;
+      allSpecialities.forEach((spec) => {
+        if (spec.name.toUpperCase() === req.body.name.toUpperCase() && spec._id.toString() !== id) {
+          duplicateNameFound = true;
+        }
+      });
+      if (duplicateNameFound) return res.status(400).json({ message: `Le nom de la specialité existant : ${req.body.name}` });
+
+      // Updating speciality's name
+      speciality.name = req.body.name;
+
+      // Updating speciality's departement if provided
+      if (req.body.departement && req.body.departement !== speciality.departement) {
+        // Handling the old and new departements
+        const oldDepartement = await Departement.findById(speciality.departement);
+        oldDepartement && oldDepartement.specialities.pull(speciality._id);
+
+        const newDepartement = await Departement.findById(req.body.departement);
+        if (!newDepartement) return res.status(400).json({ message: "Departement not found" });
+
+        newDepartement.specialities.push(speciality._id);
+        speciality.departement = req.body.departement;
+
+        oldDepartement && await oldDepartement.save();
+        await newDepartement.save();
+      }
+
+      // Updating speciality's sousPeriodes if provided
+      if (req.body.sousPeriodes && req.body.sousPeriodes.length > 0) {
+        // Handling the old and new sousPeriodes
+        const oldSousPeriodes = await SousPeriode.find({ specialities: speciality._id });
+        oldSousPeriodes.forEach(async (sousPeriode) => {
+          sousPeriode.specialities.pull(speciality._id);
+          await sousPeriode.save();
+          speciality.sousPeriodes.pull(sousPeriode._id);
+        });
+
+        const newSousPeriodes = await SousPeriode.find({ _id: { $in: req.body.sousPeriodes } });
+        newSousPeriodes.forEach(async (sousPeriode) => {
+          sousPeriode.specialities.push(speciality._id);
+          await sousPeriode.save();
+          speciality.sousPeriodes.push(sousPeriode._id);
+        });
+      }
+
+      // Saving the updated speciality
+      await speciality.save();
+      res.status(200).json(speciality);
+    } catch (error) {
+      // Logging the error
+      console.log(error);
+
+      // Returning a 500 internal server error response
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+
+  async deleteSpeciality(req, res) {
+    const { id } = req.params;
     try {
       const speciality = await Speciality.findById(id);
-      if(!speciality) return res.status(404).json({message:"Speciality not found"});
+      if (!speciality) return res.status(404).json({ message: "Speciality not found" });
       const config = await UniversityScholarityConfig.findById(speciality.scholarityConfigId);
       config && config.specialities.pull(speciality._id);
       config && await config.save();
       await speciality.deleteOne();
-      res.status(200).json({message:"Speciality deleted"});
+      res.status(200).json({ message: "Speciality deleted" });
     } catch (error) {
       console.log(error);
-      res.status(500).json({message:"Internal Server Error"});
+      res.status(500).json({ message: "Internal Server Error" });
     }
   }
 }
