@@ -44,7 +44,7 @@ module.exports = {
             name: `${formation.name} ${filiere.name}`,
             formation: filiere.formation,
             scholarityConfigId: scholarityConfigId,
-            departement : filiere.departement,
+            departement: filiere.departement,
           });
 
           filieresToInsert.push(newFiliere);
@@ -53,7 +53,7 @@ module.exports = {
         // Insert filieres into the database
         savedFilieres = await Filiere.insertMany(filieresToInsert);
         //update the formation and departement
-        
+
         await Promise.all(formationsToUpadate.map(async (formation) => {
           formation.filieres.push(...savedFilieres.map((filiere) => filiere._id));
           await formation.save();
@@ -106,19 +106,99 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
-  async deleteFiliere(req,res) {
-    const {id} = req.prams;
+  /**
+   * Asynchronous function to update a filiere
+   * @author Med Aziz Guennichi
+   * @param {object} req 
+   * @param {object} res 
+   * @returns 
+   */
+  async updateFiliere(req, res) {
+    // Extracting parameters from request
+    const { id } = req.params;
+    const { name, formation, departement } = req.body;
+
+    try {
+      // Finding the filiere by its ID
+      const filiere = await Filiere.findById(id);
+
+      // If filiere is not found, return a 404 response
+      if (!filiere) return res.status(404).json({ message: "Filière not found" });
+
+      // Check if the new name is empty
+      if (name === "") return res.status(400).json({ message: "Name is required" });
+
+      // Finding other filieres in the same scholarityConfig
+      const otherFilieres = await Filiere.find({ scholarityConfigId: filiere.scholarityConfigId });
+
+      // Checking for duplicate names
+      let duplicateNameFound = false;
+      otherFilieres.forEach((f) => {
+        if (f.name.toUpperCase() === name.toUpperCase() && f._id.toString() !== id) {
+          duplicateNameFound = true;
+        }
+      });
+      if (duplicateNameFound) return res.status(400).json({ message: `Le nom de filière existant : ${name}` });
+
+      // Updating filiere's name
+      filiere.name = name;
+
+      // Updating filiere's formation if provided
+      if (formation && formation !== filiere.formation) {
+        // Handling the old and new formations
+        const oldFormation = await Formation.findById(filiere.formation);
+        oldFormation && oldFormation.filieres.pull(filiere._id);
+
+        const newFormation = await Formation.findById(formation);
+        if (!newFormation) return res.status(404).json({ message: "Formation not found" });
+
+        newFormation.filieres.push(filiere._id);
+        filiere.formation = formation;
+
+        oldFormation && await oldFormation.save();
+        await newFormation.save();
+      }
+
+      // Updating filiere's departement if provided
+      if (departement && departement !== filiere.departement) {
+        // Handling the old and new departements
+        const oldDepartement = await Departement.findById(filiere.departement);
+        oldDepartement && oldDepartement.filieres.pull(filiere._id);
+
+        const newDepartement = await Departement.findById(departement);
+        if (!newDepartement) return res.status(404).json({ message: "Departement not found" });
+
+        newDepartement.filieres.push(filiere._id);
+        filiere.departement = departement;
+
+        oldDepartement && await oldDepartement.save();
+        await newDepartement.save();
+      }
+
+      // Saving the updated filiere
+      await filiere.save();
+      res.status(200).json(filiere);
+    } catch (error) {
+      // Logging the error
+      console.log(error);
+
+      // Returning a 500 internal server error response
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  async deleteFiliere(req, res) {
+    const { id } = req.prams;
     try {
       const filiere = await Filiere.findById(id);
-      if(!filiere) return res.status(404).json({message:"Filier not found"});
+      if (!filiere) return res.status(404).json({ message: "Filier not found" });
       const config = await UniversityScholarityConfig.findById(filiere.scholarityConfigId);
       config && config.filieres.pull(filiere._id);
       config && await config.save();
       await filiere.deleteOne();
-      res.status(200).json({message:"Filière deleted"});
+      res.status(200).json({ message: "Filière deleted" });
     } catch (error) {
       console.log(error);
-      res.status(500).json({message:"Internal Server Error"});
+      res.status(500).json({ message: "Internal Server Error" });
     }
   }
 }
