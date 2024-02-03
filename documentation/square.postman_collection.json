@@ -1,9 +1,9 @@
 {
 	"info": {
-		"_postman_id": "94ed10c9-9160-4082-9078-17b4ad8ce0bd",
-		"name": "square",
+		"_postman_id": "243d19de-d5d7-439b-9432-00d6949ac0b1",
+		"name": "Square",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "30245904"
+		"_exporter_id": "28302405"
 	},
 	"item": [
 		{
@@ -19,7 +19,7 @@
 								"header": [],
 								"body": {
 									"mode": "raw",
-									"raw": "{\r\n    \"email\": \"enjoythetripp@gmail.com\",\r\n    \"password\": \"Nizar1234*\"\r\n}",
+									"raw": "{\r\n    \"email\": \"nizar@gmail.com\",\r\n    \"password\": \"Nizar1234*\"\r\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -47,7 +47,7 @@
 									"bearer": [
 										{
 											"key": "token",
-											"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NGY5Y2QxYjZhZTZiY2ZjZGJiZTcxNjgiLCJmaXJzdE5hbWUiOiJKYXlkYSIsImxhc3ROYW1lIjoiQm95bGUiLCJnZW5kZXIiOiJmZW1hbGUiLCJlbWFpbCI6Ik5lbGRhLkphY29icy1MYWtpbjkzQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2MDk1NDgxMzgiLCJhZGRyZXNzIjoiNTY4MTIgU2NobmVpZGVyIFJ1ZSIsImltYWdlVXJsIjoiZGVmYXVsdC1hdmF0YXItaWNvbi5qcGciLCJyb2xlIjoic3VwZXItYWRtaW4iLCJ0eXBlIjpbXSwicmVzcG9uc2FibGVGb3IiOltdLCJyZXNwb25zYWJsZSI6Ijc2N2IwNWM4MmM5NmVlYjM4ZWYyNjgyYiIsInNpdGVXZWIiOiJodHRwczovL3Nob3J0LXRlcm0taW5zZXJ0Lm5hbWUvIiwiZGF0ZVBhaWVtZW50IjoiMjAyMy0wNi0yNFQxMDo0Mzo1MC4wNTJaIiwiZGF0ZVByb2NoYWluUGFpbWVudCI6IjIwMjQtMDgtMDNUMTM6NTM6MDQuMDY4WiIsIm1vbnRhbnQiOiIxMDI1Ljc4NzQ3NjIzODMyOSIsInJlZmVyZW5jZUZhY3R1cmUiOiJhODliQjNlNmZkREIwNDFCZDJFMSIsImV0YXQiOiJhY3RpdmUiLCJjaXR5IjoiRWFzdCBBZnRvbmJ1cnkiLCJjaW4iOiI4NzkxODYzNiIsImJhbmsiOiJMYWJhZGllIExMQyIsImNuc3NOdW1iZXIiOiI2Mjg2OTczMjgyMTM2MDc1IiwiZmlyc3RMb2dpbiI6MCwicmliIjoiNzM3OTc5NTgwMTg4OTkwMSIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImludml0YXRpb25zIjpbeyJzZW5kZXIiOiI3YzVmMWRkNGZkY2ZlMWYxZWVjNGQzNGMiLCJyZWNlaXZlciI6IjFlNGNmMmM2YjkzZmEyZWFiNTBlYWE0ZCIsInN0YXR1cyI6ImFjY2VwdGVkIiwiX2lkIjoiNjRmOWNkMWI2YWU2YmNmY2RiYmU3MTY5In1dLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sImNsYXNzZSI6ImQ2OGQyYzZlY2JiYjk5OGZlNzdmYWZiZSIsInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6WyI2NGY5ZDIxOTUzNmY4YzhhZWFjYTg2YmEiXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NGY5Y2U4MDU3ZGIzMjg2MTBmZDY5NzQiLCJuYW1lIjoicHJvc2VydmljZXMiLCJ0eXBlIjoiY2VudHJlRGVGb3JtYXRpb24ifV0sImZpbGVzIjpbXSwiX192IjoxLCJjcmVhdGVkQXQiOiIyMDIzLTA5LTA3VDEzOjE2OjExLjUyMVoiLCJ1cGRhdGVkQXQiOiIyMDIzLTA5LTA3VDEzOjM3OjI5LjgxNloiLCJlbnRlcnByaXNlSWQiOiI2NGY5YzkxNGEwNDUxOThkMWJkMjgwMTAiLCJmYWNpbGl0eSI6IjY0ZjljZTgwNTdkYjMyODYxMGZkNjk3NCIsImZhY2lsaXR5SW5mbyI6eyJfaWQiOiI2NGY5Y2U4MDU3ZGIzMjg2MTBmZDY5NzQiLCJuYW1lIjoicHJvc2VydmljZXMiLCJ0eXBlIjoiY2VudHJlRGVGb3JtYXRpb24iLCJlbnRlcnByaXNlSWQiOiI2NGY5YzkxNGEwNDUxOThkMWJkMjgwMTAifSwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjRmOWM5MTRhMDQ1MTk4ZDFiZDI4MDEwIiwibmFtZSI6InByb3NlcnZpY2VzLXRjIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOlsiY3Jlc2giLCJseWNlZSIsImZhY3VsdHkiLCJjZW50cmVEZUZvcm1hdGlvbiJdfSwiaWF0IjoxNjk0MTg0MTQ4fQ.FZ6E9qMARU1UGb6hiG5_StfKv-S6wJpiKmrO_sJA68g",
+											"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWIzN2JlOThhODE4MTU0OTUyMWRiOGEiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoiYWFhYWRzZHNkc0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIyMjIyMjIyIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NWIzN2JlODhhODE4MTU0OTUyMWRiODgiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiVHVuaXNpYSIsImNpdHkiOiJBUklBTkEiLCJmaXJzdExvZ2luIjoxLCJwb3N0cyI6W10sImxpa2VzIjpbXSwiY29tbWVudHMiOltdLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6W10sIm93bmVkRmFjaWxpdGllcyI6W3siX2lkIjoiNjViMzdiZTk4YTgxODE1NDk1MjFkYjkwIiwibmFtZSI6InNjaG9sYXJpdHkiLCJ0eXBlIjoiZmFjdWx0eSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMS0yNlQwOTozMToyMS4wNTBaIiwidXBkYXRlZEF0IjoiMjAyNC0wMS0yNlQwOTozMjowMC4yMDFaIiwiX192IjoxLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY1YjM3YmU4OGE4MTgxNTQ5NTIxZGI4OCIsIm5hbWUiOiJTdHJ1Y3R1cmUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWIzN2JlOThhODE4MTU0OTUyMWRiOGMifSwiaWF0IjoxNzA2MjYxNTIwfQ.6HbCeA_2JX14ioWybY3nHEJH_k4HeZ1A1uZDPWDi8aI",
 											"type": "string"
 										}
 									]
@@ -186,12 +186,12 @@
 									"formdata": [
 										{
 											"key": "company",
-											"value": "{\"name\":\"Rutherford Inc\",\"email\":\"Trenton66@yahoo.com\",\"phone\":\"21660705273\",\"serialNumber\":\"0xxSerialNum\",\"country\":\"Tunisia\",\"city\":\"Ariana\",\"type\":[\"cresh\",\"jardinDenfent\",\"ecolePrimaire\",\"college\",\"lycee\",\"faculty\",\"centreDeFormation\"]}",
+											"value": "{\"name\":\"Structure\",\"email\":\"efkjef@fdfdsf.ii\",\"phone\":\"22222222\",\"description\":null,\"physiqualAddress\":\"eee\",\"logoUrl\":null,\"siteWeb\":null,\"country\":\"Tunisia\",\"serialNumber\":\"534653534\",\"postCode\":\"2080\",\"city\":\"ARIANA\"}",
 											"type": "text"
 										},
 										{
 											"key": "companyAdmin",
-											"value": "{\"firstName\":\"moez\",\"lastName\":\"zermani\",\"gender\":\"male\",\"email\":\"fake-company-admin-email@gmail.com\",\"country\":\"Tunisia\",\"phoneNumber\":\"58744349\",\"city\":\"Ariana\"}",
+											"value": "{\"firstName\":\"Nizar\",\"lastName\":\"Flutter\",\"email\":\"aaaadsdsds@gmail.com\",\"phoneNumber\":\"22222222\",\"city\":\"ARIANA\",\"country\":\"Tunisia\"}",
 											"type": "text"
 										},
 										{
@@ -216,7 +216,7 @@
 										},
 										{
 											"key": "facility",
-											"value": "[{\"type\":\"cresh\",\"name\":\"cresh-facility\"},{\"type\":\"jardinDenfent\",\"name\":\"jardinDenfent-facility\"},{\"type\":\"ecolePrimaire\",\"name\":\"ecolePrimaire-facility\"},{\"type\":\"college\",\"name\":\"college-facility\"},{\"type\":\"lycee\",\"name\":\"lycee-facility\"},{\"type\":\"faculty\",\"name\":\"faculty-facility\"},{\"type\":\"centreDeFormation\",\"name\":\"centreDeformation-facility\"}]",
+											"value": "[{\"facilityName\":\"scholarity\",\"facilityType\":\"faculty\",\"facilitySerialNumber\":\"555222666555\"}]",
 											"type": "text"
 										}
 									]
@@ -541,7 +541,10 @@
 							"name": "New Request",
 							"request": {
 								"method": "GET",
-								"header": []
+								"header": [],
+								"url": {
+									"raw": ""
+								}
 							},
 							"response": []
 						},
@@ -1571,6 +1574,962 @@
 							"response": []
 						}
 					]
+				},
+				{
+					"name": "Scholarity",
+					"item": [
+						{
+							"name": "Faculty",
+							"item": [
+								{
+									"name": "Domaines",
+									"item": [
+										{
+											"name": "Add domaine",
+											"request": {
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "[\r\n    {\r\n        \"name\" : \"Scientifique\"\r\n    }\r\n]",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/create-domaine?scholarityConfigId=65b8a7ee22ea344f1f0245c3",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"create-domaine"
+													],
+													"query": [
+														{
+															"key": "scholarityConfigId",
+															"value": "65b8a7ee22ea344f1f0245c3"
+														}
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get all domaines",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/all-domaines/65b279da86729320d521dabf",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"all-domaines",
+														"65b279da86729320d521dabf"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get-one-domaine",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/get-one-domaine/65b3af13f2c320f2808fcc47",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"get-one-domaine",
+														"65b3af13f2c320f2808fcc47"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "Update Domaine",
+											"request": {
+												"method": "PUT",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "{\r\n    \"name\" : \"Scientifique\"\r\n}",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/update-domaine/65b3af13f2c320f2808fcc47",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"update-domaine",
+														"65b3af13f2c320f2808fcc47"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "delete domaine",
+											"request": {
+												"method": "DELETE",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/delete-domaine/65b9020871e8e21418001604",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"delete-domaine",
+														"65b9020871e8e21418001604"
+													]
+												}
+											},
+											"response": []
+										}
+									]
+								},
+								{
+									"name": "Departement",
+									"item": [
+										{
+											"name": "Add departement",
+											"request": {
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "[\r\n    {\r\n        \"name\" : \"IT\",\r\n        \"domaine\" : \"65b9020871e8e21418001604\"\r\n    }\r\n]",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/add-department?scholarityConfigId=65b8a7ee22ea344f1f0245c3",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"add-department"
+													],
+													"query": [
+														{
+															"key": "scholarityConfigId",
+															"value": "65b8a7ee22ea344f1f0245c3"
+														}
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get-all-departements",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/all-departements/65b279da86729320d521dabf",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"all-departements",
+														"65b279da86729320d521dabf"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get-one-departement",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/get-departement/65b7a4cad8e59e91da348275",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"get-departement",
+														"65b7a4cad8e59e91da348275"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "Update Departement",
+											"request": {
+												"method": "PUT",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "{\r\n    \"name\" : \"IT\",\r\n    \"domaine\" : \"65b3af13f2c320f2808fcc47\"\r\n}",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/update-departement/65b3af8d49d6e8290999d0fb",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"update-departement",
+														"65b3af8d49d6e8290999d0fb"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "delete departement",
+											"request": {
+												"method": "DELETE",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/delete-departement/65b8acbdfc099bba816e58bf",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"delete-departement",
+														"65b8acbdfc099bba816e58bf"
+													]
+												}
+											},
+											"response": []
+										}
+									]
+								},
+								{
+									"name": "Formation",
+									"item": [
+										{
+											"name": "Add formation",
+											"request": {
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "[\r\n    {\r\n        \"name\" : \"Master\",\r\n        \"nbrNiveaux\" : 3\r\n    }\r\n]",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/create-formation?scholarityConfigId=65b8a7ee22ea344f1f0245c3",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"create-formation"
+													],
+													"query": [
+														{
+															"key": "scholarityConfigId",
+															"value": "65b8a7ee22ea344f1f0245c3"
+														}
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get-all-formations",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/get-all-formations/65b279da86729320d521dabf",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"get-all-formations",
+														"65b279da86729320d521dabf"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get-one-formation",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/get-one-formation/65b3848fe251d409cd8c4a26",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"get-one-formation",
+														"65b3848fe251d409cd8c4a26"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "Update Formation",
+											"request": {
+												"method": "PUT",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "{\r\n    \"name\" : \"IT\",\r\n    \"domaine\" : \"65b3af13f2c320f2808fcc47\"\r\n}",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/update-departement/65b3af8d49d6e8290999d0fb",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"update-departement",
+														"65b3af8d49d6e8290999d0fb"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "delete formation",
+											"request": {
+												"method": "DELETE",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/delete-formation/65b9020871e8e21418001604",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"delete-formation",
+														"65b9020871e8e21418001604"
+													]
+												}
+											},
+											"response": []
+										}
+									]
+								},
+								{
+									"name": "Filiere",
+									"item": [
+										{
+											"name": "Add filiere",
+											"request": {
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "[\r\n    {\r\n        \"name\" : \"en IT\",\r\n        \"formation\" : \"65b9022d71e8e21418001611\",\r\n        \"departement\"  : \"65b9021b71e8e21418001609\"\r\n    }\r\n]",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/create-filiere?scholarityConfigId=65b8a7ee22ea344f1f0245c3",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"create-filiere"
+													],
+													"query": [
+														{
+															"key": "scholarityConfigId",
+															"value": "65b8a7ee22ea344f1f0245c3"
+														}
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get-all-filiere",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/all-filiere/65b279da86729320d521dabf",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"all-filiere",
+														"65b279da86729320d521dabf"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get-one-filiere",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/one-filiere/65b3849ce251d409cd8c4a2c",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"one-filiere",
+														"65b3849ce251d409cd8c4a2c"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "delete filiere",
+											"request": {
+												"method": "DELETE",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/delete-filiere/65b9020871e8e21418001604",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"delete-filiere",
+														"65b9020871e8e21418001604"
+													]
+												}
+											},
+											"response": []
+										}
+									]
+								},
+								{
+									"name": "Niveaux",
+									"item": [
+										{
+											"name": "Add niveau",
+											"request": {
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "[\r\n    {\r\n        \"filiere\" : \"65b3afb449d6e8290999d108\",\r\n\r\n    }\r\n]",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/create-level?scholarityConfigId=65b279da86729320d521dabf",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"create-level"
+													],
+													"query": [
+														{
+															"key": "scholarityConfigId",
+															"value": "65b279da86729320d521dabf"
+														}
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get-all-levels",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/get-all-levels/65b279da86729320d521dabf",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"get-all-levels",
+														"65b279da86729320d521dabf"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get-one-level",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/get-one-level/65b384abe251d409cd8c4a34",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"get-one-level",
+														"65b384abe251d409cd8c4a34"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "delete nivaux",
+											"request": {
+												"method": "DELETE",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/delete-level/65b9020871e8e21418001604",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"delete-level",
+														"65b9020871e8e21418001604"
+													]
+												}
+											},
+											"response": []
+										}
+									]
+								},
+								{
+									"name": "Sous Periodes",
+									"item": [
+										{
+											"name": "Add sous periode",
+											"request": {
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "\r\n    {\r\n        \"name\" : \"S2\"\r\n    }\r\n",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/create-sp?scholarityConfigId=65b8a7ee22ea344f1f0245c3",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"create-sp"
+													],
+													"query": [
+														{
+															"key": "scholarityConfigId",
+															"value": "65b8a7ee22ea344f1f0245c3"
+														}
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get all sous periodes",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/all-sp/65b37be98a8181549521db92",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"all-sp",
+														"65b37be98a8181549521db92"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get one sous periode",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/get-one-sp/65b384b3e251d409cd8c4a3b",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"get-one-sp",
+														"65b384b3e251d409cd8c4a3b"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "delete sous periode",
+											"request": {
+												"method": "DELETE",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/delete-sp/65b9020871e8e21418001604",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"delete-sp",
+														"65b9020871e8e21418001604"
+													]
+												}
+											},
+											"response": []
+										}
+									]
+								},
+								{
+									"name": "Speciality",
+									"item": [
+										{
+											"name": "Add speciality",
+											"request": {
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "[\r\n    {\r\n        \"name\" : \"Mobile\",\r\n        \"sousPeriodes\": [\"65b9026a71e8e21418001628\"],\r\n        \"departement\" : \"65b9021b71e8e21418001609\"\r\n\r\n    }\r\n]",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/create-speciality?scholarityConfigId=65b8a7ee22ea344f1f0245c3",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"create-speciality"
+													],
+													"query": [
+														{
+															"key": "scholarityConfigId",
+															"value": "65b8a7ee22ea344f1f0245c3"
+														}
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get all specialities",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/all-specialities/65b279da86729320d521dabf",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"all-specialities",
+														"65b279da86729320d521dabf"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get one speciality",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/get-one-speciality/65b384cae251d409cd8c4a44",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"get-one-speciality",
+														"65b384cae251d409cd8c4a44"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "delete speciality",
+											"request": {
+												"method": "DELETE",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/delete-speciality/65b9020871e8e21418001604",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"delete-speciality",
+														"65b9020871e8e21418001604"
+													]
+												}
+											},
+											"response": []
+										}
+									]
+								},
+								{
+									"name": "Parcours",
+									"item": [
+										{
+											"name": "Create Parcours",
+											"request": {
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "[\r\n    {\r\n        \"speciality\" : \"65b902d471e8e2141800162e\",\r\n        \"niveaux\": [\"65b9024a71e8e2141800161f\", \"65b9024a71e8e21418001620\"]\r\n    }\r\n]",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/create-parcours?scholarityConfigId=65b8a7ee22ea344f1f0245c3",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"create-parcours"
+													],
+													"query": [
+														{
+															"key": "scholarityConfigId",
+															"value": "65b8a7ee22ea344f1f0245c3"
+														}
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get all parcours",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/all-parcours/65b279da86729320d521dabf",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"all-parcours",
+														"65b279da86729320d521dabf"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get one parcour",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/get-one-parcours/65b384f1e251d409cd8c4a4d",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"get-one-parcours",
+														"65b384f1e251d409cd8c4a4d"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "delete parcour",
+											"request": {
+												"method": "DELETE",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/delete-parcours/65b9020871e8e21418001604",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"delete-parcours",
+														"65b9020871e8e21418001604"
+													]
+												}
+											},
+											"response": []
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "Get Scholarity Config",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/get-scholarity-info?scholarityConfigId=65b279da86729320d521dabf&populate=true",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"get-scholarity-info"
+									],
+									"query": [
+										{
+											"key": "scholarityConfigId",
+											"value": "65b279da86729320d521dabf"
+										},
+										{
+											"key": "populate",
+											"value": "true"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "delete Scholarity",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{LOCAL}}/api/delete-scholarity/65b7c03c9c9f1b1f0ba10516",
+									"host": [
+										"{{LOCAL}}"
+									],
+									"path": [
+										"api",
+										"delete-scholarity",
+										"65b7c03c9c9f1b1f0ba10516"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			],
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							""
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							""
+						]
+					}
 				}
 			]
 		},
@@ -1637,7 +2596,7 @@
 		"bearer": [
 			{
 				"key": "token",
-				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NTFkNWE0NDYzZTNiOWExZmY2ZmM3MmIiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmVyY2hpY2hpIiwiZW1haWwiOiJlbmpveXRoZXRyaXBwQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjAxNTA2MDEiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwiZW50ZXJwcmlzZSI6IjY1MWQ1YTQzNjNlM2I5YTFmZjZmYzcyOSIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwiZXRhdCI6ImFjdGl2ZSIsImNvdW50cnkiOiJUdW5pc2lhIiwiY2l0eSI6IkFSSUFOQSIsImZpcnN0TG9naW4iOjEsInBvc3RzIjpbIjY1MWU5MTg3Y2VlMTBlZTdlZDU5NDQ0NyJdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1MWQ1YTQ0NjNlM2I5YTFmZjZmYzcyZiIsIm5hbWUiOiJVbml2ZXJzaXTDqSIsInR5cGUiOiJmYWN1bHR5In0seyJfaWQiOiI2NTFkNWE0NDYzZTNiOWExZmY2ZmM3MzEiLCJuYW1lIjoiTHljw6llIiwidHlwZSI6Imx5Y2VlIn0seyJfaWQiOiI2NTFkNWE0NDYzZTNiOWExZmY2ZmM3MzMiLCJuYW1lIjoiRWNvbGUiLCJ0eXBlIjoiY2VudHJlRGVGb3JtYXRpb24ifV0sImZpbGVzIjpbXSwiaW52aXRhdGlvbnMiOltdLCJjcmVhdGVkQXQiOiIyMDIzLTEwLTA0VDEyOjI3OjQ4LjM5MVoiLCJ1cGRhdGVkQXQiOiIyMDIzLTEwLTA1VDEwOjM2OjAyLjM2MloiLCJfX3YiOjUsImZjbVRva2VuIjoiZXNDWGdtaUNRVVNUbDVLc3V5eENWSjpBUEE5MWJFSTdCZTBFb3VxRFlUaDMtSHlCRnR3V1dsTURZOFdGTGJsazFReU0zT1U0MVd4bm80eGp1N0R5MllxeUd3VVc1azFqX2VpWlR5RE9LRkFHcjJFVzEtaUVPc2hadW83SlFHdS1hWWdHRHdjVUEzOWY1RGxVa1VaU19YU2VCYldHeGVyWkxIdyIsImZhY2lsaXR5SW5mbyI6bnVsbCwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjUxZDVhNDM2M2UzYjlhMWZmNmZjNzI5IiwibmFtZSI6IlBTVEMiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NTFkNWE0NDYzZTNiOWExZmY2ZmM3MmQifSwiaWF0IjoxNjk2NTA5MTIxLCJleHAiOjE2OTY1MjM1MjF9.kK77d9x_Cj-zh_QzxosX7v9u7E_OqW-ImW9ybAME90E",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWIzN2JlOThhODE4MTU0OTUyMWRiOGEiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoiYWFhYWRzZHNkc0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIyMjIyMjIyIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NWIzN2JlODhhODE4MTU0OTUyMWRiODgiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiVHVuaXNpYSIsImNpdHkiOiJBUklBTkEiLCJmaXJzdExvZ2luIjoxLCJwb3N0cyI6W10sImxpa2VzIjpbXSwiY29tbWVudHMiOltdLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6WyI2NWIzYzk0MzgzODMyZTk2Mzg2MGYzNDYiLCI2NWIzY2FlYTM0MWYxN2EzODFhYjc0ZjgiLCI2NWIzY2VkNGVhMjI3Y2RjYmNjZGY1ODYiLCI2NWIzY2ZkZGI3YjE3NTlhMTFjMWVjM2UiLCI2NWI3YzAzYzljOWYxYjFmMGJhMTA1MGMiLCI2NWI3YzgxZTZmYWUwZjg2MjhiMzZkNWQiLCI2NWI4YTdlZTIyZWEzNDRmMWYwMjQ1YjkiXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NWIzN2JlOThhODE4MTU0OTUyMWRiOTAiLCJuYW1lIjoic2Nob2xhcml0eSIsInR5cGUiOiJmYWN1bHR5Iiwic2Nob2xhcml0eUNvbmZpZ0lkIjoiNjViMzdiZTk4YTgxODE1NDk1MjFkYjkyIn1dLCJmaWxlcyI6W10sInNlc3Npb25zIjpbXSwiaW52aXRhdGlvbnMiOltdLCJjcmVhdGVkQXQiOiIyMDI0LTAxLTI2VDA5OjMxOjIxLjA1MFoiLCJ1cGRhdGVkQXQiOiIyMDI0LTAxLTMwVDA3OjQwOjMwLjMzM1oiLCJfX3YiOjgsImZhY2lsaXR5SW5mbyI6bnVsbCwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjViMzdiZTg4YTgxODE1NDk1MjFkYjg4IiwibmFtZSI6IlN0cnVjdHVyZSIsImxvZ29VcmwiOiJkZWZhdWx0LWVudGVycHJpc2UtaWNvbi5qcGciLCJ0eXBlIjpbXSwiaW52b2ljZXNDb25maWdJZCI6IjY1YjM3YmU5OGE4MTgxNTQ5NTIxZGI4YyJ9LCJpYXQiOjE3MDY2MjM0MTMsImV4cCI6MTcwNjYyNDMxM30.M8elcNtECc_kM11jzjsEt9x0Ufn-Q5IIn_yV_rsrNzo",
 				"type": "string"
 			}
 		]

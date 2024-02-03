@@ -46,7 +46,6 @@ exports.createClasses = async(req,res) =>{
     const existingClasseName = new Set(
       (await Classe.find({facilityId})).map((classe)=>classe.name.toLowerCase())
     );
-    
     const createdClasses = [];
     for (const classeData of classes) {
       const students = await User.find({_id:{$in:classeData.students}});

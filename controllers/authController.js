@@ -65,14 +65,14 @@ const login = async (req, res, next) => {
     //     etat: existingUser.etat
     //   })
     // }
-    const facilityInfo = await Facility.findById(existingUser.facility,{ name:true,type:true, enterpriseId: true });
+    const facilityInfo = await Facility.findById(existingUser.facility,{ name:true,type:true, enterpriseId: true, scholarityConfigId: true});
     existingUser._doc.facilityInfo = facilityInfo;
     const enterpriseInfo = existingUser.role !== "commercial" && await Enterprise.findById(( existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true, invoicesConfigId: true });
     
     existingUser._doc.enterpriseInfo = enterpriseInfo;
 
     //find the user.ownedFacilities and add it to the user object
-    const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true });
+    const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true, scholarityConfigId: true });
     existingUser._doc.ownedFacilities = ownedFacilities;
 
     const { accessToken, refreshToken } = await generateTokens(existingUser);
@@ -162,11 +162,11 @@ const refreshAccessToken = (req, res, next) => {
         //     message: "access token refreshed successfully",
         //   })
         // }
-        const facilityInfo = await Facility.findById(existingUser.facility, { name: true, type: true, enterpriseId: true });
+        const facilityInfo = await Facility.findById(existingUser.facility, { name: true, type: true, enterpriseId: true, scholarityConfigId: true });
         existingUser._doc.facilityInfo = facilityInfo;
         const enterpriseInfo = await Enterprise.findById((existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true, invoicesConfigId: true });
         //find the user.ownedFacilities and add it to the user object
-        const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true });
+        const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true , scholarityConfigId: true});
         existingUser._doc.ownedFacilities = ownedFacilities;
         
         const newPayload = { ...existingUser.toObject(), enterpriseInfo, facilityInfo, ownedFacilities };
