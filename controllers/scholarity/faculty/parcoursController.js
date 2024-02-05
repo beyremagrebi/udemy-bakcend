@@ -113,22 +113,16 @@ module.exports = {
     try {
       const parcour = await Parcours.findById(id);
       if (!parcour) return res.status(404).json({ message: "Parcour not found" });
-
-      if (req.body.name && req.body.name === "") return res.status(400).json({ message: "Name is required" });
-
-      const allParcours = await Parcours.find({ scholarityConfigId: parcour.scholarityConfigId });
-
-      let dublicateNameFound = false;
-
-      allParcours.forEach((parc) => {
-        if (parc.name.toLowerCase() === req.body.name.toLowerCase() && parc._id.toString() !== id) {
-          dublicateNameFound = true;
-        }
-      });
-      if (dublicateNameFound) return res.status(400).json({ message: `Le nom de la parcour existant : ${req.body.name}` });
-
-      parcour.name = req.body.name;
-
+      if(req.body.speciality && req.body.speciality !== parcour.speciality) {
+        const oldSpeciality = await Speciality.findById(parcour.speciality);
+        oldSpeciality && oldSpeciality.parcours.pull(parcour._id);
+        const newSpeciality = await Speciality.findById(req.body.speciality);
+        if(!newSpeciality) return res.status(404).json({message:"The new Speciality not found"});
+        newSpeciality.parcours.push(parcour._id);
+        await oldSpeciality.save();
+        parcour.speciality = newSpeciality._id;
+        await newSpeciality.save();
+      }
       if (req.body.niveau && req.body.niveau !== parcour.niveau) {
         const oldLevel = await LevelAndFiliere.findById(parcour.niveau);
         oldLevel && oldLevel.parcours.pull(parcour._id);
