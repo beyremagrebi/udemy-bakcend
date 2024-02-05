@@ -20,24 +20,33 @@ module.exports = {
       } else {
         scholarityConfigId = user.scholarityConfigId;
       }
-
+    
       //check if the scholarityConfigId is valid
       const scholarityConfig = await UniversityScholarityConfig.findById(scholarityConfigId);
       if (!scholarityConfig) {
         return res.status(400).json({ message: 'scholarityConfigId is not valid' });
       }
-
-      //for each sp object, create a new sp
-      let newSp = await SousPeriode.create({ ...sp, scholarityConfigId });
+      const existingSousPeriodeName = new Set(
+        (await SousPeriode.find({scholarityConfigId})).map((sp) => sp.name.toLowerCase())
+      );
+      const sousPeriodesToInsert = [];
+      for(const sousPeriod of sp) {
+        if(existingSousPeriodeName.has(sousPeriod.name.toLowerCase())) {
+          return res.status(400).json({message:`Le nom du sous periode exist deja :${sousPeriod.name}`});
+        }
+        const newSous = new SousPeriode({
+          name:sousPeriod.name,
+          scholarityConfigId:scholarityConfigId
+        });
+        sousPeriodesToInsert.push(newSous);
+        existingSousPeriodeName.add(sousPeriod.name);
+      }
+      const savedSousPeriode = await SousPeriode.insertMany(sousPeriodesToInsert);
 
       //update the scholarityConfig
-      scholarityConfig.sousPeriodes.push(newSp._id);
+      scholarityConfig.sousPeriodes.push(...savedSousPeriode.map(sousPeriode=>sousPeriode._id));
       await scholarityConfig.save();
-
-      return res.status(200).json({ message: 'Sous periode created successfully', newSp });
-
-
-
+      return res.status(200).json({ message: 'Sous periode created successfully', savedSousPeriode });
     } catch (error) {
       return res.status(500).json({ message: error.message });
     }
