@@ -113,25 +113,38 @@ module.exports = {
     try {
       const parcour = await Parcours.findById(id);
       if (!parcour) return res.status(404).json({ message: "Parcour not found" });
-      if(req.body.speciality && req.body.speciality !== parcour.speciality) {
-        const oldSpeciality = await Speciality.findById(parcour.speciality);
+      const oldSpeciality = await Speciality.findById(parcour.speciality);
+      const oldLevel = await LevelAndFiliere.findById(parcour.niveau);
+      const isSpecialityUpdated = req.body.speciality && req.body.speciality !== parcour.speciality ? true : false;
+      const isLevelUpdated = req.body.niveau && req.body.niveau !== parcour.niveau ? true : false;
+      let newSpeciality;
+      let newLevel;
+      
+      if(isSpecialityUpdated) {
         oldSpeciality && oldSpeciality.parcours.pull(parcour._id);
-        const newSpeciality = await Speciality.findById(req.body.speciality);
+        newSpeciality = await Speciality.findById(req.body.speciality);
         if(!newSpeciality) return res.status(404).json({message:"The new Speciality not found"});
         newSpeciality.parcours.push(parcour._id);
         await oldSpeciality.save();
         parcour.speciality = newSpeciality._id;
         await newSpeciality.save();
+        parcour.name = `${oldLevel.name}- ${newSpeciality.name}`
       }
-      if (req.body.niveau && req.body.niveau !== parcour.niveau) {
-        const oldLevel = await LevelAndFiliere.findById(parcour.niveau);
+      if (isLevelUpdated) {
         oldLevel && oldLevel.parcours.pull(parcour._id);
-        const newLevel = await LevelAndFiliere.findById(req.body.niveau);
+        newLevel = await LevelAndFiliere.findById(req.body.niveau);
         if (!newLevel) return res.status(404).json({ message: "The new level is not found" });
         newLevel.parcours.push(parcour._id);
         await oldLevel.save();
         parcour.niveau = newLevel._id;
         await newLevel.save();
+      }
+      if(isSpecialityUpdated && isLevelUpdated) {
+        parcour.name = `${newLevel.name}- ${newSpeciality.name}`
+      } else if(isSpecialityUpdated && !isLevelUpdated) {
+        parcour.name = `${oldLevel.name}- ${newSpeciality.name}`
+      } else if(!isSpecialityUpdated && isLevelUpdated) {
+        parcour.name = `${newLevel.name}- ${oldSpeciality.name}`
       }
       await parcour.save();
       res.status(200).json(parcour);
