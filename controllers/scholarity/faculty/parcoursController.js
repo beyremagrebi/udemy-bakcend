@@ -108,48 +108,98 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  /**
+ * Updates a Parcour based on the provided request parameters and body.
+ * @author Med Aziz Guennichi
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
   async updateParcour(req, res) {
+    // Extracting the 'id' from request parameters
     const { id } = req.params;
+
     try {
+      // Finding the existing Parcour by id
       const parcour = await Parcours.findById(id);
-      if (!parcour) return res.status(404).json({ message: "Parcour not found" });
+
+      // If Parcour is not found, return a 404 response
+      if (!parcour) {
+        return res.status(404).json({ message: "Parcour not found" });
+      }
+
+      // Fetching the old speciality and level related to the Parcour
       const oldSpeciality = await Speciality.findById(parcour.speciality);
       const oldLevel = await LevelAndFiliere.findById(parcour.niveau);
-      const isSpecialityUpdated = req.body.speciality && req.body.speciality !== parcour.speciality ? true : false;
-      const isLevelUpdated = req.body.niveau && req.body.niveau !== parcour.niveau ? true : false;
+
+      // Checking if speciality and level are updated in the request body
+      const isSpecialityUpdated = req.body.speciality && req.body.speciality !== parcour.speciality;
+      const isLevelUpdated = req.body.niveau && req.body.niveau !== parcour.niveau;
+
+      // Variables to hold new speciality and level
       let newSpeciality;
       let newLevel;
-      
-      if(isSpecialityUpdated) {
+
+      // Handling speciality update
+      if (isSpecialityUpdated) {
+        // Removing the Parcour from the old speciality's list
         oldSpeciality && oldSpeciality.parcours.pull(parcour._id);
+
+        // Finding the new speciality by id
         newSpeciality = await Speciality.findById(req.body.speciality);
-        if(!newSpeciality) return res.status(404).json({message:"The new Speciality not found"});
+
+        // If new speciality is not found, return a 404 response
+        if (!newSpeciality) {
+          return res.status(404).json({ message: "The new Speciality not found" });
+        }
+
+        // Adding the Parcour to the new speciality's list
         newSpeciality.parcours.push(parcour._id);
+
+        // Saving changes to the old and new specialities
         await oldSpeciality.save();
         parcour.speciality = newSpeciality._id;
         await newSpeciality.save();
-        parcour.name = `${oldLevel.name}- ${newSpeciality.name}`
       }
+
+      // Handling level update
       if (isLevelUpdated) {
+        // Removing the Parcour from the old level's list
         oldLevel && oldLevel.parcours.pull(parcour._id);
+
+        // Finding the new level by id
         newLevel = await LevelAndFiliere.findById(req.body.niveau);
-        if (!newLevel) return res.status(404).json({ message: "The new level is not found" });
+
+        // If new level is not found, return a 404 response
+        if (!newLevel) {
+          return res.status(404).json({ message: "The new level is not found" });
+        }
+
+        // Adding the Parcour to the new level's list
         newLevel.parcours.push(parcour._id);
+
+        // Saving changes to the old and new levels
         await oldLevel.save();
         parcour.niveau = newLevel._id;
         await newLevel.save();
       }
-      if(isSpecialityUpdated && isLevelUpdated) {
-        parcour.name = `${newLevel.name}- ${newSpeciality.name}`
-      } else if(isSpecialityUpdated && !isLevelUpdated) {
-        parcour.name = `${oldLevel.name}- ${newSpeciality.name}`
-      } else if(!isSpecialityUpdated && isLevelUpdated) {
-        parcour.name = `${newLevel.name}- ${oldSpeciality.name}`
+
+      // Updating Parcour name based on speciality and level changes
+      if (isSpecialityUpdated && isLevelUpdated) {
+        parcour.name = `${newLevel.name}- ${newSpeciality.name}`;
+      } else if (isSpecialityUpdated && !isLevelUpdated) {
+        parcour.name = `${oldLevel.name}- ${newSpeciality.name}`;
+      } else if (!isSpecialityUpdated && isLevelUpdated) {
+        parcour.name = `${newLevel.name}- ${oldSpeciality.name}`;
       }
+
+      // Saving the updated Parcour
       await parcour.save();
+
+      // Sending a 200 response with the updated Parcour
       res.status(200).json(parcour);
     } catch (error) {
-      console.log(error);
+      // Logging the error and sending a 500 response in case of an error
+      console.error(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
