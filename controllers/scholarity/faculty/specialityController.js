@@ -81,7 +81,12 @@ module.exports = {
   async getAllSpecialities(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const specialities = await Speciality.find({ scholarityConfigId });
+      const specialities = await Speciality.find({ scholarityConfigId }).populate({
+        path: "parcours",
+        populate: [
+          { path: "niveau" }
+        ]
+      }).populate("sousPeriodes");
       res.status(200).json(specialities);
     } catch (error) {
       console.log(error);
@@ -99,13 +104,13 @@ module.exports = {
     }
   },
 
-/**
- * Asynchronous function to update a speciality
- * @author Med Aziz Guennichi
- * @param {object} req 
- * @param {object} res 
- * @returns 
- */
+  /**
+   * Asynchronous function to update a speciality
+   * @author Med Aziz Guennichi
+   * @param {object} req 
+   * @param {object} res 
+   * @returns 
+   */
   async updateSpeciality(req, res) {
     // Extracting parameters from request
     const { id } = req.params;

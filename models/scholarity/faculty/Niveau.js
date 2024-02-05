@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const { v4: uuidv4 } = require('uuid');
 const { UniversityScholarityConfig } = require('../ScholarityConfig');
 
-
+// todo get all populate  departement and domaines
 const levelAndFiliereSchema  = new mongoose.Schema({
     name: { type: String, required:true, maxlength:50 },
     code: { type: String, unique: true, default: uuidv4},

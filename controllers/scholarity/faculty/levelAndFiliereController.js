@@ -71,7 +71,12 @@ module.exports = {
   async getAllLevels(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const levels = await LevelAndFiliere.find({ scholarityConfigId }).populate('filiere parcours');
+      const levels = await LevelAndFiliere.find({ scholarityConfigId }).populate({
+        path: "filiere",
+        populate: [
+          { path: "departement", populate: [{ path: "domaine" }] }
+        ]
+      }).populate("parcours");
       res.status(200).json(levels);
     } catch (error) {
       console.log(error);
@@ -95,14 +100,14 @@ module.exports = {
       const levelAndFilieresToInsert = [];
       const filiere = await Filiere.findById(filiereId);
 
-      const  config = await UniversityScholarityConfig.findById(filiere.scholarityConfigId);
-     
+      const config = await UniversityScholarityConfig.findById(filiere.scholarityConfigId);
+
       const existingLevelAndFiliereName = new Set(
         (await LevelAndFiliere.find({ scholarityConfigI: config._id })).map((levelAndFiliere) => levelAndFiliere.name.toLowerCase())
       );
 
       const formation = await Formation.findOne({ _id: filiere.formation });
-    
+
       //for each  formation.nbNiveaux we create a levelAndFiliere 
 
       for (let i = 1; i <= formation.nbrNiveaux; i++) {
@@ -133,16 +138,16 @@ module.exports = {
       return null;
     }
   },
-  async deleteLevel(req,res) {
-    const {id} = req.params;
+  async deleteLevel(req, res) {
+    const { id } = req.params;
     try {
       const level = await LevelAndFiliere.findById(id);
-      if(!level) return res.status(404).json({message:"Level not found"});
+      if (!level) return res.status(404).json({ message: "Level not found" });
       const config = await UniversityScholarityConfig.findById(level.scholarityConfigId);
       config && config.niveaux.pull(level._id);
       config && await config.save();
       await level.deleteOne();
-      res.status(200).json({message:"Level deleted"});
+      res.status(200).json({ message: "Level deleted" });
     } catch (error) {
       console.log(error);
       res.status(500).json({ message: "Internal server error" });

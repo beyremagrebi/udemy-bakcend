@@ -90,7 +90,12 @@ module.exports = {
   async getAllParcours(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const parcours = await Parcours.find({ scholarityConfigId }).populate('speciality niveau');
+      const parcours = await Parcours.find({ scholarityConfigId }).populate({
+        path:"speciality",
+        populate:[
+          {path:"sousPeriodes"}
+        ]
+      }).populate("niveau");
       res.status(200).json(parcours);
     } catch (error) {
       console.log(error);
