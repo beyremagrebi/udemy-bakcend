@@ -28,6 +28,8 @@ module.exports = {
 
         const formationsToInsert = [];
         for (const formation of formations) {
+          if (!formation.name || formation.name === "") return res.status(400).json({ message: "The name is required" });
+          if (!formation.nbrNiveaux || formation.nbrNiveaux === 0) return res.status(400).json({ message: "Le nombre de nivau is required" });
 
           if (existingFormationName.has(formation.name.toLowerCase())) {
             return res.status(400).json({ message: `Le nom de la formation existe dejà :${formation.name}, merci de saisir un autre nom !` });
@@ -102,7 +104,7 @@ module.exports = {
       // check if the name already exists
       const otherFormations = await Formation.find({ scholarityConfigId: formation.scholarityConfigId });
       let dublicateNameFound = false;
-      
+
       otherFormations.forEach((f) => {
         if (f.name.toUpperCase() === req.body.name.toUpperCase() && f._id.toString() !== id) {
           dublicateNameFound = true;
