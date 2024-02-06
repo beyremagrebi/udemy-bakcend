@@ -7,13 +7,14 @@ const mongoose = require('mongoose');
 
 
 
-const moduleSchema  = new mongoose.Schema({
-    name: { type: String, required:true, maxlength:50 },
-    code:{type:String,unique:true},
-    coefficient:{type:Number},
-    credit:{type:Number},
-    scholarityConfigId:{type:mongoose.Types.ObjectId,ref:"ScholarityConfig"},
-    sousPeriode:{type:mongoose.Types.ObjectId,ref:"SousPeriode"},
+const moduleSchema = new mongoose.Schema({
+  name: { type: String, required: true, maxlength: 50 },
+  code: { type: String, unique: true },
+  coefficient: { type: Number },
+  credit: { type: Number },
+  scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
+  sousPeriode: { type: mongoose.Types.ObjectId, ref: "SousPeriode" },
+  parcour: { type: mongoose.Types.ObjectId, ref: "Parcours" }
 });
 
 moduleSchema.pre("deleteOne", { document: true, query: false }, async function (next) {

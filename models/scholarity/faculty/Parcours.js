@@ -9,7 +9,7 @@ const parcoursSchema = new mongoose.Schema({
     speciality: { type: mongoose.Types.ObjectId, ref: "specialityFaculty" },
     niveau: { type: mongoose.Types.ObjectId, ref: "LevelAndFiliere" },
     scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
-
+    modules : [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
 },
     { timestamps: true }
 );

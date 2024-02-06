@@ -48,6 +48,7 @@ const niveauFacultyRoutes = require("./routes/scholarity/faculty/niveauRoutes.js
 const specialiteFacultyRoutes = require("./routes/scholarity/faculty/specialityRoutes.js");
 const departementFacultyRoutes = require("./routes/scholarity/faculty/departementRoutes.js");
 const sousPeriodeFacultyRoutes = require("./routes/scholarity/faculty/sousPeriodeRoutes.js");
+const moduleFacultyRoutes = require("./routes/scholarity/faculty/moduleRoutes.js");
 
 const app = express();
 
@@ -95,7 +96,7 @@ app.use("/", express.static(path.join(__dirname, "./uploads")));
 app.use("/world-countries-and-cities", (req, res) => {
   res.status(200).json(require("./utils/world-countries-and-cities.json"));
 });
-app.use("/common-currency",(req,res) =>{
+app.use("/common-currency", (req, res) => {
   res.status(200).json(require("./utils/Common-Currency.json"))
 })
 app.use(authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
@@ -139,14 +140,15 @@ app.use(scholarityConfigRoutes);
 
 
 // ---------------------------------------------------------------------------------------------------- FACULTY ROUTES
-app.use("/faculty",domainFacultyRoutes);
-app.use("/faculty",formationFacultyRoutes);
-app.use("/faculty",filiereFacultyRoutes);
-app.use("/faculty",parcoursFacultyRoutes);
-app.use("/faculty",niveauFacultyRoutes);
-app.use("/faculty",specialiteFacultyRoutes);
-app.use("/faculty",departementFacultyRoutes);
-app.use("/faculty",sousPeriodeFacultyRoutes);
+app.use("/faculty", domainFacultyRoutes);
+app.use("/faculty", formationFacultyRoutes);
+app.use("/faculty", filiereFacultyRoutes);
+app.use("/faculty", parcoursFacultyRoutes);
+app.use("/faculty", niveauFacultyRoutes);
+app.use("/faculty", specialiteFacultyRoutes);
+app.use("/faculty", departementFacultyRoutes);
+app.use("/faculty", sousPeriodeFacultyRoutes);
+app.use("/faculty", moduleFacultyRoutes);
 app.use(scholarityConfigRoutes);
 
 
