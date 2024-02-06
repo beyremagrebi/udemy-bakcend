@@ -101,6 +101,7 @@ module.exports = {
       if (!formation) return res.status(404).json({ message: "Formation not found" });
       // if the name is empty return 400 error
       if (req.body.name === "") return res.status(400).json({ message: "Name is required" });
+      if (!req.body.nbrNiveaux || req.body.nbrNiveaux === 0) return res.status(400).json({ message: "Nombre de nivau is required" });
       // check if the name already exists
       const otherFormations = await Formation.find({ scholarityConfigId: formation.scholarityConfigId });
       let dublicateNameFound = false;
@@ -114,7 +115,7 @@ module.exports = {
       if (dublicateNameFound) return res.status(400).json({ message: `Le nom de formation existant : ${req.body.name}` });
       // update the formation
       formation.name = req.body.name;
-      formation.nbrNiveaux = req.body.nbrNiveaux || formation.nbrNiveaux;
+      formation.nbrNiveaux = req.body.nbrNiveaux;
       await formation.save();
       // return the updated formation
       res.status(200).json(formation);
