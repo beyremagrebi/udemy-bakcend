@@ -75,8 +75,20 @@ module.exports = {
   async updateSousPeriode(req, res) {
     const { id } = req.params;
     try {
-      const sousPeriod = await SousPeriode.findByIdAndUpdate(id, { $set: req.body }, { new: true });
-      res.status(200).json(sousPeriod);
+      const sousPeriode = await SousPeriode.findById(id);
+      if (!sousPeriode) return res.status(404).json({ message: "Sous Periode not found" });
+      const otherSousPeriodes = await SousPeriode.find({ scholarityConfigId: sousPeriode.scholarityConfigId });
+      let dublicateNameFound = false;
+      otherSousPeriodes.forEach((s) => {
+        if (s.name.toUpperCase() === req.body.name.toUpperCase() && s._id.toString() !== id) {
+          dublicateNameFound = true;
+        }
+      });
+      if (dublicateNameFound) return res.status(400).json({ message: `Le nom du sous periode existant :${req.body.name}` });
+      sousPeriode.name = req.body.name;
+      await sousPeriode.save();
+
+      return res.status(200).json(sousPeriode);
     } catch (error) {
       console.log(error);
       res.status(500).json({ message: "Internal Server Error" });
