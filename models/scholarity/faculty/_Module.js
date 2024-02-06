@@ -4,13 +4,9 @@
  */
 
 const mongoose = require('mongoose');
-const { v4: uuidv4 } = require('uuid');
-
-
-
 const moduleSchema = new mongoose.Schema({
   name: { type: String, required: true, maxlength: 50 },
-  code: { type: String, unique: true, default: uuidv4 },
+  code: { type: String, required:true },
   coefficient: { type: Number },
   credit: { type: Number },
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },

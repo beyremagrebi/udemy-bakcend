@@ -29,15 +29,18 @@ module.exports = {
       const existingModuleName = new Set(
         (await _Module.find({ scholarityConfigId })).map((mod) => mod.name.toLowerCase())
       );
+      const existingModuleCode = new Set(
+        (await _Module.find({ scholarityConfigId })).map((mod) => mod.code.toLowerCase())
+      );
 
       const modulesToInsert = [];
 
       // Iterate through provided modules
       for (const mod of modules) {
         // Check for duplicate module names
-        if (existingModuleName.has(mod.name.toLowerCase())) {
-          return res.status(400).json({ message: `Le nom du module existe deja : ${mod.name}` });
-        }
+        if (existingModuleName.has(mod.name.toLowerCase())) return res.status(400).json({ message: `Le nom du module existe deja : ${mod.name}` });
+        // Check for duplicate module codes
+        if (existingModuleCode.has(mod.name.toLowerCase())) return res.status(400).json({ message: `Le code du module existe deja : ${mod.code}` });
 
         // Find associated sousPeriode
         const sousPeriode = await SousPeriode.findById(mod.sousPeriode);
@@ -136,28 +139,26 @@ module.exports = {
 
     try {
       const _module = await _Module.findById(id);
-      if (!_module) {
-        return res.status(404).json({ message: "Module not found" });
-      }
+      if (!_module) return res.status(404).json({ message: "Module not found" });
 
-      if (req.body.name && req.body.name === "") {
-        return res.status(400).json({ message: "the name is required" });
-      }
+      if (req.body.name && req.body.name === "") return res.status(400).json({ message: "the name is required" });
+      if (req.body.code && req.body.code === "") return res.status(400).json({ message: "The code is required" });
 
       const allModules = await _Module.find({ scholarityConfigId: _module.scholarityConfigId });
 
       let duplicateNameFound = false;
-
+      let dublicateCodeFound = false;
       // Check for duplicate module names
       allModules.forEach((mod) => {
-        if (mod.name.toUpperCase() === req.body.name.toUpperCase() && mod._id.toString() !== id) {
-          duplicateNameFound = true;
-        }
+        if (mod.name.toUpperCase() === req.body.name.toUpperCase() && mod._id.toString() !== id) duplicateNameFound = true;
       });
+      // Check for duplicate module code
+      allModules.forEach((mod) => {
+        if (mod.code.toUpperCase() === req.body.code.toUpperCase() && mod._id.toString() !== id) dublicateCodeFound = true;
+      });
+      if (duplicateNameFound) return res.status(400).json({ message: `Le nom de le module existant : ${req.body.name}` });
+      if (dublicateCodeFound) return res.status(400).json({ message: `Le code de module est deja etulise : ${req.body.code}` });
 
-      if (duplicateNameFound) {
-        return res.status(400).json({ message: `Le nom de le module existant : ${req.body.name}` });
-      }
 
       // Update module name
       _module.name = req.body.name;

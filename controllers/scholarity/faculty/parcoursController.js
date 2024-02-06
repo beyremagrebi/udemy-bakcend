@@ -95,7 +95,7 @@ module.exports = {
         populate:[
           {path:"sousPeriodes"}
         ]
-      }).populate("niveau");
+      }).populate("niveau modules");
       res.status(200).json(parcours);
     } catch (error) {
       console.log(error);
