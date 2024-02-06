@@ -72,6 +72,16 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  async updateSousPeriode(req,res) {
+    const {id} = req.params;
+    try {
+      const sousPeriod = await SousPeriode.findByIdAndUpdate(id,{$set:req.body},{new:true});
+      res.status(200).json(sousPeriod);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({message:"Internal Server Error"});
+    }
+  },
   async deleteSousPeriode(req,res) {
     const {id} = req.params;
     try {
