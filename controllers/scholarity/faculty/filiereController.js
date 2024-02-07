@@ -89,7 +89,10 @@ module.exports = {
   async getAllFiliere(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const filieres = await Filiere.find({ scholarityConfigId }).populate('departement formation niveaux');
+      const filieres = await Filiere.find({ scholarityConfigId }).populate('departement formation').populate({
+        path: "niveaux",
+        populate: [{ path: "parcours" }]
+      });
       res.status(200).json(filieres);
     } catch (error) {
       console.log(error);
