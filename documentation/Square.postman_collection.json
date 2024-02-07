@@ -2802,6 +2802,134 @@
 											"response": []
 										}
 									]
+								},
+								{
+									"name": "Periode",
+									"item": [
+										{
+											"name": "add periode",
+											"request": {
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "[\n    {\n        \"name\":\"Année unversitaire\",\n        \"date\":\"2023/2024\"\n    }\n]",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/create-periode?scholarityConfigId=65c1f9ff59d6346701612c55",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"create-periode"
+													],
+													"query": [
+														{
+															"key": "scholarityConfigId",
+															"value": "65c1f9ff59d6346701612c55"
+														}
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get all periodes",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/all-periodes/65c1f9ff59d6346701612c55",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"all-periodes",
+														"65c1f9ff59d6346701612c55"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get one periode",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/one-periode/65c38624019eb3ef2db28da9",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"one-periode",
+														"65c38624019eb3ef2db28da9"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "update periode",
+											"request": {
+												"method": "PATCH",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n    \"name\": \"update\",\n    \"date\": \"2023/2024\"\n}",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/update-periode/65c38624019eb3ef2db28da9",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"update-periode",
+														"65c38624019eb3ef2db28da9"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "delete periode",
+											"request": {
+												"method": "DELETE",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/delete-periode/65c38624019eb3ef2db28da9",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"delete-periode",
+														"65c38624019eb3ef2db28da9"
+													]
+												}
+											},
+											"response": []
+										}
+									]
 								}
 							]
 						},
@@ -2939,7 +3067,7 @@
 		"bearer": [
 			{
 				"key": "token",
-				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGQiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoiYWFhYWRzZHNkc0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIyMjIyMjIyIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGIiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiVHVuaXNpYSIsImNpdHkiOiJBUklBTkEiLCJmaXJzdExvZ2luIjoxLCJwb3N0cyI6W10sImxpa2VzIjpbXSwiY29tbWVudHMiOltdLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6W10sIm93bmVkRmFjaWxpdGllcyI6W3siX2lkIjoiNjVjMWY5ZmY1OWQ2MzQ2NzAxNjEyYzUzIiwibmFtZSI6InNjaG9sYXJpdHkiLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM1NSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTowMy42MDBaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTo0OC41OTNaIiwiX192IjoxLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM0YiIsIm5hbWUiOiJTdHJ1Y3R1cmUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGYifSwiaWF0IjoxNzA3MzA1NjQzLCJleHAiOjE3MDczMDY1NDN9.yX6zQJKVWBHgy5SPtM0kykEZTX-aB_7xl38w3UUHT70",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGQiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoiYWFhYWRzZHNkc0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIyMjIyMjIyIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGIiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiVHVuaXNpYSIsImNpdHkiOiJBUklBTkEiLCJmaXJzdExvZ2luIjoxLCJwb3N0cyI6W10sImxpa2VzIjpbXSwiY29tbWVudHMiOltdLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6W10sIm93bmVkRmFjaWxpdGllcyI6W3siX2lkIjoiNjVjMWY5ZmY1OWQ2MzQ2NzAxNjEyYzUzIiwibmFtZSI6InNjaG9sYXJpdHkiLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM1NSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTowMy42MDBaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTo0OC41OTNaIiwiX192IjoxLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM0YiIsIm5hbWUiOiJTdHJ1Y3R1cmUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGYifSwiaWF0IjoxNzA3MzEyMDM0LCJleHAiOjE3MDczMTI5MzR9.tjnzFWhVGlGFkYFv90FA6APEqwQzNtFTQ-3OAIZDW6M",
 				"type": "string"
 			}
 		]
