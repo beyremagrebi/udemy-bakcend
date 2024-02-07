@@ -40,7 +40,7 @@ module.exports = {
         // Check for duplicate module names
         if (existingModuleName.has(mod.name.toLowerCase())) return res.status(400).json({ message: `Le nom du module existe deja : ${mod.name}` });
         // Check for duplicate module codes
-        if (existingModuleCode.has(mod.name.toLowerCase())) return res.status(400).json({ message: `Le code du module existe deja : ${mod.code}` });
+        if (existingModuleCode.has(mod.code.toLowerCase())) return res.status(400).json({ message: `Le code du module existe deja : ${mod.code}` });
 
         // Find associated sousPeriode
         const sousPeriode = await SousPeriode.findById(mod.sousPeriode);
@@ -64,6 +64,7 @@ module.exports = {
         await parcour.save();
         modulesToInsert.push(newModule);
         existingModuleName.add(mod.name);
+        existingModuleCode.add(mod.code);
       }
 
       // Find and update associated university scholarity config
@@ -159,9 +160,9 @@ module.exports = {
       if (duplicateNameFound) return res.status(400).json({ message: `Le nom de le module existant : ${req.body.name}` });
       if (dublicateCodeFound) return res.status(400).json({ message: `Le code de module est deja etulise : ${req.body.code}` });
 
-
       // Update module name
       _module.name = req.body.name;
+      _module.code = req.body.code;
 
       // Update associated parcour
       if (req.body.parcour && req.body.parcour !== _module.parcour) {

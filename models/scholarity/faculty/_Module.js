@@ -6,17 +6,18 @@
 const mongoose = require('mongoose');
 const moduleSchema = new mongoose.Schema({
   name: { type: String, required: true, maxlength: 50 },
-  code: { type: String, required:true },
-  coefficient: { type: Number },
-  credit: { type: Number },
+  code: { type: String, required: true },
+  coefficient: { type: Number, default: 0 },
+  credit: { type: Number, default: 0 },
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
   sousPeriode: { type: mongoose.Types.ObjectId, ref: "SousPeriode" },
-  parcour: { type: mongoose.Types.ObjectId, ref: "Parcours" }
+  parcour: { type: mongoose.Types.ObjectId, ref: "Parcours" },
+  subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectFaculty" }]
 });
 
 moduleSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
   try {
-    await mongoose.model("Subject").deleteMany({ _id: { $in: this.subjects } });
+    await mongoose.model("SubjectFaculty").deleteMany({ _id: { $in: this.subjects } });
     next();
   } catch (error) {
     console.error(error);
@@ -26,7 +27,7 @@ moduleSchema.pre("deleteOne", { document: true, query: false }, async function (
 
 moduleSchema.pre("deleteMany", { document: false, query: true }, async function (next) {
   try {
-    const subjectModel = mongoose.model("Subject");
+    const subjectModel = mongoose.model("SubjectFaculty");
 
     const modules = await this.model.find(this.getQuery());
 

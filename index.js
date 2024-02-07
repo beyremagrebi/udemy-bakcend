@@ -49,6 +49,7 @@ const specialiteFacultyRoutes = require("./routes/scholarity/faculty/specialityR
 const departementFacultyRoutes = require("./routes/scholarity/faculty/departementRoutes.js");
 const sousPeriodeFacultyRoutes = require("./routes/scholarity/faculty/sousPeriodeRoutes.js");
 const moduleFacultyRoutes = require("./routes/scholarity/faculty/moduleRoutes.js");
+const subjectFacultyRoutes = require("./routes/scholarity/faculty/subjectRoutes.js");
 
 const app = express();
 
@@ -149,6 +150,7 @@ app.use("/faculty", specialiteFacultyRoutes);
 app.use("/faculty", departementFacultyRoutes);
 app.use("/faculty", sousPeriodeFacultyRoutes);
 app.use("/faculty", moduleFacultyRoutes);
+app.use("/faculty", subjectFacultyRoutes);
 app.use(scholarityConfigRoutes);
 
 

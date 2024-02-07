@@ -2,8 +2,8 @@ const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
 const scholarityConfigSchema = new Schema({
-    facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' }, 
-    enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }
+  facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' },
+  enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }
 }, { timestamps: true });
 
 
@@ -11,19 +11,20 @@ const ScholarityConfig = mongoose.model("ScholarityConfig", scholarityConfigSche
 
 
 const UniversityScholarityConfig = ScholarityConfig.discriminator('faculty', new Schema({
-    domaines: [{ type: mongoose.Types.ObjectId, ref: 'DomaineFaculty' }],
-    departements: [{ type: mongoose.Types.ObjectId, ref: 'DepartementFaculty' }],
-    formations: [{ type: mongoose.Types.ObjectId, ref: 'Formation' }],
-    filieres: [{ type: mongoose.Types.ObjectId, ref: 'Filiere' }],
-    niveaux: [{ type: mongoose.Types.ObjectId, ref: 'LevelAndFiliere' }],
-    parcours: [{ type: mongoose.Types.ObjectId, ref: 'Parcours' }],
-    specialities: [{ type: mongoose.Types.ObjectId, ref: 'specialityFaculty' }],
-    sousPeriodes: [{ type: mongoose.Types.ObjectId, ref: 'SousPeriode' }],
-    modules : [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
+  domaines: [{ type: mongoose.Types.ObjectId, ref: 'DomaineFaculty' }],
+  departements: [{ type: mongoose.Types.ObjectId, ref: 'DepartementFaculty' }],
+  formations: [{ type: mongoose.Types.ObjectId, ref: 'Formation' }],
+  filieres: [{ type: mongoose.Types.ObjectId, ref: 'Filiere' }],
+  niveaux: [{ type: mongoose.Types.ObjectId, ref: 'LevelAndFiliere' }],
+  parcours: [{ type: mongoose.Types.ObjectId, ref: 'Parcours' }],
+  specialities: [{ type: mongoose.Types.ObjectId, ref: 'specialityFaculty' }],
+  sousPeriodes: [{ type: mongoose.Types.ObjectId, ref: 'SousPeriode' }],
+  modules: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
+  subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectFaculty" }]
 }));
 
 
-module.exports =  {
-    ScholarityConfig,
-    UniversityScholarityConfig,
+module.exports = {
+  ScholarityConfig,
+  UniversityScholarityConfig,
 };

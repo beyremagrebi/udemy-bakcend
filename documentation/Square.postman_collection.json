@@ -2557,7 +2557,7 @@
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "[\n    {\n        \"name\":\"Math\",\n        \"parcour\":\"65c1fb1f5b9078ad2ac8a50f\",\n        \"sousPeriode\":\"65c204eb22819eabf2bf7a3b\"\n    }\n]",
+													"raw": "[\n    {\n        \"name\":\"Last\",\n        \"code\":\"last code\",\n        \"parcour\":\"65c1fb1f5b9078ad2ac8a50f\",\n        \"sousPeriode\":\"65c204eb22819eabf2bf7a3b\"\n    }\n]",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -2668,6 +2668,134 @@
 														"faculty",
 														"delete-module",
 														"65c20004d8b1aa2a75088db4"
+													]
+												}
+											},
+											"response": []
+										}
+									]
+								},
+								{
+									"name": "Subject",
+									"item": [
+										{
+											"name": "Add Subject",
+											"request": {
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "[\n    {\n        \"code\":\"lastCode\",\n        \"name\":\"lastName\",\n        \"coefficient\":2,\n        \"credit\":123,\n        \"module\":\"65c2476a3ce0aea53b72d684\",\n        \"type\":[\n            {\n                \"typeName\":\"TD\",\n                \"duration\":2\n            },\n            {\n                \"typeName\":\"TP\",\n                \"duration\":3\n            }\n        ]\n    }\n]",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/create-subject?scholarityConfigId=65c1f9ff59d6346701612c55",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"create-subject"
+													],
+													"query": [
+														{
+															"key": "scholarityConfigId",
+															"value": "65c1f9ff59d6346701612c55"
+														}
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "Update subject",
+											"request": {
+												"method": "PATCH",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n    \"name\":\"helddlo\",\n    \"code\":\"beddf\",\n    \"module\":\"65c2476a3ce0aea53b72d684\"\n}",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/update-subject/65c243d7b1f19c20ed5448de",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"update-subject",
+														"65c243d7b1f19c20ed5448de"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get all subjects",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/all-subjects/65c1f9ff59d6346701612c55",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"all-subjects",
+														"65c1f9ff59d6346701612c55"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "Get one subject",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/one-subject/65c243d7b1f19c20ed5448de",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"one-subject",
+														"65c243d7b1f19c20ed5448de"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "delete subject",
+											"request": {
+												"method": "DELETE",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/delete-subject/65c243d7b1f19c20ed5448de",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"delete-subject",
+														"65c243d7b1f19c20ed5448de"
 													]
 												}
 											},
@@ -2811,7 +2939,7 @@
 		"bearer": [
 			{
 				"key": "token",
-				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGQiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoiYWFhYWRzZHNkc0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIyMjIyMjIyIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGIiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiVHVuaXNpYSIsImNpdHkiOiJBUklBTkEiLCJmaXJzdExvZ2luIjoxLCJwb3N0cyI6W10sImxpa2VzIjpbXSwiY29tbWVudHMiOltdLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6W10sIm93bmVkRmFjaWxpdGllcyI6W3siX2lkIjoiNjVjMWY5ZmY1OWQ2MzQ2NzAxNjEyYzUzIiwibmFtZSI6InNjaG9sYXJpdHkiLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM1NSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTowMy42MDBaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTo0OC41OTNaIiwiX192IjoxLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM0YiIsIm5hbWUiOiJTdHJ1Y3R1cmUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGYifSwiaWF0IjoxNzA3MjIxNDAxLCJleHAiOjE3MDcyMjIzMDF9.AQIcyYnsFOi_dApooPffh_gzqkEZ5ZxyHFSFpXkOAHY",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGQiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoiYWFhYWRzZHNkc0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIyMjIyMjIyIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGIiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiVHVuaXNpYSIsImNpdHkiOiJBUklBTkEiLCJmaXJzdExvZ2luIjoxLCJwb3N0cyI6W10sImxpa2VzIjpbXSwiY29tbWVudHMiOltdLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6W10sIm93bmVkRmFjaWxpdGllcyI6W3siX2lkIjoiNjVjMWY5ZmY1OWQ2MzQ2NzAxNjEyYzUzIiwibmFtZSI6InNjaG9sYXJpdHkiLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM1NSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTowMy42MDBaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTo0OC41OTNaIiwiX192IjoxLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM0YiIsIm5hbWUiOiJTdHJ1Y3R1cmUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGYifSwiaWF0IjoxNzA3MzA1NjQzLCJleHAiOjE3MDczMDY1NDN9.yX6zQJKVWBHgy5SPtM0kykEZTX-aB_7xl38w3UUHT70",
 				"type": "string"
 			}
 		]
