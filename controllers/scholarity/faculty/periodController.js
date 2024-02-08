@@ -32,11 +32,11 @@ module.exports = {
 
       for (const period of periodes) {
         // Checking if name and date are provided
-        if (!period.name || !period.date) return res.status(400).json({ message: "Name and date is required" });
+        if (!period.name) return res.status(400).json({ message: "Name is required" });
         // Checking for duplicate period names
         if (existingPeriodName.has(period.name.toLowerCase())) return res.status(400).json({ message: `Le nom du periode exist deja : ${period.name}` });
         // Creating new periode instance
-        const newPeriode = new Periode({ name: period.name, date: period.date, scholarityConfigId: scholarityConfigId });
+        const newPeriode = new Periode({ name: period.name, startDate: period.startDate, endDate: period.endDate, scholarityConfigId: scholarityConfigId });
         periodesToInsert.push(newPeriode); // Adding new periode to insert array
         existingPeriodName.add(period.name);
       }
@@ -122,8 +122,9 @@ module.exports = {
       if (duplicateNames) return res.status(400).json({ message: `Le nom de la periode existant : ${req.body.name}` });
 
       // Update period details
-      period.name = req.body.name && req.body.name;
-      period.date = req.body.date && req.body.date;
+      period.name = req.body.name || period.name;
+      period.startDate = req.body.startDate || period.startDate;
+      period.endDate = req.body.endDate || period.endDate;
       await period.save(); // Save updated period details
 
       // Respond with success message and updated period
