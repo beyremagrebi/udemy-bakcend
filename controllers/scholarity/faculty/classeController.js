@@ -232,8 +232,8 @@ module.exports = {
   },
   /**
    * This method deletes a specific class.
-   * @author Med Aziz Guennichi
    * @todo refactoring this function
+   * @author Med Aziz Guennichi
    * @param {object} req 
    * @param {object} res 
    * @returns 
@@ -275,5 +275,4 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
     }
   },
-
 }
