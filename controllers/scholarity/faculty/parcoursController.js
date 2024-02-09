@@ -1,0 +1,263 @@
+const Parcours = require('../../../models/scholarity/faculty/Parcours.js');
+const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
+const Speciality = require('../../../models/scholarity/faculty/Speciality.js');
+const LevelAndFiliere = require('../../../models/scholarity/faculty/Niveau.js');
+
+
+
+
+
+module.exports = {
+  //associating a levelAndFiliere to a speciality
+  //req.body = {specialityId,levelAndFiliereId}
+  async CreateParcours(req, res) {
+    const parcoursArray = req.body; // Assuming the request body is an array of parcours objects
+    let parcoursToAdd = [];
+    let levelsIds = [];
+    try {
+      const user = req.user;
+      let scholarityConfigId;
+
+      if (user.role === 'company-admin') {
+        if (!req.query.scholarityConfigId) {
+          return res.status(400).json({ message: 'scholarityConfigId is required' });
+        }
+        scholarityConfigId = req.query.scholarityConfigId;
+      } else {
+        scholarityConfigId = user.scholarityConfigId;
+      }
+
+
+      //check if the scholarityConfigId is valid
+      const scholarityConfig = await UniversityScholarityConfig.findById(scholarityConfigId);
+      if (!scholarityConfig) {
+        return res.status(400).json({ message: 'scholarityConfigId is not valid' });
+      }
+
+      for (const par in parcoursArray) {
+        //check if the specialityId is valid
+        const speciality = await Speciality.findOne({ _id: parcoursArray[par].speciality });
+        if (!speciality) {
+          return res.status(400).json({ message: 'specialityId is not valid' });
+        }
+
+        //check valid levels in parcoursArray[par].niveaux
+
+        for (const level in parcoursArray[par].niveaux) {
+          //check if specialityId is valid
+          const speciality = await Speciality.findOne({ _id: parcoursArray[par].speciality });
+          if (!speciality) {
+            return res.status(400).json({ message: 'niveauId is not valid' });
+          }
+          const levelAndFiliere = await LevelAndFiliere.findOne({ _id: parcoursArray[par].niveaux[level] });
+          if (!levelAndFiliere) {
+            return res.status(400).json({ message: 'niveauId is not valid' });
+          }
+
+          levelsIds.push(levelAndFiliere._id);
+          //for each parcours object, create a new parcours
+          let newParcours = await Parcours.create(
+            {
+              name: `${levelAndFiliere.name}- ${speciality.name}`,
+              speciality: speciality._id,
+              niveau: levelAndFiliere._id,
+              scholarityConfigId: scholarityConfigId
+            }
+          );
+          //update the speciality
+          await Speciality.updateOne(
+            { _id: speciality._id },
+            { $push: { parcours: newParcours._id } }
+          );
+          await LevelAndFiliere.updateOne(
+            { _id: levelAndFiliere._id },
+            { $push: { parcours: newParcours._id } }
+          );
+          //update the scholarityConfig
+          scholarityConfig.parcours.push(newParcours);
+          await scholarityConfig.save();
+          parcoursToAdd.push(newParcours);
+        }
+
+      }
+      return res.status(200).json({ message: 'Parcours created successfully', parcoursToAdd });
+
+
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
+    }
+  },
+  async getAllParcours(req, res) {
+    const { scholarityConfigId } = req.params;
+    try {
+      const parcours = await Parcours.find({ scholarityConfigId }).populate({
+        path: "speciality",
+        populate: [
+          {
+            path: "sousPeriodes",
+            populate: [
+              { path: "modules", }
+            ]
+          }
+        ]
+      }).populate({
+        path: "modules",
+        populate: [
+          { path: "sousPeriode" }
+        ]
+      }).populate("niveau");
+      res.status(200).json(parcours);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  async getOneParcours(req, res) {
+    const { parcoursId } = req.params;
+    try {
+      const parcours = await Parcours.findById(parcoursId);
+      if (!parcours) return res.status(404).json({ message: "Parcours non trouvé" });
+      res.status(200).json(parcours);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  async getParcourByLevel(req, res) {
+    const { levelId } = req.params;
+    try {
+      const level = await LevelAndFiliere.findById(levelId);
+      if (!level) return res.status(404).json({ message: "Level not found" });
+      const parcours = await Parcours.find({ niveau: levelId }).populate({
+        path: "speciality",
+        populate: [
+          {
+            path: "sousPeriodes",
+            populate: [
+              { path: "modules", }
+            ]
+          }
+        ]
+      }).populate({
+        path: "modules",
+        populate: [
+          { path: "sousPeriode" }
+        ]
+      }).populate("niveau");
+      res.status(200).json(parcours);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  /**
+ * Updates a Parcour based on the provided request parameters and body.
+ * @author Med Aziz Guennichi
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ */
+  async updateParcour(req, res) {
+    // Extracting the 'id' from request parameters
+    const { id } = req.params;
+
+    try {
+      // Finding the existing Parcour by id
+      const parcour = await Parcours.findById(id);
+
+      // If Parcour is not found, return a 404 response
+      if (!parcour) {
+        return res.status(404).json({ message: "Parcour not found" });
+      }
+
+      // Fetching the old speciality and level related to the Parcour
+      const oldSpeciality = await Speciality.findById(parcour.speciality);
+      const oldLevel = await LevelAndFiliere.findById(parcour.niveau);
+
+      // Checking if speciality and level are updated in the request body
+      const isSpecialityUpdated = req.body.speciality && req.body.speciality !== parcour.speciality;
+      const isLevelUpdated = req.body.niveau && req.body.niveau !== parcour.niveau;
+
+      // Variables to hold new speciality and level
+      let newSpeciality;
+      let newLevel;
+
+      // Handling speciality update
+      if (isSpecialityUpdated) {
+        // Removing the Parcour from the old speciality's list
+        oldSpeciality && oldSpeciality.parcours.pull(parcour._id);
+
+        // Finding the new speciality by id
+        newSpeciality = await Speciality.findById(req.body.speciality);
+
+        // If new speciality is not found, return a 404 response
+        if (!newSpeciality) {
+          return res.status(404).json({ message: "The new Speciality not found" });
+        }
+
+        // Adding the Parcour to the new speciality's list
+        newSpeciality.parcours.push(parcour._id);
+
+        // Saving changes to the old and new specialities
+        await oldSpeciality.save();
+        parcour.speciality = newSpeciality._id;
+        await newSpeciality.save();
+      }
+
+      // Handling level update
+      if (isLevelUpdated) {
+        // Removing the Parcour from the old level's list
+        oldLevel && oldLevel.parcours.pull(parcour._id);
+
+        // Finding the new level by id
+        newLevel = await LevelAndFiliere.findById(req.body.niveau);
+
+        // If new level is not found, return a 404 response
+        if (!newLevel) {
+          return res.status(404).json({ message: "The new level is not found" });
+        }
+
+        // Adding the Parcour to the new level's list
+        newLevel.parcours.push(parcour._id);
+
+        // Saving changes to the old and new levels
+        await oldLevel.save();
+        parcour.niveau = newLevel._id;
+        await newLevel.save();
+      }
+
+      // Updating Parcour name based on speciality and level changes
+      if (isSpecialityUpdated && isLevelUpdated) {
+        parcour.name = `${newLevel.name}- ${newSpeciality.name}`;
+      } else if (isSpecialityUpdated && !isLevelUpdated) {
+        parcour.name = `${oldLevel.name}- ${newSpeciality.name}`;
+      } else if (!isSpecialityUpdated && isLevelUpdated) {
+        parcour.name = `${newLevel.name}- ${oldSpeciality.name}`;
+      }
+
+      // Saving the updated Parcour
+      await parcour.save();
+
+      // Sending a 200 response with the updated Parcour
+      res.status(200).json(parcour);
+    } catch (error) {
+      // Logging the error and sending a 500 response in case of an error
+      console.error(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  async deleteParcour(req, res) {
+    const { id } = req.params;
+    try {
+      const parcour = await Parcours.findById(id);
+      if (!parcour) return res.status(404).json({ message: "Pacour not found" });
+      const config = await UniversityScholarityConfig.findById(parcour.scholarityConfigId);
+      config && config.parcours.pull(parcour._id);
+      config && await config.save();
+      await parcour.deleteOne();
+      res.status(200).json({ message: "Parcour deleted" });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  }
+}

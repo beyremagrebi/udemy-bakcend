@@ -38,6 +38,21 @@ const periodRoutes = require("./routes/periodRoutes.js");
 const planingRoutes = require("./routes/planing/planingRoutes.js");
 const sessionRoutes = require("./routes/planing/sessionRoutes.js");
 
+
+const scholarityConfigRoutes = require("./routes/scholarity/scholarityConfigRoutes.js");
+const domainFacultyRoutes = require("./routes/scholarity/faculty/domaineRoutes.js");
+const formationFacultyRoutes = require("./routes/scholarity/faculty/formationRoutes.js");
+const filiereFacultyRoutes = require("./routes/scholarity/faculty/filiereRoutes.js");
+const parcoursFacultyRoutes = require("./routes/scholarity/faculty/parcoursRoutes.js");
+const niveauFacultyRoutes = require("./routes/scholarity/faculty/niveauRoutes.js");
+const specialiteFacultyRoutes = require("./routes/scholarity/faculty/specialityRoutes.js");
+const departementFacultyRoutes = require("./routes/scholarity/faculty/departementRoutes.js");
+const sousPeriodeFacultyRoutes = require("./routes/scholarity/faculty/sousPeriodeRoutes.js");
+const moduleFacultyRoutes = require("./routes/scholarity/faculty/moduleRoutes.js");
+const subjectFacultyRoutes = require("./routes/scholarity/faculty/subjectRoutes.js");
+const periodFacultyRoutes = require("./routes/scholarity/faculty/periodeRoutes.js");
+const classeFacultyRoutes = require("./routes/scholarity/faculty/classeRoutes.js");
+
 const app = express();
 
 
@@ -84,7 +99,7 @@ app.use("/", express.static(path.join(__dirname, "./uploads")));
 app.use("/world-countries-and-cities", (req, res) => {
   res.status(200).json(require("./utils/world-countries-and-cities.json"));
 });
-app.use("/common-currency",(req,res) =>{
+app.use("/common-currency", (req, res) => {
   res.status(200).json(require("./utils/Common-Currency.json"))
 })
 app.use(authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
@@ -121,6 +136,27 @@ app.use(lessonRoute);
 app.use(licenceRoutes); //------------------------------------------------------------------- INVOICES ROUTES
 app.use(planingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
 app.use(sessionRoutes); //------------------------------------------------------------------- SESSION ROUTES
+
+
+//---------------------------------------------------------------------------------------------------- SCHOLARITY ROUTES
+app.use(scholarityConfigRoutes);
+
+
+// ---------------------------------------------------------------------------------------------------- FACULTY ROUTES
+app.use("/faculty", domainFacultyRoutes);
+app.use("/faculty", formationFacultyRoutes);
+app.use("/faculty", filiereFacultyRoutes);
+app.use("/faculty", parcoursFacultyRoutes);
+app.use("/faculty", niveauFacultyRoutes);
+app.use("/faculty", specialiteFacultyRoutes);
+app.use("/faculty", departementFacultyRoutes);
+app.use("/faculty", sousPeriodeFacultyRoutes);
+app.use("/faculty", moduleFacultyRoutes);
+app.use("/faculty", subjectFacultyRoutes);
+app.use("/faculty", periodFacultyRoutes);
+app.use("/faculty", classeFacultyRoutes);
+app.use(scholarityConfigRoutes);
+
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 

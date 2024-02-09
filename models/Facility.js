@@ -42,18 +42,10 @@ const facilitySchema = new mongoose.Schema({
   addedBy: { type: mongoose.Types.ObjectId, ref: "User" }, // the id of the `commercial` that add this enterprise
   files: [{ type: String }],
   //---------------------------------------------------------------Start Resource Management
-  domaines:[{type:mongoose.Types.ObjectId,ref:"Domaine"}],
-  departements:[{type:mongoose.Types.ObjectId,ref:"departement"}],
-  classes:[{type:mongoose.Types.ObjectId,ref:"Classe"}],
-  levels:[{type:mongoose.Types.ObjectId,ref:"Level"}],
-  modules:[{type:mongoose.Types.ObjectId,ref:"Module"}],
-  salles:[{type:mongoose.Types.ObjectId,ref:"Salle"}],
-  specialities:[{type:mongoose.Types.ObjectId,ref:"speciality"}],
-  subjects:[{type:mongoose.Types.ObjectId,ref:"Subject"}],
-  semesters:[{type:mongoose.Types.ObjectId,ref:"Semester"}],
-  periods:[{type:mongoose.Types.ObjectId,ref:"Period"}],
-  planings:[{type:mongoose.Types.ObjectId,ref:"Planing"}],
-  //--------------------------------------------------------------End Resource Management
+  
+  scholarityConfigId: { type: mongoose.Types.ObjectId, ref: 'ScholarityConfig' },
+
+   //--------------------------------------------------------------End Resource Management
   invoicesConfigId: { type: mongoose.Types.ObjectId, ref: 'InvoicesConfig' }, // to delete
   factureIds: [{ type: mongoose.Types.ObjectId, ref: 'Facture' }],
   inscriptionIds: [{ type: mongoose.Types.ObjectId, ref: 'Inscription' }],

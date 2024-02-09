@@ -1,0 +1,14 @@
+const mongoose = require("mongoose");
+
+const classeSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  parcour: { type: mongoose.Types.ObjectId, ref: "Parcours" },
+  abilityMaximum: { type: Number },
+  periode: { type: mongoose.Types.ObjectId, ref: "PeriodFaculty" },
+  students: [{ type: mongoose.Types.ObjectId, ref: "User" }],
+  scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
+  instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
+});
+
+const Classe = mongoose.model("ClasseFaculty", classeSchema, "classeFaculties", { strict: false });
+module.exports = Classe;

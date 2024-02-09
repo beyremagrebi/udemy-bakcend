@@ -1,0 +1,24 @@
+const mongoose = require('mongoose');
+const { v4: uuidv4 } = require('uuid');
+
+
+const sousPeriodeSchema  = new mongoose.Schema({
+    name: { type: String, required:true, maxlength:50 },
+    code: { type: String, unique: true, default: uuidv4},
+    specialities : [{ type: mongoose.Schema.Types.ObjectId, ref: 'specialityFaculty' }],
+    scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
+    //module
+    modules : [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
+
+});
+sousPeriodeSchema.pre("deleteOne",{document:true,query:false},async function(next){
+    await mongoose.model("specialityFaculty").updateMany({ _id: { $in: this.specialities } }, { $pull: { sousPeriodes: this._id } });
+    // TODO: it will be the same in modules
+    next();
+})
+
+
+const SousPeriode = mongoose.model("SousPeriode", sousPeriodeSchema, "sousPeriodes", { strict: false });
+
+module.exports = SousPeriode;
+

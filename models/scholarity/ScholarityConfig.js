@@ -1,0 +1,32 @@
+const mongoose = require('mongoose');
+const Schema = mongoose.Schema;
+
+const scholarityConfigSchema = new Schema({
+  facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' },
+  enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }
+}, { timestamps: true });
+
+
+const ScholarityConfig = mongoose.model("ScholarityConfig", scholarityConfigSchema, "scholaritiesConfigs", { strict: false });
+
+
+const UniversityScholarityConfig = ScholarityConfig.discriminator('faculty', new Schema({
+  domaines: [{ type: mongoose.Types.ObjectId, ref: 'DomaineFaculty' }],
+  departements: [{ type: mongoose.Types.ObjectId, ref: 'DepartementFaculty' }],
+  formations: [{ type: mongoose.Types.ObjectId, ref: 'Formation' }],
+  filieres: [{ type: mongoose.Types.ObjectId, ref: 'Filiere' }],
+  niveaux: [{ type: mongoose.Types.ObjectId, ref: 'LevelAndFiliere' }],
+  parcours: [{ type: mongoose.Types.ObjectId, ref: 'Parcours' }],
+  specialities: [{ type: mongoose.Types.ObjectId, ref: 'specialityFaculty' }],
+  sousPeriodes: [{ type: mongoose.Types.ObjectId, ref: 'SousPeriode' }],
+  periodes: [{ type: mongoose.Types.ObjectId, ref: "PeriodFaculty" }],
+  modules: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
+  subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectFaculty" }],
+  classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseFaculty" }]
+}));
+
+
+module.exports = {
+  ScholarityConfig,
+  UniversityScholarityConfig,
+};

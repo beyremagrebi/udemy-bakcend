@@ -1,0 +1,112 @@
+const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
+const SousPeriode = require('../../../models/scholarity/faculty/SousPeriode.js');
+
+
+
+
+
+module.exports = {
+  async CreateSousPeriode(req, res) {
+    const sp = req.body; // Assuming the request body is an array of sp objects
+    try {
+      const user = req.user;
+      let scholarityConfigId;
+
+      if (user.role === 'company-admin') {
+        if (!req.query.scholarityConfigId) {
+          return res.status(400).json({ message: 'scholarityConfigId is required' });
+        }
+        scholarityConfigId = req.query.scholarityConfigId;
+      } else {
+        scholarityConfigId = user.scholarityConfigId;
+      }
+
+      //check if the scholarityConfigId is valid
+      const scholarityConfig = await UniversityScholarityConfig.findById(scholarityConfigId);
+      if (!scholarityConfig) {
+        return res.status(400).json({ message: 'scholarityConfigId is not valid' });
+      }
+      const existingSousPeriodeName = new Set(
+        (await SousPeriode.find({ scholarityConfigId })).map((sp) => sp.name.toLowerCase())
+      );
+      const sousPeriodesToInsert = [];
+      for (const sousPeriod of sp) {
+        if (existingSousPeriodeName.has(sousPeriod.name.toLowerCase())) {
+          return res.status(400).json({ message: `Le nom du sous periode exist deja :${sousPeriod.name}` });
+        }
+        const newSous = new SousPeriode({
+          name: sousPeriod.name,
+          scholarityConfigId: scholarityConfigId
+        });
+        sousPeriodesToInsert.push(newSous);
+        existingSousPeriodeName.add(sousPeriod.name);
+      }
+      const savedSousPeriode = await SousPeriode.insertMany(sousPeriodesToInsert);
+
+      //update the scholarityConfig
+      scholarityConfig.sousPeriodes.push(...savedSousPeriode.map(sousPeriode => sousPeriode._id));
+      await scholarityConfig.save();
+      return res.status(200).json({ message: 'Sous periode created successfully', savedSousPeriode });
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
+    }
+  },
+  async getAllSousPeriodes(req, res) {
+    const { scholarityConfigId } = req.params;
+    try {
+      const sousPeriodes = await SousPeriode.find({ scholarityConfigId }).populate("modules");
+      res.status(200).json(sousPeriodes);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  async getOneSousPeriode(req, res) {
+    const { sousPeriodeId } = req.params;
+    try {
+      const sousPeriode = await SousPeriode.findById(sousPeriodeId).populate("modules");
+      if (!sousPeriode) return res.status(404).json({ message: "Sous periode non trouvé" });
+      res.status(200).json(sousPeriode);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  async updateSousPeriode(req, res) {
+    const { id } = req.params;
+    try {
+      const sousPeriode = await SousPeriode.findById(id);
+      if (!sousPeriode) return res.status(404).json({ message: "Sous Periode not found" });
+      const otherSousPeriodes = await SousPeriode.find({ scholarityConfigId: sousPeriode.scholarityConfigId });
+      let dublicateNameFound = false;
+      otherSousPeriodes.forEach((s) => {
+        if (s.name.toUpperCase() === req.body.name.toUpperCase() && s._id.toString() !== id) {
+          dublicateNameFound = true;
+        }
+      });
+      if (dublicateNameFound) return res.status(400).json({ message: `Le nom du sous periode existant :${req.body.name}` });
+      sousPeriode.name = req.body.name;
+      await sousPeriode.save();
+
+      return res.status(200).json(sousPeriode);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  async deleteSousPeriode(req, res) {
+    const { id } = req.params;
+    try {
+      const sousPeriode = await SousPeriode.findById(id);
+      if (!sousPeriode) return res.status(404).json({ message: "Sous periode not found" });
+      const config = await UniversityScholarityConfig.findById(sousPeriode.scholarityConfigId);
+      config && config.sousPeriodes.pull(sousPeriode._id);
+      config && await config.save();
+      await sousPeriode.deleteOne();
+      res.status(200).json({ message: "Sous periode deleted" });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internale Server Error" });
+    }
+  }
+}

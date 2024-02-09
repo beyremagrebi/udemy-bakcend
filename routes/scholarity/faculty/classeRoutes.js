@@ -1,0 +1,12 @@
+const router = require("express").Router();
+
+const verifyToken = require("../../../middlewares/guardAuth");
+const { addClasse, deleteClasse, getAllClasses, getOneClasse, updateClasse } = require("../../../controllers/scholarity/faculty/classeController");
+
+router.post("/create-classe", verifyToken, addClasse);
+router.get("/get-all-classes/:scholarityConfigId", verifyToken, getAllClasses);
+router.get("/get-classe/:id", verifyToken, getOneClasse);
+router.patch("/update-classe/:id", verifyToken, updateClasse);
+router.delete("/delete-classe/:id", verifyToken, deleteClasse);
+
+module.exports = router;
