@@ -2136,7 +2136,7 @@
 												"method": "GET",
 												"header": [],
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/get-all-levels/65b279da86729320d521dabf",
+													"raw": "{{LOCAL}}/api/faculty/get-all-levels/65c1f9ff59d6346701612c55",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -2144,7 +2144,7 @@
 														"api",
 														"faculty",
 														"get-all-levels",
-														"65b279da86729320d521dabf"
+														"65c1f9ff59d6346701612c55"
 													]
 												}
 											},
@@ -2185,6 +2185,26 @@
 														"faculty",
 														"delete-level",
 														"65b9020871e8e21418001604"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get level by filiere",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/get-levels-by-filiere/65c1fa8b5b9078ad2ac8a4d9",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"get-levels-by-filiere",
+														"65c1fa8b5b9078ad2ac8a4d9"
 													]
 												}
 											},
@@ -2462,7 +2482,7 @@
 												"method": "GET",
 												"header": [],
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/all-parcours/65b279da86729320d521dabf",
+													"raw": "{{LOCAL}}/api/faculty/all-parcours/65c1f9ff59d6346701612c55",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -2470,7 +2490,7 @@
 														"api",
 														"faculty",
 														"all-parcours",
-														"65b279da86729320d521dabf"
+														"65c1f9ff59d6346701612c55"
 													]
 												}
 											},
@@ -2540,6 +2560,26 @@
 														"faculty",
 														"update-parcour",
 														"65bcbf0dbaabb7c8661c3812"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get parcours by level",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/get-parcours-by-level/65c1fa8b5b9078ad2ac8a4e2",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"get-parcours-by-level",
+														"65c1fa8b5b9078ad2ac8a4e2"
 													]
 												}
 											},
@@ -3067,7 +3107,7 @@
 		"bearer": [
 			{
 				"key": "token",
-				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGQiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoiYWFhYWRzZHNkc0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIyMjIyMjIyIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGIiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiVHVuaXNpYSIsImNpdHkiOiJBUklBTkEiLCJmaXJzdExvZ2luIjoxLCJwb3N0cyI6W10sImxpa2VzIjpbXSwiY29tbWVudHMiOltdLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6W10sIm93bmVkRmFjaWxpdGllcyI6W3siX2lkIjoiNjVjMWY5ZmY1OWQ2MzQ2NzAxNjEyYzUzIiwibmFtZSI6InNjaG9sYXJpdHkiLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM1NSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTowMy42MDBaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTo0OC41OTNaIiwiX192IjoxLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM0YiIsIm5hbWUiOiJTdHJ1Y3R1cmUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGYifSwiaWF0IjoxNzA3MzEyMDM0LCJleHAiOjE3MDczMTI5MzR9.tjnzFWhVGlGFkYFv90FA6APEqwQzNtFTQ-3OAIZDW6M",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGQiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoiYWFhYWRzZHNkc0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIyMjIyMjIyIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGIiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiVHVuaXNpYSIsImNpdHkiOiJBUklBTkEiLCJmaXJzdExvZ2luIjoxLCJwb3N0cyI6W10sImxpa2VzIjpbXSwiY29tbWVudHMiOltdLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6W10sIm93bmVkRmFjaWxpdGllcyI6W3siX2lkIjoiNjVjMWY5ZmY1OWQ2MzQ2NzAxNjEyYzUzIiwibmFtZSI6InNjaG9sYXJpdHkiLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM1NSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTowMy42MDBaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTo0OC41OTNaIiwiX192IjoxLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM0YiIsIm5hbWUiOiJTdHJ1Y3R1cmUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGYifSwiaWF0IjoxNzA3NDY2NDM3LCJleHAiOjE3MDc0NjczMzd9.m2y-xgXkcJHv8DRfPWE6mtx4KK-65165KlSB58VDNJ0",
 				"type": "string"
 			}
 		]

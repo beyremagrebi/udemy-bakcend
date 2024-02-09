@@ -102,7 +102,7 @@ module.exports = {
   async getOneFiliere(req, res) {
     const { filiereId } = req.params;
     try {
-      const filiere = await Filiere.findById(filiereId);
+      const filiere = await Filiere.findById(filiereId).populate("niveaux");
       if (!filiere) return res.status(404).json({ message: "Filière non trouvé" });
       res.status(200).json(filiere);
     } catch (error) {

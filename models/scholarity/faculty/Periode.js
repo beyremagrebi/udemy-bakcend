@@ -5,6 +5,7 @@ const periodeSchema = new mongoose.Schema({
   startDate: { type: String },
   endDate: { type: String },
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
+  classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseFaculty" }]
 });
 
 const Periode = mongoose.model("PeriodFaculty", periodeSchema, "periodFaculties", { strict: false });

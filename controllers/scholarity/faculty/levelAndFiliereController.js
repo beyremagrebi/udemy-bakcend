@@ -138,6 +138,23 @@ module.exports = {
       return null;
     }
   },
+  async getLevelByFiliere(req, res) {
+    const { filiereId } = req.params;
+    try {
+      const filiere = await Filiere.findById(filiereId);
+      if (!filiere) return res.status(404).json({ message: "Filiere not found" })
+      const levels = await LevelAndFiliere.find({ filiere: filiereId }).populate({
+        path: "filiere",
+        populate: [
+          { path: "departement", populate: [{ path: "domaine" }] }
+        ]
+      }).populate("parcours");
+      res.status(200).json(levels);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
   async deleteLevel(req, res) {
     const { id } = req.params;
     try {

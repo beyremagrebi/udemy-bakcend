@@ -91,11 +91,21 @@ module.exports = {
     const { scholarityConfigId } = req.params;
     try {
       const parcours = await Parcours.find({ scholarityConfigId }).populate({
-        path:"speciality",
-        populate:[
-          {path:"sousPeriodes"}
+        path: "speciality",
+        populate: [
+          {
+            path: "sousPeriodes",
+            populate: [
+              { path: "modules", }
+            ]
+          }
         ]
-      }).populate("niveau modules");
+      }).populate({
+        path: "modules",
+        populate: [
+          { path: "sousPeriode" }
+        ]
+      }).populate("niveau");
       res.status(200).json(parcours);
     } catch (error) {
       console.log(error);
@@ -107,6 +117,33 @@ module.exports = {
     try {
       const parcours = await Parcours.findById(parcoursId);
       if (!parcours) return res.status(404).json({ message: "Parcours non trouvé" });
+      res.status(200).json(parcours);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  async getParcourByLevel(req, res) {
+    const { levelId } = req.params;
+    try {
+      const level = await LevelAndFiliere.findById(levelId);
+      if (!level) return res.status(404).json({ message: "Level not found" });
+      const parcours = await Parcours.find({ niveau: levelId }).populate({
+        path: "speciality",
+        populate: [
+          {
+            path: "sousPeriodes",
+            populate: [
+              { path: "modules", }
+            ]
+          }
+        ]
+      }).populate({
+        path: "modules",
+        populate: [
+          { path: "sousPeriode" }
+        ]
+      }).populate("niveau");
       res.status(200).json(parcours);
     } catch (error) {
       console.log(error);

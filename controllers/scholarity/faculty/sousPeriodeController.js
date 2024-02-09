@@ -54,7 +54,7 @@ module.exports = {
   async getAllSousPeriodes(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const sousPeriodes = await SousPeriode.find({ scholarityConfigId });
+      const sousPeriodes = await SousPeriode.find({ scholarityConfigId }).populate("modules");
       res.status(200).json(sousPeriodes);
     } catch (error) {
       console.log(error);
@@ -64,7 +64,7 @@ module.exports = {
   async getOneSousPeriode(req, res) {
     const { sousPeriodeId } = req.params;
     try {
-      const sousPeriode = await SousPeriode.findById(sousPeriodeId);
+      const sousPeriode = await SousPeriode.findById(sousPeriodeId).populate("modules");
       if (!sousPeriode) return res.status(404).json({ message: "Sous periode non trouvé" });
       res.status(200).json(sousPeriode);
     } catch (error) {
