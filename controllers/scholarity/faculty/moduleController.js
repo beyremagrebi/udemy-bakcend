@@ -95,7 +95,7 @@ module.exports = {
     const { scholarityConfigId } = req.params;
     try {
       const modules = await _Module.find({ scholarityConfigId: scholarityConfigId })
-        .populate("sousPeriode")
+        .populate("sousPeriode subjects")
         .populate({
           path: "parcour",
           populate: [{ path: "niveau" }]
@@ -128,6 +128,19 @@ module.exports = {
     } catch (error) {
       console.log(error);
       res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  async getModulesByParcour(req, res) {
+    const { parcourId } = req.params;
+    try {
+      const parcour = await Parcours.findById(parcourId);
+      if (!parcour) return res.status(404).json({ message: "Parcour not found" });
+      const modules = await _Module.find({ parcour: parcourId });
+      res.status(200).json(modules);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+
     }
   },
 
