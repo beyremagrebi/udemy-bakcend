@@ -99,8 +99,6 @@ module.exports = {
       if (req.user.role !== 'company-admin') {
         return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
       }
-
-
       // Check if the name is empty
       if (req.body.name === "") {
         return res.status(400).json({ message: "Name is required" });
@@ -113,13 +111,6 @@ module.exports = {
       const config = await UniversityScholarityConfig.findById(domaine.scholarityConfigId);
       if (!config) {
         return res.status(404).json({ message: "ScholarityConfig not found" });
-      }
-      const user = req.user;
-
-      for (const ownedFacility of user.ownedFacilities) {
-        if (!(ownedFacility._id.toString() === config.facilityId.toString())) {
-          return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
-        }
       }
       // find the others domaines in the same config
       const otherDomaines = await Domaine.find({ facilityId: domaine.scholarityConfigId });
