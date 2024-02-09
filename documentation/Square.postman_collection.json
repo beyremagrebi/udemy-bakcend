@@ -1975,7 +1975,7 @@
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "[\r\n    {\r\n        \"name\" : \"en IT\",\r\n        \"formation\" : \"65c1fa6a5b9078ad2ac8a4d3\",\r\n        \"departement\"  : \"65c1fa5c5b9078ad2ac8a4cb\"\r\n    }\r\n]",
+													"raw": "[\r\n    {\r\n        \"mention\" : \"en DEV\",\r\n        \"formation\" : \"65c1fa6a5b9078ad2ac8a4d3\",\r\n        \"departement\"  : \"65c1fa5c5b9078ad2ac8a4cb\"\r\n    }\r\n]",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -2069,7 +2069,7 @@
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "{\r\n    \"name\" : \"en ITaa\",\r\n    \"formation\" : \"65bcb8fb25b088f4458d2b57\",\r\n    \"departement\"  : \"65bcb8e425b088f4458d2b4d\"\r\n}",
+													"raw": "{\r\n    \"mention\" : \"en ITaa\",\r\n    \"formation\" : \"65c1fa6a5b9078ad2ac8a4d3\"\r\n}",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -2077,7 +2077,7 @@
 													}
 												},
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/update-filiere/65bcbf0dbaabb7c8661c3812",
+													"raw": "{{LOCAL}}/api/faculty/update-filiere/65c61dcd579ca3c67512da7d",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -2085,7 +2085,7 @@
 														"api",
 														"faculty",
 														"update-filiere",
-														"65bcbf0dbaabb7c8661c3812"
+														"65c61dcd579ca3c67512da7d"
 													]
 												}
 											},
@@ -2970,6 +2970,163 @@
 											"response": []
 										}
 									]
+								},
+								{
+									"name": "Classe",
+									"item": [
+										{
+											"name": "add classe",
+											"request": {
+												"method": "POST",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "[\n    {\n        \"name\":\"firstdd\",\n        \"parcour\":\"65c1fb1f5b9078ad2ac8a50f\",\n        \"abilityMaximum\":23,\n        \"periode\":\"65c5f936075f53d15488feb7\",\n        \"students\":[\n            \"65c0c123a839516ffc5cc950\"\n        ]\n    }\n]",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/create-classe?scholarityConfigId=65c1f9ff59d6346701612c55",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"create-classe"
+													],
+													"query": [
+														{
+															"key": "scholarityConfigId",
+															"value": "65c1f9ff59d6346701612c55"
+														}
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "Get all classes",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/get-all-classes/65c1f9ff59d6346701612c55",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"get-all-classes",
+														"65c1f9ff59d6346701612c55"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "get one classe",
+											"request": {
+												"method": "GET",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/get-classe/65c5fda4184cfb1fc2b322ca",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"get-classe",
+														"65c5fda4184cfb1fc2b322ca"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "update classe",
+											"request": {
+												"method": "PATCH",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n    \"name\": \"firstdd\",\n    \"parcour\": \"65c1fb1f5b9078ad2ac8a50f\",\n    \"abilityMaximum\": 23,\n    \"periode\": \"65c5f936075f53d15488feb7\"\n}",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/update-classe/65c61dcd579ca3c67512da7d",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"update-classe",
+														"65c61dcd579ca3c67512da7d"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "update student in classe",
+											"request": {
+												"method": "PATCH",
+												"header": [],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n    \"studentsToAdd\":[\"65c61dcd579ca3c67512da7d\",\"65c61dcd579ca3c67512da7d\"],\n    \"studentToDelete\":[\"65c61dcd579ca3c67512da7d\"]\n}",
+													"options": {
+														"raw": {
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/update-student-in-classe/65c61dcd579ca3c67512da7d",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"update-student-in-classe",
+														"65c61dcd579ca3c67512da7d"
+													]
+												}
+											},
+											"response": []
+										},
+										{
+											"name": "delete classe",
+											"request": {
+												"method": "DELETE",
+												"header": [],
+												"url": {
+													"raw": "{{LOCAL}}/api/faculty/delete-classe/65c61dcd579ca3c67512da7d",
+													"host": [
+														"{{LOCAL}}"
+													],
+													"path": [
+														"api",
+														"faculty",
+														"delete-classe",
+														"65c61dcd579ca3c67512da7d"
+													]
+												}
+											},
+											"response": []
+										}
+									]
 								}
 							]
 						},
@@ -3107,7 +3264,7 @@
 		"bearer": [
 			{
 				"key": "token",
-				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGQiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoiYWFhYWRzZHNkc0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIyMjIyMjIyIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGIiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiVHVuaXNpYSIsImNpdHkiOiJBUklBTkEiLCJmaXJzdExvZ2luIjoxLCJwb3N0cyI6W10sImxpa2VzIjpbXSwiY29tbWVudHMiOltdLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6W10sIm93bmVkRmFjaWxpdGllcyI6W3siX2lkIjoiNjVjMWY5ZmY1OWQ2MzQ2NzAxNjEyYzUzIiwibmFtZSI6InNjaG9sYXJpdHkiLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM1NSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTowMy42MDBaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTo0OC41OTNaIiwiX192IjoxLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM0YiIsIm5hbWUiOiJTdHJ1Y3R1cmUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGYifSwiaWF0IjoxNzA3NDY2NDM3LCJleHAiOjE3MDc0NjczMzd9.m2y-xgXkcJHv8DRfPWE6mtx4KK-65165KlSB58VDNJ0",
+				"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGQiLCJmaXJzdE5hbWUiOiJOaXphciIsImxhc3ROYW1lIjoiRmx1dHRlciIsImVtYWlsIjoiYWFhYWRzZHNkc0BnbWFpbC5jb20iLCJwaG9uZU51bWJlciI6IjIyMjIyMjIyIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsImVudGVycHJpc2UiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGIiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiVHVuaXNpYSIsImNpdHkiOiJBUklBTkEiLCJmaXJzdExvZ2luIjoxLCJwb3N0cyI6W10sImxpa2VzIjpbXSwiY29tbWVudHMiOltdLCJmcmllbmRzIjpbXSwiY2xhc3NlcyI6W10sInN1YmplY3RzIjpbXSwiYWRkZWRFbnRlcnByaXNlcyI6W10sIm93bmVkRmFjaWxpdGllcyI6W3siX2lkIjoiNjVjMWY5ZmY1OWQ2MzQ2NzAxNjEyYzUzIiwibmFtZSI6InNjaG9sYXJpdHkiLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM1NSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTowMy42MDBaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0wNlQwOToyMTo0OC41OTNaIiwiX192IjoxLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY1YzFmOWZmNTlkNjM0NjcwMTYxMmM0YiIsIm5hbWUiOiJTdHJ1Y3R1cmUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWMxZjlmZjU5ZDYzNDY3MDE2MTJjNGYifSwiaWF0IjoxNzA3NDgyNTYyLCJleHAiOjE3MDc0ODM0NjJ9.QyQBa6QEaV4bJRwnEkRopcKybaAqaAKb1FNVbOhhETc",
 				"type": "string"
 			}
 		]
