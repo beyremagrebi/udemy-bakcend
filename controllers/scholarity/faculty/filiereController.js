@@ -41,7 +41,8 @@ module.exports = {
           departementsToUpadate.push(departement);
 
           const newFiliere = new Filiere({
-            name: `${formation.name} ${filiere.name}`,
+            name: `${formation.name} ${filiere.mention}`,
+            mention: filiere.mention,
             formation: filiere.formation,
             scholarityConfigId: scholarityConfigId,
             departement: filiere.departement,
@@ -119,7 +120,7 @@ module.exports = {
   async updateFiliere(req, res) {
     // Extracting parameters from request
     const { id } = req.params;
-    const { name, formation, departement } = req.body;
+    const { formation, departement, mention } = req.body;
 
     try {
       // Finding the filiere by its ID
@@ -127,32 +128,33 @@ module.exports = {
 
       // If filiere is not found, return a 404 response
       if (!filiere) return res.status(404).json({ message: "Filière not found" });
-
       // Check if the new name is empty
-      if (name === "") return res.status(400).json({ message: "Name is required" });
+      if (mention === "") return res.status(400).json({ message: "Mention is required" });
 
       // Finding other filieres in the same scholarityConfig
-      const otherFilieres = await Filiere.find({ scholarityConfigId: filiere.scholarityConfigId });
+      // const otherFilieres = await Filiere.find({ scholarityConfigId: filiere.scholarityConfigId });
 
       // Checking for duplicate names
-      let duplicateNameFound = false;
-      otherFilieres.forEach((f) => {
-        if (f.name.toUpperCase() === name.toUpperCase() && f._id.toString() !== id) {
-          duplicateNameFound = true;
-        }
-      });
-      if (duplicateNameFound) return res.status(400).json({ message: `Le nom de filière existant : ${name}` });
+      // let duplicateNameFound = false;
+      // otherFilieres.forEach((f) => {
+      //   if (f.mention.toUpperCase() === name.toUpperCase() && f._id.toString() !== id) {
+      //     duplicateNameFound = true;
+      //   }
+      // });
+      // if (duplicateNameFound) return res.status(400).json({ message: `Le mention de filière existant : ${mention}` });
 
       // Updating filiere's name
-      filiere.name = name;
+      filiere.mention = mention;
 
+      const oldFormation = await Formation.findById(filiere.formation);
+      const isFormationUpdated = formation && formation !== filiere.formation;
+      let newFormation;
       // Updating filiere's formation if provided
       if (formation && formation !== filiere.formation) {
         // Handling the old and new formations
-        const oldFormation = await Formation.findById(filiere.formation);
         oldFormation && oldFormation.filieres.pull(filiere._id);
 
-        const newFormation = await Formation.findById(formation);
+        newFormation = await Formation.findById(formation);
         if (!newFormation) return res.status(404).json({ message: "Formation not found" });
 
         newFormation.filieres.push(filiere._id);
@@ -177,7 +179,11 @@ module.exports = {
         oldDepartement && await oldDepartement.save();
         await newDepartement.save();
       }
-
+      if (isFormationUpdated) {
+        filiere.name = `${newFormation.name} ${mention ? mention : filiere.mention}`
+      } else {
+        filiere.name = `${oldFormation.name} ${mention ? mention : filiere.mention}`
+      }
       // Saving the updated filiere
       await filiere.save();
       res.status(200).json(filiere);

@@ -93,10 +93,13 @@ module.exports = {
    */
   async getAllModules(req, res) {
     const { scholarityConfigId } = req.params;
-
     try {
-      const modules = await _Module.find({ scholarityConfigId: scholarityConfigId }).populate("sousPeriode");
-
+      const modules = await _Module.find({ scholarityConfigId: scholarityConfigId })
+        .populate("sousPeriode")
+        .populate({
+          path: "parcour",
+          populate: [{ path: "niveau" }]
+        });
       // Respond with retrieved modules
       res.status(200).json(modules);
     } catch (error) {

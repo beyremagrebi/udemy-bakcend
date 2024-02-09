@@ -114,6 +114,41 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  async updateStudentInClasse(req, res) {
+    const { id } = req.params;
+    const { studentsToAdd, studentToDelete } = req.body;
+    try {
+      const classe = await Classe.findById(id);
+      if (!classe) return res.status(404).json({ message: "Classe not found" });
+
+      if (studentToDelete && studentToDelete.length > 0) {
+        for (let studentId of studentToDelete) {
+          const student = await User.findById(studentId);
+          if (student) {
+            student.classe = null;
+            await student.save();
+            classe.students.pull(student._id);
+            await classe.save();
+          }
+        }
+      }
+
+      if (studentsToAdd && studentsToAdd.length > 0) {
+        for (const studentId of studentsToAdd) {
+          const student = await User.findById(studentId);
+          if (!student) return res.status(404).json({ message: "Student not foun" });
+          student.classe = classe._id;
+          await student.save();
+          classe.students.push(student._id);
+          await classe.save();
+        }
+      }
+      res.status(200).json({ message: "Classe updated successfully", classe });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
   // todo : refactoring this function
   async deleteClasse(req, res) {
     const { id } = req.params;
@@ -123,6 +158,13 @@ module.exports = {
       const config = await UniversityScholarityConfig.findById(classe.scholarityConfigId);
       const periode = await Periode.findById(classe.periode);
       const parcour = await Parcours.findById(classe.parcour);
+      const students = await User.find({ classe: classe._id });
+      if (students.length > 0) {
+        for (const std of students) {
+          std.classe = null;
+          await std.save();
+        }
+      }
       config && config.classes.pull(classe._id);
       config && await config.save();
       periode && periode.classes.pull(classe._id);
