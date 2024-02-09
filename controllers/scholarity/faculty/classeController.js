@@ -1,3 +1,4 @@
+const User = require("../../../models/User");
 const { UniversityScholarityConfig } = require("../../../models/scholarity/ScholarityConfig");
 const Classe = require("../../../models/scholarity/faculty/Classe");
 const Parcours = require("../../../models/scholarity/faculty/Parcours");
@@ -23,14 +24,22 @@ module.exports = {
         if (!periode) return res.status(404).json({ message: "Periode not found" });
         const parcour = await Parcours.findById(classe.parcour);
         if (!parcour || !parcour.niveau) return res.status(400).json({ message: "Parcour or level not found" });
-        const newClasse = new Classe({ name: classe.name, parcour: parcour._id, abilityMaximum: classe.abilityMaximum, scholarityConfigId: scholarityConfigId, periode: periode._id });
+        const students = await User.find({ _id: { $in: classe.students } });
+        const newClasse = new Classe({ name: classe.name, parcour: parcour._id, abilityMaximum: classe.abilityMaximum, scholarityConfigId: scholarityConfigId, periode: periode._id, students: students.length > 0 && students.map(std => std._id) });
         classesToInsert.push(newClasse);
         existingClasseName.add(classe.name);
+        if (students.length > 0) {
+          for (const std of students) {
+            std.classe = newClasse._id;
+            await std.save();
+          }
+        }
         parcour.classes.push(newClasse._id);
         await parcour.save();
         periode.classes.push(newClasse._id);
         await periode.save();
       }
+
       const config = await UniversityScholarityConfig.findById(scholarityConfigId);
       if (!config) return res.status(404).json({ message: "Scholarity config is not found" });
       const savedClasses = await Classe.insertMany(classesToInsert);
@@ -46,7 +55,7 @@ module.exports = {
   async getAllClasses(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const classes = await Classe.find({ scholarityConfigId });
+      const classes = await Classe.find({ scholarityConfigId }).populate("parcour periode students instructors");
       res.status(200).json(classes);
     } catch (error) {
       console.log(error);
