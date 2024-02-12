@@ -114,7 +114,7 @@ module.exports = {
   async updateSpeciality(req, res) {
     // Extracting parameters from request
     const { id } = req.params;
-
+    console.log(req.body)
     try {
       // Finding the speciality by its ID
       const speciality = await Speciality.findById(id);
@@ -167,13 +167,13 @@ module.exports = {
         });
 
         const newSousPeriodes = await SousPeriode.find({ _id: { $in: req.body.sousPeriodes } });
-        newSousPeriodes.forEach(async (sousPeriode) => {
-          sousPeriode.specialities.push(speciality._id);
-          await sousPeriode.save();
-          speciality.sousPeriodes.push(sousPeriode._id);
-        });
+        for (const sp of newSousPeriodes) {
+          sp.specialities.push(speciality._id);
+          await sp.save();
+          speciality.sousPeriodes.push(sp._id);
+          await speciality.save()
+        }
       }
-
       // Saving the updated speciality
       await speciality.save();
       res.status(200).json(speciality);
@@ -185,7 +185,6 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
-
   async deleteSpeciality(req, res) {
     const { id } = req.params;
     try {
