@@ -127,6 +127,7 @@ module.exports = {
   async updateSubject(req, res) {
     const { id } = req.params;
     try {
+      console.log(req.body)
       // Find the subject by ID
       const subject = await Subject.findById(id);
       if (!subject) return res.status(404).json({ message: "Subject not found" });
@@ -169,8 +170,8 @@ module.exports = {
         subject.module = newModule._id;
         oldModule && await oldModule.save();
       }
-
       // Save updated subject details
+      await subject.updateOne({$set:req.body});
       await subject.save();
       res.status(200).json(subject);
     } catch (error) {
@@ -178,7 +179,6 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" }); // Responding with internal server error
     }
   },
-
 
   /**
    * Deletes a specific subject.
