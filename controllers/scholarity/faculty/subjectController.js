@@ -83,7 +83,10 @@ module.exports = {
   async getAllSubjects(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const subjects = await Subject.find({ scholarityConfigId }).populate("module");
+      const subjects = await Subject.find({ scholarityConfigId }).populate({
+        path: "module",
+        populate: [{ path: "parcour", populate: [{ path: "niveau" }] }]
+      });
       res.status(200).json(subjects);
     } catch (error) {
       console.error(error); // Logging error
