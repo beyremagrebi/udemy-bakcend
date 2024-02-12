@@ -196,7 +196,7 @@ module.exports = {
     }
   },
   async deleteFiliere(req, res) {
-    const { id } = req.prams;
+    const { id } = req.params;
     try {
       const filiere = await Filiere.findById(id);
       if (!filiere) return res.status(404).json({ message: "Filier not found" });
