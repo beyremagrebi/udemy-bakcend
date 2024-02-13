@@ -170,37 +170,35 @@ module.exports = {
         subject.module = newModule._id;
         oldModule && await oldModule.save();
       }
-      let creditDifference;
-      let coeffDifference;
+
       const coefficient = req.body.coefficient;
       const credit = req.body.credit;
 
       if (credit !== undefined && credit !== subject.credit) {
-        creditDifference = credit - subject.credit;
+
         subject.credit = credit;
       }
-
       if (coefficient !== undefined && coefficient !== subject.coefficient) {
-        coeffDifference = coefficient - subject.coefficient;
         subject.coefficient = coefficient;
       }
 
       try {
-        // Save subject changes
-        await subject.save();
-
         // Update related modules
         const modulesToUpdate = await _Module.find({ subjects: { $in: [subject._id] } });
 
         // Prepare bulk update operations
-        const bulkOperations = modulesToUpdate.map(module => {
-          if (creditDifference !== undefined) {
-            module.credit += creditDifference;
+        const bulkOperations = modulesToUpdate.map(_module => {
+          if (credit !== undefined && credit !== subject.credit) {
+            const previousCredit = _module.credit - subject.credit;
+            const newCredit = previousCredit + credit;
+            _module.credit = newCredit;
           }
-          if (coeffDifference !== undefined) {
-            module.coefficient += coeffDifference;
+          if (coefficient !== undefined && coefficient !== subject.coefficient) {
+            const previousCoeff = _module.coefficient - subject.coefficient;
+            const newCoeff = previousCoeff + coefficient;
+            _module.coefficient = newCoeff;
           }
-          return module.save();
+          return _module.save();
         });
 
         // Execute bulk update operations concurrently
