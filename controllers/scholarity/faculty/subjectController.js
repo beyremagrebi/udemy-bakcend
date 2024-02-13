@@ -174,38 +174,24 @@ module.exports = {
       const coefficient = req.body.coefficient;
       const credit = req.body.credit;
 
-      if (credit !== undefined && credit !== subject.credit) {
+      const moduleToUpdate = newModule ?? oldModule;
 
+      if (credit !== undefined && credit !== subject.credit) {
+        const previousCredit = moduleToUpdate.credit + credit;
+        const newCredit = previousCredit - subject.credit;
+        moduleToUpdate.credit = newCredit;
+      }
+      if (coefficient !== undefined && coefficient !== subject.coefficient) {
+        const previousCoeff = moduleToUpdate.coefficient - subject.coefficient;
+        const newCoeff = previousCoeff + coefficient;
+        moduleToUpdate.coefficient = newCoeff;
+      }
+      await moduleToUpdate.save();
+      if (credit !== undefined && credit !== subject.credit) {
         subject.credit = credit;
       }
       if (coefficient !== undefined && coefficient !== subject.coefficient) {
         subject.coefficient = coefficient;
-      }
-
-      try {
-        // Update related modules
-        const modulesToUpdate = await _Module.find({ subjects: { $in: [subject._id] } });
-
-        // Prepare bulk update operations
-        const bulkOperations = modulesToUpdate.map(_module => {
-          if (credit !== undefined && credit !== subject.credit) {
-            const previousCredit = _module.credit - subject.credit;
-            const newCredit = previousCredit + credit;
-            _module.credit = newCredit;
-          }
-          if (coefficient !== undefined && coefficient !== subject.coefficient) {
-            const previousCoeff = _module.coefficient - subject.coefficient;
-            const newCoeff = previousCoeff + coefficient;
-            _module.coefficient = newCoeff;
-          }
-          return _module.save();
-        });
-
-        // Execute bulk update operations concurrently
-        await Promise.all(bulkOperations);
-      } catch (error) {
-        console.log(error)
-        res.status(500).json(error.message);
       }
 
       // Save updated subject details
