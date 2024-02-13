@@ -153,18 +153,19 @@ module.exports = {
       let oldModule = await _Module.findById(subject.module);
       let newModule;
       // Update associated module if module ID is provided and different from current module
-      if (req.body.module && req.body.module !== subject.module) {
+      if (req.body.module && req.body.module !== oldModule._id.toString()) { // string == objectId
         oldModule && oldModule.subjects.pull(subject._id);
         oldModule && (oldModule.credit -= subject.credit);
         oldModule && (oldModule.coefficient -= subject.coefficient);
         newModule = await _Module.findById(req.body.module);
         if (!newModule) return res.status(404).json({ message: "Module not found" });
         newModule.subjects.push(subject._id);
-        // newModule.credit += subject.credit;
-        //newModule.coefficient += subject.coefficient;
+        newModule.credit += subject.credit;
+        newModule.coefficient += subject.coefficient;
         await newModule.save();
         subject.module = newModule._id;
         oldModule && await oldModule.save();
+        await subject.save();
       }
       const coefficient = req.body.coefficient;
       const credit = req.body.credit;
