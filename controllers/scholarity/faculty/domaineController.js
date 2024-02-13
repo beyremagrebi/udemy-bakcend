@@ -1,5 +1,6 @@
 const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 const Domaine = require('../../../models/scholarity/faculty/Domaine.js');
+const { comparerSansEspacesEtCases } = require('../../../utils/nameCheck.js');
 
 
 
@@ -23,13 +24,12 @@ module.exports = {
         const existingDomainName = new Set(
           (await Domaine.find({ scholarityConfigId })).map((domaine) => domaine.name.toUpperCase())
         );
-
+        const otherDomainesNames = (await Domaine.find({ scholarityConfigId })).map((domaine) => domaine.name);
+        
         const domainesToInsert = [];
         for (const domaine of domaines) {
-
-          if (existingDomainName.has(domaine.name.toUpperCase())) {
-            return res.status(400).json({ message: `Le nom du domaine existe dejà :${domaine.name}, merci de saisir un autre nom !` });
-          }
+          const isDublicated = comparerSansEspacesEtCases(domaine,otherDomainesNames)
+          if(isDublicated) return res.status(400).json({ message: `Le nom du domaine existe dejà :${domaine.name}, merci de saisir un autre nom !` });
 
           const newDomaine = new Domaine({
             name: domaine.name,
