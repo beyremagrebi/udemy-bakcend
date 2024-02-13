@@ -187,6 +187,7 @@ module.exports = {
       }
       moduleToUpdate.credit = allCredits;
       moduleToUpdate.coefficient = allCoeff;
+      await moduleToUpdate.save();
       // Save updated subject details
       await subject.updateOne({ $set: req.body });
       await subject.save();
