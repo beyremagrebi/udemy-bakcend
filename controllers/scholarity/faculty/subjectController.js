@@ -134,12 +134,10 @@ module.exports = {
       // Check if required fields are provided
       if (req.body.name && req.body.name === "") return res.status(400).json({ message: "The name is required" });
       if (req.body.code && req.body.code === "") return res.status(400).json({ message: "Code is required" });
-
       // Find all subjects with the same scholarityConfigId
       const allSubjects = await Subject.find({ scholarityConfigId: subject.scholarityConfigId });
       let duplicateNameFound = false;
       let duplicateCodeFound = false;
-
       // Check for duplicate subject names and codes
       allSubjects.forEach((sub) => {
         if (sub.name.toLowerCase() === req.body.name.toLowerCase() && sub._id.toString() !== id) duplicateNameFound = true;
@@ -149,7 +147,6 @@ module.exports = {
       });
       if (duplicateNameFound) return res.status(400).json({ message: `Le nom de la matiere existe deja : ${req.body.name}` });
       if (duplicateCodeFound) return res.status(400).json({ message: `Le code de la matiere existe deja : ${req.body.code}` });
-
       // Update subject details
       subject.name = req.body.name;
       subject.code = req.body.code;
@@ -160,40 +157,36 @@ module.exports = {
         oldModule && oldModule.subjects.pull(subject._id);
         oldModule && (oldModule.credit -= subject.credit);
         oldModule && (oldModule.coefficient -= subject.coefficient);
-
         newModule = await _Module.findById(req.body.module);
         if (!newModule) return res.status(404).json({ message: "Module not found" });
         newModule.subjects.push(subject._id);
-        newModule.credit += subject.credit;
-        newModule.coefficient += subject.coefficient;
+        // newModule.credit += subject.credit;
+        //newModule.coefficient += subject.coefficient;
         await newModule.save();
         subject.module = newModule._id;
         oldModule && await oldModule.save();
       }
-
       const coefficient = req.body.coefficient;
       const credit = req.body.credit;
 
-      const moduleToUpdate = newModule ?? oldModule;
-
-      if (credit !== undefined && credit !== subject.credit) {
-        const previousCredit = moduleToUpdate.credit + credit;
-        const newCredit = previousCredit - subject.credit;
-        moduleToUpdate.credit = newCredit;
-      }
-      if (coefficient !== undefined && coefficient !== subject.coefficient) {
-        const previousCoeff = moduleToUpdate.coefficient - subject.coefficient;
-        const newCoeff = previousCoeff + coefficient;
-        moduleToUpdate.coefficient = newCoeff;
-      }
-      await moduleToUpdate.save();
       if (credit !== undefined && credit !== subject.credit) {
         subject.credit = credit;
+        await subject.save();
       }
       if (coefficient !== undefined && coefficient !== subject.coefficient) {
         subject.coefficient = coefficient;
+        await subject.save();
       }
-
+      const moduleToUpdate = newModule ?? oldModule;
+      const otherSubjects = await Subject.find({ module: moduleToUpdate._id });
+      let allCredits = 0;
+      let allCoeff = 0;
+      for (const sbj of otherSubjects) {
+        allCredits += sbj.credit;
+        allCoeff += sbj.coefficient;
+      }
+      moduleToUpdate.credit = allCredits;
+      moduleToUpdate.coefficient = allCoeff;
       // Save updated subject details
       await subject.updateOne({ $set: req.body });
       await subject.save();
