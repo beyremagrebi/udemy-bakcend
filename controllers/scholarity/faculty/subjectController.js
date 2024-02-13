@@ -174,27 +174,42 @@ module.exports = {
       let coeffDifference;
       const coefficient = req.body.coefficient;
       const credit = req.body.credit;
+
       if (credit !== undefined && credit !== subject.credit) {
         creditDifference = credit - subject.credit;
         subject.credit = credit;
-        await subject.save();
       }
+
       if (coefficient !== undefined && coefficient !== subject.coefficient) {
         coeffDifference = coefficient - subject.coefficient;
         subject.coefficient = coefficient;
+      }
+
+      try {
+        // Save subject changes
         await subject.save();
+
+        // Update related modules
+        const modulesToUpdate = await _Module.find({ subjects: { $in: [subject._id] } });
+
+        // Prepare bulk update operations
+        const bulkOperations = modulesToUpdate.map(module => {
+          if (creditDifference !== undefined) {
+            module.credit += creditDifference;
+          }
+          if (coeffDifference !== undefined) {
+            module.coefficient += coeffDifference;
+          }
+          return module.save();
+        });
+
+        // Execute bulk update operations concurrently
+        await Promise.all(bulkOperations);
+      } catch (error) {
+        console.log(error)
+        res.status(500).json(error.message);
       }
-      const modulesToUpdate = await _Module.find({ subjects: { $in: [subject._id] } });
-      for (const moduleToUpdate of modulesToUpdate) {
-        if (creditDifference !== undefined) {
-          moduleToUpdate.credit += creditDifference;
-          await moduleToUpdate.save();
-        }
-        if (coeffDifference !== undefined) {
-          moduleToUpdate.coefficient += coeffDifference;
-          await moduleToUpdate.save();
-        }
-      }
+
       // Save updated subject details
       await subject.updateOne({ $set: req.body });
       await subject.save();
