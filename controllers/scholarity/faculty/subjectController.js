@@ -153,15 +153,15 @@ module.exports = {
       // Update subject details
       subject.name = req.body.name;
       subject.code = req.body.code;
-
+      let oldModule = await _Module.findById(subject.module);
+      let newModule;
       // Update associated module if module ID is provided and different from current module
       if (req.body.module && req.body.module !== subject.module) {
-        const oldModule = await _Module.findById(subject.module);
         oldModule && oldModule.subjects.pull(subject._id);
         oldModule && (oldModule.credit -= subject.credit);
         oldModule && (oldModule.coefficient -= subject.coefficient);
 
-        const newModule = await _Module.findById(req.body.module);
+        newModule = await _Module.findById(req.body.module);
         if (!newModule) return res.status(404).json({ message: "Module not found" });
         newModule.subjects.push(subject._id);
         newModule.credit += subject.credit;
@@ -170,8 +170,35 @@ module.exports = {
         subject.module = newModule._id;
         oldModule && await oldModule.save();
       }
+      let creditDifference;
+      let coeffDifference;
+      const coefficient = req.body.coefficient;
+      const credit = req.body.credit;
+      if (credit !== undefined && credit !== subject.credit) {
+        if (credit > subject.credit) {
+          creditDifference = credit - subject.credit;
+          subject.credit = credit;
+          await subject.save();
+        }
+      }
+      if (coefficient !== undefined && coefficient !== subject.coefficient) {
+        coeffDifference = coefficient - subject.coefficient;
+        subject.coefficient = coefficient;
+        await subject.save();
+      }
+      const modulesToUpdate = await _Module.find({ subjects: { $in: [subject._id] } });
+      for (const moduleToUpdate of modulesToUpdate) {
+        if (creditDifference !== undefined) {
+          moduleToUpdate.credit += creditDifference;
+          await moduleToUpdate.save();
+        }
+        if (coeffDifference !== undefined) {
+          moduleToUpdate.coefficient += coeffDifference;
+          await moduleToUpdate.save();
+        }
+      }
       // Save updated subject details
-      await subject.updateOne({$set:req.body});
+      await subject.updateOne({ $set: req.body });
       await subject.save();
       res.status(200).json(subject);
     } catch (error) {
