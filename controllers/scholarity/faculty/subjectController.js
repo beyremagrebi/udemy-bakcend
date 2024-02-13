@@ -175,11 +175,9 @@ module.exports = {
       const coefficient = req.body.coefficient;
       const credit = req.body.credit;
       if (credit !== undefined && credit !== subject.credit) {
-        if (credit > subject.credit) {
-          creditDifference = credit - subject.credit;
-          subject.credit = credit;
-          await subject.save();
-        }
+        creditDifference = credit - subject.credit;
+        subject.credit = credit;
+        await subject.save();
       }
       if (coefficient !== undefined && coefficient !== subject.coefficient) {
         coeffDifference = coefficient - subject.coefficient;
