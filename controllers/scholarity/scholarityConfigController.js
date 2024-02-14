@@ -10,7 +10,7 @@ module.exports = {
             let scholarityConfigId;
             let config;
 
-            if (user.role === 'company-admin') {
+            if (user) { // check for the user role
                 if (!req.query.scholarityConfigId) {
                     return res.status(400).json({ message: 'scholarityConfigId is required' });
                 }

@@ -14,7 +14,7 @@ module.exports = {
       let scholarityConfigId;
       const departementsToUpadate = [];
 
-      if (user.role === 'company-admin') {
+      if (user) { // check for the user role
         if (!req.query.scholarityConfigId) {
           return res.status(400).json({ message: 'scholarityConfigId is required' });
         }

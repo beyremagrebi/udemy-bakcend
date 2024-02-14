@@ -12,7 +12,7 @@ module.exports = {
       const user = req.user;
       let scholarityConfigId;
 
-      if (user.role === 'company-admin') {
+      if (user) { // todo check for the role
         if (!req.query.scholarityConfigId) {
           return res.status(400).json({ message: 'scholarityConfigId is required' });
         }
@@ -89,7 +89,6 @@ module.exports = {
       res.status(200).json(departements);
     } catch (error) {
       console.log(error);
-
       // Return an error message as a JSON response with a status code of 500
       res.status(500).json({ message: 'Internal server error' });
     }

@@ -13,7 +13,7 @@ module.exports = {
       let scholarityConfigId;
       let savedLevelAndFilieres;
 
-      if (user.role === 'company-admin') {
+      if (user) { // todo ; check the user role
         if (!req.query.scholarityConfigId) {
           return res.status(400).json({ message: 'scholarityConfigId is required' });
         }
