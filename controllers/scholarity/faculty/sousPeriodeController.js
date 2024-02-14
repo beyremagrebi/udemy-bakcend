@@ -1,5 +1,6 @@
 const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 const SousPeriode = require('../../../models/scholarity/faculty/SousPeriode.js');
+const { comparerSansEspacesEtCases } = require('../../../utils/nameCheck.js');
 
 
 
@@ -29,9 +30,11 @@ module.exports = {
       const existingSousPeriodeName = new Set(
         (await SousPeriode.find({ scholarityConfigId })).map((sp) => sp.name.toLowerCase())
       );
+      const otherSousPeriodeNames = (await SousPeriode.find({ scholarityConfigId })).map((sp) => sp.name);
       const sousPeriodesToInsert = [];
       for (const sousPeriod of sp) {
-        if (existingSousPeriodeName.has(sousPeriod.name.toLowerCase())) {
+        const isDublicated = comparerSansEspacesEtCases(sousPeriod.name, otherSousPeriodeNames)
+        if (isDublicated) {
           return res.status(400).json({ message: `Le nom du sous periode exist deja :${sousPeriod.name}` });
         }
         const newSous = new SousPeriode({
@@ -78,13 +81,12 @@ module.exports = {
       const sousPeriode = await SousPeriode.findById(id);
       if (!sousPeriode) return res.status(404).json({ message: "Sous Periode not found" });
       const otherSousPeriodes = await SousPeriode.find({ scholarityConfigId: sousPeriode.scholarityConfigId });
-      let dublicateNameFound = false;
-      otherSousPeriodes.forEach((s) => {
-        if (s.name.toUpperCase() === req.body.name.toUpperCase() && s._id.toString() !== id) {
-          dublicateNameFound = true;
+      const isDublicatSousPeriodeNames = comparerSansEspacesEtCases(req.body.name,otherSousPeriodes.map((sp) => {
+        if(sp._id.toString() !== id) {
+          return sp.name;
         }
-      });
-      if (dublicateNameFound) return res.status(400).json({ message: `Le nom du sous periode existant :${req.body.name}` });
+      }))
+      if (isDublicatSousPeriodeNames) return res.status(400).json({ message: `Le nom du sous periode existant :${req.body.name}` });
       sousPeriode.name = req.body.name;
       await sousPeriode.save();
 
