@@ -1,6 +1,7 @@
 const Departement = require('../../../models/scholarity/faculty/Departement.js');
 const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 const Domaine = require('../../../models/scholarity/faculty/Domaine.js');
+const { comparerSansEspacesEtCases } = require('../../../utils/nameCheck.js');
 
 
 
@@ -19,11 +20,12 @@ module.exports = {
         const existingDepatementName = new Set(
           (await Departement.find({ scholarityConfigId })).map((departement) => departement.name.toLowerCase())
         );
+        const otherDepartementNames = (await Departement.find({ scholarityConfigId })).map((departement) => departement.name);
 
         const departementsToInsert = [];
         for (const departement of departments) {
-
-          if (existingDepatementName.has(departement.name.toLowerCase())) {
+          const isDublicated = comparerSansEspacesEtCases(departement.name, otherDepartementNames);
+          if (isDublicated) {
             return res.status(400).json({ message: `Le nom du departement existe dejà :${departement.name}, merci de saisir un autre nom !` });
           }
 
@@ -69,7 +71,7 @@ module.exports = {
     try {
       const { departementId } = req.params;
       const departement = await Departement.findById(departementId);
-      if(!departement) return res.status(404).json({ message: "Departement non trouvé" });
+      if (!departement) return res.status(404).json({ message: "Departement non trouvé" });
       res.status(200).json(departement);
     } catch (error) {
       res.status(500).json({ message: "Internal server error", error: error.message });
@@ -81,7 +83,7 @@ module.exports = {
     const { scholarityConfigId } = req.params;
     try {
       // Retrieve all departements with the specified facility ID
-      const departements = await Departement.find({ scholarityConfigId:scholarityConfigId }).populate("domaine").populate("filieres");
+      const departements = await Departement.find({ scholarityConfigId: scholarityConfigId }).populate("domaine").populate("filieres");
 
       // Return the departements as a JSON response with a status code of 200
       res.status(200).json(departements);
@@ -92,67 +94,68 @@ module.exports = {
       res.status(500).json({ message: 'Internal server error' });
     }
   },
-  async UpdateDepartement (req,res) {
-    const {id} = req.params;
+  async UpdateDepartement(req, res) {
+    const { id } = req.params;
     try {
       const departement = await Departement.findById(id);
-      if(!departement){
-        return res.status(404).json({message:"Departement not found"});
+      if (!departement) {
+        return res.status(404).json({ message: "Departement not found" });
       }
-       //if the domaine scholarityConfigId is not present in one of the user.ownedfacilities return an error
-       const config = await UniversityScholarityConfig.findById(departement.scholarityConfigId);
-       if (!config) {
-         return res.status(404).json({ message: "ScholarityConfig not found" });
-       }
-       const user = req.user;
-       
-       for (const ownedFacility of user.ownedFacilities) {
-         if (!(ownedFacility._id.toString() === config.facilityId.toString())) {
-           return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
-         }
-       }
-       //end checks
-       
-       //if we are updating the departement domaine 
-        if(req.body.domaine){
-          const domaine = await Domaine.findById(req.body.domaine);
-          if(!domaine){
-            return res.status(404).json({message:"Domaine not found"});
-          }
-          //remove the departement from the old domaine
-          const oldDomaine = await Domaine.findById(departement.domaine);
-          if(!oldDomaine){
-            return res.status(404).json({message:"Domaine not found"});
-          }
-          oldDomaine.departements.pull(departement._id);
-          await oldDomaine.save();
-          //add the departement to the new domaine
-          domaine.departements.push(departement._id);
-          await domaine.save();
+      //if the domaine scholarityConfigId is not present in one of the user.ownedfacilities return an error
+      const config = await UniversityScholarityConfig.findById(departement.scholarityConfigId);
+      if (!config) {
+        return res.status(404).json({ message: "ScholarityConfig not found" });
+      }
+      if (req.body.name === "") return res.status(400).json({ message: "Name is required" });
+      const otherDepartements = await Departement.find({ scholarityConfigId: departement.scholarityConfigId });
+      const isDublicateDepartementNames = comparerSansEspacesEtCases(req.body.name, otherDepartements.map((d) => {
+        if (d._id.toString() !== id) {
+          return d.name;
         }
-        //update the departement  
-        departement.name = req.body.name || departement.name; // if req.body.name is undefined then departement.name (failback Mechanism)
-        departement.domaine = req.body.domaine || departement.domaine; // if req.body.domaine is undefined then departement.domaine (failback Mechanism)
-        await departement.save();
-        
-      res.status(200).json({message:"Departement updated successfully", departement});
+      }));
+      if(isDublicateDepartementNames) {
+        return res.status(400).json({ message: `Le nom du departement existant :${req.body.name}, merci de saisir un autre nom !` });
+      }
+      //if we are updating the departement domaine 
+      if (req.body.domaine) {
+        const domaine = await Domaine.findById(req.body.domaine);
+        if (!domaine) {
+          return res.status(404).json({ message: "Domaine not found" });
+        }
+        //remove the departement from the old domaine
+        const oldDomaine = await Domaine.findById(departement.domaine);
+        if (!oldDomaine) {
+          return res.status(404).json({ message: "Domaine not found" });
+        }
+        oldDomaine.departements.pull(departement._id);
+        await oldDomaine.save();
+        //add the departement to the new domaine
+        domaine.departements.push(departement._id);
+        await domaine.save();
+      }
+      //update the departement  
+      departement.name = req.body.name || departement.name; // if req.body.name is undefined then departement.name (failback Mechanism)
+      departement.domaine = req.body.domaine || departement.domaine; // if req.body.domaine is undefined then departement.domaine (failback Mechanism)
+      await departement.save();
+
+      res.status(200).json({ message: "Departement updated successfully", departement });
     } catch (error) {
       console.log(error);
-      return res.status(500).json({message:"Internal server error"});
+      return res.status(500).json({ message: "Internal server error" });
     }
   },
   // Asynchronous function to delete a department
-async deleteDepartement(req, res) {
-  // Extracting the departmentId from request parameters
-  const { id } = req.params;
+  async deleteDepartement(req, res) {
+    // Extracting the departmentId from request parameters
+    const { id } = req.params;
 
-  try {
+    try {
       // Finding the department by its ID
       const departement = await Departement.findById(id);
 
       // If department is not found, return a 404 response
       if (!departement) {
-          return res.status(404).json({ message: "Department not found" });
+        return res.status(404).json({ message: "Department not found" });
       }
 
       // Finding the associated UniversityScholarityConfig by its ID
@@ -160,7 +163,7 @@ async deleteDepartement(req, res) {
 
       // If config is not found, return a 404 response
       if (!config) {
-          return res.status(404).json({ message: "ScholarityConfig not found" });
+        return res.status(404).json({ message: "ScholarityConfig not found" });
       }
 
       // Removing the department from the config's list of departments
@@ -174,13 +177,13 @@ async deleteDepartement(req, res) {
 
       // Returning a 200 success response
       return res.status(200).json({ message: "Department deleted successfully" });
-  } catch (error) {
+    } catch (error) {
       // Logging the error
       console.log(error);
 
       // Returning a 500 internal server error response
       return res.status(500).json({ message: "Internal server error" });
+    }
   }
-}
 
 }
