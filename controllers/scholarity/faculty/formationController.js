@@ -1,6 +1,7 @@
 const Filiere = require('../../../models/scholarity/faculty/Filiere.js');
 const Formation = require('../../../models/scholarity/faculty/Formation.js');
 const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
+const { comparerSansEspacesEtCases } = require('../../../utils/nameCheck.js');
 
 
 module.exports = {
@@ -25,13 +26,14 @@ module.exports = {
         const existingFormationName = new Set(
           (await Formation.find({ scholarityConfigId })).map((formation) => formation.name.toLowerCase())
         );
+        const otherFormationsNames = (await Formation.find({ scholarityConfigId })).map((formation) => formation.name);
 
         const formationsToInsert = [];
         for (const formation of formations) {
           if (!formation.name || formation.name === "") return res.status(400).json({ message: "The name is required" });
           if (!formation.nbrNiveaux || formation.nbrNiveaux === 0) return res.status(400).json({ message: "Le nombre de nivau is required" });
-
-          if (existingFormationName.has(formation.name.toLowerCase())) {
+          const isDublicated = comparerSansEspacesEtCases(formation.name, otherFormationsNames);
+          if (isDublicated) {
             return res.status(400).json({ message: `Le nom de la formation existe dejà :${formation.name}, merci de saisir un autre nom !` });
           }
 
@@ -109,15 +111,13 @@ module.exports = {
       if (!req.body.nbrNiveaux || req.body.nbrNiveaux === 0) return res.status(400).json({ message: "Nombre de nivau is required" });
       // check if the name already exists
       const otherFormations = await Formation.find({ scholarityConfigId: formation.scholarityConfigId });
-      let dublicateNameFound = false;
-
-      otherFormations.forEach((f) => {
-        if (f.name.toUpperCase() === req.body.name.toUpperCase() && f._id.toString() !== id) {
-          dublicateNameFound = true;
+      const isDUblicateFormationNames = comparerSansEspacesEtCases(req.body.name, otherFormations.map((f) => {
+        if (f._id.toString() !== id) {
+          return f.name;
         }
-      });
+      }))
       // if the name already exists return 400 error
-      if (dublicateNameFound) return res.status(400).json({ message: `Le nom de formation existant : ${req.body.name}` });
+      if (isDUblicateFormationNames) return res.status(400).json({ message: `Le nom de formation existant : ${req.body.name}` });
       // update the formation
       formation.name = req.body.name;
       formation.nbrNiveaux = req.body.nbrNiveaux;
