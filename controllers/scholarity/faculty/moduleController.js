@@ -37,8 +37,6 @@ module.exports = {
 
       // Iterate through provided modules
       for (const mod of modules) {
-        // Check for duplicate module names
-        if (existingModuleName.has(mod.name.toLowerCase())) return res.status(400).json({ message: `Le nom du module existe deja : ${mod.name}` });
         // Check for duplicate module codes
         if (existingModuleCode.has(mod.code.toLowerCase())) return res.status(400).json({ message: `Le code du module existe deja : ${mod.code}` });
 
@@ -162,18 +160,11 @@ module.exports = {
       if (req.body.code && req.body.code === "") return res.status(400).json({ message: "The code is required" });
 
       const allModules = await _Module.find({ scholarityConfigId: _module.scholarityConfigId });
-
-      let duplicateNameFound = false;
       let dublicateCodeFound = false;
-      // Check for duplicate module names
-      allModules.forEach((mod) => {
-        if (mod.name.toUpperCase() === req.body.name.toUpperCase() && mod._id.toString() !== id) duplicateNameFound = true;
-      });
       // Check for duplicate module code
       allModules.forEach((mod) => {
         if (mod.code.toUpperCase() === req.body.code.toUpperCase() && mod._id.toString() !== id) dublicateCodeFound = true;
       });
-      if (duplicateNameFound) return res.status(400).json({ message: `Le nom de le module existant : ${req.body.name}` });
       if (dublicateCodeFound) return res.status(400).json({ message: `Le code de module est deja etulise : ${req.body.code}` });
 
       // Update module name

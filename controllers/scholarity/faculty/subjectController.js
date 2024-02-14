@@ -38,7 +38,6 @@ module.exports = {
 
       for (const subject of subjects) {
         // Checking for duplicate subject names and codes
-        if (existingSubjectName.has(subject.name.toLowerCase())) return res.status(400).json({ message: `Le nom du matiere existe deja : ${subject.name}` });
         if (existingSubjectCode.has(subject.code.toLowerCase())) return res.status(400).json({ message: `Le code du matiere existe deja : ${subject.code}` });
 
         const _module = await _Module.findById(subject.module);
@@ -136,16 +135,11 @@ module.exports = {
       if (req.body.code && req.body.code === "") return res.status(400).json({ message: "Code is required" });
       // Find all subjects with the same scholarityConfigId
       const allSubjects = await Subject.find({ scholarityConfigId: subject.scholarityConfigId });
-      let duplicateNameFound = false;
       let duplicateCodeFound = false;
       // Check for duplicate subject names and codes
       allSubjects.forEach((sub) => {
-        if (sub.name.toLowerCase() === req.body.name.toLowerCase() && sub._id.toString() !== id) duplicateNameFound = true;
-      });
-      allSubjects.forEach((sub) => {
         if (sub.code.toLowerCase() === req.body.code.toLowerCase() && sub._id.toString() !== id) duplicateCodeFound = true;
       });
-      if (duplicateNameFound) return res.status(400).json({ message: `Le nom de la matiere existe deja : ${req.body.name}` });
       if (duplicateCodeFound) return res.status(400).json({ message: `Le code de la matiere existe deja : ${req.body.code}` });
       // Update subject details
       subject.name = req.body.name;

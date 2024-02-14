@@ -89,7 +89,6 @@ module.exports = {
       if (isDublicatSousPeriodeNames) return res.status(400).json({ message: `Le nom du sous periode existant :${req.body.name}` });
       sousPeriode.name = req.body.name;
       await sousPeriode.save();
-
       return res.status(200).json(sousPeriode);
     } catch (error) {
       console.log(error);
