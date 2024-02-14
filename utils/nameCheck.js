@@ -3,7 +3,7 @@ function comparerSansEspacesEtCases(chaine1, chaine2) {
   var chaine1Modifiee = chaine1.replace(/\s/g, '').toLowerCase();
   // var chaine2Modifiee = chaine2.replace(/\s/g, '').toLowerCase();
   for (const ch of chaine2) {
-    if (ch.replace(/\s/g, '').toLowerCase() === chaine1Modifiee) {
+    if (ch !== undefined && ch.replace(/\s/g, '').toLowerCase() === chaine1Modifiee) {
       return true;
     }
   }

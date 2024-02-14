@@ -95,10 +95,6 @@ module.exports = {
     const { id } = req.params;
 
     try {
-      //check if company admin
-      if (req.user.role !== 'company-admin') {
-        return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
-      }
       // Check if the name is empty
       if (req.body.name === "") {
         return res.status(400).json({ message: "Name is required" });
@@ -113,8 +109,12 @@ module.exports = {
         return res.status(404).json({ message: "ScholarityConfig not found" });
       }
       // find the others domaines in the same config
-      const otherDomaines = await Domaine.find({ facilityId: domaine.scholarityConfigId });
-      const isDublicateDomaineNames = comparerSansEspacesEtCases(req.body.name, otherDomaines.filter((d) => d._id.toString() !== id && d.name));
+      const otherDomaines = await Domaine.find({ scholarityConfigId: domaine.scholarityConfigId });
+      const isDublicateDomaineNames = comparerSansEspacesEtCases(req.body.name, otherDomaines.map((d) => {
+        if(d._id.toString() !== id) {
+          return d.name;
+        }
+      }))
       // if the name already exists, return an error
       if (isDublicateDomaineNames) {
         return res.status(400).json({ message: `Le nom du domaine existant :${req.body.name}, merci de saisir un autre nom !` });
