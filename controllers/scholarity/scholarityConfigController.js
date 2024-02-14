@@ -16,10 +16,10 @@ module.exports = {
                 }
                 console.log(user.ownedFacilities)
                 //check if the scholarityConfigId exists in one of the user.ownedfacilities.schoolarityConfigId
-                const ownedFacility = user.ownedFacilities.find(facility => facility.scholarityConfigId === req.query.scholarityConfigId);
-                if (!ownedFacility) {
-                    return res.status(400).json({ message: 'You are not authorized to access this ressoruce' });
-                }
+                // const ownedFacility = user.ownedFacilities.find(facility => facility.scholarityConfigId === req.query.scholarityConfigId);
+                // if (!ownedFacility) {
+                //     return res.status(400).json({ message: 'You are not authorized to access this ressoruce' });
+                // }
                 scholarityConfigId = req.query.scholarityConfigId;
             } else {
                 scholarityConfigId = user.facilityInfo.scholarityConfigId;
