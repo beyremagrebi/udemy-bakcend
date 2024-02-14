@@ -25,11 +25,11 @@ module.exports = {
           (await Domaine.find({ scholarityConfigId })).map((domaine) => domaine.name.toUpperCase())
         );
         const otherDomainesNames = (await Domaine.find({ scholarityConfigId })).map((domaine) => domaine.name);
-        
+
         const domainesToInsert = [];
         for (const domaine of domaines) {
-          const isDublicated = comparerSansEspacesEtCases(domaine,otherDomainesNames)
-          if(isDublicated) return res.status(400).json({ message: `Le nom du domaine existe dejà :${domaine.name}, merci de saisir un autre nom !` });
+          const isDublicated = comparerSansEspacesEtCases(domaine.name, otherDomainesNames)
+          if (isDublicated) return res.status(400).json({ message: `Le nom du domaine existe dejà :${domaine.name}, merci de saisir un autre nom !` });
 
           const newDomaine = new Domaine({
             name: domaine.name,
@@ -114,16 +114,9 @@ module.exports = {
       }
       // find the others domaines in the same config
       const otherDomaines = await Domaine.find({ facilityId: domaine.scholarityConfigId });
-
-      let dublicateNameFound = false;
-      // check if the name already exists
-      otherDomaines.forEach((d) => {
-        if (d.name.toUpperCase() === req.body.name.toUpperCase() && d.id !== id) {
-          dublicateNameFound = true;
-        }
-      });
+      const isDublicateDomaineNames = comparerSansEspacesEtCases(req.body.name, otherDomaines.filter((d) => d._id.toString() !== id && d.name));
       // if the name already exists, return an error
-      if (dublicateNameFound) {
+      if (isDublicateDomaineNames) {
         return res.status(400).json({ message: `Le nom du domaine existant :${req.body.name}, merci de saisir un autre nom !` });
       }
       // update the name
