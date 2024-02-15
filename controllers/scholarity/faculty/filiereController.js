@@ -3,6 +3,7 @@ const { UniversityScholarityConfig } = require('../../../models/scholarity/Schol
 const Formation = require('../../../models/scholarity/faculty/Formation.js');
 const Departement = require('../../../models/scholarity/faculty/Departement.js');
 const { GenerateLevelsByFiliereId } = require('./levelAndFiliereController.js');
+const { comparerSansEspacesEtCases } = require('../../../utils/nameCheck.js');
 
 module.exports = {
   async CreateFiliere(req, res) {
@@ -20,18 +21,18 @@ module.exports = {
           return res.status(400).json({ message: 'scholarityConfigId is required' });
         }
         scholarityConfigId = req.query.scholarityConfigId;
-        const existingFiliereName = new Set(
-          (await Filiere.find({ scholarityConfigId })).map((filiere) => filiere.name.toLowerCase())
-        );
+
+        const otherFIlieres = (await Filiere.find({ scholarityConfigId })).map((filiere) => filiere.name);
 
         const filieresToInsert = [];
         for (const filiere of filieres) {
-          console.log(filiere);
 
           const formation = await Formation.findOne({ _id: filiere.formation });
           if (!formation) {
             return res.status(400).json({ message: `La formation n'existe pas` });
           }
+          const isDublicated = comparerSansEspacesEtCases(`${formation.name} en ${filiere.mention}`, otherFIlieres);
+          if (isDublicated) return res.status(400).json({ message: `Le nom du domaine existe dejà : ${formation.name} en ${filiere.mention}, merci de saisir un autre nom !` });
           formationsToUpadate.push(formation);
 
           const departement = await Departement.findById(filiere.departement);
@@ -41,7 +42,7 @@ module.exports = {
           departementsToUpadate.push(departement);
 
           const newFiliere = new Filiere({
-            name: `${formation.name} ${filiere.mention}`,
+            name: `${formation.name} en ${filiere.mention}`,
             mention: filiere.mention,
             formation: filiere.formation,
             scholarityConfigId: scholarityConfigId,
@@ -49,7 +50,6 @@ module.exports = {
           });
 
           filieresToInsert.push(newFiliere);
-          existingFiliereName.add(filiere.name);
         }
         // Insert filieres into the database
         savedFilieres = await Filiere.insertMany(filieresToInsert);
