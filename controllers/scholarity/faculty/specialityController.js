@@ -129,17 +129,16 @@ module.exports = {
       if (req.body.name && req.body.name === "") return res.status(400).json({ message: "The name is required" });
       if (req.body.sousPeriodes && req.body.sousPeriodes.length === 0) return res.status(400).json({ message: `Vous devez selectionneé au moins une sous periode` });
       // Finding all specialities in the same scholarityConfig
-      const allSpecialities = await Speciality.find({ scholarityConfigId: speciality.scholarityConfigId });
 
-      // Checking for duplicate names
-      let duplicateNameFound = false;
-      allSpecialities.forEach((spec) => {
-        if (spec.name.toUpperCase() === req.body.name.toUpperCase() && spec._id.toString() !== id) {
-          duplicateNameFound = true;
+      const otherSpecialitis = await Speciality.find({ departement: speciality.departement });
+      const isDublicatedSpecialityNames = comparerSansEspacesEtCases(req.body.name, otherSpecialitis.map((spec) => {
+        if (spec._id.toString() !== id) {
+          return spec.name;
         }
-      });
-      if (duplicateNameFound) return res.status(400).json({ message: `Le nom de la specialité existant : ${req.body.name}` });
-
+      }));
+      if (isDublicatedSpecialityNames) {
+        return res.status(400).json({ message: `Le nom du specialité existe dejà :${req.body.name}, merci de saisir un autre nom !` })
+      }
       // Updating speciality's name
       speciality.name = req.body.name;
 
