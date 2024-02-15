@@ -113,7 +113,7 @@ module.exports = {
       for (let i = 1; i <= formation.nbrNiveaux; i++) {
 
         const newLevelAndFiliere = new LevelAndFiliere({
-          name: `${i} ${filiere.name} `,
+          name: `${i === 1 ? `${i}ère` : `${i}ème`} ${filiere.name} `,
           filiere: filiere._id,
           level: i,
           scholarityConfigId: config._id,
