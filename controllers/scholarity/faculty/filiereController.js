@@ -181,21 +181,21 @@ module.exports = {
       let isDublicateFiliereNames;
       let dublicateNameString;
       if (isFormationUpdated) {
-        filiere.name = `${newFormation.name} ${mention ? mention : filiere.mention}`
-        isDublicateFiliereNames(`${newFormation.name} ${mention ? mention : filiere.mention}`, otherFilieres.map((f) => {
+        filiere.name = `${newFormation.name} en ${mention ? mention : filiere.mention}`
+        isDublicateFiliereNames = comparerSansEspacesEtCases(`${newFormation.name} en ${mention ? mention : filiere.mention}`, otherFilieres.map((f) => {
           if (f._id.toString() !== id) {
             return f.name;
           }
         }));
-        if (isDublicateFiliereNames) dublicateNameString = `${newFormation.name} ${mention ? mention : filiere.mention}`;
+        if (isDublicateFiliereNames) dublicateNameString = `${newFormation.name} en ${mention ? mention : filiere.mention}`;
       } else {
-        filiere.name = `${oldFormation.name} ${mention ? mention : filiere.mention}`
-        isDublicateFiliereNames(`${oldFormation.name} ${mention ? mention : filiere.mention}`, otherFilieres.map((f) => {
+        filiere.name = `${oldFormation.name} en ${mention ? mention : filiere.mention}`
+        isDublicateFiliereNames = comparerSansEspacesEtCases(`${oldFormation.name} en ${mention ? mention : filiere.mention}`, otherFilieres.map((f) => {
           if (f._id.toString() !== id) {
             return f.name;
           }
         }));
-        if (isDublicateFiliereNames) dublicateNameString = `${oldFormation.name} ${mention ? mention : filiere.mention}`;
+        if (isDublicateFiliereNames) dublicateNameString = `${oldFormation.name} en ${mention ? mention : filiere.mention}`;
       }
       if (isDublicateFiliereNames) return res.status(400).json({ message: `Le nom de la filèire existe dejà : ${dublicateNameString}, merci de saisir un autre nom !` });
       oldFormation && await oldFormation.save();
