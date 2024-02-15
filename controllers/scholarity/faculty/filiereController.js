@@ -4,6 +4,7 @@ const Formation = require('../../../models/scholarity/faculty/Formation.js');
 const Departement = require('../../../models/scholarity/faculty/Departement.js');
 const { GenerateLevelsByFiliereId } = require('./levelAndFiliereController.js');
 const { comparerSansEspacesEtCases } = require('../../../utils/nameCheck.js');
+const LevelAndFiliere = require('../../../models/scholarity/faculty/Niveau.js');
 
 module.exports = {
   async CreateFiliere(req, res) {
@@ -202,6 +203,14 @@ module.exports = {
       await newFormation.save();
       // Saving the updated filiere
       await filiere.save();
+      if(newFormation) {
+        await LevelAndFiliere.deleteMany({filiere:filiere._id});
+        const newLevels = await GenerateLevelsByFiliereId(filiere._id);
+        filiere.niveaux = [];
+        const saved = await filiere.save();
+        saved.niveaux.push(...newLevels.map(level => level._id));
+        await saved.save();
+      }
       res.status(200).json(filiere);
     } catch (error) {
       // Logging the error
