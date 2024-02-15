@@ -2,6 +2,7 @@ const Speciality = require('../../../models/scholarity/faculty/Speciality.js');
 const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 const SousPeriode = require('../../../models/scholarity/faculty/SousPeriode.js');
 const Departement = require('../../../models/scholarity/faculty/Departement.js');
+const { comparerSansEspacesEtCases } = require('../../../utils/nameCheck.js');
 
 
 module.exports = {
@@ -29,7 +30,9 @@ module.exports = {
 
       const specialitiesToInsert = [];
       for (const speciality of specialities) {
-
+        const otherSpecialities = await Speciality.find({ departement: speciality.departement });
+        const isDublicated = comparerSansEspacesEtCases(speciality.name, otherSpecialities);
+        if (isDublicated) return res.status(400).json({ message: `Le nom du specialité existe dejà :${speciality.name}, merci de saisir un autre nom !` });
         const sp = await SousPeriode.find({ _id: { $in: speciality.sousPeriodes } });
         if (sp.length !== speciality.sousPeriodes.length) {
           return res.status(400).json({ message: `L'une des sous-periodes n'existe pas` });
@@ -86,7 +89,7 @@ module.exports = {
         populate: [
           { path: "niveau" }
         ]
-      }).populate("sousPeriodes");
+      }).populate("sousPeriodes departement");
       res.status(200).json(specialities);
     } catch (error) {
       console.log(error);
@@ -124,7 +127,7 @@ module.exports = {
 
       // Checking if the name is provided and not empty
       if (req.body.name && req.body.name === "") return res.status(400).json({ message: "The name is required" });
-
+      if (req.body.sousPeriodes && req.body.sousPeriodes.length === 0) return res.status(400).json({ message: `Vous devez selectionneé au moins une sous periode` });
       // Finding all specialities in the same scholarityConfig
       const allSpecialities = await Speciality.find({ scholarityConfigId: speciality.scholarityConfigId });
 
