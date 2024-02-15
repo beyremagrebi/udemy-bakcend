@@ -197,6 +197,11 @@ module.exports = {
           }
         }));
         if (isDublicateFiliereNames) dublicateNameString = `${oldFormation.name} en ${mention ? mention : filiere.mention}`;
+        const levelsToUpdate = await LevelAndFiliere.find({filiere:filiere._id});
+        for(const lvl of levelsToUpdate) {
+          const niv = lvl.name.split(" ")[0];
+          lvl.name = `${niv} ${oldFormation.name} en ${mention ? mention : filiere.mention}`
+        }
       }
       if (isDublicateFiliereNames) return res.status(400).json({ message: `Le nom de la filèire existe dejà : ${dublicateNameString}, merci de saisir un autre nom !` });
       oldFormation && await oldFormation.save();
