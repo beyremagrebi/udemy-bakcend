@@ -6,7 +6,7 @@ const { UniversityScholarityConfig } = require('../ScholarityConfig');
 
 const filiereSchema = new mongoose.Schema({
   code: { type: String, unique: true, default: uuidv4 },
-  name: { type: String, required: true, maxlength: 50 },
+  name: { type: String, required: true },
   mention: { type: String, required: true, maxlength: 50 },
   formation: { type: mongoose.Schema.Types.ObjectId, ref: 'Formation' },
   departement: { type: mongoose.Schema.Types.ObjectId, ref: 'DepartementFaculty' },
