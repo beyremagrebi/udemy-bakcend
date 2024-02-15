@@ -107,6 +107,18 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  async getSpecialitiesByDepartement(req, res) {
+    const { departementId } = req.params
+    try {
+      const departement = await Departement.findById(departementId);
+      if (!departement) return res.status(404).json({ message: "Departement not found" });
+      const specialities = await Speciality.find({ departement: departement._id });
+      res.status(200).json(specialities);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
 
   /**
    * Asynchronous function to update a speciality
