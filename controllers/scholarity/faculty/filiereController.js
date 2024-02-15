@@ -32,7 +32,7 @@ module.exports = {
             return res.status(400).json({ message: `La formation n'existe pas` });
           }
           const isDublicated = comparerSansEspacesEtCases(`${formation.name} en ${filiere.mention}`, otherFIlieres);
-          if (isDublicated) return res.status(400).json({ message: `Le nom du domaine existe dejà : ${formation.name} en ${filiere.mention}, merci de saisir un autre nom !` });
+          if (isDublicated) return res.status(400).json({ message: `Le nom de la filèire existe dejà : ${formation.name} en ${filiere.mention}, merci de saisir un autre nom !` });
           formationsToUpadate.push(formation);
 
           const departement = await Departement.findById(filiere.departement);
@@ -145,6 +145,8 @@ module.exports = {
 
       // Updating filiere's name
       filiere.mention = mention;
+      const otherFilieres = await Filiere.find({ scholarityConfigId: filiere.scholarityConfigId });
+
 
       const oldFormation = await Formation.findById(filiere.formation);
       const isFormationUpdated = formation && formation !== filiere.formation;
@@ -159,9 +161,6 @@ module.exports = {
 
         newFormation.filieres.push(filiere._id);
         filiere.formation = formation;
-
-        oldFormation && await oldFormation.save();
-        await newFormation.save();
       }
 
       // Updating filiere's departement if provided
@@ -179,11 +178,28 @@ module.exports = {
         oldDepartement && await oldDepartement.save();
         await newDepartement.save();
       }
+      let isDublicateFiliereNames;
+      let dublicateNameString;
       if (isFormationUpdated) {
         filiere.name = `${newFormation.name} ${mention ? mention : filiere.mention}`
+        isDublicateFiliereNames(`${newFormation.name} ${mention ? mention : filiere.mention}`, otherFilieres.map((f) => {
+          if (f._id.toString() !== id) {
+            return f.name;
+          }
+        }));
+        if (isDublicateFiliereNames) dublicateNameString = `${newFormation.name} ${mention ? mention : filiere.mention}`;
       } else {
         filiere.name = `${oldFormation.name} ${mention ? mention : filiere.mention}`
+        isDublicateFiliereNames(`${oldFormation.name} ${mention ? mention : filiere.mention}`, otherFilieres.map((f) => {
+          if (f._id.toString() !== id) {
+            return f.name;
+          }
+        }));
+        if (isDublicateFiliereNames) dublicateNameString = `${oldFormation.name} ${mention ? mention : filiere.mention}`;
       }
+      if (isDublicateFiliereNames) return res.status(400).json({ message: `Le nom de la filèire existe dejà : ${dublicateNameString}, merci de saisir un autre nom !` });
+      oldFormation && await oldFormation.save();
+      await newFormation.save();
       // Saving the updated filiere
       await filiere.save();
       res.status(200).json(filiere);
