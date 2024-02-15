@@ -30,9 +30,9 @@ module.exports = {
 
       const specialitiesToInsert = [];
       for (const speciality of specialities) {
-        const otherSpecialities = await Speciality.find({ departement: speciality.departement });
+        const otherSpecialities = (await Speciality.find({ departement: speciality.departement })).map((spe) => spe.name);
         const isDublicated = comparerSansEspacesEtCases(speciality.name, otherSpecialities);
-        if (isDublicated) return res.status(400).json({ message: `Le nom du specialité existe dejà :${speciality.name}, merci de saisir un autre nom !` });
+        if (isDublicated) return res.status(400).json({ message: `Le nom de la specialité existe dejà :${speciality.name}, merci de saisir un autre nom !` });
         const sp = await SousPeriode.find({ _id: { $in: speciality.sousPeriodes } });
         if (sp.length !== speciality.sousPeriodes.length) {
           return res.status(400).json({ message: `L'une des sous-periodes n'existe pas` });
@@ -77,6 +77,7 @@ module.exports = {
 
       return res.status(200).json({ message: 'Specialities created successfully', newSpecialities });
     } catch (error) {
+      console.log(error);
       return res.status(500).json({ message: error.message });
     }
 
