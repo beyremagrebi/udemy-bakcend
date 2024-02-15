@@ -111,6 +111,18 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  async getFiliereByDepartement(req, res) {
+    const { departementId } = req.params;
+    try {
+      const departement = await Departement.findById(departementId);
+      if (!departement) return res.status(404).json({ message: "Departement not found" });
+      const filieres = await Filiere.find({ departement: departement._id });
+      res.status(200).json(filieres);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
   /**
    * Asynchronous function to update a filiere
    * @author Med Aziz Guennichi
@@ -197,8 +209,8 @@ module.exports = {
           }
         }));
         if (isDublicateFiliereNames) dublicateNameString = `${oldFormation.name} en ${mention ? mention : filiere.mention}`;
-        const levelsToUpdate = await LevelAndFiliere.find({filiere:filiere._id});
-        for(const lvl of levelsToUpdate) {
+        const levelsToUpdate = await LevelAndFiliere.find({ filiere: filiere._id });
+        for (const lvl of levelsToUpdate) {
           const niv = lvl.name.split(" ")[0];
           lvl.name = `${niv} ${oldFormation.name} en ${mention ? mention : filiere.mention}`
         }
@@ -208,8 +220,8 @@ module.exports = {
       await newFormation.save();
       // Saving the updated filiere
       await filiere.save();
-      if(newFormation) {
-        await LevelAndFiliere.deleteMany({filiere:filiere._id});
+      if (newFormation) {
+        await LevelAndFiliere.deleteMany({ filiere: filiere._id });
         const newLevels = await GenerateLevelsByFiliereId(filiere._id);
         filiere.niveaux = [];
         const saved = await filiere.save();
