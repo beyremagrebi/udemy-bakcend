@@ -1,6 +1,7 @@
 const { UniversityScholarityConfig } = require("../../../models/scholarity/ScholarityConfig");
 const Subject = require("../../../models/scholarity/faculty/Subject");
 const _Module = require("../../../models/scholarity/faculty/_Module");
+const { comparerSansEspacesEtCases } = require("../../../utils/nameCheck");
 
 /**
  * Module handling operations related to subjects in a university scholarity system.
@@ -33,13 +34,14 @@ module.exports = {
       const existingSubjectCode = new Set(
         (await Subject.find({ scholarityConfigId })).map((sub) => sub.code.toLowerCase())
       );
+      const otherSubjectsCode = (await Subject.find({ scholarityConfigId })).map((sub) => sub.code);
 
       const subjectsToInsert = []; // Array to hold subjects to be inserted
 
       for (const subject of subjects) {
         // Checking for duplicate subject names and codes
-        if (existingSubjectCode.has(subject.code.toLowerCase())) return res.status(400).json({ message: `Le code du matiere existe deja : ${subject.code}` });
-
+        const isDublicated = comparerSansEspacesEtCases(subject.code, otherSubjectsCode);
+        if (isDublicated) return res.status(400).json({ message: `Le code du matiere existe deja : ${subject.code}` });
         const _module = await _Module.findById(subject.module);
         if (!_module) return res.status(404).json({ message: "Module not found" });
 
@@ -135,12 +137,12 @@ module.exports = {
       if (req.body.code && req.body.code === "") return res.status(400).json({ message: "Code is required" });
       // Find all subjects with the same scholarityConfigId
       const allSubjects = await Subject.find({ scholarityConfigId: subject.scholarityConfigId });
-      let duplicateCodeFound = false;
-      // Check for duplicate subject names and codes
-      allSubjects.forEach((sub) => {
-        if (sub.code.toLowerCase() === req.body.code.toLowerCase() && sub._id.toString() !== id) duplicateCodeFound = true;
-      });
-      if (duplicateCodeFound) return res.status(400).json({ message: `Le code de la matiere existe deja : ${req.body.code}` });
+      const isDublicateSubjectCodes = comparerSansEspacesEtCases(req.body.code, allSubjects.map((sub) => {
+        if (sub._id.toString() !== id) {
+          return sub.code;
+        }
+      }));
+      if (isDublicateSubjectCodes) return res.status(400).json({ message: `Le code de la matiere existe deja : ${req.body.code}` });
       // Update subject details
       subject.name = req.body.name;
       subject.code = req.body.code;

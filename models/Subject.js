@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const subjectSchema = new mongoose.Schema({
   name: { type: String, required:true, maxlength:50 },
-  code:{type:String,unique:true},
+  code:{type:String},
   coefficient: { type: Number, default: 1 },
   credit:{type:Number},
   facilityId:{ type: mongoose.Types.ObjectId, ref: "Facility" },

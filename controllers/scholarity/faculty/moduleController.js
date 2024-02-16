@@ -2,6 +2,7 @@ const { UniversityScholarityConfig } = require("../../../models/scholarity/Schol
 const Parcours = require("../../../models/scholarity/faculty/Parcours");
 const SousPeriode = require("../../../models/scholarity/faculty/SousPeriode");
 const _Module = require("../../../models/scholarity/faculty/_Module");
+const { comparerSansEspacesEtCases } = require("../../../utils/nameCheck");
 module.exports = {
 
   /**
@@ -32,14 +33,15 @@ module.exports = {
       const existingModuleCode = new Set(
         (await _Module.find({ scholarityConfigId })).map((mod) => mod.code.toLowerCase())
       );
+      const otherModulesCode = (await _Module.find({ scholarityConfigId })).map((mod) => mod.code);
 
       const modulesToInsert = [];
 
       // Iterate through provided modules
       for (const mod of modules) {
         // Check for duplicate module codes
-        if (existingModuleCode.has(mod.code.toLowerCase())) return res.status(400).json({ message: `Le code du module existe deja : ${mod.code}` });
-
+        const isDublicated = comparerSansEspacesEtCases(mod.code,otherModulesCode);
+        if(isDublicated) return res.status(400).json({ message: `Le code du module existe deja : ${mod.code}` });
         // Find associated sousPeriode
         const sousPeriode = await SousPeriode.findById(mod.sousPeriode);
         if (!sousPeriode) {
@@ -160,12 +162,12 @@ module.exports = {
       if (req.body.code && req.body.code === "") return res.status(400).json({ message: "The code is required" });
 
       const allModules = await _Module.find({ scholarityConfigId: _module.scholarityConfigId });
-      let dublicateCodeFound = false;
-      // Check for duplicate module code
-      allModules.forEach((mod) => {
-        if (mod.code.toUpperCase() === req.body.code.toUpperCase() && mod._id.toString() !== id) dublicateCodeFound = true;
-      });
-      if (dublicateCodeFound) return res.status(400).json({ message: `Le code de module est deja etulise : ${req.body.code}` });
+      const isDublicateModuleCodes = comparerSansEspacesEtCases(req.body.code,allModules.map((mod) => {
+        if(mod._id.toString() !== id) {
+          return mod.code;
+        }
+      }));
+      if (isDublicateModuleCodes) return res.status(400).json({ message: `Le code de module est deja etulise : ${req.body.code}` });
 
       // Update module name
       _module.name = req.body.name;
