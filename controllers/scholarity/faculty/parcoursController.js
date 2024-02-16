@@ -35,6 +35,7 @@ module.exports = {
         return res.status(400).json({ message: 'scholarityConfigId is not valid' });
       }
       const otherParcoursNames = (await Parcours.find({ scholarityConfigId })).map((p) => p.parcourName);
+      const otherParcours = await Parcours.find({scholarityConfigId});
       for (const par in parcoursArray) {
         //check if the specialityId is valid
         const speciality = await Speciality.findOne({ _id: parcoursArray[par].speciality });
@@ -42,7 +43,6 @@ module.exports = {
           return res.status(400).json({ message: 'specialityId is not valid' });
         }
         const isDublicated = comparerSansEspacesEtCases(speciality.name, otherParcoursNames);
-        if(isDublicated) return res.status(400).json({message:`Le nom du parcour existe deja :${speciality.name}, merci de saisir un autre nom`})
         //check valid levels in parcoursArray[par].niveaux
 
         for (const level in parcoursArray[par].niveaux) {
@@ -55,7 +55,9 @@ module.exports = {
           if (!levelAndFiliere) {
             return res.status(400).json({ message: 'niveauId is not valid' });
           }
-
+          if(isDublicated && otherParcours.map(p => p.niveau.includes(levelAndFiliere._id))) {
+            return res.status(400).json({message:`Le nom du parcour existe deja :${levelAndFiliere.name}- ${speciality.name}, merci de saisir un autre nom`})
+          }
           levelsIds.push(levelAndFiliere._id);
           //for each parcours object, create a new parcours
           let newParcours = await Parcours.create(
