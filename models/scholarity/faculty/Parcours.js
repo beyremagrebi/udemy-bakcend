@@ -19,6 +19,11 @@ const parcoursSchema = new mongoose.Schema({
 parcoursSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
   await mongoose.model("specialityFaculty").updateOne({ _id: this.speciality }, { $pull: { parcours: this._id } });
   await mongoose.model("LevelAndFiliere").updateOne({ _id: this.niveau }, { $pull: { parcours: this._id } });
+  /**
+   * Delete-Cascade Modules and Classes
+  */
+  await mongoose.model("Module").deleteMany({_id: { $in: this.modules} });
+  await mongoose.model("ClasseFaculty").deleteMany({_id: { $in: this.classes}});
   next();
 });
 parcoursSchema.pre("deleteMany", { document: false, query: true }, async function (next) {
@@ -36,6 +41,19 @@ parcoursSchema.pre("deleteMany", { document: false, query: true }, async functio
     await mongoose.model("specialityFaculty").updateMany({ _id: { $in: specialityIds } }, { $pull: { parcours: { $in: parcours.map(parcours => parcours._id) } } });
     await mongoose.model("LevelAndFiliere").updateMany({ _id: { $in: levelIds } }, { $pull: { parcours: { $in: parcours.map(parcours => parcours._id) } } });
     await UniversityScholarityConfig.updateMany({ _id: { $in: configIds } }, { $pull: { parcours: { $in: parcours.map(parcours => parcours._id) } } });
+    /**
+     * Delete-Cascade Modules and Classes 
+    */
+    const moduleIds = parcours.reduce((ids, parcours) => {
+      return ids.concat(parcours.modules.map(id => id));
+    }, []);
+    
+    const classeIds = parcours.reduce((ids, parcours) => {
+      return ids.concat(parcours.classes.map(id => id));
+    }, []);
+    await mongoose.model("Module").deleteMany({ _id : { $in : moduleIds.map(id => new mongoose.Types.ObjectId(id) )}});
+    await mongoose.model("ClasseFaculty").deleteMany({ _id : { $in : classeIds.map(id => new mongoose.Types.ObjectId(id) )}});
+    
     next();
   } catch (error) {
     console.log(error);
