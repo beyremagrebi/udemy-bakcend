@@ -35,14 +35,13 @@ module.exports = {
         return res.status(400).json({ message: 'scholarityConfigId is not valid' });
       }
       const otherParcoursNames = (await Parcours.find({ scholarityConfigId })).map((p) => p.parcourName);
-      const otherParcours = await Parcours.find({scholarityConfigId});
+      const otherParcours = await Parcours.find({ scholarityConfigId });
       for (const par in parcoursArray) {
         //check if the specialityId is valid
         const speciality = await Speciality.findOne({ _id: parcoursArray[par].speciality });
         if (!speciality) {
           return res.status(400).json({ message: 'specialityId is not valid' });
         }
-        const isDublicated = comparerSansEspacesEtCases(speciality.name, otherParcoursNames);
         //check valid levels in parcoursArray[par].niveaux
 
         for (const level in parcoursArray[par].niveaux) {
@@ -55,9 +54,13 @@ module.exports = {
           if (!levelAndFiliere) {
             return res.status(400).json({ message: 'niveauId is not valid' });
           }
-          if(isDublicated && otherParcours.map(p => p.niveau.includes(levelAndFiliere._id))) {
-            return res.status(400).json({message:`Le nom du parcour existe deja :${levelAndFiliere.name}- ${speciality.name}, merci de saisir un autre nom`})
+          const isDublicated = comparerSansEspacesEtCases(speciality.name, otherParcoursNames);
+          for (const pa of otherParcours) {
+            if (isDublicated && levelAndFiliere._id.toString() === pa.niveau.toString()) {
+              return res.status(400).json({ message: `Le nom du parcour existe deja :${levelAndFiliere.name}- ${speciality.name}, merci de saisir un autre nom` })
+            }
           }
+
           levelsIds.push(levelAndFiliere._id);
           //for each parcours object, create a new parcours
           let newParcours = await Parcours.create(
@@ -233,7 +236,7 @@ module.exports = {
       if (!parcour) {
         return res.status(404).json({ message: "Parcour not found" });
       }
-      const otherParcours = await Parcours.find({scholarityConfigId:parcour.scholarityConfigId});
+      const otherParcours = await Parcours.find({ scholarityConfigId: parcour.scholarityConfigId });
 
 
       // Fetching the old speciality and level related to the Parcour
@@ -263,12 +266,12 @@ module.exports = {
 
         // Adding the Parcour to the new speciality's list
         newSpeciality.parcours.push(parcour._id);
-        const isDublicateParcourNames = comparerSansEspacesEtCases(newSpeciality.name,otherParcours.map((p) => {
-          if(p._id.toString() !== id) {
+        const isDublicateParcourNames = comparerSansEspacesEtCases(newSpeciality.name, otherParcours.map((p) => {
+          if (p._id.toString() !== id) {
             return p.name;
           }
         }));
-        if(isDublicateParcourNames) {
+        if (isDublicateParcourNames) {
           return res.status(400).json({ message: `Le nom du parcour existant :${newSpeciality.name}, merci de saisir un autre nom !` });
         }
         // Saving changes to the old and new specialities
