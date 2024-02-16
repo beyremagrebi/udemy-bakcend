@@ -237,11 +237,11 @@ module.exports = {
 
       // Remove module from associated collections
       parcour && parcour.modules.pull(id)
-      await parcour.save();
+      parcour && await parcour.save();
       sousPeriod && sousPeriod.modules.pull(id)
-      await sousPeriod.save();
+      sousPeriod && await sousPeriod.save();
       config && config.modules.pull(id)
-      await config.save();
+      config && await config.save();
 
       // Delete the module
       await _module.deleteOne();
