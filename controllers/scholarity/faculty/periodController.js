@@ -1,5 +1,6 @@
 const { UniversityScholarityConfig } = require("../../../models/scholarity/ScholarityConfig");
 const Periode = require("../../../models/scholarity/faculty/Periode");
+const Classe = require('../../../models/scholarity/faculty/Classe');
 
 /**
  * Module handling operations related to periods in a university scholarity system.
@@ -154,6 +155,12 @@ module.exports = {
       const config = await UniversityScholarityConfig.findById(period.scholarityConfigId);
       config && config.periodes.pull(period._id);
       config && await config.save(); // Save config changes
+
+      const classes = await Classe.find({ periode: period._id });
+      for(const cls of classes) {
+        cls.periode = null;
+        await cls.save();
+      }
 
       // Delete the period from database
       await period.deleteOne();
