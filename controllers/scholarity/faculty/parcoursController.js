@@ -266,18 +266,9 @@ module.exports = {
 
         // Adding the Parcour to the new speciality's list
         newSpeciality.parcours.push(parcour._id);
-        const isDublicateParcourNames = comparerSansEspacesEtCases(newSpeciality.name, otherParcours.map((p) => {
-          if (p._id.toString() !== id) {
-            return p.name;
-          }
-        }));
-        if (isDublicateParcourNames) {
-          return res.status(400).json({ message: `Le nom du parcour existant :${newSpeciality.name}, merci de saisir un autre nom !` });
-        }
+
         // Saving changes to the old and new specialities
-        await oldSpeciality.save();
         parcour.speciality = newSpeciality._id;
-        await newSpeciality.save();
       }
 
       // Handling level update
@@ -301,18 +292,32 @@ module.exports = {
         parcour.niveau = newLevel._id;
         await newLevel.save();
       }
-
+      let newName;
       // Updating Parcour name based on speciality and level changes
       if (isSpecialityUpdated && isLevelUpdated) {
         parcour.name = `${newLevel.name}- ${newSpeciality.name}`;
         parcour.parcourName = `${newSpeciality.name}`
+        newName = `${newLevel.name}- ${newSpeciality.name}`;
       } else if (isSpecialityUpdated && !isLevelUpdated) {
         parcour.name = `${oldLevel.name}- ${newSpeciality.name}`;
         parcour.parcourName = `${newSpeciality.name}`
+        newName = `${oldLevel.name}- ${newSpeciality.name}`;
       } else if (!isSpecialityUpdated && isLevelUpdated) {
         parcour.name = `${newLevel.name}- ${oldSpeciality.name}`;
       }
 
+      const isDublicateParcourNames = comparerSansEspacesEtCases(newName, otherParcours.map((p) => {
+        if (p._id.toString() !== id) {
+          return p.name;
+        }
+      }));
+      if (isDublicateParcourNames) {
+        return res.status(400).json({ message: `Le nom du parcour existant :${newName}, merci de saisir un autre nom !` });
+      }
+
+
+      oldSpeciality && oldSpeciality.save();
+      newSpeciality && newSpeciality.save();
       // Saving the updated Parcour
       await parcour.save();
 
