@@ -5,6 +5,7 @@ const { UniversityScholarityConfig } = require("../ScholarityConfig");
 
 const parcoursSchema = new mongoose.Schema({
   name: { type: String },
+  parcourName: { type: String },
   code: { type: String, unique: true, default: uuidv4 },
   speciality: { type: mongoose.Types.ObjectId, ref: "specialityFaculty" },
   niveau: { type: mongoose.Types.ObjectId, ref: "LevelAndFiliere" },

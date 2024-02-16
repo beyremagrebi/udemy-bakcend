@@ -59,6 +59,7 @@ module.exports = {
           let newParcours = await Parcours.create(
             {
               name: `${levelAndFiliere.name}- ${speciality.name}`,
+              parcourName: speciality.name,
               speciality: speciality._id,
               niveau: levelAndFiliere._id,
               scholarityConfigId: scholarityConfigId
@@ -112,6 +113,66 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  async GetAllParcoursByFiltrage(req, res) {
+    const { scholarityConfigId } = req.params;
+    try {
+      const parcours = await Parcours.find({ scholarityConfigId })
+        .populate({
+          path: 'speciality',
+          populate: [
+            {
+              path: 'sousPeriodes',
+              populate: [
+                { path: 'modules' }
+              ]
+            }
+          ]
+        })
+        .populate({
+          path: 'modules',
+          populate: [
+            { path: 'sousPeriode' }
+          ]
+        })
+        .populate('niveau');
+
+      const parcoursByLevel = {};
+      parcours.forEach(p => {
+        const levelName = `${p.name}`;
+        if (!parcoursByLevel[levelName]) {
+          parcoursByLevel[levelName] = [];
+        }
+        parcoursByLevel[levelName].push(p);
+      });
+      // Step 1: Extract dynamic parts of parcours names
+      const parcDynamicParts = parcours.map(p => p.name.substring(2));
+
+      // Step 2: Create a unique list of dynamic parts
+      const uniqueDynamicParts = [...new Set(parcDynamicParts)];
+
+      // Step 3: Generate names for each group of parcours based on dynamic parts
+      const response = {
+        // Add other data if needed
+       ...uniqueDynamicParts.map(dynamicPart => {
+          // Constructing name for each group
+          const name = `${dynamicPart}`; // Assuming "Licence en IT" is the static part
+          // Filtering parcours based on dynamic part
+          const filteredParcours = parcours.filter(p => p.name.includes(dynamicPart));
+          // Returning object with name and filtered parcours
+          return {
+            name,
+            parcours: filteredParcours.map(p => ({ ...p.toObject() }))
+          };
+        })
+      };
+
+      res.status(200).json(response);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: 'Internal Server Error' });
+    }
+  },
+
   async getOneParcours(req, res) {
     const { parcoursId } = req.params;
     try {
