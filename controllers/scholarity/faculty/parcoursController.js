@@ -2,6 +2,7 @@ const Parcours = require('../../../models/scholarity/faculty/Parcours.js');
 const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 const Speciality = require('../../../models/scholarity/faculty/Speciality.js');
 const LevelAndFiliere = require('../../../models/scholarity/faculty/Niveau.js');
+const { comparerSansEspacesEtCases } = require('../../../utils/nameCheck.js');
 
 
 
@@ -33,14 +34,15 @@ module.exports = {
       if (!scholarityConfig) {
         return res.status(400).json({ message: 'scholarityConfigId is not valid' });
       }
-
+      const otherParcoursNames = (await Parcours.find({ scholarityConfigId })).map((p) => p.parcourName);
       for (const par in parcoursArray) {
         //check if the specialityId is valid
         const speciality = await Speciality.findOne({ _id: parcoursArray[par].speciality });
         if (!speciality) {
           return res.status(400).json({ message: 'specialityId is not valid' });
         }
-
+        const isDublicated = comparerSansEspacesEtCases(speciality.name, otherParcoursNames);
+        if(isDublicated) return res.status(400).json({message:`Le nom du parcour existe deja :${speciality.name}, merci de saisir un autre nom`})
         //check valid levels in parcoursArray[par].niveaux
 
         for (const level in parcoursArray[par].niveaux) {
@@ -153,7 +155,7 @@ module.exports = {
       // Step 3: Generate names for each group of parcours based on dynamic parts
       const response = {
         // Add other data if needed
-       ...uniqueDynamicParts.map(dynamicPart => {
+        ...uniqueDynamicParts.map(dynamicPart => {
           // Constructing name for each group
           const name = `${dynamicPart}`; // Assuming "Licence en IT" is the static part
           // Filtering parcours based on dynamic part
@@ -229,6 +231,8 @@ module.exports = {
       if (!parcour) {
         return res.status(404).json({ message: "Parcour not found" });
       }
+      const otherParcours = await Parcours.find({scholarityConfigId:parcour.scholarityConfigId});
+
 
       // Fetching the old speciality and level related to the Parcour
       const oldSpeciality = await Speciality.findById(parcour.speciality);
@@ -257,7 +261,14 @@ module.exports = {
 
         // Adding the Parcour to the new speciality's list
         newSpeciality.parcours.push(parcour._id);
-
+        const isDublicateParcourNames = comparerSansEspacesEtCases(newSpeciality.name,otherParcours.map((p) => {
+          if(p._id.toString() !== id) {
+            return p.name;
+          }
+        }));
+        if(isDublicateParcourNames) {
+          return res.status(400).json({ message: `Le nom du parcour existant :${newSpeciality.name}, merci de saisir un autre nom !` });
+        }
         // Saving changes to the old and new specialities
         await oldSpeciality.save();
         parcour.speciality = newSpeciality._id;
@@ -289,8 +300,10 @@ module.exports = {
       // Updating Parcour name based on speciality and level changes
       if (isSpecialityUpdated && isLevelUpdated) {
         parcour.name = `${newLevel.name}- ${newSpeciality.name}`;
+        parcour.parcourName = `${newSpeciality.name}`
       } else if (isSpecialityUpdated && !isLevelUpdated) {
         parcour.name = `${oldLevel.name}- ${newSpeciality.name}`;
+        parcour.parcourName = `${newSpeciality.name}`
       } else if (!isSpecialityUpdated && isLevelUpdated) {
         parcour.name = `${newLevel.name}- ${oldSpeciality.name}`;
       }
