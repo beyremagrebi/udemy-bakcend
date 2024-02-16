@@ -145,7 +145,7 @@ module.exports = {
         parcoursByLevel[levelName].push(p);
       });
       // Step 1: Extract dynamic parts of parcours names
-      const parcDynamicParts = parcours.map(p => p.name.substring(2));
+      const parcDynamicParts = parcours.map(p => p.name.substring(4));
 
       // Step 2: Create a unique list of dynamic parts
       const uniqueDynamicParts = [...new Set(parcDynamicParts)];
