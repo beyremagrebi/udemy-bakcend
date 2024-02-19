@@ -2,6 +2,9 @@ const Filiere = require('../../../models/scholarity/faculty/Filiere.js');
 const Formation = require('../../../models/scholarity/faculty/Formation.js');
 const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 const { comparerSansEspacesEtCases } = require('../../../utils/nameCheck.js');
+const LevelAndFiliere = require('../../../models/scholarity/faculty/Niveau.js');
+const Parcours = require('../../../models/scholarity/faculty/Parcours.js');
+const Speciality = require('../../../models/scholarity/faculty/Speciality.js');
 
 
 module.exports = {
@@ -122,6 +125,29 @@ module.exports = {
       formation.name = req.body.name;
       formation.nbrNiveaux = req.body.nbrNiveaux;
       await formation.save();
+
+      // Find the associated filiere and update its name
+      const filiere = await Filiere.findOne({ formation: formation._id });
+      if (filiere) {
+          filiere.name = `${formation.name} en ${filiere.mention}`;
+          await filiere.save();
+      }
+       // Update the corresponding LevelAndFiliere names
+       const levels = await LevelAndFiliere.find({ filiere: filiere._id });
+       for (const level of levels) {
+         const levelSuffix = level.level === 1 ? "ère" : "ème";
+         level.name = `${level.level}${levelSuffix} ${filiere.name}`;
+         await level.save();
+
+        // Update the associated Parcours names
+        const parcours = await Parcours.find({ niveau: level._id });
+        for (const parcour of parcours) {
+            // Find the associated specialty for each parcours
+            const specialty = await Speciality.findById(parcour.speciality);
+            parcour.name = `${level.name}- ${specialty.name}`;
+            await parcour.save();
+        }
+       }
       // return the updated formation
       res.status(200).json(formation);
     } catch (error) {
