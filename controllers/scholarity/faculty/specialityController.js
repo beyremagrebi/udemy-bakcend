@@ -134,34 +134,22 @@ module.exports = {
       // Checking if the name is provided and not empty
       if (req.body.name && req.body.name === "") return res.status(400).json({ message: "The name is required" });
       if (req.body.sousPeriodes && req.body.sousPeriodes.length === 0) return res.status(400).json({ message: `Vous devez selectionneé au moins une sous periode` });
-      // Finding all specialities in the same scholarityConfig
 
-      const otherSpecialitis = await Speciality.find({ departement: speciality.departement });
-      const isDublicatedSpecialityNames = comparerSansEspacesEtCases(req.body.name, otherSpecialitis.map((spec) => {
-        if (spec._id.toString() !== id) {
-          return spec.name;
-        }
-      }));
-      if (isDublicatedSpecialityNames) {
-        return res.status(400).json({ message: `Le nom du specialité existe dejà :${req.body.name}, merci de saisir un autre nom !` })
-      }
       // Updating speciality's name
-      speciality.name = req.body.name;
-
+      // speciality.name = req.body.name;
+      const oldDepartement = await Departement.findById(speciality.departement);
+      const isDepartementUpdated = req.body.departement && req.body.departement !== speciality.departement;
+      let newDepartement;
       // Updating speciality's departement if provided
-      if (req.body.departement && req.body.departement !== speciality.departement) {
+      if (isDepartementUpdated) {
         // Handling the old and new departements
-        const oldDepartement = await Departement.findById(speciality.departement);
         oldDepartement && oldDepartement.specialities.pull(speciality._id);
 
-        const newDepartement = await Departement.findById(req.body.departement);
+        newDepartement = await Departement.findById(req.body.departement);
         if (!newDepartement) return res.status(400).json({ message: "Departement not found" });
 
         newDepartement.specialities.push(speciality._id);
-        speciality.departement = req.body.departement;
-
-        oldDepartement && await oldDepartement.save();
-        await newDepartement.save();
+        speciality.departement = newDepartement._id;
       }
 
       // Updating speciality's sousPeriodes if provided
@@ -182,6 +170,22 @@ module.exports = {
           await speciality.save()
         }
       }
+      let otherSpecialitis;
+      if (isDepartementUpdated) {
+        otherSpecialitis = await Speciality.find({ departement: newDepartement._id });
+      } else {
+        otherSpecialitis = await Speciality.find({ departement: oldDepartement._id });
+      }
+
+      const isDublicatedSpecialityNames = comparerSansEspacesEtCases(req.body.name, otherSpecialitis.map((spec) => {
+        if (spec._id.toString() !== id) {
+          return spec.name;
+        }
+      }));
+      if (isDublicatedSpecialityNames) {
+        return res.status(400).json({ message: `Le nom de la specialité ${req.body.name} existe dejà dans le departement ${isDepartementUpdated ? newDepartement.name : oldDepartement.name}, merci de saisir un autre nom !` })
+      }
+      speciality.name = req.body.name;
       // Saving the updated speciality
       await speciality.save();
       res.status(200).json(speciality);
