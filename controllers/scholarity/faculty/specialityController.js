@@ -37,7 +37,7 @@ module.exports = {
         const otherSpecialities = (await Speciality.find({ departement: speciality.departement })).map((spe) => spe.name);
         const isDublicated = comparerSansEspacesEtCases(speciality.name, otherSpecialities);
 
-        if (isDublicated) return res.status(400).json({ message: `Le nom de la specialité ${speciality.name} existe dejà dans le departement ${departement.name}, merci de saisir un autre nom !` });
+        if (isDublicated) return res.status(400).json({ message: `Le nom de la specialité "${speciality.name}" existe dejà dans le departement "${departement.name}", merci de saisir un autre nom !` });
         departementsToUpadate.push(departement);
 
         const newSpeciality = new Speciality({
@@ -183,7 +183,7 @@ module.exports = {
         }
       }));
       if (isDublicatedSpecialityNames) {
-        return res.status(400).json({ message: `Le nom de la specialité ${req.body.name} existe dejà dans le departement ${isDepartementUpdated ? newDepartement.name : oldDepartement.name}, merci de saisir un autre nom !` })
+        return res.status(400).json({ message: `Le nom de la specialité "${req.body.name}" existe dejà dans le departement "${isDepartementUpdated ? newDepartement.name : oldDepartement.name}", merci de saisir un autre nom !` })
       }
       speciality.name = req.body.name;
       // Saving the updated speciality
