@@ -1,9 +1,9 @@
 {
 	"info": {
-		"_postman_id": "243d19de-d5d7-439b-9432-00d6949ac0b1",
+		"_postman_id": "08bbfa26-a83a-49ca-b276-6ab9ff308597",
 		"name": "Square",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "28302405"
+		"_exporter_id": "22837096"
 	},
 	"item": [
 		{
@@ -1587,11 +1587,21 @@
 										{
 											"name": "Add domaine",
 											"request": {
+												"auth": {
+													"type": "bearer",
+													"bearer": [
+														{
+															"key": "token",
+															"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWI3NzIyYTVlZTk3NzU0MDhhOWEzZDciLCJmaXJzdE5hbWUiOiJmZ2RmZ2RnIiwibGFzdE5hbWUiOiJnZGZnZGZnZGZnIiwiZ2VuZGVyIjoiZmVtbWUiLCJlbWFpbCI6InJhaG1hLmJlcmdhb3VpQGlzaW1nLnRuIiwicGhvbmVOdW1iZXIiOiIyMTYxMjEyMTIxMjEyIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoiIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsIm9jY3VwYXRpb24iOiIiLCJ6aXBDb2RlIjoiIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NWI3NzIyOTVlZTk3NzU0MDhhOWEzZDUiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IiIsImNpdHkiOiIiLCJjaW4iOiIiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NWI3NzIyYTVlZTk3NzU0MDhhOWEzZGQiLCJuYW1lIjoiZGZnZGZzZ2RzZiIsInR5cGUiOiJmYWN1bHR5Iiwic2Nob2xhcml0eUNvbmZpZ0lkIjoiNjViNzcyMmE1ZWU5Nzc1NDA4YTlhM2RmIn1dLCJmaWxlcyI6W10sInNlc3Npb25zIjpbXSwiaW52aXRhdGlvbnMiOltdLCJjcmVhdGVkQXQiOiIyMDI0LTAxLTI5VDA5OjM4OjUwLjU2MFoiLCJ1cGRhdGVkQXQiOiIyMDI0LTAxLTI5VDA5OjQwOjA0LjMwM1oiLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY1Yjc3MjI5NWVlOTc3NTQwOGE5YTNkNSIsIm5hbWUiOiJkc2ZzZGZnc2RmZ2RmIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjViNzcyMmE1ZWU5Nzc1NDA4YTlhM2Q5In0sImlhdCI6MTcwODA4MzA4OSwiZXhwIjoxNzA4MDgzOTg5fQ.mW3Q_PFYLNHL4_Mmeyo6ij1Ag474mUUvJyRz-Xl4OKI",
+															"type": "string"
+														}
+													]
+												},
 												"method": "POST",
 												"header": [],
 												"body": {
 													"mode": "raw",
-													"raw": "[\r\n    {\r\n        \"name\" : \"Scientifique\"\r\n    }\r\n]",
+													"raw": "[\r\n    {\r\n        \"name\" : \"Informathhhhhhhhhique\"\r\n    }\r\n]",
 													"options": {
 														"raw": {
 															"language": "json"
@@ -1599,7 +1609,7 @@
 													}
 												},
 												"url": {
-													"raw": "{{LOCAL}}/api/faculty/create-domaine?scholarityConfigId=65c1f9ff59d6346701612c55",
+													"raw": "{{LOCAL}}/api/faculty/create-domaine?scholarityConfigId=65b7722a5ee9775408a9a3df",
 													"host": [
 														"{{LOCAL}}"
 													],
@@ -1611,7 +1621,7 @@
 													"query": [
 														{
 															"key": "scholarityConfigId",
-															"value": "65c1f9ff59d6346701612c55"
+															"value": "65b7722a5ee9775408a9a3df"
 														}
 													]
 												}
@@ -3251,6 +3261,132 @@
 							"port": "4001",
 							"path": [
 								"app-events"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Events",
+			"item": [
+				{
+					"name": "GetAllEvents",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/events",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"events"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GetOneEvent",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/events/65d35a10435a0346b2a9ba69",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"events",
+								"65d35a10435a0346b2a9ba69"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "NewEvent",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJldmVudHMiOltdLCJfaWQiOiI2NWI3NzIyYTVlZTk3NzU0MDhhOWEzZDciLCJmaXJzdE5hbWUiOiJmZ2RmZ2RnIiwibGFzdE5hbWUiOiJnZGZnZGZnZGZnIiwiZ2VuZGVyIjoiZmVtbWUiLCJlbWFpbCI6InJhaG1hLmJlcmdhb3VpQGlzaW1nLnRuIiwicGhvbmVOdW1iZXIiOiIyMTYxMjEyMTIxMjEyIiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoiIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsIm9jY3VwYXRpb24iOiIiLCJ6aXBDb2RlIjoiIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NWI3NzIyOTVlZTk3NzU0MDhhOWEzZDUiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IiIsImNpdHkiOiIiLCJjaW4iOiIiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbXSwib3duZWRGYWNpbGl0aWVzIjpbeyJfaWQiOiI2NWI3NzIyYTVlZTk3NzU0MDhhOWEzZGQiLCJuYW1lIjoiZGZnZGZzZ2RzZiIsInR5cGUiOiJmYWN1bHR5Iiwic2Nob2xhcml0eUNvbmZpZ0lkIjoiNjViNzcyMmE1ZWU5Nzc1NDA4YTlhM2RmIn1dLCJmaWxlcyI6W10sInNlc3Npb25zIjpbXSwiaW52aXRhdGlvbnMiOltdLCJjcmVhdGVkQXQiOiIyMDI0LTAxLTI5VDA5OjM4OjUwLjU2MFoiLCJ1cGRhdGVkQXQiOiIyMDI0LTAxLTI5VDA5OjQwOjA0LjMwM1oiLCJmYWNpbGl0eUluZm8iOm51bGwsImVudGVycHJpc2VJbmZvIjp7Il9pZCI6IjY1Yjc3MjI5NWVlOTc3NTQwOGE5YTNkNSIsIm5hbWUiOiJkc2ZzZGZnc2RmZ2RmIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjViNzcyMmE1ZWU5Nzc1NDA4YTlhM2Q5In0sImlhdCI6MTcwODM1NzU2OCwiZXhwIjoxNzA4MzU4NDY4fQ.P_fwWirPwGJlkf9c_9RKt2PhfCNNEiFVY9tbzzUmbkI",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"Digital Future\",\r\n    \"startingDate\": \"2024-02-21\",\r\n    \"description\": \"DFV6\",\r\n    \"attendanceMode\": \"onsite\", \r\n    \"capacity\": 300,\r\n    \"image\": \"code.png\",\r\n    \"isForFree\": true,\r\n    \"status\": \"Ongoing\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{LOCAL}}/api/events",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"events"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "UpdateEvent",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\": \"Integratin Day\",\r\n    \"description\": \"Integration day to Tek-up\",\r\n    \"attendanceMode\": \"onSite\", \r\n    \"capacity\": 300,\r\n    \"image\": \"Hi.png\",\r\n    \"isForFree\": true,\r\n    \"status\": \"Ongoing\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{LOCAL}}/api/events/65d35a10435a0346b2a9ba69",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"events",
+								"65d35a10435a0346b2a9ba69"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DeleteEvent",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/events/65d35a10435a0346b2a9ba69",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"events",
+								"65d35a10435a0346b2a9ba69"
 							]
 						}
 					},
