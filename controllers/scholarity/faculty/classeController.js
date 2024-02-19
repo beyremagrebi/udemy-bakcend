@@ -30,7 +30,7 @@ module.exports = {
         if (!classe.name) return res.status(400).json({ message: "Name is required" }); // Ensuring class name is provided
 
         // Checking if the class name already exists for the given scholarityConfigId
-        if (existingClasseName.has(classe.name.toLowerCase())) return res.status(400).json({ message: `Le nom du classe exist deja : ${classe.name}` });
+        if (existingClasseName.has(classe.name.toLowerCase())) return res.status(400).json({ message: `Le nom de la classe "${classe.name}" existe dejà, merci de saisir un autre nom !` });
 
         // Retrieving periode data for the class
         const periode = await Periode.findById(classe.periode);
@@ -142,7 +142,7 @@ module.exports = {
       otherClasses.forEach((cls) => {
         if (cls.name.toLowerCase() === req.body.name.toLowerCase() && cls._id.toString() !== id) duplicateNameFound = true;
       });
-      if (duplicateNameFound) return res.status(400).json({ message: `Le nom de la classe existant : ${req.body.name}` }); // Handling if duplicate name is found
+      if (duplicateNameFound) return res.status(400).json({ message: `Le nom de la classe "${req.body.name}" existe dejà, merci de saisir un autre nom !` }); // Handling if duplicate name is found
 
       // Updating class properties based on request body
       classe.abilityMaximum = req.body.abilityMaximum || classe.abilityMaximum;

@@ -34,7 +34,7 @@ module.exports = {
           if (!formation.nbrNiveaux || formation.nbrNiveaux === 0) return res.status(400).json({ message: "Le nombre de nivau is required" });
           const isDublicated = comparerSansEspacesEtCases(formation.name, otherFormationsNames);
           if (isDublicated) {
-            return res.status(400).json({ message: `Le nom de la formation existe dejà :${formation.name}, merci de saisir un autre nom !` });
+            return res.status(400).json({ message: `Le nom de la formation "${formation.name}" existe dejà, merci de saisir un autre nom !` });
           }
 
           const newFormation = new Formation({
@@ -117,7 +117,7 @@ module.exports = {
         }
       }))
       // if the name already exists return 400 error
-      if (isDUblicateFormationNames) return res.status(400).json({ message: `Le nom de formation existant : ${req.body.name}` });
+      if (isDUblicateFormationNames) return res.status(400).json({ message: `Le nom de la formation "${req.body.name}" existe dejà, merci de saisir un autre nom !`  });
       // update the formation
       formation.name = req.body.name;
       formation.nbrNiveaux = req.body.nbrNiveaux;

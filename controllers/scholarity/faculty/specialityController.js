@@ -23,28 +23,21 @@ module.exports = {
       } else {
         scholarityConfigId = user.scholarityConfigId;
       }
-      const existingDepatementName = new Set(
-        (await Speciality.find({ scholarityConfigId })).map((speciality) => speciality.name.toLowerCase())
-      );
-
 
       const specialitiesToInsert = [];
       for (const speciality of specialities) {
-        const otherSpecialities = (await Speciality.find({ departement: speciality.departement })).map((spe) => spe.name);
-        const isDublicated = comparerSansEspacesEtCases(speciality.name, otherSpecialities);
-        if (isDublicated) return res.status(400).json({ message: `Le nom de la specialité existe dejà :${speciality.name}, merci de saisir un autre nom !` });
         const sp = await SousPeriode.find({ _id: { $in: speciality.sousPeriodes } });
         if (sp.length !== speciality.sousPeriodes.length) {
           return res.status(400).json({ message: `L'une des sous-periodes n'existe pas` });
-        }
-
-        if (existingDepatementName.has(speciality.name.toLowerCase())) {
-          return res.status(400).json({ message: `Le nom de la specialité existe dejà :${speciality.name}, merci de saisir un autre nom !` });
         }
         const departement = await Departement.findById(speciality.departement);
         if (!departement) {
           return res.status(400).json({ message: `Le departement n'existe pas` });
         }
+        const otherSpecialities = (await Speciality.find({ departement: speciality.departement })).map((spe) => spe.name);
+        const isDublicated = comparerSansEspacesEtCases(speciality.name, otherSpecialities);
+
+        if (isDublicated) return res.status(400).json({ message: `Le nom de la specialité ${speciality.name} existe dejà dans le departement ${departement.name}, merci de saisir un autre nom !` });
         departementsToUpadate.push(departement);
 
         const newSpeciality = new Speciality({

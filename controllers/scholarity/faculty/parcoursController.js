@@ -57,7 +57,7 @@ module.exports = {
           const isDublicated = comparerSansEspacesEtCases(speciality.name, otherParcoursNames);
           for (const pa of otherParcours) {
             if (isDublicated && levelAndFiliere._id.toString() === pa.niveau.toString()) {
-              return res.status(400).json({ message: `Le nom du parcour existe deja :${levelAndFiliere.name}- ${speciality.name}, merci de saisir un autre nom` })
+              return res.status(400).json({ message: `Le nom du parcours "${levelAndFiliere.name}- ${speciality.name}" existe dejà, merci de saisir un autre nom` })
             }
           }
 
@@ -312,7 +312,7 @@ module.exports = {
         }
       }));
       if (isDublicateParcourNames) {
-        return res.status(400).json({ message: `Le nom du parcour existant :${newName}, merci de saisir un autre nom !` });
+        return res.status(400).json({ message: `Le nom du parcours "${newName}" existe dejà, merci de saisir un autre nom` });
       }
 
 

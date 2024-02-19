@@ -26,7 +26,7 @@ module.exports = {
         for (const departement of departments) {
           const isDublicated = comparerSansEspacesEtCases(departement.name, otherDepartementNames);
           if (isDublicated) {
-            return res.status(400).json({ message: `Le nom du departement existe dejà :${departement.name}, merci de saisir un autre nom !` });
+            return res.status(400).json({ message: `Le nom du departement "${departement.name}" existe dejà, merci de saisir un autre nom !` });
           }
 
           const newDepartement = new Departement({
@@ -113,7 +113,7 @@ module.exports = {
         }
       }));
       if(isDublicateDepartementNames) {
-        return res.status(400).json({ message: `Le nom du departement existant :${req.body.name}, merci de saisir un autre nom !` });
+        return res.status(400).json({ message: `Le nom du departement "${req.body.name}" existe dejà, merci de saisir un autre nom !` });
       }
       //if we are updating the departement domaine 
       if (req.body.domaine) {

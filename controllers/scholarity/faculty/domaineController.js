@@ -29,7 +29,7 @@ module.exports = {
         const domainesToInsert = [];
         for (const domaine of domaines) {
           const isDublicated = comparerSansEspacesEtCases(domaine.name, otherDomainesNames)
-          if (isDublicated) return res.status(400).json({ message: `Le nom du domaine existe dejà :${domaine.name}, merci de saisir un autre nom !` });
+          if (isDublicated) return res.status(400).json({ message: `Le nom du domaine "${domaine.name}" existe dejà, merci de saisir un autre nom !` });
 
           const newDomaine = new Domaine({
             name: domaine.name,
@@ -111,13 +111,13 @@ module.exports = {
       // find the others domaines in the same config
       const otherDomaines = await Domaine.find({ scholarityConfigId: domaine.scholarityConfigId });
       const isDublicateDomaineNames = comparerSansEspacesEtCases(req.body.name, otherDomaines.map((d) => {
-        if(d._id.toString() !== id) {
+        if (d._id.toString() !== id) {
           return d.name;
         }
       }))
       // if the name already exists, return an error
       if (isDublicateDomaineNames) {
-        return res.status(400).json({ message: `Le nom du domaine existant :${req.body.name}, merci de saisir un autre nom !` });
+        return res.status(400).json({ message: `Le nom du domaine "${req.body.name}" existe dejà, merci de saisir un autre nom !` });
       }
       // update the name
       domaine.name = req.body.name;

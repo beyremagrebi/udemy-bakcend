@@ -33,7 +33,7 @@ module.exports = {
             return res.status(400).json({ message: `La formation n'existe pas` });
           }
           const isDublicated = comparerSansEspacesEtCases(`${formation.name} en ${filiere.mention}`, otherFIlieres);
-          if (isDublicated) return res.status(400).json({ message: `Le nom de la filèire existe dejà : ${formation.name} en ${filiere.mention}, merci de saisir un autre nom !` });
+          if (isDublicated) return res.status(400).json({ message: `Le nom de la filèire "${formation.name} en ${filiere.mention}" existe dejà, merci de saisir un autre nom !` });
           formationsToUpadate.push(formation);
 
           const departement = await Departement.findById(filiere.departement);
@@ -144,22 +144,9 @@ module.exports = {
       // Check if the new name is empty
       if (mention === "") return res.status(400).json({ message: "Mention is required" });
 
-      // Finding other filieres in the same scholarityConfig
-      // const otherFilieres = await Filiere.find({ scholarityConfigId: filiere.scholarityConfigId });
-
-      // Checking for duplicate names
-      // let duplicateNameFound = false;
-      // otherFilieres.forEach((f) => {
-      //   if (f.mention.toUpperCase() === name.toUpperCase() && f._id.toString() !== id) {
-      //     duplicateNameFound = true;
-      //   }
-      // });
-      // if (duplicateNameFound) return res.status(400).json({ message: `Le mention de filière existant : ${mention}` });
-
       // Updating filiere's name
       filiere.mention = mention;
       const otherFilieres = await Filiere.find({ scholarityConfigId: filiere.scholarityConfigId });
-
 
       const oldFormation = await Formation.findById(filiere.formation);
       const isFormationUpdated = formation && formation !== filiere.formation;
@@ -215,7 +202,7 @@ module.exports = {
           lvl.name = `${niv} ${oldFormation.name} en ${mention ? mention : filiere.mention}`
         }
       }
-      if (isDublicateFiliereNames) return res.status(400).json({ message: `Le nom de la filèire existe dejà : ${dublicateNameString}, merci de saisir un autre nom !` });
+      if (isDublicateFiliereNames) return res.status(400).json({ message: `Le nom de la filèire "${dublicateNameString}" existe dejà, merci de saisir un autre nom !` });
       oldFormation && await oldFormation.save();
       await newFormation.save();
       // Saving the updated filiere
