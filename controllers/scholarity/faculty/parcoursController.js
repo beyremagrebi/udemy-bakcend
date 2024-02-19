@@ -312,7 +312,7 @@ module.exports = {
         }
       }));
       if (isDublicateParcourNames) {
-        return res.status(400).json({ message: `Le nom du parcours "${newName}" existe dejà, merci de saisir un autre nom` });
+        return res.status(400).json({ message: `Le nom du parcours "${newName.substring(4)}" existe dejà, merci de saisir un autre nom` });
       }
 
 
