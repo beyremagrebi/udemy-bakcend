@@ -1,8 +1,7 @@
 const express = require('express');
 const eventsRouter = express.Router();
 const { getAllEvents, getEventById, addEvent, updateEvent, deleteEvent} = require('../../controllers/Events/eventsController');
-const verifyToken = require('../../middlewares/guardAuth');
-
+const  verifyToken = require('../../middlewares/guardAuth');
 
 eventsRouter.get('/', getAllEvents);
 
