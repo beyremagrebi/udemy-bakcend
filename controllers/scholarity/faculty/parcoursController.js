@@ -123,62 +123,60 @@ module.exports = {
   async GetAllParcoursByFiltrage(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const parcours = await Parcours.find({ scholarityConfigId })
-        .populate({
-          path: 'speciality',
-          populate: [
-            {
-              path: 'sousPeriodes',
-              populate: [
-                { path: 'modules' }
-              ]
+        const parcours = await Parcours.find({ scholarityConfigId })
+            .populate({
+                path: 'speciality',
+                populate: [
+                    {
+                        path: 'sousPeriodes',
+                        populate: [
+                            { path: 'modules' }
+                        ]
+                    }
+                ]
+            })
+            .populate({
+                path: 'modules',
+                populate: [
+                    { path: 'sousPeriode' }
+                ]
+            })
+            .populate('niveau');
+
+        // Separate parcours with "Tronc commun" from others
+        const troncCommunParcours = parcours.filter(p => p.name.includes("Tronc commun"));
+        const otherParcours = parcours.filter(p => !p.name.includes("Tronc commun"));
+
+        // Group other parcours by dynamic part of their name
+        const parcoursByDynamicPart = {};
+        otherParcours.forEach(p => {
+            const dynamicPart = p.name.substring(4); // Assuming "Tronc commun" has 4 characters
+            if (!parcoursByDynamicPart[dynamicPart]) {
+                parcoursByDynamicPart[dynamicPart] = [];
             }
-          ]
-        })
-        .populate({
-          path: 'modules',
-          populate: [
-            { path: 'sousPeriode' }
-          ]
-        })
-        .populate('niveau');
+            parcoursByDynamicPart[dynamicPart].push(p);
+        });
 
-      const parcoursByLevel = {};
-      parcours.forEach(p => {
-        const levelName = `${p.name}`;
-        if (!parcoursByLevel[levelName]) {
-          parcoursByLevel[levelName] = [];
-        }
-        parcoursByLevel[levelName].push(p);
-      });
-      // Step 1: Extract dynamic parts of parcours names
-      const parcDynamicParts = parcours.map(p => p.name.substring(4));
-
-      // Step 2: Create a unique list of dynamic parts
-      const uniqueDynamicParts = [...new Set(parcDynamicParts)];
-
-      // Step 3: Generate names for each group of parcours based on dynamic parts
-      const response = {
-        // Add other data if needed
-        ...uniqueDynamicParts.map(dynamicPart => {
-          // Constructing name for each group
-          const name = `${dynamicPart}`; // Assuming "Licence en IT" is the static part
-          // Filtering parcours based on dynamic part
-          const filteredParcours = parcours.filter(p => p.name.includes(dynamicPart));
-          // Returning object with name and filtered parcours
-          return {
-            name,
-            parcours: filteredParcours.map(p => ({ ...p.toObject() }))
-          };
-        })
-      };
-
-      res.status(200).json(response);
+        // Construct response object
+        const response = Object.entries(parcoursByDynamicPart).map(([dynamicPart, parcours]) => ({
+            name: dynamicPart,
+            parcours: [ ...troncCommunParcours.map(p => ({ ...p.toObject() })), ...parcours.map(p => ({ ...p.toObject() })) ],
+           
+        }));
+        /*  // Construct response object
+         const response = Object.entries(parcoursByDynamicPart).map(([dynamicPart, parcours]) => ({
+          name: dynamicPart,
+          parcours: parcours.map(p => ({ ...p.toObject() })),
+          troncCommun: troncCommunParcours.map(p => ({ ...p.toObject() })),
+      }));
+ */
+        res.status(200).json(response);
     } catch (error) {
-      console.log(error);
-      res.status(500).json({ message: 'Internal Server Error' });
+        console.log(error);
+        res.status(500).json({ message: 'Internal Server Error' });
     }
-  },
+},
+
 
   async getOneParcours(req, res) {
     const { parcoursId } = req.params;
@@ -312,7 +310,7 @@ module.exports = {
         }
       }));
       if (isDublicateParcourNames) {
-        return res.status(400).json({ message: `Le nom du parcours "${newName.substring(4)}" existe dejà, merci de saisir un autre nom` });
+        return res.status(400).json({ message: `Le niveau "${newLevel.name}" existe dejà, merci de choisir un autre niveau` });
       }
 
 
@@ -343,5 +341,32 @@ module.exports = {
       console.log(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
+  },
+  async getSousPeriodByParcours(req, res) {
+    const { parcoursId } = req.params;
+    try {
+      // Find the parcours by ID
+      const parcours = await Parcours.findById(parcoursId).populate({
+        path: "speciality",
+        populate: { path: "sousPeriodes" } // Populate sousPeriodes under speciality
+      });
+  
+      // If parcours is not found, return a 404 response
+      if (!parcours) {
+        return res.status(404).json({ message: "Parcours not found" });
+      }
+  
+      // Extract sousPeriodes from the populated speciality
+      const sousPeriodes = parcours.speciality.sousPeriodes;
+  
+      // Return the sousPeriodes associated with the parcours
+      res.status(200).json(sousPeriodes);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
   }
+  
 }
+
+

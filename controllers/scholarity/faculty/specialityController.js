@@ -38,26 +38,44 @@ module.exports = {
             .status(400)
             .json({ message: `L'une des sous-periodes n'existe pas` });
         }
+
         const departement = await Departement.findById(speciality.departement);
         if (!departement) {
           return res
             .status(400)
             .json({ message: `Le departement n'existe pas` });
         }
-        const otherSpecialities = (
-          await Speciality.find({ departement: speciality.departement })
-        ).map((spe) => spe.name);
-        const isDublicated = comparerSansEspacesEtCases(
-          speciality.name,
-          otherSpecialities
-        );
 
-        if (isDublicated)
-          return res
-            .status(400)
-            .json({
-              message: `Le nom de la specialité "${speciality.name}" existe dejà dans le departement "${departement.name}", merci de saisir un autre nom !`,
+        // Check if the speciality name already exists across all departments, excluding "Tronc commun"
+        const existingSpecialities = await Speciality.find({
+          name: { $ne: "Tronc commun" },
+        });
+        const existingSpecialityNames = existingSpecialities.map(
+          (speciality) => speciality.name
+        );
+        const isDuplicated = comparerSansEspacesEtCases(
+          speciality.name,
+          existingSpecialityNames
+        );
+        if (isDuplicated) {
+          return res.status(400).json({
+            message: `Le nom de la spécialité "${speciality.name}" existe déjà, veuillez saisir un autre nom !`,
+          });
+        }
+
+        // Check if the new speciality name is "Tronc commun" and if it already exists in the same department
+        if (comparerSansEspacesEtCases(speciality.name, ["Tronc commun"])) {
+          const existingTroncCommunSpeciality = await Speciality.findOne({
+            name: "Tronc commun",
+            departement: speciality.departement,
+          });
+          if (existingTroncCommunSpeciality) {
+            return res.status(400).json({
+              message: `La spécialité "Tronc commun" existe déjà dans ce département, veuillez saisir un autre nom !`,
             });
+          }
+        }
+
         departementsToUpadate.push(departement);
 
         const newSpeciality = new Speciality({
@@ -92,12 +110,10 @@ module.exports = {
       config.specialities.push(...newSpecialities.map((spec) => spec._id));
       await config.save();
 
-      return res
-        .status(200)
-        .json({
-          message: "Specialities created successfully",
-          newSpecialities,
-        });
+      return res.status(200).json({
+        message: "Specialities created successfully",
+        newSpecialities,
+      });
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: error.message });
@@ -167,11 +183,9 @@ module.exports = {
       if (req.body.name && req.body.name === "")
         return res.status(400).json({ message: "The name is required" });
       if (req.body.sousPeriodes && req.body.sousPeriodes.length === 0)
-        return res
-          .status(400)
-          .json({
-            message: `Vous devez selectionneé au moins une sous periode`,
-          });
+        return res.status(400).json({
+          message: `Vous devez selectionneé au moins une sous periode`,
+        });
 
       // Updating speciality's name
       // speciality.name = req.body.name;
@@ -192,6 +206,49 @@ module.exports = {
         speciality.departement = newDepartement._id;
       }
 
+      // Check if the speciality name already exists across all departments, excluding "Tronc commun"
+      const existingSpecialities = await Speciality.find({
+        name: { $ne: "Tronc commun" },
+      });
+      const existingSpecialityNames = existingSpecialities.map(
+        (spec) => spec.name
+      );
+
+      // Remove the current name from the list of existing names
+      const currentSpecialityIndex = existingSpecialityNames.indexOf(
+        speciality.name
+      );
+      if (currentSpecialityIndex !== -1) {
+        existingSpecialityNames.splice(currentSpecialityIndex, 1);
+      }
+
+      // Check for duplication of the new name
+      const isDuplicatedSpecialityNames = comparerSansEspacesEtCases(
+        req.body.name,
+        existingSpecialityNames
+      );
+
+      if (isDuplicatedSpecialityNames) {
+        return res.status(400).json({
+          message: `Le nom de la spécialité "${req.body.name}" existe déjà dans un autre département, veuillez saisir un autre nom !`,
+        });
+      }
+
+      // Check if the new speciality name is "Tronc commun" and if it already exists in the same department
+      if (comparerSansEspacesEtCases(req.body.name, ["Tronc commun"])) {
+        const existingTroncCommunSpeciality = await Speciality.findOne({
+          name: "Tronc commun",
+          departement: speciality.departement,
+        });
+        if (
+          existingTroncCommunSpeciality &&
+          existingTroncCommunSpeciality._id.toString() !== id
+        ) {
+          return res.status(400).json({
+            message: `La spécialité "Tronc commun" existe déjà dans ce département, veuillez saisir un autre nom !`,
+          });
+        }
+      }
       // Updating speciality's sousPeriodes if provided
       if (req.body.sousPeriodes && req.body.sousPeriodes.length > 0) {
         // Handling the old and new sousPeriodes
@@ -234,15 +291,13 @@ module.exports = {
         })
       );
       if (isDublicatedSpecialityNames) {
-        return res
-          .status(400)
-          .json({
-            message: `Le nom de la specialité "${
-              req.body.name
-            }" existe dejà dans le departement "${
-              isDepartementUpdated ? newDepartement.name : oldDepartement.name
-            }", merci de saisir un autre nom !`,
-          });
+        return res.status(400).json({
+          message: `Le nom de la specialité "${
+            req.body.name
+          }" existe dejà dans le departement "${
+            isDepartementUpdated ? newDepartement.name : oldDepartement.name
+          }", merci de saisir un autre nom !`,
+        });
       }
       speciality.name = req.body.name;
       // Saving the updated speciality
