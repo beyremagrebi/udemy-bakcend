@@ -16,7 +16,8 @@ const eventSchema = new mongoose.Schema({
     },
     image: {
         type: String,
-        required: true
+        required: true,
+        default: "not-imported-image.png"
     },
     isForFree: Boolean,
     status: {
@@ -55,7 +56,6 @@ const eventSchema = new mongoose.Schema({
     category: {
         type: String,
         enum: [
-            'Tous les évènemets',
             'Arts et culture',
             'Conférence',
             'En ligne',

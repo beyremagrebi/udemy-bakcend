@@ -1,10 +1,10 @@
 const Event = require('../../models/Event/Event');
 const User = require('../../models/User');
-
+const path = require('path');
 const getAllEvents = async(req, res) => {
     try{
-        const events = await Event.find();
-        if(!events) return res.status(404).json({message: "No events for now !"})
+        const events = await Event.find().populate('organizer');
+        if(events.length < -1 ) return res.status(404).json({message: "No events for now !"})
         return res.status(200).json({Events: events})
     }catch(err){
         return res.status(500).json({error: err.message})
@@ -29,6 +29,8 @@ const addEvent = async(req, res) => {
         const createdEvent = await Event.create({
             ...req.body,
             organizer: userId,
+            image: req.file.filename,
+           
         },);
         const usr = await User.findOne({_id: userId});
         await usr.events.push(createdEvent._id);
