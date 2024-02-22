@@ -1,5 +1,5 @@
 const Event = require('../../models/Event/Event');
-const jwt = require('jsonwebtoken');
+const User = require('../../models/User');
 
 const getAllEvents = async(req, res) => {
     try{
@@ -13,6 +13,7 @@ const getAllEvents = async(req, res) => {
 
 const getEventById = async(req, res) => {
     try{
+       
         const event = await Event.findById(req.params.id);
         if(!event) return res.status(404).json({message: "Event was not found"});
         return res.status(200).json({ev: event})
@@ -23,8 +24,16 @@ const getEventById = async(req, res) => {
 
 const addEvent = async(req, res) => {
     try{
-        const event = await Event.create(req.body);
-        return res.status(201).json({eventCreated: event});
+        const user = req.user; 
+        const userId = user._id;
+        const createdEvent = await Event.create({
+            ...req.body,
+            organizer: userId,
+        },);
+        const usr = await User.findOne({_id: userId});
+        await usr.events.push(createdEvent._id);
+        await usr.save();
+        return res.status(201).send(createdEvent);
     }catch(err){
         return res.status(500).json({error: err.message});
     }
@@ -32,16 +41,17 @@ const addEvent = async(req, res) => {
 
 const updateEvent = async(req, res) => {
     try{
-        const event = await Event.findById({_id: req.params.id});
+        
+        const event = await Event.findByIdAndUpdate({_id: req.params.id}, req.body);
         if(!event){
             return res.status(404).json({message: "Event was not found"});
         }
-        await event.updateOne(req.body)
-        return res.status(203).json({message: "Event updated successfully"});
+        return res.status(201).json({message: "Event updated successfully"});
     }catch(err){
         return res.status(500).json({error: err.message});
     }
 }
+
 const deleteEvent = async(req, res) => {
     try{
         const event = await Event.findById({_id: req.params.id});
