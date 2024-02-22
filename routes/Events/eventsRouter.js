@@ -12,7 +12,7 @@ eventsRouter.get('/:id', getEventById);
 
 eventsRouter.post('/', verifyToken, upload.single('image'), addEvent);
 
-eventsRouter.put('/:id', updateEvent);
+eventsRouter.patch('/:id',upload.single('image'), updateEvent);
 
 eventsRouter.delete('/:id', deleteEvent);
 

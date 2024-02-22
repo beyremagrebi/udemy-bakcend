@@ -1,6 +1,6 @@
 const Event = require('../../models/Event/Event');
 const User = require('../../models/User');
-const path = require('path');
+
 const getAllEvents = async(req, res) => {
     try{
         const events = await Event.find().populate('organizer');
@@ -30,7 +30,6 @@ const addEvent = async(req, res) => {
             ...req.body,
             organizer: userId,
             image: req.file.filename,
-           
         },);
         const usr = await User.findOne({_id: userId});
         await usr.events.push(createdEvent._id);
@@ -44,7 +43,7 @@ const addEvent = async(req, res) => {
 const updateEvent = async(req, res) => {
     try{
         
-        const event = await Event.findByIdAndUpdate({_id: req.params.id}, req.body);
+        const event = await Event.findByIdAndUpdate({_id: req.params.id}, {...req.body, image: req.file.filename });
         if(!event){
             return res.status(404).json({message: "Event was not found"});
         }
