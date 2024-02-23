@@ -3,12 +3,12 @@ const {
   UniversityScholarityConfig,
 } = require("../../../models/scholarity/ScholarityConfig.js");
 const Speciality = require("../../../models/scholarity/faculty/Speciality.js");
+const Tronc = require("../../../models/scholarity/faculty/Tronc.js");
 const LevelAndFiliere = require("../../../models/scholarity/faculty/Niveau.js");
 const { comparerSansEspacesEtCases } = require("../../../utils/nameCheck.js");
 
 module.exports = {
-  //associating a levelAndFiliere to a speciality
-  //req.body = {specialityId,levelAndFiliereId}
+
   async CreateParcours(req, res) {
     const parcoursArray = req.body; // Assuming the request body is an array of parcours objects
     let parcoursToAdd = [];
@@ -49,6 +49,14 @@ module.exports = {
         if (!speciality) {
           return res.status(400).json({ message: "specialityId is not valid" });
         }
+
+        //check if the troncId is valid
+        const tronc = await Tronc.findOne({
+          _id: parcoursArray[par].tronc,
+        });
+        if (!tronc) {
+          return res.status(400).json({ message: "troncId is not valid" });
+        }
         //check valid levels in parcoursArray[par].niveaux
 
         for (const level in parcoursArray[par].niveaux) {
@@ -88,12 +96,17 @@ module.exports = {
             name: `${levelAndFiliere.name}- ${speciality.name}`,
             parcourName: speciality.name,
             speciality: speciality._id,
+            tronc:tronc._id,
             niveau: levelAndFiliere._id,
             scholarityConfigId: scholarityConfigId,
           });
           //update the speciality
           await Speciality.updateOne(
             { _id: speciality._id },
+            { $push: { parcours: newParcours._id } }
+          );
+          await Tronc.updateOne(
+            { _id: tronc._id },
             { $push: { parcours: newParcours._id } }
           );
           await LevelAndFiliere.updateOne(
@@ -125,7 +138,16 @@ module.exports = {
               populate: [{ path: "modules" }],
             },
           ],
-        })
+        },)
+        .populate({
+          path: "tronc",
+          populate: [
+            {
+              path: "sousPeriodes",
+              populate: [{ path: "modules" }],
+            },
+          ],
+        },)
         .populate({
           path: "modules",
           populate: [{ path: "sousPeriode" }],
@@ -151,23 +173,21 @@ module.exports = {
           ],
         })
         .populate({
+          path: "tronc",
+          populate: [
+            {
+              path: "sousPeriodes",
+              populate: [{ path: "modules" }],
+            },
+          ],
+        },)
+        .populate({
           path: "modules",
           populate: [{ path: "sousPeriode" }],
         })
         .populate("niveau");
 
-      // Check if there are any existing "Tronc commun" parcours
-      const existingTroncCommunParcours = parcours.filter((p) =>
-        p.name.includes("Tronc commun")
-      );
-      let troncCommunParcours = [];
-
-      // If there are existing "Tronc commun" parcours, add them to troncCommunParcours
-      if (existingTroncCommunParcours.length > 0) {
-        troncCommunParcours = existingTroncCommunParcours;
-        // Remove existing "Tronc commun" parcours from parcours array
-        parcours = parcours.filter((p) => !p.name.includes("Tronc commun"));
-      }
+     
 
       // Group other parcours by dynamic part of their name
       const parcoursByDynamicPart = {};
@@ -183,10 +203,8 @@ module.exports = {
       const response = Object.entries(parcoursByDynamicPart).map(
         ([dynamicPart, parcours]) => ({
           name: dynamicPart,
-          parcours: [
-            ...troncCommunParcours.map((p) => ({ ...p.toObject() })),
-            ...parcours.map((p) => ({ ...p.toObject() })),
-          ],
+          parcours:parcours.map((p) => ({ ...p.toObject() })),
+          
         })
       );
 
@@ -217,6 +235,15 @@ module.exports = {
       const parcours = await Parcours.find({ niveau: levelId })
         .populate({
           path: "speciality",
+          populate: [
+            {
+              path: "sousPeriodes",
+              populate: [{ path: "modules" }],
+            },
+          ],
+        })
+        .populate({
+          path: "tronc",
           populate: [
             {
               path: "sousPeriodes",
@@ -259,16 +286,20 @@ module.exports = {
 
       // Fetching the old speciality and level related to the Parcour
       const oldSpeciality = await Speciality.findById(parcour.speciality);
+      const oldTronc = await Tronc.findById(parcour.tronc);
       const oldLevel = await LevelAndFiliere.findById(parcour.niveau);
 
       // Checking if speciality and level are updated in the request body
       const isSpecialityUpdated =
         req.body.speciality && req.body.speciality !== parcour.speciality;
+      const isTroncUpdated =
+        req.body.tronc && req.body.tronc !== parcour.tronc;
       const isLevelUpdated =
         req.body.niveau && req.body.niveau !== parcour.niveau;
 
       // Variables to hold new speciality and level
       let newSpeciality;
+      let newTronc;
       let newLevel;
 
       // Handling speciality update
@@ -291,6 +322,26 @@ module.exports = {
 
         // Saving changes to the old and new specialities
         parcour.speciality = newSpeciality._id;
+      }
+      if (isTroncUpdated) {
+        // Removing the Parcour from the old tronc's list
+        oldTronc && oldTronc.parcours.pull(parcour._id);
+
+        // Finding the new tronc by id
+        newTronc = await Tronc.findById(req.body.tronc);
+
+        // If new tronc is not found, return a 404 response
+        if (!newTronc) {
+          return res
+            .status(404)
+            .json({ message: "The new Tronc not found" });
+        }
+
+        // Adding the Parcour to the new tronc's list
+        newTronc.parcours.push(parcour._id);
+
+        // Saving changes to the old and new specialities
+        parcour.tronc = newTronc._id;
       }
 
       // Handling level update
@@ -348,6 +399,9 @@ module.exports = {
 
       oldSpeciality && oldSpeciality.save();
       newSpeciality && newSpeciality.save();
+
+      oldTronc && oldTronc.save();
+      newTronc && newTronc.save();
       // Saving the updated Parcour
       await parcour.save();
 
@@ -377,14 +431,20 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+
   async getSousPeriodByParcours(req, res) {
     const { parcoursId } = req.params;
     try {
       // Find the parcours by ID
-      const parcours = await Parcours.findById(parcoursId).populate({
-        path: "speciality",
-        populate: { path: "sousPeriodes" }, // Populate sousPeriodes under speciality
-      });
+      const parcours = await Parcours.findById(parcoursId)
+        .populate({
+          path: "speciality",
+          populate: { path: "sousPeriodes" }, // Populate sousPeriodes under speciality
+        })
+        .populate({
+          path: "tronc",
+          populate: { path: "sousPeriodes" }, // Populate sousPeriodes under tronc
+        });
 
       // If parcours is not found, return a 404 response
       if (!parcours) {
@@ -392,13 +452,19 @@ module.exports = {
       }
 
       // Extract sousPeriodes from the populated speciality
-      const sousPeriodes = parcours.speciality.sousPeriodes;
+      const specialitySousPeriodes = parcours.speciality.sousPeriodes;
+      // Extract sousPeriodes from the populated tronc
+      const troncSousPeriodes = parcours.tronc.sousPeriodes;
+
+      // Combine sousPeriodes from speciality and tronc if needed
+      const allSousPeriodes = [...specialitySousPeriodes, ...troncSousPeriodes];
 
       // Return the sousPeriodes associated with the parcours
-      res.status(200).json(sousPeriodes);
+      res.status(200).json(allSousPeriodes);
     } catch (error) {
       console.log(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
-  },
+  }
+
 };
