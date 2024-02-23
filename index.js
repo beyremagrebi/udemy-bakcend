@@ -162,10 +162,7 @@ app.use(scholarityConfigRoutes);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
-/**
- * EVENTS ROUTES
-*/
-app.use('/events', eventsRoutes);
+app.use('/events', eventsRoutes);  //------------------- EVENTS ROUTES
 
 const PORT = process.env.PORT;
 mongoose

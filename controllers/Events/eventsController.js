@@ -1,6 +1,19 @@
 const Event = require('../../models/Event/Event');
 const User = require('../../models/User');
 
+//----------------------------------------------------------------------------------------------------------------------------------GET /api/events/
+/**
+* @author Ala Kaddechi
+* Get All Events documents
+* This function allows getting all Events stored in DB with the provided details like 
+* name, description, image, etc...
+* This endpoint gets an Event by ID from the database. It supports populating the Events's organizer(User),
+* It handles all the steps needed for getting Events :
+* - Fetching API for existing Events in DB
+* - API response
+* @param { Object } req - Express request object
+* @param { Object } res - Express response object 
+*/
 const getAllEvents = async(req, res) => {
     try{
         const events = await Event.find().populate('organizer');
@@ -11,10 +24,20 @@ const getAllEvents = async(req, res) => {
     }
 }
 
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/events/:id
+/**
+ * Get details of a single Event.
+ * This endpoint gets an Event by ID from the database. It supports populating the Events's organizer(User),
+ * @author Ala Kaddechi
+ * @param { Object } req - The request object.
+ * @param { Object } res - The response object.
+ * @returns { Object } - Express response object
+ * @throws { Error }  Handles any error occurred during execution.
+ */
 const getEventById = async(req, res) => {
     try{
        
-        const event = await Event.findById(req.params.id);
+        const event = await Event.findById(req.params.id).populate('organizer');
         if(!event) return res.status(404).json({message: "Event was not found"});
         return res.status(200).json({ev: event})
     }catch(err){
@@ -22,6 +45,23 @@ const getEventById = async(req, res) => {
     }
 }
 
+//----------------------------------------------------------------------------------------------------------------------------------POST /api/events/
+/**
+* @author Ala Kaddechi
+* Add new Event to the system
+* This function allows creating a new Event with the provided details like 
+* name, description, image, etc...
+* 
+* It handles all the steps needed for complete Event creation:
+* - Input validation
+* - Image upload 
+* - Setting role based fields
+* - Saving Event document
+* - Updating related collections 
+* - API response
+* @param {Object} req - Express request object
+* @param {Object} res - Express response object 
+*/
 const addEvent = async(req, res) => {
     try{
         const user = req.user; 
@@ -40,6 +80,16 @@ const addEvent = async(req, res) => {
     }
 }
 
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/events/:id
+/**
+ * Update Event Document in Events collection
+ * @author Ala Kaddechi 
+ * @param {Object} req - The request object.
+ * @param { Object } res - The response object.
+ * @param { Function } next - The next middleware function.
+ * @returns { Object } - Express response object
+ * @throws { Error }  Handles any error occurred during execution.
+ */
 const updateEvent = async(req, res) => {
     try{
         
@@ -53,6 +103,16 @@ const updateEvent = async(req, res) => {
     }
 }
 
+//------------------------------------------------------------------------------------------------------------------------------------DELETE /api/events/:id
+/**
+ * Delete user
+ * @author Ala Kaddechi 
+ * @param { Object } req - The request object.
+ * @param { Object } res - The response object.
+ * @param {Function} next - The next middleware function.
+ * @returns { Object } - Express response object
+ * @throws { Error }  Handles any error occurred during execution.
+ */
 const deleteEvent = async(req, res) => {
     try{
         const event = await Event.findById({_id: req.params.id});
