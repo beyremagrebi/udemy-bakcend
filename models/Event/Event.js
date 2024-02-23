@@ -56,6 +56,7 @@ const eventSchema = new mongoose.Schema({
     category: {
         type: String,
         enum: [
+            'Tous les évènements',
             'Arts et culture',
             'Conférence',
             'En ligne',

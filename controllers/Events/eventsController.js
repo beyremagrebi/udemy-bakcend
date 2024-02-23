@@ -17,7 +17,9 @@ const User = require('../../models/User');
 const getAllEvents = async(req, res) => {
     try{
         const events = await Event.find().populate('organizer');
-        if(events.length < -1 ) return res.status(404).json({message: "No events for now !"})
+        if(Object.values(events).length === 0) {
+            return res.status(404).json({message: "No events for now !"})
+        }
         return res.status(200).json({Events: events})
     }catch(err){
         return res.status(500).json({error: err.message})
@@ -38,7 +40,9 @@ const getEventById = async(req, res) => {
     try{
        
         const event = await Event.findById(req.params.id).populate('organizer');
-        if(!event) return res.status(404).json({message: "Event was not found"});
+        if(Object.values(event).length === 0) {
+            return res.status(404).json({message: "Event was not found"});
+        }
         return res.status(200).json({ev: event})
     }catch(err){
         return res.status(500).json({error: err.message});
@@ -94,7 +98,7 @@ const updateEvent = async(req, res) => {
     try{
         
         const event = await Event.findByIdAndUpdate({_id: req.params.id}, {...req.body, image: req.file.filename });
-        if(!event){
+        if(Object.values(event).length === 0) {
             return res.status(404).json({message: "Event was not found"});
         }
         return res.status(201).json({message: "Event updated successfully"});
@@ -116,7 +120,7 @@ const updateEvent = async(req, res) => {
 const deleteEvent = async(req, res) => {
     try{
         const event = await Event.findById({_id: req.params.id});
-        if(!event){
+        if(Object.values(event).length === 0) {
             return res.status(404).json({message: "Event was not found"});
         }
         await event.deleteOne();
@@ -126,5 +130,18 @@ const deleteEvent = async(req, res) => {
     }
 }
 
-module.exports = { getAllEvents, getEventById, addEvent, updateEvent, deleteEvent };
+const getEventByCatgory = async(req, res) => {
+    try{
+        const cat = req.params.categ;
+        let events = await Event.find({ category : cat });
+        if(Object.values(events).length === 0) {
+            res.status(404).send(`No such ${cat} events`);
+        }
+        return res.status(200).json({Events: events});
+    }catch(err){
+        return res.status(500).json({error: err.message});
+    }
+}
+
+module.exports = { getAllEvents, getEventById, addEvent, updateEvent, deleteEvent, getEventByCatgory };
 
