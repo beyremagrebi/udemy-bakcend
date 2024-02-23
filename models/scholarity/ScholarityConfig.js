@@ -18,6 +18,7 @@ const UniversityScholarityConfig = ScholarityConfig.discriminator('faculty', new
   niveaux: [{ type: mongoose.Types.ObjectId, ref: 'LevelAndFiliere' }],
   parcours: [{ type: mongoose.Types.ObjectId, ref: 'Parcours' }],
   specialities: [{ type: mongoose.Types.ObjectId, ref: 'specialityFaculty' }],
+  troncs : [{ type: mongoose.Schema.Types.ObjectId, ref: 'troncFaculty' }],
   sousPeriodes: [{ type: mongoose.Types.ObjectId, ref: 'SousPeriode' }],
   periodes: [{ type: mongoose.Types.ObjectId, ref: "PeriodFaculty" }],
   modules: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
