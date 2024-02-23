@@ -46,7 +46,7 @@ module.exports = {
             .json({ message: `Le departement n'existe pas` });
         }
 
-        // Check if the speciality name already exists across all departments, excluding "Tronc commun"
+       /*  // Check if the speciality name already exists across all departments, excluding "Tronc commun"
         const existingSpecialities = await Speciality.find({
           name: { $ne: "Tronc commun" },
         });
@@ -74,7 +74,7 @@ module.exports = {
               message: `La spécialité "Tronc commun" existe déjà dans ce département, veuillez saisir un autre nom !`,
             });
           }
-        }
+        } */
 
         departementsToUpadate.push(departement);
 
@@ -206,7 +206,7 @@ module.exports = {
         speciality.departement = newDepartement._id;
       }
 
-      // Check if the speciality name already exists across all departments, excluding "Tronc commun"
+     /*  // Check if the speciality name already exists across all departments, excluding "Tronc commun"
       const existingSpecialities = await Speciality.find({
         name: { $ne: "Tronc commun" },
       });
@@ -248,7 +248,9 @@ module.exports = {
             message: `La spécialité "Tronc commun" existe déjà dans ce département, veuillez saisir un autre nom !`,
           });
         }
-      }
+      } */
+
+      
       // Updating speciality's sousPeriodes if provided
       if (req.body.sousPeriodes && req.body.sousPeriodes.length > 0) {
         // Handling the old and new sousPeriodes
