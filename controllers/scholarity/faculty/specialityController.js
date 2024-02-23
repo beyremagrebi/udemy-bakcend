@@ -45,36 +45,20 @@ module.exports = {
             .status(400)
             .json({ message: `Le departement n'existe pas` });
         }
-
-       /*  // Check if the speciality name already exists across all departments, excluding "Tronc commun"
-        const existingSpecialities = await Speciality.find({
-          name: { $ne: "Tronc commun" },
-        });
-        const existingSpecialityNames = existingSpecialities.map(
-          (speciality) => speciality.name
-        );
-        const isDuplicated = comparerSansEspacesEtCases(
+      
+        const otherSpecialities = (
+          await Speciality.find({ departement: speciality.departement })
+        ).map((spe) => spe.name);
+        const isDublicated = comparerSansEspacesEtCases(
           speciality.name,
-          existingSpecialityNames
+          otherSpecialities
         );
-        if (isDuplicated) {
-          return res.status(400).json({
-            message: `Le nom de la spécialité "${speciality.name}" existe déjà, veuillez saisir un autre nom !`,
-          });
-        }
-
-        // Check if the new speciality name is "Tronc commun" and if it already exists in the same department
-        if (comparerSansEspacesEtCases(speciality.name, ["Tronc commun"])) {
-          const existingTroncCommunSpeciality = await Speciality.findOne({
-            name: "Tronc commun",
-            departement: speciality.departement,
-          });
-          if (existingTroncCommunSpeciality) {
-            return res.status(400).json({
-              message: `La spécialité "Tronc commun" existe déjà dans ce département, veuillez saisir un autre nom !`,
-            });
-          }
-        } */
+        if (isDublicated)
+          return res
+            .status(400)
+            .json({
+              message: `Le nom de la specialité "${speciality.name}" existe déjà dans le département "${departement.name}", merci de saisir un autre nom !`,
+        });
 
         departementsToUpadate.push(departement);
 
@@ -206,51 +190,6 @@ module.exports = {
         speciality.departement = newDepartement._id;
       }
 
-     /*  // Check if the speciality name already exists across all departments, excluding "Tronc commun"
-      const existingSpecialities = await Speciality.find({
-        name: { $ne: "Tronc commun" },
-      });
-      const existingSpecialityNames = existingSpecialities.map(
-        (spec) => spec.name
-      );
-
-      // Remove the current name from the list of existing names
-      const currentSpecialityIndex = existingSpecialityNames.indexOf(
-        speciality.name
-      );
-      if (currentSpecialityIndex !== -1) {
-        existingSpecialityNames.splice(currentSpecialityIndex, 1);
-      }
-
-      // Check for duplication of the new name
-      const isDuplicatedSpecialityNames = comparerSansEspacesEtCases(
-        req.body.name,
-        existingSpecialityNames
-      );
-
-      if (isDuplicatedSpecialityNames) {
-        return res.status(400).json({
-          message: `Le nom de la spécialité "${req.body.name}" existe déjà dans un autre département, veuillez saisir un autre nom !`,
-        });
-      }
-
-      // Check if the new speciality name is "Tronc commun" and if it already exists in the same department
-      if (comparerSansEspacesEtCases(req.body.name, ["Tronc commun"])) {
-        const existingTroncCommunSpeciality = await Speciality.findOne({
-          name: "Tronc commun",
-          departement: speciality.departement,
-        });
-        if (
-          existingTroncCommunSpeciality &&
-          existingTroncCommunSpeciality._id.toString() !== id
-        ) {
-          return res.status(400).json({
-            message: `La spécialité "Tronc commun" existe déjà dans ce département, veuillez saisir un autre nom !`,
-          });
-        }
-      } */
-
-      
       // Updating speciality's sousPeriodes if provided
       if (req.body.sousPeriodes && req.body.sousPeriodes.length > 0) {
         // Handling the old and new sousPeriodes
