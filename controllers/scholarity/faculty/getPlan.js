@@ -15,6 +15,15 @@ module.exports = {
           ],
         })
         .populate({
+          path: "tronc",
+          populate: [
+            {
+              path: "sousPeriodes",
+              populate: [{ path: "modules" }],
+            },
+          ],
+        })
+        .populate({
           path: "modules",
           populate: [{ path: "sousPeriode" }, { path: "subjects" }],
         })
@@ -31,18 +40,7 @@ module.exports = {
           ],
         });
 
-      // Check if there are any existing "Tronc commun" parcours
-      const existingTroncCommunParcours = parcours.filter((p) =>
-        p.name.includes("Tronc commun")
-      );
-      let troncCommunParcours = [];
-
-      // If there are existing "Tronc commun" parcours, add them to troncCommunParcours
-      if (existingTroncCommunParcours.length > 0) {
-        troncCommunParcours = existingTroncCommunParcours;
-        // Remove existing "Tronc commun" parcours from parcours array
-        parcours = parcours.filter((p) => !p.name.includes("Tronc commun"));
-      }
+     
 
       // Group other parcours by dynamic part of their name
       const parcoursByDynamicPart = {};
@@ -58,10 +56,7 @@ module.exports = {
       const response = Object.entries(parcoursByDynamicPart).map(
         ([dynamicPart, parcours]) => ({
           name: dynamicPart,
-          parcours: [
-            ...troncCommunParcours.map((p) => ({ ...p.toObject() })),
-            ...parcours.map((p) => ({ ...p.toObject() })),
-          ],
+          parcours: parcours.map(p => ({ ...p.toObject() })),
         })
       );
       /*    // Construct response object

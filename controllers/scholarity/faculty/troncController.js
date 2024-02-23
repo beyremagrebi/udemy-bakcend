@@ -9,7 +9,7 @@ const Parcours = require("../../../models/scholarity/faculty/Parcours.js");
 
 module.exports = {
   async CreateTroncs(req, res) {
-    const troncs = req.body; // Assuming the request body is an array of speciality objects*
+    const troncs = req.body; // Assuming the request body is an array of tronc objects*
 
     try {
       const user = req.user;
@@ -46,28 +46,28 @@ module.exports = {
             .json({ message: `Le departement n'existe pas` });
         }
 
-        /* // Check if the speciality name already exists across all departments, excluding "Tronc commun"
+        /* // Check if the tronc name already exists across all departments, excluding "Tronc commun"
         const existingSpecialities = await Speciality.find({
           name: { $ne: "Tronc commun" },
         });
         const existingSpecialityNames = existingSpecialities.map(
-          (speciality) => speciality.name
+          (tronc) => tronc.name
         );
         const isDuplicated = comparerSansEspacesEtCases(
-          speciality.name,
+          tronc.name,
           existingSpecialityNames
         );
         if (isDuplicated) {
           return res.status(400).json({
-            message: `Le nom de la spécialité "${speciality.name}" existe déjà, veuillez saisir un autre nom !`,
+            message: `Le nom de la spécialité "${tronc.name}" existe déjà, veuillez saisir un autre nom !`,
           });
         }
 
-        // Check if the new speciality name is "Tronc commun" and if it already exists in the same department
-        if (comparerSansEspacesEtCases(speciality.name, ["Tronc commun"])) {
+        // Check if the new tronc name is "Tronc commun" and if it already exists in the same department
+        if (comparerSansEspacesEtCases(tronc.name, ["Tronc commun"])) {
           const existingTroncCommunSpeciality = await Speciality.findOne({
             name: "Tronc commun",
-            departement: speciality.departement,
+            departement: tronc.departement,
           });
           if (existingTroncCommunSpeciality) {
             return res.status(400).json({
@@ -165,7 +165,7 @@ module.exports = {
   },
 
   /**
-   * Asynchronous function to update a speciality
+   * Asynchronous function to update a tronc
    * @author Med Aziz Guennichi
    * @param {object} req
    * @param {object} res
@@ -176,10 +176,10 @@ module.exports = {
     const { id } = req.params;
     console.log(req.body);
     try {
-      // Finding the speciality by its ID
+      // Finding the tronc by its ID
       const tronc = await Tronc.findById(id);
 
-      // If speciality is not found, return a 404 response
+      // If tronc is not found, return a 404 response
       if (!tronc)
         return res.status(404).json({ message: "Tronc not found" });
 
@@ -197,7 +197,7 @@ module.exports = {
       const isDepartementUpdated =
         req.body.departement && req.body.departement !== tronc.departement;
       let newDepartement;
-      // Updating speciality's departement if provided
+      // Updating tronc's departement if provided
       if (isDepartementUpdated) {
         // Handling the old and new departements
         oldDepartement && oldDepartement.troncs.pull(tronc._id);
@@ -210,7 +210,7 @@ module.exports = {
         tronc.departement = newDepartement._id;
       }
 
-     /*  // Check if the speciality name already exists across all departments, excluding "Tronc commun"
+     /*  // Check if the tronc name already exists across all departments, excluding "Tronc commun"
       const existingSpecialities = await Speciality.find({
         name: { $ne: "Tronc commun" },
       });
@@ -220,7 +220,7 @@ module.exports = {
 
       // Remove the current name from the list of existing names
       const currentSpecialityIndex = existingSpecialityNames.indexOf(
-        speciality.name
+        tronc.name
       );
       if (currentSpecialityIndex !== -1) {
         existingSpecialityNames.splice(currentSpecialityIndex, 1);
@@ -238,11 +238,11 @@ module.exports = {
         });
       }
 
-      // Check if the new speciality name is "Tronc commun" and if it already exists in the same department
+      // Check if the new tronc name is "Tronc commun" and if it already exists in the same department
       if (comparerSansEspacesEtCases(req.body.name, ["Tronc commun"])) {
         const existingTroncCommunSpeciality = await Speciality.findOne({
           name: "Tronc commun",
-          departement: speciality.departement,
+          departement: tronc.departement,
         });
         if (
           existingTroncCommunSpeciality &&
