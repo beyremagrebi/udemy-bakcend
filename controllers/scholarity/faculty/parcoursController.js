@@ -51,11 +51,12 @@ module.exports = {
         }
 
         //check if the troncId is valid
-        const tronc = await Tronc.findOne({
-          _id: parcoursArray[par].tronc,
-        });
-        if (!tronc) {
-          return res.status(400).json({ message: "troncId is not valid" });
+        let tronc;
+        if (parcoursArray[par].tronc) {
+            tronc = await Tronc.findOne({ _id: parcoursArray[par].tronc });
+            if (!tronc) {
+                return res.status(400).json({ message: "troncId is not valid" });
+            }
         }
         //check valid levels in parcoursArray[par].niveaux
 
@@ -96,7 +97,7 @@ module.exports = {
             name: `${levelAndFiliere.name}- ${speciality.name}`,
             parcourName: speciality.name,
             speciality: speciality._id,
-            tronc:tronc._id,
+            tronc: tronc ? tronc._id :null,
             niveau: levelAndFiliere._id,
             scholarityConfigId: scholarityConfigId,
           });
@@ -105,10 +106,12 @@ module.exports = {
             { _id: speciality._id },
             { $push: { parcours: newParcours._id } }
           );
-          await Tronc.updateOne(
-            { _id: tronc._id },
-            { $push: { parcours: newParcours._id } }
-          );
+          if (tronc) {
+            await Tronc.updateOne(
+                { _id: tronc._id },
+                { $push: { parcours: newParcours._id } }
+            );
+        }
           await LevelAndFiliere.updateOne(
             { _id: levelAndFiliere._id },
             { $push: { parcours: newParcours._id } }
