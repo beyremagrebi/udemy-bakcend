@@ -9,6 +9,7 @@ const departementSchema = new mongoose.Schema({
   domaine : { type: mongoose.Types.ObjectId, ref: "DomaineFaculty" },
   filieres : [{ type: mongoose.Schema.Types.ObjectId, ref: 'Filiere' }],
   specialities : [{ type: mongoose.Schema.Types.ObjectId, ref: 'specialityFaculty' }],
+  troncs : [{ type: mongoose.Schema.Types.ObjectId, ref: 'troncFaculty' }],
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
 });
 
@@ -17,6 +18,7 @@ departementSchema.pre("deleteOne", { document: true, query: false }, async funct
   await mongoose.model("DomaineFaculty").updateMany({ _id: { $in: this.domaine } }, { $pull: { departements: this._id } });
   await mongoose.model("Filiere").deleteMany({ _id: { $in: this.filieres } });
   await mongoose.model("specialityFaculty").deleteMany({ _id: { $in: this.specialities } });
+  await mongoose.model("troncFaculty").deleteMany({ _id: { $in: this.troncs } });
   next();
 });
 
@@ -24,6 +26,7 @@ departementSchema.pre("deleteMany",{document: false, query: true}, async functio
   try {
     const filiereModel = mongoose.model("Filiere");
     const specialityModel = mongoose.model("specialityFaculty");
+    const troncModel = mongoose.model("troncFaculty");
     const departements = await this.model.find(this.getQuery());
     const configIds = departements.reduce((ids, departement) => {
       return ids.concat(departement.scholarityConfigId);
@@ -32,10 +35,14 @@ departementSchema.pre("deleteMany",{document: false, query: true}, async functio
     const specialityIds = departements.reduce((ids, departement) => {
       return ids.concat(departement.specialities.map(id => id));
     },[]);
+    const troncIds = departements.reduce((ids, departement) => {
+      return ids.concat(departement.troncs.map(id => id));
+    },[]);
     const filieresIds = departements.reduce((ids, departement) => {
       return ids.concat(departement.filieres.map(id => id));
     }, []);
     await specialityModel.deleteMany({ _id: { $in: specialityIds.map(id => new mongoose.Types.ObjectId(id)) } });
+    await troncModel.deleteMany({ _id: { $in: troncIds.map(id => new mongoose.Types.ObjectId(id)) } });
     await filiereModel.deleteMany({ _id: { $in: filieresIds.map(id => new mongoose.Types.ObjectId(id)) } });
     next();
   } catch (error) {

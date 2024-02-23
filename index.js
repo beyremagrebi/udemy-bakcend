@@ -46,6 +46,7 @@ const filiereFacultyRoutes = require("./routes/scholarity/faculty/filiereRoutes.
 const parcoursFacultyRoutes = require("./routes/scholarity/faculty/parcoursRoutes.js");
 const niveauFacultyRoutes = require("./routes/scholarity/faculty/niveauRoutes.js");
 const specialiteFacultyRoutes = require("./routes/scholarity/faculty/specialityRoutes.js");
+const troncFacultyRoutes = require("./routes/scholarity/faculty/troncRoutes.js");
 const departementFacultyRoutes = require("./routes/scholarity/faculty/departementRoutes.js");
 const sousPeriodeFacultyRoutes = require("./routes/scholarity/faculty/sousPeriodeRoutes.js");
 const moduleFacultyRoutes = require("./routes/scholarity/faculty/moduleRoutes.js");
@@ -149,6 +150,7 @@ app.use("/faculty", filiereFacultyRoutes);
 app.use("/faculty", parcoursFacultyRoutes);
 app.use("/faculty", niveauFacultyRoutes);
 app.use("/faculty", specialiteFacultyRoutes);
+app.use("/faculty", troncFacultyRoutes);
 app.use("/faculty", departementFacultyRoutes);
 app.use("/faculty", sousPeriodeFacultyRoutes);
 app.use("/faculty", moduleFacultyRoutes);
