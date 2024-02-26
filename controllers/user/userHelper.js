@@ -1,3 +1,4 @@
+const Enterprise = require("../../models/Enterprise");
 const User = require("../../models/User");
 const { sendEmail } = require("../../utils/email-sender");
 const jwt = require("jsonwebtoken");
@@ -20,7 +21,7 @@ exports.createChangePasswordLink = async (userId) => {
     const user = await User.findById(userId);
 
     if (!user) {
-      throw new Error("User not found"); 
+      throw new Error("User not found");
     }
 
     // Generate signed JWT token with user ID and email
@@ -48,7 +49,7 @@ exports.createChangePasswordLink = async (userId) => {
     await sendEmail(emailOptions);
 
   } catch (error) {
-    throw new Error(error); 
+    throw new Error(error);
   }
 
 };
@@ -61,9 +62,23 @@ exports.createChangePasswordLink = async (userId) => {
 */
 
 const activationToken = (userEmail, userId) => {
-  const token = jwt.sign({ userId,userEmail }, process.env.JWT_ACCESS_KEY, { expiresIn: "24h" });
+  const token = jwt.sign({ userId, userEmail }, process.env.JWT_ACCESS_KEY, { expiresIn: "24h" });
   return token;
 }
 
-
-
+exports.checkForTheRemainingUsers = async (enterpriseId) => {
+  try {
+    const enterprise = await Enterprise.findById(enterpriseId).populate("facilities licenceId");
+    if (!enterprise) {
+      return false
+    }
+    let remainingUser = 0;
+    enterprise.facilities.forEach(facility => {
+      remainingUser += facility.users.length;
+    });
+    if (remainingUser >= enterprise.licenceId.remainingUser) return false;
+    return true;
+  } catch (error) {
+    throw new Error(error);
+  }
+}

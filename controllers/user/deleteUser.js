@@ -5,7 +5,8 @@ const catchAsyncError = require("../../middlewares/catchAsyncError");
 const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const Facility = require("../../models/Facility");
-const Classe = require("../../models/Classe")
+const Classe = require("../../models/Classe");
+const Licence = require("../../models/Licence");
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
 /**
@@ -26,14 +27,19 @@ const deleteUser = catchAsyncError(async (req, res) => {
       return res.status(404).json({ message: "Enterprise not found" });
     }
     const user = await User.findById(userId);
-    if(!user){
-      return res.status(404).json({message:"User not found"});
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
     }
-    if(user.role === "student" && user.classe){
-      const updatedClasse = await Classe.findByIdAndUpdate(user.classe,{$pull:{students:userId}});
+    if (user.role === "student" && user.classe) {
+      const updatedClasse = await Classe.findByIdAndUpdate(user.classe, { $pull: { students: userId } });
       updatedClasse && await updatedClasse.save();
     }
     await deletedUserFunction(userId);
+    const licence = await Licence.findOne({ enterpriseId: req.user.enterprise });
+    if (licence) {
+      licence.remainingUser = licence.remainingUser + 1;
+      await licence.save();
+    }
     // Delete the user from the enterprise
     await Facility.findByIdAndUpdate(
       req.params.facilityId,

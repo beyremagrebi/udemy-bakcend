@@ -12,7 +12,7 @@ const Facility = require('../../models/Facility.js');
 
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /delete-enterprise/:id
-module.exports = async (req, res, next) => {
+module.exports = async (req, res) => {
   try {
     // only the super-admin and the commercial are authorized to delete an entreprise...
     // const admin = await User.findById(req.user['_id']);
@@ -32,8 +32,8 @@ module.exports = async (req, res, next) => {
       try {
         await deletedUserFunction(userId.toString());
       } catch (error) {
-        console.log(error.message);
-      };
+        return error
+      }
     });
 
     // delete the enterprise facilities...
@@ -45,11 +45,8 @@ module.exports = async (req, res, next) => {
         
         facility.deleteOne();
         invoicesConfig.deleteOne();
-        console.log(`delete facility id ${facility._id}`);
-        console.log(`delete invoices config id ${invoicesConfig._id}`);
-
       } catch (error) {
-        console.log(error.message);
+        return error;
       }
     });
 
@@ -62,7 +59,6 @@ module.exports = async (req, res, next) => {
     // delete the enterprise files folder in files...
     fs.rm(path.resolve('files', `enterprise-${enterprise._id}`), { recursive: true }, (err) => {
       if (err) throw err;
-      else console.log(`enterprise files deleted /files/enterprise-${enterprise._id}`);
     });
 
     await enterprise.deleteOne();
@@ -80,7 +76,6 @@ module.exports = async (req, res, next) => {
     return res.status(201).json({ message: `enterprise with id ${id} deleted successfully` });
 
   } catch (error) {
-    console.log(error["message"]);
     res.status(500).json({ message: "Internal server error" });
   }
 };

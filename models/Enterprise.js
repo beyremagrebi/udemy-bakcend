@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
 const enterpriseSchema = new Schema({
-  name: { type: String, required: true, minlength: 2, maxlength: 30,unique:true },
+  name: { type: String, required: true, minlength: 2, maxlength: 30, unique: true },
   email: { type: String, required: true },
   phone: { type: String, required: true },
   secondaryPhone: { type: String },
@@ -42,7 +42,7 @@ const enterpriseSchema = new Schema({
   postCode: { type: String },
   country: { type: String },
   city: { type: String },
-  classes:[{type:mongoose.Types.ObjectId,ref:"Classe"}],
+  classes: [{ type: mongoose.Types.ObjectId, ref: "Classe" }],
   comment: { type: String },
   enterpriseAdmin: { type: mongoose.Types.ObjectId, ref: "User" }, // refrence to the company-admin id
   departements: [{ type: mongoose.Types.ObjectId, ref: "Departement" }],
@@ -52,8 +52,8 @@ const enterpriseSchema = new Schema({
   speciality: [{ type: mongoose.Types.ObjectId, ref: "speciality" }],
   files: [{ type: String }],
   invoicesConfigId: { type: mongoose.Types.ObjectId, ref: 'InvoicesConfig' },
-  licenceId: { type: mongoose.Types.ObjectId, ref: 'Licence' },
-  facilities:[{type:mongoose.Types.ObjectId,ref:"Facility"}]
+  licenceId: { type: mongoose.Types.ObjectId, ref: 'licence' },
+  facilities: [{ type: mongoose.Types.ObjectId, ref: "Facility" }]
 }, { timestamps: true });
 
 module.exports = mongoose.model("Enterprise", enterpriseSchema, "enterprises", {
