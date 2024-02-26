@@ -59,13 +59,7 @@ module.exports = {
           parcours: parcours.map(p => ({ ...p.toObject() })),
         })
       );
-      /*    // Construct response object
-        const response = Object.entries(parcoursByDynamicPart).map(([dynamicPart, parcours]) => ({
-            name: dynamicPart,
-            parcours: parcours.map(p => ({ ...p.toObject() })),
-            troncCommun: troncCommunParcours.map(p => ({ ...p.toObject() })),
-        })); */
-
+      
       res.status(200).json(response);
     } catch (error) {
       console.log(error);

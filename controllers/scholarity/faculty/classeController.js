@@ -19,30 +19,38 @@ module.exports = {
       // Checking if scholarityConfigId is provided in the query parameters
       if (!req.query.scholarityConfigId) return res.status(400).json({ message: "scholarityConfigId is required" });
       scholarityConfigId = req.query.scholarityConfigId; // Assigning the provided scholarityConfigId
-
+  
       // Retrieving existing class names for the given scholarityConfigId
       const existingClasseName = new Set((await Classe.find({ scholarityConfigId })).map((cls) => cls.name.toLowerCase()));
-
+  
       const classesToInsert = []; // Array to store classes to be inserted
-
+  
       // Iterating through each class data provided
       for (const classe of classes) {
         if (!classe.name) return res.status(400).json({ message: "Name is required" }); // Ensuring class name is provided
-
+  
         // Checking if the class name already exists for the given scholarityConfigId
-        if (existingClasseName.has(classe.name.toLowerCase())) return res.status(400).json({ message: `Le nom de la classe "${classe.name}" existe dejà, merci de saisir un autre nom !` });
-
+        if (existingClasseName.has(classe.name.toLowerCase())) return res.status(400).json({ message: `Le nom de la classe "${classe.name}" existe déjà, merci de saisir un autre nom !` });
+  
         // Retrieving periode data for the class
         const periode = await Periode.findById(classe.periode);
         if (!periode) return res.status(404).json({ message: "Periode not found" }); // Handling if periode is not found
-
+  
         // Retrieving parcour data for the class
         const parcour = await Parcours.findById(classe.parcour);
         if (!parcour || !parcour.niveau) return res.status(400).json({ message: "Parcour or level not found" }); // Handling if parcour or level is not found
-
-        // Retrieving student data for the class
-        const students = await User.find({ _id: { $in: classe.students } });
-
+  
+        let students = [];
+        if (classe.students && classe.students.length > 0) {
+          // Retrieving student data for the class if students are provided
+          students = await User.find({ _id: { $in: classe.students } });
+          // Updating students' class references
+          for (const std of students) {
+            std.classe = newClasse._id;
+            await std.save();
+          }
+        }
+  
         // Creating a new instance of Classe
         const newClasse = new Classe({
           name: classe.name,
@@ -50,45 +58,37 @@ module.exports = {
           abilityMaximum: classe.abilityMaximum,
           scholarityConfigId: scholarityConfigId,
           periode: periode._id,
-          students: students.length > 0 && students.map(std => std._id)
+          students: students.length > 0 ? students.map(std => std._id) : []
         });
-
+  
         // Adding the new class to the array for insertion
         classesToInsert.push(newClasse);
         existingClasseName.add(classe.name); // Adding the class name to the set of existing names
-
-        // Updating students' class references
-        if (students.length > 0) {
-          for (const std of students) {
-            std.classe = newClasse._id;
-            await std.save();
-          }
-        }
-
+  
         // Updating parcour and periode with the new class
         parcour.classes.push(newClasse._id);
         await parcour.save();
         periode.classes.push(newClasse._id);
         await periode.save();
       }
-
+  
       // Retrieving the university scholarity configuration
       const config = await UniversityScholarityConfig.findById(scholarityConfigId);
       if (!config) return res.status(404).json({ message: "Scholarity config is not found" });
-
+  
       // Inserting the classes into the database
       const savedClasses = await Classe.insertMany(classesToInsert);
       config.classes.push(...savedClasses.map(cls => cls._id)); // Updating config with the newly added class IDs
       await config.save();
-
+  
       // Sending success response with saved classes data
-      res.status(201).json({ message: "Classes ajoutes avec succes", savedClasses });
+      res.status(201).json({ message: "Classes ajoutées avec succès", savedClasses });
     } catch (error) {
       console.log(error); // Logging any errors that occur
       res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
     }
   },
-
+  
   /**
    * This method retrieves all classes associated with a specific scholarityConfigId.
    * @author Med Aziz Guennichi

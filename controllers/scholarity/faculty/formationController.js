@@ -105,56 +105,60 @@ module.exports = {
     // retrieve the id from the request.params;
     const { id } = req.params;
     try {
-      // find formation by the id
-      const formation = await Formation.findById(id);
-      // if the formation not found return 404 error
-      if (!formation) return res.status(404).json({ message: "Formation not found" });
-      // if the name is empty return 400 error
-      if (req.body.name === "") return res.status(400).json({ message: "Name is required" });
-      if (!req.body.nbrNiveaux || req.body.nbrNiveaux === 0) return res.status(400).json({ message: "Nombre de nivau is required" });
-      // check if the name already exists
-      const otherFormations = await Formation.find({ scholarityConfigId: formation.scholarityConfigId });
-      const isDUblicateFormationNames = comparerSansEspacesEtCases(req.body.name, otherFormations.map((f) => {
-        if (f._id.toString() !== id) {
-          return f.name;
-        }
-      }))
-      // if the name already exists return 400 error
-      if (isDUblicateFormationNames) return res.status(400).json({ message: `Le nom de la formation "${req.body.name}" existe dejà, merci de saisir un autre nom !`  });
-      // update the formation
-      formation.name = req.body.name;
-      formation.nbrNiveaux = req.body.nbrNiveaux;
-      await formation.save();
+        // find formation by the id
+        const formation = await Formation.findById(id);
+        // if the formation not found return 404 error
+        if (!formation) return res.status(404).json({ message: "Formation not found" });
+        // if the name is empty return 400 error
+        if (req.body.name === "") return res.status(400).json({ message: "Name is required" });
+        if (!req.body.nbrNiveaux || req.body.nbrNiveaux === 0) return res.status(400).json({ message: "Nombre de niveau is required" });
+        // check if the name already exists
+        const otherFormations = await Formation.find({ scholarityConfigId: formation.scholarityConfigId });
+        const isDuplicateFormationNames = comparerSansEspacesEtCases(req.body.name, otherFormations.map((f) => {
+            if (f._id.toString() !== id) {
+                return f.name;
+            }
+        }))
+        // if the name already exists return 400 error
+        if (isDuplicateFormationNames) return res.status(400).json({ message: `Le nom de la formation "${req.body.name}" existe déjà, merci de saisir un autre nom !` });
+        // update the formation
+        formation.name = req.body.name;
+        formation.nbrNiveaux = req.body.nbrNiveaux;
+        await formation.save();
 
-      // Find the associated filiere and update its name
-      const filiere = await Filiere.findOne({ formation: formation._id });
-      if (filiere) {
-          filiere.name = `${formation.name} en ${filiere.mention}`;
-          await filiere.save();
-      }
-       // Update the corresponding LevelAndFiliere names
-       const levels = await LevelAndFiliere.find({ filiere: filiere._id });
-       for (const level of levels) {
-         const levelSuffix = level.level === 1 ? "ère" : "ème";
-         level.name = `${level.level}${levelSuffix} ${filiere.name}`;
-         await level.save();
+        // Find the associated filiere and update its name
+        const filiere = await Filiere.findOne({ formation: formation._id });
+        if (filiere) {
+            filiere.name = `${formation.name} en ${filiere.mention}`;
+            await filiere.save();
 
-        // Update the associated Parcours names
-        const parcours = await Parcours.find({ niveau: level._id });
-        for (const parcour of parcours) {
-            // Find the associated specialty for each parcours
-            const specialty = await Speciality.findById(parcour.speciality);
-            parcour.name = `${level.name}- ${specialty.name}`;
-            await parcour.save();
+            // Update the corresponding LevelAndFiliere names
+            const levels = await LevelAndFiliere.find({ filiere: filiere._id });
+            for (const level of levels) {
+                const levelSuffix = level.level === 1 ? "ère" : "ème";
+                level.name = `${level.level}${levelSuffix} ${filiere.name}`;
+                await level.save();
+
+                // Update the associated Parcours names
+                const parcours = await Parcours.find({ niveau: level._id });
+                for (const parcour of parcours) {
+                    // Find the associated specialty for each parcours
+                    const specialty = await Speciality.findById(parcour.speciality);
+                    if (specialty) {
+                        parcour.name = `${level.name}- ${specialty.name}`;
+                        await parcour.save();
+                    }
+                }
+            }
         }
-       }
-      // return the updated formation
-      res.status(200).json(formation);
+        // return the updated formation
+        res.status(200).json(formation);
     } catch (error) {
-      console.log(error);
-      res.status(500).json({ message: "Internal server error", error: error.message });
+        console.log(error);
+        res.status(500).json({ message: "Internal server error", error: error.message });
     }
-  },
+},
+
   async deleteFormation(req, res) {
     const { id } = req.params;
     try {
