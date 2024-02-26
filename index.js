@@ -53,6 +53,7 @@ const moduleFacultyRoutes = require("./routes/scholarity/faculty/moduleRoutes.js
 const subjectFacultyRoutes = require("./routes/scholarity/faculty/subjectRoutes.js");
 const periodFacultyRoutes = require("./routes/scholarity/faculty/periodeRoutes.js");
 const classeFacultyRoutes = require("./routes/scholarity/faculty/classeRoutes.js");
+const filesRoutes = require("./routes/filesRoutes.js");
 
 const app = express();
 
@@ -159,6 +160,7 @@ app.use("/faculty", periodFacultyRoutes);
 app.use("/faculty", classeFacultyRoutes);
 app.use(scholarityConfigRoutes);
 
+app.use("/", filesRoutes);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
