@@ -17,12 +17,9 @@ const User = require('../../models/User');
 const getAllEvents = async(req, res) => {
     try{
         const events = await Event.find().populate('organizer');
-        if(Object.values(events).length === 0) {
-            return res.status(404).json({message: "No events for now !"})
-        }
-        return res.status(200).json({Events: events})
+        res.status(200).json({Events: events})
     }catch(err){
-        return res.status(500).json({error: err.message})
+        res.status(500).json({error: err.message})
     }
 }
 
@@ -38,9 +35,8 @@ const getAllEvents = async(req, res) => {
  */
 const getEventById = async(req, res) => {
     try{
-       
         const event = await Event.findById(req.params.id).populate('organizer');
-        if(Object.values(event).length === 0) {
+        if(!event) {
             return res.status(404).json({message: "Event was not found"});
         }
         return res.status(200).json({ev: event})
@@ -68,19 +64,18 @@ const getEventById = async(req, res) => {
 */
 const addEvent = async(req, res) => {
     try{
-        const user = req.user; 
-        const userId = user._id;
+        const { user } = req.user; 
         const createdEvent = await Event.create({
             ...req.body,
-            organizer: userId,
+            organizer: user._id,
             image: req.file.filename,
         },);
-        const usr = await User.findOne({_id: userId});
-        await usr.events.push(createdEvent._id);
+        const usr = await User.findById(user._id);
+        usr.events.push(createdEvent._id);
         await usr.save();
-        return res.status(201).send(createdEvent);
+        res.status(201).send(createdEvent);
     }catch(err){
-        return res.status(500).json({error: err.message});
+        res.status(500).json({error: err.message});
     }
 }
 
@@ -98,7 +93,7 @@ const updateEvent = async(req, res) => {
     try{
         
         const event = await Event.findByIdAndUpdate({_id: req.params.id}, {...req.body, image: req.file.filename });
-        if(Object.values(event).length === 0) {
+        if(!event) {
             return res.status(404).json({message: "Event was not found"});
         }
         return res.status(201).json({message: "Event updated successfully"});
@@ -120,7 +115,7 @@ const updateEvent = async(req, res) => {
 const deleteEvent = async(req, res) => {
     try{
         const event = await Event.findById({_id: req.params.id});
-        if(Object.values(event).length === 0) {
+        if(!event) {
             return res.status(404).json({message: "Event was not found"});
         }
         await event.deleteOne();
