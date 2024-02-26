@@ -23,7 +23,7 @@ const getAllEvents = async(req, res) => {
     }
 }
 
-//------------------------------------------------------------------------------------------------------------------------------------GET /api/events/:id
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/events/event/:id
 /**
  * Get details of a single Event.
  * This endpoint gets an Event by ID from the database. It supports populating the Events's organizer(User),
@@ -45,7 +45,7 @@ const getEventById = async(req, res) => {
     }
 }
 
-//----------------------------------------------------------------------------------------------------------------------------------POST /api/events/
+//----------------------------------------------------------------------------------------------------------------------------------POST /api/events/create/
 /**
 * @author Ala Kaddechi
 * Add new Event to the system
@@ -64,13 +64,14 @@ const getEventById = async(req, res) => {
 */
 const addEvent = async(req, res) => {
     try{
-        const { user } = req.user; 
+        const user  = req.user; 
+        const userId = user._id;
         const createdEvent = await Event.create({
             ...req.body,
-            organizer: user._id,
+            organizer: userId,
             image: req.file.filename,
         },);
-        const usr = await User.findById(user._id);
+        const usr = await User.findById(userId);
         usr.events.push(createdEvent._id);
         await usr.save();
         res.status(201).send(createdEvent);
@@ -79,7 +80,7 @@ const addEvent = async(req, res) => {
     }
 }
 
-//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/events/:id
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/events/update/:id
 /**
  * Update Event Document in Events collection
  * @author Ala Kaddechi 
@@ -92,7 +93,7 @@ const addEvent = async(req, res) => {
 const updateEvent = async(req, res) => {
     try{
         
-        const event = await Event.findByIdAndUpdate({_id: req.params.id}, {...req.body, image: req.file.filename });
+        const event = await Event.findByIdAndUpdate({_id: req.params.id}, {...req.body, image: req.file.filename } );
         if(!event) {
             return res.status(404).json({message: "Event was not found"});
         }
@@ -102,9 +103,9 @@ const updateEvent = async(req, res) => {
     }
 }
 
-//------------------------------------------------------------------------------------------------------------------------------------DELETE /api/events/:id
+//------------------------------------------------------------------------------------------------------------------------------------DELETE /api/events/delete/:id
 /**
- * Delete user
+ * Delete Event
  * @author Ala Kaddechi 
  * @param { Object } req - The request object.
  * @param { Object } res - The response object.
@@ -125,12 +126,21 @@ const deleteEvent = async(req, res) => {
     }
 }
 
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/events/category/:categoryName
+/**
+ * Get one Event by Catgeory Name
+ * @author Ala Kaddechi 
+ * @param { Object } req - The request object.
+ * @param { Object } res - The response object.
+ * @returns { Object } - Express response object
+ * @throws { Error }  Handles any error occurred during execution.
+ */
 const getEventByCatgory = async(req, res) => {
     try{
         const cat = req.params.categ;
         let events = await Event.find({ category : cat });
         if(Object.values(events).length === 0) {
-            res.status(404).send(`No such ${cat} events`);
+           return res.status(404).send(`No such ${cat} events`);
         }
         return res.status(200).json({Events: events});
     }catch(err){
@@ -138,5 +148,47 @@ const getEventByCatgory = async(req, res) => {
     }
 }
 
-module.exports = { getAllEvents, getEventById, addEvent, updateEvent, deleteEvent, getEventByCatgory };
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/events/past-events/
+/**
+ * Get Past Event
+ * @author Ala Kaddechi 
+ * @param { Object } req - The request object.
+ * @param { Object } res - The response object.
+ * @returns { Object } - Express response object
+ * @throws { Error }  Handles any error occurred during execution.
+ */
+const getPastEvents = async(req, res) => {
+    try{
+        const currentDate = new Date().toISOString();
+        const oldEvents = await Event.find({startingDate: { $lt: currentDate} });
+        console.log(`OLD EVENTS === ${oldEvents}`);
+        res.status(200).json({old: oldEvents})
+    }catch(err){
+        console.log(err)
+        res.status(500).json({ message: err.message })
+    }
+}
+
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/events/upcoming-events/
+/**
+ * Get Up Coming Event
+ * @author Ala Kaddechi 
+ * @param { Object } req - The request object.
+ * @param { Object } res - The response object.
+ * @returns { Object } - Express response object
+ * @throws { Error }  Handles any error occurred during execution.
+ */
+const getUpCommingEvents = async(req, res) => { 
+    try{
+        const currentDate = new Date();
+        const newEvents = await Event.find({startingDate: { $gt: currentDate} });
+        // console.log(`NEW EVENTS === ${newEvents}`);
+        res.status(200).json({new: newEvents})
+
+    }catch(err){
+        res.status(500).json({ error: err.message});
+    }
+}
+
+module.exports = { getAllEvents, getEventById, addEvent, updateEvent, deleteEvent, getEventByCatgory, getPastEvents, getUpCommingEvents};
 
