@@ -277,6 +277,7 @@ const resetPasswordRequest = async (req, res) => {
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password/:userId/:token
+
 const resetPasswordVerification = async (req, res) => {
   // reset user password verification
   try {
@@ -318,11 +319,77 @@ const resetPasswordVerification = async (req, res) => {
   }
 };
 
+const checkIsFirstLogin = async (req, res) => {
+  const {email} = req.body;
+
+  try {
+    let existingUser = await User.findOne({email: email});
+
+    if (existingUser) {
+      return res.status(200).json({userExist: true, isFirstLogin: !!existingUser.firstLogin});
+    } else {
+      return res.status(200).json({userExist: false, isFirstLogin: true});
+    }
+
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      error: true,
+      message: "Erreur interne du serveur",
+    });
+  }
+};
+
+const sendSignInVerification = async (req, res) => {
+  const {userId} = req.body;
+
+  try {
+    // Lookup user by ID
+    const user = await User.findById(userId);
+
+    if (!user) return res.status(400).json({message: "User not found"});
+
+    let otp = generateRandomNumber(1000, 9999);
+
+    // Configure email options
+    const emailOptions = {
+      service: "Gmail",
+      user: process.env.EMAIL_ADDRESS,
+      pass: process.env.EMAIL_PASS,
+      from: process.env.EMAIL_ADDRESS,
+      to: user.email,
+      subject: "Account verification",
+      html: `
+        <html lang="en">
+          <body>
+            <p>Your verification code is : ${otp}</p>  
+          </body>
+        </html>`
+    };
+
+    await sendEmail(emailOptions);
+
+    return res.status(200).json(otp);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      error: true,
+      message: "Erreur interne du serveur",
+    });
+  }
+};
+
+function generateRandomNumber(min, max) {
+  return Math.floor(Math.random() * (max - min + 1) + min);
+}
+
 module.exports = {
   login,
   logout,
   resetPasswordRequest,
   resetPasswordVerification,
   refreshAccessToken,
-  resetPassByAdmin
+  resetPassByAdmin,
+  checkIsFirstLogin,
+  sendSignInVerification,
 };
