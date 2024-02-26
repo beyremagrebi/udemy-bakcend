@@ -19,24 +19,31 @@ const eventSchema = new mongoose.Schema({
         required: true,
         default: "not-imported-image.png"
     },
-    isForFree: Boolean,
+    isForFree: {
+        type: Boolean,
+        default : true
+    },
     status: {
-        type: String,
-        enum: ['ongoing', 'cancelled', 'reschceduled']
+        type: Boolean,
+        default: true,
     },
     startingDate: {
         type: Date, 
-        default: Date.toString(),
+        default: new Date(),
         required: true,
+    },
+    startingHour: {
+        type: Date, 
+        default: new Date()
     },
     endingDate: {
         type: Date, 
-        default: Date.now(),
+        default : new Date()
     },
     attendanceMode: {
         type: String,
         enum: ['Sur site', 'Virtuel']
-    }, // onsite / remote
+    }, 
     venue: {
         type: String,
         required: true
@@ -53,6 +60,7 @@ const eventSchema = new mongoose.Schema({
             'Hebdomadaire'
         ]
     },
+    reuccurenceEndDate: Date,
     category: {
         type: String,
         enum: [
@@ -67,6 +75,7 @@ const eventSchema = new mongoose.Schema({
             'Autre'
         ]
     },
+    coOrganizers: [String],
     organizer: { type: Schema.Types.ObjectId, ref: 'User' },                                                                                     
     attendees: [{ type: Schema.Types.ObjectId, ref: 'User' }]
 }, { versionKey: false });
