@@ -10,13 +10,13 @@ const UserRefreshToken = require("../models/UserRefreshToken.js");
 const generateTokens = require("../utils/generateTokens.js");
 const verifyRefreshToken = require("../utils/verifyRefreshToken.js");
 const { sendEmail } = require("../utils/email-sender.js");
-const { userValidator } = require("../utils/inputValidators.js");
 const { passwordRegEx } = require("../utils/regular-expressions.js");
 const Facility = require("../models/Facility.js");
+const Licence = require("../models/Licence.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
-const login = async (req, res, next) => {
+const login = async (req, res) => {
   // https://dev.to/cyberwolves/jwt-authentication-with-access-tokens-refresh-tokens-in-node-js-5aa9
 
   const { email, password } = req.body;
@@ -65,15 +65,19 @@ const login = async (req, res, next) => {
     //     etat: existingUser.etat
     //   })
     // }
-    const facilityInfo = await Facility.findById(existingUser.facility,{ name:true,type:true, enterpriseId: true, scholarityConfigId: true});
+    const facilityInfo = await Facility.findById(existingUser.facility, { name: true, type: true, enterpriseId: true, scholarityConfigId: true });
     existingUser._doc.facilityInfo = facilityInfo;
-    const enterpriseInfo = existingUser.role !== "commercial" && await Enterprise.findById(( existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true, invoicesConfigId: true });
-    
+    const enterpriseInfo = existingUser.role !== "commercial" && await Enterprise.findById((existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true, invoicesConfigId: true });
+
     existingUser._doc.enterpriseInfo = enterpriseInfo;
 
     //find the user.ownedFacilities and add it to the user object
     const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true, scholarityConfigId: true });
     existingUser._doc.ownedFacilities = ownedFacilities;
+    if (existingUser.role === "company-admin" || existingUser.role === "admin" || existingUser.role === "editor") {
+      const licenceInfo = await Licence.findOne({ enterpriseId: existingUser.enterprise });
+      existingUser._doc.licenceInfo = licenceInfo;
+    }
 
     const { accessToken, refreshToken } = await generateTokens(existingUser);
 
@@ -85,7 +89,6 @@ const login = async (req, res, next) => {
       etat: existingUser.etat,
     });
   } catch (error) {
-    console.log(error);
     return res.status(500).json({
       error: true,
       message: "Erreur interne du serveur",
@@ -94,7 +97,7 @@ const login = async (req, res, next) => {
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------------DELETE /api/logout
-const logout = async (req, res, next) => {
+const logout = async (req, res) => {
   const refreshToken =
     req.headers["authorization"] && req.headers["authorization"].split(" ")[1];
   if (!refreshToken) {
@@ -109,13 +112,11 @@ const logout = async (req, res, next) => {
     if (!(await UserRefreshToken.findOne({ refreshToken }))) {
       return res.status(400).json({ message: "user already logged out" });
     }
-    const userId = UserRefreshToken.userId;
 
     await UserRefreshToken.findOneAndDelete({ refreshToken });
 
     return res.status(200).json({ message: "logged out sucessfully" });
   } catch (error) {
-    console.log(error.message);
     return res.status(500).json({
       message: "Erreur interne du serveur",
     });
@@ -123,7 +124,7 @@ const logout = async (req, res, next) => {
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------------GET /api/refresh-token
-const refreshAccessToken = (req, res, next) => {
+const refreshAccessToken = (req, res) => {
   // get a new access token endpoint
   try {
     const refreshToken = req.headers["authorization"] && req.headers["authorization"].split(" ")[1];
@@ -166,9 +167,13 @@ const refreshAccessToken = (req, res, next) => {
         existingUser._doc.facilityInfo = facilityInfo;
         const enterpriseInfo = await Enterprise.findById((existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true, invoicesConfigId: true });
         //find the user.ownedFacilities and add it to the user object
-        const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true , scholarityConfigId: true});
+        const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true, scholarityConfigId: true });
         existingUser._doc.ownedFacilities = ownedFacilities;
-        
+        if (existingUser.role === "company-admin" || existingUser.role === "admin" || existingUser.role === "editor") {
+          const licence = await Licence.findOne({ enterpriseId: existingUser.enterprise });
+          existingUser._doc.licenceInfo = licence;
+        }
+
         const newPayload = { ...existingUser.toObject(), enterpriseInfo, facilityInfo, ownedFacilities };
         const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
           expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || "15m"),
@@ -180,11 +185,9 @@ const refreshAccessToken = (req, res, next) => {
         });
       })
       .catch((error) => {
-        console.log(error);
-        res.status(400).json({message: error.message});
+        res.status(400).json({ message: error.message });
       });
   } catch (error) {
-    console.log(error.message);
     return res.status(500).json({
       error: true,
       message: "Erreur interne du serveur",
@@ -193,22 +196,22 @@ const refreshAccessToken = (req, res, next) => {
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------------PATCH /api/reset-password-by-admin
-const resetPassByAdmin = async (req, res, next) => {
-  
+const resetPassByAdmin = async (req, res) => {
+
   try {
-    
+
     // TODO: authorization part (is this admin user with his role encoded in the jwt have the right to change the password of the user with the given id ? )
     // guad implementation...
-    
+
     const userId = req.params["userId"];
 
-    if(!mongoose.isValidObjectId(userId)) {
-      return res.status(400).json({message: `invalid user id ${userId}`});
+    if (!mongoose.isValidObjectId(userId)) {
+      return res.status(400).json({ message: `invalid user id ${userId}` });
     }
 
     const user = await User.findById(userId);
-    if(!user) {
-      return res.status(400).json({message: `invalid user id ${userId}`});
+    if (!user) {
+      return res.status(400).json({ message: `invalid user id ${userId}` });
     }
 
     // guard: the new password validity check
@@ -222,7 +225,6 @@ const resetPassByAdmin = async (req, res, next) => {
     res.status(200).json({ message: "password reset sucessfully." });
 
   } catch (error) {
-    console.log(error.message);
     res.status(500).json({
       message: "Erreur interne du serveur",
     });
@@ -231,8 +233,8 @@ const resetPassByAdmin = async (req, res, next) => {
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password
-const resetPasswordRequest = async (req, res, next) => {
-  
+const resetPasswordRequest = async (req, res) => {
+
   try {
     const { email } = req.body;
     const user = await User.findOne({ email });
@@ -268,7 +270,6 @@ const resetPasswordRequest = async (req, res, next) => {
       message: "password reset link sent to your email account",
     });
   } catch (error) {
-    console.log(error.message);
     res.status(500).json({
       message: "Erreur interne du serveur",
     });
@@ -276,17 +277,16 @@ const resetPasswordRequest = async (req, res, next) => {
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password/:userId/:token
-const resetPasswordVerification = async (req, res, next) => {
+const resetPasswordVerification = async (req, res) => {
   // reset user password verification
   try {
     // check if the comming userId is valid as a MongoDB ObjectId
     if (!mongoose.isValidObjectId(req.params["userId"])) {
-      console.log("invalid userId: ", req.params["userId"]);
       return res.status(400).json({ message: "lien invalide" });
     }
 
     const user = await User.findById(req.params.userId);
-    
+
     // guard: no user found with the provided user id
     if (!user) {
       return res.status(400).json({ message: "lien invalide" });
@@ -312,7 +312,6 @@ const resetPasswordVerification = async (req, res, next) => {
     await token.deleteOne(); // delete the token document in the database
     res.status(200).json({ message: "password reset sucessfully." });
   } catch (error) {
-    console.log(error.message);
     res.status(500).json({
       message: "An error occured",
     });

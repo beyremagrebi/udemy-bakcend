@@ -118,7 +118,7 @@ router.put("/password/:id", updateUserPassword);
 router.put("/create-password/:activation_Token",resetPasswordVerification)
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
-router.delete("/facilities/:facilityId/users/:userId", deleteUser); //changed
+router.delete("/facilities/:facilityId/users/:userId",verifyToken, deleteUser); //changed
 
 router.delete("/user/:userId", deletCommercial);
 

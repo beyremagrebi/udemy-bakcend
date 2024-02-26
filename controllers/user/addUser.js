@@ -12,6 +12,7 @@ const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const Facility = require("../../models/Facility");
 const Licence = require('../../models/Licence');
+const { checkForTheRemainingUsers } = require("./userHelper");
 //-----------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 /**
  * Adds a new responsable user to the system.
@@ -93,6 +94,11 @@ exports.addResponsable = async (req, res) => {
       deleteFiles(filesPaths)
       return res.status(404).json({ message: "facility not found" })
     }
+    const isHaveStorage = await checkForTheRemainingUsers(facilityExist.enterpriseId);
+    if (!isHaveStorage) {
+      deleteFiles(filesPaths)
+      return res.status(400).json({ message: "You have reached the maximum number of users" });
+    }
 
     const code = uuidv4();
 
@@ -168,17 +174,10 @@ exports.addResponsable = async (req, res) => {
       </html>`,
     };
 
-    transporter.sendMail(responsableMailOptions, (error, info) => {
-      if (error) {
-        console.error("Error sending email to the responsible user:", error);
-      } else {
-        console.log("Email sent to the responsible user:", info.response);
-      }
-    });
+    await transporter.sendMail(responsableMailOptions);
     // If responsible type is B2C or B2B and students were provided, create student users
     if (responsableType === "B2C" || responsableType === "B2B") {
       const students = JSON.parse(req.body.students);
-      console.log("blabla", files['student.files']);
       if (!students || students.length === 0) {
         cacheUpdate("DELETE", [{ key: savedResponsable.email }]);
         await savedResponsable.deleteOne();
@@ -274,13 +273,7 @@ exports.addResponsable = async (req, res) => {
             </html>`,
           };
 
-          transporter.sendMail(studentMailOptions, (error, info) => {
-            if (error) {
-              console.error("Error sending email to student user:", error);
-            } else {
-              console.log("Email sent to student user:", info.response);
-            }
-          });
+          await transporter.sendMail(studentMailOptions);
         });
         // Add the created responsible and student users to the enterprise's users array
         facilityExist.users.push(savedResponsable, ...savedStudentUsers);
@@ -294,7 +287,6 @@ exports.addResponsable = async (req, res) => {
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
-    console.log(error);
   }
 };
 //----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
@@ -382,7 +374,6 @@ exports.addOneUser = async (req, res) => {
       return res.status(400).json(response);
     }
     const isUserValid = userValidatorDefinedValues(undefined, firstName, lastName, email);
-    console.log(isUserValid)
     if (!isUserValid) {
       deleteFiles(filesPaths);
       return res.status(400).json({ message: "Invalid inputs" })
@@ -393,6 +384,11 @@ exports.addOneUser = async (req, res) => {
     if (role !== "commercial" && !facility) {
       deleteFiles(filesPaths);
       return res.status(404).json({ message: "Facility not found" });
+    }
+    const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise });
+    if(licence && licence.remainingUser === 0) {
+      deleteFiles(filesPaths);
+      return res.status(400).json({ message: "Vous avez atteint le nombre maximum d'utilisateurs" });
     }
 
 
@@ -503,9 +499,8 @@ exports.addOneUser = async (req, res) => {
         { $push: { instructors: savedUser._id } }
       );
     }
-    
+
     // decrement the remainingUser counter field in the enterprise licence by one
-    const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise});
     if (licence) {
       licence.remainingUser -= 1;
       await licence.save();
@@ -514,7 +509,6 @@ exports.addOneUser = async (req, res) => {
     res.status(201).json({ data: savedUser });
   } catch (error) {
     deleteFiles(filesPaths);
-    console.log(error)
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
@@ -574,7 +568,11 @@ exports.addStudentInSpeceficResponsable = async (req, res) => {
     }
 
     // decrement the remainingUser counter field in the enterprise licence by one
-    const licence = await Licence.findOne({ enterpriseId: req.user.enterprise });
+    const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise });
+    if(licence && licence.remainingUser === 0) {
+      deleteFiles(filesPaths);
+      return res.status(400).json({ message: "Vous avez atteint le nombre maximum d'utilisateurs" });
+    }
 
     const studentObjects = [];
 
@@ -587,7 +585,6 @@ exports.addStudentInSpeceficResponsable = async (req, res) => {
         studentsFiles = ownedFiles;
       }
       const { firstName, lastName, email } = student;
-      console.log(index, student);
       // Generate a new hashed password and plain password for the student
       const { plainPassword } = generatePasswordHashed(8, 50);
 
@@ -664,13 +661,7 @@ exports.addStudentInSpeceficResponsable = async (req, res) => {
           </html>`,
       };
 
-      transporter.sendMail(studentMailOptions, (error, info) => {
-        if (error) {
-          console.error("Error sending email to student user:", error);
-        } else {
-          console.log("Email sent to student user:", info.response);
-        }
-      });
+      await transporter.sendMail(studentMailOptions)
     }
     facility.users.push(
       ...savedStudents.map((student) => student._id)
@@ -788,7 +779,11 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
       deleteFiles(filesPaths);
       return res.status(404).json({ message: "The facility does not exist" });
     }
-
+    const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise });
+    if(licence && licence.remainingUser === 0) {
+      deleteFiles(filesPaths);
+      return res.status(400).json({ message: "Vous avez atteint le nombre maximum d'utilisateurs" });
+    }
     // Create new student user object
     const newUser = {
       ...req.body,
@@ -851,7 +846,6 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
     await responsable.save();
 
     // decrement the remainingUser counter field in the enterprise licence by one
-    const licence = await Licence.findOne({ enterpriseId: userLogged.enterprise });
     if (licence) {
       licence.remainingUser -= 1;
       await licence.save();
@@ -862,9 +856,6 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
   } catch (error) {
     // delete the files
     deleteFiles(filesPaths);
-
-    // log the error
-    console.log(error);
 
     // return a 500 internal server error with a message
     res.status(400).json({ message: "Internal Server Error" });
