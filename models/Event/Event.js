@@ -28,17 +28,16 @@ const eventSchema = new mongoose.Schema({
         default: true,
     },
     startingDate: {
-        type: Date, 
-        default: new Date(),
-        required: true,
+        type: String, 
     },
     startingHour: {
-        type: Date, 
-        default: new Date()
+        type: String, 
     },
     endingDate: {
-        type: Date, 
-        default : new Date()
+        type: String, 
+    },
+    endindHour: {
+        type: String
     },
     attendanceMode: {
         type: String,
@@ -56,11 +55,11 @@ const eventSchema = new mongoose.Schema({
         type: String, 
         enum: [
             'Jamais',
-            'Quotidien',
-            'Hebdomadaire'
+            'Personnalisé'
         ]
     },
     reuccurenceEndDate: Date,
+    
     category: {
         type: String,
         enum: [
