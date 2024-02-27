@@ -210,8 +210,34 @@
 				{
 					"name": "getStudentsByClasse",
 					"request": {
+
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWNlMmZmNjU4M2UyNzI1MzA5ZmE5MWQiLCJmaXJzdE5hbWUiOiJnaGF5ZXRoIiwibGFzdE5hbWUiOiJoaGhoaGhoaCIsImdlbmRlciI6ImhvbW1lIiwiZW1haWwiOiJnaGF5ZXRoQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2NjQ2NTQ1NDU0NTQiLCJzZWNvbmRhcnlQaG9uZU51bWJlciI6IiIsImFkZHJlc3MiOiIiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIiLCJjb21tZW50IjoiIiwiZW50ZXJwcmlzZSI6IjY1Y2UyZmY1NTgzZTI3MjUzMDlmYTkxYiIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwic2l0ZVdlYiI6IiIsImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiIiwiY2l0eSI6IiIsImNpbiI6IiIsInBhc3NlcG9ydCI6IiIsImJhbmsiOiIiLCJjbnNzTnVtYmVyIjoiIiwiZmlyc3RMb2dpbiI6MSwicmliIjoiIiwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkyMyIsIm5hbWUiOiJkZmdmaGciLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkyNSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0xNVQxNTozODozMC4yMzNaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0yNlQxNDoyMjoxMS4yMjlaIiwiY2xhc3NlIjpudWxsLCJmYWNpbGl0eUluZm8iOm51bGwsImxpY2VuY2VJbmZvIjp7Il9pZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkyMSIsImFjdGl2ZVBlcmlvZHMiOlt7InN0YXJ0QXQiOjE3MDgwMTE1MTAsImVuZEF0IjoxNzIzNTYzNTEwfV0sInJlbWFpbmluZ0RhdGFTaXplTWIiOjUxMjAsInJlbWFpbmluZ1VzZXIiOjEwMCwic3VwcG9ydCI6ZmFsc2UsImVudGVycHJpc2VJZCI6IjY1Y2UyZmY1NTgzZTI3MjUzMDlmYTkxYiIsImhpc3RvcnkiOltdLCJjcmVhdGVkQXQiOiIyMDI0LTAyLTE1VDE1OjM4OjMwLjU1N1oiLCJ1cGRhdGVkQXQiOiIyMDI0LTAyLTE1VDE1OjM4OjMwLjU1N1oiLCJfX3YiOjB9LCJlbnRlcnByaXNlSW5mbyI6eyJfaWQiOiI2NWNlMmZmNTU4M2UyNzI1MzA5ZmE5MWIiLCJuYW1lIjoiYmF5cmVtICB0b2lsZXR0ZSIsImxvZ29VcmwiOiJkZWZhdWx0LWVudGVycHJpc2UtaWNvbi5qcGciLCJ0eXBlIjpbXSwiaW52b2ljZXNDb25maWdJZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkxZiJ9LCJpYXQiOjE3MDkwMjg1NzcsImV4cCI6MTcwOTAyOTQ3N30.DDluarx2853H0XN4fCgHRp0AQk0_CFqSuW0DtrhkwUc",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
-						"header": []
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/faculty/classes/65dda43e9fcbdfe14ef17d41/students",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"faculty",
+								"classes",
+								"65dda43e9fcbdfe14ef17d41",
+								"students"
+							]
+						}
+
+
 					},
 					"response": []
 				}
