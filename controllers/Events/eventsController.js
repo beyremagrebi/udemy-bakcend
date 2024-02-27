@@ -66,10 +66,25 @@ const addEvent = async(req, res) => {
     try{
         const user  = req.user; 
         const userId = user._id;
+        
+        // Formatting Start Date / Hour
+        const startingDate = new Date(req.body.startingDate);
+        const yearMonthDay = startingDate.toISOString().split('T')[0];
+        const hoursMinutes = startingDate.toISOString().split('T')[1].slice(0, 5);
+
+        // Formatting End Date / Hour
+        const endingDate = new Date(req.body.endingDate);
+        const endingYearMonthDay = endingDate.toISOString().split('T')[0];
+        const endingHoursMinutes = endingDate.toISOString().split('T')[1].slice(0, 5);
+
         const createdEvent = await Event.create({
             ...req.body,
             organizer: userId,
             image: req.file.filename,
+            startingDate: yearMonthDay,
+            startingHour: hoursMinutes,
+            endingDate: endingYearMonthDay,
+            endindHour: endingHoursMinutes
         },);
         const usr = await User.findById(userId);
         usr.events.push(createdEvent._id);
@@ -159,12 +174,10 @@ const getEventByCatgory = async(req, res) => {
  */
 const getPastEvents = async(req, res) => {
     try{
-        const currentDate = new Date().toISOString();
+        const currentDate = new Date().toISOString().split('T')[0];
         const oldEvents = await Event.find({startingDate: { $lt: currentDate} });
-        console.log(`OLD EVENTS === ${oldEvents}`);
         res.status(200).json({old: oldEvents})
     }catch(err){
-        console.log(err)
         res.status(500).json({ message: err.message })
     }
 }
@@ -180,11 +193,9 @@ const getPastEvents = async(req, res) => {
  */
 const getUpCommingEvents = async(req, res) => { 
     try{
-        const currentDate = new Date();
+        const currentDate = new Date().toISOString().split('T')[0];
         const newEvents = await Event.find({startingDate: { $gt: currentDate} });
-        // console.log(`NEW EVENTS === ${newEvents}`);
         res.status(200).json({new: newEvents})
-
     }catch(err){
         res.status(500).json({ error: err.message});
     }
