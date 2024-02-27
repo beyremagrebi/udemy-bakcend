@@ -10,7 +10,6 @@ const generatePasswordHashed = require("../../utils/generatePassword.js");
 const { enterpriseValidator } = require('../../utils/inputValidators.js');
 const { deleteFiles } = require("../../utils/fileUtils.js");
 const { cacheUpdate, cacheHas } = require("../cacheController.js");
-const { sendEmail } = require("../../utils/email-sender.js");
 const { emailRegEx, userNameRegEx } = require("../../utils/regular-expressions.js");
 const Facility = require('../../models/Facility.js');
 const ScholarityConfigModels = require('../../models/scholarity/ScholarityConfig.js');
@@ -41,7 +40,6 @@ module.exports = async (req, res) => {
     delete company.files;
     delete companyAdmin.imageUrl;
     delete companyAdmin.files;
-    console.log(files);
     for (const key in files) {
       filesPaths[key] = (files[key]).map(file => file.path);
     }
@@ -79,7 +77,7 @@ module.exports = async (req, res) => {
 
     
     // create the company admin user
-    const { hashedPassword, plainPassword } = await generatePasswordHashed(8, 50);
+    const { hashedPassword } = await generatePasswordHashed(8, 50);
     enterpriseAdmin = new User({
       ...companyAdmin,
       enterprise: newEnterprise._id,
@@ -118,7 +116,6 @@ module.exports = async (req, res) => {
           users:[enterpriseAdmin._id]
         });
         const facilityResult = await newFacility.save();
-        console.log(facilityResult)
 
         facilities.push(facilityResult)
         if (facilityResult.type === 'faculty') {
@@ -205,12 +202,11 @@ module.exports = async (req, res) => {
     });
 
   } catch (error) {
-    console.log(error);
     // clean up ...
     deleteFiles(filesPaths);
     // delete the enterprise files folder in files...
     fs.rm(path.resolve('files', `enterprise-${newEnterprise._id}`), { recursive: true }, (err) => {
-      if (err) console.log(error)
+      if (err) throw err;
     });
     
     if (newEnterprise !== undefined) await newEnterprise.deleteOne();

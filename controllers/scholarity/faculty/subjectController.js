@@ -41,7 +41,7 @@ module.exports = {
       for (const subject of subjects) {
         // Checking for duplicate subject names and codes
         const isDublicated = comparerSansEspacesEtCases(subject.code, otherSubjectsCode);
-        if (isDublicated) return res.status(400).json({ message: `Le code du matiere existe deja : ${subject.code}` });
+        if (isDublicated) return res.status(400).json({ message: `Le code de la matière "${subject.code}" existe dejà, merci de saisir un autre code !` });
         const _module = await _Module.findById(subject.module);
         if (!_module) return res.status(404).json({ message: "Module not found" });
 
@@ -142,7 +142,7 @@ module.exports = {
           return sub.code;
         }
       }));
-      if (isDublicateSubjectCodes) return res.status(400).json({ message: `Le code de la matiere existe deja : ${req.body.code}` });
+      if (isDublicateSubjectCodes) return res.status(400).json({ message: `Le code de la matière "${req.body.code}" existe dejà, merci de saisir un autre code !`});
       // Update subject details
       subject.name = req.body.name;
       subject.code = req.body.code;

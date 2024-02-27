@@ -40,8 +40,8 @@ module.exports = {
       // Iterate through provided modules
       for (const mod of modules) {
         // Check for duplicate module codes
-        const isDublicated = comparerSansEspacesEtCases(mod.code,otherModulesCode);
-        if(isDublicated) return res.status(400).json({ message: `Le code du module existe deja : ${mod.code}` });
+        const isDublicated = comparerSansEspacesEtCases(mod.code, otherModulesCode);
+        if (isDublicated) return res.status(400).json({ message: `Le code du module "${mod.code}" existe dejà, merci de saisir un autre code !` });
         // Find associated sousPeriode
         const sousPeriode = await SousPeriode.findById(mod.sousPeriode);
         if (!sousPeriode) {
@@ -162,12 +162,12 @@ module.exports = {
       if (req.body.code && req.body.code === "") return res.status(400).json({ message: "The code is required" });
 
       const allModules = await _Module.find({ scholarityConfigId: _module.scholarityConfigId });
-      const isDublicateModuleCodes = comparerSansEspacesEtCases(req.body.code,allModules.map((mod) => {
-        if(mod._id.toString() !== id) {
+      const isDublicateModuleCodes = comparerSansEspacesEtCases(req.body.code, allModules.map((mod) => {
+        if (mod._id.toString() !== id) {
           return mod.code;
         }
       }));
-      if (isDublicateModuleCodes) return res.status(400).json({ message: `Le code de module est deja etulise : ${req.body.code}` });
+      if (isDublicateModuleCodes) return res.status(400).json({ message: `Le code du module "${req.body.code}" existe dejà, merci de saisir un autre code !` });
 
       // Update module name
       _module.name = req.body.name;

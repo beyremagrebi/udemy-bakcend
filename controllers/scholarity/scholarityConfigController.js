@@ -71,6 +71,13 @@ module.exports = {
                                     { path: "sousPeriodes", select: "name" }
                                 ]
                             },
+                            {
+                                path: "tronc",
+                                select: "name sousPeriodes",
+                                populate: [
+                                    { path: "sousPeriodes", select: "name" }
+                                ]
+                            },
                             //poulate niveau
                             {
                                 path: "niveau",
@@ -89,6 +96,7 @@ module.exports = {
                     select: "name",
                     populate: [
                         { path: "specialities", select: "name" },
+                        { path: "troncs", select: "name" },
                     ]
                 });
             }

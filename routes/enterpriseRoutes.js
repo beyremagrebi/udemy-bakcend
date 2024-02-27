@@ -1,8 +1,6 @@
 const express = require("express");
 const router = express.Router();
 const { addEnterprise, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById } = require("../controllers/enterprise");
-
-const { addEnterprises, addEnterprisesWithCompanyAdmin, addPostInEnterprise } = require('../controllers/enterpriseControllers.js');
 const { upload } = require("../utils/multer.js");
 const verifyToken = require("../middlewares/guardAuth.js");
 
