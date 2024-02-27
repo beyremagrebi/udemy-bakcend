@@ -272,7 +272,25 @@ module.exports = {
       res.status(200).json({ message: "Classe is deleted successfully" });
     } catch (error) {
       console.log(error); // Logging any errors that occur
-      res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+
+  async getStudentsByClasse(req, res) {
+    const { id } = req.params; // Extracting class ID from request parameters
+    try {
+      // Finding the class by its ID
+      const classe = await Classe.findById(id).populate('students');
+      if (!classe) return res.status(404).json({ message: "Classe non trouvée" }); 
+
+      // Extracting students from the class
+      const students = classe.students;
+
+      // Sending students associated with the class as a response
+      res.status(200).json({ students });
+    } catch (error) {
+      console.log(error); // Logging any errors that occur
+      res.status(500).json({ message: "Internal Server Error" }); 
     }
   },
 }
