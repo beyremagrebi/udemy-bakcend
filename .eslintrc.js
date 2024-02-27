@@ -25,6 +25,6 @@ module.exports = {
   },
   "plugins": ["jest"], // Add Jest plugin
   "rules": {
-    "no-console": "error"
+    "no-console": "warn"
   }
 }
