@@ -23,6 +23,7 @@ const eventSchema = new mongoose.Schema({
         type: Boolean,
         default : true
     },
+    price: String,
     status: {
         type: Boolean,
         default: true,
