@@ -57,14 +57,17 @@ module.exports = {
         //update the formation and departement
 
         await Promise.all(formationsToUpadate.map(async (formation) => {
-          formation.filieres.push(...savedFilieres.map((filiere) => filiere._id));
+          const formationFilieres = savedFilieres.filter(filiere => filiere.formation.equals(formation._id));
+          formation.filieres.push(...formationFilieres.map(filiere => filiere._id));
           await formation.save();
         }));
+        
         await Promise.all(departementsToUpadate.map(async (departement) => {
-          departement.filieres.push(...savedFilieres.map((filiere) => filiere._id));
+          const departementFilieres = savedFilieres.filter(filiere => filiere.departement.equals(departement._id));
+          departement.filieres.push(...departementFilieres.map(filiere => filiere._id));
           await departement.save();
-        }
-        ));
+        }));
+        
         //generate levels for each filiere
         await Promise.all(savedFilieres.map(async (filiere) => {
           const levels = await GenerateLevelsByFiliereId(filiere._id);
