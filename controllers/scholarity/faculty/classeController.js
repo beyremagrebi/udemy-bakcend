@@ -1,3 +1,4 @@
+const Facility = require("../../../models/Facility");
 const User = require("../../../models/User");
 const { UniversityScholarityConfig } = require("../../../models/scholarity/ScholarityConfig");
 const Classe = require("../../../models/scholarity/faculty/Classe");
@@ -31,7 +32,10 @@ module.exports = {
   
         // Checking if the class name already exists for the given scholarityConfigId
         if (existingClasseName.has(classe.name.toLowerCase())) return res.status(400).json({ message: `Le nom de la classe "${classe.name}" existe déjà, merci de saisir un autre nom !` });
-  
+        if (classe.groupNumber && (classe.groupNumber < 1 || classe.groupNumber > 10)) {
+          return res.status(400).json({ message: "Le nombre de groupes doit être compris entre 1 et 10 " });
+        }
+        
         // Retrieving periode data for the class
         const periode = await Periode.findById(classe.periode);
         if (!periode) return res.status(404).json({ message: "Periode not found" }); // Handling if periode is not found
@@ -58,7 +62,8 @@ module.exports = {
           abilityMaximum: classe.abilityMaximum,
           scholarityConfigId: scholarityConfigId,
           periode: periode._id,
-          students: students.length > 0 ? students.map(std => std._id) : []
+          students: students.length > 0 ? students.map(std => std._id) : [],
+          groupNumber:classe.groupNumber
         });
   
         // Adding the new class to the array for insertion
@@ -153,6 +158,17 @@ module.exports = {
 
       // Updating class properties based on request body
       classe.abilityMaximum = req.body.abilityMaximum || classe.abilityMaximum;
+      
+      // Checking if groupNumber is provided and within the range of 1 to 10
+      if (req.body.groupNumber !== undefined && (req.body.groupNumber < 1 || req.body.groupNumber > 10)) {
+         return res.status(400).json({ message: "Le nombre de groupes doit être compris entre 1 et 10 " });
+      }
+
+      // Updating groupNumber if provided
+      classe.groupNumber = req.body.groupNumber !== undefined ? req.body.groupNumber : classe.groupNumber;
+
+   
+
       classe.name = req.body.name;
 
       // Updating parcour if provided and different from the current parcour
@@ -283,21 +299,86 @@ module.exports = {
     }
   },
 
-  async getStudentsByClasse(req, res) {
-    const { id } = req.params; // Extracting class ID from request parameters
-    try {
+
+
+async  getStudentsByClasse(req, res) {
+  const { id } = req.params; // Extracting class ID from request parameters
+  try {
       // Finding the class by its ID
       const classe = await Classe.findById(id).populate('students');
       if (!classe) return res.status(404).json({ message: "Classe non trouvée" }); 
 
       // Extracting students from the class
-      const students = classe.students;
+      let students = classe.students;
 
-      // Sending students associated with the class as a response
-      res.status(200).json({ students });
-    } catch (error) {
+      // Sorting students alphabetically by first name
+      students.sort((a, b) => a.lastName.localeCompare(b.lastName));
+
+      // If group number is 1, return all students in one array
+      if (classe.groupNumber === 1) {
+          return res.status(200).json({ students});
+      } else if (classe.groupNumber >= 2 && classe.groupNumber <= 10) {
+          // Calculate the number of students per group and the number of leftover students
+          const studentsPerGroup = Math.floor(students.length / classe.groupNumber);
+          const leftoverStudents = students.length % classe.groupNumber;
+
+          // Grouping students by their group numbers
+          const groupedStudents = [];
+          let startIndex = 0;
+          for (let i = 0; i < classe.groupNumber; i++) {
+              let groupSize = studentsPerGroup;
+              // Distribute leftover students among the first groups
+              if (i < leftoverStudents) groupSize++;
+              const group = students.slice(startIndex, startIndex + groupSize);
+              groupedStudents.push(group);
+              startIndex += groupSize;
+          }
+          return res.status(200).json({ students,groupedStudents });
+      } else {
+          return res.status(400).json({ message: "Le nombre de groupes doit être compris entre 1 et 10" });
+      }
+  } catch (error) {
       console.log(error); // Logging any errors that occur
       res.status(500).json({ message: "Internal Server Error" }); 
+  }
+},
+
+async getStudentsWithoutClasse (req, res)  {
+  // get the users have status enAttente
+
+  const facilityId = req.params.facilityId;
+  const role = "student"; // Assuming the role value is passed in the query parameter
+
+  try {
+    // Use the Enterprise model to find an enterprise by ID and populate its user data
+    const facility = await Facility.findById(facilityId).populate(
+      "users"
+    );
+    // console.log(enterprise);
+    if (!facility || !facility.users) {
+      // if enterprise or users not found
+      return res.status(404).json({ message: "Facility or users not found" });
     }
-  },
+    // Filter the enterprise's users array to include only those with a matching role
+    const data = facility.users.filter((user) => {
+      if (user.role === role && !user.classe) {
+        // Test the user's role against the regular expression, returning true if it matches
+        return true;
+      }
+      // If the user has no role or etat, exclude them from the results
+      return false;
+    });
+    // If the user search is successful, send a 200 response with a JSON body containing the found users
+    res.status(200).json(data);
+  } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+}
+
+
+
+
 }
