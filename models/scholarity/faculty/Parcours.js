@@ -12,7 +12,9 @@ const parcoursSchema = new mongoose.Schema({
   niveau: { type: mongoose.Types.ObjectId, ref: "LevelAndFiliere" },
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
   modules: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
-  classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseFaculty" }]
+  classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseFaculty" }],
+  users: [{ type: mongoose.Types.ObjectId, ref: "User" }]
+
 },
   { timestamps: true }
 );
@@ -27,6 +29,27 @@ parcoursSchema.pre("deleteOne", { document: true, query: false }, async function
   await mongoose.model("Module").deleteMany({_id: { $in: this.modules} });
   await mongoose.model("ClasseFaculty").deleteMany({_id: { $in: this.classes}});
   next();
+});
+
+
+parcoursSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
+  try {
+    const User = mongoose.model("User");
+    // Find all users that reference this parcours in their 'parcour' field
+    const users = await User.find({ parcour: this._id });
+
+    // Remove the reference to the parcours from the 'parcour' field in each user document
+    await Promise.all(
+      users.map(async (user) => {
+        user.parcour = undefined;
+        await user.save();
+      })
+    );
+
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 parcoursSchema.pre("deleteMany", { document: false, query: true }, async function (next) {
   try {
