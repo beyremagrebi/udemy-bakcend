@@ -3277,7 +3277,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{LOCAL}}/api/events",
+							"raw": "{{LOCAL}}/api/events/",
 							"host": [
 								"{{LOCAL}}"
 							],
@@ -3287,7 +3287,10 @@
 							]
 						}
 					},
-					"response": []
+					"response": [{
+						"200": "Success",
+						"500": "Internal Server Error"
+					}]
 				},
 				{
 					"name": "GetOneEvent",
@@ -3295,18 +3298,24 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{LOCAL}}/api/events/65d35a10435a0346b2a9ba69",
+							"raw": "{{LOCAL}}/api/events/event/:id",
 							"host": [
 								"{{LOCAL}}"
 							],
 							"path": [
 								"api",
 								"events",
-								"65d35a10435a0346b2a9ba69"
+								"event",
+								":id"
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"200": "Sucess",
+							"500": "Internal Server Error"
+						}
+					]
 				},
 				{
 					"name": "NewEvent",
@@ -3333,22 +3342,28 @@
 							}
 						},
 						"url": {
-							"raw": "{{LOCAL}}/api/events",
+							"raw": "{{LOCAL}}/api/events/create/",
 							"host": [
 								"{{LOCAL}}"
 							],
 							"path": [
 								"api",
-								"events"
+								"events",
+								"create"
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"201": "Success",
+							"500":"Internal Server Error"
+						}
+					]
 				},
 				{
 					"name": "UpdateEvent",
 					"request": {
-						"method": "PUT",
+						"method": "PATCH",
 						"header": [],
 						"body": {
 							"mode": "raw",
@@ -3360,18 +3375,22 @@
 							}
 						},
 						"url": {
-							"raw": "{{LOCAL}}/api/events/65d35a10435a0346b2a9ba69",
+							"raw": "{{LOCAL}}/api/events/update/:id",
 							"host": [
 								"{{LOCAL}}"
 							],
 							"path": [
 								"api",
 								"events",
-								"65d35a10435a0346b2a9ba69"
+								"update",
+								":id"
 							]
 						}
 					},
-					"response": []
+					"response": [{
+						"201": "Success",
+						"500":"Internal Server Error"
+					}]
 				},
 				{
 					"name": "DeleteEvent",
@@ -3379,18 +3398,97 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{LOCAL}}/api/events/65d35a10435a0346b2a9ba69",
+							"raw": "{{LOCAL}}/api/events/delete/:id",
 							"host": [
 								"{{LOCAL}}"
 							],
 							"path": [
 								"api",
 								"events",
-								"65d35a10435a0346b2a9ba69"
+								"delete",
+								":id"
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"200": "Success",
+							"500":"Internal Server Error"
+						}
+					]
+				},
+				{
+					"name": "GetEventsByCategory",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/events/category/:categ",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"events",
+								"category",
+								":categ"
+							]
+						}
+					},
+					"response": [
+						{
+							"200": "Success",
+							"500":"Internal Server Error"
+						}
+					]
+				},
+				{
+					"name": "GetPastEvents",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/events/past-events/",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"events",
+								"past-events"
+							]
+						}
+					},
+					"response": [
+						{
+							"200": "Success",
+							"500":"Internal Server Error"
+						}
+					]
+				},
+				{
+					"name": "GetUpComingEvents",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{LOCAL}}/api/events/upcoming-events/",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"events",
+								"upcoming-events"
+							]
+						}
+					},
+					"response": [
+						{
+							"200": "Success",
+							"500":"Internal Server Error"
+						}
+					]
 				}
 			]
 		}
