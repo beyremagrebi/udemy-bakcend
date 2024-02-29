@@ -7,6 +7,7 @@ const { deleteFiles } = require("../../utils/fileUtils");
 const Facility = require("../../models/Facility");
 const Classe = require("../../models/Classe");
 const Licence = require("../../models/Licence");
+const Parcours = require("../../models/scholarity/faculty/Parcours");
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
 /**
