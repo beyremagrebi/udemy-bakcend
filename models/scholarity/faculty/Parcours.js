@@ -23,7 +23,11 @@ parcoursSchema.pre("deleteOne", { document: true, query: false }, async function
   await mongoose.model("specialityFaculty").updateOne({ _id: this.speciality }, { $pull: { parcours: this._id } });
   await mongoose.model("troncFaculty").updateOne({ _id: this.tronc }, { $pull: { parcours: this._id } });
   await mongoose.model("LevelAndFiliere").updateOne({ _id: this.niveau }, { $pull: { parcours: this._id } });
-  await mongoose.model("User").updateMany({ _id: { $in: this.users } }, { $pull: { parcour: this._id  } });
+
+    // Update User documents to remove the reference to this parcours
+    await mongoose.model("User").updateMany({ parcour: this._id }, { $set: { parcour: null } });
+/*   // Update User documents to remove the reference to this parcours
+  await mongoose.model("User").updateMany({ parcour: this._id }, { $unset: { parcour: 1 } }); */
   /**
    * Delete-Cascade Modules and Classes
   */
