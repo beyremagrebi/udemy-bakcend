@@ -34,6 +34,11 @@ const deleteUser = catchAsyncError(async (req, res) => {
       const updatedClasse = await Classe.findByIdAndUpdate(user.classe, { $pull: { students: userId } });
       updatedClasse && await updatedClasse.save();
     }
+     // Find the parcours document where the user is listed and remove the user from the users array
+     await Parcours.updateMany(
+      { users: userId },
+      { $pull: { users: userId } }
+    );
     await deletedUserFunction(userId);
     const licence = await Licence.findOne({ enterpriseId: req.user.enterprise });
     if (licence) {

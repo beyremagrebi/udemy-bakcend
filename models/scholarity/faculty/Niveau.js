@@ -4,7 +4,7 @@ const { UniversityScholarityConfig } = require('../ScholarityConfig');
 
 // todo get all populate  departement and domaines
 const levelAndFiliereSchema  = new mongoose.Schema({
-    name: { type: String, required:true, maxlength:50 },
+    name: { type: String, required:true, maxlength:100 },
     code: { type: String, unique: true, default: uuidv4},
     filiere : { type: mongoose.Schema.Types.ObjectId, ref: 'Filiere' },
     level : { type: Number },
