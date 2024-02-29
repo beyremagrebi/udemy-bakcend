@@ -23,6 +23,7 @@ parcoursSchema.pre("deleteOne", { document: true, query: false }, async function
   await mongoose.model("specialityFaculty").updateOne({ _id: this.speciality }, { $pull: { parcours: this._id } });
   await mongoose.model("troncFaculty").updateOne({ _id: this.tronc }, { $pull: { parcours: this._id } });
   await mongoose.model("LevelAndFiliere").updateOne({ _id: this.niveau }, { $pull: { parcours: this._id } });
+  await mongoose.model("User").updateMany({ _id: { $in: this.users } }, { $pull: { parcour: this._id  } });
   /**
    * Delete-Cascade Modules and Classes
   */
@@ -32,25 +33,6 @@ parcoursSchema.pre("deleteOne", { document: true, query: false }, async function
 });
 
 
-parcoursSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
-  try {
-    const User = mongoose.model("User");
-    // Find all users that reference this parcours in their 'parcour' field
-    const users = await User.find({ parcour: this._id });
-
-    // Remove the reference to the parcours from the 'parcour' field in each user document
-    await Promise.all(
-      users.map(async (user) => {
-        user.parcour = undefined;
-        await user.save();
-      })
-    );
-
-    next();
-  } catch (error) {
-    next(error);
-  }
-});
 parcoursSchema.pre("deleteMany", { document: false, query: true }, async function (next) {
   try {
     const parcours = await this.model.find(this.getQuery());
