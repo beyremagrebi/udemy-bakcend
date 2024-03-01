@@ -8,3 +8,6 @@
 !/uploads/invoice-example.jpg
 /generate-fake/*.json
 /public/static/fonts/*.zip
+
+# Intellij
+.idea
