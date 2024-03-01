@@ -11,12 +11,9 @@ const { deleteFiles } = require("../../utils/fileUtils");
 const Facility = require("../../models/Facility");
 const Licence = require("../../models/Licence");
 const { checkForTheRemainingUsers } = require("./userHelper");
-<<<<<<< HEAD
 const fs = require('fs');
 
-=======
 const Parcours = require("../../models/scholarity/faculty/Parcours");
->>>>>>> 9644987650a52fe7c670bfca213564528ea76294
 //-----------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 /**
  * Adds a new responsable user to the system.
@@ -408,13 +405,7 @@ exports.addOneUser = async (req, res) => {
       deleteFiles(filesPaths);
       return res.status(404).json({ message: "Facility not found" });
     }
-<<<<<<< HEAD
     const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise });
-=======
-    const licence = await Licence.findOne({
-      enterpriseId: req.user?.enterprise,
-    });
->>>>>>> 9644987650a52fe7c670bfca213564528ea76294
     if (licence && licence.remainingUser === 0) {
       deleteFiles(filesPaths);
       return res
@@ -652,13 +643,7 @@ exports.addStudentInSpeceficResponsable = async (req, res) => {
     }
 
     // decrement the remainingUser counter field in the enterprise licence by one
-<<<<<<< HEAD
     const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise });
-=======
-    const licence = await Licence.findOne({
-      enterpriseId: req.user?.enterprise,
-    });
->>>>>>> 9644987650a52fe7c670bfca213564528ea76294
     if (licence && licence.remainingUser === 0) {
       deleteFiles(filesPaths);
       return res
@@ -900,13 +885,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
       deleteFiles(filesPaths);
       return res.status(404).json({ message: "The facility does not exist" });
     }
-<<<<<<< HEAD
     const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise });
-=======
-    const licence = await Licence.findOne({
-      enterpriseId: req.user?.enterprise,
-    });
->>>>>>> 9644987650a52fe7c670bfca213564528ea76294
     if (licence && licence.remainingUser === 0) {
       deleteFiles(filesPaths);
       return res
