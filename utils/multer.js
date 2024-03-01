@@ -45,18 +45,6 @@ const storage = multer.diskStorage({
   },
 });
 
-const userDocumentStorage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, path.join(__dirname, "../uploads/user-documents"));
-  },
-  filename: function (req, file, cb) {
-    const uniqueSuffix = Date.now() + "_" + Math.round(Math.random() * 1e9); // 1e9 = 1_000_000_000
-    const originalName = file.originalname;
-    const fileExtension = path.extname(originalName);
-    const filename = path.basename(originalName, fileExtension);
-    cb(null, filename + "-" + uniqueSuffix + fileExtension);
-  },
-});
 
 /**
  * Filters the uploaded file to only accept image and video types
@@ -83,7 +71,6 @@ const fileFilter = (req, file, cb) => { console.log("multer middleware file filt
 };
 
 exports.upload = multer({ storage: storage, fileFilter: fileFilter });
-exports.userDocumentUpload = multer({storage: userDocumentStorage, fileFilter: fileFilter});
 /*
   limits: {
     fileSize: 5 * 1024 * 1024, // 5MB limit (in bytes)
