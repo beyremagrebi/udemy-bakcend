@@ -104,9 +104,12 @@ app.use("/world-countries-and-cities", (req, res) => {
 app.use("/common-currency", (req, res) => {
   res.status(200).json(require("./utils/Common-Currency.json"))
 })
+
 app.use(authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
 app.use(entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
 app.use(userRoutes); //----------------------------------------------------------------------- USER ROUTES
+
+app.use('documents', require("./routes/userDocumentRoutes"));
 
 app.use(salleRoute); //----------------------------------------------------------------------- SALLE ROUTES (CLASSEROM)
 
@@ -161,6 +164,8 @@ app.use("/faculty", classeFacultyRoutes);
 app.use(scholarityConfigRoutes);
 
 app.use("/", filesRoutes);
+
+app.use("/statistics", require("./routes/statisticsRoutes"));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 

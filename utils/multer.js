@@ -1,6 +1,14 @@
 const multer = require("multer");
 const path = require("path");
+const fs = require('fs');
 const { deleteFile, getVideoDuration } = require("./fileUtils");
+
+const uploadFolder = path.join(__dirname, "../uploads/user-documents");
+
+// Ensure destination folder exists, if not create it
+if (!fs.existsSync(uploadFolder)) {
+  fs.mkdirSync(uploadFolder, { recursive: true });
+}
 
 const storage = multer.diskStorage({
   // Set the destination for the uploaded file
@@ -36,6 +44,20 @@ const storage = multer.diskStorage({
     cb(null, filename + "-" + uniqueSuffix + fileExtension);
   },
 });
+
+const userDocumentStorage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, path.join(__dirname, "../uploads/user-documents"));
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + "_" + Math.round(Math.random() * 1e9); // 1e9 = 1_000_000_000
+    const originalName = file.originalname;
+    const fileExtension = path.extname(originalName);
+    const filename = path.basename(originalName, fileExtension);
+    cb(null, filename + "-" + uniqueSuffix + fileExtension);
+  },
+});
+
 /**
  * Filters the uploaded file to only accept image and video types
  * @author Aziz guennichi
@@ -56,11 +78,13 @@ const fileFilter = (req, file, cb) => { console.log("multer middleware file filt
   ) {
     cb(null, true);
   } else {
-    cb(new Error("Invalid file type"), false);
+    cb(new Error("Invalid file type " + file.mimetype), false);
   }
 };
+
 exports.upload = multer({ storage: storage, fileFilter: fileFilter });
-/* 
+exports.userDocumentUpload = multer({storage: userDocumentStorage, fileFilter: fileFilter});
+/*
   limits: {
     fileSize: 5 * 1024 * 1024, // 5MB limit (in bytes)
   },

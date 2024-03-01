@@ -10,6 +10,7 @@ const {
     resetPassByAdmin,
     checkIsFirstLogin,
     sendSignInVerification,
+    setPasswordAndLogin,
 } = require('../controllers/authController.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
@@ -33,5 +34,7 @@ router.post('/reset-password/:userId/:token', resetPasswordVerification);
 router.post('/check-is-first-login', checkIsFirstLogin);
 
 router.post('/send-sign-in-verification-otp', sendSignInVerification);
+
+router.post('/set-password-and-login', setPasswordAndLogin);
 
 module.exports = router;
