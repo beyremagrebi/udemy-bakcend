@@ -388,12 +388,9 @@ exports.getStudentsWithResponsableAndWithout = async (req, res) => {
     const facility = await Facility.findById(facilityId).populate([
       {
         path:"users",
-        populate:[{
+        populate:{
           path:"responsable"
-        },{
-          path: "parcour",
-          populate: [{ path: "niveau" }],
-        },]
+        }
       }
     ]);
 
