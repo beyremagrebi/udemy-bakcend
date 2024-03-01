@@ -2,7 +2,6 @@ const path = require("path");
 const User = require("../../models/User");
 const { cacheUpdate } = require("../cacheController");
 const catchAsyncError = require("../../middlewares/catchAsyncError");
-const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const Facility = require("../../models/Facility");
 const Classe = require("../../models/Classe");
@@ -23,8 +22,9 @@ const deleteUser = catchAsyncError(async (req, res) => {
   const userId = req.params.userId;
   const { facilityId } = req.params;
   try {
-    if (!mongoose.isValidObjectId(facilityId)) {
-      return res.status(404).json({ message: "Enterprise not found" });
+    const facility = await Facility.findById(facilityId);
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" });
     }
     const user = await User.findById(userId);
     if (!user) {
@@ -59,19 +59,50 @@ const deleteUser = catchAsyncError(async (req, res) => {
   }
 });
 
+/**
+ * Deletes a user and associated files from the system.
+ * If the user belongs to a facility, associated files within the facility directory are also deleted.
+ * Finally, updates cache to reflect the deletion of the user.
+ * @author Med Aziz Guennichi
+ * @param {string} userId - The ID of the user to be deleted.
+ * @returns {Promise<void>} - A promise indicating the completion of the deletion process.
+ */
 const deletedUserFunction = async (userId) => {
-  const user = await User.findById(userId);
+  // Find the user by ID and populate associated facility data
+  const user = await User.findById(userId).populate("facility");
+
+  // Throw an error if the user does not exist
   if (!user) {
     throw new Error("User not found");
   }
+
+  // Construct an array of file paths associated with the user
   const userFilePaths = [user.imageUrl, ...user.files].map((filename) =>
     path.resolve("uploads", filename)
   );
+
+  // If the user is associated with a facility, construct file paths within the facility directory
+  if (user.facility) {
+    const userEnterpriseFilesPaths = [...user.files].map((filename) =>
+      path.resolve("files", `enterprise-${user.facility.enterpriseId}`, filename)
+    );
+    const userEnterpriseImage = path.resolve("files", `enterprise-${user.facility.enterpriseId}`, 'images', user.imageUrl);
+    
+    // Delete files within the facility directory
+    deleteFiles(userEnterpriseFilesPaths);
+    deleteFiles(userEnterpriseImage);
+  }
+
+  // Delete user files
   deleteFiles(userFilePaths);
+
+  // Delete the user from the database
   await user.deleteOne();
 
+  // Update cache to reflect the deletion of the user
   cacheUpdate("DELETE", [{ key: user.email }]);
 };
+
 const deletCommercial = async (req, res) => {
   const { userId } = req.params;
   try {

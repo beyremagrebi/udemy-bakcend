@@ -13,6 +13,8 @@ const { deleteFiles } = require("../../utils/fileUtils");
 const Facility = require("../../models/Facility");
 const Licence = require('../../models/Licence');
 const { checkForTheRemainingUsers } = require("./userHelper");
+const fs = require('fs');
+
 //-----------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 /**
  * Adds a new responsable user to the system.
@@ -386,7 +388,7 @@ exports.addOneUser = async (req, res) => {
       return res.status(404).json({ message: "Facility not found" });
     }
     const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise });
-    if(licence && licence.remainingUser === 0) {
+    if (licence && licence.remainingUser === 0) {
       deleteFiles(filesPaths);
       return res.status(400).json({ message: "Vous avez atteint le nombre maximum d'utilisateurs" });
     }
@@ -505,7 +507,21 @@ exports.addOneUser = async (req, res) => {
       licence.remainingUser -= 1;
       await licence.save();
     }
-
+    if (facility) {
+      const filesCategories = { images: [savedUser.imageUrl], otherFiles: [...savedUser.files] };
+      for (const key in filesCategories) {
+        const fileNames = filesCategories[key];
+        if (key === 'images') {
+          for (const fileName of fileNames) {
+            fs.copyFileSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${facility.enterpriseId}`, 'images', fileName));
+          }
+        } else {
+          for (const fileName of fileNames) {
+            fs.copyFileSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${facility.enterpriseId}`, fileName));
+          }
+        }
+      }
+    }
     res.status(201).json({ data: savedUser });
   } catch (error) {
     deleteFiles(filesPaths);
@@ -569,7 +585,7 @@ exports.addStudentInSpeceficResponsable = async (req, res) => {
 
     // decrement the remainingUser counter field in the enterprise licence by one
     const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise });
-    if(licence && licence.remainingUser === 0) {
+    if (licence && licence.remainingUser === 0) {
       deleteFiles(filesPaths);
       return res.status(400).json({ message: "Vous avez atteint le nombre maximum d'utilisateurs" });
     }
@@ -780,7 +796,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
       return res.status(404).json({ message: "The facility does not exist" });
     }
     const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise });
-    if(licence && licence.remainingUser === 0) {
+    if (licence && licence.remainingUser === 0) {
       deleteFiles(filesPaths);
       return res.status(400).json({ message: "Vous avez atteint le nombre maximum d'utilisateurs" });
     }

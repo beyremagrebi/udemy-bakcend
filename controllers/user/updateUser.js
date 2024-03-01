@@ -7,6 +7,7 @@ const { userValidatorDefinedValues } = require("../../utils/inputValidators");
 const catchAsyncError = require("../../middlewares/catchAsyncError");
 const { deleteFiles } = require("../../utils/fileUtils");
 const jwt = require("jsonwebtoken")
+const fs = require('fs');
 
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 /**
@@ -85,13 +86,7 @@ exports.changeStatusUser = async (req, res) => {
             </body>
           </html>`,
       };
-      transporter.sendMail(sendMail, (error, info) => {
-        if (error) {
-          console.error("Error sending email to student user:", error);
-        } else {
-          console.log("Email sent to student user:", info.response);
-        }
-      });
+      await transporter.sendMail(sendMail);
     } else if (user.etat === "desactive") {
       user.etat = "active";
       await user.save();
@@ -108,13 +103,7 @@ exports.changeStatusUser = async (req, res) => {
             </body>
           </html>`,
       };
-      transporter.sendMail(sendMail, (error, info) => {
-        if (error) {
-          console.error("Error sending email to student user:", error);
-        } else {
-          console.log("Email sent to student user:", info.response);
-        }
-      });
+      await transporter.sendMail(sendMail);
     }
     res.status(200).json(user);
   } catch (error) {
@@ -145,7 +134,7 @@ exports.updateUser = catchAsyncError(async (req, res) => {
     //   // If the enterprise is not found
     //   return res.status(404).json({ message: "Enterprise not found" });
     // }
-    const user = await User.findById(userId);
+    const user = await User.findById(userId).populate("facility");
     if (!user) {
       // If the user is not found
       return res.status(404).json({ message: "User not found " });
@@ -153,9 +142,9 @@ exports.updateUser = catchAsyncError(async (req, res) => {
     const filesToDelete = JSON.parse(req.body.filesToDelete || "[]");
 
     const imageUrlToDelete = updates["imageUrlToDelete"];
-    console.log(imageUrlToDelete);
     if (imageUrlToDelete) {
       deleteFiles(path.resolve("uploads", imageUrlToDelete));
+      user.facility && deleteFiles('files', `enterprise-${user.facility.enterpriseId}`, 'images', imageUrlToDelete);
       user.imageUrl = "default-avatar-icon.jpg";
       await user.save();
     }
@@ -164,17 +153,18 @@ exports.updateUser = catchAsyncError(async (req, res) => {
       user.files.pull(filename);
       await user.save();
     }
-    deleteFiles(
-      filesToDelete.map((filename) => path.resolve("uploads", filename))
-    );
+    deleteFiles(filesToDelete.map((filename) => path.resolve("uploads", filename)));
+    user.facility && deleteFiles(filesToDelete.map((filename) => path.resolve("files", `enterprise-${user.facility.enterpriseId}`, filename)));
     if (files && files.imageUrl) {
       user.imageUrl = files.imageUrl && files.imageUrl[0].filename;
       await user.save();
+      user.facility && fs.copyFileSync(path.resolve('uploads', files.imageUrl[0].filename), path.resolve('files', `enterprise-${user.facility.enterpriseId}`, 'images', files.imageUrl[0].filename));
     }
     // Check if files were uploaded
     if (files && files.files) {
       files["files"].forEach((file) => {
         user.files.push(file.filename);
+        user.facility && fs.copyFileSync(path.resolve('uploads', file.filename), path.resolve('files', `enterprise-${user.facility.enterpriseId}`, file.filename));
       });
       // Handle any additional operations related to the uploaded files
       // For example, resizing the images or performing any required processing
@@ -226,7 +216,6 @@ exports.updateUser = catchAsyncError(async (req, res) => {
     // Return the updated user
     res.status(200).json({ message: "User updated successfully", user });
   } catch (error) {
-    console.log(error)
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res
       .status(500)
@@ -282,14 +271,13 @@ exports.updateStudentResponsable = async (req, res) => {
       oldResponsable.responsableFor.pull(user._id);
       await oldResponsable.save();
     }
-    await user.updateOne({$unset:{responsableType:1}});
+    await user.updateOne({ $unset: { responsableType: 1 } });
     newResponsable.responsableFor.push(user._id);
     await newResponsable.save();
     user.responsable = newResponsable._id;
     await user.save();
-    res.status(200).json({message:"Student is updated successfully"});
+    res.status(200).json({ message: "Student is updated successfully" });
   } catch (error) {
-    console.log(error);
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
@@ -309,7 +297,6 @@ exports.removeResponsableFromUser = async (req, res) => {
     await user.save();
     res.status(200).json({ message: "Student updated successfully" });
   } catch (error) {
-    console.log(error);
     res.status(500).json({ message: "Internal Server error" })
   }
 }
