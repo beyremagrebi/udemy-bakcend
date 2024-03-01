@@ -5,6 +5,8 @@ const { v4: uuidv4 } = require('uuid');
 const sousPeriodeSchema  = new mongoose.Schema({
     name: { type: String, required:true, maxlength:50 },
     code: { type: String, unique: true, default: uuidv4},
+    start: { type: String },
+    end: { type: String },
     specialities : [{ type: mongoose.Schema.Types.ObjectId, ref: 'specialityFaculty' }],
     troncs : [{ type: mongoose.Schema.Types.ObjectId, ref: 'troncFaculty' }],
     scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },

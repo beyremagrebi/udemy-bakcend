@@ -1,0 +1,189 @@
+{
+	"info": {
+		"_postman_id": "259a3ff2-b829-46bf-810a-640671aedeb5",
+		"name": "Sous Periodes Collection",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "9298269",
+		"_collection_link": "https://warped-meteor-99209.postman.co/workspace/859d84bf-6436-4cc7-aecd-f281fc521edc/collection/9298269-259a3ff2-b829-46bf-810a-640671aedeb5?action=share&source=collection_link&creator=9298269"
+	},
+	"item": [
+		{
+			"name": "Sous Periodes",
+			"item": [
+				{
+					"name": "Add sous periode",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWNlMmZmNjU4M2UyNzI1MzA5ZmE5MWQiLCJmaXJzdE5hbWUiOiJnaGF5ZXRoIiwibGFzdE5hbWUiOiJoaGhoaGhoaCIsImdlbmRlciI6ImhvbW1lIiwiZW1haWwiOiJnaGF5ZXRoQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2NjQ2NTQ1NDU0NTQiLCJzZWNvbmRhcnlQaG9uZU51bWJlciI6IiIsImFkZHJlc3MiOiIiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIiLCJjb21tZW50IjoiIiwiZW50ZXJwcmlzZSI6IjY1Y2UyZmY1NTgzZTI3MjUzMDlmYTkxYiIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwic2l0ZVdlYiI6IiIsImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiIiwiY2l0eSI6IiIsImNpbiI6IiIsInBhc3NlcG9ydCI6IiIsImJhbmsiOiIiLCJjbnNzTnVtYmVyIjoiIiwiZmlyc3RMb2dpbiI6MSwicmliIjoiIiwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkyMyIsIm5hbWUiOiJkZmdmaGciLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkyNSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0xNVQxNTozODozMC4yMzNaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0yOVQxNDoxOTo1Ni42OTNaIiwiX192IjoxLCJjbGFzc2UiOm51bGwsImZhY2lsaXR5SW5mbyI6bnVsbCwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjVjZTJmZjU1ODNlMjcyNTMwOWZhOTFiIiwibmFtZSI6ImJheXJlbSAgdG9pbGV0dGUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWNlMmZmNjU4M2UyNzI1MzA5ZmE5MWYifSwibGljZW5jZUluZm8iOnsiX2lkIjoiNjVjZTJmZjY1ODNlMjcyNTMwOWZhOTIxIiwiYWN0aXZlUGVyaW9kcyI6W3sic3RhcnRBdCI6MTcwODAxMTUxMCwiZW5kQXQiOjE3MjM1NjM1MTB9XSwicmVtYWluaW5nRGF0YVNpemVNYiI6NTEyMCwicmVtYWluaW5nVXNlciI6OTgsInN1cHBvcnQiOmZhbHNlLCJlbnRlcnByaXNlSWQiOiI2NWNlMmZmNTU4M2UyNzI1MzA5ZmE5MWIiLCJoaXN0b3J5IjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0xNVQxNTozODozMC41NTdaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0yOVQxNDoyODo0NC4wODNaIiwiX192IjowfSwiaWF0IjoxNzA5MjIyMTc3LCJleHAiOjE3MDkyMjMwNzd9.EGMEfrGe3re4BZQDl9TEtNPM_E0Ew_kEBEY8LzqCUFQ",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "[\r\n    {\r\n        \"name\" : \"S3\",\r\n        \"start\":\"05/10\",\r\n        \"end\":\"01/12\"\r\n    }\r\n]",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{LOCAL}}/api/faculty/create-sp?scholarityConfigId=65ce2ff6583e2725309fa925",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"faculty",
+								"create-sp"
+							],
+							"query": [
+								{
+									"key": "scholarityConfigId",
+									"value": "65ce2ff6583e2725309fa925"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get all sous periodes",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWNlMmZmNjU4M2UyNzI1MzA5ZmE5MWQiLCJmaXJzdE5hbWUiOiJnaGF5ZXRoIiwibGFzdE5hbWUiOiJoaGhoaGhoaCIsImdlbmRlciI6ImhvbW1lIiwiZW1haWwiOiJnaGF5ZXRoQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2NjQ2NTQ1NDU0NTQiLCJzZWNvbmRhcnlQaG9uZU51bWJlciI6IiIsImFkZHJlc3MiOiIiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIiLCJjb21tZW50IjoiIiwiZW50ZXJwcmlzZSI6IjY1Y2UyZmY1NTgzZTI3MjUzMDlmYTkxYiIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwic2l0ZVdlYiI6IiIsImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiIiwiY2l0eSI6IiIsImNpbiI6IiIsInBhc3NlcG9ydCI6IiIsImJhbmsiOiIiLCJjbnNzTnVtYmVyIjoiIiwiZmlyc3RMb2dpbiI6MSwicmliIjoiIiwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkyMyIsIm5hbWUiOiJkZmdmaGciLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkyNSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0xNVQxNTozODozMC4yMzNaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0yOVQxNDoxOTo1Ni42OTNaIiwiX192IjoxLCJjbGFzc2UiOm51bGwsImZhY2lsaXR5SW5mbyI6bnVsbCwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjVjZTJmZjU1ODNlMjcyNTMwOWZhOTFiIiwibmFtZSI6ImJheXJlbSAgdG9pbGV0dGUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWNlMmZmNjU4M2UyNzI1MzA5ZmE5MWYifSwibGljZW5jZUluZm8iOnsiX2lkIjoiNjVjZTJmZjY1ODNlMjcyNTMwOWZhOTIxIiwiYWN0aXZlUGVyaW9kcyI6W3sic3RhcnRBdCI6MTcwODAxMTUxMCwiZW5kQXQiOjE3MjM1NjM1MTB9XSwicmVtYWluaW5nRGF0YVNpemVNYiI6NTEyMCwicmVtYWluaW5nVXNlciI6OTgsInN1cHBvcnQiOmZhbHNlLCJlbnRlcnByaXNlSWQiOiI2NWNlMmZmNTU4M2UyNzI1MzA5ZmE5MWIiLCJoaXN0b3J5IjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0xNVQxNTozODozMC41NTdaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0yOVQxNDoyODo0NC4wODNaIiwiX192IjowfSwiaWF0IjoxNzA5MjIzODY5LCJleHAiOjE3MDkyMjQ3Njl9.X40NlWjIKn9YfAlGnm3AQdxog0w6Kdi81wqPCCU-gHA",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/faculty/all-sp/65ce2ff6583e2725309fa925",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"faculty",
+								"all-sp",
+								"65ce2ff6583e2725309fa925"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get one sous periode",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWNlMmZmNjU4M2UyNzI1MzA5ZmE5MWQiLCJmaXJzdE5hbWUiOiJnaGF5ZXRoIiwibGFzdE5hbWUiOiJoaGhoaGhoaCIsImdlbmRlciI6ImhvbW1lIiwiZW1haWwiOiJnaGF5ZXRoQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2NjQ2NTQ1NDU0NTQiLCJzZWNvbmRhcnlQaG9uZU51bWJlciI6IiIsImFkZHJlc3MiOiIiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIiLCJjb21tZW50IjoiIiwiZW50ZXJwcmlzZSI6IjY1Y2UyZmY1NTgzZTI3MjUzMDlmYTkxYiIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwic2l0ZVdlYiI6IiIsImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiIiwiY2l0eSI6IiIsImNpbiI6IiIsInBhc3NlcG9ydCI6IiIsImJhbmsiOiIiLCJjbnNzTnVtYmVyIjoiIiwiZmlyc3RMb2dpbiI6MSwicmliIjoiIiwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkyMyIsIm5hbWUiOiJkZmdmaGciLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkyNSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0xNVQxNTozODozMC4yMzNaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0yOVQxNDoxOTo1Ni42OTNaIiwiX192IjoxLCJjbGFzc2UiOm51bGwsImZhY2lsaXR5SW5mbyI6bnVsbCwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjVjZTJmZjU1ODNlMjcyNTMwOWZhOTFiIiwibmFtZSI6ImJheXJlbSAgdG9pbGV0dGUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWNlMmZmNjU4M2UyNzI1MzA5ZmE5MWYifSwibGljZW5jZUluZm8iOnsiX2lkIjoiNjVjZTJmZjY1ODNlMjcyNTMwOWZhOTIxIiwiYWN0aXZlUGVyaW9kcyI6W3sic3RhcnRBdCI6MTcwODAxMTUxMCwiZW5kQXQiOjE3MjM1NjM1MTB9XSwicmVtYWluaW5nRGF0YVNpemVNYiI6NTEyMCwicmVtYWluaW5nVXNlciI6OTgsInN1cHBvcnQiOmZhbHNlLCJlbnRlcnByaXNlSWQiOiI2NWNlMmZmNTU4M2UyNzI1MzA5ZmE5MWIiLCJoaXN0b3J5IjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0xNVQxNTozODozMC41NTdaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0yOVQxNDoyODo0NC4wODNaIiwiX192IjowfSwiaWF0IjoxNzA5MjIyMTc3LCJleHAiOjE3MDkyMjMwNzd9.EGMEfrGe3re4BZQDl9TEtNPM_E0Ew_kEBEY8LzqCUFQ",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/faculty/get-one-sp/65e0a96418f5f496aa128f55",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"faculty",
+								"get-one-sp",
+								"65e0a96418f5f496aa128f55"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "delete sous periode",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWNlMmZmNjU4M2UyNzI1MzA5ZmE5MWQiLCJmaXJzdE5hbWUiOiJnaGF5ZXRoIiwibGFzdE5hbWUiOiJoaGhoaGhoaCIsImdlbmRlciI6ImhvbW1lIiwiZW1haWwiOiJnaGF5ZXRoQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2NjQ2NTQ1NDU0NTQiLCJzZWNvbmRhcnlQaG9uZU51bWJlciI6IiIsImFkZHJlc3MiOiIiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIiLCJjb21tZW50IjoiIiwiZW50ZXJwcmlzZSI6IjY1Y2UyZmY1NTgzZTI3MjUzMDlmYTkxYiIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwic2l0ZVdlYiI6IiIsImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiIiwiY2l0eSI6IiIsImNpbiI6IiIsInBhc3NlcG9ydCI6IiIsImJhbmsiOiIiLCJjbnNzTnVtYmVyIjoiIiwiZmlyc3RMb2dpbiI6MSwicmliIjoiIiwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkyMyIsIm5hbWUiOiJkZmdmaGciLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkyNSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0xNVQxNTozODozMC4yMzNaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0yOVQxNDoxOTo1Ni42OTNaIiwiX192IjoxLCJjbGFzc2UiOm51bGwsImZhY2lsaXR5SW5mbyI6bnVsbCwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjVjZTJmZjU1ODNlMjcyNTMwOWZhOTFiIiwibmFtZSI6ImJheXJlbSAgdG9pbGV0dGUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWNlMmZmNjU4M2UyNzI1MzA5ZmE5MWYifSwibGljZW5jZUluZm8iOnsiX2lkIjoiNjVjZTJmZjY1ODNlMjcyNTMwOWZhOTIxIiwiYWN0aXZlUGVyaW9kcyI6W3sic3RhcnRBdCI6MTcwODAxMTUxMCwiZW5kQXQiOjE3MjM1NjM1MTB9XSwicmVtYWluaW5nRGF0YVNpemVNYiI6NTEyMCwicmVtYWluaW5nVXNlciI6OTgsInN1cHBvcnQiOmZhbHNlLCJlbnRlcnByaXNlSWQiOiI2NWNlMmZmNTU4M2UyNzI1MzA5ZmE5MWIiLCJoaXN0b3J5IjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0xNVQxNTozODozMC41NTdaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0yOVQxNDoyODo0NC4wODNaIiwiX192IjowfSwiaWF0IjoxNzA5MjIzODY5LCJleHAiOjE3MDkyMjQ3Njl9.X40NlWjIKn9YfAlGnm3AQdxog0w6Kdi81wqPCCU-gHA",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{LOCAL}}/api/faculty/delete-sp/65e0a96418f5f496aa128f55",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"faculty",
+								"delete-sp",
+								"65e0a96418f5f496aa128f55"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Sous periode",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2NWNlMmZmNjU4M2UyNzI1MzA5ZmE5MWQiLCJmaXJzdE5hbWUiOiJnaGF5ZXRoIiwibGFzdE5hbWUiOiJoaGhoaGhoaCIsImdlbmRlciI6ImhvbW1lIiwiZW1haWwiOiJnaGF5ZXRoQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2NjQ2NTQ1NDU0NTQiLCJzZWNvbmRhcnlQaG9uZU51bWJlciI6IiIsImFkZHJlc3MiOiIiLCJpbWFnZVVybCI6ImRlZmF1bHQtYXZhdGFyLWljb24uanBnIiwib2NjdXBhdGlvbiI6IiIsInppcENvZGUiOiIiLCJjb21tZW50IjoiIiwiZW50ZXJwcmlzZSI6IjY1Y2UyZmY1NTgzZTI3MjUzMDlmYTkxYiIsInJvbGUiOiJjb21wYW55LWFkbWluIiwidHlwZSI6W10sInJlc3BvbnNhYmxlRm9yIjpbXSwic2l0ZVdlYiI6IiIsImV0YXQiOiJhY3RpdmUiLCJjb3VudHJ5IjoiIiwiY2l0eSI6IiIsImNpbiI6IiIsInBhc3NlcG9ydCI6IiIsImJhbmsiOiIiLCJjbnNzTnVtYmVyIjoiIiwiZmlyc3RMb2dpbiI6MSwicmliIjoiIiwicG9zdHMiOltdLCJsaWtlcyI6W10sImNvbW1lbnRzIjpbXSwiZnJpZW5kcyI6W10sImNsYXNzZXMiOltdLCJzdWJqZWN0cyI6W10sImFkZGVkRW50ZXJwcmlzZXMiOltdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkyMyIsIm5hbWUiOiJkZmdmaGciLCJ0eXBlIjoiZmFjdWx0eSIsInNjaG9sYXJpdHlDb25maWdJZCI6IjY1Y2UyZmY2NTgzZTI3MjUzMDlmYTkyNSJ9XSwiZmlsZXMiOltdLCJzZXNzaW9ucyI6W10sImludml0YXRpb25zIjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0xNVQxNTozODozMC4yMzNaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0yOVQxNDoxOTo1Ni42OTNaIiwiX192IjoxLCJjbGFzc2UiOm51bGwsImZhY2lsaXR5SW5mbyI6bnVsbCwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjVjZTJmZjU1ODNlMjcyNTMwOWZhOTFiIiwibmFtZSI6ImJheXJlbSAgdG9pbGV0dGUiLCJsb2dvVXJsIjoiZGVmYXVsdC1lbnRlcnByaXNlLWljb24uanBnIiwidHlwZSI6W10sImludm9pY2VzQ29uZmlnSWQiOiI2NWNlMmZmNjU4M2UyNzI1MzA5ZmE5MWYifSwibGljZW5jZUluZm8iOnsiX2lkIjoiNjVjZTJmZjY1ODNlMjcyNTMwOWZhOTIxIiwiYWN0aXZlUGVyaW9kcyI6W3sic3RhcnRBdCI6MTcwODAxMTUxMCwiZW5kQXQiOjE3MjM1NjM1MTB9XSwicmVtYWluaW5nRGF0YVNpemVNYiI6NTEyMCwicmVtYWluaW5nVXNlciI6OTgsInN1cHBvcnQiOmZhbHNlLCJlbnRlcnByaXNlSWQiOiI2NWNlMmZmNTU4M2UyNzI1MzA5ZmE5MWIiLCJoaXN0b3J5IjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMi0xNVQxNTozODozMC41NTdaIiwidXBkYXRlZEF0IjoiMjAyNC0wMi0yOVQxNDoyODo0NC4wODNaIiwiX192IjowfSwiaWF0IjoxNzA5MjIzODY5LCJleHAiOjE3MDkyMjQ3Njl9.X40NlWjIKn9YfAlGnm3AQdxog0w6Kdi81wqPCCU-gHA",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n        \"name\" : \"S4\",\r\n        \"start\":\"05/10\",\r\n        \"end\":\"02/12\"\r\n        \r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{LOCAL}}/api/faculty/update-sp/65e0a96418f5f496aa128f55",
+							"host": [
+								"{{LOCAL}}"
+							],
+							"path": [
+								"api",
+								"faculty",
+								"update-sp",
+								"65e0a96418f5f496aa128f55"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
