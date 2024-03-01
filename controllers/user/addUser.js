@@ -563,7 +563,7 @@ exports.addOneUser = async (req, res) => {
       licence.remainingUser -= 1;
       await licence.save();
     }
-    if (facility) {
+    if (facility && (req.files.imageUrl || savedUser.files.length > 0)) {
       const filesCategories = { images: [savedUser.imageUrl], otherFiles: [...savedUser.files] };
       for (const key in filesCategories) {
         const fileNames = filesCategories[key];
