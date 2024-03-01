@@ -8,6 +8,7 @@ const catchAsyncError = require("../../middlewares/catchAsyncError");
 const { deleteFiles } = require("../../utils/fileUtils");
 const jwt = require("jsonwebtoken")
 const fs = require('fs');
+const Parcours = require("../../models/scholarity/faculty/Parcours");
 
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 /**
@@ -139,6 +140,20 @@ exports.updateUser = catchAsyncError(async (req, res) => {
       // If the user is not found
       return res.status(404).json({ message: "User not found " });
     }
+
+     // Extract parcour and cin from updates
+     const { parcour, cin } = updates;
+
+     // Check if parcour and cin are provided
+     if (!parcour) {
+       return res.status(400).json({ message: "Parcour est obligatoire" });
+     }
+     if (!cin) {
+       return res.status(400).json({ message: "CIN est obligatoire" });
+     }
+
+    const oldParcourId = user.parcour; // Store the old parcour ID
+    
     const filesToDelete = JSON.parse(req.body.filesToDelete || "[]");
 
     const imageUrlToDelete = updates["imageUrlToDelete"];
@@ -211,8 +226,24 @@ exports.updateUser = catchAsyncError(async (req, res) => {
     if (validationError) {
       return res.status(400).json({ message: errorMessage });
     }
+
+     // Update the user's parcour and cin
+     user.parcour = parcour;
+     user.cin = cin;
     // Save the user
     await user.save();
+
+    // Update the users array in the old parcour
+    await Parcours.findByIdAndUpdate(
+      oldParcourId,
+      { $pull: { users: userId } }
+    );
+
+    // Update the users array in the new parcour
+    await Parcours.findByIdAndUpdate(
+      parcour,
+      { $addToSet: { users: userId } }
+    );
     // Return the updated user
     res.status(200).json({ message: "User updated successfully", user });
   } catch (error) {

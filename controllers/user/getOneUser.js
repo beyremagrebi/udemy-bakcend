@@ -28,7 +28,14 @@ exports.getOneUser = catchAsyncError(async (req, res) => {
   try {
 
     // Start query to get user by ID
-    let query = User.findById(userId);
+    let query = User.findById(userId).populate([
+      {
+        path:"parcour",
+        populate:[{
+          path:"niveau"
+        }]
+      }
+    ]);
 
     // If posts are to be populated:
     if (populatePosts) {
