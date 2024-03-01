@@ -13,9 +13,12 @@ module.exports = {
       const user = req.user;
       let scholarityConfigId;
 
-      if (user) { // todo check for the user role
+      if (user) {
+        // todo check for the user role
         if (!req.query.scholarityConfigId) {
-          return res.status(400).json({ message: 'scholarityConfigId is required' });
+          return res
+            .status(400)
+            .json({ message: "scholarityConfigId is required" });
         }
         scholarityConfigId = req.query.scholarityConfigId;
       } else {
@@ -23,33 +26,69 @@ module.exports = {
       }
 
       //check if the scholarityConfigId is valid
-      const scholarityConfig = await UniversityScholarityConfig.findById(scholarityConfigId);
+      const scholarityConfig = await UniversityScholarityConfig.findById(
+        scholarityConfigId
+      );
       if (!scholarityConfig) {
-        return res.status(400).json({ message: 'scholarityConfigId is not valid' });
+        return res
+          .status(400)
+          .json({ message: "scholarityConfigId is not valid" });
       }
       const existingSousPeriodeName = new Set(
-        (await SousPeriode.find({ scholarityConfigId })).map((sp) => sp.name.toLowerCase())
+        (await SousPeriode.find({ scholarityConfigId })).map((sp) =>
+          sp.name.toLowerCase()
+        )
       );
-      const otherSousPeriodeNames = (await SousPeriode.find({ scholarityConfigId })).map((sp) => sp.name);
+      const otherSousPeriodeNames = (
+        await SousPeriode.find({ scholarityConfigId })
+      ).map((sp) => sp.name);
       const sousPeriodesToInsert = [];
       for (const sousPeriod of sp) {
-        const isDublicated = comparerSansEspacesEtCases(sousPeriod.name, otherSousPeriodeNames)
+        if (!sousPeriod.start) {
+          return res
+            .status(400)
+            .json({ message: "Date Début est obligatoire" });
+        }
+
+        if (!sousPeriod.end) {
+          return res.status(400).json({ message: "Date Fin est obligatoire" });
+        }
+
+        const isDublicated = comparerSansEspacesEtCases(
+          sousPeriod.name,
+          otherSousPeriodeNames
+        );
         if (isDublicated) {
-          return res.status(400).json({ message: `Le nom du sous periode exist deja :${sousPeriod.name}` });
+          return res
+            .status(400)
+            .json({
+              message: `Le nom du sous periode exist deja :${sousPeriod.name}`,
+            });
         }
         const newSous = new SousPeriode({
           name: sousPeriod.name,
-          scholarityConfigId: scholarityConfigId
+          start: sousPeriod.start,
+          end: sousPeriod.end,
+          scholarityConfigId: scholarityConfigId,
         });
         sousPeriodesToInsert.push(newSous);
         existingSousPeriodeName.add(sousPeriod.name);
       }
-      const savedSousPeriode = await SousPeriode.insertMany(sousPeriodesToInsert);
+      const savedSousPeriode = await SousPeriode.insertMany(
+        sousPeriodesToInsert
+      );
 
       //update the scholarityConfig
-      scholarityConfig.sousPeriodes.push(...savedSousPeriode.map(sousPeriode => sousPeriode._id));
+      scholarityConfig.sousPeriodes.push(
+        ...savedSousPeriode.map((sousPeriode) => sousPeriode._id)
+      );
       await scholarityConfig.save();
-      return res.status(200).json({ message: 'Sous periode created successfully', savedSousPeriode });
+      return res
+        .status(200)
+        .json({
+          message: "Sous periode created successfully",
+          savedSousPeriode,
+        });
     } catch (error) {
       return res.status(500).json({ message: error.message });
     }
@@ -57,7 +96,9 @@ module.exports = {
   async getAllSousPeriodes(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const sousPeriodes = await SousPeriode.find({ scholarityConfigId }).populate("modules");
+      const sousPeriodes = await SousPeriode.find({
+        scholarityConfigId,
+      }).populate("modules");
       res.status(200).json(sousPeriodes);
     } catch (error) {
       console.log(error);
@@ -67,8 +108,11 @@ module.exports = {
   async getOneSousPeriode(req, res) {
     const { sousPeriodeId } = req.params;
     try {
-      const sousPeriode = await SousPeriode.findById(sousPeriodeId).populate("modules");
-      if (!sousPeriode) return res.status(404).json({ message: "Sous periode non trouvé" });
+      const sousPeriode = await SousPeriode.findById(sousPeriodeId).populate(
+        "modules"
+      );
+      if (!sousPeriode)
+        return res.status(404).json({ message: "Sous periode non trouvé" });
       res.status(200).json(sousPeriode);
     } catch (error) {
       console.log(error);
@@ -79,15 +123,38 @@ module.exports = {
     const { id } = req.params;
     try {
       const sousPeriode = await SousPeriode.findById(id);
-      if (!sousPeriode) return res.status(404).json({ message: "Sous Periode not found" });
-      const otherSousPeriodes = await SousPeriode.find({ scholarityConfigId: sousPeriode.scholarityConfigId });
-      const isDublicatSousPeriodeNames = comparerSansEspacesEtCases(req.body.name,otherSousPeriodes.map((sp) => {
-        if(sp._id.toString() !== id) {
-          return sp.name;
-        }
-      }))
-      if (isDublicatSousPeriodeNames) return res.status(400).json({ message: `Le nom du sous periode existant :${req.body.name}` });
+      if (!sousPeriode)
+        return res.status(404).json({ message: "Sous Periode not found" });
+
+      // Check if start is provided
+      if (!req.body.start) {
+        return res.status(400).json({ message: "Date Début est obligatoire" });
+      }
+
+      // Check if start is provided
+      if (!req.body.end) {
+        return res.status(400).json({ message: "Date Fin est obligatoire" });
+      }
+      const otherSousPeriodes = await SousPeriode.find({
+        scholarityConfigId: sousPeriode.scholarityConfigId,
+      });
+      const isDublicatSousPeriodeNames = comparerSansEspacesEtCases(
+        req.body.name,
+        otherSousPeriodes.map((sp) => {
+          if (sp._id.toString() !== id) {
+            return sp.name;
+          }
+        })
+      );
+      if (isDublicatSousPeriodeNames)
+        return res
+          .status(400)
+          .json({
+            message: `Le nom du sous periode existant :${req.body.name}`,
+          });
       sousPeriode.name = req.body.name;
+      sousPeriode.start = req.body.start;
+      sousPeriode.end = req.body.end;
       await sousPeriode.save();
       return res.status(200).json(sousPeriode);
     } catch (error) {
@@ -99,15 +166,18 @@ module.exports = {
     const { id } = req.params;
     try {
       const sousPeriode = await SousPeriode.findById(id);
-      if (!sousPeriode) return res.status(404).json({ message: "Sous periode not found" });
-      const config = await UniversityScholarityConfig.findById(sousPeriode.scholarityConfigId);
+      if (!sousPeriode)
+        return res.status(404).json({ message: "Sous periode not found" });
+      const config = await UniversityScholarityConfig.findById(
+        sousPeriode.scholarityConfigId
+      );
       config && config.sousPeriodes.pull(sousPeriode._id);
-      config && await config.save();
+      config && (await config.save());
       await sousPeriode.deleteOne();
       res.status(200).json({ message: "Sous periode deleted" });
     } catch (error) {
       console.log(error);
       res.status(500).json({ message: "Internale Server Error" });
     }
-  }
-}
+  },
+};
