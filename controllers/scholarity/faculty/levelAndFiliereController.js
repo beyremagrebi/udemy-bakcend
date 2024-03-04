@@ -169,6 +169,32 @@ module.exports = {
       console.log(error);
       res.status(500).json({ message: "Internal server error" });
     }
-  }
+  },
+
+  async  updateLevelWithSousPeriodes(req, res) {
+    const { levelId } = req.params;
+    const { sousPeriodes } = req.body;
+
+    try {
+        // Find the level by ID
+        const level = await LevelAndFiliere.findById(levelId);
+        if (!level) {
+            return res.status(404).json({ message: "Level not found" });
+        }
+
+        // Update the sous périodes for the level
+        level.sousPeriodes = sousPeriodes;
+
+        // Save the updated level
+        await level.save();
+
+        return res.status(200).json({ message: "Level updated successfully", level });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+}
+,
+
 
 };
