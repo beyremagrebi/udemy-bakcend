@@ -55,6 +55,8 @@ const periodFacultyRoutes = require("./routes/scholarity/faculty/periodeRoutes.j
 const classeFacultyRoutes = require("./routes/scholarity/faculty/classeRoutes.js");
 const filesRoutes = require("./routes/filesRoutes.js");
 
+const eventsRoutes = require('./routes/Events/eventsRouter.js');
+
 const app = express();
 
 
@@ -168,6 +170,8 @@ app.use("/", filesRoutes);
 app.use("/statistics", require("./routes/statisticsRoutes"));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
+
+app.use('/events', eventsRoutes);  //------------------- EVENTS ROUTES
 
 const PORT = process.env.PORT;
 mongoose

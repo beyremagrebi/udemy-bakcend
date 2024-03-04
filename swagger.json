@@ -79,6 +79,108 @@
     }
   ],
   "paths": {
+    "/events/":{
+      "get":{
+        "summary": "Get all events",
+        "description": "Get all events",
+        "responses":{
+          "200":{
+            "description": "Success"
+          },
+          "500":{
+            "description": "Internal Server Error"
+          }
+        }
+      }, 
+      "post":{
+        "summary": "Create new event",
+        "description": "Create new events",
+        "responses":{
+          "200":{
+            "description": "Success"
+          },
+          "500":{
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/events/{id}": {
+      "get":{
+        "summary": "Get event detail",
+        "description": "Get event detail",
+        "responses":{
+          "200": {
+            "description": "Success"
+          },
+          "500":{
+            "description": "Internal Server Error"
+          }
+        },
+        "parameters":[ {
+          "in": "path",
+          "name": "id",
+          "schema":{
+            "type": "string"
+          },
+          "required": true,
+          "description": "Event id"
+        }]
+      },
+      "put":{
+        "summary": "Update event ",
+        "description": "Update event",
+        "responses":{
+          "200": {
+            "description": "Success"
+          },
+          "500":{
+            "description": "Internal Server Error"
+          }
+        },
+        "parameters":[ {
+          "in": "path",
+          "name": "id",
+          "schema":{
+            "type": "string"
+          },
+          "required": true,
+          "description": "Event id"
+        }],
+        "requestBody": {
+          "description": "Update event by id",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "$ref": "#/components/schemas/event"
+              }
+            }
+          }
+        }
+      },
+      "delete":{
+        "summary": "Delete event ",
+        "description": "DElete event ",
+        "responses":{
+          "200": {
+            "description": "Success"
+          },
+          "500":{
+            "description": "Internal Server Error"
+          }
+        },
+        "parameters": [{
+          "in": "path",
+          "name": "id",
+          "schema":{
+            "type": "string"
+          },
+          "required": true,
+          "description": "Event id"
+        }]
+      }
+    },
     "/login": {
       "post": {
         "tags": ["Authentification"],
@@ -3463,9 +3565,57 @@
         }
       }
     }
-  },
+  ,
   "components": {
     "schemas": {
+      "event": {
+        "type": "object",
+        "required": [],
+        "propreties": {
+          "name": {
+            "type": "string",
+            "example": "Digital Future"
+          },
+          "startingDate": {
+            "type": "string",
+            "example": "2024-02-21"
+          },
+          "description": {
+            "type": "string",
+            "example": "DFV6"
+          },
+          "attendanceMode": {
+            "type": "string",
+            "example": "DFV6"
+          },
+          "capacity": {
+            "type": "number",
+            "exemple": 300
+          },
+          "image": {
+            "type": "string",
+            "example": "Hello.png"
+          },
+          "isForFree": {
+            "type": "boolean",
+            "exemple": "true"
+          },
+          "status": {
+            "type": "string",
+            "exemple": "ongoing"
+          }
+        },
+        "exemple": {
+          "name": "Digital Future",
+          "startingDate": "2024-02-21",
+          "description": "DFV6",
+          "attendanceMode": "onsite", 
+          "capacity": 300,
+          "image": "code.png",
+          "isForFree": true,
+          "status": "Ongoing"
+        }
+      },
       "login": {
         "required": [],
         "type": "object",
@@ -4297,4 +4447,4 @@
       }
     }
   }
-}
+}}

@@ -113,6 +113,9 @@ const userSchema = new Schema(
     ownedFacilities: [{ type: mongoose.Types.ObjectId, ref: "Facility" }],
     files: [{ type: String }],
     sessions:[{type:mongoose.Types.ObjectId,ref:"Session"}],
+
+    // One User Has Many Events 
+    events: [{ type: Schema.Types.ObjectId, ref: 'Event'}]
   },
   { timestamps: true }
 );
