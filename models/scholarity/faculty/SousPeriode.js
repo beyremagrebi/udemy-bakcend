@@ -12,6 +12,7 @@ const sousPeriodeSchema  = new mongoose.Schema({
     scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
     //module
     modules : [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
+    niveaux: [{ type: mongoose.Schema.Types.ObjectId, ref: 'LevelAndFiliere' }],
 
 });
 sousPeriodeSchema.pre("deleteOne",{document:true,query:false},async function(next){
