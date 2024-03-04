@@ -111,7 +111,7 @@ app.use(authRoutes); //---------------------------------------------------------
 app.use(entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
 app.use(userRoutes); //----------------------------------------------------------------------- USER ROUTES
 
-app.use('documents', require("./routes/userDocumentRoutes"));
+app.use('/documents', require("./routes/userDocumentRoutes"));
 
 app.use(salleRoute); //----------------------------------------------------------------------- SALLE ROUTES (CLASSEROM)
 
