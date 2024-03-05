@@ -79,7 +79,7 @@ module.exports = {
         populate: [
           { path: "departement", populate: [{ path: "domaine" }] }
         ]
-      }).populate("parcours");
+      }).populate("parcours").populate("sousPeriodes");
       res.status(200).json(levels);
     } catch (error) {
       console.log(error);
