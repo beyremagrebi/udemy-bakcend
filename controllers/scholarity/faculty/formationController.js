@@ -35,6 +35,7 @@ module.exports = {
         for (const formation of formations) {
           if (!formation.name || formation.name === "") return res.status(400).json({ message: "The name is required" });
           if (!formation.nbrNiveaux || formation.nbrNiveaux === 0) return res.status(400).json({ message: "Le nombre de nivau is required" });
+          if (!formation.type) return res.status(400).json({ message: "Le type est obligatoire" });
           const isDublicated = comparerSansEspacesEtCases(formation.name, otherFormationsNames);
           if (isDublicated) {
             return res.status(400).json({ message: `Le nom de la formation "${formation.name}" existe dejà, merci de saisir un autre nom !` });
@@ -43,6 +44,7 @@ module.exports = {
           const newFormation = new Formation({
             name: formation.name,
             nbrNiveaux: formation.nbrNiveaux,
+            type: formation.type,
             scholarityConfigId: scholarityConfigId,
           });
 
@@ -112,6 +114,8 @@ module.exports = {
         // if the name is empty return 400 error
         if (req.body.name === "") return res.status(400).json({ message: "Name is required" });
         if (!req.body.nbrNiveaux || req.body.nbrNiveaux === 0) return res.status(400).json({ message: "Nombre de niveau is required" });
+         // Check if the type is empty
+      if (!req.body.type) return res.status(400).json({ message: "Le type est obligatoire" });
         // check if the name already exists
         const otherFormations = await Formation.find({ scholarityConfigId: formation.scholarityConfigId });
         const isDuplicateFormationNames = comparerSansEspacesEtCases(req.body.name, otherFormations.map((f) => {
@@ -124,6 +128,7 @@ module.exports = {
         // update the formation
         formation.name = req.body.name;
         formation.nbrNiveaux = req.body.nbrNiveaux;
+        formation.type = req.body.type;
         await formation.save();
 
         // Find the associated filiere and update its name
