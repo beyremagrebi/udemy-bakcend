@@ -53,6 +53,9 @@ module.exports = {
         if (!sousPeriod.end) {
           return res.status(400).json({ message: "Date Fin est obligatoire" });
         }
+        if (!sousPeriod.type) {
+          return res.status(400).json({ message: "Type est obligatoire" });
+        }
 
         const isDublicated = comparerSansEspacesEtCases(
           sousPeriod.name,
@@ -67,6 +70,7 @@ module.exports = {
         }
         const newSous = new SousPeriode({
           name: sousPeriod.name,
+          type:sousPeriod.type,
           start: sousPeriod.start,
           end: sousPeriod.end,
           scholarityConfigId: scholarityConfigId,
@@ -126,6 +130,9 @@ module.exports = {
       if (!sousPeriode)
         return res.status(404).json({ message: "Sous Periode not found" });
 
+      if (!req.body.type) {
+          return res.status(400).json({ message: "Type est obligatoire" });
+      }
       // Check if start is provided
       if (!req.body.start) {
         return res.status(400).json({ message: "Date Début est obligatoire" });
@@ -153,6 +160,7 @@ module.exports = {
             message: `Le nom du sous periode existant :${req.body.name}`,
           });
       sousPeriode.name = req.body.name;
+      sousPeriode.type=req.body.type
       sousPeriode.start = req.body.start;
       sousPeriode.end = req.body.end;
       await sousPeriode.save();
