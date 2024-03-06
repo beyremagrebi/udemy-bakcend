@@ -485,7 +485,7 @@ exports.addOneUser = async (req, res) => {
       imageUrl:
         req.files && req.files.imageUrl
           ? path.join(path.basename(req.files.imageUrl[0].filename))
-          : "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg",
+          : "default-avatar-icon.jpg",
       files:
         files && files["files"] && files["files"].map((file) => file.filename),
       subjects: subjects,
@@ -495,8 +495,8 @@ exports.addOneUser = async (req, res) => {
       ...(role === "student"
         ? { responsableType: "B2C", parcour: parcour, cin: cin }
         : role === "responsable" && {
-            responsableType: req.body.responsableType,
-          }), // Conditionally include responsableType field
+          responsableType: req.body.responsableType,
+        }), // Conditionally include responsableType field
     };
 
     const savedUser = await User.create(newUser);
@@ -520,11 +520,10 @@ exports.addOneUser = async (req, res) => {
             <p>Dear ${savedUser.lastName},</p>
             <p>Welcome to our platform!</p>
             <p>Your account has been created successfully.</p>
-            ${
-              savedUser.role === "student" || savedUser.role === "responsable"
-                ? ""
-                : `<p>Your password is: <strong>${plainPassword}</strong></p>`
-            }
+            ${savedUser.role === "student" || savedUser.role === "responsable"
+          ? ""
+          : `<p>Your password is: <strong>${plainPassword}</strong></p>`
+        }
             <p>Thank you,</p>
             <p>The Platform Team</p>
           </body>
@@ -896,7 +895,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
     }
 
     // Check if cin and parcour are provided
-    if (!cin ) {
+    if (!cin) {
       return res
         .status(400)
         .json({ message: "CIN est obligatoire" });
@@ -940,8 +939,8 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
     // Add student to responsible user
     responsable.responsableFor.push(savedUser._id);
 
-     // Add the user to the parcour
-     if (parcour) {
+    // Add the user to the parcour
+    if (parcour) {
       await Parcours.findByIdAndUpdate(
         parcour,
         { $push: { users: savedUser._id } },
