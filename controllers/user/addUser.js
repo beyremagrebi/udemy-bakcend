@@ -572,7 +572,7 @@ exports.addOneUser = async (req, res) => {
           }
         } else {
           for (const fileName of fileNames) {
-            fs.copyFileSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${facility.enterpriseId}`, fileName));
+            fs.copyFileSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${facility.enterpriseId}`, 'storage', fileName));
           }
         }
       }
