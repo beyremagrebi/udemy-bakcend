@@ -5,6 +5,7 @@ const { comparerSansEspacesEtCases } = require('../../../utils/nameCheck.js');
 const LevelAndFiliere = require('../../../models/scholarity/faculty/Niveau.js');
 const Parcours = require('../../../models/scholarity/faculty/Parcours.js');
 const Speciality = require('../../../models/scholarity/faculty/Speciality.js');
+const { GenerateLevelsByFiliereId } = require('./levelAndFiliereController.js');
 
 
 module.exports = {
@@ -114,8 +115,8 @@ module.exports = {
         // if the name is empty return 400 error
         if (req.body.name === "") return res.status(400).json({ message: "Name is required" });
         if (!req.body.nbrNiveaux || req.body.nbrNiveaux === 0) return res.status(400).json({ message: "Nombre de niveau is required" });
-         // Check if the type is empty
-      if (!req.body.type) return res.status(400).json({ message: "Le type est obligatoire" });
+        // Check if the type is empty
+        if (!req.body.type) return res.status(400).json({ message: "Le type est obligatoire" });
         // check if the name already exists
         const otherFormations = await Formation.find({ scholarityConfigId: formation.scholarityConfigId });
         const isDuplicateFormationNames = comparerSansEspacesEtCases(req.body.name, otherFormations.map((f) => {
@@ -131,12 +132,24 @@ module.exports = {
         formation.type = req.body.type;
         await formation.save();
 
+        // Delete existing levels associated with the formation and generate new levels
+        if (formation) {
+            const filiere = await Filiere.findOne({ formation: formation._id });
+            if (filiere) {
+                await LevelAndFiliere.deleteMany({ filiere: filiere._id });
+                const newLevels = await GenerateLevelsByFiliereId(filiere._id);
+                filiere.niveaux = [];
+                const saved = await filiere.save();
+                saved.niveaux.push(...newLevels.map(level => level._id));
+                await saved.save();
+            }
+        }
+
         // Find the associated filiere and update its name
         const filiere = await Filiere.findOne({ formation: formation._id });
         if (filiere) {
             filiere.name = `${formation.name} en ${filiere.mention}`;
             await filiere.save();
-
             // Update the corresponding LevelAndFiliere names
             const levels = await LevelAndFiliere.find({ filiere: filiere._id });
             for (const level of levels) {
@@ -162,7 +175,8 @@ module.exports = {
         console.log(error);
         res.status(500).json({ message: "Internal server error", error: error.message });
     }
-},
+}
+,
 
   async deleteFormation(req, res) {
     const { id } = req.params;
