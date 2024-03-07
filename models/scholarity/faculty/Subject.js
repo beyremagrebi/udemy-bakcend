@@ -9,12 +9,20 @@ const subjectSchema = new mongoose.Schema({
     {
       _id: false,
       typeName: { type: String, enum: ["TD", "Cours", "TP", "CI"] },
-      duration: { type: Number }
-    }
+      duration: { type: Number },
+    },
   ],
   module: { type: mongoose.Types.ObjectId, ref: "Module" },
-  scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
+  scholarityConfigId: {
+    type: mongoose.Types.ObjectId,
+    ref: "ScholarityConfig",
+  },
 });
 
-const Subject = mongoose.model("SubjectFaculty", subjectSchema, "subjectFaculties", { strict: false });
+const Subject = mongoose.model(
+  "SubjectFaculty",
+  subjectSchema,
+  "subjectFaculties",
+  { strict: false }
+);
 module.exports = Subject;
