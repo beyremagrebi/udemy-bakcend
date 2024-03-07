@@ -136,7 +136,7 @@ module.exports = {
             return null;
         }
 
-        const sousPeriodes = await SousPeriode.find({ type: formation.type }).limit(numberOfSousPeriodes * formation.nbrNiveaux);
+        const sousPeriodes = await SousPeriode.find({ type: formation.type, scholarityConfigId: config._id }).limit(numberOfSousPeriodes * formation.nbrNiveaux);
 
         let sousPeriodesIndex = 0;
         for (let i = 1; i <= formation.nbrNiveaux; i++) {

@@ -26,6 +26,7 @@ const UniversityScholarityConfig = ScholarityConfig.discriminator('faculty', new
   classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseFaculty" }],
   typeSalles: [{ type: mongoose.Types.ObjectId, ref: 'TypeSalleFaculty' }],
   blocs: [{ type: mongoose.Types.ObjectId, ref: 'BlocFaculty' }],
+  salles: [{ type: mongoose.Types.ObjectId, ref: 'SalleFaculty' }],
 
 }));
 
