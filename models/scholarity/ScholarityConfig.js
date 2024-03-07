@@ -23,7 +23,10 @@ const UniversityScholarityConfig = ScholarityConfig.discriminator('faculty', new
   periodes: [{ type: mongoose.Types.ObjectId, ref: "PeriodFaculty" }],
   modules: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
   subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectFaculty" }],
-  classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseFaculty" }]
+  classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseFaculty" }],
+  typeSalles: [{ type: mongoose.Types.ObjectId, ref: 'TypeSalleFaculty' }],
+  blocs: [{ type: mongoose.Types.ObjectId, ref: 'BlocFaculty' }],
+
 }));
 
 
