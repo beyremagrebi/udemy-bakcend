@@ -39,6 +39,9 @@ module.exports = {
                     if (!salle.bloc) {
                         return res.status(400).json({ message: 'bloc est obligatoire' });
                     }
+                    if (!salle.capacity) {
+                        return res.status(400).json({ message: 'capacity est obligatoire' });
+                    }
     
                     const isDublicated = comparerSansEspacesEtCases(salle.name, otherSallesNames)
                     if (isDublicated) return res.status(400).json({ message: `Le nom du salle "${salle.name}" existe dejà, merci de saisir un autre nom !` });
@@ -47,6 +50,7 @@ module.exports = {
                         name: salle.name,
                         typeSalle: salle.typeSalle,
                         bloc: salle.bloc,
+                        capacity:salle.capacity,
                         scholarityConfigId: scholarityConfigId,
                     });
     
@@ -122,6 +126,9 @@ module.exports = {
       if (req.body.name === "") {
         return res.status(400).json({ message: "Name is required" });
       }
+      if (req.body.capacity === "") {
+        return res.status(400).json({ message: "capacity is required" });
+      }
       const salle = await Salle.findById(id);
       if (!salle) {
         return res.status(404).json({ message: "Salle not found" });
@@ -195,6 +202,7 @@ module.exports = {
       }
       // update the name
       salle.name = req.body.name;
+      salle.capacity = req.body.capacity;
       await salle.save();
 
       // Return the updated domain object
