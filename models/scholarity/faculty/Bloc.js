@@ -22,14 +22,11 @@ blocSchema.pre("deleteOne", { document: true, query: false }, async function (ne
         for (const salle of salles) {
             await salle.deleteOne();
         }
-
-    // Remove references to these salles from associated TypeSalle
-    await TypeSalle.updateMany({ salles: { $in: salles.map(salle => salle._id) } }, { $pull: { salles: { $in: salles.map(salle => salle._id) } } });
-
         next();
     } catch (error) {
         next(error);
     }
 });
+
 const Bloc = mongoose.model("BlocFaculty", blocSchema, "blocFaculties", { strict: false });
 module.exports = Bloc;
