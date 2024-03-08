@@ -22,10 +22,6 @@ typeSalleSchema.pre("deleteOne", { document: true, query: false }, async functio
     for (const salle of salles) {
       await salle.deleteOne();
     }
-
-    // Remove references to these salles from associated blocs
-    await Bloc.updateMany({ salles: { $in: salles.map(salle => salle._id) } }, { $pull: { salles: { $in: salles.map(salle => salle._id) } } });
-
     next();
   } catch (error) {
     next(error);

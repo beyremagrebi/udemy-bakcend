@@ -23,9 +23,6 @@ module.exports = {
                 if (!Array.isArray(salles) || salles.length === 0) {
                     return res.status(400).json({ message: 'Veuillez inserer une salle' });
                 }
-                const existingSalleName = new Set(
-                    (await Salle.find({ scholarityConfigId })).map((salle) => salle.name.toUpperCase())
-                );
                 const otherSallesNames = (await Salle.find({ scholarityConfigId })).map((salle) => salle.name);
     
                 const sallesToInsert = [];
@@ -66,7 +63,6 @@ module.exports = {
                     );
     
                     sallesToInsert.push(newSalle);
-                    existingSalleName.add(salle.name);
                 }
                 // Insert salles into the database
                 const savedSalles = await Salle.insertMany(sallesToInsert);
@@ -81,8 +77,7 @@ module.exports = {
                 return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
             }
     
-        } catch (error) {
-            console.log(error);
+        } catch (error) {  
             res.status(500).json(error.message);
         }
     },
@@ -96,7 +91,6 @@ module.exports = {
       // Return the salle as a JSON response with a status code of 200
       res.status(200).json(salle);
     } catch (error) {
-      console.log(error);
       // Return an error message as a JSON response with a status code of 500
       res.status(500).json({ message: 'Internal server error' });
     }
@@ -106,13 +100,11 @@ module.exports = {
     const { scholarityConfigId } = req.params;
     try {
       // Retrieve all salles with the specified facility ID
-      const salles = await Salle.find({ scholarityConfigId });
+      const salles = await Salle.find({ scholarityConfigId }).populate("bloc").populate("typeSalle");;
 
       // Return the salles as a JSON response with a status code of 200
       res.status(200).json(salles);
     } catch (error) {
-      console.log(error);
-
       // Return an error message as a JSON response with a status code of 500
       res.status(500).json({ message: 'Internal server error' });
     }
@@ -208,7 +200,7 @@ module.exports = {
       // Return the updated domain object
       return res.status(200).json(salle);
     } catch (error) {
-      console.log(error);
+      
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
@@ -247,9 +239,6 @@ module.exports = {
       // Returning a 200 success response
       res.status(200).json({ message: "Salle deleted successfully" });
     } catch (error) {
-      // Logging the error
-      console.log(error);
-
       // Returning a 500 internal server error response
       res.status(500).json({ message: "Internal Server Error" });
     }
