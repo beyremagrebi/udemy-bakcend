@@ -22,9 +22,6 @@ module.exports = {
         if (!Array.isArray(blocs) || blocs.length === 0) {
           return res.status(400).json({ message: 'Veuillez insérer au moins un bloc' });
         }
-        const existingBlocName = new Set(
-          (await Bloc.find({ scholarityConfigId })).map((bloc) => bloc.name.toUpperCase())
-        );
         const otherBlocsNames = (await Bloc.find({ scholarityConfigId })).map((bloc) => bloc.name);
 
         const blocsToInsert = [];
@@ -38,13 +35,12 @@ module.exports = {
           });
 
           blocsToInsert.push(newBloc);
-          existingBlocName.add(bloc.name);
+    
         }
         // Insert blocs into the database
         const savedBlocs = await Bloc.insertMany(blocsToInsert);
         //find the scholarityConfig
         const config = await UniversityScholarityConfig.findById(req.query.scholarityConfigId);
-        console.log(config);
         //update the scholarityConfig
         config.blocs.push(...savedBlocs.map((bloc) => bloc._id));
         await config.save();
@@ -55,7 +51,6 @@ module.exports = {
       }
 
     } catch (error) {
-      console.log(error);
       res.status(500).json(error.message);
     }
   },
@@ -69,8 +64,6 @@ module.exports = {
       // Return the bloc as a JSON response with a status code of 200
       res.status(200).json(bloc);
     } catch (error) {
-      console.log(error);
-
       // Return an error message as a JSON response with a status code of 500
       res.status(500).json({ message: 'Internal server error' });
     }
@@ -80,13 +73,11 @@ module.exports = {
     const { scholarityConfigId } = req.params;
     try {
       // Retrieve all blocs with the specified facility ID
-      const blocs = await Bloc.find({ scholarityConfigId });
+      const blocs = await Bloc.find({ scholarityConfigId }).populate("salles");
 
       // Return the blocs as a JSON response with a status code of 200
       res.status(200).json(blocs);
     } catch (error) {
-      console.log(error);
-
       // Return an error message as a JSON response with a status code of 500
       res.status(500).json({ message: 'Internal server error' });
     }
@@ -127,7 +118,6 @@ module.exports = {
       // Return the updated bloc object
       return res.status(200).json(bloc);
     } catch (error) {
-      console.log(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
@@ -166,9 +156,6 @@ module.exports = {
       // Returning a 200 success response
       res.status(200).json({ message: "Bloc deleted successfully" });
     } catch (error) {
-      // Logging the error
-      console.log(error);
-
       // Returning a 500 internal server error response
       res.status(500).json({ message: "Internal Server Error" });
     }
