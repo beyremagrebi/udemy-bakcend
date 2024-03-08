@@ -10,16 +10,11 @@ const subjectSchema = new mongoose.Schema({
   module: { type: mongoose.Types.ObjectId, ref: "module" },
   semester: { type: mongoose.Types.ObjectId, ref: "Semester" },
   categorie: { type: String, enum: ["Matiere", "PFE", "PFA", "Stage", "PI"] },
+  type: [{ type: mongoose.Types.ObjectId, ref: "SubjectType" }],
   usersAccess: {
     students: [{ type: mongoose.Types.ObjectId, ref: "User" }],
     instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   },
-  lessons: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "lesson",
-    },
-  ],
 });
 
 module.exports = mongoose.model("Subject", subjectSchema, "subjects", {
