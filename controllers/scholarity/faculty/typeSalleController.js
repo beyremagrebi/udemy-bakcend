@@ -133,7 +133,7 @@ module.exports = {
   },
 
   // Asynchronous function to delete a typeSalle
-  async deleteTypeSallle(req, res) {
+  async deleteTypeSalle(req, res) {
     // Extracting the typeSalleId from request parameters
     const { id } = req.params;
 
