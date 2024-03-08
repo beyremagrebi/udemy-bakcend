@@ -1,0 +1,26 @@
+const mongoose = require("mongoose");
+
+const SubjectTypeSchema = mongoose.Schema({
+  type: {
+    type: String,
+    enum: ["Cours", "TP", "TD", "Mini Projet", "PFE", "PFA", "Stage", "PI"],
+  },
+  duration: { type: Number, required: true },
+  volumeHoraire: { type: Number, required: true },
+  bloc: { type: mongoose.Types.ObjectId, ref: "BlocFaculty" },
+  salles: [{ type: mongoose.Types.ObjectId, ref: "salle" }],
+  subject: {
+    type: mongoose.Types.ObjectId,
+    ref: "SubjectFaculty",
+    required: true,
+  },
+});
+
+module.exports = mongoose.model(
+  "SubjectType",
+  SubjectTypeSchema,
+  "SubjectType",
+  {
+    strict: false,
+  }
+);
