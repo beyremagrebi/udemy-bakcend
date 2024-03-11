@@ -41,17 +41,6 @@ module.exports = {
 
       scholarityConfigId = req.query.scholarityConfigId; // Getting scholarityConfigId from query parameters
 
-      // Retrieving existing subject names and codes for validation
-      const existingSubjectName = new Set(
-        (await Subject.find({ scholarityConfigId })).map((sub) =>
-          sub.name.toLowerCase()
-        )
-      );
-      const existingSubjectCode = new Set(
-        (await Subject.find({ scholarityConfigId })).map((sub) =>
-          sub.code.toLowerCase()
-        )
-      );
       const otherSubjectsCode = (
         await Subject.find({ scholarityConfigId })
       ).map((sub) => sub.code);
@@ -67,7 +56,6 @@ module.exports = {
       const _module = await _Module.findById(module);
       if (!_module)
         return res.status(404).json({ message: "Module not found" });
-      console.log(_module);
       // Creating new subject instance
       const newSubject = new Subject({
         name,
@@ -83,8 +71,6 @@ module.exports = {
       _module.coefficient = _module.coefficient + coefficient;
       await _module.save(); // Saving module changes
 
-      existingSubjectCode.add(code);
-      existingSubjectName.add(name);
       for (const subejctType of types) {
         const newSubjectType = new SubjectType({
           type: subejctType.type,
@@ -131,7 +117,6 @@ module.exports = {
         .status(201)
         .json({ message: "Matieres ajoutes avec succes", savedSubjects });
     } catch (error) {
-      console.error(error); // Logging error
       res.status(500).json({ message: "Internal Server Error" }); // Responding with internal server error
     }
   },
@@ -153,7 +138,6 @@ module.exports = {
       });
       res.status(200).json(subjects);
     } catch (error) {
-      console.error(error); // Logging error
       res.status(500).json({ message: "Internal Server Error" }); // Responding with internal server error
     }
   },
@@ -174,7 +158,6 @@ module.exports = {
         return res.status(404).json({ message: "Subject not found" });
       res.status(200).json(subject);
     } catch (error) {
-      console.error(error); // Logging error
       res.status(500).json({ message: "Internal Server Error" }); // Responding with internal server error
     }
   },
@@ -298,7 +281,6 @@ module.exports = {
 
       res.status(200).json(subject);
     } catch (error) {
-      console.error(error); // Logging error
       res.status(500).json({ message: "Internal Server Error" }); // Responding with internal server error
     }
   },
@@ -333,7 +315,6 @@ module.exports = {
       await subject.deleteOne();
       res.status(200).json({ message: "Subject deleted successfully" });
     } catch (error) {
-      console.error(error); // Logging error
       res.status(500).json({ message: "Internal Server Error" }); // Responding with internal server error
     }
   },
