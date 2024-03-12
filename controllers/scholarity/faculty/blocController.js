@@ -1,5 +1,6 @@
 const { UniversityScholarityConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 const Bloc = require('../../../models/scholarity/faculty/Bloc.js');
+const Salle = require('../../../models/scholarity/faculty/Salle.js');
 const { comparerSansEspacesEtCases } = require('../../../utils/nameCheck.js');
 
 
@@ -159,6 +160,25 @@ module.exports = {
       // Returning a 500 internal server error response
       res.status(500).json({ message: "Internal Server Error" });
     }
-  }
+  },
+
+  async getSallesByBloc(req, res) {
+    const { scholarityConfigId, blocId } = req.params;
+    try {
+        // Check if both scholarityConfigId and blocId are provided
+        if (!scholarityConfigId || !blocId) {
+            return res.status(400).json({ message: 'Both scholarityConfigId and blocId are required' });
+        }
+
+        // Retrieve all salles for the specified bloc within the given scholarityConfigId
+        const salles = await Salle.find({ scholarityConfigId, bloc: blocId });
+
+        // Return the salles as a JSON response with a status code of 200
+        res.status(200).json(salles);
+    } catch (error) {
+        // Return an error message as a JSON response with a status code of 500
+        res.status(500).json({ message: 'Internal server error' });
+    }
+}
 
 }

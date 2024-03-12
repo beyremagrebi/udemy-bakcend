@@ -117,7 +117,8 @@ module.exports = {
         .status(201)
         .json({ message: "Matieres ajoutes avec succes", savedSubjects });
     } catch (error) {
-      res.status(500).json({ message: "Internal Server Error" }); // Responding with internal server error
+
+      res.status(500).json({ message: "Internal Server Error" }); 
     }
   },
 
@@ -135,10 +136,12 @@ module.exports = {
       const subjects = await Subject.find({ scholarityConfigId }).populate({
         path: "module",
         populate: [{ path: "parcour", populate: [{ path: "niveau" }] }],
-      });
+      }).populate("type");
       res.status(200).json(subjects);
     } catch (error) {
-      res.status(500).json({ message: "Internal Server Error" }); // Responding with internal server error
+
+      res.status(500).json({ message: "Internal Server Error" }); 
+
     }
   },
 
@@ -210,7 +213,6 @@ module.exports = {
 
       let newModule;
 
-      // Update associated module if module ID is provided and different from current module
       if (req.body.module && req.body.module !== oldModule._id.toString()) {
         oldModule && oldModule.subjects.pull(subject._id);
         oldModule && (oldModule.credit -= subject.credit);
@@ -244,7 +246,7 @@ module.exports = {
       // Update subject types
       if (req.body.types && req.body.types.length > 0) {
         const types = req.body.types;
-        await SubjectType.deleteMany({ subject: subject._id }); // Delete existing subject types
+        await SubjectType.deleteMany({ subject: subject._id }); 
         for (const type of types) {
           const newSubjectType = new SubjectType({
             type: type.type,
@@ -281,7 +283,9 @@ module.exports = {
 
       res.status(200).json(subject);
     } catch (error) {
-      res.status(500).json({ message: "Internal Server Error" }); // Responding with internal server error
+
+      res.status(500).json({ message: "Internal Server Error" }); 
+
     }
   },
   /**
@@ -315,7 +319,11 @@ module.exports = {
       await subject.deleteOne();
       res.status(200).json({ message: "Subject deleted successfully" });
     } catch (error) {
-      res.status(500).json({ message: "Internal Server Error" }); // Responding with internal server error
-    }
+
+      res.status(500).json({ message: "Internal Server Error" });
+ 
+   }
+
+
   },
 };
