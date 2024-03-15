@@ -6,7 +6,7 @@ const { Schema } = mongoose;
 
 const eventSchema = new mongoose.Schema({
     name: {
-        type: String, 
+        type: String,
         required: true,
         maxlength: 30,
     },
@@ -21,7 +21,7 @@ const eventSchema = new mongoose.Schema({
     },
     isForFree: {
         type: Boolean,
-        default : true
+        default: true
     },
     price: String,
     status: {
@@ -29,13 +29,13 @@ const eventSchema = new mongoose.Schema({
         default: true,
     },
     startingDate: {
-        type: String, 
+        type: String,
     },
     startingHour: {
-        type: String, 
+        type: String,
     },
     endingDate: {
-        type: String, 
+        type: String,
     },
     endindHour: {
         type: String
@@ -43,7 +43,7 @@ const eventSchema = new mongoose.Schema({
     attendanceMode: {
         type: String,
         enum: ['Sur site', 'Virtuel']
-    }, 
+    },
     venue: {
         type: String,
         required: true
@@ -53,14 +53,14 @@ const eventSchema = new mongoose.Schema({
         required: true
     },
     recurrencyFrequency: {
-        type: String, 
+        type: String,
         enum: [
             'Jamais',
             'Personnalisé'
         ]
     },
     reuccurenceEndDate: Date,
-    
+
     category: {
         type: String,
         enum: [
@@ -76,8 +76,15 @@ const eventSchema = new mongoose.Schema({
         ]
     },
     coOrganizers: [String],
-    organizer: { type: Schema.Types.ObjectId, ref: 'User' },                                                                                     
-    attendees: [{ type: Schema.Types.ObjectId, ref: 'User' }]
+    statut: {
+        type: String,
+        enum: ["A faire", "En cours", "Valide", "Non valide"],
+        default: "A faire",
+    },
+    archived: { type: Boolean, default: false },
+    organizer: { type: Schema.Types.ObjectId, ref: 'User' },
+    attendees: [{ type: Schema.Types.ObjectId, ref: 'User' },
+    ]
 }, { versionKey: false });
 
 const Event = mongoose.model('Event', eventSchema);

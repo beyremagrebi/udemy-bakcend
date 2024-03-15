@@ -70,6 +70,24 @@ exports.update = async (req, res) => {
     }
 }
 
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/events/update/:id
+/**
+ * Update an Document status for the KanBan view
+ * @author Jamel Bouassida 
+ */
+exports.updateStatus = async(req, res) => {
+    try{
+        const document = await Document.findByIdAndUpdate({_id: req.params.id}, { statut: req.body.statut } );
+        if(!document) {
+            return res.status(404).json({message: "Document was not found"});
+        }
+        return res.status(201).json({message: "Document status updated successfully"});
+    }catch(err){
+        return res.status(500).json({error: err.message});
+    }
+}
+
+
 exports.remove = async (req, res) => {
     try {
         const userDocument = await UserDocument.findById(req.params.id);
