@@ -1,4 +1,10 @@
-const { addSubject, updateSubject, deleteSubject, getAllSubjects, getOneSubject } = require("../../../controllers/scholarity/faculty/subjectController");
+const {
+  addSubject,
+  updateSubject,
+  deleteSubject,
+  getAllSubjects,
+  getOneSubject,
+} = require("../../../controllers/scholarity/faculty/subjectController");
 const verifyToken = require("../../../middlewares/guardAuth");
 const router = require("express").Router();
 

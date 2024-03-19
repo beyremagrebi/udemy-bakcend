@@ -4,7 +4,7 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
 const User = require("../models/User.js");
-const Enterprise = require('../models/Enterprise.js');
+const Enterprise = require("../models/Enterprise.js");
 const Token = require("../models/Token.js");
 const UserRefreshToken = require("../models/UserRefreshToken.js");
 const generateTokens = require("../utils/generateTokens.js");
@@ -13,7 +13,6 @@ const { sendEmail } = require("../utils/email-sender.js");
 const { passwordRegEx } = require("../utils/regular-expressions.js");
 const Facility = require("../models/Facility.js");
 const Licence = require("../models/Licence.js");
-
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res) => {
@@ -33,8 +32,8 @@ const login = async (req, res) => {
     // guard: the user stat (active or not)
     if (existingUser.etat === "desactive") {
       return res.status(400).json({
-        message: "votre compte est désactivé"
-      })
+        message: "votre compte est désactivé",
+      });
     }
 
     // verify password with bcrypt...
@@ -44,7 +43,7 @@ const login = async (req, res) => {
       });
     }
 
-    if ((existingUser.firstLogin === 0) && (existingUser.etat === "enAttente")) {
+    if (existingUser.firstLogin === 0 && existingUser.etat === "enAttente") {
       existingUser.etat = "active";
       existingUser.firstLogin = 1;
 
@@ -65,17 +64,36 @@ const login = async (req, res) => {
     //     etat: existingUser.etat
     //   })
     // }
-    const facilityInfo = await Facility.findById(existingUser.facility, { name: true, type: true, enterpriseId: true, scholarityConfigId: true });
+    const facilityInfo = await Facility.findById(existingUser.facility, {
+      name: true,
+      type: true,
+      enterpriseId: true,
+      scholarityConfigId: true,
+    });
     existingUser._doc.facilityInfo = facilityInfo;
-    const enterpriseInfo = existingUser.role !== "commercial" && await Enterprise.findById((existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true, invoicesConfigId: true });
+    const enterpriseInfo =
+      existingUser.role !== "commercial" &&
+      (await Enterprise.findById(
+        existingUser.enterprise || facilityInfo.enterpriseId,
+        { name: true, logoUrl: true, type: true, invoicesConfigId: true }
+      ));
 
     existingUser._doc.enterpriseInfo = enterpriseInfo;
 
     //find the user.ownedFacilities and add it to the user object
-    const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true, scholarityConfigId: true });
+    const ownedFacilities = await Facility.find(
+      { _id: { $in: existingUser.ownedFacilities } },
+      { name: true, type: true, scholarityConfigId: true }
+    );
     existingUser._doc.ownedFacilities = ownedFacilities;
-    if (existingUser.role === "company-admin" || existingUser.role === "admin" || existingUser.role === "editor") {
-      const licenceInfo = await Licence.findOne({ enterpriseId: existingUser.enterprise });
+    if (
+      existingUser.role === "company-admin" ||
+      existingUser.role === "admin" ||
+      existingUser.role === "editor"
+    ) {
+      const licenceInfo = await Licence.findOne({
+        enterpriseId: existingUser.enterprise,
+      });
       existingUser._doc.licenceInfo = licenceInfo;
     }
 
@@ -127,7 +145,9 @@ const logout = async (req, res) => {
 const refreshAccessToken = (req, res) => {
   // get a new access token endpoint
   try {
-    const refreshToken = req.headers["authorization"] && req.headers["authorization"].split(" ")[1];
+    const refreshToken =
+      req.headers["authorization"] &&
+      req.headers["authorization"].split(" ")[1];
     if (!refreshToken) {
       return res.status(401).json({
         message: "you are unauthenticated",
@@ -136,9 +156,11 @@ const refreshAccessToken = (req, res) => {
 
     verifyRefreshToken(refreshToken)
       .then(async ({ payload }) => {
-
         // we should response with a new access token that have the up to dated user information retrived from the database...
-        const existingUser = await User.findById(payload._id, { password: false, __v: false });
+        const existingUser = await User.findById(payload._id, {
+          password: false,
+          __v: false,
+        });
         if (!existingUser) {
           // id does not exist in the database
           return res.status(401).json({
@@ -149,8 +171,8 @@ const refreshAccessToken = (req, res) => {
         // guard: user deactivated
         if (existingUser.etat === "desactive") {
           return res.status(400).json({
-            message: "user deactivated"
-          })
+            message: "user deactivated",
+          });
         }
         // if(existingUser.role === "super-admin" || existingUser.role === "commercial"){
         //   const newPayload = {...existingUser.toObject()};
@@ -163,20 +185,42 @@ const refreshAccessToken = (req, res) => {
         //     message: "access token refreshed successfully",
         //   })
         // }
-        const facilityInfo = await Facility.findById(existingUser.facility, { name: true, type: true, enterpriseId: true, scholarityConfigId: true });
+        const facilityInfo = await Facility.findById(existingUser.facility, {
+          name: true,
+          type: true,
+          enterpriseId: true,
+          scholarityConfigId: true,
+        });
         existingUser._doc.facilityInfo = facilityInfo;
-        const enterpriseInfo = await Enterprise.findById((existingUser.enterprise || facilityInfo.enterpriseId), { name: true, logoUrl: true, type: true, invoicesConfigId: true });
+        const enterpriseInfo = await Enterprise.findById(
+          existingUser.enterprise || facilityInfo.enterpriseId,
+          { name: true, logoUrl: true, type: true, invoicesConfigId: true }
+        );
         //find the user.ownedFacilities and add it to the user object
-        const ownedFacilities = await Facility.find({ _id: { $in: existingUser.ownedFacilities } }, { name: true, type: true, scholarityConfigId: true });
+        const ownedFacilities = await Facility.find(
+          { _id: { $in: existingUser.ownedFacilities } },
+          { name: true, type: true, scholarityConfigId: true }
+        );
         existingUser._doc.ownedFacilities = ownedFacilities;
-        if (existingUser.role === "company-admin" || existingUser.role === "admin" || existingUser.role === "editor") {
-          const licence = await Licence.findOne({ enterpriseId: existingUser.enterprise });
+        if (
+          existingUser.role === "company-admin" ||
+          existingUser.role === "admin" ||
+          existingUser.role === "editor"
+        ) {
+          const licence = await Licence.findOne({
+            enterpriseId: existingUser.enterprise,
+          });
           existingUser._doc.licenceInfo = licence;
         }
 
-        const newPayload = { ...existingUser.toObject(), enterpriseInfo, facilityInfo, ownedFacilities };
+        const newPayload = {
+          ...existingUser.toObject(),
+          enterpriseInfo,
+          facilityInfo,
+          ownedFacilities,
+        };
         const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
-          expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || "15m"),
+          expiresIn: process.env.JWT_REFRESH_KEY_EXPIN || "1000m",
         });
         res.status(200).json({
           refreshToken,
@@ -197,9 +241,7 @@ const refreshAccessToken = (req, res) => {
 
 //------------------------------------------------------------------------------------------------------------------------------------------PATCH /api/reset-password-by-admin
 const resetPassByAdmin = async (req, res) => {
-
   try {
-
     // TODO: authorization part (is this admin user with his role encoded in the jwt have the right to change the password of the user with the given id ? )
     // guad implementation...
 
@@ -216,25 +258,26 @@ const resetPassByAdmin = async (req, res) => {
 
     // guard: the new password validity check
     if (!passwordRegEx.test(req.body.newPassword)) {
-      return res.status(422).json({ message: `the new password format: ${req.body.newPassword} is invalid` });
+      return res
+        .status(422)
+        .json({
+          message: `the new password format: ${req.body.newPassword} is invalid`,
+        });
     }
 
     // the password changing part...
     user.password = await bcrypt.hash(req.body.newPassword, 12);
     await user.save();
     res.status(200).json({ message: "password reset sucessfully." });
-
   } catch (error) {
     res.status(500).json({
       message: "Erreur interne du serveur",
     });
   }
-
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password
 const resetPasswordRequest = async (req, res) => {
-
   try {
     const { email } = req.body;
     const user = await User.findOne({ email });
@@ -262,7 +305,7 @@ const resetPasswordRequest = async (req, res) => {
       from: process.env.EMAIL_ADDRESS,
       to: email,
       subject: "link to change your square account password",
-      html: `<h3> flow this link for reseting your password: <a href="${link}"> ${link} </a> </h3>`
+      html: `<h3> flow this link for reseting your password: <a href="${link}"> ${link} </a> </h3>`,
     };
     await sendEmail(emailConfigs);
 
@@ -295,7 +338,11 @@ const resetPasswordVerification = async (req, res) => {
 
     // guard: the new password validity check
     if (!passwordRegEx.test(req.body.newPassword)) {
-      return res.status(422).json({ message: `le nouveau format de mot de passe: ${req.body.newPassword}  n'est pas valide` });
+      return res
+        .status(422)
+        .json({
+          message: `le nouveau format de mot de passe: ${req.body.newPassword}  n'est pas valide`,
+        });
     }
 
     const token = await Token.findOne({
@@ -320,104 +367,100 @@ const resetPasswordVerification = async (req, res) => {
 };
 
 const checkIsFirstLogin = async (req, res) => {
-    const {email} = req.body;
+  const { email } = req.body;
 
-    try {
-        let existingUser = await User.findOne({email: email});
+  try {
+    let existingUser = await User.findOne({ email: email });
 
-        if (existingUser) {
-            return res.status(200).json(
-                {
-                    userExist: true,
-                    hasPassword: (existingUser.password !== '' && existingUser.password !== null)
-                }
-            );
-        } else {
-            return res.status(200).json({userExist: false, hasPassword: false});
-        }
-
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({
-            error: true,
-            message: "Erreur interne du serveur",
-        });
+    if (existingUser) {
+      return res.status(200).json({
+        userExist: true,
+        hasPassword:
+          existingUser.password !== "" && existingUser.password !== null,
+      });
+    } else {
+      return res.status(200).json({ userExist: false, hasPassword: false });
     }
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      error: true,
+      message: "Erreur interne du serveur",
+    });
+  }
 };
 
 const sendSignInVerification = async (req, res) => {
-    const {email} = req.body;
+  const { email } = req.body;
 
-    try {
-        // Lookup user by EMAIL
-        const user = await User.findOne({email});
+  try {
+    // Lookup user by EMAIL
+    const user = await User.findOne({ email });
 
-        if (!user) return res.status(400).json({message: "User not found"});
+    if (!user) return res.status(400).json({ message: "User not found" });
 
-        let otp = generateRandomNumber(1000, 9999);
+    let otp = generateRandomNumber(1000, 9999);
 
-        // Configure email options
-        const emailOptions = {
-            service: "Gmail",
-            user: process.env.EMAIL_ADDRESS,
-            pass: process.env.EMAIL_PASS,
-            from: process.env.EMAIL_ADDRESS,
-            to: user.email,
-            subject: "Account verification",
-            html: `
+    // Configure email options
+    const emailOptions = {
+      service: "Gmail",
+      user: process.env.EMAIL_ADDRESS,
+      pass: process.env.EMAIL_PASS,
+      from: process.env.EMAIL_ADDRESS,
+      to: user.email,
+      subject: "Account verification",
+      html: `
         <html lang="en">
           <body>
             <p>Your verification code is : ${otp}</p>  
           </body>
-        </html>`
-        };
+        </html>`,
+    };
 
-        await sendEmail(emailOptions);
+    await sendEmail(emailOptions);
 
-        return res.status(200).json(otp);
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({
-            error: true,
-            message: "Erreur interne du serveur",
-        });
-    }
+    return res.status(200).json(otp);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      error: true,
+      message: "Erreur interne du serveur",
+    });
+  }
 };
 
 const setPasswordAndLogin = async (req, res) => {
-    const {email, password} = req.body;
+  const { email, password } = req.body;
 
-    try {
-        // Lookup user by EMAIL
-        const user = await User.findOne({email});
+  try {
+    // Lookup user by EMAIL
+    const user = await User.findOne({ email });
 
-        if (!user) return res.status(400).json({message: "User not found"});
+    if (!user) return res.status(400).json({ message: "User not found" });
 
-        if (user.password === '' || user.password === null) {
-
-            user.password = await bcrypt.hash(password, 12);
-            await user.save()
-
-        }
-
-        const {accessToken, refreshToken} = await generateTokens(user);
-
-        res.status(200).json({
-            accessToken,
-            refreshToken,
-            message: "Password created successfully",
-        });
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({
-            error: true,
-            message: "Erreur interne du serveur",
-        });
+    if (user.password === "" || user.password === null) {
+      user.password = await bcrypt.hash(password, 12);
+      await user.save();
     }
+
+    const { accessToken, refreshToken } = await generateTokens(user);
+
+    res.status(200).json({
+      accessToken,
+      refreshToken,
+      message: "Password created successfully",
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      error: true,
+      message: "Erreur interne du serveur",
+    });
+  }
 };
 
 function generateRandomNumber(min, max) {
-    return Math.floor(Math.random() * (max - min + 1) + min);
+  return Math.floor(Math.random() * (max - min + 1) + min);
 }
 
 module.exports = {
@@ -429,5 +472,5 @@ module.exports = {
   resetPassByAdmin,
   checkIsFirstLogin,
   sendSignInVerification,
-    setPasswordAndLogin,
+  setPasswordAndLogin,
 };

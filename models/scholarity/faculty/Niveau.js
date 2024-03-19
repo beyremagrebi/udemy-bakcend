@@ -8,6 +8,7 @@ const levelAndFiliereSchema  = new mongoose.Schema({
     code: { type: String, unique: true, default: uuidv4},
     filiere : { type: mongoose.Schema.Types.ObjectId, ref: 'Filiere' },
     level : { type: Number },
+    sousPeriodes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'SousPeriode' }],
     scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
     parcours :[ { type: mongoose.Schema.Types.ObjectId, ref: 'Parcours' }], // get parcour by level
     //module
@@ -16,6 +17,7 @@ const levelAndFiliereSchema  = new mongoose.Schema({
 levelAndFiliereSchema.pre("deleteOne",{ document: true, query: false }, async function (next) {
   await mongoose.model("Filiere").updateMany({ _id: { $in: this.filiere } }, { $pull: { niveaux: this._id } });
   await mongoose.model("Parcours").deleteMany({ _id: { $in: this.parcours } });
+  await mongoose.model("SousPeriode").updateMany({ _id: { $in: this.sousPeriodes } }, { $pull: { niveaux: this._id } });
   next();
 });
 levelAndFiliereSchema.pre("deleteMany",{ document: false, query: true }, async function (next) {

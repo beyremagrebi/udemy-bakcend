@@ -10,7 +10,7 @@ const userSchema = new Schema(
     birthPlace: { type: String },
     email: { type: String, required: true, maxlength: 50 },
     phoneNumber: { type: String, required: true, minlength: 8, maxlength: 16 },
-    secondaryPhoneNumber: { type: String},
+    secondaryPhoneNumber: { type: String },
     address: { type: String, maxlength: 50 },
     imageUrl: {
       type: String,
@@ -48,8 +48,8 @@ const userSchema = new Schema(
       ],
       required: true,
     },
-    type: [  
-      {  
+    type: [
+      {
         type: String,
         enum: [
           "cresh",
@@ -109,13 +109,13 @@ const userSchema = new Schema(
 
     //-----------------------------------------------------------------------mobile-special-fields
     fcmToken: { type: String }, //a mobile device token used to identify the user's device
-    facility:{type:mongoose.Types.ObjectId,ref:"Facility"},
+    facility: { type: mongoose.Types.ObjectId, ref: "Facility" },
     ownedFacilities: [{ type: mongoose.Types.ObjectId, ref: "Facility" }],
     files: [{ type: String }],
-    sessions:[{type:mongoose.Types.ObjectId,ref:"Session"}],
+    sessions: [{ type: mongoose.Types.ObjectId, ref: "Session" }],
 
-    // One User Has Many Events 
-    events: [{ type: Schema.Types.ObjectId, ref: 'Event'}]
+    // One User Has Many Events
+    events: [{ type: Schema.Types.ObjectId, ref: "Event" }],
   },
   { timestamps: true }
 );

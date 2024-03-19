@@ -35,13 +35,13 @@ const deleteUser = catchAsyncError(async (req, res) => {
       const updatedClasse = await Classe.findByIdAndUpdate(user.classe, { $pull: { students: userId } });
       updatedClasse && await updatedClasse.save();
     }
-     // Find the parcours document where the user is listed and remove the user from the users array
-     await Parcours.updateMany(
+    // Find the parcours document where the user is listed and remove the user from the users array
+    await Parcours.updateMany(
       { users: userId },
       { $pull: { users: userId } }
     );
     await deletedUserFunction(userId);
-    const licence = await Licence.findOne({ enterpriseId: req.user.enterprise });
+    const licence = await Licence.findOne({ enterpriseId: facility.enterpriseId });
     if (licence) {
       licence.remainingUser = licence.remainingUser + 1;
       await licence.save();
@@ -90,10 +90,10 @@ const deletedUserFunction = async (userId) => {
   // If the user is associated with a facility, construct file paths within the facility directory
   if (user.facility) {
     const userEnterpriseFilesPaths = [...user.files].map((filename) =>
-      path.resolve("files", `enterprise-${user.facility.enterpriseId}`, filename)
+      path.resolve("files", `enterprise-${user.facility.enterpriseId}`, 'storage', filename)
     );
     const userEnterpriseImage = path.resolve("files", `enterprise-${user.facility.enterpriseId}`, 'images', user.imageUrl);
-    
+
     // Delete files within the facility directory
     deleteFiles(userEnterpriseFilesPaths);
     deleteFiles(userEnterpriseImage);

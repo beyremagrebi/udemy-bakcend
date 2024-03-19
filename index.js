@@ -24,20 +24,19 @@ const moduleRoutes = require("./routes/moduleRoutes");
 
 const validatorRoutes = require("./routes/validatorRoutes");
 const devisRoutes = require("./routes/devisRoutes.js");
-const invoicesConfigRoutes = require('./routes/invoicesConfigRoutes');
-const invoicesRoutes = require('./routes/invoicesRoutes');
-const notifRoutes = require('./routes/notifRoutes');
+const invoicesConfigRoutes = require("./routes/invoicesConfigRoutes");
+const invoicesRoutes = require("./routes/invoicesRoutes");
+const notifRoutes = require("./routes/notifRoutes");
 
-const facilityRoute = require('./routes/facilityRoutes');
-const lessonRoute = require('./routes/lessonRoutes');
-const domaineRoute = require('./routes/domaineRoutes');
+const facilityRoute = require("./routes/facilityRoutes");
+const lessonRoute = require("./routes/lessonRoutes");
+const domaineRoute = require("./routes/domaineRoutes");
 const semesterRoutes = require("./routes/semesterRoutes");
-const licenceRoutes = require('./routes/licenceRoutes');
+const licenceRoutes = require("./routes/licenceRoutes");
 const plainRoutes = require("./routes/planRoutes");
 const periodRoutes = require("./routes/periodRoutes.js");
 const planingRoutes = require("./routes/planing/planingRoutes.js");
 const sessionRoutes = require("./routes/planing/sessionRoutes.js");
-
 
 const scholarityConfigRoutes = require("./routes/scholarity/scholarityConfigRoutes.js");
 const domainFacultyRoutes = require("./routes/scholarity/faculty/domaineRoutes.js");
@@ -53,12 +52,16 @@ const moduleFacultyRoutes = require("./routes/scholarity/faculty/moduleRoutes.js
 const subjectFacultyRoutes = require("./routes/scholarity/faculty/subjectRoutes.js");
 const periodFacultyRoutes = require("./routes/scholarity/faculty/periodeRoutes.js");
 const classeFacultyRoutes = require("./routes/scholarity/faculty/classeRoutes.js");
+const typeSalleFacultyRoutes = require("./routes/scholarity/faculty/typeSalleRoutes.js");
+const blocFacultyRoutes = require("./routes/scholarity/faculty/blocRoutes.js");
+const salleFacultyRoutes = require("./routes/scholarity/faculty/salleRoutes.js");
+
 const filesRoutes = require("./routes/filesRoutes.js");
 
-const eventsRoutes = require('./routes/Events/eventsRouter.js');
-
+//const eventsRoutes = require("./routes/Events/eventsRouter.js");
+const demandeRoutes = require("./routes/demandeDocumentRoutes.js");
+const eventRoutes = require("./routes/demandeEventRoutes.js");
 const app = express();
-
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
 app.use((req, res, next) => {
@@ -89,7 +92,6 @@ app.use((req, res, next) => {
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
 app.use("/", express.static(path.join(__dirname, "./uploads")));
 
-
 // TODO - FILES ACCESS CONTROLE ENDPOINT
 /**
  app.use("/files", verifyToken, (req, res, next) => {
@@ -98,14 +100,12 @@ app.use("/", express.static(path.join(__dirname, "./uploads")));
  });
 */
 
-
-
 app.use("/world-countries-and-cities", (req, res) => {
   res.status(200).json(require("./utils/world-countries-and-cities.json"));
 });
 app.use("/common-currency", (req, res) => {
-  res.status(200).json(require("./utils/Common-Currency.json"))
-})
+  res.status(200).json(require("./utils/Common-Currency.json"));
+});
 
 app.use(authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
 app.use(entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
@@ -128,7 +128,6 @@ app.use(semesterRoutes); //-----------------------------------------------------
 app.use(plainRoutes); //---------------------------------------------------------------------- PLAIN ROUTES
 app.use(periodRoutes); //--------------------------------------------------------------------- PERIOD ROUTES
 
-
 app.use(chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES
 app.use(messageRoutes); //-------------------------------------------------------------------- MESSAGE ROUTES
 app.use(notifRoutes); //---------------------------------------------------------------------- Notif Routes
@@ -144,10 +143,8 @@ app.use(licenceRoutes); //------------------------------------------------------
 app.use(planingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
 app.use(sessionRoutes); //------------------------------------------------------------------- SESSION ROUTES
 
-
 //---------------------------------------------------------------------------------------------------- SCHOLARITY ROUTES
 app.use(scholarityConfigRoutes);
-
 
 // ---------------------------------------------------------------------------------------------------- FACULTY ROUTES
 app.use("/faculty", domainFacultyRoutes);
@@ -163,6 +160,10 @@ app.use("/faculty", moduleFacultyRoutes);
 app.use("/faculty", subjectFacultyRoutes);
 app.use("/faculty", periodFacultyRoutes);
 app.use("/faculty", classeFacultyRoutes);
+app.use("/faculty", typeSalleFacultyRoutes);
+app.use("/faculty", blocFacultyRoutes);
+app.use("/faculty", salleFacultyRoutes);
+
 app.use(scholarityConfigRoutes);
 
 app.use("/", filesRoutes);
@@ -171,7 +172,9 @@ app.use("/statistics", require("./routes/statisticsRoutes"));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
-app.use('/events', eventsRoutes);  //------------------- EVENTS ROUTES
+//app.use("/events", eventsRoutes); 
+app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
+app.use(eventRoutes);//------------------- EVENTS ROUTES
 
 const PORT = process.env.PORT;
 mongoose

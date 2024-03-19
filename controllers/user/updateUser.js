@@ -141,19 +141,19 @@ exports.updateUser = catchAsyncError(async (req, res) => {
       return res.status(404).json({ message: "User not found " });
     }
 
-     // Extract parcour and cin from updates
-     const { parcour, cin } = updates;
+    // Extract parcour and cin from updates
+    const { parcour, cin } = updates;
 
-     // Check if parcour and cin are provided
-     if (!parcour) {
-       return res.status(400).json({ message: "Parcour est obligatoire" });
-     }
-     if (!cin) {
-       return res.status(400).json({ message: "CIN est obligatoire" });
-     }
+    // Check if parcour and cin are provided
+    if (user.role === "student" && !parcour) {
+      return res.status(400).json({ message: "Parcour est obligatoire" });
+    }
+    if (user.role === "student" && !cin) {
+      return res.status(400).json({ message: "CIN est obligatoire" });
+    }
 
     const oldParcourId = user.parcour; // Store the old parcour ID
-    
+
     const filesToDelete = JSON.parse(req.body.filesToDelete || "[]");
 
     const imageUrlToDelete = updates["imageUrlToDelete"];
@@ -169,7 +169,7 @@ exports.updateUser = catchAsyncError(async (req, res) => {
       await user.save();
     }
     deleteFiles(filesToDelete.map((filename) => path.resolve("uploads", filename)));
-    user.facility && deleteFiles(filesToDelete.map((filename) => path.resolve("files", `enterprise-${user.facility.enterpriseId}`, filename)));
+    user.facility && deleteFiles(filesToDelete.map((filename) => path.resolve("files", `enterprise-${user.facility.enterpriseId}`, 'storage', filename)));
     if (files && files.imageUrl) {
       user.imageUrl = files.imageUrl && files.imageUrl[0].filename;
       await user.save();
@@ -179,7 +179,7 @@ exports.updateUser = catchAsyncError(async (req, res) => {
     if (files && files.files) {
       files["files"].forEach((file) => {
         user.files.push(file.filename);
-        user.facility && fs.copyFileSync(path.resolve('uploads', file.filename), path.resolve('files', `enterprise-${user.facility.enterpriseId}`, file.filename));
+        user.facility && fs.copyFileSync(path.resolve('uploads', file.filename), path.resolve('files', `enterprise-${user.facility.enterpriseId}`, 'storage', file.filename));
       });
       // Handle any additional operations related to the uploaded files
       // For example, resizing the images or performing any required processing
@@ -227,20 +227,20 @@ exports.updateUser = catchAsyncError(async (req, res) => {
       return res.status(400).json({ message: errorMessage });
     }
 
-     // Update the user's parcour and cin
-     user.parcour = parcour;
-     user.cin = cin;
+    // Update the user's parcour and cin
+    user.parcour = user.role === "student" ? parcour : null;
+    user.cin = user.role === "student" ? cin : null;
     // Save the user
     await user.save();
 
     // Update the users array in the old parcour
-    await Parcours.findByIdAndUpdate(
+    user.role === "student" && await Parcours.findByIdAndUpdate(
       oldParcourId,
       { $pull: { users: userId } }
     );
 
     // Update the users array in the new parcour
-    await Parcours.findByIdAndUpdate(
+    user.role === "student" && await Parcours.findByIdAndUpdate(
       parcour,
       { $addToSet: { users: userId } }
     );
@@ -252,7 +252,6 @@ exports.updateUser = catchAsyncError(async (req, res) => {
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
-
 });
 
 exports.resetPasswordVerification = async (req, res) => {

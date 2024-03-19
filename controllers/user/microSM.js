@@ -534,7 +534,7 @@ exports.deleteComment = async (req, res) => {
   const { commentId } = req.params;
   try {
     // find the user and delete the comment id from the comments array
-     await User.findOneAndUpdate(
+    await User.findOneAndUpdate(
       { comments: commentId },
       { $pull: { comments: commentId } },
       { new: true }
