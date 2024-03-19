@@ -81,7 +81,7 @@ const eventSchema = new mongoose.Schema({
         enum: ["A faire", "En cours", "Valide", "Non valide"],
         default: "A faire",
     },
-    archived: { type: Boolean, default: false },
+    archiveDate: { type: Date },
     organizer: { type: Schema.Types.ObjectId, ref: 'User' },
     attendees: [{ type: Schema.Types.ObjectId, ref: 'User' },
     ]

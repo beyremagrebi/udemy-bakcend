@@ -26,16 +26,9 @@ exports.getMy = async (req, res) => {
 
 exports.add = async (req, res) => {
     try {
-        const userId = req.headers['user-id'];
-
-        if (!userId) {
-            return res.status(400).json({ message: "User ID not provided in headers" });
-        }
-
         if (req.file && req.file.filename) {
             let userDocument = req.body;
 
-            userDocument.user = userId;
             userDocument.filename = req.file.filename;
             userDocument.fileType = mime.extension(req.file.mimetype);
 
@@ -70,20 +63,36 @@ exports.update = async (req, res) => {
     }
 }
 
-//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/events/update/:id
 /**
  * Update an Document status for the KanBan view
  * @author Jamel Bouassida 
  */
-exports.updateStatus = async(req, res) => {
-    try{
-        const document = await Document.findByIdAndUpdate({_id: req.params.id}, { statut: req.body.statut } );
-        if(!document) {
-            return res.status(404).json({message: "Document was not found"});
+exports.updateStatus = async (req, res) => {
+    try {
+        const document = await UserDocument.findByIdAndUpdate({ _id: req.params.id }, { statut: req.body.statut });
+        if (!document) {
+            return res.status(404).json({ message: "Document was not found" });
         }
-        return res.status(201).json({message: "Document status updated successfully"});
-    }catch(err){
-        return res.status(500).json({error: err.message});
+        return res.status(201).json({ message: "Document status updated successfully" });
+    } catch (err) {
+        return res.status(500).json({ error: err.message });
+    }
+}
+
+
+/**
+ * Update an Document evaluation for the KanBan view
+ * @author Jamel Bouassida 
+ */
+exports.updateEvaluation = async (req, res) => {
+    try {
+        const document = await UserDocument.findByIdAndUpdate({ _id: req.params.id }, { statut: req.body.statut });
+        if (!document) {
+            return res.status(404).json({ message: "Document was not found" });
+        }
+        return res.status(201).json({ message: "Document status updated successfully" });
+    } catch (err) {
+        return res.status(500).json({ error: err.message });
     }
 }
 

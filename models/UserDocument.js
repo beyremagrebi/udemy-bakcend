@@ -9,7 +9,7 @@ const schema = new mongoose.Schema({
         enum: ["A faire", "En cours", "Valide", "Non valide"],
         default: "A faire",
     },
-    archived: { type: Boolean, default: false },
+    archiveDate: { type: Date },
     user: { type: mongoose.Types.ObjectId, ref: "User" },
 }, { timestamps: true });
 

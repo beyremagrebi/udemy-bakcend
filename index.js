@@ -111,8 +111,6 @@ app.use(authRoutes); //---------------------------------------------------------
 app.use(entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
 app.use(userRoutes); //----------------------------------------------------------------------- USER ROUTES
 
-app.use('/documents', require("./routes/userDocumentRoutes"));
-
 app.use(salleRoute); //----------------------------------------------------------------------- SALLE ROUTES (CLASSEROM)
 
 app.use(postRoutes); //----------------------------------------------------------------------- PUBLICATION ROUTES
@@ -168,13 +166,15 @@ app.use(scholarityConfigRoutes);
 
 app.use("/", filesRoutes);
 
-app.use("/statistics", require("./routes/statisticsRoutes"));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
 //app.use("/events", eventsRoutes); 
 app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
 app.use(eventRoutes);//------------------- EVENTS ROUTES
+app.use('/documents', require("./routes/userDocumentRoutes"));
+app.use('/assignments', require("./routes/assignmentRoutes"));
+app.use("/statistics", require("./routes/statisticsRoutes"));
 
 const PORT = process.env.PORT;
 mongoose
