@@ -58,8 +58,9 @@ const salleFacultyRoutes = require("./routes/scholarity/faculty/salleRoutes.js")
 
 const filesRoutes = require("./routes/filesRoutes.js");
 
-const eventsRoutes = require("./routes/Events/eventsRouter.js");
-
+//const eventsRoutes = require("./routes/Events/eventsRouter.js");
+const demandeRoutes = require("./routes/demandeDocumentRoutes.js");
+const eventRoutes = require("./routes/demandeEventRoutes.js");
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
@@ -171,7 +172,9 @@ app.use("/statistics", require("./routes/statisticsRoutes"));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
-app.use("/events", eventsRoutes); //------------------- EVENTS ROUTES
+//app.use("/events", eventsRoutes); 
+app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
+app.use(eventRoutes);//------------------- EVENTS ROUTES
 
 const PORT = process.env.PORT;
 mongoose
