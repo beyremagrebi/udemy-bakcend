@@ -10,87 +10,145 @@ module.exports = {
   async CreateFiliere(req, res) {
     const filieres = req.body; // Assuming the request body is an array of filiere objects
     try {
-      const user = req.user;
-      let scholarityConfigId;
-      let savedFilieres;
-      let savedLevels;
-      let formationsToUpadate = [];
-      let departementsToUpadate = [];
+        const user = req.user;
+        let scholarityConfigId;
+        let savedFilieres;
+        let savedLevels;
+        let formationsToUpadate = [];
+        let departementsToUpadate = [];
 
-      if (user) { // todo check for the user role
-        if (!req.query.scholarityConfigId) {
-          return res.status(400).json({ message: 'scholarityConfigId is required' });
+        if (user) {
+            if (!req.query.scholarityConfigId) {
+                return res.status(400).json({ message: 'scholarityConfigId is required' });
+            }
+            scholarityConfigId = req.query.scholarityConfigId;
+
+            const otherFilieres = (await Filiere.find({ scholarityConfigId })).map((filiere) => filiere.name);
+
+            const filieresToInsert = [];
+            for (const filiere of filieres) {
+                const formation = await Formation.findOne({ _id: filiere.formation });
+                if (!formation) {
+                    return res.status(400).json({ message: `La formation n'existe pas` });
+                }
+                const isDuplicated = comparerSansEspacesEtCases(`${formation.name} en ${filiere.mention}`, otherFilieres);
+                if (isDuplicated) {
+                    return res.status(400).json({ message: `Le nom de la filière "${formation.name} en ${filiere.mention}" existe déjà, merci de saisir un autre nom !` });
+                }
+                formationsToUpadate.push(formation);
+
+                const departement = await Departement.findById(filiere.departement);
+                if (!departement) {
+                    return res.status(400).json({ message: `Le département n'existe pas` });
+                }
+                departementsToUpadate.push(departement);
+
+                const newFiliere = new Filiere({
+                    name: `${formation.name} en ${filiere.mention}`,
+                    mention: filiere.mention,
+                    formation: filiere.formation,
+                    scholarityConfigId: scholarityConfigId,
+                    departement: filiere.departement,
+                });
+
+                filieresToInsert.push(newFiliere);
+            }
+
+            // Insert filieres into the database
+            savedFilieres = await Filiere.insertMany(filieresToInsert);
+
+            // Update the formation and departement
+            await Promise.all(formationsToUpadate.map(async (formation) => {
+              // Check if the formation exists
+              const existingFormation = await Formation.findById(formation._id);
+              if (!existingFormation) {
+                  // Handle the case where the formation doesn't exist
+                  console.error(`Formation with ID ${formation._id} not found.`);
+                  return; // Skip the update operation
+              }
+          
+              const formationFilieres = savedFilieres.filter(filiere => filiere.formation.equals(formation._id));
+          
+              // Create a set to store unique filiere IDs
+              const uniqueFiliereIds = new Set(existingFormation.filieres);
+          
+              // Add new filieres to the set
+              formationFilieres.forEach(filiere => {
+                  if (!uniqueFiliereIds.has(filiere._id)) {
+                      uniqueFiliereIds.add(filiere._id);
+                  }
+              });
+          
+              // Convert the set back to an array
+              existingFormation.filieres = Array.from(uniqueFiliereIds);
+          
+              // Save the updated formation
+              try {
+                  await existingFormation.save();
+                  console.log(`Formation ${existingFormation.name} updated successfully.`);
+              } catch (error) {
+                  console.error(`Error updating formation ${existingFormation.name}: ${error.message}`);
+              }
+          }));
+          
+
+            await Promise.all(departementsToUpadate.map(async (departement) => {
+              // Check if the department exists
+              const existingDepartement = await Departement.findById(departement._id);
+              if (!existingDepartement) {
+                  // Handle the case where the department doesn't exist
+                  console.error(`Department with ID ${departement._id} not found.`);
+                  return; // Skip the update operation
+              }
+          
+              const departementFilieres = savedFilieres.filter(filiere => filiere.departement.equals(departement._id));
+          
+              // Create a set to store unique filiere IDs
+              const uniqueFiliereIds = new Set(existingDepartement.filieres);
+          
+              // Add new filieres to the set
+              departementFilieres.forEach(filiere => {
+                  if (!uniqueFiliereIds.has(filiere._id)) {
+                      uniqueFiliereIds.add(filiere._id);
+                  }
+              });
+          
+              // Convert the set back to an array
+              existingDepartement.filieres = Array.from(uniqueFiliereIds);
+          
+              // Save the updated department
+              try {
+                  await existingDepartement.save();
+                  console.log(`Department ${existingDepartement.name} updated successfully.`);
+              } catch (error) {
+                  console.error(`Error updating department ${existingDepartement.name}: ${error.message}`);
+              }
+          }));
+          
+          
+
+            // Generate levels for each filiere
+            await Promise.all(savedFilieres.map(async (filiere) => {
+                const levels = await GenerateLevelsByFiliereId(filiere._id);
+                filiere.niveaux.push(...levels.map((level) => level._id));
+                await filiere.save();
+                savedLevels = levels;
+            }));
+
+            // Update the scholarityConfig
+            const config = await UniversityScholarityConfig.findById(scholarityConfigId);
+            config.filieres.push(...savedFilieres.map((filiere) => filiere._id));
+            await config.save();
+
+            res.status(200).json({ message: 'Filieres ajoutés avec succès', savedFilieres, savedLevels });
+        } else {
+            return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
         }
-        scholarityConfigId = req.query.scholarityConfigId;
-
-        const otherFIlieres = (await Filiere.find({ scholarityConfigId })).map((filiere) => filiere.name);
-
-        const filieresToInsert = [];
-        for (const filiere of filieres) {
-
-          const formation = await Formation.findOne({ _id: filiere.formation });
-          if (!formation) {
-            return res.status(400).json({ message: `La formation n'existe pas` });
-          }
-          const isDublicated = comparerSansEspacesEtCases(`${formation.name} en ${filiere.mention}`, otherFIlieres);
-          if (isDublicated) return res.status(400).json({ message: `Le nom de la filèire "${formation.name} en ${filiere.mention}" existe dejà, merci de saisir un autre nom !` });
-          formationsToUpadate.push(formation);
-
-          const departement = await Departement.findById(filiere.departement);
-          if (!departement) {
-            return res.status(400).json({ message: `Le departement n'existe pas` });
-          }
-          departementsToUpadate.push(departement);
-
-          const newFiliere = new Filiere({
-            name: `${formation.name} en ${filiere.mention}`,
-            mention: filiere.mention,
-            formation: filiere.formation,
-            scholarityConfigId: scholarityConfigId,
-            departement: filiere.departement,
-          });
-
-          filieresToInsert.push(newFiliere);
-        }
-        // Insert filieres into the database
-        savedFilieres = await Filiere.insertMany(filieresToInsert);
-        //update the formation and departement
-
-        await Promise.all(formationsToUpadate.map(async (formation) => {
-          const formationFilieres = savedFilieres.filter(filiere => filiere.formation.equals(formation._id));
-          formation.filieres.push(...formationFilieres.map(filiere => filiere._id));
-          await formation.save();
-        }));
-        
-        await Promise.all(departementsToUpadate.map(async (departement) => {
-          const departementFilieres = savedFilieres.filter(filiere => filiere.departement.equals(departement._id));
-          departement.filieres.push(...departementFilieres.map(filiere => filiere._id));
-          await departement.save();
-        }));
-        
-        //generate levels for each filiere
-        await Promise.all(savedFilieres.map(async (filiere) => {
-          const levels = await GenerateLevelsByFiliereId(filiere._id);
-          //uopdate the filiere
-          filiere.niveaux.push(...levels.map((level) => level._id));
-          await filiere.save();
-          savedLevels = levels;
-        }));
-
-        //update the scholarityConfig
-        const config = await UniversityScholarityConfig.findById(scholarityConfigId);
-        config.filieres.push(...savedFilieres.map((filiere) => filiere._id));
-        await config.save();
-      } else {
-        return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
-      }
-
-      res.status(200).json({ message: 'Filieres ajoutés avec succès', savedFilieres, savedLevels });
-
     } catch (error) {
-      res.status(500).json({ message: "Internal server error", error: error.message });
+        res.status(500).json({ message: "Internal server error", error: error.message });
     }
-  },
+}
+,
   async getAllFiliere(req, res) {
     const { scholarityConfigId } = req.params;
     try {

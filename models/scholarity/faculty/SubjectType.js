@@ -9,6 +9,7 @@ const SubjectTypeSchema = mongoose.Schema({
   volumeHoraire: { type: Number, required: true },
   bloc: { type: mongoose.Types.ObjectId, ref: "BlocFaculty" },
   salles: [{ type: mongoose.Types.ObjectId, ref: "salle" }],
+  profs: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   subject: {
     type: mongoose.Types.ObjectId,
     ref: "SubjectFaculty",
