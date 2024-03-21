@@ -20,7 +20,7 @@ const subjectSchema = new mongoose.Schema({
       },
       pourcentage: {
         type: Number,
-        required: true,
+        default:0
       },
     },
   ],

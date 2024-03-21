@@ -88,9 +88,7 @@ module.exports = {
         if (!configuration.type) {
           res.status(400).send("type not found and it's required");
         }
-        if (!configuration.pourcentage) {
-          res.status(400).send("type not found and it's required");
-        }
+        
         newSubject.configurations.push({
           type: configuration.type,
           pourcentage: configuration.pourcentage,
