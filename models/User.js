@@ -116,6 +116,7 @@ const userSchema = new Schema(
 
     // One User Has Many Events
     events: [{ type: Schema.Types.ObjectId, ref: "Event" }],
+    avaibility: [{ type: mongoose.Types.ObjectId, ref: "SessionFaculty" }],
   },
   { timestamps: true }
 );

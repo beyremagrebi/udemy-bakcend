@@ -15,6 +15,7 @@ const SubjectTypeSchema = mongoose.Schema({
     ref: "SubjectFaculty",
     required: true,
   },
+  avaibility: [{ type: mongoose.Types.ObjectId, ref: "SessionFaculty" }],
 });
 
 module.exports = mongoose.model(
