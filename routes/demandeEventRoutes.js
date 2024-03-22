@@ -17,17 +17,11 @@ const { upload } = require("../utils/multer");
 eventsRouter.get("/get-all-events", getAllEvents);
 
 eventsRouter.get("/get-event/:id", getEventById);
-
-// eventsRouter.get("/category/:categ", getEventByCatgory);
-
-// eventsRouter.get("/past-events/", getPastEvents);
-
-// eventsRouter.get("/upcoming-events/", getUpCommingEvents);
-
 eventsRouter.post("/create-event", verifyToken, upload.single("image"), addEvent);
 
 eventsRouter.put("/update-event/:id", upload.single("image"), updateEvent);
 
 eventsRouter.delete("/delete-event/:id", deleteEvent);
+
 
 module.exports = eventsRouter;

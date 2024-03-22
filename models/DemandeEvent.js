@@ -49,7 +49,6 @@ const eventSchema = new mongoose.Schema(
 
     lieuPrecis: {
       type: String,
-
       required: function () {
         return this.attendanceMode === "En présentiel";
       },
@@ -57,24 +56,26 @@ const eventSchema = new mongoose.Schema(
 
     capacite: {
       type: Number,
-
       required: function () {
         return this.attendanceMode === "En présentiel";
       },
     },
     lien: {
       type: String,
-
       required: function () {
         return this.attendanceMode === "En ligne";
       },
     },
-  
-    coOrganisateurs: [{ type: String }],
+
+    coOrganisateurs: [
+      {
+        type: String,
+        default: [],
+      },
+    ],
 
     description: {
       type: String,
-
       required: true,
     },
 
@@ -89,7 +90,6 @@ const eventSchema = new mongoose.Schema(
       },
     },
 
-
     recurrenceEvent: {
       type: String,
       enum: ["Jamais", "Personnalisé"],
@@ -101,12 +101,11 @@ const eventSchema = new mongoose.Schema(
         required: function () {
           return this.recurrenceEvent === "Personnalisé";
         },
+        default: [],
       },
     ],
 
-
     statut: {
-
       type: String,
       enum: ["A faire", "En cours", "Terminer"],
       default: "A faire",
@@ -115,8 +114,24 @@ const eventSchema = new mongoose.Schema(
       type: String,
       enum: ["Valider", "Non valider"],
     },
-    descriptionDemande : {type:String},
-    creerPar: { type: mongoose.Types.ObjectId, ref: "User" },
+    descriptionDemande: {
+      type: String,
+    },
+    creerPar: {
+      type: mongoose.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    nbParticipant: {
+      type: Number,
+      default: 0,
+    },
+    participantsId: [
+      {
+        type: mongoose.Types.ObjectId,
+        ref: "User",
+      },
+    ],
   },
   { timestamps: true }
 );
