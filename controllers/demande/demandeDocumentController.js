@@ -1,5 +1,22 @@
 const DemandeDocument = require("../../models/DemandeDocument");
+const { startOfDay, subMonths } = require("date-fns");
+const cron = require('node-cron');
 
+// Schedule the task to run every day at midnight
+cron.schedule('0 0 * * *', async () => {
+  // Calculate the date 3 months ago
+  const threeMonthsAgo = subMonths(startOfDay(new Date()), 3);
+  
+  // Define an array of types to consider for deletion
+  const typesToDelete = ["Relever de note", "Attestation de présence", "Demande de départ"]; // Add your specific types here
+
+  // Delete demands with status "Terminer" and specific types
+  await DemandeDocument.deleteMany({
+    statut: "Terminer",
+    type: { $in: typesToDelete },
+    createdAt: { $lt: threeMonthsAgo } // Check if dateDebut is more than 3 months ago
+  });
+});
 exports.createDemandeDoc = async (req, res) => {
   let data = req.body;
 
