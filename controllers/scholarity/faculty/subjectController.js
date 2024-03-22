@@ -40,7 +40,6 @@ module.exports = {
           .json({ message: "scholarityConfigId is required" });
 
       scholarityConfigId = req.query.scholarityConfigId; // Getting scholarityConfigId from query parameters
-
       const otherSubjectsCode = (
         await Subject.find({ scholarityConfigId })
       ).map((sub) => sub.code);
@@ -78,6 +77,7 @@ module.exports = {
           volumeHoraire: subejctType.volumeHoraire,
           bloc: subejctType.bloc,
           salles: subejctType.salles,
+          profs: subejctType.profs,
           subject: newSubject._id,
         });
         newSubject.type.push(newSubjectType._id);
@@ -88,7 +88,6 @@ module.exports = {
         if (!configuration.type) {
           res.status(400).send("type not found and it's required");
         }
-
         newSubject.configurations.push({
           type: configuration.type,
           pourcentage: configuration.pourcentage,
@@ -251,6 +250,7 @@ module.exports = {
             volumeHoraire: type.volumeHoraire,
             bloc: type.bloc,
             salles: type.salles,
+            profs:type.profs,
             subject: subject._id,
           });
           await newSubjectType.save();

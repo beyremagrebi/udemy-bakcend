@@ -1,6 +1,7 @@
 const NodeCache = require("node-cache");
 const Enterprise = require("../models/Enterprise");
 const User = require("../models/User");
+const Subject = require("../models/scholarity/faculty/Subject");
 
 const cache = new NodeCache();
 const reCacheAfter = (Number(process.env.RECACHING_PERIOD) || (60 * 4)) * 1000 * 60; // default 4 hour (60m * 4)
@@ -108,6 +109,18 @@ const inputValidation = async (req, res, next) => {
         return res.status(400).json({
           message:"some field are invalid",
           email: cache.has(email) ? `This email is already in use` : true,
+        });
+      }
+      return res.status(200).json({ message: "validation success" });
+      break;
+    }
+
+    case "SUBJECT_CODE_VALIDATION": {
+      const { code, scholarityConfigId } = payload;
+      const existingSubject = await Subject.findOne({ code, scholarityConfigId });
+      if (existingSubject) {
+        return res.status(400).json({
+          message: `Le code de la matière "${code}" existe déjà, merci de saisir un autre code !`,
         });
       }
       return res.status(200).json({ message: "validation success" });
