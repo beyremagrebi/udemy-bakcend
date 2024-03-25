@@ -33,3 +33,5 @@ const Subject = mongoose.model(
   { strict: false }
 );
 module.exports = Subject;
+
+
