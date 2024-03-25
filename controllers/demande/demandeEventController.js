@@ -1,94 +1,177 @@
+const { default: mongoose } = require("mongoose");
 const DemandeEvent = require("../../models/DemandeEvent");
 
 exports.addEvent = async (req, res) => {
-  let data = req.body;
-  data.creerPar = req.user._id;
+  try {
+    let data = req.body;
+    data.creerPar = req.user._id;
 
-  const newEvent = new DemandeEvent(data);
-  if (req.file) {
-    newEvent.image = req.file.filename;
+    if (data.nom.length < 2) {
+      return res.status(404).send({ message: "Nom doit contenir au moins 2 caractères" });
+    }
+    if (!data.description) {
+      return res.status(404).send({ message: "Description est obligatoire" });
+    }
+    if (!data.categorie) {
+      return res.status(404).send({ message: "Categorie est obligatoire" });
+    }
+    if (!data.dateDebut) {
+      return res.status(404).send({ message: "Date debut est obligatoire" });
+    }
+    if (!data.heureDebut) {
+      return res.status(404).send({ message: "Heure debut est obligatoire" });
+    }
+    if (!data.lieu) {
+      return res.status(404).send({ message: "Lieu est obligatoire" });
+    }
+    if (!data.capacite) {
+      return res.status(404).send({ message: "Capaciter est obligatoire" });
+    }
+
+    if(data.lieu==="En ligne" && !data.lien){
+      return res.status(404).send({ message: "Lien est obligatoire" });  
+    }
+
+    if(data.lieu==="En présentiel" && !data.lieuPrecis){
+      return res.status(404).send({ message: "Lieu Precis est obligatoire" });  
+    }
+
+    const newEvent = new DemandeEvent(data);
+    
+    if (req.file) {
+      newEvent.image = req.file.filename;
+    }
+
+    if (!data.coOrganisateurs) {
+      newEvent.coOrganisateurs = [];
+    }
+
+    if (typeof data.coOrganisateurs === "string") {
+      newEvent.coOrganisateurs = data.coOrganisateurs.split(",");
+    }
+
+    if (!data.datesRecurrenceEvent) {
+      newEvent.datesRecurrenceEvent = [];
+    }
+
+    if (typeof data.datesRecurrenceEvent === "string") {
+      newEvent.datesRecurrenceEvent = data.datesRecurrenceEvent.split(",");
+    }
+
+    const ajouterEvent = await newEvent.save();
+
+    if (!ajouterEvent) {
+      return res.status(404).send({
+        message: "Event not added"
+      });
+    }
+
+    res.status(200).send(ajouterEvent);
+  } catch (err) {
+    res.status(500).send(err);
   }
-
-  if (!data.coOrganisateurs) {
-    newEvent.coOrganisateurs = [];
-  }
-
-  if (typeof data.coOrganisateurs === "string") {
-    newEvent.coOrganisateurs = data.coOrganisateurs.split(",");
-  }
-
-  if (!data.datesRecurrenceEvent) {
-    newEvent.datesRecurrenceEvent = [];
-  }
-
-  if (typeof data.datesRecurrenceEvent === "string") {
-    newEvent.datesRecurrenceEvent = data.datesRecurrenceEvent.split(",");
-  }
-
-  newEvent
-    .save()
-    .then((ajouterEvent) => {
-      res.status(200).send(ajouterEvent);
-    })
-    .catch((err) => {
-      res.status(500).send(err);
-    });
 };
 
 exports.getAllEvents = async (req, res) => {
-  DemandeEvent.find()
-    .then((events) => {
-      res.status(200).send(events);
-    })
-    .catch((err) => {
-      res.status(500).send(err);
+try{
+  const events = await DemandeEvent.find();
+
+  if(!events) {
+    return res.status(404).send({
+      message: "Events not found"
     });
-};
+  }
+
+  res.status(200).send(events);
+}
+catch(err) {
+  res.status(500).send(err);
+}
+}
+
 
 exports.getEventById = async (req, res) => {
-  const id = req.params.id;
-  DemandeEvent.findById({ _id: id })
-    .then((event) => {
-      res.status(200).send(event);
-    })
-    .catch((err) => {
-      res.status(500).send(err);
-    });
+  try{
+
+    if(!mongoose.Types.ObjectId.isValid(req.params.id)){
+      return res.status(400).send({
+        message: "Id invalide"
+      });
+    }
+
+    const event= await DemandeEvent.findById(req.params.id);
+
+    if(!event) {
+      return res.status(404).send({
+        message: "Event not found"
+      });
+    }
+
+    res.status(200).send(event);
+  }
+  catch(err){
+    return res.status(500).send('internel server error')
+  }
+
+
 };
 
-exports.updateEvent = (req, res) => {
-  const newData = req.body;
-  const id = req.params.id;
+exports.updateEvent = async (req, res) => {
 
-  if (req.file) {
-    newData.image = req.file.filename;
+  try {
+    const newData = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).send({
+        message: "Id invalide"
+      });
+    }
+
+    if (req.file) {
+      newData.image = req.file.filename;
+    }
+
+    if (typeof newData.coOrganisateurs === "string") {
+      newData.coOrganisateurs = newData.coOrganisateurs.split(",");
+    }
+
+    if (typeof newData.datesRecurrenceEvent === "string") {
+      newData.datesRecurrenceEvent = newData.datesRecurrenceEvent.split(",");
+    }
+
+    const updatedEvent = await DemandeEvent.findByIdAndUpdate(req.params.id, newData, { new: true });
+
+    if (!updatedEvent) {
+      return res.status(404).send({
+        message: "Event not updated"
+      });
+    }
+
+    res.status(200).send(updatedEvent);
+  } catch (err) {
+    res.status(500).send(err);
   }
-
-  if (typeof newData.coOrganisateurs === "string") {
-    newData.coOrganisateurs = newData.coOrganisateurs.split(",");
-  }
-
-  if (typeof newData.datesRecurrenceEvent === "string") {
-    newData.datesRecurrenceEvent = newData.datesRecurrenceEvent.split(",");
-  }
-
-  DemandeEvent.findByIdAndUpdate({ _id: id }, newData, { new: true })
-    .then((updatedEvent) => {
-      res.status(200).send(updatedEvent);
-    })
-    .catch((err) => {
-      res.status(500).send(err);
-    });
 };
 
 exports.deleteEvent = async (req, res) => {
-  const id = req.params.id;
-  DemandeEvent.findByIdAndDelete({ _id: id })
-    .then((deletedEvent) => {
-      res.status(200).send(deletedEvent);
-    })
-    .catch((err) => {
-      res.status(500).send(err);
-    });
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).send({
+        message: "Id invalide"
+      });
+    }
+    
+    const deletedEvent = await DemandeEvent.findByIdAndDelete(req.params.id);
+
+    if (!deletedEvent) {
+      return res.status(404).send({
+        message: "Event not deleted"
+      });
+    }
+
+    res.status(200).send(deletedEvent);
+  } catch (err) {
+    res.status(500).send(err);
+  }
 };
 

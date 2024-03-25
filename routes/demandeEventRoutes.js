@@ -6,9 +6,6 @@ const {
   addEvent,
   updateEvent,
   deleteEvent,
-  // getEventByCatgory,
-  // getPastEvents,
-  // getUpCommingEvents,
 } = require("../controllers/demande/demandeEventController");
 
 const verifyToken = require("../middlewares/guardAuth");
