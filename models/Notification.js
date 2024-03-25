@@ -11,6 +11,11 @@ const notifSchema = new mongoose.Schema({
         enum: ["read", "unread"],
         default: "unread"
     },
+    type:{
+      type:String,
+      enum:['invitation','comment','react','chat'],
+      required:true
+    }
 },
 {timestamps:true}
 )
