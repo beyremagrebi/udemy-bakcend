@@ -415,24 +415,6 @@ exports.addOneUser = async (req, res) => {
         });
     }
 
-    if (subjects) {
-      // Check for valid subject IDs
-      const subjectsIds = subjects.map(
-        (subjectId) => new mongoose.Types.ObjectId(subjectId)
-      );
-
-      const existingSubjects = await Subject.find({
-        _id: { $in: subjectsIds },
-      });
-
-      if (existingSubjects.length !== subjectsIds.length) {
-        deleteFiles(filesPaths);
-        return res.status(404).json({
-          message: `One or more subjects do not exist.`,
-        });
-      }
-    }
-
     const { hashedPassword, plainPassword } = await generatePasswordHashed(
       8,
       50
@@ -541,13 +523,6 @@ exports.addOneUser = async (req, res) => {
       );
     }
 
-    if (subjects) {
-      // Update corresponding subjects with new instructor ID
-      await Subject.updateMany(
-        { _id: { $in: newUser.subjects } },
-        { $push: { instructors: savedUser._id } }
-      );
-    }
     // Add the user to the parcour
     if (parcour) {
       await Parcours.findByIdAndUpdate(

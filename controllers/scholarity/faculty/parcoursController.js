@@ -438,36 +438,36 @@ module.exports = {
   async getSousPeriodByParcours(req, res) {
     const { parcoursId } = req.params;
     try {
-      // Find the parcours by ID
-      const parcours = await Parcours.findById(parcoursId)
-        .populate({
-          path: "speciality",
-          populate: { path: "sousPeriodes" }, // Populate sousPeriodes under speciality
-        })
-        .populate({
-          path: "tronc",
-          populate: { path: "sousPeriodes" }, // Populate sousPeriodes under tronc
-        });
+        // Find the parcours by ID
+        const parcours = await Parcours.findById(parcoursId)
+            .populate({
+                path: "speciality",
+                populate: { path: "sousPeriodes" }, // Populate sousPeriodes under speciality
+            })
+            .populate({
+                path: "tronc",
+                populate: { path: "sousPeriodes" }, // Populate sousPeriodes under tronc
+            });
 
-      // If parcours is not found, return a 404 response
-      if (!parcours) {
-        return res.status(404).json({ message: "Parcours not found" });
-      }
+        // If parcours is not found, return a 404 response
+        if (!parcours) {
+            return res.status(404).json({ message: "Parcours not found" });
+        }
 
-      // Extract sousPeriodes from the populated speciality
-      const specialitySousPeriodes = parcours.speciality.sousPeriodes;
-      // Extract sousPeriodes from the populated tronc
-      const troncSousPeriodes = parcours.tronc.sousPeriodes;
+        // Extract sousPeriodes from the populated speciality and tronc
+        const specialitySousPeriodes = parcours.speciality ? parcours.speciality.sousPeriodes : [];
+        const troncSousPeriodes = parcours.tronc ? parcours.tronc.sousPeriodes : [];
 
-      // Combine sousPeriodes from speciality and tronc if needed
-      const allSousPeriodes = [...specialitySousPeriodes, ...troncSousPeriodes];
+        // Combine sousPeriodes from speciality and tronc if needed
+        const allSousPeriodes = [...specialitySousPeriodes, ...troncSousPeriodes];
 
-      // Return the sousPeriodes associated with the parcours
-      res.status(200).json(allSousPeriodes);
+        // Return the sousPeriodes associated with the parcours
+        res.status(200).json(allSousPeriodes);
     } catch (error) {
-      console.log(error);
-      res.status(500).json({ message: "Internal Server Error" });
+        console.log(error);
+        res.status(500).json({ message: "Internal Server Error" });
     }
-  }
+}
+
 
 };

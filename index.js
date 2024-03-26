@@ -55,12 +55,14 @@ const classeFacultyRoutes = require("./routes/scholarity/faculty/classeRoutes.js
 const typeSalleFacultyRoutes = require("./routes/scholarity/faculty/typeSalleRoutes.js");
 const blocFacultyRoutes = require("./routes/scholarity/faculty/blocRoutes.js");
 const salleFacultyRoutes = require("./routes/scholarity/faculty/salleRoutes.js");
+const sessionFacultyRoutes = require("./routes/scholarity/faculty/emploie/sessionRoutes.js");
 
 const filesRoutes = require("./routes/filesRoutes.js");
 
 //const eventsRoutes = require("./routes/Events/eventsRouter.js");
 const demandeRoutes = require("./routes/demandeDocumentRoutes.js");
 const eventRoutes = require("./routes/demandeEventRoutes.js");
+const financierRoutes = require("./routes/financierRoutes.js")
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
@@ -161,6 +163,7 @@ app.use("/faculty", classeFacultyRoutes);
 app.use("/faculty", typeSalleFacultyRoutes);
 app.use("/faculty", blocFacultyRoutes);
 app.use("/faculty", salleFacultyRoutes);
+app.use("/faculty", sessionFacultyRoutes);
 
 app.use(scholarityConfigRoutes);
 
@@ -169,12 +172,13 @@ app.use("/", filesRoutes);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
-//app.use("/events", eventsRoutes); 
 app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
 app.use(eventRoutes);//------------------- EVENTS ROUTES
 app.use('/documents', require("./routes/userDocumentRoutes"));
 app.use('/assignments', require("./routes/assignmentRoutes"));
 app.use("/statistics", require("./routes/statisticsRoutes"));
+
+app.use(financierRoutes); //------------------------------------------------------------------- GESTION FINANCIER ROUTES
 
 const PORT = process.env.PORT;
 mongoose

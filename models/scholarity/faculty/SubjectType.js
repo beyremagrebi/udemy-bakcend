@@ -9,11 +9,13 @@ const SubjectTypeSchema = mongoose.Schema({
   volumeHoraire: { type: Number, required: true },
   bloc: { type: mongoose.Types.ObjectId, ref: "BlocFaculty" },
   salles: [{ type: mongoose.Types.ObjectId, ref: "salle" }],
+  profs: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   subject: {
     type: mongoose.Types.ObjectId,
     ref: "SubjectFaculty",
     required: true,
   },
+  avaibility: [{ type: mongoose.Types.ObjectId, ref: "SessionFaculty" }],
 });
 
 module.exports = mongoose.model(
@@ -24,3 +26,32 @@ module.exports = mongoose.model(
     strict: false,
   }
 );
+
+SubjectTypeSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
+  try {
+    await mongoose.model("User").deleteMany({ subject: this._id });
+    next();
+  } catch (error) {
+    console.error(error);
+    next(error);
+  }
+});
+
+
+SubjectTypeSchema.pre("deleteMany", { document: false, query: true }, async function (next) {
+  try {
+    // Retrieve the IDs of subjects that are being deleted
+    const deletedSubjects = await this.model.find(this.getQuery(), '_id');
+
+    // Extract the IDs from the retrieved subjects
+    const subjectIds = deletedSubjects.map(subject => subject._id);
+
+    // Find and delete related User documents
+    await mongoose.model("User").deleteMany({ subject: { $in: subjectIds } });
+
+    next();
+  } catch (error) {
+    console.error(error);
+    next(error);
+  }
+});

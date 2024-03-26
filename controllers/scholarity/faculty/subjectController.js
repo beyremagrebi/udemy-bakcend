@@ -1,3 +1,4 @@
+const User = require("../../../models/User");
 const {
   UniversityScholarityConfig,
 } = require("../../../models/scholarity/ScholarityConfig");
@@ -40,7 +41,6 @@ module.exports = {
           .json({ message: "scholarityConfigId is required" });
 
       scholarityConfigId = req.query.scholarityConfigId; // Getting scholarityConfigId from query parameters
-
       const otherSubjectsCode = (
         await Subject.find({ scholarityConfigId })
       ).map((sub) => sub.code);
@@ -78,17 +78,23 @@ module.exports = {
           volumeHoraire: subejctType.volumeHoraire,
           bloc: subejctType.bloc,
           salles: subejctType.salles,
+          profs: subejctType.profs,
           subject: newSubject._id,
         });
         newSubject.type.push(newSubjectType._id);
         await newSubjectType.save();
+         // Update professors with the new SubjectType
+      for (const professorId of newSubjectType.profs) {
+          const professor = await User.findById(professorId);
+             if (professor) {
+                professor.subjects.push(newSubjectType._id);
+             await professor.save();
+           }
+          }
       }
 
       for (const configuration of configurations) {
         if (!configuration.type) {
-          res.status(400).send("type not found and it's required");
-        }
-        if (!configuration.pourcentage) {
           res.status(400).send("type not found and it's required");
         }
         newSubject.configurations.push({
@@ -117,8 +123,7 @@ module.exports = {
         .status(201)
         .json({ message: "Matieres ajoutes avec succes", savedSubjects });
     } catch (error) {
-
-      res.status(500).json({ message: "Internal Server Error" }); 
+      res.status(500).json({ message: error });
     }
   },
 
@@ -133,15 +138,15 @@ module.exports = {
   async getAllSubjects(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const subjects = await Subject.find({ scholarityConfigId }).populate({
-        path: "module",
-        populate: [{ path: "parcour", populate: [{ path: "niveau" }] }],
-      }).populate("type");
+      const subjects = await Subject.find({ scholarityConfigId })
+        .populate({
+          path: "module",
+          populate: [{ path: "parcour", populate: [{ path: "niveau" }] }],
+        })
+        .populate({path:"type",populate: [{ path: "profs" }]});
       res.status(200).json(subjects);
     } catch (error) {
-
-      res.status(500).json({ message: "Internal Server Error" }); 
-
+      res.status(500).json({ message: "Internal Server Error" });
     }
   },
 
@@ -156,7 +161,8 @@ module.exports = {
   async getOneSubject(req, res) {
     const { id } = req.params;
     try {
-      const subject = await Subject.findById(id).populate("module");
+      const subject = await Subject.findById(id)
+      .populate({path:"module",populate:[{path:"parcour",populate: [{ path: "niveau" }]}]}).populate({path:"type",populate: [{ path: "profs" }]});
       if (!subject)
         return res.status(404).json({ message: "Subject not found" });
       res.status(200).json(subject);
@@ -164,6 +170,7 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" }); // Responding with internal server error
     }
   },
+
 
   /**
    * Updates details of a specific subject.
@@ -246,7 +253,7 @@ module.exports = {
       // Update subject types
       if (req.body.types && req.body.types.length > 0) {
         const types = req.body.types;
-        await SubjectType.deleteMany({ subject: subject._id }); 
+        await SubjectType.deleteMany({ subject: subject._id });
         for (const type of types) {
           const newSubjectType = new SubjectType({
             type: type.type,
@@ -254,9 +261,17 @@ module.exports = {
             volumeHoraire: type.volumeHoraire,
             bloc: type.bloc,
             salles: type.salles,
+            profs:type.profs,
             subject: subject._id,
           });
           await newSubjectType.save();
+          for (const professorId of newSubjectType.profs) {
+            const professor = await User.findById(professorId);
+               if (professor) {
+                  professor.subjects.push(newSubjectType._id);
+               await professor.save();
+             }
+          }
         }
       }
 
@@ -283,9 +298,7 @@ module.exports = {
 
       res.status(200).json(subject);
     } catch (error) {
-
-      res.status(500).json({ message: "Internal Server Error" }); 
-
+      res.status(500).json({ message: "Internal Server Error" });
     }
   },
   /**
@@ -319,11 +332,7 @@ module.exports = {
       await subject.deleteOne();
       res.status(200).json({ message: "Subject deleted successfully" });
     } catch (error) {
-
       res.status(500).json({ message: "Internal Server Error" });
- 
-   }
-
-
+    }
   },
 };

@@ -28,9 +28,6 @@ module.exports = async (req, res) => {
     // guard: authorization part
     const adminId = req.user["_id"];
     const admin = await User.findById(adminId);
-    // if(!admin || (admin['role'] !== 'super-admin' && admin['role'] !== 'commercial') ) {
-    //   return res.status(401).json({ message: 'you are unauthorized '});
-    // }
 
     const company = JSON.parse(req.body.company);
     const companyAdmin = JSON.parse(req.body.companyAdmin);
@@ -145,28 +142,6 @@ module.exports = async (req, res) => {
     newEnterprise.enterpriseAdmin = enterpriseAdmin._id;
     newEnterprise.save();
 
-    // send email for the company and for company admin
-    /*    const emailConfigs = {
-         service: "Gmail",
-         user: process.env.EMAIL_ADDRESS,
-         pass: process.env.EMAIL_PASS,
-         from: process.env.EMAIL_ADDRESS,
-         to: enterpriseAdmin.email,
-         subject: "Welcome to Square ERP",
-         html: `<html>
-               <body>
-                 <p>Dear ${enterpriseAdmin.firstName} ${enterpriseAdmin.lastName},</p>
-                 <p>Welcome to our platform!</p>
-                 <p>Your account has been created successfully.</p>
-                 <p>Your password is: <strong>${plainPassword}</strong></p>
-                 <p> you can login throw this link : <a href="${process.env.FRONT_BASE_URL}"> ${process.env.FRONT_BASE_URL} </a>
-                 <p>Thank you,</p>
-                 <p>The Platform Team</p>
-               </body>
-             </html>`
-       };
-   
-       await sendEmail(emailConfigs); */
     delete enterpriseAdmin.password;
 
     fs.mkdirSync(path.resolve('files', `enterprise-${newEnterprise._id}`, 'invoices'), { recursive: true }); // invoices folder
@@ -181,12 +156,10 @@ module.exports = async (req, res) => {
       const fileNames = filesCategories[key];
       if (key === 'images') {
         for (const fileName of fileNames) {
-          // fs.renameSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${newEnterprise._id}`, 'images', fileName));
           fs.copyFileSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${newEnterprise._id}`, 'images', fileName));
         }
       } else {
         for (const fileName of fileNames) {
-          // fs.renameSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${newEnterprise._id}`, fileName));
           fs.copyFileSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${newEnterprise._id}`, 'storage', fileName));
         }
       }

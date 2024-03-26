@@ -101,7 +101,7 @@ const userSchema = new Schema(
     friends: [{ type: mongoose.Types.ObjectId, ref: "User" }],
     classes: [{ type: mongoose.Types.ObjectId, ref: "Classe" }], // in case that our user is an instructor he needs an array of the classes that he teach them...
     classe: { type: mongoose.Types.ObjectId, ref: "Classe" }, // in case the user role is a student he need to belong to a class
-    subjects: [{ type: mongoose.Types.ObjectId, ref: "Subject" }],
+    subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectType" }],
     parcour: { type: mongoose.Types.ObjectId, ref: "Parcours" },
 
     //-----------------------------------------------------------------------commercial-special-fields
@@ -116,6 +116,7 @@ const userSchema = new Schema(
 
     // One User Has Many Events
     events: [{ type: Schema.Types.ObjectId, ref: "Event" }],
+    avaibility: [{ type: mongoose.Types.ObjectId, ref: "SessionFaculty" }],
   },
   { timestamps: true }
 );
