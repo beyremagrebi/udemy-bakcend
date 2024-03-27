@@ -249,31 +249,92 @@ module.exports = {
         // Save updated subject details
         await subject.save();
 
+         // Fetch existing subject types associated with the subject
+         const existingSubjectTypes = await SubjectType.find({ subject: subject._id });
+
+         // Create an array to store the IDs of subject types present in the request body
+         const requestSubjectTypeIds = req.body.types ? req.body.types.map(type => type._id) : [];
+ 
+         // Iterate through existing subject types
+         for (const existingSubjectType of existingSubjectTypes) {
+             // Check if the ID of the existing subject type is included in the request body
+             const isExistingSubjectTypeInRequestBody = requestSubjectTypeIds.includes(existingSubjectType._id.toString());
+ 
+             // If the existing subject type is not included in the request body, delete it
+             if (!isExistingSubjectTypeInRequestBody) {
+                 // Remove the subject type from the subject's types array
+                 subject.type.pull(existingSubjectType._id);
+                 await subject.save();
+ 
+                 // Delete the subject type from the database
+                 await SubjectType.deleteOne({ _id: existingSubjectType._id });
+ 
+                 // Update professors to remove the deleted SubjectType
+                 for (const professorId of existingSubjectType.profs) {
+                     const professor = await User.findById(professorId);
+                     if (professor) {
+                         // Remove the deleted SubjectType from professor's subjects
+                         professor.subjects.pull(existingSubjectType._id);
+                         await professor.save();
+                     }
+                 }
+             }
+         } 
         // Update subject types if provided
         if (req.body.types && req.body.types.length > 0) {
-            const types = req.body.types;
-            await SubjectType.deleteMany({ subject: subject._id });
-            for (const type of types) {
-                const newSubjectType = new SubjectType({
-                    type: type.type,
-                    duration: type.duration,
-                    volumeHoraire: type.volumeHoraire,
-                    bloc: type.bloc,
-                    salles: type.salles,
-                    profs: type.profs,
-                    subject: subject._id,
-                });
-                await newSubjectType.save();
-                for (const professorId of newSubjectType.profs) {
-                    const professor = await User.findById(professorId);
-                    if (professor) {
-                        professor.subjects.push(newSubjectType._id);
-                        await professor.save();
-                    }
-                }
-            }
-        }
-
+          for (const subejctType of req.body.types) {
+              if (subejctType._id) {
+                  // If _id is present, update existing subject type
+                  const existingSubjectType = await SubjectType.findById(subejctType._id);
+                  if (!existingSubjectType) {
+                      return res.status(404).json({ message: "Subject type not found" });
+                  }
+      
+                  // Update existing subject type details
+                  existingSubjectType.type = subejctType.type;
+                  existingSubjectType.duration = subejctType.duration;
+                  existingSubjectType.volumeHoraire = subejctType.volumeHoraire;
+                  existingSubjectType.bloc = subejctType.bloc;
+                  existingSubjectType.salles = subejctType.salles;
+                  existingSubjectType.profs = subejctType.profs;
+                  await existingSubjectType.save();
+      
+                  // Update professors with the updated SubjectType
+                  for (const professorId of existingSubjectType.profs) {
+                      const professor = await User.findById(professorId);
+                      if (professor) {
+                          // Remove the old SubjectType from professor's subjects
+                          professor.subjects.pull(existingSubjectType._id);
+                          // Add the updated SubjectType to professor's subjects
+                          professor.subjects.push(existingSubjectType._id);
+                          await professor.save();
+                      }
+                  }
+              } else {
+                  // If _id is not present, create a new subject type
+                  const newSubjectType = new SubjectType({
+                      type: subejctType.type,
+                      duration: subejctType.duration,
+                      volumeHoraire: subejctType.volumeHoraire,
+                      bloc: subejctType.bloc,
+                      salles: subejctType.salles,
+                      profs: subejctType.profs,
+                      subject: subject._id,
+                  });
+                  subject.type.push(newSubjectType._id);
+                  await newSubjectType.save();
+      
+                  // Update professors with the new SubjectType
+                  for (const professorId of newSubjectType.profs) {
+                      const professor = await User.findById(professorId);
+                      if (professor) {
+                          professor.subjects.push(newSubjectType._id);
+                          await professor.save();
+                      }
+                  }
+              }
+          }
+      }
         // Update subject configurations if provided
         if (req.body.configurations && req.body.configurations.length > 0)
             subject.configurations = req.body.configurations;
