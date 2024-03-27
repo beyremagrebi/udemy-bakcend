@@ -143,7 +143,10 @@ module.exports = {
           path: "module",
           populate: [{ path: "parcour", populate: [{ path: "niveau" }] }],
         })
-        .populate({path:"type",populate: [{ path: "profs" }]});
+        .populate({
+          path:"type",
+          populate: [{ path: "salles" },{ path: "profs" }]
+        });
       res.status(200).json(subjects);
     } catch (error) {
       res.status(500).json({ message: "Internal Server Error" });
@@ -162,7 +165,8 @@ module.exports = {
     const { id } = req.params;
     try {
       const subject = await Subject.findById(id)
-      .populate({path:"module",populate:[{path:"parcour",populate: [{ path: "niveau" }]}]}).populate({path:"type",populate: [{ path: "profs" }]});
+      .populate({path:"module",populate:[{path:"parcour",populate: [{ path: "niveau" }]}]})
+      .populate({path:"type", populate: [{ path: "profs" },{path:"salles"}]})
       if (!subject)
         return res.status(404).json({ message: "Subject not found" });
       res.status(200).json(subject);
@@ -185,122 +189,119 @@ module.exports = {
   async updateSubject(req, res) {
     const { id } = req.params;
     try {
-      // Find the subject by ID
-      const subject = await Subject.findById(id);
-      if (!subject)
-        return res.status(404).json({ message: "Subject not found" });
+        // Find the subject by ID
+        const subject = await Subject.findById(id);
+        if (!subject)
+            return res.status(404).json({ message: "Subject not found" });
 
-      // Check if required fields are provided
-      if (req.body.name === "")
-        return res.status(400).json({ message: "The name is required" });
-      if (req.body.code === "")
-        return res.status(400).json({ message: "Code is required" });
+        // Check if required fields are provided
+        if (!req.body.name || req.body.name === "")
+            return res.status(400).json({ message: "The name is required" });
+        if (!req.body.code || req.body.code === "")
+            return res.status(400).json({ message: "Code is required" });
 
-      // Find all subjects with the same scholarityConfigId
-      const allSubjects = await Subject.find({
-        scholarityConfigId: subject.scholarityConfigId,
-      });
-      const isDuplicateSubjectCode = comparerSansEspacesEtCases(
-        req.body.code,
-        allSubjects.map((sub) => {
-          if (sub._id.toString() !== id) {
-            return sub.code;
-          }
-        })
-      );
-      if (isDuplicateSubjectCode)
-        return res.status(400).json({
-          message: `Le code de la matière "${req.body.code}" existe déjà, merci de saisir un autre code !`,
+        // Find all subjects with the same scholarityConfigId
+        const allSubjects = await Subject.find({
+            scholarityConfigId: subject.scholarityConfigId,
         });
+        const isDuplicateSubjectCode = comparerSansEspacesEtCases(
+            req.body.code,
+            allSubjects.filter(sub => sub._id.toString() !== id).map(sub => sub.code)
+        );
+        if (isDuplicateSubjectCode)
+            return res.status(400).json({
+                message: `Le code de la matière "${req.body.code}" existe déjà, merci de saisir un autre code !`,
+            });
 
-      // Update subject details
-      subject.name = req.body.name;
-      subject.code = req.body.code;
-      const oldModule = await _Module.findById(subject.module);
+        // Update subject details
+        subject.name = req.body.name;
+        subject.code = req.body.code;
 
-      let newModule;
+        // Update module if provided
+        if (req.body.module && req.body.module !== subject.module.toString()) {
+            const oldModule = await _Module.findById(subject.module);
+            if (!oldModule)
+                return res.status(404).json({ message: "Old module not found" });
 
-      if (req.body.module && req.body.module !== oldModule._id.toString()) {
-        oldModule && oldModule.subjects.pull(subject._id);
-        oldModule && (oldModule.credit -= subject.credit);
-        oldModule && (oldModule.coefficient -= subject.coefficient);
+            oldModule.subjects.pull(subject._id);
+            oldModule.credit -= subject.credit;
+            oldModule.coefficient -= subject.coefficient;
+            await oldModule.save();
 
-        newModule = await _Module.findById(req.body.module);
-        if (!newModule)
-          return res.status(404).json({ message: "Module not found" });
+            const newModule = await _Module.findById(req.body.module);
+            if (!newModule)
+                return res.status(404).json({ message: "New module not found" });
 
-        newModule.subjects.push(subject._id);
-        newModule.credit += subject.credit;
-        newModule.coefficient += subject.coefficient;
-        await newModule.save();
-        subject.module = newModule._id;
-        oldModule && (await oldModule.save());
-      }
+            newModule.subjects.push(subject._id);
+            newModule.credit += subject.credit;
+            newModule.coefficient += subject.coefficient;
+            await newModule.save();
 
-      const coefficient = req.body.coefficient;
-      const credit = req.body.credit;
-
-      if (credit !== undefined && credit !== subject.credit) {
-        subject.credit = credit;
-      }
-      if (coefficient !== undefined && coefficient !== subject.coefficient) {
-        subject.coefficient = coefficient;
-      }
-
-      // Save updated subject details
-      await subject.save();
-
-      // Update subject types
-      if (req.body.types && req.body.types.length > 0) {
-        const types = req.body.types;
-        await SubjectType.deleteMany({ subject: subject._id });
-        for (const type of types) {
-          const newSubjectType = new SubjectType({
-            type: type.type,
-            duration: type.duration,
-            volumeHoraire: type.volumeHoraire,
-            bloc: type.bloc,
-            salles: type.salles,
-            profs:type.profs,
-            subject: subject._id,
-          });
-          await newSubjectType.save();
-          for (const professorId of newSubjectType.profs) {
-            const professor = await User.findById(professorId);
-               if (professor) {
-                  professor.subjects.push(newSubjectType._id);
-               await professor.save();
-             }
-          }
+            subject.module = newModule._id;
         }
-      }
 
-      // Update subject configurations
-      if (req.body.configurations && req.body.configurations.length > 0) {
-        const configurations = req.body.configurations;
-        subject.configurations = configurations;
-      }
+        // Update subject credits and coefficients if provided
+        if (req.body.credit !== undefined && req.body.credit !== subject.credit)
+            subject.credit = req.body.credit;
+        if (req.body.coefficient !== undefined && req.body.coefficient !== subject.coefficient)
+            subject.coefficient = req.body.coefficient;
 
-      await subject.save();
+        // Save updated subject details
+        await subject.save();
 
-      // Update module credit and coefficient
-      const moduleToUpdate = newModule ?? oldModule;
-      const otherSubjects = await Subject.find({ module: moduleToUpdate._id });
-      let allCredits = 0;
-      let allCoeff = 0;
-      for (const sbj of otherSubjects) {
-        allCredits += sbj.credit;
-        allCoeff += sbj.coefficient;
-      }
-      moduleToUpdate.credit = allCredits;
-      moduleToUpdate.coefficient = allCoeff;
-      await moduleToUpdate.save();
+        // Update subject types if provided
+        if (req.body.types && req.body.types.length > 0) {
+            const types = req.body.types;
+            await SubjectType.deleteMany({ subject: subject._id });
+            for (const type of types) {
+                const newSubjectType = new SubjectType({
+                    type: type.type,
+                    duration: type.duration,
+                    volumeHoraire: type.volumeHoraire,
+                    bloc: type.bloc,
+                    salles: type.salles,
+                    profs: type.profs,
+                    subject: subject._id,
+                });
+                await newSubjectType.save();
+                for (const professorId of newSubjectType.profs) {
+                    const professor = await User.findById(professorId);
+                    if (professor) {
+                        professor.subjects.push(newSubjectType._id);
+                        await professor.save();
+                    }
+                }
+            }
+        }
 
-      res.status(200).json(subject);
+        // Update subject configurations if provided
+        if (req.body.configurations && req.body.configurations.length > 0)
+            subject.configurations = req.body.configurations;
+
+        await subject.save();
+
+        // Update module credit and coefficient
+        const moduleToUpdate = await _Module.findById(subject.module);
+        if (!moduleToUpdate)
+            return res.status(404).json({ message: "Module not found" });
+
+        const otherSubjects = await Subject.find({ module: moduleToUpdate._id });
+        let allCredits = 0;
+        let allCoeff = 0;
+        for (const sbj of otherSubjects) {
+            allCredits += sbj.credit;
+            allCoeff += sbj.coefficient;
+        }
+        moduleToUpdate.credit = allCredits;
+        moduleToUpdate.coefficient = allCoeff;
+        await moduleToUpdate.save();
+
+        res.status(200).json(subject);
     } catch (error) {
-      res.status(500).json({ message: "Internal Server Error" });
+        console.error(error);
+        res.status(500).json({ message: "Internal Server Error" });
     }
-  },
+},
   /**
    * Deletes a specific subject.
    * @author Med Aziz Guennichi
