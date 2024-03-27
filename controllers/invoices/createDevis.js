@@ -7,20 +7,19 @@ const InvoicesConfig = require('../../models/InvoicesConfig');
 
 const createDevis = async (req, res) => {
 
-  
   const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, conditions, footerTxt, generalDiscount, coordinates, notes } = req.body;
 
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   let numeration;
   try {
-    
+
     const enterprise = await Enterprise.findById(enterpriseId);
     const invoicesConfig = await InvoicesConfig.findById(enterprise.invoicesConfigId);
 
     // important check
     const currentYear = new Date().getFullYear();
-    if ( currentYear > invoicesConfig.numbering.counterYear ) {
+    if (currentYear > invoicesConfig.numbering.counterYear) {
       // reset the counters if the current year !== (InvoicesConfig -> numbering -> counterYear)
       invoicesConfig.numbering.devisCounter = 0;
       invoicesConfig.numbering.factureCounter = 0;
@@ -29,21 +28,21 @@ const createDevis = async (req, res) => {
       invoicesConfig.numbering.counterYear = currentYear;
       await invoicesConfig.save();
     }
-    
-    
+
+
     const number = String(invoicesConfig.numbering.devisCmpStart + invoicesConfig.numbering.devisCounter); // source: database -> InvoicesConfig -> numbering... ( devisCmpStart + devisCounter )
     const leadingZeros = (invoicesConfig.numbering.minCmpDigits - number.length) > 0 ? (invoicesConfig.numbering.minCmpDigits - number.length) : 0;
     numeration = 'D' + String(currentYear).slice(-2) + '0'.repeat(leadingZeros) + number;
-    
+
     const image = { path: path.resolve('files', `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl), name: enterprise.logoUrl };
 
     const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
-    
+
     const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> theme
-    
+
     const showSignBlock = invoicesConfig.devisPreferences.showSignBlock;
 
-    const allowedTVAs = invoicesConfig.tva.map(({value}) => value); // source: database -> InvoicesConfig -> tva
+    const allowedTVAs = invoicesConfig.tva.map(({ value }) => value); // source: database -> InvoicesConfig -> tva
 
     const devis = new Devis({
       numeration,
@@ -83,7 +82,7 @@ const createDevis = async (req, res) => {
       await devis.sendEmail(devisPdfPath, undefined, 'Devis');
       res.status(201).json(result);
     }, 1000);
-    
+
 
   } catch (error) {
     // clean up work
