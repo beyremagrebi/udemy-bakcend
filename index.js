@@ -173,10 +173,11 @@ app.use("/", filesRoutes);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
 app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
-app.use(eventRoutes);//------------------- EVENTS ROUTES
+app.use(eventRoutes);
 app.use('/documents', require("./routes/userDocumentRoutes"));
 app.use('/assignments', require("./routes/assignmentRoutes"));
 app.use("/statistics", require("./routes/statisticsRoutes"));
+app.use("/mobile", require("./routes/mobile-routes.js"));
 
 app.use(financierRoutes); //------------------------------------------------------------------- GESTION FINANCIER ROUTES
 
