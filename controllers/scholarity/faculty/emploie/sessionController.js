@@ -123,7 +123,7 @@ const generateTimeTableManually = async (req, res) => {
       timetable,
       classroom: classroom._id,
       prof: professor._id,
-      classe: classInstance._id,
+      class: classInstance._id,
       subjectType: subjectTypeInstance._id,
     });
     await newSession.save();
@@ -154,4 +154,191 @@ const generateTimeTableManually = async (req, res) => {
   }
 };
 
-module.exports = { generateTimeTableManually };
+const updateSession = async (req, res) => {
+  const {
+    sessionId,
+    sessionName,
+    date,
+    day,
+    startTime,
+    endTime,
+    timetable,
+    salle,
+    profe,
+    classe,
+    typeSubject,
+  } = req.body;
+
+  try {
+    // Find the session by ID
+    const session = await Session.findById(sessionId).populate(
+      "classroom prof class subjectType"
+    );
+
+    if (!session) {
+      return res.status(404).json({ error: "Session not found." });
+    }
+
+    if (salle) {
+      // Check for conflicting session in the classroom
+      if (session.classroom.toString() !== salle) {
+        const classroom = await Classroom.findById(salle).populate(
+          "avaibility"
+        );
+        const classroomConflictingSession = classroom.avaibility.find(
+          (session) => {
+            return (
+              session.date === date &&
+              session.day === day &&
+              ((session.startTime >= startTime &&
+                session.startTime < endTime) ||
+                (session.endTime > startTime && session.endTime <= endTime) ||
+                (session.startTime <= startTime && session.endTime >= endTime))
+            );
+          }
+        );
+        if (classroomConflictingSession) {
+          return res.status(400).json({
+            error: "Conflicting session already exists in the classroom.",
+          });
+        }
+      }
+    }
+    if (profe) {
+      // Check for conflicting session in the professor's schedule
+      if (session.prof.toString() !== profe) {
+        const professor = await User.findById(profe).populate("avaibility");
+        const professorConflictingSession = professor.avaibility.find(
+          (session) => {
+            return (
+              session.date === date &&
+              session.day === day &&
+              ((session.startTime >= startTime &&
+                session.startTime < endTime) ||
+                (session.endTime > startTime && session.endTime <= endTime) ||
+                (session.startTime <= startTime && session.endTime >= endTime))
+            );
+          }
+        );
+        if (professorConflictingSession) {
+          return res.status(400).json({
+            error:
+              "Conflicting session already exists in the professor's schedule.",
+          });
+        }
+      }
+    }
+
+    if (classe) {
+      // Check for conflicting session in the class schedule
+      if (session.class.toString() !== classe) {
+        const classInstance = await Classes.findById(classe).populate(
+          "avaibility"
+        );
+        const classConflictingSession = classInstance.avaibility.find(
+          (session) => {
+            return (
+              session.date === date &&
+              session.day === day &&
+              ((session.startTime >= startTime &&
+                session.startTime < endTime) ||
+                (session.endTime > startTime && session.endTime <= endTime) ||
+                (session.startTime <= startTime && session.endTime >= endTime))
+            );
+          }
+        );
+        if (classConflictingSession) {
+          return res.status(400).json({
+            error: "Conflicting session already exists in the class schedule.",
+          });
+        }
+      }
+    }
+
+    if (typeSubject) {
+      // Check for conflicting session in the subject type
+      if (session.subjectType.toString() !== typeSubject) {
+        const subjectTypeInstance = await subjectType
+          .findById(typeSubject)
+          .populate("avaibility");
+        const subjectTypeConflictingSession =
+          subjectTypeInstance.avaibility.find((session) => {
+            return (
+              session.date === date &&
+              session.day === day &&
+              ((session.startTime >= startTime &&
+                session.startTime < endTime) ||
+                (session.endTime > startTime && session.endTime <= endTime) ||
+                (session.startTime <= startTime && session.endTime >= endTime))
+            );
+          });
+        if (subjectTypeConflictingSession) {
+          return res.status(400).json({
+            error: "Conflicting session already exists in the subject type.",
+          });
+        }
+      }
+    }
+
+    // Update session fields
+    session.sessionName = sessionName;
+    session.date = date;
+    session.day = day;
+    session.startTime = startTime;
+    session.endTime = endTime;
+    session.timetable = timetable;
+    session.classroom = salle;
+    session.prof = profe;
+    session.class = classe;
+    session.subjectType = typeSubject;
+
+    // Save the updated session
+    await session.save();
+
+    return res
+      .status(200)
+      .json({ message: "Session updated successfully.", session });
+  } catch (error) {
+    return res.status(500).json({ error: "Failed to update session." });
+  }
+};
+
+const deleteSession = async (req, res) => {
+  const { sessionId } = req.body;
+
+  const session = await Session.findById(sessionId);
+  if (!session) {
+    return res.status(404).json({ error: "Session not found." });
+  }
+
+  try {
+    // Remove session from related entities
+    await Promise.all([
+      Classroom.updateOne(
+        { _id: session.classroom },
+        { $pull: { avaibility: session._id } }
+      ),
+      User.updateOne(
+        { _id: session.prof },
+        { $pull: { avaibility: session._id } }
+      ),
+      Classes.updateOne(
+        { _id: session.classe },
+        { $pull: { avaibility: session._id } }
+      ),
+      subjectType.updateOne(
+        { _id: session.subjectType },
+        { $pull: { avaibility: session._id } }
+      ),
+    ]);
+
+    // Remove the session document
+    await session.deleteOne();
+
+    return res.status(200).json({ message: "Session deleted successfully." });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+};
+
+module.exports = { generateTimeTableManually, updateSession, deleteSession };
