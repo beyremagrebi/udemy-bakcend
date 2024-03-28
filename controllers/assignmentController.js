@@ -1,11 +1,24 @@
 /** @author Jamel Bouassida */
 
 const mime = require('mime-types');
-const UserDocument = require('../models/UserDocument');
+const Assignment = require('../models/Assignment');
 
 exports.getAll = async (req, res) => {
     try {
-        res.status(200).json(await UserDocument.find());
+        res.status(200).json(await Assignment.find());
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({ message: error.message })
+    }
+}
+
+exports.getById = async (req, res) => {
+    let assignmentId = req.params.id;
+
+    if (!assignmentId) res.status(500).json({ message: 'Provide assignmentId' })
+
+    try {
+        res.status(200).json(await Assignment.findOne({'_id' : assignmentId}));
     } catch (error) {
         console.log(error)
         res.status(500).json({ message: error.message })
@@ -18,7 +31,7 @@ exports.getMy = async (req, res) => {
     if (userId) res.status(500).json({ message: 'Provide userId' })
 
     try {
-        res.status(200).json(await UserDocument.find({ userId }));
+        res.status(200).json(await Assignment.find({ userId }));
     } catch (error) {
         console.log(error)
         res.status(500).json({ message: error.message })
@@ -28,12 +41,12 @@ exports.getMy = async (req, res) => {
 exports.add = async (req, res) => {
     try {
         if (req.file && req.file.filename) {
-            let userDocument = req.body;
+            let assignment = req.body;
 
-            userDocument.filename = req.file.filename;
-            userDocument.fileType = mime.extension(req.file.mimetype);
+            assignment.filename = req.file.filename;
+            assignment.fileType = mime.extension(req.file.mimetype);
 
-            return res.status(201).json(await (new UserDocument(userDocument)).save());
+            return res.status(201).json(await (new Assignment(assignment)).save());
         } else {
             return res.status(500).json({ message: "File invalid" });
         }
@@ -45,17 +58,17 @@ exports.add = async (req, res) => {
 
 exports.update = async (req, res) => {
     try {
-        let userDocument = req.body
+        let assignment = req.body
 
         if (req.file && req.file.filename) {
-            userDocument.filename = req.file.filename
-            userDocument.fileType = mime.extension(req.file.mimeType)
+            assignment.filename = req.file.filename
+            assignment.fileType = mime.extension(req.file.mimeType)
         }
 
         return res.status(200).json(
-            await UserDocument.findByIdAndUpdate(
+            await Assignment.findByIdAndUpdate(
                 { _id: req.body._id },
-                { $set: userDocument }
+                { $set: assignment }
             )
         );
     } catch (error) {
@@ -66,7 +79,7 @@ exports.update = async (req, res) => {
 
 exports.updateStatus = async (req, res) => {
     try {
-        const document = await UserDocument.findByIdAndUpdate({ _id: req.params.id }, { statut: req.body.statut });
+        const document = await Assignment.findByIdAndUpdate({ _id: req.params.id }, { statut: req.body.statut });
         if (!document) {
             return res.status(404).json({ message: "Document was not found" });
         }
@@ -79,9 +92,9 @@ exports.updateStatus = async (req, res) => {
 
 exports.remove = async (req, res) => {
     try {
-        const userDocument = await UserDocument.findById(req.params.id);
-        if (!userDocument) return res.status(500).json({ message: 'User document not found' })
-        await userDocument.deleteOne();
+        const assignment = await Assignment.findById(req.params.id);
+        if (!assignment) return res.status(500).json({ message: 'User document not found' })
+        await assignment.deleteOne();
         return res.status(200).json();
     } catch (error) {
         console.log(error)
