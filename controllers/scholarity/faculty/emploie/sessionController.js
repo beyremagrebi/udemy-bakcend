@@ -181,7 +181,7 @@ const updateSession = async (req, res) => {
 
     if (salle) {
       // Check for conflicting session in the classroom
-      if (session.classroom.toString() !== salle) {
+      if (session.classroom._id !== salle) {
         const classroom = await Classroom.findById(salle).populate(
           "avaibility"
         );
@@ -206,7 +206,7 @@ const updateSession = async (req, res) => {
     }
     if (profe) {
       // Check for conflicting session in the professor's schedule
-      if (session.prof.toString() !== profe) {
+      if (session.prof._id !== profe) {
         const professor = await User.findById(profe).populate("avaibility");
         const professorConflictingSession = professor.avaibility.find(
           (session) => {
@@ -231,7 +231,7 @@ const updateSession = async (req, res) => {
 
     if (classe) {
       // Check for conflicting session in the class schedule
-      if (session.class.toString() !== classe) {
+      if (session.class._id !== classe) {
         const classInstance = await Classes.findById(classe).populate(
           "avaibility"
         );
@@ -254,10 +254,10 @@ const updateSession = async (req, res) => {
         }
       }
     }
-
+    /*
     if (typeSubject) {
       // Check for conflicting session in the subject type
-      if (session.subjectType.toString() !== typeSubject) {
+      if (session.subjectType !== typeSubject) {
         const subjectTypeInstance = await subjectType
           .findById(typeSubject)
           .populate("avaibility");
@@ -279,7 +279,13 @@ const updateSession = async (req, res) => {
         }
       }
     }
-
+    */
+    if (typeSubject) {
+      const typeMatiere = subjectType.findById(typeSubject);
+      if (!typeMatiere) {
+        return res.status(404).json({ error: "Subject type not found." });
+      }
+    }
     // Update session fields
     session.sessionName = sessionName;
     session.date = date;
@@ -299,6 +305,7 @@ const updateSession = async (req, res) => {
       .status(200)
       .json({ message: "Session updated successfully.", session });
   } catch (error) {
+    console.log(error);
     return res.status(500).json({ error: "Failed to update session." });
   }
 };
