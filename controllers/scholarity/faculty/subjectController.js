@@ -376,25 +376,40 @@ module.exports = {
     try {
       const subject = await Subject.findById(id);
       if (!subject)
-        return res.status(404).json({ message: "Subject not found" });
-      const _module = await _Module.findById(subject.module);
-      if (_module) {
-        _module.subjects.pull(subject._id);
-        _module.coefficient = _module.coefficient -= subject.coefficient;
-        _module.credit = _module.credit -= subject.credit;
-        await _module.save();
-      }
-      const config = await UniversityScholarityConfig.findById(
-        subject.scholarityConfigId
-      );
-      if (config) {
-        config.subjects.pull(subject._id);
-        await config.save();
-      }
-      await subject.deleteOne();
-      res.status(200).json({ message: "Subject deleted successfully" });
+          return res.status(404).json({ message: "Subject not found" });
+
+      // Find subject types related to the subject
+      const subjectTypes = await SubjectType.find({ subject: subject._id });
+
+      // Extract the IDs of the subject types
+      const subjectTypeIds = subjectTypes.map(subjectType => subjectType._id);
+
+      // Remove the subject types from users who have them associated with their "subjects" array
+      await User.updateMany({ "subjects": { $in: subjectTypeIds } }, { $pull: { "subjects": { $in: subjectTypeIds } } });
+
+      // Find and delete all subject types related to the subject
+      await SubjectType.deleteMany({ subject: subject._id });
+
+        const _module = await _Module.findById(subject.module);
+        if (_module) {
+            _module.subjects.pull(subject._id);
+            _module.coefficient = _module.coefficient -= subject.coefficient;
+            _module.credit = _module.credit -= subject.credit;
+            await _module.save();
+        }
+        const config = await UniversityScholarityConfig.findById(subject.scholarityConfigId);
+        if (config) {
+            config.subjects.pull(subject._id);
+            await config.save();
+        }
+        await subject.deleteOne();
+        res.status(200).json({ message: "Subject deleted successfully" });
     } catch (error) {
-      res.status(500).json({ message: "Internal Server Error" });
+        res.status(500).json({ message: "Internal Server Error" });
     }
-  },
+}
+
+
+
+
 };
