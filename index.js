@@ -56,6 +56,7 @@ const typeSalleFacultyRoutes = require("./routes/scholarity/faculty/typeSalleRou
 const blocFacultyRoutes = require("./routes/scholarity/faculty/blocRoutes.js");
 const salleFacultyRoutes = require("./routes/scholarity/faculty/salleRoutes.js");
 const sessionFacultyRoutes = require("./routes/scholarity/faculty/emploie/sessionRoutes.js");
+const timeTableRoutes = require("./routes/scholarity/faculty/emploie/timeTableSettingsRoutes.js");
 
 const filesRoutes = require("./routes/filesRoutes.js");
 
@@ -167,6 +168,7 @@ app.use("/faculty", typeSalleFacultyRoutes);
 app.use("/faculty", blocFacultyRoutes);
 app.use("/faculty", salleFacultyRoutes);
 app.use("/faculty", sessionFacultyRoutes);
+app.use("/faculty", timeTableRoutes);
 
 app.use(scholarityConfigRoutes);
 
