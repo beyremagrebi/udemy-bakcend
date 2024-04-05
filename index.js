@@ -56,13 +56,15 @@ const typeSalleFacultyRoutes = require("./routes/scholarity/faculty/typeSalleRou
 const blocFacultyRoutes = require("./routes/scholarity/faculty/blocRoutes.js");
 const salleFacultyRoutes = require("./routes/scholarity/faculty/salleRoutes.js");
 const sessionFacultyRoutes = require("./routes/scholarity/faculty/emploie/sessionRoutes.js");
+const timeTableRoutes = require("./routes/scholarity/faculty/emploie/timeTableSettingsRoutes.js");
 
 const filesRoutes = require("./routes/filesRoutes.js");
 
 //const eventsRoutes = require("./routes/Events/eventsRouter.js");
 const demandeRoutes = require("./routes/demandeDocumentRoutes.js");
 const eventRoutes = require("./routes/demandeEventRoutes.js");
-const financierRoutes = require("./routes/financierRoutes.js")
+const financierRoutes = require("./routes/financierRoutes.js");
+const kpiRoutes = require("./routes/kpiRoutes.js")
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
@@ -164,6 +166,7 @@ app.use("/faculty", typeSalleFacultyRoutes);
 app.use("/faculty", blocFacultyRoutes);
 app.use("/faculty", salleFacultyRoutes);
 app.use("/faculty", sessionFacultyRoutes);
+app.use("/faculty", timeTableRoutes);
 
 app.use(scholarityConfigRoutes);
 
@@ -180,7 +183,7 @@ app.use("/statistics", require("./routes/statisticsRoutes"));
 app.use("/mobile", require("./routes/mobile-routes.js"));
 
 app.use(financierRoutes); //------------------------------------------------------------------- GESTION FINANCIER ROUTES
-
+app.use(kpiRoutes); //------------------------------------------------------------------------- KPI ROUTES
 const PORT = process.env.PORT;
 mongoose
   .connect(process.env.DATA_BASE_URL)
