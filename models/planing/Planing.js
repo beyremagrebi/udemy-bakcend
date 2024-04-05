@@ -3,8 +3,9 @@ const { model, Schema, Types } = require("mongoose");
 // Define a Mongoose schema for representing plans
 const planSchema = new Schema({
   // Reference to the associated class for the plan
-  classe: { type: Types.ObjectId, ref: "Classe", required: true },
+  class: { type: Types.ObjectId, ref: "ClasseFaculty" },
 
+  prof: { type: Types.ObjectId, ref: "User" },
   // Start date of the plan
   startDate: { type: Date, required: true },
 
@@ -28,7 +29,6 @@ const planSchema = new Schema({
 });
 
 planSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
-  console.log("hello")
   try {
     await model("Session").deleteMany({ _id: { $in: this.sessions } });
     next();
