@@ -2,7 +2,7 @@ const router = require("express").Router();
 const { addPlanning, getAllPlanings, getOnePlaning, updatePlaning, deletePlaning } = require("../../controllers/planing/plan/planController");
 
 // ------------------------------------------------------------------------------------------------------------------------- POST /add-planing/:classeCode
-router.post("/add-planing/:classeCode", addPlanning);
+router.post("/add-planing/:professorId", addPlanning);
 
 // ------------------------------------------------------------------------------------------------------------------------- GET /all-planings/:facilityId
 router.get("/all-planings/:facilityId", getAllPlanings);
