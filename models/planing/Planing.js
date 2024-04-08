@@ -15,14 +15,10 @@ const planSchema = new Schema({
   // Days of the week when the plan is scheduled
   days: [{ type: String, enum: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"] }],
 
-  // Start time of the plan
-  startTime: { type: String, required: true },
-
-  // End time of the plan
-  endTime: { type: String, required: true },
-
   // Array of session references associated with the plan
   sessions: [{ type: Types.ObjectId, ref: "Session" }],
+
+  planingSettings: {type: Types.ObjectId, ref: 'PlaningSettings'},
 
   // Reference to the associated facility for the plan
   facility: { type: Types.ObjectId, ref: "Facility" }

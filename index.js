@@ -36,6 +36,7 @@ const licenceRoutes = require("./routes/licenceRoutes");
 const plainRoutes = require("./routes/planRoutes");
 const periodRoutes = require("./routes/periodRoutes.js");
 const planingRoutes = require("./routes/planing/planingRoutes.js");
+const planingSettingRoutes = require("./routes/planing/planingSettingRoutes.js");
 const sessionRoutes = require("./routes/planing/sessionRoutes.js");
 
 const scholarityConfigRoutes = require("./routes/scholarity/scholarityConfigRoutes.js");
@@ -145,6 +146,7 @@ app.use(facilityRoute);
 app.use(lessonRoute);
 app.use(licenceRoutes); //------------------------------------------------------------------- INVOICES ROUTES
 app.use(planingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
+app.use(planingSettingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
 app.use(sessionRoutes); //------------------------------------------------------------------- SESSION ROUTES
 
 //---------------------------------------------------------------------------------------------------- SCHOLARITY ROUTES
