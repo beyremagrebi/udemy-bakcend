@@ -40,6 +40,7 @@ class PlanningHelper {
     try {
       // Find the professor based on the provided professorId
       const professor = await this.findProfessor(professorId);
+      console.log(professor)
   
       // Create and save a new planning document for the professor
       const savedPlanning = await this.createAndSavePlanning(professor, planningData);
@@ -66,7 +67,7 @@ class PlanningHelper {
    * @returns {Promise<Object>} - A Promise that resolves to the found class.
    * @throws {Object} - Throws an error with status code 404 if the class is not found.
    */
-  async findClasse(classeCode) {
+  /* async findClasse(classeCode) {
     // Finds a class based on the provided class code
     const classe = await this.classeModel.findOne({ code: classeCode });
 
@@ -77,11 +78,12 @@ class PlanningHelper {
 
     // Returns the found class
     return classe;
-  }
+  } */
 
   async findProfessor(professorId) {
     // Finds a professor based on the provided professorId
     const professor = await this.userModel.findOne({ _id: professorId });
+    console.log(professor)
 
     // Throws an error with status code 404 if the professor is not found
     if (!professor) {
@@ -112,10 +114,14 @@ class PlanningHelper {
     // Find the facility with the provided professor's facility ID
     const findFacility = await this.getFacility(professor.facility);
 
+    if (!findFacility) {
+      throw new Error("Facility not found");
+  }
+
     // Creates a new planning document with the provided planning data, professor ID, and facility ID
     const planning = new this.planingModel({
         ...planningData,
-        professor: professor._id,
+        prof: professor._id,
         facility: findFacility._id,
     });
 
@@ -147,7 +153,8 @@ class PlanningHelper {
    */
   async getAllPlanings(facilityId) {
     // Finds all planings with the specified facility ID
-    const planings = await this.planingModel.find({ facility: facilityId }).populate([
+    const planings = await this.planingModel.find({ facility: facilityId }).populate("prof")
+    .populate([
       { path: "sessions",populate:"instructor" },
     ]);
     // Returns an array containing all the retrieved planings
