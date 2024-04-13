@@ -407,9 +407,40 @@ module.exports = {
     } catch (error) {
         res.status(500).json({ message: "Internal Server Error" });
     }
+},
+
+/**
+   * Retrieves subject types associated with the given instructor.
+   * @author [ghayeth bouraoui]
+   * @async
+   * @param {Object} req - The request object.
+   * @param {Object} res - The response object.
+   * @returns {Object} JSON response containing subject types.
+   */
+async getSubjectTypesByInstructor(req, res) {
+  try {
+    // Find the instructor by their ID
+    const { instructorId } = req.params; // Assuming you pass the instructor ID in the request parameters
+
+    // Find the instructor document by ID
+    const instructor = await User.findById(instructorId);
+    if (!instructor) {
+      return res.status(404).json({ message: "Instructor not found" });
+    }
+
+    // Extract the subject type IDs associated with the instructor
+    const subjectTypeIds = instructor.subjects;
+
+    // Query the SubjectType model to find subject types with the extracted IDs
+    const subjectTypes = await SubjectType.find({ _id: { $in: subjectTypeIds } })
+      .populate("subject salles profs")
+
+    res.status(200).json(subjectTypes);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
 }
-
-
 
 
 };

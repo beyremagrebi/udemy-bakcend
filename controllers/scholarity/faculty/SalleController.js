@@ -3,7 +3,7 @@ const Salle = require('../../../models/scholarity/faculty/Salle.js');
 const TypeSalle = require('../../../models/scholarity/faculty/TypeSalle.js');
 const Bloc = require('../../../models/scholarity/faculty/Bloc.js');
 const { comparerSansEspacesEtCases } = require('../../../utils/nameCheck.js');
-
+const SubjectType = require('../../../models/scholarity/faculty/SubjectType');
 
 
 module.exports = {
@@ -242,6 +242,34 @@ module.exports = {
       // Returning a 500 internal server error response
       res.status(500).json({ message: "Internal Server Error" });
     }
-  }
+  },
 
-}
+
+  async getSallesBySubjectType(req, res) {
+    try {
+      const { subjectTypeId } = req.params;
+
+ // Find the subject type by ID and populate the salles with bloc information
+ const subjectType = await SubjectType.findById(subjectTypeId).populate({
+  path: 'salles',
+  populate: {
+    path: 'bloc',
+  },
+});
+
+
+      // If subject type not found, return 404 error
+      if (!subjectType) {
+        return res.status(404).json({ message: 'Subject type not found' });
+      }
+
+      // Return the salles associated with the subject type
+      res.status(200).json(subjectType.salles);
+    } catch (error) {
+      // Return 500 error for internal server error
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
+};
+
+

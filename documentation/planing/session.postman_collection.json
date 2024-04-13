@@ -1,9 +1,10 @@
 {
 	"info": {
-		"_postman_id": "eca6e5d0-2360-4c31-9470-23201482d424",
+		"_postman_id": "c03d29c5-a40a-4609-b3ba-8033c46e228f",
 		"name": "session",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "28302405"
+		"_exporter_id": "9298269",
+		"_collection_link": "https://warped-meteor-99209.postman.co/workspace/New-Team-Workspace~859d84bf-6436-4cc7-aecd-f281fc521edc/collection/9298269-c03d29c5-a40a-4609-b3ba-8033c46e228f?action=share&source=collection_link&creator=9298269"
 	},
 	"item": [
 		{
@@ -126,10 +127,20 @@
 		{
 			"name": "delete-session",
 			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwbGFubmluZ3MiOltdLCJhdmFpYmlsaXR5IjpbXSwiX2lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2MzIiwiZmlyc3ROYW1lIjoiaGVsbG8iLCJsYXN0TmFtZSI6ImhlbGxvIiwiZ2VuZGVyIjoiaG9tbWUiLCJlbWFpbCI6ImhlbGxvQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2NTQ1NTQ1NDU0Iiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoiIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsIm9jY3VwYXRpb24iOiIiLCJ6aXBDb2RlIjoiIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NWU4NmIwMzhkMTdiZmFhNzYyMmJjYzEiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IiIsImNpdHkiOiIiLCJjaW4iOiIiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbIjY1ZjQxZDM3ZGFiMjdmNDAyMjU1NTkzYSIsIjY1ZmQ3YmZlN2QxOGQ1MzJlZDhlMWYzNyJdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1ZTg2YjA0OGQxN2JmYWE3NjIyYmNjOSIsIm5hbWUiOiJqa3NxZW9namRzIiwidHlwZSI6ImZhY3VsdHkiLCJzY2hvbGFyaXR5Q29uZmlnSWQiOiI2NWU4NmIwNThkMTdiZmFhNzYyMmJjY2IifV0sImZpbGVzIjpbXSwic2Vzc2lvbnMiOltdLCJldmVudHMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjQtMDMtMDZUMTM6MDk6MjQuNDQ4WiIsInVwZGF0ZWRBdCI6IjIwMjQtMDMtMjJUMTI6Mzk6MjguNDIwWiIsImZhY2lsaXR5SW5mbyI6bnVsbCwibGljZW5jZUluZm8iOnsiX2lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2M3IiwiYWN0aXZlUGVyaW9kcyI6W3sic3RhcnRBdCI6MTcwOTczMDU2NCwiZW5kQXQiOjE3MjUyODI1NjR9XSwicmVtYWluaW5nRGF0YVNpemVNYiI6NTEyMCwicmVtYWluaW5nVXNlciI6OTgsInN1cHBvcnQiOmZhbHNlLCJlbnRlcnByaXNlSWQiOiI2NWU4NmIwMzhkMTdiZmFhNzYyMmJjYzEiLCJoaXN0b3J5IjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMy0wNlQxMzowOToyNC44MTBaIiwidXBkYXRlZEF0IjoiMjAyNC0wNC0wNVQwOTo1MjowOC45MTdaIiwiX192IjowfSwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjVlODZiMDM4ZDE3YmZhYTc2MjJiY2MxIiwibmFtZSI6ImpzcmhnZmpnc3JoZ3Vqc3JoIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2M1In0sImlhdCI6MTcxMjM1ODI1MSwiZXhwIjoxNzEyNDE4MjUxfQ.1X47VimKh9tcLyx39g-9XHkv2vHBGzlOBvglMlc7Kuc",
+							"type": "string"
+						}
+					]
+				},
 				"method": "DELETE",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:4000/api/delete-session/659bbb4572620b5a1e9ed62f",
+					"raw": "http://localhost:4000/api/delete-session/66109cc7bb8560684f750269",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -138,7 +149,7 @@
 					"path": [
 						"api",
 						"delete-session",
-						"659bbb4572620b5a1e9ed62f"
+						"66109cc7bb8560684f750269"
 					]
 				},
 				"description": "This endpoint sends an HTTP DELETE request to [http://localhost:4000/api/delete-session/659bbb4572620b5a1e9ed62f](http://localhost:4000/api/delete-session/659bbb4572620b5a1e9ed62f) to delete a specific session.\n\nThe request does not contain a request body.\n\n### Response\n\n- Status: 200\n- `{ \"message\": \"StartFragmentSession deleted successfullyEndFragment\" }`"
