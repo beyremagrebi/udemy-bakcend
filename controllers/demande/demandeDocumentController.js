@@ -22,6 +22,7 @@ cron.schedule("0 0 * * *", async () => {
     createdAt: { $lt: threeMonthsAgo }, // Check if dateDebut is more than 3 months ago
   });
 });
+
 exports.createDemandeDoc = async (req, res) => {
   let data = req.body;
 

@@ -8,6 +8,6 @@ exports.getEntreprisesCount = async (req, res) => {
         }
         res.status(200).send({ countEntreprises: countEntreprises });
     } catch (err) {
-        res.status(500).send({message : err.message});
+        res.status(500).send("Internal Server Error");
     }
 }

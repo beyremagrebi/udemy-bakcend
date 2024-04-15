@@ -18,6 +18,10 @@ const financierSchema = new mongoose.Schema(
     date: {
       type: String,
     },
+    creerPar:{
+      type : mongoose.Types.ObjectId,
+      ref: "User",
+    }
   },
   { timestamps: true }
 );
