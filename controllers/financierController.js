@@ -4,6 +4,8 @@ const Financier = require("../models/Financier");
 exports.createFinancier = async (req, res) => {
   try {
     const data = req.body;
+
+    data.creerPar = req.user;
     if (!data.type) {
       return res.status(400).send({ message: "Type is required" });
     }
