@@ -1,4 +1,5 @@
 const DemandeDocument = require("../../models/DemandeDocument");
+const User = require("../../models/User");
 const { startOfDay, subMonths } = require("date-fns");
 const { default: mongoose } = require("mongoose");
 const cron = require("node-cron");
@@ -10,9 +11,13 @@ cron.schedule("0 0 * * *", async () => {
 
   // Define an array of types to consider for deletion
   const typesToDelete = [
-    "Relever de note",
+    "Révision de note",
     "Attestation de présence",
-    "Demande de départ",
+    "Carte étudiant",
+    "Carte étudiant",
+    "Réclamation",
+    "Événement",
+    "Autre",
   ]; // Add your specific types here
 
   // Delete demands with status "Terminer" and specific types
@@ -86,7 +91,7 @@ exports.getDemandeDoc = async (req, res) => {
   }
 };
 
-exports.getDemandesDocByUserId = async (req, res) => {
+exports.getDemandesDocByUserIdAdminOuEditor = async (req, res) => {
   try {
     const userId = req.params.userId;
 
@@ -96,20 +101,125 @@ exports.getDemandesDocByUserId = async (req, res) => {
       });
     }
 
-    const demandesDocByUserId = await DemandeDocument.find({ userId: userId });
+    const user = await User.findById(userId).select("role");
 
-    if (!demandesDocByUserId) {
+    if (!user || !user.role) {
+      return res.status(404).json({
+        message: "Utilisateur non trouvé ou rôle non défini",
+      });
+    }
+
+    let populateOptions;
+
+    if (user.role === "company-admin") {
+      populateOptions ={
+          path: "ownedFacilities",
+          select: "users scholarityConfigId",
+          populate:{
+            path: "scholarityConfigId",
+            select: "filieres niveaux",
+            populate: [{
+              path: "filieres",
+              select: "name",
+            }, {
+              path: "niveaux",
+              select: "name",
+            }]
+          }
+      };
+    } else if (user.role === "admin" || user.role === "editor") {
+      populateOptions = {
+          path: "facility",
+          select: "users scholarityConfigId",
+          populate:{
+            path: "scholarityConfigId",
+            select: "filieres niveaux",
+            populate: [{
+              path: "filieres",
+              select: "name",
+            }, {
+              path: "niveaux",
+              select: "name",
+            }]
+          }
+      };
+    } else {
+      populateOptions={
+        path:"facility",
+        select: "users",
+      }
+    }
+
+    const userConnectedInfo = await User.findById({ _id : userId }).populate(populateOptions);
+
+    let userIds = [];
+    if(user.role === "company-admin"){
+      userIds = userConnectedInfo.ownedFacilities[0].users;
+    }else if(user.role === "editor" || user.role === "admin"){
+      userIds = userConnectedInfo.facility.users;
+    }
+
+  let studentsName = ["Default"]; // Initialize with "Default"
+
+  const promises = userIds.map(userId => {
+    return User.findById(userId)
+      .then(user => {
+        if (user.role === "student") {
+          return user.firstName + " " + user.lastName;
+        } else {
+          return null; // Return null for non-student users
+        }
+      });
+  });
+
+  let filieres = ["Default"];
+  let niveaux = ["Default"];
+  if (userConnectedInfo.facility.scholarityConfigId) {
+    filieres = filieres.concat(userConnectedInfo.facility.scholarityConfigId.filieres.map(filiere => filiere.name).sort());
+    niveaux = niveaux.concat(userConnectedInfo.facility.scholarityConfigId.niveaux.map(niveau => niveau.name).sort());
+  }
+
+  const names = await Promise.all(promises);
+
+  studentsName = studentsName.concat(names.filter(name => name !== null));
+      
+    // Find demandesDocument documents where the userId matches any of the user IDs
+    const demandesDocsByPersonneConnecter = await DemandeDocument.find({ userId: { $in: userIds } });
+    
+    if (!demandesDocsByPersonneConnecter) {
       return res.status(404).json({
         message: "Aucune demande trouvée",
       });
     }
 
-    res.status(200).json(demandesDocByUserId);
+    res.status(200).json({demandesDocsByPersonneConnecter , studentsName , filieres, niveaux});
   } catch (err) {
     res.status(500).send(err);
   }
 };
 
+exports.getDemandesDocByUserEtudiant = async (req, res)=>{
+  try{
+    const userId = req.params.userId;
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).send({
+        message: "Id invalide",
+      });
+    }
+    const demandesDocumentByStudent = await DemandeDocument.find({ userId : userId});
+
+    if (!demandesDocumentByStudent) {
+      return res.status(404).json({
+        message: "Aucune demande trouvée",
+      });
+    }
+
+    res.status(200).send(demandesDocumentByStudent);
+  }catch(err){
+    res.status(500).send(err);
+  }
+}
 exports.updateDemandeDoc = async (req, res) => {
     try {
 
