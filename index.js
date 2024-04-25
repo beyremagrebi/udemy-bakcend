@@ -61,6 +61,12 @@ const filesRoutes = require("./routes/filesRoutes.js");
 //const eventsRoutes = require("./routes/Events/eventsRouter.js");
 const demandeRoutes = require("./routes/demandeDocumentRoutes.js");
 const eventRoutes = require("./routes/demandeEventRoutes.js");
+<<<<<<< Updated upstream
+=======
+const financierRoutes = require("./routes/financierRoutes.js");
+const kpiRoutes = require("./routes/kpiRoutes.js")
+const kpicompanyRoutes = require ("./routes/KpiCompanyRoutes.js")
+>>>>>>> Stashed changes
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
@@ -176,7 +182,16 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //-----
 app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
 app.use(eventRoutes);//------------------- EVENTS ROUTES
 
+<<<<<<< Updated upstream
+=======
+app.use(financierRoutes); //------------------------------------------------------------------- GESTION FINANCIER ROUTES
+app.use(kpiRoutes); //------------------------------------------------------------------------- KPI ROUTES
+app.use(kpicompanyRoutes) ; //-----------------------------------------------------------//
+
+
+>>>>>>> Stashed changes
 const PORT = process.env.PORT;
+
 mongoose
   .connect(process.env.DATA_BASE_URL)
   .then(() => {
