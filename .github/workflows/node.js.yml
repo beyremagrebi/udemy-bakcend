@@ -25,5 +25,5 @@ jobs:
         cache: 'npm'
     - run: npm install
     - run: cp /home/ubuntu/back/env /home/ubuntu/back/back-runner/_work/square-backend/square-backend/.env
-    
+    - run: sudo pm2 restart backend 
 
