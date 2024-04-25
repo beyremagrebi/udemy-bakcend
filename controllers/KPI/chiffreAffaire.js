@@ -27,12 +27,14 @@ exports.getChiffreAffaireSuperAdmin = async (req , res)=>{
     }
 }
 
+
 exports.getChiffreAffaireSuperAdminPerMonth = async (req, res) => {
     try {
         const responseGainCommercialsPerMonth = await axios.get(`${process.env.SERVER_URL}get-total-gain-commercials-per-month`);
         const reponseChargeCommercialsPerMonth = await axios.get(`${process.env.SERVER_URL}get-total-charge-chaque-mois-cette-annee`);
 
         const chiffreAffairesSuperAdminCurrentYear = [];
+
         const chiffreAffairesSuperAdminCurrentMonth = responseGainCommercialsPerMonth.data.monthlyGains[new Date().getMonth()] - reponseChargeCommercialsPerMonth.data.monthlyChargesForSuperAdmin[new Date().getMonth()]  ;
         const chiffreAffairesSuperAdminPreviousMonth = responseGainCommercialsPerMonth.data.monthlyGains[(new Date().getMonth() - 1 + 12) % 12] - reponseChargeCommercialsPerMonth.data.monthlyChargesForSuperAdmin[(new Date().getMonth() - 1 + 12) % 12]; // Account for the case when the current month is January
 

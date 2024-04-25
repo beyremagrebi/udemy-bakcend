@@ -64,8 +64,11 @@ const filesRoutes = require("./routes/filesRoutes.js");
 //const eventsRoutes = require("./routes/Events/eventsRouter.js");
 const demandeRoutes = require("./routes/demandeDocumentRoutes.js");
 const eventRoutes = require("./routes/demandeEventRoutes.js");
+const kpicompanyRoutes = require ("./routes/KpiCompanyRoutes.js")
+
 const financierRoutes = require("./routes/financierRoutes.js");
 const kpiRoutes = require("./routes/kpiRoutes.js")
+
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
@@ -183,9 +186,15 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //-----
 app.use(demandeRoutes); //--------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
 app.use(eventRoutes);//------------------------------------------------------------------------ EVENTS ROUTES
 
+
+
+app.use(kpicompanyRoutes) ; //-----------------------------------------------------------//
+
 app.use(financierRoutes); //------------------------------------------------------------------- GESTION FINANCIER ROUTES
 app.use(kpiRoutes); //------------------------------------------------------------------------- KPI ROUTES
+
 const PORT = process.env.PORT;
+
 mongoose
   .connect(process.env.DATA_BASE_URL)
   .then(() => {

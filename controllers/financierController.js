@@ -29,6 +29,7 @@ exports.createFinancier = async (req, res) => {
 };
 
 exports.getFinanciers = async (req, res) => {
+
   try {
     const financiers = await Financier.find();
     if (!financiers) {

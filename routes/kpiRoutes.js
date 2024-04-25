@@ -2,7 +2,9 @@ const express = require('express');
 const {getEntreprisesCount} = require("../controllers/KPI/nbEntreprise");
 const {getnbEntreprisesActiveAndDésactive} = require("../controllers/KPI/nbEntreprisesActiveAndDésactive");
 
+
 const {getChargeTotalForYear, getCurrentMonthCharge, getChargeTotalForEveryMonthCurrentYear, getChargeForSpecificMonth} = require("../controllers/KPI/charge");
+
 
 const {getAllGainDeCommercial, getAllGainDeCommercials, getAllGainDeCommercialsMonthly, getGainForSpecificMonth, getAllGainMonthlyForCommercial, getGainForSpecificMonthForCommercial} = require("../controllers/KPI/gain");
 
@@ -10,6 +12,7 @@ const {getAllGainDeCommercial, getAllGainDeCommercials, getAllGainDeCommercialsM
 const {getChiffreAffaireSuperAdmin , getChiffreAffaireSuperAdminPerMonth , getChiffreAffairePerDayForSpecificMonth} = require("../controllers/KPI/chiffreAffaire");
 
 const {getEspaceStockageRestant} = require("../controllers/KPI/espaceStockage");
+
 
 const {getFacturesCountCurrentYear , getFacturesCountCurrentMonth} = require("../controllers/KPI/facture");
 
@@ -23,7 +26,9 @@ router.get("/get-entreprises-active-desactive-count" , getnbEntreprisesActiveAnd
 
 
 router.get("/get-total-charge-cette-annee", getChargeTotalForYear);
+
 router.get("/get-total-charge-cette-mois", getCurrentMonthCharge);
+
 
 router.get("/get-total-charge-chaque-mois-cette-annee", getChargeTotalForEveryMonthCurrentYear);
 router.get("/get-total-charge-chaque-jour-cette-mois/:month", getChargeForSpecificMonth);
