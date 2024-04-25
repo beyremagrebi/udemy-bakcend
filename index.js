@@ -36,6 +36,7 @@ const licenceRoutes = require("./routes/licenceRoutes");
 const plainRoutes = require("./routes/planRoutes");
 const periodRoutes = require("./routes/periodRoutes.js");
 const planingRoutes = require("./routes/planing/planingRoutes.js");
+const planingSettingRoutes = require("./routes/planing/planingSettingRoutes.js");
 const sessionRoutes = require("./routes/planing/sessionRoutes.js");
 
 const scholarityConfigRoutes = require("./routes/scholarity/scholarityConfigRoutes.js");
@@ -55,18 +56,19 @@ const classeFacultyRoutes = require("./routes/scholarity/faculty/classeRoutes.js
 const typeSalleFacultyRoutes = require("./routes/scholarity/faculty/typeSalleRoutes.js");
 const blocFacultyRoutes = require("./routes/scholarity/faculty/blocRoutes.js");
 const salleFacultyRoutes = require("./routes/scholarity/faculty/salleRoutes.js");
+const sessionFacultyRoutes = require("./routes/scholarity/faculty/emploie/sessionRoutes.js");
+const timeTableRoutes = require("./routes/scholarity/faculty/emploie/timeTableSettingsRoutes.js");
 
 const filesRoutes = require("./routes/filesRoutes.js");
 
 //const eventsRoutes = require("./routes/Events/eventsRouter.js");
 const demandeRoutes = require("./routes/demandeDocumentRoutes.js");
 const eventRoutes = require("./routes/demandeEventRoutes.js");
-<<<<<<< Updated upstream
-=======
+const kpicompanyRoutes = require ("./routes/KpiCompanyRoutes.js")
+
 const financierRoutes = require("./routes/financierRoutes.js");
 const kpiRoutes = require("./routes/kpiRoutes.js")
-const kpicompanyRoutes = require ("./routes/KpiCompanyRoutes.js")
->>>>>>> Stashed changes
+
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
@@ -147,6 +149,7 @@ app.use(facilityRoute);
 app.use(lessonRoute);
 app.use(licenceRoutes); //------------------------------------------------------------------- INVOICES ROUTES
 app.use(planingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
+app.use(planingSettingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
 app.use(sessionRoutes); //------------------------------------------------------------------- SESSION ROUTES
 
 //---------------------------------------------------------------------------------------------------- SCHOLARITY ROUTES
@@ -169,6 +172,8 @@ app.use("/faculty", classeFacultyRoutes);
 app.use("/faculty", typeSalleFacultyRoutes);
 app.use("/faculty", blocFacultyRoutes);
 app.use("/faculty", salleFacultyRoutes);
+app.use("/faculty", sessionFacultyRoutes);
+app.use("/faculty", timeTableRoutes);
 
 app.use(scholarityConfigRoutes);
 
@@ -178,18 +183,16 @@ app.use("/statistics", require("./routes/statisticsRoutes"));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
-//app.use("/events", eventsRoutes); 
-app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
-app.use(eventRoutes);//------------------- EVENTS ROUTES
+app.use(demandeRoutes); //--------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
+app.use(eventRoutes);//------------------------------------------------------------------------ EVENTS ROUTES
 
-<<<<<<< Updated upstream
-=======
-app.use(financierRoutes); //------------------------------------------------------------------- GESTION FINANCIER ROUTES
-app.use(kpiRoutes); //------------------------------------------------------------------------- KPI ROUTES
+
+
 app.use(kpicompanyRoutes) ; //-----------------------------------------------------------//
 
+app.use(financierRoutes); //------------------------------------------------------------------- GESTION FINANCIER ROUTES
+app.use(kpiRoutes); //------------------------------------------------------------------------- KPI ROUTES
 
->>>>>>> Stashed changes
 const PORT = process.env.PORT;
 
 mongoose

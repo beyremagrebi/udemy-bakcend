@@ -6,15 +6,14 @@ const {
   addEvent,
   updateEvent,
   deleteEvent,
-  // getEventByCatgory,
-  // getPastEvents,
-  // getUpCommingEvents,
+  getEventsByConnection,
 } = require("../controllers/demande/demandeEventController");
 
 const verifyToken = require("../middlewares/guardAuth");
 const { upload } = require("../utils/multer");
 
 eventsRouter.get("/get-all-events", getAllEvents);
+eventsRouter.get("/get-events/:userId", getEventsByConnection);
 
 eventsRouter.get("/get-event/:id", getEventById);
 eventsRouter.post("/create-event", verifyToken, upload.single("image"), addEvent);

@@ -20,7 +20,7 @@ const subjectSchema = new mongoose.Schema({
       },
       pourcentage: {
         type: Number,
-        default:0
+        default: 0,
       },
     },
   ],
@@ -33,3 +33,5 @@ const Subject = mongoose.model(
   { strict: false }
 );
 module.exports = Subject;
+
+

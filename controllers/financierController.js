@@ -29,11 +29,9 @@ exports.createFinancier = async (req, res) => {
 };
 
 exports.getFinanciers = async (req, res) => {
-  const data = req.body;
 
-  data.creerPar = req.user;
   try {
-    const financiers = await Financier.find({ creerPar: req.user._id });
+    const financiers = await Financier.find();
     if (!financiers) {
       return res.status(400).send({ message: "Financiers not found" });
     }

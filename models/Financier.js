@@ -26,6 +26,8 @@ const financierSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+
 const Financier = mongoose.model("financier", financierSchema);
+
 
 module.exports = Financier;

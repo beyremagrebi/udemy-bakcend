@@ -100,22 +100,35 @@ class SessionHelper {
    * @param {Object} planing - The planing document associated with the session.
    */
   async _saveSessionWithPlaning(session, planing) {
-    const instructor = await this._findInstructor(session.instructor);
-    if(!instructor) {
-      throw new Error("Instructor not found");
+    const instructorId = planing.prof; // Assuming plannings.prof contains the instructor's ID
+    if (!instructorId) {
+        throw new Error("Instructor ID not provided in plannings");
     }
+
+    // Find the instructor using the provided instructorId
+    const instructor = await this._findInstructor(instructorId);
+    if (!instructor) {
+        throw new Error("Instructor not found");
+    }
+
+    // Push the session ID to the instructor's sessions array
     instructor.sessions.push(session._id);
+
+    // Save the instructor
     await instructor.save();
-    // Sets the planing ID in the session instance
+
+    // Set the planing ID and class in the session instance
     session.planing = planing._id;
     session.classe = planing.classe;
-    // Saves the session instance
+
+    // Save the session instance
     await session.save();
 
-    // Adds the session ID to the planing document's sessions array and saves the planing document
+    // Add the session ID to the planing document's sessions array and save the planing document
     planing.sessions.push(session._id);
     await planing.save();
-  }
+}
+
   /**
   * Asynchronous function to retrieve all sessions associated with a planing document.
   *
@@ -127,8 +140,11 @@ class SessionHelper {
     const { planId } = req.params;
     try {
       // Finds all sessions associated with the specified planing document and populates the "planing" field
-      const sessions = await this.sessionModel.find({ planing: planId }).populate("planing instructor salle subject");
-
+      const sessions = await this.sessionModel.find({ planing: planId })
+      .populate("planing instructor salle subject subjectType classes") .populate({
+        path: "subjectType",
+        populate: [{ path: "subject" }]
+      });
       // Sends a JSON response with a 200 status and the retrieved sessions
       res.status(200).json(sessions);
     } catch (error) {
@@ -227,7 +243,7 @@ class SessionHelper {
    */
   async _deleteReference(session) {
     const { planing } = session;
-    // Finds the planing model by ID
+    // Find the planing model by ID
     const planingModel = await this.planingModel.findById(planing);
     if (!planingModel) {
       return;
@@ -237,6 +253,21 @@ class SessionHelper {
       (sessionId) => sessionId.toString() !== session._id.toString()
     );
     await planingModel.save();
+  
+    // Find the user model by the instructor ID stored in the planing document
+    const instructorId = planingModel.prof;
+    if (!instructorId) {
+      return;
+    }
+    const userModel = await this.userModel.findById(instructorId);
+    if (!userModel) {
+      return;
+    }
+    // Removes the session ID from the user's sessions array
+    userModel.sessions = userModel.sessions.filter(
+      (sessionId) => sessionId.toString() !== session._id.toString()
+    );
+    await userModel.save();
   }
 
 }
