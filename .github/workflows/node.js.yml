@@ -23,6 +23,7 @@ jobs:
       with:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
-    - run: npm ci
-    - run: npm run build 
+    - run: npm install
+    - run: cp /home/ubuntu/back/env /home/ubuntu/back/back-runner/_work/square-backend/square-backend/.env
+    
 
