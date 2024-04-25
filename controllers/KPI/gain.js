@@ -121,9 +121,38 @@ exports.getAllGainDeCommercialsMonthly = async (req, res) => {
             }
         });
 
+         // Get the current month
+         const currentMonth = moment().month();
+        
+         // Calculate the gain for the current month
+         const currentMonthGain = monthlyGains[currentMonth];
+         
+         // Calculate the gain for the previous month
+         const previousMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+         const previousMonthGain = monthlyGains[previousMonth];
+ 
+         // Calculate the percentage difference between the current month and the previous month
+         let percentageDifference = 0;
+         if (previousMonthGain !== 0 && currentMonthGain === 0) {
+             percentageDifference = -100;
+         }else if(previousMonthGain === 0 && currentMonthGain !==0){
+            percentageDifference = 100;
+         }else if(previousMonthGain === 0 && currentMonthGain === 0){
+            percentageDifference = 0;
+         }else{
+            const diff = currentMonthGain - previousMonthGain;
+            const maxGain = Math.max(Math.abs(currentMonthGain), Math.abs(previousMonthGain));
+            percentageDifference = (diff / maxGain) * 100;
+         }
+         // Round the percentageDifference to two decimal places
+        percentageDifference = parseFloat(percentageDifference.toFixed(2));
+ 
+
         // Create response object
         const response = {
-            monthlyGains
+            monthlyGains,
+            currentMonthGain,
+            percentageDifference : percentageDifference + "%"
         };
 
         // Send response

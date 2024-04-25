@@ -27,35 +27,34 @@ exports.getChiffreAffaireSuperAdmin = async (req , res)=>{
     }
 }
 
-exports.getChiffreAffaireSuperAdminPerMonth = async (req , res)=>{
-    try{
+exports.getChiffreAffaireSuperAdminPerMonth = async (req, res) => {
+    try {
         const responseGainCommercialsPerMonth = await axios.get(`${process.env.SERVER_URL}get-total-gain-commercials-per-month`);
         const reponseChargeCommercialsPerMonth = await axios.get(`${process.env.SERVER_URL}get-total-charge-chaque-mois-cette-annee`);
 
         const chiffreAffairesSuperAdminCurrentYear = [];
-        // const chiffreAffairesSuperAdminPreviousYear = [] = responseGainCommercialsPerMonth.data.previousYearGain - reponseChargeCommercialsPerMonth.data.previousYearChargeForSuperAdmin
-        
-        for(let i=0 ; i<12 ; i++){
+        const chiffreAffairesSuperAdminCurrentMonth = responseGainCommercialsPerMonth.data.monthlyGains[new Date().getMonth()] - reponseChargeCommercialsPerMonth.data.monthlyChargesForSuperAdmin[new Date().getMonth()]  ;
+        const chiffreAffairesSuperAdminPreviousMonth = responseGainCommercialsPerMonth.data.monthlyGains[(new Date().getMonth() - 1 + 12) % 12] - reponseChargeCommercialsPerMonth.data.monthlyChargesForSuperAdmin[(new Date().getMonth() - 1 + 12) % 12]; // Account for the case when the current month is January
+
+        for (let i = 0; i < 12; i++) {
             chiffreAffairesSuperAdminCurrentYear[i] = responseGainCommercialsPerMonth.data.monthlyGains[i] - reponseChargeCommercialsPerMonth.data.monthlyChargesForSuperAdmin[i];
-            // chiffreAffairesSuperAdminPreviousYear[i] =  responseGainCommercialsPerMonth.data.monthlyGains[i] - reponseChargeCommercialsPerMonth.data.previousYearChargeForSuperAdmin[i];
         }
 
-        // let percentageDifference = ((chiffreAffairesSuperAdminCurrentYear - chiffreAffairesSuperAdminPreviousYear) / Math.abs(chiffreAffairesSuperAdminCurrentYear)) * 100;
-        // if(chiffreAffairesSuperAdminPreviousYear === 0 && chiffreAffairesSuperAdminCurrentYear === 0 ){
-        //     percentageDifference = "0%";
-        // }else if(chiffreAffairesSuperAdminCurrentYear === 0 && chiffreAffairesSuperAdminPreviousYear !== 0){
-        //     percentageDifference = "-100%";
-        // }else {
-        //     percentageDifference = Math.floor(percentageDifference * 100) / 100 + "%";  
-        // }
-        
+        const diff = chiffreAffairesSuperAdminCurrentMonth - chiffreAffairesSuperAdminPreviousMonth;
+        const maxGain = Math.max(Math.abs(chiffreAffairesSuperAdminCurrentMonth), Math.abs(chiffreAffairesSuperAdminPreviousMonth));
+        const percentageDifference = maxGain !== 0 ? (diff / maxGain) * 100 : 0;
+
         res.status(200).send({
             chiffreAffairesSuperAdminCurrentYear: chiffreAffairesSuperAdminCurrentYear,
+            chiffreAffairesSuperAdminCurrentMonth: chiffreAffairesSuperAdminCurrentMonth,
+            chiffreAffairesSuperAdminPreviousMonth: chiffreAffairesSuperAdminPreviousMonth,
+            percentageDifference: percentageDifference.toFixed(2) + "%" // Rounded to two decimal places
         });
-    }catch(err){
+    } catch (err) {
         res.status(500).send("Internal Server Error");
     }
-}
+};
+
 
 exports.getChiffreAffairePerDayForSpecificMonth = async (req, res) => {
     try {

@@ -12,7 +12,11 @@ router.get("/get-demandes", demandeDocumentController.getDemandesDoc);
 router.get("/get-demande/:id", demandeDocumentController.getDemandeDoc);
 router.get(
   "/get-demandes-by-userId/:userId",
-  demandeDocumentController.getDemandesDocByUserId
+  demandeDocumentController.getDemandesDocByUserIdAdminOuEditor
+);
+router.get(
+  "/get-demandes-student/:userId",
+  demandeDocumentController.getDemandesDocByUserEtudiant
 );
 router.put("/update-demande/:id", demandeDocumentController.updateDemandeDoc);
 router.delete(
