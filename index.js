@@ -1,6 +1,8 @@
 const express = require("express");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
+const morgan = require("morgan");
+
 const swaggerUi = require("swagger-ui-express");
 const path = require("path");
 require("dotenv").config();
@@ -39,6 +41,7 @@ const planingRoutes = require("./routes/planing/planingRoutes.js");
 const planingSettingRoutes = require("./routes/planing/planingSettingRoutes.js");
 const sessionRoutes = require("./routes/planing/sessionRoutes.js");
 
+
 const scholarityConfigRoutes = require("./routes/scholarity/scholarityConfigRoutes.js");
 const domainFacultyRoutes = require("./routes/scholarity/faculty/domaineRoutes.js");
 const formationFacultyRoutes = require("./routes/scholarity/faculty/formationRoutes.js");
@@ -58,6 +61,7 @@ const blocFacultyRoutes = require("./routes/scholarity/faculty/blocRoutes.js");
 const salleFacultyRoutes = require("./routes/scholarity/faculty/salleRoutes.js");
 const sessionFacultyRoutes = require("./routes/scholarity/faculty/emploie/sessionRoutes.js");
 const timeTableRoutes = require("./routes/scholarity/faculty/emploie/timeTableSettingsRoutes.js");
+const studyMaterialRoutes = require("./routes/studyMaterialRoutes.js")
 
 const filesRoutes = require("./routes/filesRoutes.js");
 
@@ -79,7 +83,7 @@ app.use((req, res, next) => {
   });
 });
 app.use(express.urlencoded({ extended: true }));
-
+app.use(morgan("dev"));
 //---------------------------------------------------------------------------------------------------- CORS
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -130,6 +134,7 @@ app.use(domaineRoute); //-------------------------------------------------------
 app.use(semesterRoutes); //------------------------------------------------------------------- SEMESTER ROUTES
 app.use(plainRoutes); //---------------------------------------------------------------------- PLAIN ROUTES
 app.use(periodRoutes); //--------------------------------------------------------------------- PERIOD ROUTES
+app.use(studyMaterialRoutes); //-------------------------------------------------------------- STUDYMATERIAL ROUTES
 
 app.use(chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES
 app.use(messageRoutes); //-------------------------------------------------------------------- MESSAGE ROUTES
