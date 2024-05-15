@@ -2,6 +2,15 @@ const mongoose = require("mongoose");
 const Lesson = require("../../../models/Lesson.js");
 const StudyMaterial = require("../../../models/scholarity/faculty/StudyMaterial.js");
 
+//----------------------------------------------------POST /api/lesson/create-lesson
+/** 
+ * Adds new lesson.
+ * @author fardi kamel
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ */
+
+//
 function getMaterialTypeValue(studyMaterialType) {
     switch (studyMaterialType) {
         case 'StudyMaterialType.file':
@@ -32,35 +41,28 @@ exports.addLesson = async (req, res) => {
                     fileUrl: '',
                     studyMaterialType: studyMaterialType
                 });
-                    console.log(sm);
+                    
                 switch (studyMaterialType) {
                     case 1:
                         studyMaterial.fileName = mycopy[index].originalname;
                         studyMaterial.fileThumbnail = sm.fileThumbnail;
                         studyMaterial.fileUrl = mycopy[index].path;
                         index++;
-                        console.log("1");
-                        console.log(studyMaterial);
+                        
                         break;
                     case 2:
                         studyMaterial.fileName = mycopy[index].originalname;
                         studyMaterial.fileThumbnail = mycopy[index ].path;
                         studyMaterial.fileUrl = sm.fileUrl;
                         index++;
-                        console.log("2");
-                        console.log(studyMaterial);
                         break;
                     case 3:
                         studyMaterial.fileName = mycopy[index].originalname;
                         studyMaterial.fileThumbnail = mycopy[index].path;
                         studyMaterial.fileUrl = mycopy[index +1].path;
                         index++;
-                        console.log("3");
-                        console.log(studyMaterial);
                         break;
                     default:
-                        console.log("4");
-                        console.log(studyMaterial);
                         break;
                 }
 
