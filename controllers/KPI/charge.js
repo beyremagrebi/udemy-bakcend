@@ -17,9 +17,13 @@ exports.getChargeTotalForYear = async (req, res) => {
         // Retrieve data for the current year with type "Fixed" (filtered by createdAt)
         const currentYearDataFixed = await Financier.find({
             type: "Fixed",
-            createdAt: {
-                // $gte: currentYearStart.toDate(),
-                $lte: currentYearEnd.toDate() // Filter by createdAt <= currentYearEnd
+            // createdAt: {
+            //     // $gte: currentYearStart.toDate(),
+            //     $lte: currentYearEnd.toDate() // Filter by createdAt <= currentYearEnd
+            // }
+            date: {
+                // $gte: currentYearStart.format("YYYY-MM-DD"),
+                $lte: currentYearEnd.format("YYYY-MM-DD")
             }
         }).populate({
             path:"creerPar",
@@ -41,10 +45,14 @@ exports.getChargeTotalForYear = async (req, res) => {
         // Retrieve data for the previous year with type "Fixed" (filtered by createdAt)
         const previousYearDataFixed = await Financier.find({
             type: "Fixed",
-            createdAt: {
-                $gte: previousYearStart.toDate(), // Filter by createdAt >= previousYearStart
-                $lte: previousYearEnd.toDate() // Filter by createdAt <= previousYearEnd
+            date: {
+                $gte: previousYearStart.format("YYYY-MM-DD"),
+                $lte: previousYearEnd.format("YYYY-MM-DD")
             }
+            // createdAt: {
+            //     $gte: previousYearStart.toDate(), // Filter by createdAt >= previousYearStart
+            //     $lte: previousYearEnd.toDate() // Filter by createdAt <= previousYearEnd
+            // }
         }).populate({
             path:"creerPar",
             select:"role -_id"
@@ -68,8 +76,8 @@ exports.getChargeTotalForYear = async (req, res) => {
         let totalChargeCurrentYearForSuperAdmin = 0;
         let totalChargeCurrentYearForCompanyAdmin = 0;
         currentYearDataFixed.forEach(donnee => {
-            const createdAtMonth = moment(donnee.createdAt).month() + 1; // Add 1 because month() returns 0-based index
-            const createdAtYear = moment(donnee.createdAt).year();
+            const createdAtMonth = moment(donnee.date).month() + 1; // Add 1 because month() returns 0-based index
+            const createdAtYear = moment(donnee.date).year();
             const currentMonth = moment(dateSysteme).month() + 1;
             const currentYear = moment(dateSysteme).year();
         
@@ -110,8 +118,8 @@ exports.getChargeTotalForYear = async (req, res) => {
         let totalChargePreviousYearForSuperAdmin = 0;
         let totalChargePreviousYearForCompanyAdmin = 0;
         previousYearDataFixed.forEach(donnee => {
-            const createdAtMonth = moment(donnee.createdAt).month() + 1; // Add 1 because month() returns 0-based index
-            const createdAtYear = moment(donnee.createdAt).year();
+            const createdAtMonth = moment(donnee.date).month() + 1; // Add 1 because month() returns 0-based index
+            const createdAtYear = moment(donnee.date).year();
             const monthsElapsed = 12 - createdAtMonth; // Number of months remaining in the year
         
             if (monthsElapsed > 0 && createdAtYear === previousYearStart.year()) { // Check if entry is in the previous year
@@ -187,8 +195,11 @@ exports.getCurrentMonthCharge = async (req, res) => {
         // Retrieve data for the current month with type "Fixed" (filtered by createdAt)
         const currentMonthDataFixed = await Financier.find({
             type: "Fixed",
-            createdAt: {
-                $lt: currentMonthEnd.toDate() // Filter by createdAt < currentMonthStart
+            // createdAt: {
+            //     $lt: currentMonthEnd.toDate() // Filter by createdAt < currentMonthStart
+            // }
+            date: {
+                $lte: currentMonthEnd.format("YYYY-MM-DD")
             }
         }).populate({
             path: "creerPar",
@@ -261,8 +272,11 @@ exports.getChargeTotalForEveryMonthCurrentYear = async (req, res) => {
         // Retrieve data for the current year with type "Fixed"
         const currentYearDataFixed = await Financier.find({
             type: "Fixed",
-            createdAt: {
-                $lte: currentYearEnd.toDate() // Filter by createdAt <= currentYearEnd
+            // createdAt: {
+            //     $lte: currentYearEnd.toDate() // Filter by createdAt <= currentYearEnd
+            // }
+            date: {
+                $lte: currentYearEnd.format("YYYY-MM-DD")
             }
         }).populate({
             path:"creerPar",
@@ -283,7 +297,7 @@ exports.getChargeTotalForEveryMonthCurrentYear = async (req, res) => {
 
         // Update the monthly charges array based on the currentYearDataFixed
         currentYearDataFixed.forEach(donnee => {
-            const createdAtMonth = moment(donnee.createdAt).month();
+            const createdAtMonth = moment(donnee.date).month();
             if (donnee.creerPar.role === "super-admin") {
                 for(let i =createdAtMonth ; i <12 ; i++){
                     monthlyChargesForSuperAdmin[i] += donnee.valeur;
@@ -365,9 +379,13 @@ exports.getChargeForSpecificMonth = async (req, res) => {
         // Retrieve data for the selected month with type "Fixed"
         const fixedCharges = await Financier.find({
             type: "Fixed",
-            createdAt: {
-                $gte: startDate.toDate(),
-                $lte: endDate.toDate()
+            // createdAt: {
+            //     $gte: startDate.toDate(),
+            //     $lte: endDate.toDate()
+            // }
+            date: {
+                // $gte: startDate.format("YYYY-MM-DD"),
+                $lte: endDate.format("YYYY-MM-DD")
             }
         }).populate({
             path:"creerPar",
@@ -392,7 +410,7 @@ exports.getChargeForSpecificMonth = async (req, res) => {
 
         // Calculate the total charge for each day for Fixed charges
         fixedCharges.forEach(charge => {
-            const day = moment(charge.createdAt).date();
+            const day = moment(charge.date).date();
             if (charge.creerPar.role === "super-admin") {
                 chargesPerDayForSuperAdmin[day - 1] += charge.valeur;
             } else if (charge.creerPar.role === "company-admin") {

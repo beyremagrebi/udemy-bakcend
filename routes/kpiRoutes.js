@@ -19,6 +19,7 @@ const {getFacturesCountCurrentYear , getFacturesCountCurrentMonth} = require("..
 
 const {getDevisCountCurrentYear , getDevisCountCurrentMonth} = require("../controllers/KPI/devis");
 
+const { getEntreprisesContacterCountPerCommercial } = require("../controllers/KPI/nbEntreprisesContacterDeCommercial")
 const router = express.Router();
 
 router.get("/get-entreprises-count" , getEntreprisesCount );
@@ -53,5 +54,7 @@ router.get("/get-facture-current-month-count", getFacturesCountCurrentMonth);
 
 router.get("/get-devis-current-year-count", getDevisCountCurrentYear);
 router.get("/get-devis-current-month-count", getDevisCountCurrentMonth);
+
+router.get("/get-entreprises-contacter-count-de-commercial" , getEntreprisesContacterCountPerCommercial );
 
 module.exports = router;
