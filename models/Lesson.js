@@ -9,12 +9,15 @@ const lessonSchema = mongoose.Schema({
     type: String,
   },
   studyMaterials: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "StudyMaterial",
+    type: String,
   }],
   subjectType: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "SubjectType",
+  },
+  topicsCount:{
+    type: Number
+
   },
   meetCode: {
     type: String,

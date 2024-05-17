@@ -17,4 +17,5 @@ router.get("/lesson/get-all-lessons", verifyToken, getAllLessons);
 router.delete("/lesson/delete-lesson/:lessonId", verifyToken, deleteLessonByID);
 
 
+
 module.exports = router;

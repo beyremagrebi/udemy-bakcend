@@ -27,47 +27,11 @@ function getMaterialTypeValue(studyMaterialType) {
 exports.addLesson = async (req, res) => {
     try {
         const { title, description, studyMaterials, meetCode } = req.body;
-        const support = [];
-        const mycopy = [...req.files];
-        let index = 0; // Change const to let
-
-        if (studyMaterials && Array.isArray(studyMaterials)) {
-            for (const sm of studyMaterials) {
-                const studyMaterialType = getMaterialTypeValue(sm.studyMaterialType);
-                const studyMaterial = new StudyMaterial({
-                    fileName: '',
-                    fileExtension: sm.fileExtension,
-                    fileThumbnail: '',
-                    fileUrl: '',
-                    studyMaterialType: studyMaterialType
-                });
-                    
-                switch (studyMaterialType) {
-                    case 1:
-                        studyMaterial.fileName = mycopy[index].originalname;
-                        studyMaterial.fileThumbnail = sm.fileThumbnail;
-                        studyMaterial.fileUrl = mycopy[index].path;
-                        index++;
-                        
-                        break;
-                    case 2:
-                        studyMaterial.fileName = mycopy[index].originalname;
-                        studyMaterial.fileThumbnail = mycopy[index ].path;
-                        studyMaterial.fileUrl = sm.fileUrl;
-                        index++;
-                        break;
-                    case 3:
-                        studyMaterial.fileName = mycopy[index].originalname;
-                        studyMaterial.fileThumbnail = mycopy[index].path;
-                        studyMaterial.fileUrl = mycopy[index +1].path;
-                        index++;
-                        break;
-                    default:
-                        break;
-                }
-
-                const savedMaterial = await studyMaterial.save();
-                support.push(savedMaterial._id); // Push the saved StudyMaterial's ObjectId to the support array
+        const support = []; // Change const to let
+        if (req.files) {
+            for (const file of req.files) {
+             //only save the file name
+                support.push(file.filename);
             }
         }
 
@@ -75,6 +39,7 @@ exports.addLesson = async (req, res) => {
             title,
             description,
             studyMaterials: support, // Assign the support array of ObjectIds to the studyMaterials field
+            topicsCount: support.length,
             meetCode,
         });
 
