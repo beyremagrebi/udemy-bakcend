@@ -14,6 +14,8 @@ const { emailRegEx, userNameRegEx } = require("../../utils/regular-expressions.j
 const Facility = require('../../models/Facility.js');
 const ScholarityConfigModels = require('../../models/scholarity/ScholarityConfig.js');
 const Devis = require('../invoices/Devis.js');
+const { sendEmail } = require('../../utils/email-sender.js');
+const { createChangePasswordLink } = require('../user/userHelper.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 
@@ -75,12 +77,11 @@ module.exports = async (req, res) => {
 
 
     // create the company admin user
-    const { hashedPassword } = await generatePasswordHashed(8, 50);
     enterpriseAdmin = new User({
       ...companyAdmin,
       enterprise: newEnterprise._id,
       imageUrl: files && files['companyAdmin.image'] && files['companyAdmin.image'][0].filename,
-      password: hashedPassword,
+      password: "",
       role: "company-admin",
       files: files && files['companyAdmin.files'] && files['companyAdmin.files'].map(file => file.filename)
     });
@@ -141,6 +142,8 @@ module.exports = async (req, res) => {
     await admin.save();
     newEnterprise.enterpriseAdmin = enterpriseAdmin._id;
     newEnterprise.save();
+
+    await createChangePasswordLink(enterpriseAdmin._id)
 
     delete enterpriseAdmin.password;
 
