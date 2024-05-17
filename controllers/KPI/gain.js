@@ -54,7 +54,7 @@ exports.getAllGainDeCommercials = async (req, res) => {
         // Calculate total gain for the current year
         let totalGainCurrentYear = 0;
         currentYearFactures.forEach((facture) => {
-            if (facture.createdBy.role === "company-admin") {
+            if (facture.createdBy.role === "commercial") {
                 totalGainCurrentYear += Number(facture.total[0].value.split(" ")[0]);
             }
         });
@@ -73,7 +73,7 @@ exports.getAllGainDeCommercials = async (req, res) => {
         // Calculate total gain for the previous year
         let totalGainPreviousYear = 0;
         previousYearFactures.forEach((facture) => {
-            if (facture.createdBy.role === "company-admin") {
+            if (facture.createdBy.role === "commercial") {
                 totalGainPreviousYear += Number(facture.total[0].value.split(" ")[0]);
             }
         });
@@ -116,7 +116,7 @@ exports.getAllGainDeCommercialsMonthly = async (req, res) => {
         // Calculate total gain for each month
         factures.forEach((facture) => {
             const month = moment(facture.createdAt).month();
-            if (facture.createdBy.role === "company-admin") {
+            if (facture.createdBy.role === "commercial") {
                 monthlyGains[month] += Number(facture.total[0].value.split(" ")[0]);
             }
         });
@@ -191,7 +191,7 @@ exports.getGainForSpecificMonth = async (req, res) => {
         // Calculate total gain for each day of the selected month
         factures.forEach((facture) => {
             const day = moment(facture.createdAt).date();
-            if (facture.createdBy.role === "company-admin") {
+            if (facture.createdBy.role === "commercial") {
                 gainsPerDay[day - 1] += Number(facture.total[0].value.split(" ")[0]);
             }
         });
