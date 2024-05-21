@@ -13,10 +13,13 @@ const {
 } = require("../controllers/resource-management/subject/index");
 const verifyToken = require("../middlewares/guardAuth.js");
 const { createSubjectss } = require("../controllers/resource-management/subject/addSubject");
+const { getAllSubjects } = require("../controllers/resource-management/subject/getSubject");
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
 router.post("/add-subjects", verifyToken, createSubjectss);
 
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-subjects
+router.get("/get-all-subjects", verifyToken, getAllSubjects);
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
 // router.post("/add-subjects/:moduleId", verifyToken, addSubjects);
 

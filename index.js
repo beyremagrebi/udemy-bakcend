@@ -1,6 +1,8 @@
 const express = require("express");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
+const morgan = require("morgan");
+
 const swaggerUi = require("swagger-ui-express");
 const path = require("path");
 require("dotenv").config();
@@ -29,7 +31,7 @@ const invoicesRoutes = require("./routes/invoicesRoutes");
 const notifRoutes = require("./routes/notifRoutes");
 
 const facilityRoute = require("./routes/facilityRoutes");
-const lessonRoute = require("./routes/lessonRoutes");
+const lessonRoute = require("./routes/scholarity/faculty/lessonRoutes.js");
 const domaineRoute = require("./routes/domaineRoutes");
 const semesterRoutes = require("./routes/semesterRoutes");
 const licenceRoutes = require("./routes/licenceRoutes");
@@ -38,6 +40,7 @@ const periodRoutes = require("./routes/periodRoutes.js");
 const planingRoutes = require("./routes/planing/planingRoutes.js");
 const planingSettingRoutes = require("./routes/planing/planingSettingRoutes.js");
 const sessionRoutes = require("./routes/planing/sessionRoutes.js");
+
 
 const scholarityConfigRoutes = require("./routes/scholarity/scholarityConfigRoutes.js");
 const domainFacultyRoutes = require("./routes/scholarity/faculty/domaineRoutes.js");
@@ -58,6 +61,7 @@ const blocFacultyRoutes = require("./routes/scholarity/faculty/blocRoutes.js");
 const salleFacultyRoutes = require("./routes/scholarity/faculty/salleRoutes.js");
 const sessionFacultyRoutes = require("./routes/scholarity/faculty/emploie/sessionRoutes.js");
 const timeTableRoutes = require("./routes/scholarity/faculty/emploie/timeTableSettingsRoutes.js");
+const studyMaterialRoutes = require("./routes/studyMaterialRoutes.js")
 
 const filesRoutes = require("./routes/filesRoutes.js");
 
@@ -82,7 +86,7 @@ app.use((req, res, next) => {
   });
 });
 app.use(express.urlencoded({ extended: true }));
-
+app.use(morgan("dev"));
 //---------------------------------------------------------------------------------------------------- CORS
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -119,8 +123,6 @@ app.use(authRoutes); //---------------------------------------------------------
 app.use(entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
 app.use(userRoutes); //----------------------------------------------------------------------- USER ROUTES
 
-app.use("documents", require("./routes/userDocumentRoutes"));
-
 app.use(salleRoute); //----------------------------------------------------------------------- SALLE ROUTES (CLASSEROM)
 
 app.use(postRoutes); //----------------------------------------------------------------------- PUBLICATION ROUTES
@@ -135,6 +137,7 @@ app.use(domaineRoute); //-------------------------------------------------------
 app.use(semesterRoutes); //------------------------------------------------------------------- SEMESTER ROUTES
 app.use(plainRoutes); //---------------------------------------------------------------------- PLAIN ROUTES
 app.use(periodRoutes); //--------------------------------------------------------------------- PERIOD ROUTES
+app.use(studyMaterialRoutes); //-------------------------------------------------------------- STUDYMATERIAL ROUTES
 
 app.use(chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES
 app.use(messageRoutes); //-------------------------------------------------------------------- MESSAGE ROUTES
@@ -179,12 +182,15 @@ app.use(scholarityConfigRoutes);
 
 app.use("/", filesRoutes);
 
-app.use("/statistics", require("./routes/statisticsRoutes"));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
-app.use(demandeRoutes); //--------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
-app.use(eventRoutes);//------------------------------------------------------------------------ EVENTS ROUTES
+app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
+app.use(eventRoutes);
+app.use('/documents', require("./routes/userDocumentRoutes"));
+app.use('/assignments', require("./routes/assignmentRoutes"));
+app.use("/statistics", require("./routes/statisticsRoutes"));
+app.use("/mobile", require("./routes/mobile-routes.js"));
 
 
 

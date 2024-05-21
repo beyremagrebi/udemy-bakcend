@@ -214,6 +214,41 @@ exports.updateEvent = async (req, res) => {
   }
 };
 
+/**
+ * Update an Event status for the KanBan view
+ * @author Jamel Bouassida 
+ */
+exports.updateStatus = async (req, res) => {
+  try {
+    const event = await DemandeEvent.findByIdAndUpdate({ _id: req.params.id }, { statut: req.body.statut });
+    if (!event) {
+      return res.status(404).json({ message: "Event was not found" });
+    }
+    return res.status(201).json({ message: "Event status updated successfully" });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+}
+
+/**
+ * Update an Event status for the KanBan view
+ * @author Jamel Bouassida 
+ */
+exports.updateEvaluation = async (req, res) => {
+  try {
+    const event = await DemandeEvent.findByIdAndUpdate(
+      { _id: req.params.id },
+      { evaluation: req.body.evaluation, statut: 'Terminer'}
+    );
+    if (!event) {
+      return res.status(404).json({ message: "Event was not found" });
+    }
+    return res.status(201).json({ message: "Event evaluation updated successfully" });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+}
+
 exports.deleteEvent = async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
