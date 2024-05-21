@@ -26,7 +26,7 @@ function getMaterialTypeValue(studyMaterialType) {
 
 exports.addLesson = async (req, res) => {
     try {
-        const { title, description, studyMaterials, meetCode } = req.body;
+        const { title, description, studyMaterials,topicsCount,subjectId, meetCode } = req.body;
         const support = []; // Change const to let
         if (req.files) {
             for (const file of req.files) {
@@ -39,6 +39,7 @@ exports.addLesson = async (req, res) => {
             title,
             description,
             studyMaterials: support, // Assign the support array of ObjectIds to the studyMaterials field
+            subjectType:subjectId,
             topicsCount: support.length,
             meetCode,
         });

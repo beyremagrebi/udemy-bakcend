@@ -2,6 +2,8 @@ const mongoose = require("mongoose");
 
 const Subject = require("../../../models/Subject.js");
 const Lesson = require("../../../models/Lesson.js");
+const fs = require('fs');
+const path = require('path');
 
 
 
@@ -30,3 +32,39 @@ catch (error) {
     return res.status(500).json({ message: "server error", error: error.message });
 }
 }
+exports.deletefileByfilename = async (req, res) => {
+    const { lessonId, filename } = req.body;
+    const filePath = path.join(__dirname, '../../../uploads/', filename);
+  
+    try {
+      // Check if the file exists
+      fs.access(filePath, fs.constants.F_OK, async (err) => {
+        if (err) {
+          return res.status(404).send('File not found');
+        }
+  
+        // Delete the file from the file system
+        fs.unlink(filePath, async (err) => {
+          if (err) {
+            return res.status(500).send('Error deleting file');
+          }
+  
+          // Remove the filename from the lesson's studyMaterials array
+          const lesson = await Lesson.findById(lessonId);
+          if (!lesson) {
+            return res.status(404).send('Lesson not found');
+          }
+  // remove the filename from the lesson's studyMaterials array
+          lesson.studyMaterials.pull(filename);
+  
+          await lesson.save();
+
+  
+          res.status(200).send('File deleted and lesson updated');
+        });
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).send('Server error');
+    }
+  };
