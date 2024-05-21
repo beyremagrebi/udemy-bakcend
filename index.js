@@ -31,7 +31,7 @@ const invoicesRoutes = require("./routes/invoicesRoutes");
 const notifRoutes = require("./routes/notifRoutes");
 
 const facilityRoute = require("./routes/facilityRoutes");
-const lessonRoute = require("./routes/lessonRoutes");
+const lessonRoute = require("./routes/scholarity/faculty/lessonRoutes.js");
 const domaineRoute = require("./routes/domaineRoutes");
 const semesterRoutes = require("./routes/semesterRoutes");
 const licenceRoutes = require("./routes/licenceRoutes");
