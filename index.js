@@ -189,7 +189,7 @@ app.use("/trainnig-compnay", classeTrainingCompanyRoutes);
 
 
 //---------------------------------------------------------------------------------------------------- CENTER FORMATION ROUTES
-app.use("/center",subjectCenterRoutes);
+app.use("/trainnig-compnay",subjectCenterRoutes);
 //--------------------------------------------------------------------------------------------------------------------------
 app.use(scholarityConfigRoutes);
 
