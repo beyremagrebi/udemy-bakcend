@@ -69,7 +69,6 @@ module.exports = {
           instructorsIds.push(instr.instructors);
         }
       }
-      console.log(instructorsIds);
       // Updating the instructors with the new class information
       let instructors = [];
       if (instructorsIds.length > 0) {
