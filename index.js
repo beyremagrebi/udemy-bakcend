@@ -63,6 +63,9 @@ const sessionFacultyRoutes = require("./routes/scholarity/faculty/emploie/sessio
 const timeTableRoutes = require("./routes/scholarity/faculty/emploie/timeTableSettingsRoutes.js");
 const studyMaterialRoutes = require("./routes/studyMaterialRoutes.js")
 
+
+const classeTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/classeRoutes.js");
+
 const filesRoutes = require("./routes/filesRoutes.js");
 
 //const eventsRoutes = require("./routes/Events/eventsRouter.js");
@@ -152,7 +155,7 @@ app.use(invoicesConfigRoutes); //-----------------------------------------------
 app.use(invoicesRoutes); //------------------------------------------------------------------- INVOICES ROUTES
 
 app.use(facilityRoute);
-app.use(lessonRoute);
+
 app.use(licenceRoutes); //------------------------------------------------------------------- INVOICES ROUTES
 app.use(planingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
 app.use(planingSettingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
@@ -180,6 +183,9 @@ app.use("/faculty", blocFacultyRoutes);
 app.use("/faculty", salleFacultyRoutes);
 app.use("/faculty", sessionFacultyRoutes);
 app.use("/faculty", timeTableRoutes);
+app.use("/faculty", lessonRoute);
+///---------------------------------------------------------------------------------------------------- Training company ROUTES
+app.use("/trainnig-compnay", classeTrainingCompanyRoutes);
 
 
 //---------------------------------------------------------------------------------------------------- CENTER FORMATION ROUTES
