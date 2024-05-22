@@ -1,5 +1,5 @@
 const User = require("../../../../models/User");
-const { UniversityScholarityConfig } = require("../../../../models/scholarity/ScholarityConfig");
+const { CenterFormationConfig } = require("../../../../models/scholarity/ScholarityConfig");
 const Classe = require("../../../../models/scholarity/centerFormation/Classe");
 
 module.exports = {
@@ -18,7 +18,7 @@ async deleteClasse(req, res) {
       if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
 
       // Finding related university scholarity config, periode, parcour, and students
-      const config = await UniversityScholarityConfig.findById(classe.scholarityConfigId);
+      const config = await CenterFormationConfig.findById(classe.scholarityConfigId);
       const students = await User.find({ classe: classe._id });
       const instructors = await User.find({ _id: { $in: classe.instructors } });
 

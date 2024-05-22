@@ -1,5 +1,4 @@
 const User = require("../../../../models/User");
-const { UniversityScholarityConfig } = require("../../../../models/scholarity/ScholarityConfig");
 const Classe = require("../../../../models/scholarity/centerFormation/Classe");
 const Subject = require("../../../../models/scholarity/centerFormation/Subject");
 module.exports = {

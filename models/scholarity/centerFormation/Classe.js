@@ -5,9 +5,15 @@ const classeSchema = new mongoose.Schema({
   startDate: { type: String },
   endDate: { type: String },
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
-  instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
+  // instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   students: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  subjects: [{ type: mongoose.Types.ObjectId, ref: "Subject" }],
+  // subjects: [{ type: mongoose.Types.ObjectId, ref: "Subject" }],
+  subjects_instructors: [
+    {
+      subject: { type: mongoose.Types.ObjectId, ref: "Subject" },
+      instructor: { type: mongoose.Types.ObjectId, ref: "User" },
+    },
+  ],
 });
 
 const Classe = mongoose.model(
