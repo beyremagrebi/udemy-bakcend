@@ -1,6 +1,6 @@
 const Subject = require("../../../models/scholarity/centerFormation/Subject");
 const User = require("../../../models/User");
-const { CenterFormationConfig} = require('../../../models/scholarity/ScholarityConfig.js');
+const { CenterFormationConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 
 module.exports = {
   async createSubject(req, res) {
@@ -77,8 +77,8 @@ module.exports = {
       if (!subject) {
         return res.status(404).json({ message: "Sujet non trouvé" });
       }
-
-      const config = await ScholarityConfig.findById(subject.scholarityConfigId);
+      //if the subject scholarityConfigId is not present in one of the user.ownedfacilities return an error
+      const config = await CenterFormationConfig.findById(subject.scholarityConfigId);
       if (!config) {
         return res.status(404).json({ message: "ScholarityConfig not found" });
       }
@@ -109,7 +109,8 @@ module.exports = {
 
       await subject.deleteOne();
 
-      const config = await ScholarityConfig.findById(subject.scholarityConfigId);
+      // Finding the associated UniversityScholarityConfig by its ID
+      const config = await CenterFormationConfig.findById(subject.scholarityConfigId);
       if (!config) {
         return res.status(404).json({ message: "ScholarityConfig not found" });
       }
