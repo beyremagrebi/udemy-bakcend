@@ -1,5 +1,5 @@
 const User = require("../../../../models/User");
-const { CenterFormationConfig } = require("../../../../models/scholarity/ScholarityConfig");
+const { UniversityScholarityConfig } = require("../../../../models/scholarity/ScholarityConfig");
 const Classe = require("../../../../models/scholarity/centerFormation/Classe");
 module.exports = {
   /**
@@ -41,7 +41,7 @@ module.exports = {
       });
 
       // Retrieving the university scholarity configuration
-      const config = await CenterFormationConfig.findById(scholarityConfigId);
+      const config = await UniversityScholarityConfig.findById(scholarityConfigId);
       if (!config) return res.status(404).json({ message: "Scholarity config is not found" });
 
       // Inserting the classes into the database
