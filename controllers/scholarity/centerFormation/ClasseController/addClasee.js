@@ -34,7 +34,7 @@ module.exports = {
         scholarityConfigId: scholarityConfigId,
         startDate: classe.startDate,
         endDate: classe.endDate,
-        students: classe.students.length > 0 ? classe.students : [],
+        students: classe.students && classe.students.length > 0 ? classe.students : [],
         subjects_instructors: classe.subjects_instructors && classe.subjects_instructors.length > 0 ? classe.subjects_instructors : [],
         // instructors: classe.instructors && classe.instructors.length > 0 ? classe.instructors : [],
         // subjects: classe.subjects && classe.subjects.length > 0 ? classe.subjects : []
