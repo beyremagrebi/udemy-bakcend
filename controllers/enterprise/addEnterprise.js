@@ -123,6 +123,13 @@ module.exports = async (req, res) => {
           newFacility.scholarityConfigId = scholarityConfig._id;
           await newFacility.save();
         }
+        if (facilityResult.type === 'centreDeFormation') {
+          //create scholarity config
+          const scholarityConfig = new ScholarityConfigModels.CenterFormationConfig({ facilityId: facilityResult._id, enterpriseId: newEnterprise._id });
+          await scholarityConfig.save();
+          newFacility.scholarityConfigId = scholarityConfig._id;
+          await newFacility.save();
+        }
         newEnterprise.facilities.push(newFacility._id);
       }
 
