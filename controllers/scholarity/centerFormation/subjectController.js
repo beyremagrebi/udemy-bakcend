@@ -22,7 +22,7 @@ module.exports = {
         // Check if the subject name already exists
         const existingSubject = await Subject.findOne({ name, scholarityConfigId });
         if (existingSubject) {
-          return res.status(400).json({ message: `Le nom du sujet "${name}" existe déjà, merci de saisir un autre nom !` });
+          return res.status(400).json({ message: `Le nom de la matière"${name}" existe déjà, merci de saisir un autre nom !` });
         }
 
         const newSubject = new Subject({
@@ -36,7 +36,7 @@ module.exports = {
         config.subjects.push(savedSubject._id);
         await config.save();
 
-        return res.status(200).json({ message: 'Sujet ajouté avec succès', savedSubject });
+        return res.status(200).json({ message: 'Matière ajoutée avec succès', savedSubject });
       } else {
         return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
       }
@@ -49,7 +49,7 @@ module.exports = {
     const { subjectId } = req.params;
     try {
       const subject = await Subject.findById(subjectId).populate('instructors');
-      if (!subject) return res.status(404).json({ message: 'Sujet non trouvé' });
+      if (!subject) return res.status(404).json({ message: 'Matière non trouvée' });
       res.status(200).json(subject);
     } catch (error) {
       res.status(500).json({ message: 'Internal server error' });
@@ -75,7 +75,7 @@ module.exports = {
 
       const subject = await Subject.findById(id);
       if (!subject) {
-        return res.status(404).json({ message: "Sujet non trouvé" });
+        return res.status(404).json({ message: "Matière non trouvée" });
       }
       //if the subject scholarityConfigId is not present in one of the user.ownedfacilities return an error
       const config = await CenterFormationConfig.findById(subject.scholarityConfigId);
@@ -86,7 +86,7 @@ module.exports = {
       // Check if the new name already exists in the same scholarityConfigId, excluding the current subject
       const existingSubject = await Subject.findOne({ name: req.body.name, scholarityConfigId: subject.scholarityConfigId, _id: { $ne: id } });
       if (existingSubject) {
-        return res.status(400).json({ message: `Le nom du sujet "${req.body.name}" existe déjà, merci de saisir un autre nom !` });
+        return res.status(400).json({ message: `Le nom de la matière "${req.body.name}" existe déjà, merci de saisir un autre nom !` });
       }
 
       subject.name = req.body.name;
@@ -104,7 +104,7 @@ module.exports = {
     try {
       const subject = await Subject.findById(id);
       if (!subject) {
-        return res.status(404).json({ message: "Sujet non trouvé" });
+        return res.status(404).json({ message: "Matière non trouvée" });
       }
 
       await subject.deleteOne();
@@ -118,9 +118,20 @@ module.exports = {
       config.subjects.pull(subject._id);
       await config.save();
 
-      res.status(200).json({ message: "Sujet supprimé avec succès" });
+      res.status(200).json({ message: "Matière supprimée avec succès" });
     } catch (error) {
       res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+ 
+  async getInstructorsBySubject(req, res) {
+    const { subjectId } = req.params;
+    try {
+      const subject = await Subject.findById(subjectId).populate('instructors');
+      if (!subject) return res.status(404).json({ message: 'Matière non trouvée' });
+      res.status(200).json(subject.instructors);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error' });
     }
   },
 };
