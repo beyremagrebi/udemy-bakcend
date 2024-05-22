@@ -1,60 +1,126 @@
-/* const { CenterScholarityConfig } = require('../../../models/scholarity/centerFormation/ScholarityConfig');
-
-
+const Subject = require("../../../models/scholarity/centerFormation/Subject");
+const User = require("../../../models/User");
+const { CenterFormationConfig } = require('../../../models/scholarity/ScholarityConfig.js');
 
 module.exports = {
-    async getScholarityCenter(req, res) {
-        try {
-            const user = req.user;
-            let scholarityConfigId;
-            let config;
+  async createSubject(req, res) {
+    const { name, instructors } = req.body;
+    try {
+      const user = req.user;
+      let scholarityConfigId;
 
-            if (user) { // check for the user role
-                if (!req.query.scholarityConfigId) {
-                    return res.status(400).json({ message: 'scholarityConfigId is required' });
-                }
-                console.log(user.ownedFacilities)
-                //check if the scholarityConfigId exists in one of the user.ownedfacilities.schoolarityConfigId
-                // const ownedFacility = user.ownedFacilities.find(facility => facility.scholarityConfigId === req.query.scholarityConfigId);
-                // if (!ownedFacility) {
-                //     return res.status(400).json({ message: 'You are not authorized to access this ressoruce' });
-                // }
-                scholarityConfigId = req.query.scholarityConfigId;
-            } else {
-                scholarityConfigId = user.facilityInfo.scholarityConfigId;
-                if (!scholarityConfigId) {
-                    return res.status(400).json({ message: 'scholarityConfigId not found' });
-                }
-            }
-
-            if (req.query.populate == 'true') {
-                //populate config.domaines
-                config = await CenterScholarityConfig.findById(scholarityConfigId)
-            }
-            else {
-                config = await CenterScholarityConfig.findById(scholarityConfigId);
-            }
-
-            if (!config) {
-                return res.status(400).json({ message: 'Scholarity config not found' });
-            }
-            return res.status(200).json({ message: 'Scholarity config found', config });
-        } catch (error) {
-            return res.status(500).json(error.message);
+      if (user) {
+        if (!req.query.scholarityConfigId) {
+          return res.status(400).json({ message: 'scholarityConfigId is required' });
         }
-    },
-    async deleteScholarityCenter(req, res) {
-      const { scholarityConfigId } = req.params;
-      try {
-        const scholarity = await CenterScholarityConfig.findById(scholarityConfigId);
-        await scholarity.deleteOne();
-        res.status(200).json({ message: "Scholarity supprimé avec succès" });
-      } catch (error) {
+        scholarityConfigId = req.query.scholarityConfigId;
 
-        console.log(error);
-        res.status(500).json({ message: "Internal Server Error" });
+        if (!name) {
+          return res.status(400).json({ message: 'Name is required' });
+        }
+
+        // Check if the subject name already exists
+        const existingSubject = await Subject.findOne({ name, scholarityConfigId });
+        if (existingSubject) {
+          return res.status(400).json({ message: `Le nom du sujet "${name}" existe déjà, merci de saisir un autre nom !` });
+        }
+
+        const newSubject = new Subject({
+          name,
+          instructors,
+          scholarityConfigId
+        });
+
+        const savedSubject = await newSubject.save();
+        const config = await CenterFormationConfig.findById(req.query.scholarityConfigId);
+        config.subjects.push(savedSubject._id);
+        await config.save();
+
+        return res.status(200).json({ message: 'Sujet ajouté avec succès', savedSubject });
+      } else {
+        return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
       }
+    } catch (error) {
+      res.status(500).json(error.message);
     }
-}
+  },
 
- */
+  async getOneSubject(req, res) {
+    const { subjectId } = req.params;
+    try {
+      const subject = await Subject.findById(subjectId).populate('instructors');
+      if (!subject) return res.status(404).json({ message: 'Sujet non trouvé' });
+      res.status(200).json(subject);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
+
+  async getAllSubjects(req, res) {
+    const { scholarityConfigId } = req.params;
+    try {
+      const subjects = await Subject.find({ scholarityConfigId }).populate('instructors');
+      res.status(200).json(subjects);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
+
+  async updateSubject(req, res) {
+    const { id } = req.params;
+    try {
+      if (!req.body.name) {
+        return res.status(400).json({ message: "Name is required" });
+      }
+
+      const subject = await Subject.findById(id);
+      if (!subject) {
+        return res.status(404).json({ message: "Sujet non trouvé" });
+      }
+      //if the subject scholarityConfigId is not present in one of the user.ownedfacilities return an error
+      const config = await CenterFormationConfig.findById(subject.scholarityConfigId);
+      if (!config) {
+        return res.status(404).json({ message: "ScholarityConfig not found" });
+      }
+
+      // Check if the new name already exists in the same scholarityConfigId, excluding the current subject
+      const existingSubject = await Subject.findOne({ name: req.body.name, scholarityConfigId: subject.scholarityConfigId, _id: { $ne: id } });
+      if (existingSubject) {
+        return res.status(400).json({ message: `Le nom du sujet "${req.body.name}" existe déjà, merci de saisir un autre nom !` });
+      }
+
+      subject.name = req.body.name;
+      subject.instructors = req.body.instructors || subject.instructors;
+      await subject.save();
+
+      return res.status(200).json(subject);
+    } catch (error) {
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+
+  async deleteSubject(req, res) {
+    const { id } = req.params;
+    try {
+      const subject = await Subject.findById(id);
+      if (!subject) {
+        return res.status(404).json({ message: "Sujet non trouvé" });
+      }
+
+      await subject.deleteOne();
+
+      // Finding the associated UniversityScholarityConfig by its ID
+      const config = await CenterFormationConfig.findById(subject.scholarityConfigId);
+      if (!config) {
+        return res.status(404).json({ message: "ScholarityConfig not found" });
+      }
+
+      config.subjects.pull(subject._id);
+      await config.save();
+
+      res.status(200).json({ message: "Sujet supprimé avec succès" });
+    } catch (error) {
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+};

@@ -1,5 +1,5 @@
 const { default: mongoose } = require('mongoose');
-const { UniversityScholarityConfig } = require('../../models/scholarity/ScholarityConfig.js');
+const { UniversityScholarityConfig,CenterFormationConfig } = require('../../models/scholarity/ScholarityConfig.js');
 
 
 
@@ -112,6 +112,8 @@ module.exports = {
             return res.status(500).json(error.message);
         }
     },
+
+   
     async deleteScholarity(req, res) {
       const { scholarityConfigId } = req.params;
       try {
@@ -125,7 +127,59 @@ module.exports = {
         console.log(error);
         res.status(500).json({ message: "Internal Server Error" });
       }
-    }
+    },
+// Center of Formation
+    async getScholarityCenter(req, res) {
+        try {
+            const user = req.user;
+            let scholarityConfigId;
+            let config;
+
+            if (user) { // check for the user role
+                if (!req.query.scholarityConfigId) {
+                    return res.status(400).json({ message: 'scholarityConfigId is required' });
+                }
+                console.log(user.ownedFacilities)
+                
+                scholarityConfigId = req.query.scholarityConfigId;
+            } else {
+                scholarityConfigId = user.facilityInfo.scholarityConfigId;
+                if (!scholarityConfigId) {
+                    return res.status(400).json({ message: 'scholarityConfigId not found' });
+                }
+            }
+
+            if (req.query.populate == 'true') {
+             
+                config = await CenterFormationConfig.findById(scholarityConfigId)
+            }
+            else {
+                config = await CenterFormationConfig.findById(scholarityConfigId);
+            }
+
+            if (!config) {
+                return res.status(400).json({ message: 'Scholarity config not found' });
+            }
+            return res.status(200).json({ message: 'Scholarity config found', config });
+        } catch (error) {
+            return res.status(500).json(error.message);
+        }
+    },
+// Center of Formation
+    async deleteScholarityCenter(req, res) {
+        const { scholarityConfigId } = req.params;
+        try {
+          const scholarity = await CenterFormationConfig.findById(scholarityConfigId);
+          if (!scholarity) return res.status(404).json({ message: "Filière non trouvé" });
+          await deleteFiliereParCascade(scholarity);
+          await scholarity.deleteOne();
+          res.status(200).json({ message: "Scholarity supprimé avec succès" });
+        } catch (error) {
+  
+          console.log(error);
+          res.status(500).json({ message: "Internal Server Error" });
+        }
+      }
 }
 async function deleteFiliereParCascade(scholarity) {
   try {

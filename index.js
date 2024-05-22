@@ -76,6 +76,9 @@ const kpicompanyRoutes = require ("./routes/KpiCompanyRoutes.js")
 const financierRoutes = require("./routes/financierRoutes.js");
 const kpiRoutes = require("./routes/kpiRoutes.js")
 
+
+const subjectCenterRoutes = require("./routes/scholarity/centerFormation/subjectRoutes.js");
+
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
@@ -184,6 +187,10 @@ app.use("/faculty", lessonRoute);
 ///---------------------------------------------------------------------------------------------------- Training company ROUTES
 app.use("/trainnig-compnay", classeTrainingCompanyRoutes);
 
+
+//---------------------------------------------------------------------------------------------------- CENTER FORMATION ROUTES
+app.use("/center",subjectCenterRoutes);
+//--------------------------------------------------------------------------------------------------------------------------
 app.use(scholarityConfigRoutes);
 
 app.use("/", filesRoutes);
