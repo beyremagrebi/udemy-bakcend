@@ -445,7 +445,7 @@ exports.addOneUser = async (req, res) => {
       return res.status(400).json({ message: "Invalid Code" });
     }
     // Check if parcour is required for student role
-    if (role === "student" && !parcour) {
+    if (role === "student" && facility.type !== "centreDeFormation" && !parcour) {
       return res
         .status(400)
         .json({ message: "Parcour est obligatoire " });
@@ -845,7 +845,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
         .status(400)
         .json({ message: "CIN est obligatoire" });
     }
-    if (!parcour) {
+    if (facility.type !== "centreDeFormation" && !parcour) {
       return res
         .status(400)
         .json({ message: "Parcour est obligatoire " });
