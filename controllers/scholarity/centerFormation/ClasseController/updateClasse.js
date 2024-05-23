@@ -1,17 +1,19 @@
 const User = require("../../../../models/User");
 const Classe = require("../../../../models/scholarity/centerFormation/Classe");
-const Subject = require("../../../../models/scholarity/centerFormation/Subject");
 module.exports = {
   /**
-   * This method adds classes to the system.
+   * This method updates classes in the system.
    * @author kamel fardi
    * @param {object} req 
    * @param {object} res 
    * @returns 
    */
   async updateClasse(req, res) {
+    const user = req.user; // Extracting the user from the request object
     const { id } = req.params; // Extracting class ID from request parameters
     try {
+      if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+
       // Finding the class by its ID
       const classe = await Classe.findById(id);
       if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
@@ -31,9 +33,7 @@ module.exports = {
       if (req.body.subjects_instructors && req.body.subjects_instructors.length > 0) {
         //checking for duplicated subjects in the same class
         const subjects = req.body.subjects_instructors.map(si => si.subject);
-        console.log(subjects);
         const uniqueSubjects = new Set(subjects);
-        console.log(uniqueSubjects);
         if (uniqueSubjects.size !== subjects.length) {
           return res.status(400).json({ message: "Duplicate subjects are not allowed in subjects_instructors." });
         }
@@ -69,9 +69,11 @@ module.exports = {
     }
   },
   async updateStudentInClasse(req, res) {
+    const user = req.user; // Extracting the user from the request object
     const { id } = req.params; // Extracting class ID from request parameters
     const { studentsToAdd, studentsToDelete } = req.body; // Extracting students to add and delete from request body
     try {
+      if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
       // Finding the class by its ID
       const classe = await Classe.findById(id);
       if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found

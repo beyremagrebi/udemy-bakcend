@@ -9,10 +9,19 @@ const Classe = require("../../../../models/scholarity/centerFormation/Classe");
    */
 module.exports = {
 async getAllClasses(req, res) {
+  const user = req.user; // Extracting the user from the request object
     const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
     try {
+      if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
       // Finding all classes associated with the provided scholarityConfigId and populating related fields
-      const classes = await Classe.find({ scholarityConfigId }).populate('subjects_instructors');
+      const classes = await Classe.find({ scholarityConfigId }).populate({
+        path: 'subjects_instructors.subject',
+        model: 'SubjectCenter'
+      })
+      .populate({
+        path: 'subjects_instructors.instructor',
+        model: 'User'
+      });
       res.status(200).json(classes); // Sending the retrieved classes as a JSON response
     } catch (error) {
       console.log(error); // Logging any errors that occur
@@ -25,7 +34,16 @@ async getAllClasses(req, res) {
     const { id } = req.params; // Extracting class ID from request parameters
     try {
       // Finding the class by its ID
-      const classe = await Classe.findById(id).populate('subjects_instructors');
+      const classe = await Classe.findById(id)
+      // .select('-students') // Excluding students from the response
+      .populate({
+        path: 'subjects_instructors.subject',
+        model: 'SubjectCenter'
+      })
+      .populate({
+        path: 'subjects_instructors.instructor',
+        model: 'User'
+      });
       if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
       res.status(200).json(classe); // Sending the retrieved class as a JSON response
     } catch (error) {
@@ -35,7 +53,9 @@ async getAllClasses(req, res) {
   },
   async  getStudentsByClasse(req, res) {
     const { id } = req.params; // Extracting class ID from request parameters
+    const user = req.user; // Extracting the user from the request object
     try {
+        if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
         // Finding the class by its ID
         const classe = await Classe.findById(id).populate('students');
         if (!classe) return res.status(404).json({ message: "Classe non trouvée" }); 

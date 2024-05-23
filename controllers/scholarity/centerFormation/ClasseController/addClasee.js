@@ -13,6 +13,8 @@ module.exports = {
 
     const classe = req.body; // Extracting classes data from the request body
     try {
+      const user = req.user; // Extracting the user from the request object
+      if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
       let scholarityConfigId;
       // Checking if scholarityConfigId is provided in the query parameters
       if (!req.query.scholarityConfigId) return res.status(400).json({ message: "scholarityConfigId is required" });
