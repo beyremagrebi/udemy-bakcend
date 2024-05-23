@@ -73,7 +73,7 @@ module.exports = {
         if (uniqueSubjects.size !== subjects.length) {
           return res.status(400).json({ message: "Duplicate subjects are not allowed in subjects_instructors." });
         }
-
+        // Retrieving instructors data for the class if instructors are provided
         for (const instr of classe.subjects_instructors) {
           instructorsIds.push(instr.instructors);
         }
