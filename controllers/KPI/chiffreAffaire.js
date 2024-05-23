@@ -29,20 +29,17 @@ exports.getChiffreAffaireSuperAdmin = async (req , res)=>{
     }
 }
 
+
 exports.getChiffreAffaireSuperAdminPerMonth = async (req, res) => {
     try {
         const {monthlyGains } = await calculAllGainDeCommercialsMonthly();
         const {monthlyChargesForSuperAdmin} = await calculChargeTotalForEveryMonthCurrentYear();
 
         const chiffreAffairesSuperAdminCurrentYear = [];
-<<<<<<< Updated upstream
-        const chiffreAffairesSuperAdminCurrentMonth = responseGainCommercialsPerMonth.data.monthlyGains[new Date().getMonth()] - reponseChargeCommercialsPerMonth.data.monthlyChargesForSuperAdmin[new Date().getMonth()]  ;
-        const chiffreAffairesSuperAdminPreviousMonth = responseGainCommercialsPerMonth.data.monthlyGains[(new Date().getMonth() - 1 + 12) % 12] - reponseChargeCommercialsPerMonth.data.monthlyChargesForSuperAdmin[(new Date().getMonth() - 1 + 12) % 12]; // Account for the case when the current month is January
-=======
 
         const chiffreAffairesSuperAdminCurrentMonth = monthlyGains[new Date().getMonth()] - monthlyChargesForSuperAdmin[new Date().getMonth()]  ;
         const chiffreAffairesSuperAdminPreviousMonth = monthlyGains[(new Date().getMonth() - 1 + 12) % 12] - monthlyChargesForSuperAdmin[(new Date().getMonth() - 1 + 12) % 12]; // Account for the case when the current month is January
->>>>>>> Stashed changes
+
 
         for (let i = 0; i < 12; i++) {
             chiffreAffairesSuperAdminCurrentYear[i] = monthlyGains[i] - monthlyChargesForSuperAdmin[i];

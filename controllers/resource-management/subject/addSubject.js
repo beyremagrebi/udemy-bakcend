@@ -23,6 +23,7 @@ const Semester = require("../../../models/Semester.js");
 
 exports.createSubjectss = async(req,res) =>{
   const subjects = req.body;
+  console.log(subjects);
   try {
    
     const user = req.user;

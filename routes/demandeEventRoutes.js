@@ -5,6 +5,8 @@ const {
   getEventById,
   addEvent,
   updateEvent,
+  updateStatus,
+  updateEvaluation,
   deleteEvent,
   getEventsByConnection,
 } = require("../controllers/demande/demandeEventController");
@@ -22,5 +24,8 @@ eventsRouter.put("/update-event/:id", upload.single("image"), updateEvent);
 
 eventsRouter.delete("/delete-event/:id", deleteEvent);
 
+eventsRouter.patch("/update-event-status/:id", updateStatus);
+
+eventsRouter.patch("/update-event-evaluation/:id", updateEvaluation);
 
 module.exports = eventsRouter;

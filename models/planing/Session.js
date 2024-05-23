@@ -33,6 +33,8 @@ const sessionSchema = new Schema({
   salle: { type: Types.ObjectId, ref: "SalleFaculty" },
   // Link for the online session, applicable if salleType is "En ligne"
   salleLink: { type: String },
+  // Type of the session location (e.g., "Presentiel", "En ligne")
+  salleType: { type: String, enum: ["Presentiel", "En ligne"] },
   // Reference to the instructor for the session
   instructor: { type: Types.ObjectId, ref: "User" },
   // Reference to the Planing for the session

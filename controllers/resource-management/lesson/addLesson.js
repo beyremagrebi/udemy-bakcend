@@ -1,41 +1,54 @@
 const mongoose = require("mongoose");
-
-const Subject = require("../../../models/Subject.js");
 const Lesson = require("../../../models/Lesson.js");
+const StudyMaterial = require("../../../models/scholarity/faculty/StudyMaterial.js");
 
+//----------------------------------------------------POST /api/lesson/create-lesson
+/** 
+ * Adds new lesson.
+ * @author fardi kamel
+ * @param {Object} req - The request object.
+ * @param {Object} res - The response object.
+ */
 
+//
+function getMaterialTypeValue(studyMaterialType) {
+    switch (studyMaterialType) {
+        case 'StudyMaterialType.file':
+            return 1;
+        case 'StudyMaterialType.youtubeVideo':
+            return 2;
+        case 'StudyMaterialType.uploadedVideoUrl':
+            return 3;
+        default:
+            throw new Error('Invalid studyMaterialType');
+    }
+}
 
 exports.addLesson = async (req, res) => {
-
     try {
-        const { title, description, meetCode } = req.body;
-        //support is an array of files
-        const support = [];
+        const { title, description, studyMaterials,topicsCount,subjectId, meetCode } = req.body;
+        const support = []; // Change const to let
         if (req.files) {
             for (const file of req.files) {
              //only save the file name
                 support.push(file.filename);
             }
         }
-        const  subjectId  = req.query.subjectId;
-        console.log(req.query.subjectId);
-        const subject = await Subject.findById(subjectId);
-        if (!subject) {
-            return res.status(404).json({ msg: "subject not found" });
-        }
+
         const lesson = new Lesson({
             title,
             description,
-            support,
-            subject,
+            studyMaterials: support, // Assign the support array of ObjectIds to the studyMaterials field
+            subjectType:subjectId,
+            topicsCount: support.length,
             meetCode,
         });
+
         await lesson.save();
-        subject.lessons.push(lesson._id);
-        await subject.save();
-        return res.status(200).json({ message: "lesson added successfully", lesson: lesson });
+
+        return res.status(200).json({ message: "Lesson added successfully", lesson: lesson });
     } catch (error) {
         console.log(error);
-        return res.status(500).json({ message: "server error", error: error.message });
+        return res.status(500).json({ message: "Server error", error: error.message });
     }
-}
+};
