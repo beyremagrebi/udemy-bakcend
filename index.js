@@ -64,7 +64,7 @@ const timeTableRoutes = require("./routes/scholarity/faculty/emploie/timeTableSe
 const studyMaterialRoutes = require("./routes/studyMaterialRoutes.js")
 
 
-const classeTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/classeRoutes.js");
+
 
 const filesRoutes = require("./routes/filesRoutes.js");
 
@@ -78,6 +78,8 @@ const kpiRoutes = require("./routes/kpiRoutes.js")
 
 
 const subjectCenterRoutes = require("./routes/scholarity/centerFormation/subjectRoutes.js");
+const classeTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/classeRoutes.js");
+const lessonTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/lessonRoutes.js");
 
 const app = express();
 
@@ -187,6 +189,7 @@ app.use("/faculty", lessonRoute);
 ///---------------------------------------------------------------------------------------------------- Training company ROUTES
 app.use("/trainnig-compnay", classeTrainingCompanyRoutes);
 app.use("/trainnig-compnay",subjectCenterRoutes);
+app.use("/trainnig-compnay",lessonTrainingCompanyRoutes);
 
 //--------------------------------------------------------------------------------------------------------------------------
 app.use(scholarityConfigRoutes);
