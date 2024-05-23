@@ -13,6 +13,8 @@ module.exports = {
 
     const classe = req.body; // Extracting classes data from the request body
     try {
+      const user = req.user; // Extracting the user from the request object
+      if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
       let scholarityConfigId;
       // Checking if scholarityConfigId is provided in the query parameters
       if (!req.query.scholarityConfigId) return res.status(400).json({ message: "scholarityConfigId is required" });
@@ -65,6 +67,13 @@ module.exports = {
 
       let instructorsIds = [];
       if (classe.subjects_instructors && classe.subjects_instructors.length > 0) {
+        //check if if there is a duplicated subject
+        const subjects = classe.subjects_instructors.map(si => si.subject);
+        const uniqueSubjects = new Set(subjects);
+        if (uniqueSubjects.size !== subjects.length) {
+          return res.status(400).json({ message: "Duplicate subjects are not allowed in subjects_instructors." });
+        }
+        // Retrieving instructors data for the class if instructors are provided
         for (const instr of classe.subjects_instructors) {
           instructorsIds.push(instr.instructors);
         }
