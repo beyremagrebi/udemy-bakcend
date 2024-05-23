@@ -91,8 +91,8 @@ module.exports = {
      */
     async getAllLessons(req, res) {
         const user = req.user; // Extracting the user from the request object
-    const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
-    const { subjectId, instructorId, classeId } = req.query; // Extracting query parameters
+    // const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
+    const { scholarityConfigId,subjectId, instructorId, classeId } = req.query; // Extracting query parameters
 
     try {
         // Ensuring the user is an admin

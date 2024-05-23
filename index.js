@@ -187,9 +187,9 @@ app.use("/faculty", sessionFacultyRoutes);
 app.use("/faculty", timeTableRoutes);
 app.use("/faculty", lessonRoute);
 ///---------------------------------------------------------------------------------------------------- Training company ROUTES
-app.use("/trainnig-compnay", classeTrainingCompanyRoutes);
-app.use("/trainnig-compnay",subjectCenterRoutes);
-app.use("/trainnig-compnay",lessonTrainingCompanyRoutes);
+app.use("/training-company", classeTrainingCompanyRoutes);
+app.use("/training-company", subjectCenterRoutes);
+app.use("/training-company", lessonTrainingCompanyRoutes);
 
 //--------------------------------------------------------------------------------------------------------------------------
 app.use(scholarityConfigRoutes);
