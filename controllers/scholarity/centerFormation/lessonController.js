@@ -68,8 +68,8 @@ module.exports = {
             res.status(201).json({ message: "lesson ajoutées avec succès", newLesson });
         } catch (error) {
             for (const file of req.files) {
-                
-            deleteFile(file.path);
+
+                deleteFile(file.path);
             }
             console.log(error); // Logging any errors that occur
             res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
@@ -77,9 +77,9 @@ module.exports = {
     },
 
     async getOneLesson(req, res) {
-        
-         
-            
+
+
+
 
     },
     /**
@@ -91,55 +91,36 @@ module.exports = {
      */
     async getAllLessons(req, res) {
         const user = req.user; // Extracting the user from the request object
-    // const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
-    const { scholarityConfigId,subjectId, instructorId, classeId } = req.query; // Extracting query parameters
+        const { subjectId, instructorId, classeId } = req.query; // Extracting query parametersÍ
+        try {
+            // Ensuring the user is an admin
+            if (user.role !== 'admin') {
+                return res.status(400).json({ message: "You are not allowed to make this action" });
+            }
+            // Finding all lessons associated with the provided scholarityConfigId and populating related fields
+            const lessons = await Lesson.find({ subjectId, instructorId, classeId })
+                .populate({
+                    path: 'subjectId',
+                    model: 'SubjectCenter'
+                })
+                .populate({
+                    path: 'instructorId',
+                    model: 'User'
+                })
+                .populate({
+                    path: 'classeId',
+                    model: 'ClasseCenter'
+                });
+            // Log the results for debugging
 
-    try {
-        // Ensuring the user is an admin
-        if (user.role !== 'admin') {
-            return res.status(400).json({ message: "You are not allowed to make this action" });
+            // Sending the retrieved lessons as a JSON response
+            res.status(200).json(lessons);
+        } catch (error) {
+            console.log(error); // Logging any errors that occur
+            res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
+    },
 
-        // Constructing the query object
-        const query = { scholarityConfigId,subjectId,instructorId,classeId};
-
-        // if (subjectId) {
-            
-        //     query.subjectId = subjectId;
-        // }
-
-        // if (instructorId) {
-            
-        //     query.instructorId = instructorId;
-        // }
-
-        // if (classeId) {
-            
-        //     query.classeId = classeId;
-        // }
-
-        // Finding all lessons associated with the provided scholarityConfigId and populating related fields
-        const lessons = await Lesson.find(query)
-            .populate({
-                path: 'subjectId',
-                model: 'SubjectCenter'
-            })
-            .populate({
-                path: 'instructorId',
-                model: 'User'
-            })
-            .populate({
-                path: 'classeId',
-                model: 'ClasseCenter'
-            });
-
-        // Sending the retrieved lessons as a JSON response
-        res.status(200).json(lessons);
-    } catch (error) {
-        console.log(error); // Logging any errors that occur
-        res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
-    }
-},
     async updateLesson(req, res) {
     },
     async deleteLesson(req, res) { }

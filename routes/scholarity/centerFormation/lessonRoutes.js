@@ -9,7 +9,7 @@ const { createLesson,getAllLessons } = require("../../../controllers/scholarity/
 router.post("/create-lesson", verifyToken,upload.array("support"), createLesson);
 
 // Defining the routes for getting all lessons
- router.get("/get-all-lessons/:scholarityConfigId:subjectId:instructorId:classeId", verifyToken, getAllLessons);
+ router.get('/get-all-lessons', verifyToken, getAllLessons);
 
 
 
