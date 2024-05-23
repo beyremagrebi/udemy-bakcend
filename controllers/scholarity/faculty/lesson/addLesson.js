@@ -47,6 +47,9 @@ exports.addLesson = async (req, res) => {
 
         return res.status(200).json({ message: "Lesson added successfully", lesson: lesson });
     } catch (error) {
+        for (const file of req.files) {
+            deleteFile(file.path);
+        }
         console.log(error);
         return res.status(500).json({ message: "Server error", error: error.message });
     }

@@ -42,7 +42,7 @@ module.exports = {
         // subjects: classe.subjects && classe.subjects.length > 0 ? classe.subjects : []
       });
 
-      // Retrieving the university scholarity configuration
+      // Retrieving the training company scholarity configuration
       const config = await CenterFormationConfig.findById(scholarityConfigId);
       if (!config) return res.status(404).json({ message: "Scholarity config is not found" });
 
