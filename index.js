@@ -186,10 +186,8 @@ app.use("/faculty", timeTableRoutes);
 app.use("/faculty", lessonRoute);
 ///---------------------------------------------------------------------------------------------------- Training company ROUTES
 app.use("/trainnig-compnay", classeTrainingCompanyRoutes);
-
-
-//---------------------------------------------------------------------------------------------------- CENTER FORMATION ROUTES
 app.use("/trainnig-compnay",subjectCenterRoutes);
+
 //--------------------------------------------------------------------------------------------------------------------------
 app.use(scholarityConfigRoutes);
 
