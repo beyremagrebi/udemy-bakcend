@@ -29,6 +29,14 @@ module.exports = {
 
       classe.name = req.body.name;
       if (req.body.subjects_instructors && req.body.subjects_instructors.length > 0) {
+        //checking for duplicated subjects in the same class
+        const subjects = req.body.subjects_instructors.map(si => si.subject);
+        console.log(subjects);
+        const uniqueSubjects = new Set(subjects);
+        console.log(uniqueSubjects);
+        if (uniqueSubjects.size !== subjects.length) {
+          return res.status(400).json({ message: "Duplicate subjects are not allowed in subjects_instructors." });
+        }
         //delete old classes form instructors and subjects
         for (const subjectInstructor of classe.subjects_instructors) {
           const instructor = await User.findById(subjectInstructor.instructor);
@@ -100,82 +108,7 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
     }
   },
-  async updateInstructorInClasse(req, res) {
-    const { id } = req.params; // Extracting class ID from request parameters
-    const { instructorsToAdd, instructorsToDelete } = req.body; // Extracting students to add and delete from request body
-    try {
-      // Finding the class by its ID
-      const classe = await Classe.findById(id);
-      if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
 
-      // Removing instructors from the class
-      if (instructorsToDelete && instructorsToDelete.length > 0) {
-        for (let instructorsId of instructorsToDelete) {
-          const instructor = await User.findById(instructorsId);
-          if (instructor) {
-            instructor.classes.pull(id);
-            await instructor.save();
-            classe.instructors.pull(instructor._id);
-            await classe.save();
-          }
-        }
-      }
-
-      // Adding students to the class
-      if (instructorsToAdd && instructorsToAdd.length > 0) {
-        for (const instructorsId of instructorsToAdd) {
-          const instructor = await User.findById(instructorsId);
-          if (!instructor) return res.status(404).json({ message: "instructor not found" });
-          classe.instructors.push(instructor._id);
-          await classe.save();
-          instructor.classes.push(classe._id);
-          await instructor.save();
-        }
-      }
-
-      // Sending success response
-      res.status(200).json({ message: "Classe updated successfully", classe });
-    } catch (error) {
-      console.log(error); // Logging any errors that occur
-      res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
-    }
-  },
-  async updateSubjectInClasse(req, res) {
-    const { id } = req.params; // Extracting class ID from request parameters
-    const { subjectsToAdd, subjectsToDelete } = req.body; // Extracting students to add and delete from request body
-    try {
-      // Finding the class by its ID
-      const classe = await Classe.findById(id);
-      if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
-
-      // Removing subjects from the class
-      if (subjectsToDelete && subjectsToDelete.length > 0) {
-        for (let subjectsId of subjectsToDelete) {
-          const subject = await Subject.findById(subjectsId);
-          if (subject) {
-            classe.subjects.pull(subject._id);
-            await classe.save();
-          }
-        }
-      }
-
-      // Adding students to the class
-      if (subjectsToAdd && subjectsToAdd.length > 0) {
-        for (const subjectsId of subjectsToAdd) {
-          const subject = await Subject.findById(subjectsId);
-          if (!subject) return res.status(404).json({ message: "subject not found" });
-          classe.subjects.push(subject._id);
-          await classe.save();
-        }
-      }
-
-      // Sending success response
-      res.status(200).json({ message: "Classe updated successfully", classe });
-    } catch (error) {
-      console.log(error); // Logging any errors that occur
-      res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
-    }
-  },
 
 
 }

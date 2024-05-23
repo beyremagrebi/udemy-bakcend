@@ -65,6 +65,13 @@ module.exports = {
 
       let instructorsIds = [];
       if (classe.subjects_instructors && classe.subjects_instructors.length > 0) {
+        //check if if there is a duplicated subject
+        const subjects = classe.subjects_instructors.map(si => si.subject);
+        const uniqueSubjects = new Set(subjects);
+        if (uniqueSubjects.size !== subjects.length) {
+          return res.status(400).json({ message: "Duplicate subjects are not allowed in subjects_instructors." });
+        }
+
         for (const instr of classe.subjects_instructors) {
           instructorsIds.push(instr.instructors);
         }
