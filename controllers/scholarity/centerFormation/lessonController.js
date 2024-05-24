@@ -16,7 +16,6 @@ module.exports = {
         const lesson = req.body;
         const { subjectId, instructorId, classeId } = req.body;
         const user = req.user;
-        console.log(lesson);
         try {
 
             let scholarityConfigId;
@@ -75,9 +74,42 @@ module.exports = {
             res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
     },
-
+    /**
+     * This method retrieves all lessons in the system.
+     * @author kamel fardi
+     * @param {object} req 
+     * @param {object} res 
+     * @returns 
+     */
     async getOneLesson(req, res) {
+        const user = req.user; // Extracting the user from the request object
+        const { id } = req.params; // Extracting query parametersÍ
+        try {
+            // Ensuring the user is an admin
+            if (user.role !== 'admin') {
+                return res.status(400).json({ message: "You are not allowed to make this action" });
+            }
+            //find lesson by id
+            const lesson = await Lesson.findById(id)
+                .populate({
+                    path: 'subjectId',
+                    model: 'SubjectCenter'
+                })
+                .populate({
+                    path: 'instructorId',
+                    model: 'User'
+                })
+                .populate({
+                    path: 'classeId',
+                    model: 'ClasseCenter'
+                });
 
+            // Sending the retrieved lessons as a JSON response
+            res.status(200).json(lesson);
+        } catch (error) {
+            console.log(error); // Logging any errors that occur
+            res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
+        }
 
 
 
@@ -92,13 +124,23 @@ module.exports = {
     async getAllLessons(req, res) {
         const user = req.user; // Extracting the user from the request object
         const { subjectId, instructorId, classeId } = req.query; // Extracting query parametersÍ
+        const query = {};
         try {
             // Ensuring the user is an admin
             if (user.role !== 'admin') {
                 return res.status(400).json({ message: "You are not allowed to make this action" });
             }
+            if (subjectId) {
+                query.subjectId = subjectId;
+            }
+            if (instructorId) {
+                query.instructorId = instructorId;
+            }
+            if (classeId) {
+                query.classeId = classeId;
+            }
             // Finding all lessons associated with the provided scholarityConfigId and populating related fields
-            const lessons = await Lesson.find({ subjectId, instructorId, classeId })
+            const lessons = await Lesson.find(query)
                 .populate({
                     path: 'subjectId',
                     model: 'SubjectCenter'
@@ -111,7 +153,6 @@ module.exports = {
                     path: 'classeId',
                     model: 'ClasseCenter'
                 });
-            // Log the results for debugging
 
             // Sending the retrieved lessons as a JSON response
             res.status(200).json(lessons);
@@ -122,6 +163,82 @@ module.exports = {
     },
 
     async updateLesson(req, res) {
+        const {lesson,filesToDelete} = req.body;
+        const { id } = req.params;
+        const user = req.user;
+        try {
+            // Ensuring the user is an admin
+            if (user.role !== 'admin') {
+                return res.status(400).json({ message: "You are not allowed to make this action" });
+            }
+            //find lesson by id
+            const lessonToUpdate = await Lesson.findById(id);
+            if (!lessonToUpdate) {
+                return res.status(404).json({ message: "Lesson not found" });
+            }
+            const support = lessonToUpdate.studyMaterials;
+            if (req.files) {
+                for (const file of req.files) {
+                    //only save the file name
+                    lessonToUpdate.studyMaterials.push(file.filename);
+                }
+            }
+            if(filesToDelete){
+                for(const file of filesToDelete){
+                    lessonToUpdate.studyMaterials.push(file);
+                    deleteFile(file);
+                }
+            }
+            // Updating the lesson with the provided data
+            const updatedLesson = await Lesson.findByIdAndUpdate(id, {
+                title: lesson.title,
+                description: lesson.description,
+                studyMaterials: lessonToUpdate.studyMaterials,
+                subjectId: lesson.subjectId,
+                instructorId: lesson.instructorId,
+                classeId: lesson.classeId,
+                meetCode: lesson.meetCode
+            }, { new: true });
+
+            // Sending the updated lesson as a JSON response
+            res.status(200).json({ message: "Lesson updated successfully", updatedLesson });
+        } catch (error) {
+            for (const file of req.files) {
+
+                deleteFile(file.path);
+            }
+            console.log(error); // Logging any errors that occur
+            res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
+        }
     },
-    async deleteLesson(req, res) { }
+    async deleteLesson(req, res) { 
+        const { id } = req.params;
+        const user = req.user;
+        try {
+            // Ensuring the user is an admin
+            if (user.role !== 'admin') {
+                return res.status(400).json({ message: "You are not allowed to make this action" });
+            }
+            //find lesson by id
+            const lessonToDelete = await Lesson.findById(id);
+            if (!lessonToDelete) {
+                return res.status(404).json({ message: "Lesson not found" });
+            }
+            // Deleting the lesson support files
+            for (const file of lessonToDelete.studyMaterials) {
+                deleteFile(file);
+            }
+
+            
+
+            // Deleting the lesson from the database
+            await Lesson.findByIdAndDelete(id);
+
+            // Sending success response
+            res.status(200).json({ message: "Lesson deleted successfully" });
+        } catch (error) {
+            console.log(error); // Logging any errors that occur
+            res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
+        }
+    }
 }
