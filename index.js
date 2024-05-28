@@ -76,6 +76,9 @@ const kpicompanyRoutes = require ("./routes/KpiCompanyRoutes.js")
 const financierRoutes = require("./routes/financierRoutes.js");
 const kpiRoutes = require("./routes/kpiRoutes.js")
 
+const tacheRoutes = require("./routes/CommercialCompany/tacheRoutes.js")
+
+
 
 const subjectCenterRoutes = require("./routes/scholarity/centerFormation/subjectRoutes.js");
 const classeTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/classeRoutes.js");
@@ -200,15 +203,16 @@ app.use("/", filesRoutes);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
 app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
-app.use(eventRoutes);
+
+app.use(eventRoutes);//------------------- EVENTS ROUTES
+
 app.use('/documents', require("./routes/userDocumentRoutes"));
 app.use('/assignments', require("./routes/assignmentRoutes"));
 app.use("/statistics", require("./routes/statisticsRoutes"));
 app.use("/mobile", require("./routes/mobile-routes.js"));
 
-
-
 app.use(kpicompanyRoutes) ; //-----------------------------------------------------------//
+app.use(tacheRoutes) ;
 
 app.use(financierRoutes); //------------------------------------------------------------------- GESTION FINANCIER ROUTES
 app.use(kpiRoutes); //------------------------------------------------------------------------- KPI ROUTES

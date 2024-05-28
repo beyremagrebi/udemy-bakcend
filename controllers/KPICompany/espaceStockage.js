@@ -11,7 +11,7 @@ exports.getEspaceStockageRestant = async (req, res)=>{
 
         let stockageTotal = 150 * 1024; //150Go * 1024 = 153600Mo
         let stockageUtiliser = 0;
-        response.forEach((res)=>{
+        response.forEach(()=>{
            stockageUtiliser += res.licenceId.remainingDataSizeMb // contient le stockage utiliser par entreprise en Mo
         })
 
