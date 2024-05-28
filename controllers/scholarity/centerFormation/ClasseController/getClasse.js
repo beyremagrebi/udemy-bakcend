@@ -12,7 +12,7 @@ async getAllClasses(req, res) {
   const user = req.user; // Extracting the user from the request object
     const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
     try {
-      if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+      // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
       // Finding all classes associated with the provided scholarityConfigId and populating related fields
       const classes = await Classe.find({ scholarityConfigId }).populate({
         path: 'subjects_instructors.subject',
@@ -55,7 +55,7 @@ async getAllClasses(req, res) {
     const { id } = req.params; // Extracting class ID from request parameters
     const user = req.user; // Extracting the user from the request object
     try {
-        if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+        // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
         // Finding the class by its ID
         const classe = await Classe.findById(id).populate('students');
         if (!classe) return res.status(404).json({ message: "Classe non trouvée" }); 
