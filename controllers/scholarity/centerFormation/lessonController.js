@@ -20,7 +20,7 @@ module.exports = {
 
             let scholarityConfigId;
             //company admin can add classes !!
-            if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+            // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
             const support = []; // Change const to let
             if (req.files) {
                 for (const file of req.files) {
@@ -86,9 +86,8 @@ module.exports = {
         const { id } = req.params; // Extracting query parametersÍ
         try {
             // Ensuring the user is an admin
-            if (user.role !== 'admin') {
-                return res.status(400).json({ message: "You are not allowed to make this action" });
-            }
+            // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
+            
             //find lesson by id
             const lesson = await Lesson.findById(id)
                 .populate({
@@ -225,9 +224,6 @@ module.exports = {
             for (const file of lessonToDelete.studyMaterials) {
                 deleteFile(file);
             }
-
-            
-
             // Deleting the lesson from the database
             await Lesson.findByIdAndDelete(id);
 
