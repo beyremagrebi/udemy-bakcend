@@ -65,7 +65,17 @@ const eventRoutes = require("./routes/demandeEventRoutes.js");
 =======
 const financierRoutes = require("./routes/financierRoutes.js");
 const kpiRoutes = require("./routes/kpiRoutes.js")
+<<<<<<< Updated upstream
 const kpicompanyRoutes = require ("./routes/KpiCompanyRoutes.js")
+>>>>>>> Stashed changes
+=======
+const tacheRoutes = require("./routes/CommercialCompany/tacheRoutes.js")
+
+
+const subjectCenterRoutes = require("./routes/scholarity/centerFormation/subjectRoutes.js");
+const classeTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/classeRoutes.js");
+const lessonTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/lessonRoutes.js");
+
 >>>>>>> Stashed changes
 const app = express();
 
@@ -169,7 +179,18 @@ app.use("/faculty", classeFacultyRoutes);
 app.use("/faculty", typeSalleFacultyRoutes);
 app.use("/faculty", blocFacultyRoutes);
 app.use("/faculty", salleFacultyRoutes);
+<<<<<<< Updated upstream
 
+=======
+app.use("/faculty", sessionFacultyRoutes);
+app.use("/faculty", timeTableRoutes);
+app.use("/faculty", lessonRoute);
+///---------------------------------------------------------------------------------------------------- Training company ROUTES
+app.use("/training-company", classeTrainingCompanyRoutes);
+app.use("/training-company", subjectCenterRoutes);
+app.use("/training-company", lessonTrainingCompanyRoutes);
+//--------------------------------------------------------------------------------------------------------------------------
+>>>>>>> Stashed changes
 app.use(scholarityConfigRoutes);
 
 app.use("/", filesRoutes);
@@ -180,10 +201,23 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //-----
 
 //app.use("/events", eventsRoutes); 
 app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
+<<<<<<< Updated upstream
 app.use(eventRoutes);//------------------- EVENTS ROUTES
 
 <<<<<<< Updated upstream
 =======
+=======
+app.use(eventRoutes);
+app.use('/documents', require("./routes/userDocumentRoutes"));
+app.use('/assignments', require("./routes/assignmentRoutes"));
+app.use("/statistics", require("./routes/statisticsRoutes"));
+app.use("/mobile", require("./routes/mobile-routes.js"));
+
+
+
+app.use(kpicompanyRoutes) ; //-----------------------------------------------------------//
+app.use(tacheRoutes) ;
+>>>>>>> Stashed changes
 app.use(financierRoutes); //------------------------------------------------------------------- GESTION FINANCIER ROUTES
 app.use(kpiRoutes); //------------------------------------------------------------------------- KPI ROUTES
 app.use(kpicompanyRoutes) ; //-----------------------------------------------------------//
