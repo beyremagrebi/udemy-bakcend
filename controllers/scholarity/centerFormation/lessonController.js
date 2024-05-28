@@ -127,9 +127,8 @@ module.exports = {
         const query = {};
         try {
             // Ensuring the user is an admin
-            if (user.role !== 'admin') {
-                return res.status(400).json({ message: "You are not allowed to make this action" });
-            }
+            // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
+            
             if (subjectId) {
                 query.subjectId = subjectId;
             }
@@ -168,9 +167,8 @@ module.exports = {
         const user = req.user;
         try {
             // Ensuring the user is an admin
-            if (user.role !== 'admin') {
-                return res.status(400).json({ message: "You are not allowed to make this action" });
-            }
+            // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
+            
             //find lesson by id
             const lessonToUpdate = await Lesson.findById(id);
             if (!lessonToUpdate) {
@@ -216,9 +214,8 @@ module.exports = {
         const user = req.user;
         try {
             // Ensuring the user is an admin
-            if (user.role !== 'admin') {
-                return res.status(400).json({ message: "You are not allowed to make this action" });
-            }
+            // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
+            
             //find lesson by id
             const lessonToDelete = await Lesson.findById(id);
             if (!lessonToDelete) {

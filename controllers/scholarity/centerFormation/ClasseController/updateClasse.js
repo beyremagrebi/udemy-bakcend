@@ -12,7 +12,7 @@ module.exports = {
     const user = req.user; // Extracting the user from the request object
     const { id } = req.params; // Extracting class ID from request parameters
     try {
-      if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+      // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
 
       // Finding the class by its ID
       const classe = await Classe.findById(id);
@@ -73,7 +73,7 @@ module.exports = {
     const { id } = req.params; // Extracting class ID from request parameters
     const { studentsToAdd, studentsToDelete } = req.body; // Extracting students to add and delete from request body
     try {
-      if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+      // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
       // Finding the class by its ID
       const classe = await Classe.findById(id);
       if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
