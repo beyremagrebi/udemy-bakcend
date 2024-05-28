@@ -118,6 +118,23 @@ const updateEvent = async(req, res) => {
     }
 }
 
+//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/events/update/:id
+/**
+ * Update an Event status for the KanBan view
+ * @author Jamel Bouassida 
+ */
+const updateStatus = async(req, res) => {
+    try{
+        const event = await Event.findByIdAndUpdate({_id: req.params.id}, { statut: req.body.statut } );
+        if(!event) {
+            return res.status(404).json({message: "Event was not found"});
+        }
+        return res.status(201).json({message: "Event status updated successfully"});
+    }catch(err){
+        return res.status(500).json({error: err.message});
+    }
+}
+
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/events/delete/:id
 /**
  * Delete Event
@@ -201,5 +218,5 @@ const getUpCommingEvents = async(req, res) => {
     }
 }
 
-module.exports = { getAllEvents, getEventById, addEvent, updateEvent, deleteEvent, getEventByCatgory, getPastEvents, getUpCommingEvents};
+module.exports = { getAllEvents, getEventById, addEvent, updateEvent, updateStatus, deleteEvent, getEventByCatgory, getPastEvents, getUpCommingEvents};
 

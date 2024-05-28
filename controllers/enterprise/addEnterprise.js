@@ -13,6 +13,9 @@ const { cacheUpdate, cacheHas } = require("../cacheController.js");
 const { emailRegEx, userNameRegEx } = require("../../utils/regular-expressions.js");
 const Facility = require('../../models/Facility.js');
 const ScholarityConfigModels = require('../../models/scholarity/ScholarityConfig.js');
+const Devis = require('../invoices/Devis.js');
+const { sendEmail } = require('../../utils/email-sender.js');
+const { createChangePasswordLink } = require('../user/userHelper.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 
@@ -74,12 +77,11 @@ module.exports = async (req, res) => {
 
 
     // create the company admin user
-    const { hashedPassword } = await generatePasswordHashed(8, 50);
     enterpriseAdmin = new User({
       ...companyAdmin,
       enterprise: newEnterprise._id,
       imageUrl: files && files['companyAdmin.image'] && files['companyAdmin.image'][0].filename,
-      password: hashedPassword,
+      password: "",
       role: "company-admin",
       files: files && files['companyAdmin.files'] && files['companyAdmin.files'].map(file => file.filename)
     });
@@ -98,7 +100,6 @@ module.exports = async (req, res) => {
     });
     await licence.save();
     newEnterprise.licenceId = licence._id;
-
 
     //--------------------------------------------------------------------------- Start facility part
     const facilitiesToInsert = JSON.parse(req.body.facility);
@@ -122,6 +123,13 @@ module.exports = async (req, res) => {
           newFacility.scholarityConfigId = scholarityConfig._id;
           await newFacility.save();
         }
+        if (facilityResult.type === 'centreDeFormation') {
+          //create scholarity config
+          const scholarityConfig = new ScholarityConfigModels.CenterFormationConfig({ facilityId: facilityResult._id, enterpriseId: newEnterprise._id });
+          await scholarityConfig.save();
+          newFacility.scholarityConfigId = scholarityConfig._id;
+          await newFacility.save();
+        }
         newEnterprise.facilities.push(newFacility._id);
       }
 
@@ -141,6 +149,8 @@ module.exports = async (req, res) => {
     await admin.save();
     newEnterprise.enterpriseAdmin = enterpriseAdmin._id;
     newEnterprise.save();
+
+    await createChangePasswordLink(enterpriseAdmin._id)
 
     delete enterpriseAdmin.password;
 
@@ -167,11 +177,103 @@ module.exports = async (req, res) => {
 
     // cache sync...
     cacheUpdate("ADD", [{ key: newEnterprise.email }, { key: newEnterprise.serialNumber }, { key: enterpriseAdmin.email }, { key: newEnterprise.name.toLowerCase() }]);
+    // Devis part
+    let numeration;
+    const language = 'FR'; // FR or EN
+    const currentYear = new Date().getFullYear();
+    if (currentYear > invoicesConfig.numbering.counterYear) {
+      // reset the counters if the current year !== (InvoicesConfig -> numbering -> counterYear)
+      invoicesConfig.numbering.devisCounter = 0;
+      invoicesConfig.numbering.factureCounter = 0;
+      invoicesConfig.numbering.bonCommandeCounter = 0;
+      invoicesConfig.numbering.inscriptionCounter = 0;
+      invoicesConfig.numbering.counterYear = currentYear;
+      await invoicesConfig.save();
+    }
+    const number = String(invoicesConfig.numbering.devisCmpStart + invoicesConfig.numbering.devisCounter); // source: database -> InvoicesConfig -> numbering... ( devisCmpStart + devisCounter )
+    const leadingZeros = (invoicesConfig.numbering.minCmpDigits - number.length) > 0 ? (invoicesConfig.numbering.minCmpDigits - number.length) : 0;
+    numeration = 'D' + String(currentYear).slice(-2) + '0'.repeat(leadingZeros) + number;
+
+    const image = { path: path.resolve('files', `enterprise-${newEnterprise._id}`, 'images', newEnterprise.logoUrl), name: newEnterprise.logoUrl };
+    const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
+
+    const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> theme
+
+    const showSignBlock = invoicesConfig.devisPreferences.showSignBlock;
+
+    const allowedTVAs = invoicesConfig.tva.map(({ value }) => value); // source: database -> InvoicesConfig -> tva
+
+    const newDevie = new Devis({
+      numeration,
+      theme,
+      showSignBlock,
+      allowedTVAs,
+      image,
+      noneTvaTxt,
+      transmitter: {
+        name: req.user.lastName + ' ' + req.user.firstName,
+        contact: req.user.phoneNumber,
+        address: req.user.address || '',
+        country: req.user.country || '',
+        email: req.user.email,
+      },
+      recipient: {
+        name: newEnterprise.name,
+        address: newEnterprise.physiqualAddress || '',
+        country: newEnterprise.country || '',
+        phone: newEnterprise.phone || '',
+        webSite: newEnterprise.siteWeb || '',
+        email: newEnterprise.email,
+        tvaNumber: '-',
+        activityCode: '-',
+        enterpriseNumber: '-'
+      },
+      introTxt: '',
+      currency: 'DT',
+      purshes: [
+        {
+          quantity: 8,
+          unitPriceHT: 322323,
+          tva: 0,
+          discount: 323223,
+          description: '',
+          applyTva: true,
+          totalHT: -8331997978.32,
+          totalTTC: -8331997978.32,
+          tvaName: 'Aucun TVA : (0%)'
+        },
+      ],
+      showNoneTvaMsg: false,
+      conditions: {
+        paymentTerm: '30 jours fin de mois',
+        paymentMethod: 'Prélèvement',
+        closingTxt: '',
+        devisValidity: 3232,
+        generalCondition: '',
+        lateInterest: "Pas d'intérêts de retard"
+      },
+      footerTxt: newEnterprise.description || '',
+      generalDiscount: 0,
+      coordinates: { userLocation: '', userLongitude: '', userLatitude: '' },
+      notes: ''
+    });
+
+    const filePath = path.resolve('files', `enterprise-${newEnterprise._id}`, 'invoices', `${numeration}.pdf`);
+    const devisPdfPath = await newDevie.generatePDF(filePath);
+    const result = await newDevie.saveInDB(newEnterprise._id, req.user._id);
+
+    invoicesConfig.numbering.devisCounter += 1;
+    await invoicesConfig.save();
+
+    setTimeout(async () => {
+      await newDevie.sendEmail(devisPdfPath, undefined, 'Devis');
+    }, 1000);
     return res.status(201).json({
       message: "The new enterprise added successfully",
       data: {
         enterprise: newEnterprise,
-        companyAdmin: enterpriseAdmin
+        companyAdmin: enterpriseAdmin,
+        devis: result,
       },
     });
 

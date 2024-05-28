@@ -2,14 +2,17 @@ const Notification = require('../models/Notification')
 
 exports.createNotification = async (req, res) => {
 
-  const { userId, title, body, screen, image } = req.body
+  const { userId,fromUser,title, body, screen, image,type } = req.body
   try {
     const newNotif = new Notification({
       userId,
+      fromUser,
       title,
       body,
       screen,
-      image
+      image,
+      type,
+      
     })
     const savedNotif = await newNotif.save()
     res.status(201).json(savedNotif)

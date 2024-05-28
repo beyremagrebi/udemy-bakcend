@@ -144,13 +144,13 @@ exports.updateUser = catchAsyncError(async (req, res) => {
     // Extract parcour and cin from updates
     const { parcour, cin } = updates;
 
-    // Check if parcour and cin are provided
-    if (user.role === "student" && !parcour) {
-      return res.status(400).json({ message: "Parcour est obligatoire" });
-    }
-    if (user.role === "student" && !cin) {
-      return res.status(400).json({ message: "CIN est obligatoire" });
-    }
+   // Check if parcour and cin are provided
+   if (user.role === "student" && (!user.facility || user.facility.type !== "centreDeFormation") && !parcour) {
+    return res.status(400).json({ message: "Parcour est obligatoire" });
+  }
+  if (user.role === "student" && !cin) {
+    return res.status(400).json({ message: "CIN est obligatoire" });
+  }
 
     const oldParcourId = user.parcour; // Store the old parcour ID
 
@@ -228,8 +228,9 @@ exports.updateUser = catchAsyncError(async (req, res) => {
     }
 
     // Update the user's parcour and cin
-    user.parcour = user.role === "student" ? parcour : null;
+    user.parcour = (user.role === "student" && (!user.facility || user.facility.type !== "centreDeFormation")) ? parcour : null;
     user.cin = user.role === "student" ? cin : null;
+  
     // Save the user
     await user.save();
 

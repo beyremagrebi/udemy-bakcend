@@ -8,19 +8,20 @@ const lessonSchema = mongoose.Schema({
   description: {
     type: String,
   },
-  support: [
-    {
-      type: String,
-    },
-  ],
+  studyMaterials: [{
+    type: String,
+  }],
   subjectType: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "SubjectType",
+  },
+  topicsCount:{
+    type: Number
+
   },
   meetCode: {
     type: String,
   },
 });
-module.exports = mongoose.model("lesson", lessonSchema, "lessons", {
-  strict: false,
-});
+
+module.exports = mongoose.model("Lesson", lessonSchema);
