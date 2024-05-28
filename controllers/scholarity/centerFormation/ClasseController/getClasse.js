@@ -75,4 +75,20 @@ async getAllClasses(req, res) {
         res.status(500).json({ message: "Internal Server Error" }); 
     }
   },
+  async getSubjectsByClasse(req, res) {
+    const { id } = req.params; // Extracting class ID from request parameters
+    try {
+      // Finding the class by its ID and populating the subjects
+      const classe = await Classe.findById(id).populate('subjects_instructors.subject');
+      if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
+
+      // Extracting subjects from the class
+      const subjects = classe.subjects_instructors.map(si => si.subject);
+
+      res.status(200).json(subjects); // Sending the retrieved subjects as a JSON response
+    } catch (error) {
+      console.log(error); // Logging any errors that occur
+      res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
+    }
+  },
 }
