@@ -1,7 +1,7 @@
 var express = require("express");
 var router = express.Router();
 const verifyToken = require('../../middlewares/guardAuth');
-const { createTache, getTasks, deleteTask, getTask, updateTask, getComments, commentTask, getTache } = require("../../controllers/CommercialCompany/TacheController");
+const { createTache, getTasks, deleteTask, getTask, updateTask, getComments, commentTask, getEmails } = require("../../controllers/CommercialCompany/TacheController");
 const { upload } = require("../../utils/multer");
 
 router.post("/create-tache", verifyToken, upload.array("fichiers"), createTache);
@@ -11,5 +11,5 @@ router.get("/get-tache/:id", verifyToken ,getTask);
 router.put("/update-tache/:id", verifyToken, upload.array("fichiers"), updateTask);
 router.get("/get-comments-by-tache/:id", getComments);
 router.post("/comment-tache/:id", commentTask);
-
+router.get("/get-emails/:facilityId", verifyToken, getEmails);
 module.exports = router;

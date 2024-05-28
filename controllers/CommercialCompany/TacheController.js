@@ -78,13 +78,13 @@ cron.schedule("* * * * * *", async () => {
 exports.createTache = async (req, res) => {
   try {
     const data = req.body;
-    
     const user = await User.findById(req.user._id);
     if (!user || !user.role) {
       return res.status(404).json({
         message: "Utilisateur non trouvé ou rôle non défini",
       });
     } 
+
     if (user.role === "company-admin") {
       if (!data.observateurs) {
         data.observateurs = [];
@@ -92,6 +92,7 @@ exports.createTache = async (req, res) => {
 
        data.observateurs.push(user.email) 
     }  else if (user.role === "admin" || user.role === "editor") {
+
       let populateOptions = {
         path : "facility",
         select:"enterpriseId -_id",
@@ -105,11 +106,11 @@ exports.createTache = async (req, res) => {
         } 
       };
       const userconnected = await User.findById(req.user._id).populate(populateOptions);
+
       if (!data.observateurs) {
         data.observateurs = [];
       }
       data.observateurs.push(userconnected.facility.enterpriseId.enterpriseAdmin.email)
-        
     };
 
     data.creerPar = req.user._id;
@@ -140,12 +141,9 @@ exports.createTache = async (req, res) => {
     if (typeof data.rappel === "string") {
       Taches.rappel = data.rappel.split(",");
     }
-   
     if (typeof data.observateurs === "string") {
       Taches.observateurs = data.observateurs.split(",");
     }
-
-
     const savedTask = await Taches.save();
     if (!savedTask) {
       return res.status(400).send({ message: "Task not added" });
@@ -184,16 +182,13 @@ exports.getTasks = async (req, res) => {
         select: "users"
       });
       companyAdminInfo.ownedFacilities.forEach(facility=>{
-              if (facility._id === facilityId) {
+
+              if (facility._id == facilityId) {
+
                 userIds=facility.users 
               }
 
       })
-      
-    //   companyAdminInfo.ownedFacilities.forEach(facility => {
-    //     userIds = userIds.concat(facility.users);
-
-    //   });
      } else if (user.role === "admin" || user.role === "editor") {
       const adminEditorInfo = await User.findById(req.user._id).populate({
         path: "facility",
@@ -212,7 +207,6 @@ exports.getTasks = async (req, res) => {
         message: "Aucune tâche trouvée",
       });
     }
-
     res.status(200).json(tasks);
   } catch (error) {
     res.status(500).send(error);
@@ -328,15 +322,14 @@ exports.getComments = async (req, res) => {
     const TacheId = req.params.id;
 
     // Retrieve the task from the database
-    const Tache = await Task.findById({ _id: TacheId });
 
-    if (!Tache) {
+    const tache = await Tache.findById({ _id: TacheId });
+    if (!tache) {
       return res.status(404).json({ message: "Task not found" });
     }
 
     // Extract comments from the task and return them
-    const comments = Tache.commentaires || []; // If task.commentaires is undefined, default to an empty array
-
+    const comments = tache.commentaires || []; // If task.commentaires is undefined, default to an empty array
     res.status(200).json({ comments });
   } catch (error) {
     res.status(500).json({ message: "Internal server error", error: error });
@@ -349,20 +342,18 @@ exports.commentTask = async (req, res) => {
     const newComment = req.body.comment; // Assuming the request body contains a single comment object
 
     // Retrieve the task from the database
-    const Tache = await Tache.findById({ _id: TacheId });
+    const tache = await Tache.findById({ _id: TacheId });
 
-    if (!Tache) {
+    if (!tache) {
+
       return res.status(404).json({ message: "Task not found" });
     }
-
     // Add the new comment to the task's commentaires array
-    if (!Tache.commentaires) {
-        Tache.commentaires = [];
+    if (!tache.commentaires) {
+        tache.commentaires = [];
     }
-
     // Add the new comment to the beginning of the commentaires array
-    Tache.commentaires.unshift(newComment);
-
+    tache.commentaires.unshift(newComment);
     // Save the updated task back to the database
     await Tache.save();
 
@@ -387,6 +378,73 @@ exports.getTask = async (req, res) => {
     }
 
     res.status(200).send(tache);
+  } catch (error) {
+    res.status(500).send(error);
+  }
+};
+exports.getEmails = async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.user._id)) {
+      return res.status(400).send({
+        message: "Id invalide",
+      });
+    }
+    const facilityId = req.params.facilityId ;
+    const user = await User.findById(req.user._id);
+
+    if (!user || !user.role) {
+      return res.status(404).json({
+        message: "Utilisateur non trouvé ou rôle non défini",
+      });
+    }
+
+    let userIds = [];
+
+    if (user.role === "company-admin") {
+      const companyAdminInfo = await User.findById(req.user._id).populate({
+        path: "ownedFacilities",
+        select: "users"
+      });
+      companyAdminInfo.ownedFacilities.forEach(facility=>{
+        if (facility._id == facilityId) {
+          userIds=facility.users ;
+        }
+      })
+    } else if (user.role === "admin" || user.role === "editor") {
+      const adminEditorInfo = await User.findById(req.user._id).populate({
+        path: "facility",
+        select: "users"
+      });
+      userIds = adminEditorInfo.facility.users;
+    } else {
+      return res.status(403).json({
+        message: "Accès non autorisé pour ce rôle",
+      });
+    }
+
+    const emailObjects = await User.find({ 
+      _id: { $in: userIds }, 
+      role: { $in: ["admin", "editor"] } 
+    }).select('email -_id');
+  
+    const emails = emailObjects.map(user => user.email);
+
+    const emailObjectComapnyAdmin = await User.find({ 
+      _id: { $in: userIds }, 
+      role: { $in: ["company-admin"] } 
+    }).select('email -_id');
+  
+    const emailCompanyAdmin = emailObjectComapnyAdmin.map(user => user.email);
+
+    if (!emails) {
+      return res.status(404).send({ message: "emails not found" });
+    }
+
+    if (!emailCompanyAdmin) {
+      return res.status(404).send({ message: "email company-admin not found" });
+    }
+
+    res.status(200).send({emails , emailCompanyAdmin});
   } catch (error) {
     res.status(500).send(error);
   }
