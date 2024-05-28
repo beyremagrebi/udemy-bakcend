@@ -1,9 +1,10 @@
 const Lesson = require("../../../models/scholarity/centerFormation/Lesson.js");
 const Subject = require("../../../models/scholarity/centerFormation/Subject.js");
 const Classe = require("../../../models/scholarity/centerFormation/Classe.js");
+const path = require("path");
 const User = require("../../../models/User");
 const { CenterFormationConfig } = require('../../../models/scholarity/ScholarityConfig.js');
-const { deleteFile } = require("../../../utils/fileUtils.js");
+const { deleteFile, deleteFiles } = require("../../../utils/fileUtils.js");
 module.exports = {
     /**
      * This method adds lessons to the system.
@@ -162,8 +163,7 @@ module.exports = {
 
     async updateLesson(req, res) {
         
-        const {lesson} = req.body;
-        console.log(lesson);
+        
         const { id } = req.params;
         const user = req.user;
         try {
@@ -183,14 +183,16 @@ module.exports = {
                 }
             }
             if(req.body.filesToDelete){
-                if(req.body.filesToDelete.length>1)
+                if(Array.isArray(req.body.filesToDelete) &&  req.body.filesToDelete.length>1){
+                    
                 for(const file of req.body.filesToDelete){
                     lessonToUpdate.studyMaterials.pull(file);
-                    deleteFile(file);
+                    deleteFile(`uploads/${file}`);
                 }
+            }
                 else{
                     lessonToUpdate.studyMaterials.pull(req.body.filesToDelete);
-                    deleteFile(req.body.filesToDelete);
+                    deleteFile(`uploads/${req.body.filesToDelete}`);
                 }
             }
             // Updating the lesson with the provided data
@@ -208,8 +210,9 @@ module.exports = {
             res.status(200).json({ message: "Lesson updated successfully", updatedLesson });
         } catch (error) {
             for (const file of req.files) {
+                
 
-                deleteFile(file.path);
+                deleteFile(`uploads/${file}`);
             }
             console.log(error); // Logging any errors that occur
             res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
