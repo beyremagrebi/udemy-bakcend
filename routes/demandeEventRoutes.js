@@ -15,7 +15,10 @@ const verifyToken = require("../middlewares/guardAuth");
 const { upload } = require("../utils/multer");
 
 eventsRouter.get("/get-all-events", getAllEvents);
-eventsRouter.get("/get-events/:userId", getEventsByConnection);
+
+eventsRouter.get("/get-events/:userId/:facilityId",verifyToken, getEventsByConnection);
+
+
 
 eventsRouter.get("/get-event/:id", getEventById);
 eventsRouter.post("/create-event", verifyToken, upload.single("image"), addEvent);

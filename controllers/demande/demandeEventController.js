@@ -81,6 +81,7 @@ try{
     return res.status(404).send({
       message: "Events not found"
     });
+
   }
 
   res.status(200).send(events);
@@ -92,6 +93,9 @@ catch(err) {
 
 exports.getEventsByConnection = async (req, res) => {
   try {
+
+    const facilityId = req.params.facilityId ;
+
     const userId = req.params.userId;
 
     if (!mongoose.Types.ObjectId.isValid(userId)) {
@@ -130,8 +134,19 @@ exports.getEventsByConnection = async (req, res) => {
     const userConnectedInfo = await User.findById({ _id : userId }).populate(populateOptions);
 
     let userIds = [];
-    if(user.role === "company-admin"){
-      userIds = userConnectedInfo.ownedFacilities[0].users;
+
+    if (user.role === "company-admin") {
+      const companyAdminInfo = await User.findById(req.user._id).populate({
+        path: "ownedFacilities",
+        select: "users"
+      });
+      companyAdminInfo.ownedFacilities.forEach(facility=>{
+              if (facility._id === facilityId) {
+                userIds=facility.users 
+              }
+
+      })
+
     }else if(user.role === "editor" || user.role === "admin" || user.role === "student"){
       userIds = userConnectedInfo.facility.users;
     }
@@ -149,6 +164,7 @@ exports.getEventsByConnection = async (req, res) => {
   } catch (err) {
     res.status(500).send(err);
   }
+
 };
 
 exports.getEventById = async (req, res) => {
