@@ -27,7 +27,7 @@ exports.createChangePasswordLink = async (userId) => {
     // Generate signed JWT token with user ID and email
     const activation = activationToken(user.email, user._id);
     // Construct password reset url with token
-    const url = `${process.env.FRONT_BASE_URL}/set-password?token=${activation}`;
+    const url = `${process.env.FRONT_BASE_URL}set-password?token=${activation}`;
 
     // Configure email options
     const emailOptions = {

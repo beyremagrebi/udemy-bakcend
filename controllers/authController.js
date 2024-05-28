@@ -71,12 +71,11 @@ const login = async (req, res) => {
       scholarityConfigId: true,
     });
     existingUser._doc.facilityInfo = facilityInfo;
-    const enterpriseInfo =
-      existingUser.role !== "commercial" &&
-      (await Enterprise.findById(
-        existingUser.enterprise || facilityInfo.enterpriseId,
-        { name: true, logoUrl: true, type: true, invoicesConfigId: true }
-      ));
+    const enterpriseInfo = existingUser.role !== "commercial" || existingUser.role !== "super-admin" &&
+    (await Enterprise.findById(existingUser.enterprise || (facilityInfo && facilityInfo.enterpriseId),
+      { name: true, logoUrl: true, type: true, invoicesConfigId: true }
+    ));
+  
 
     existingUser._doc.enterpriseInfo = enterpriseInfo;
 
@@ -107,6 +106,7 @@ const login = async (req, res) => {
       etat: existingUser.etat,
     });
   } catch (error) {
+    console.log(error);
     return res.status(500).json({
       error: true,
       message: "Erreur interne du serveur",
@@ -174,17 +174,17 @@ const refreshAccessToken = (req, res) => {
             message: "user deactivated",
           });
         }
-        // if(existingUser.role === "super-admin" || existingUser.role === "commercial"){
-        //   const newPayload = {...existingUser.toObject()};
-        //   const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
-        //     expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || "15m"),
-        //   })
-        //   return res.status(200).json({
-        //     refreshToken,
-        //     accessToken,
-        //     message: "access token refreshed successfully",
-        //   })
-        // }
+        if(existingUser.role === "super-admin" || existingUser.role === "commercial"){
+          const newPayload = {...existingUser.toObject()};
+          const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
+            expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || "15m"),
+          })
+          return res.status(200).json({
+            refreshToken,
+            accessToken,
+            message: "access token refreshed successfully",
+          })
+        }
         const facilityInfo = await Facility.findById(existingUser.facility, {
           name: true,
           type: true,

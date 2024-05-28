@@ -1,4 +1,5 @@
-const Classe = require("../../../models/Classe");
+const Classe = require("../../../models/scholarity/faculty/Classe");
+const User = require("../../../models/User");
 const Planing = require("../../../models/planing/Planing");
 const Facility = require("../../../models/Facility");
 
@@ -15,12 +16,13 @@ class PlanningHelper {
     this.classeModel = Classe;
     this.planingModel = Planing;
     this.facilityModel = Facility;
+    this.userModel = User;
 
     this.getOnePlaningGlobal = async function (planingId, populated) {
-      const planing = await this.planingModel.findById(planingId).populate("classe sessions");
-      if (!planing) throw { success: false, status: 404, message: "Planning not found" };
-      return populated ? await planing.populate("classe") : planing;
-    };
+      const planing = await this.planingModel.findById(planingId).populate("class prof sessions planingSettings");
+      if (!planing) throw { success: false, status: 404, message: "Planning not found" }; // Corrected typo: changed 'fase' to 'false'
+      return populated ? await planing.populate("class prof") : planing;
+    };    
   }
 
   /**
@@ -34,22 +36,22 @@ class PlanningHelper {
    * @param {Object} planningData - The data for the new planning document.
    * @returns {Promise<Object>} - A Promise that resolves to an object containing the success status, HTTP status code, and either the saved planning data or an error message.
    */
-  async addPlanning(classeCode, planningData) {
+  async addPlanning(professorId, planningData) {
     try {
-      // Find the class based on the provided class code
-      const classe = await this.findClasse(classeCode);
-
-      // Create and save a new planning document for the class
-      const savedPlaning = await this.createAndSavePlanning(classe, planningData);
-
+      // Find the professor based on the provided professorId
+      const professor = await this.findProfessor(professorId);
+  
+      // Create and save a new planning document for the professor
+      const savedPlanning = await this.createAndSavePlanning(professor, planningData);
+  
       // Return an object with success status, HTTP status code, and saved planning data
-      return { success: true, status: 201, data: savedPlaning };
+      return { success: true, status: 201, data: savedPlanning };
     } catch (error) {
       // Log errors, and return an object with failure status, HTTP status code, and error message
       return { success: false, status: error.status || 500, message: error.message || "Internal Server Error" };
     }
   }
-
+  
 
   /**
    * Asynchronous function to find a class based on its code.
@@ -64,7 +66,7 @@ class PlanningHelper {
    * @returns {Promise<Object>} - A Promise that resolves to the found class.
    * @throws {Object} - Throws an error with status code 404 if the class is not found.
    */
-  async findClasse(classeCode) {
+  /* async findClasse(classeCode) {
     // Finds a class based on the provided class code
     const classe = await this.classeModel.findOne({ code: classeCode });
 
@@ -75,7 +77,20 @@ class PlanningHelper {
 
     // Returns the found class
     return classe;
-  }
+  } */
+
+  async findProfessor(professorId) {
+    // Finds a professor based on the provided professorId
+    const professor = await this.userModel.findOne({ _id: professorId });
+
+    // Throws an error with status code 404 if the professor is not found
+    if (!professor) {
+      throw { status: 404, message: "Professor not found" };
+    }
+
+    // Returns the found professor
+    return professor;
+}
 
 
   /**
@@ -92,31 +107,40 @@ class PlanningHelper {
    * @param {Object} planningData - The data for the new planning document.
    * @returns {Promise<Object>} - A Promise that resolves to the saved planning document.
    */
-  async createAndSavePlanning(classe, planningData) {
-    // Find the facility with the provided class's facility ID
-    const findFacility = await this.getFacility(classe.facilityId);
-
-    // Creates a new planning document with the provided planning data, class ID, and facility ID
-    const planing = new this.planingModel({
-      ...planningData,
-      classe: classe._id,
-      facility: findFacility._id,
+  
+  async createAndSavePlanning(professor, planningData) {
+    // Find the facility with the provided professor's facility ID
+    const findFacility = await this.getFacility(professor.facility);
+  
+    if (!findFacility) {
+      throw new Error("Facility not found");
+    }
+  
+    // Extract planning settings data from planningData
+    const { planingSettings, ...planningDataWithoutSettings } = planningData;
+  
+    // Creates a new planning document with the provided planning data, professor ID, and facility ID
+    const planning = new this.planingModel({
+        ...planningDataWithoutSettings,
+        prof: professor._id,
+        facility: findFacility._id,
+        planingSettings: planingSettings 
     });
-
+  
     // Saves the new planning document
-    const savedPlaning = await planing.save();
+    const savedPlanning = await planning.save();
+    // Adds the ID of the saved planning document to the professor's plannings array and saves the professor
+    professor.plannings.push(savedPlanning._id);
+    await professor.save();
 
-    // Adds the ID of the saved planning document to the class's planings array and saves the class
-    classe.planings.push(savedPlaning._id);
-    await classe.save();
-
-    // Adds the ID of the saved planning document to the facility's planings array and saves the facility
-    findFacility.planings.push(savedPlaning._id);
+  /*   // Adds the ID of the saved planning document to the facility's plannings array and saves the facility
+    findFacility.plannings.push(savedPlanning._id);
     await findFacility.save();
-
+ */
     // Returns the saved planning document
-    return savedPlaning;
-  }
+    return savedPlanning;
+}
+
 
   /**
    * @author Med Aziz Guennichi
@@ -130,18 +154,10 @@ class PlanningHelper {
    */
   async getAllPlanings(facilityId) {
     // Finds all planings with the specified facility ID
-    const planings = await this.planingModel.find({ facility: facilityId }).populate([
-      {
-        path: "classe",
-        populate: {
-          path: "semester",
-          populate: [{ path: "period", populate: [{ path: "level",populate:[{path:"speciality",populate:"departement"}] }] },
-          ]
-        }
-
-      }
-    ]).populate([
+    const planings = await this.planingModel.find({ facility: facilityId }).populate("prof")
+    .populate([
       { path: "sessions",populate:"instructor" },
+      { path: "planingSettings" }
     ]);
     // Returns an array containing all the retrieved planings
     return planings;
@@ -246,19 +262,19 @@ class PlanningHelper {
    * @param {Object} planing - The planning document to remove references for.
    */
   async deletePlaningReference(planing) {
-    // Calls the helper function to retrieve the facility associated with the planning document
+  /*   // Calls the helper function to retrieve the facility associated with the planning document
     const facility = await this.getFacility(planing.facility);
 
     // Removes the planning document ID from the facility's planings array and saves the facility
     facility.planings.pull(planing._id);
     await facility.save();
-
+ */
     // Retrieves the class associated with the planning document
-    const classe = await this.classeModel.findById(planing.classe);
+    const prof = await this.userModel.findById(planing.prof);
 
     // Removes the planning document ID from the class's planings array and saves the class
-    classe.planings.pull(planing._id);
-    await classe.save();
+    prof.plannings.pull(planing._id);
+    await prof.save();
   }
 
 }

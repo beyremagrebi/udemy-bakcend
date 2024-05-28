@@ -32,7 +32,30 @@ exports.getSubjectById = async (req, res) => {
       });
     }
   };
+  ////
+  exports.getAllSubjects = async (req, res) => {
+    try {
+      
+      // todo authorization part...
   
+      // const subjectId = req.params["subjectId"];
+  
+      // if(!mongoose.isValidObjectId(subjectId) || !(await Subject.findById(subjectId))) {
+      //   // if the sent id is not valid or if it does not exist in our documents of entreprises...
+      //   return res.status(400).json({message: 'invalid enterprise id'});
+      // }
+      console.log("here");
+      const subject = await Subject.find();
+  
+      return res.status(200).json({subject});
+  
+    } catch (error) {
+      console.log(error.message);
+      res.status(500).json({
+        message: error.message,
+      });
+    }
+  };
   
   
   

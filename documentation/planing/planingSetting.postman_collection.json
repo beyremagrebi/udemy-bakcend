@@ -1,0 +1,184 @@
+{
+	"info": {
+		"_postman_id": "6c539ccb-9aa3-495c-95ab-d677e1f61cda",
+		"name": "planingSetting",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "9298269",
+		"_collection_link": "https://warped-meteor-99209.postman.co/workspace/New-Team-Workspace~859d84bf-6436-4cc7-aecd-f281fc521edc/collection/9298269-6c539ccb-9aa3-495c-95ab-d677e1f61cda?action=share&source=collection_link&creator=9298269"
+	},
+	"item": [
+		{
+			"name": "add-planing-setting",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwbGFubmluZ3MiOltdLCJhdmFpYmlsaXR5IjpbXSwiX2lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2MzIiwiZmlyc3ROYW1lIjoiaGVsbG8iLCJsYXN0TmFtZSI6ImhlbGxvIiwiZ2VuZGVyIjoiaG9tbWUiLCJlbWFpbCI6ImhlbGxvQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2NTQ1NTQ1NDU0Iiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoiIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsIm9jY3VwYXRpb24iOiIiLCJ6aXBDb2RlIjoiIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NWU4NmIwMzhkMTdiZmFhNzYyMmJjYzEiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IiIsImNpdHkiOiIiLCJjaW4iOiIiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbIjY1ZjQxZDM3ZGFiMjdmNDAyMjU1NTkzYSIsIjY1ZmQ3YmZlN2QxOGQ1MzJlZDhlMWYzNyJdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1ZTg2YjA0OGQxN2JmYWE3NjIyYmNjOSIsIm5hbWUiOiJqa3NxZW9namRzIiwidHlwZSI6ImZhY3VsdHkiLCJzY2hvbGFyaXR5Q29uZmlnSWQiOiI2NWU4NmIwNThkMTdiZmFhNzYyMmJjY2IifV0sImZpbGVzIjpbXSwic2Vzc2lvbnMiOltdLCJldmVudHMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjQtMDMtMDZUMTM6MDk6MjQuNDQ4WiIsInVwZGF0ZWRBdCI6IjIwMjQtMDMtMjJUMTI6Mzk6MjguNDIwWiIsImZhY2lsaXR5SW5mbyI6bnVsbCwibGljZW5jZUluZm8iOnsiX2lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2M3IiwiYWN0aXZlUGVyaW9kcyI6W3sic3RhcnRBdCI6MTcwOTczMDU2NCwiZW5kQXQiOjE3MjUyODI1NjR9XSwicmVtYWluaW5nRGF0YVNpemVNYiI6NTEyMCwicmVtYWluaW5nVXNlciI6OTgsInN1cHBvcnQiOmZhbHNlLCJlbnRlcnByaXNlSWQiOiI2NWU4NmIwMzhkMTdiZmFhNzYyMmJjYzEiLCJoaXN0b3J5IjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMy0wNlQxMzowOToyNC44MTBaIiwidXBkYXRlZEF0IjoiMjAyNC0wNC0wNVQwOTo1MjowOC45MTdaIiwiX192IjowfSwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjVlODZiMDM4ZDE3YmZhYTc2MjJiY2MxIiwibmFtZSI6ImpzcmhnZmpnc3JoZ3Vqc3JoIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2M1In0sImlhdCI6MTcxMjUzNTcxOSwiZXhwIjoxNzEyNTk1NzE5fQ.4QQBQEvfWftYc6JuavadnQ5PjYyUe8i8LcCDJxkBik8",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"name\":\"okkkk\",\r\n  \"startTime\": \"08:00\",\r\n  \"endTime\": \"17:00\",\r\n  \"morningStart\": \"08:00\",\r\n  \"morningEnd\": \"12:00\",\r\n  \"afternoonStart\": \"13:00\",\r\n  \"afternoonEnd\": \"17:00\",\r\n  \"pause\": 1,\r\n  \"facility\": \"65e86b048d17bfaa7622bcc9\"\r\n}\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/add-planing-setting",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"add-planing-setting"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "all-planing-settings",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwbGFubmluZ3MiOltdLCJhdmFpYmlsaXR5IjpbXSwiX2lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2MzIiwiZmlyc3ROYW1lIjoiaGVsbG8iLCJsYXN0TmFtZSI6ImhlbGxvIiwiZ2VuZGVyIjoiaG9tbWUiLCJlbWFpbCI6ImhlbGxvQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2NTQ1NTQ1NDU0Iiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoiIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsIm9jY3VwYXRpb24iOiIiLCJ6aXBDb2RlIjoiIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NWU4NmIwMzhkMTdiZmFhNzYyMmJjYzEiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IiIsImNpdHkiOiIiLCJjaW4iOiIiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbIjY1ZjQxZDM3ZGFiMjdmNDAyMjU1NTkzYSIsIjY1ZmQ3YmZlN2QxOGQ1MzJlZDhlMWYzNyJdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1ZTg2YjA0OGQxN2JmYWE3NjIyYmNjOSIsIm5hbWUiOiJqa3NxZW9namRzIiwidHlwZSI6ImZhY3VsdHkiLCJzY2hvbGFyaXR5Q29uZmlnSWQiOiI2NWU4NmIwNThkMTdiZmFhNzYyMmJjY2IifV0sImZpbGVzIjpbXSwic2Vzc2lvbnMiOltdLCJldmVudHMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjQtMDMtMDZUMTM6MDk6MjQuNDQ4WiIsInVwZGF0ZWRBdCI6IjIwMjQtMDMtMjJUMTI6Mzk6MjguNDIwWiIsImZhY2lsaXR5SW5mbyI6bnVsbCwibGljZW5jZUluZm8iOnsiX2lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2M3IiwiYWN0aXZlUGVyaW9kcyI6W3sic3RhcnRBdCI6MTcwOTczMDU2NCwiZW5kQXQiOjE3MjUyODI1NjR9XSwicmVtYWluaW5nRGF0YVNpemVNYiI6NTEyMCwicmVtYWluaW5nVXNlciI6OTgsInN1cHBvcnQiOmZhbHNlLCJlbnRlcnByaXNlSWQiOiI2NWU4NmIwMzhkMTdiZmFhNzYyMmJjYzEiLCJoaXN0b3J5IjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMy0wNlQxMzowOToyNC44MTBaIiwidXBkYXRlZEF0IjoiMjAyNC0wNC0wNVQwOTo1MjowOC45MTdaIiwiX192IjowfSwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjVlODZiMDM4ZDE3YmZhYTc2MjJiY2MxIiwibmFtZSI6ImpzcmhnZmpnc3JoZ3Vqc3JoIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2M1In0sImlhdCI6MTcxMjUzNTcxOSwiZXhwIjoxNzEyNTk1NzE5fQ.4QQBQEvfWftYc6JuavadnQ5PjYyUe8i8LcCDJxkBik8",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:4000/api/all-planing-settings/65e86b048d17bfaa7622bcc9",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"all-planing-settings",
+						"65e86b048d17bfaa7622bcc9"
+					]
+				},
+				"description": "# Get All Planings\n\nThis endpoint retrieves all planings for a specific user.\n\n## Request\n\n### Endpoint\n\n`GET http://localhost:4000/api/all-planings/6593de0368d76ce6acd77287`\n\n## Response\n\n- Status: 200\n- Body:\n    \n    ``` json\n    [\n      {\n        \"_id\": \"\",\n        \"classe\": {\n          \"_id\": \"\",\n          \"name\": \"\",\n          \"code\": \"\",\n          \"students\": [],\n          \"instructors\": [],\n          \"classrooms\": [],\n          \"level\": \"\",\n          \"facilityId\": \"\",\n          \"semester\": \"\",\n          \"abilityMaximum\": 0,\n          \"planings\": [\"\"],\n          \"__v\": 0\n        },\n        \"startDate\": \"\",\n        \"endDate\": \"\",\n        \"days\": [\"\"],\n        \"startTime\": \"\",\n        \"endTime\": \"\",\n        \"sessions\": [],\n        \"facility\": \"\",\n        \"__v\": 0\n      }\n    ]\n    \n     ```"
+			},
+			"response": []
+		},
+		{
+			"name": "getOnePlaningSetting",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwbGFubmluZ3MiOltdLCJhdmFpYmlsaXR5IjpbXSwiX2lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2MzIiwiZmlyc3ROYW1lIjoiaGVsbG8iLCJsYXN0TmFtZSI6ImhlbGxvIiwiZ2VuZGVyIjoiaG9tbWUiLCJlbWFpbCI6ImhlbGxvQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2NTQ1NTQ1NDU0Iiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoiIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsIm9jY3VwYXRpb24iOiIiLCJ6aXBDb2RlIjoiIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NWU4NmIwMzhkMTdiZmFhNzYyMmJjYzEiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IiIsImNpdHkiOiIiLCJjaW4iOiIiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbIjY1ZjQxZDM3ZGFiMjdmNDAyMjU1NTkzYSIsIjY1ZmQ3YmZlN2QxOGQ1MzJlZDhlMWYzNyJdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1ZTg2YjA0OGQxN2JmYWE3NjIyYmNjOSIsIm5hbWUiOiJqa3NxZW9namRzIiwidHlwZSI6ImZhY3VsdHkiLCJzY2hvbGFyaXR5Q29uZmlnSWQiOiI2NWU4NmIwNThkMTdiZmFhNzYyMmJjY2IifV0sImZpbGVzIjpbXSwic2Vzc2lvbnMiOltdLCJldmVudHMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjQtMDMtMDZUMTM6MDk6MjQuNDQ4WiIsInVwZGF0ZWRBdCI6IjIwMjQtMDMtMjJUMTI6Mzk6MjguNDIwWiIsImZhY2lsaXR5SW5mbyI6bnVsbCwibGljZW5jZUluZm8iOnsiX2lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2M3IiwiYWN0aXZlUGVyaW9kcyI6W3sic3RhcnRBdCI6MTcwOTczMDU2NCwiZW5kQXQiOjE3MjUyODI1NjR9XSwicmVtYWluaW5nRGF0YVNpemVNYiI6NTEyMCwicmVtYWluaW5nVXNlciI6OTgsInN1cHBvcnQiOmZhbHNlLCJlbnRlcnByaXNlSWQiOiI2NWU4NmIwMzhkMTdiZmFhNzYyMmJjYzEiLCJoaXN0b3J5IjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMy0wNlQxMzowOToyNC44MTBaIiwidXBkYXRlZEF0IjoiMjAyNC0wNC0wNVQwOTo1MjowOC45MTdaIiwiX192IjowfSwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjVlODZiMDM4ZDE3YmZhYTc2MjJiY2MxIiwibmFtZSI6ImpzcmhnZmpnc3JoZ3Vqc3JoIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2M1In0sImlhdCI6MTcxMjUzNTcxOSwiZXhwIjoxNzEyNTk1NzE5fQ.4QQBQEvfWftYc6JuavadnQ5PjYyUe8i8LcCDJxkBik8",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:4000/api/planing-setting/66137d0e5f149712c96c89b8",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"planing-setting",
+						"66137d0e5f149712c96c89b8"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "update",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwbGFubmluZ3MiOltdLCJhdmFpYmlsaXR5IjpbXSwiX2lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2MzIiwiZmlyc3ROYW1lIjoiaGVsbG8iLCJsYXN0TmFtZSI6ImhlbGxvIiwiZ2VuZGVyIjoiaG9tbWUiLCJlbWFpbCI6ImhlbGxvQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2NTQ1NTQ1NDU0Iiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoiIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsIm9jY3VwYXRpb24iOiIiLCJ6aXBDb2RlIjoiIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NWU4NmIwMzhkMTdiZmFhNzYyMmJjYzEiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IiIsImNpdHkiOiIiLCJjaW4iOiIiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbIjY1ZjQxZDM3ZGFiMjdmNDAyMjU1NTkzYSIsIjY1ZmQ3YmZlN2QxOGQ1MzJlZDhlMWYzNyJdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1ZTg2YjA0OGQxN2JmYWE3NjIyYmNjOSIsIm5hbWUiOiJqa3NxZW9namRzIiwidHlwZSI6ImZhY3VsdHkiLCJzY2hvbGFyaXR5Q29uZmlnSWQiOiI2NWU4NmIwNThkMTdiZmFhNzYyMmJjY2IifV0sImZpbGVzIjpbXSwic2Vzc2lvbnMiOltdLCJldmVudHMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjQtMDMtMDZUMTM6MDk6MjQuNDQ4WiIsInVwZGF0ZWRBdCI6IjIwMjQtMDMtMjJUMTI6Mzk6MjguNDIwWiIsImZhY2lsaXR5SW5mbyI6bnVsbCwibGljZW5jZUluZm8iOnsiX2lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2M3IiwiYWN0aXZlUGVyaW9kcyI6W3sic3RhcnRBdCI6MTcwOTczMDU2NCwiZW5kQXQiOjE3MjUyODI1NjR9XSwicmVtYWluaW5nRGF0YVNpemVNYiI6NTEyMCwicmVtYWluaW5nVXNlciI6OTgsInN1cHBvcnQiOmZhbHNlLCJlbnRlcnByaXNlSWQiOiI2NWU4NmIwMzhkMTdiZmFhNzYyMmJjYzEiLCJoaXN0b3J5IjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMy0wNlQxMzowOToyNC44MTBaIiwidXBkYXRlZEF0IjoiMjAyNC0wNC0wNVQwOTo1MjowOC45MTdaIiwiX192IjowfSwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjVlODZiMDM4ZDE3YmZhYTc2MjJiY2MxIiwibmFtZSI6ImpzcmhnZmpnc3JoZ3Vqc3JoIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2M1In0sImlhdCI6MTcxMjUzNTcxOSwiZXhwIjoxNzEyNTk1NzE5fQ.4QQBQEvfWftYc6JuavadnQ5PjYyUe8i8LcCDJxkBik8",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \r\n  \"pause\": 0,\r\n  \"startTime\": \"08:00\"\r\n  \r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:4000/api/update-planing-setting/66137d0e5f149712c96c89b8",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"update-planing-setting",
+						"66137d0e5f149712c96c89b8"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "delete-planing-setting",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwbGFubmluZ3MiOltdLCJhdmFpYmlsaXR5IjpbXSwiX2lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2MzIiwiZmlyc3ROYW1lIjoiaGVsbG8iLCJsYXN0TmFtZSI6ImhlbGxvIiwiZ2VuZGVyIjoiaG9tbWUiLCJlbWFpbCI6ImhlbGxvQGdtYWlsLmNvbSIsInBob25lTnVtYmVyIjoiMjE2NTQ1NTQ1NDU0Iiwic2Vjb25kYXJ5UGhvbmVOdW1iZXIiOiIiLCJhZGRyZXNzIjoiIiwiaW1hZ2VVcmwiOiJkZWZhdWx0LWF2YXRhci1pY29uLmpwZyIsIm9jY3VwYXRpb24iOiIiLCJ6aXBDb2RlIjoiIiwiY29tbWVudCI6IiIsImVudGVycHJpc2UiOiI2NWU4NmIwMzhkMTdiZmFhNzYyMmJjYzEiLCJyb2xlIjoiY29tcGFueS1hZG1pbiIsInR5cGUiOltdLCJyZXNwb25zYWJsZUZvciI6W10sInNpdGVXZWIiOiIiLCJldGF0IjoiYWN0aXZlIiwiY291bnRyeSI6IiIsImNpdHkiOiIiLCJjaW4iOiIiLCJwYXNzZXBvcnQiOiIiLCJiYW5rIjoiIiwiY25zc051bWJlciI6IiIsImZpcnN0TG9naW4iOjEsInJpYiI6IiIsInBvc3RzIjpbXSwibGlrZXMiOltdLCJjb21tZW50cyI6W10sImZyaWVuZHMiOltdLCJjbGFzc2VzIjpbXSwic3ViamVjdHMiOltdLCJhZGRlZEVudGVycHJpc2VzIjpbIjY1ZjQxZDM3ZGFiMjdmNDAyMjU1NTkzYSIsIjY1ZmQ3YmZlN2QxOGQ1MzJlZDhlMWYzNyJdLCJvd25lZEZhY2lsaXRpZXMiOlt7Il9pZCI6IjY1ZTg2YjA0OGQxN2JmYWE3NjIyYmNjOSIsIm5hbWUiOiJqa3NxZW9namRzIiwidHlwZSI6ImZhY3VsdHkiLCJzY2hvbGFyaXR5Q29uZmlnSWQiOiI2NWU4NmIwNThkMTdiZmFhNzYyMmJjY2IifV0sImZpbGVzIjpbXSwic2Vzc2lvbnMiOltdLCJldmVudHMiOltdLCJpbnZpdGF0aW9ucyI6W10sImNyZWF0ZWRBdCI6IjIwMjQtMDMtMDZUMTM6MDk6MjQuNDQ4WiIsInVwZGF0ZWRBdCI6IjIwMjQtMDMtMjJUMTI6Mzk6MjguNDIwWiIsImZhY2lsaXR5SW5mbyI6bnVsbCwibGljZW5jZUluZm8iOnsiX2lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2M3IiwiYWN0aXZlUGVyaW9kcyI6W3sic3RhcnRBdCI6MTcwOTczMDU2NCwiZW5kQXQiOjE3MjUyODI1NjR9XSwicmVtYWluaW5nRGF0YVNpemVNYiI6NTEyMCwicmVtYWluaW5nVXNlciI6OTgsInN1cHBvcnQiOmZhbHNlLCJlbnRlcnByaXNlSWQiOiI2NWU4NmIwMzhkMTdiZmFhNzYyMmJjYzEiLCJoaXN0b3J5IjpbXSwiY3JlYXRlZEF0IjoiMjAyNC0wMy0wNlQxMzowOToyNC44MTBaIiwidXBkYXRlZEF0IjoiMjAyNC0wNC0wNVQwOTo1MjowOC45MTdaIiwiX192IjowfSwiZW50ZXJwcmlzZUluZm8iOnsiX2lkIjoiNjVlODZiMDM4ZDE3YmZhYTc2MjJiY2MxIiwibmFtZSI6ImpzcmhnZmpnc3JoZ3Vqc3JoIiwibG9nb1VybCI6ImRlZmF1bHQtZW50ZXJwcmlzZS1pY29uLmpwZyIsInR5cGUiOltdLCJpbnZvaWNlc0NvbmZpZ0lkIjoiNjVlODZiMDQ4ZDE3YmZhYTc2MjJiY2M1In0sImlhdCI6MTcxMjUzNTcxOSwiZXhwIjoxNzEyNTk1NzE5fQ.4QQBQEvfWftYc6JuavadnQ5PjYyUe8i8LcCDJxkBik8",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:4000/api/delete-planing-setting/66137d0e5f149712c96c89b8",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "4000",
+					"path": [
+						"api",
+						"delete-planing-setting",
+						"66137d0e5f149712c96c89b8"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

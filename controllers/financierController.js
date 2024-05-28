@@ -15,6 +15,9 @@ exports.createFinancier = async (req, res) => {
     if (!data.valeur) {
       return res.status(400).send({ message: "Valeur is required" });
     }
+    if(!data.date){
+      return res.status(400).send({ message: "Date is required" });
+    }
 
     const financier = new Financier(data);
 
@@ -29,11 +32,9 @@ exports.createFinancier = async (req, res) => {
 };
 
 exports.getFinanciers = async (req, res) => {
-  const data = req.body;
 
-  data.creerPar = req.user;
   try {
-    const financiers = await Financier.find({ creerPar: req.user._id });
+    const financiers = await Financier.find();
     if (!financiers) {
       return res.status(400).send({ message: "Financiers not found" });
     }
@@ -65,16 +66,16 @@ exports.updateFinancier = async (req, res) => {
       return res.status(400).send({ message: "Invalid Id" });
     }
 
-    // If type is "Fixed" and date is defined, remove the date property
-    if (newData.type === "Fixed") {
-      newData.date = null; // Set date to null to ensure proper deletion
-    }
+    // // If type is "Fixed" and date is defined, remove the date property
+    // if (newData.type === "Fixed") {
+    //   newData.date = null; // Set date to null to ensure proper deletion
+    // }
 
-    // If type is "Fixed" and date is null, remove the date property from the newData object
-    if (newData.type === "Fixed" && newData.date === null) {
-      delete newData.date;
-      newData.$unset = { date: "" }; 
-    }
+    // // If type is "Fixed" and date is null, remove the date property from the newData object
+    // if (newData.type === "Fixed" && newData.date === null) {
+    //   delete newData.date;
+    //   newData.$unset = { date: "" }; 
+    // }
 
     const updatedFinancier = await Financier.findByIdAndUpdate(
       req.params.id,

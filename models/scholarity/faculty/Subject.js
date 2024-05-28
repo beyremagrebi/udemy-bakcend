@@ -20,10 +20,12 @@ const subjectSchema = new mongoose.Schema({
       },
       pourcentage: {
         type: Number,
-        default:0
+        default: 0,
       },
     },
   ],
+  icon: { type: Number }, // Material icon / EXP : 0xe55a
+  color: { type: String }, // HTML Color code / EXP : AABBCC
 });
 
 const Subject = mongoose.model(
@@ -33,3 +35,5 @@ const Subject = mongoose.model(
   { strict: false }
 );
 module.exports = Subject;
+
+

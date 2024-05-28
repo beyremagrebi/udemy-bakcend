@@ -6,10 +6,19 @@ const classeSchema = new mongoose.Schema({
   abilityMaximum: { type: Number },
   periode: { type: mongoose.Types.ObjectId, ref: "PeriodFaculty" },
   students: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
+  scholarityConfigId: {
+    type: mongoose.Types.ObjectId,
+    ref: "ScholarityConfig",
+  },
   instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  groupNumber: { type: Number } 
+  groupNumber: { type: Number },
+  avaibility: [{ type: mongoose.Types.ObjectId, ref: "SessionFaculty" }],
 });
 
-const Classe = mongoose.model("ClasseFaculty", classeSchema, "classeFaculties", { strict: false });
+const Classe = mongoose.model(
+  "ClasseFaculty",
+  classeSchema,
+  "classeFaculties",
+  { strict: false }
+);
 module.exports = Classe;
