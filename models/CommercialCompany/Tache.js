@@ -7,8 +7,8 @@ const taskSchema = new mongoose.Schema(
     observateurs: [
       {
         type: String,
-        default: "CompanyAdmin@gmail.com",
-      },
+      
+      },  
     ],
     responsable: {
       type: String,

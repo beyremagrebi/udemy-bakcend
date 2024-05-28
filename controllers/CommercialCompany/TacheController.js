@@ -78,20 +78,21 @@ cron.schedule("* * * * * *", async () => {
 exports.createTache = async (req, res) => {
   try {
     const data = req.body;
+    
     const user = await User.findById(req.user._id);
     if (!user || !user.role) {
       return res.status(404).json({
         message: "Utilisateur non trouvé ou rôle non défini",
       });
     } 
-    else if (user.role === "company-admin") {
-      console.log(user)
+    if (user.role === "company-admin") {
+      if (!data.observateurs) {
+        data.observateurs = [];
+      }
+
        data.observateurs.push(user.email) 
-    }
-
-
-     if (user.role === "admin" || user.role === "editor") {
-      populateOptions = {
+    }  else if (user.role === "admin" || user.role === "editor") {
+      let populateOptions = {
         path : "facility",
         select:"enterpriseId -_id",
         populate:{
@@ -104,8 +105,11 @@ exports.createTache = async (req, res) => {
         } 
       };
       const userconnected = await User.findById(req.user._id).populate(populateOptions);
+      if (!data.observateurs) {
+        data.observateurs = [];
+      }
       data.observateurs.push(userconnected.facility.enterpriseId.enterpriseAdmin.email)
-      
+        
     };
 
     data.creerPar = req.user._id;
@@ -136,9 +140,11 @@ exports.createTache = async (req, res) => {
     if (typeof data.rappel === "string") {
       Taches.rappel = data.rappel.split(",");
     }
+   
     if (typeof data.observateurs === "string") {
       Taches.observateurs = data.observateurs.split(",");
     }
+
 
     const savedTask = await Taches.save();
     if (!savedTask) {

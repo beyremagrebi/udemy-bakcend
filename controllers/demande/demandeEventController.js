@@ -43,6 +43,87 @@ exports.getAllEvents = async (req, res) => {
     .catch((err) => {
       res.status(500).send(err);
     });
+<<<<<<< Updated upstream
+=======
+  }
+
+  res.status(200).send(events);
+}
+catch(err) {
+  res.status(500).send(err);
+}
+}
+
+exports.getEventsByConnection = async (req, res) => {
+  try {
+    const facilityId = req.params.facilityId ;
+    const userId = req.params.userId;
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).send({
+        message: "Id invalide",
+      });
+    }
+
+    const user = await User.findById(userId).select("role");
+
+    if (!user || !user.role) {
+      return res.status(404).json({
+        message: "Utilisateur non trouvé ou rôle non défini",
+      });
+    }
+
+    let populateOptions;
+
+    if (user.role === "company-admin") {
+      populateOptions ={
+          path: "ownedFacilities",
+          select: "users",
+      };
+    } else if (user.role === "admin" || user.role === "editor" || user.role === "student") {
+      populateOptions = {
+          path: "facility",
+          select: "users",
+      };
+    } else {
+      populateOptions={
+        path:"facility",
+        select: "users",
+      }
+    }
+
+    const userConnectedInfo = await User.findById({ _id : userId }).populate(populateOptions);
+
+    let userIds = [];
+    if (user.role === "company-admin") {
+      const companyAdminInfo = await User.findById(req.user._id).populate({
+        path: "ownedFacilities",
+        select: "users"
+      });
+      companyAdminInfo.ownedFacilities.forEach(facility=>{
+              if (facility._id === facilityId) {
+                userIds=facility.users 
+              }
+
+      })
+    }else if(user.role === "editor" || user.role === "admin" || user.role === "student"){
+      userIds = userConnectedInfo.facility.users;
+    }
+
+  // Find demandesDocument documents where the userId matches any of the user IDs
+    const eventsByPersonneConnecter = await DemandeEvent.find({ creerPar: { $in: userIds } });
+    
+    if (!eventsByPersonneConnecter) {
+      return res.status(404).json({
+        message: "Aucune demande trouvée",
+      });
+    }
+
+    res.status(200).json({eventsByPersonneConnecter});
+  } catch (err) {
+    res.status(500).send(err);
+  }
+>>>>>>> Stashed changes
 };
 
 exports.getEventById = async (req, res) => {
