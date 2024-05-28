@@ -64,7 +64,7 @@ module.exports = {
 
 
             // Sending success response with saved classes data
-            res.status(201).json({ message: "lesson ajoutées avec succès", newLesson });
+            res.status(201).json({ message: "lesson ajoutées avec succès", savedLesson });
         } catch (error) {
             for (const file of req.files) {
 
@@ -161,7 +161,9 @@ module.exports = {
     },
 
     async updateLesson(req, res) {
-        const {lesson,filesToDelete} = req.body;
+        
+        const {lesson} = req.body;
+        console.log(lesson);
         const { id } = req.params;
         const user = req.user;
         try {
@@ -180,21 +182,26 @@ module.exports = {
                     lessonToUpdate.studyMaterials.push(file.filename);
                 }
             }
-            if(filesToDelete){
-                for(const file of filesToDelete){
-                    lessonToUpdate.studyMaterials.push(file);
+            if(req.body.filesToDelete){
+                if(req.body.filesToDelete.length>1)
+                for(const file of req.body.filesToDelete){
+                    lessonToUpdate.studyMaterials.pull(file);
                     deleteFile(file);
+                }
+                else{
+                    lessonToUpdate.studyMaterials.pull(req.body.filesToDelete);
+                    deleteFile(req.body.filesToDelete);
                 }
             }
             // Updating the lesson with the provided data
             const updatedLesson = await Lesson.findByIdAndUpdate(id, {
-                title: lesson.title,
-                description: lesson.description,
+                title: req.body.title,
+                description: req.body.description,
                 studyMaterials: lessonToUpdate.studyMaterials,
-                subjectId: lesson.subjectId,
-                instructorId: lesson.instructorId,
-                classeId: lesson.classeId,
-                meetCode: lesson.meetCode
+                subjectId: req.body.subjectId,
+                instructorId: req.body.instructorId,
+                classeId: req.body.classeId,
+                meetCode: req.body.meetCode
             }, { new: true });
 
             // Sending the updated lesson as a JSON response
@@ -233,5 +240,35 @@ module.exports = {
             console.log(error); // Logging any errors that occur
             res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
+    },
+    async deleteFilesOfLesson(req,res){
+        const { id } = req.params;
+        const user = req.user;
+        const filesToDelete = req.body;
+        try {
+            // Ensuring the user is an admin
+            // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
+            
+            //find lesson by id
+            const lessonToDelete = await Lesson.findById(id);
+            if (!lessonToDelete) {
+                return res.status(404).json({ message: "Lesson not found" });
+            }
+            // Deleting the files 
+            for (const file of filesToDelete) {
+                lessonToUpdate.studyMaterials.pull(file);
+                deleteFile(file);
+
+            }
+            // save the lesson 
+            const savedLesson = await newLesson.save();
+
+            // Sending success response
+            res.status(200).json({ message: "file deleted successfully",savedLesson });
+        } catch (error) {
+            console.log(error); // Logging any errors that occur
+            res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
+        }
+        
     }
 }

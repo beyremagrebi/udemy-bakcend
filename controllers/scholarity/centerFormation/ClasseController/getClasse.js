@@ -69,6 +69,7 @@ async getAllClasses(req, res) {
         // eturn all students in one array
         
             return res.status(200).json({ students});
+            
         
     } catch (error) {
         console.log(error); // Logging any errors that occur
