@@ -204,6 +204,7 @@ exports.calculeChargesMonthly = async (userId) => {
     }
 };
 
+
 exports.calculAllGainDeCommercial = async (userId) => {
     try {
         // Validate the user ID
@@ -887,3 +888,4 @@ exports.calculChargeForSpecificMonth = async (month) => {
         throw new Error(err.message);
     }
 };
+

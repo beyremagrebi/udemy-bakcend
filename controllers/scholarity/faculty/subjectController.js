@@ -65,6 +65,8 @@ module.exports = {
         categorie,
         scholarityConfigId: scholarityConfigId,
         module: _module._id,
+        icon: req.body.icon,
+        color: req.body.color,
       });
       _module.subjects.push(newSubject._id);
       _module.credit = _module.credit + credit;
@@ -216,6 +218,8 @@ module.exports = {
         // Update subject details
         subject.name = req.body.name;
         subject.code = req.body.code;
+        if (req.body.icon) subject.icon = req.body.icon;
+        if (req.body.color) subject.color = req.body.color;
 
         // Update module if provided
         if (req.body.module && req.body.module !== subject.module.toString()) {

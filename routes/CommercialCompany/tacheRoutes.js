@@ -12,5 +12,4 @@ router.put("/update-tache/:id", verifyToken, upload.array("fichiers"), updateTas
 router.get("/get-comments-by-tache/:id", getComments);
 router.post("/comment-tache/:id", commentTask);
 router.get("/get-emails/:facilityId", verifyToken, getEmails);
-
 module.exports = router;

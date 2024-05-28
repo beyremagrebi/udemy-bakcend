@@ -1,6 +1,8 @@
 const express = require("express");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
+const morgan = require("morgan");
+
 const swaggerUi = require("swagger-ui-express");
 const path = require("path");
 require("dotenv").config();
@@ -29,7 +31,7 @@ const invoicesRoutes = require("./routes/invoicesRoutes");
 const notifRoutes = require("./routes/notifRoutes");
 
 const facilityRoute = require("./routes/facilityRoutes");
-const lessonRoute = require("./routes/lessonRoutes");
+const lessonRoute = require("./routes/scholarity/faculty/lessonRoutes.js");
 const domaineRoute = require("./routes/domaineRoutes");
 const semesterRoutes = require("./routes/semesterRoutes");
 const licenceRoutes = require("./routes/licenceRoutes");
@@ -38,6 +40,7 @@ const periodRoutes = require("./routes/periodRoutes.js");
 const planingRoutes = require("./routes/planing/planingRoutes.js");
 const planingSettingRoutes = require("./routes/planing/planingSettingRoutes.js");
 const sessionRoutes = require("./routes/planing/sessionRoutes.js");
+
 
 const scholarityConfigRoutes = require("./routes/scholarity/scholarityConfigRoutes.js");
 const domainFacultyRoutes = require("./routes/scholarity/faculty/domaineRoutes.js");
@@ -58,14 +61,29 @@ const blocFacultyRoutes = require("./routes/scholarity/faculty/blocRoutes.js");
 const salleFacultyRoutes = require("./routes/scholarity/faculty/salleRoutes.js");
 const sessionFacultyRoutes = require("./routes/scholarity/faculty/emploie/sessionRoutes.js");
 const timeTableRoutes = require("./routes/scholarity/faculty/emploie/timeTableSettingsRoutes.js");
+const studyMaterialRoutes = require("./routes/studyMaterialRoutes.js")
+
+
+
 
 const filesRoutes = require("./routes/filesRoutes.js");
 
 //const eventsRoutes = require("./routes/Events/eventsRouter.js");
 const demandeRoutes = require("./routes/demandeDocumentRoutes.js");
 const eventRoutes = require("./routes/demandeEventRoutes.js");
+const kpicompanyRoutes = require ("./routes/KpiCompanyRoutes.js")
+
 const financierRoutes = require("./routes/financierRoutes.js");
 const kpiRoutes = require("./routes/kpiRoutes.js")
+
+const tacheRoutes = require("./routes/CommercialCompany/tacheRoutes.js")
+
+
+
+const subjectCenterRoutes = require("./routes/scholarity/centerFormation/subjectRoutes.js");
+const classeTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/classeRoutes.js");
+const lessonTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/lessonRoutes.js");
+
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
@@ -79,7 +97,7 @@ app.use((req, res, next) => {
   });
 });
 app.use(express.urlencoded({ extended: true }));
-
+app.use(morgan("dev"));
 //---------------------------------------------------------------------------------------------------- CORS
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -116,8 +134,6 @@ app.use(authRoutes); //---------------------------------------------------------
 app.use(entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
 app.use(userRoutes); //----------------------------------------------------------------------- USER ROUTES
 
-app.use("documents", require("./routes/userDocumentRoutes"));
-
 app.use(salleRoute); //----------------------------------------------------------------------- SALLE ROUTES (CLASSEROM)
 
 app.use(postRoutes); //----------------------------------------------------------------------- PUBLICATION ROUTES
@@ -132,6 +148,7 @@ app.use(domaineRoute); //-------------------------------------------------------
 app.use(semesterRoutes); //------------------------------------------------------------------- SEMESTER ROUTES
 app.use(plainRoutes); //---------------------------------------------------------------------- PLAIN ROUTES
 app.use(periodRoutes); //--------------------------------------------------------------------- PERIOD ROUTES
+app.use(studyMaterialRoutes); //-------------------------------------------------------------- STUDYMATERIAL ROUTES
 
 app.use(chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES
 app.use(messageRoutes); //-------------------------------------------------------------------- MESSAGE ROUTES
@@ -143,7 +160,7 @@ app.use(invoicesConfigRoutes); //-----------------------------------------------
 app.use(invoicesRoutes); //------------------------------------------------------------------- INVOICES ROUTES
 
 app.use(facilityRoute);
-app.use(lessonRoute);
+
 app.use(licenceRoutes); //------------------------------------------------------------------- INVOICES ROUTES
 app.use(planingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
 app.use(planingSettingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
@@ -171,21 +188,37 @@ app.use("/faculty", blocFacultyRoutes);
 app.use("/faculty", salleFacultyRoutes);
 app.use("/faculty", sessionFacultyRoutes);
 app.use("/faculty", timeTableRoutes);
+app.use("/faculty", lessonRoute);
+///---------------------------------------------------------------------------------------------------- Training company ROUTES
+app.use("/training-company", classeTrainingCompanyRoutes);
+app.use("/training-company", subjectCenterRoutes);
+app.use("/training-company", lessonTrainingCompanyRoutes);
 
+//--------------------------------------------------------------------------------------------------------------------------
 app.use(scholarityConfigRoutes);
 
 app.use("/", filesRoutes);
 
-app.use("/statistics", require("./routes/statisticsRoutes"));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 
-app.use(demandeRoutes); //--------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
-app.use(eventRoutes);//------------------------------------------------------------------------ EVENTS ROUTES
+app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
+
+app.use(eventRoutes);//------------------- EVENTS ROUTES
+
+app.use('/documents', require("./routes/userDocumentRoutes"));
+app.use('/assignments', require("./routes/assignmentRoutes"));
+app.use("/statistics", require("./routes/statisticsRoutes"));
+app.use("/mobile", require("./routes/mobile-routes.js"));
+
+app.use(kpicompanyRoutes) ; //-----------------------------------------------------------//
+app.use(tacheRoutes) ;
 
 app.use(financierRoutes); //------------------------------------------------------------------- GESTION FINANCIER ROUTES
 app.use(kpiRoutes); //------------------------------------------------------------------------- KPI ROUTES
+
 const PORT = process.env.PORT;
+
 mongoose
   .connect(process.env.DATA_BASE_URL)
   .then(() => {

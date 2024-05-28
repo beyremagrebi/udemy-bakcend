@@ -84,10 +84,15 @@ exports.createTache = async (req, res) => {
         message: "Utilisateur non trouvé ou rôle non défini",
       });
     } 
-    else if (user.role === "company-admin") {
+
+    if (user.role === "company-admin") {
+      if (!data.observateurs) {
+        data.observateurs = [];
+      }
+
        data.observateurs.push(user.email) 
-    }
-     if (user.role === "admin" || user.role === "editor") {
+    }  else if (user.role === "admin" || user.role === "editor") {
+
       let populateOptions = {
         path : "facility",
         select:"enterpriseId -_id",
@@ -101,8 +106,11 @@ exports.createTache = async (req, res) => {
         } 
       };
       const userconnected = await User.findById(req.user._id).populate(populateOptions);
+
+      if (!data.observateurs) {
+        data.observateurs = [];
+      }
       data.observateurs.push(userconnected.facility.enterpriseId.enterpriseAdmin.email)
-      
     };
 
     data.creerPar = req.user._id;
@@ -136,7 +144,6 @@ exports.createTache = async (req, res) => {
     if (typeof data.observateurs === "string") {
       Taches.observateurs = data.observateurs.split(",");
     }
-
     const savedTask = await Taches.save();
     if (!savedTask) {
       return res.status(400).send({ message: "Task not added" });
@@ -175,7 +182,9 @@ exports.getTasks = async (req, res) => {
         select: "users"
       });
       companyAdminInfo.ownedFacilities.forEach(facility=>{
+
               if (facility._id == facilityId) {
+
                 userIds=facility.users 
               }
 
@@ -193,7 +202,11 @@ exports.getTasks = async (req, res) => {
     }
 
     const tasks = await Tache.find({ creerPar: { $in: userIds } });
-
+    if (!tasks.length) {
+      return res.status(404).send({
+        message: "Aucune tâche trouvée",
+      });
+    }
     res.status(200).json(tasks);
   } catch (error) {
     res.status(500).send(error);
@@ -309,15 +322,14 @@ exports.getComments = async (req, res) => {
     const TacheId = req.params.id;
 
     // Retrieve the task from the database
-    const tache = await Tache.findById({ _id: TacheId });
 
+    const tache = await Tache.findById({ _id: TacheId });
     if (!tache) {
       return res.status(404).json({ message: "Task not found" });
     }
 
     // Extract comments from the task and return them
     const comments = tache.commentaires || []; // If task.commentaires is undefined, default to an empty array
-
     res.status(200).json({ comments });
   } catch (error) {
     res.status(500).json({ message: "Internal server error", error: error });
@@ -333,17 +345,15 @@ exports.commentTask = async (req, res) => {
     const tache = await Tache.findById({ _id: TacheId });
 
     if (!tache) {
+
       return res.status(404).json({ message: "Task not found" });
     }
-
     // Add the new comment to the task's commentaires array
     if (!tache.commentaires) {
         tache.commentaires = [];
     }
-
     // Add the new comment to the beginning of the commentaires array
     tache.commentaires.unshift(newComment);
-
     // Save the updated task back to the database
     await Tache.save();
 
@@ -372,7 +382,6 @@ exports.getTask = async (req, res) => {
     res.status(500).send(error);
   }
 };
-
 exports.getEmails = async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.user._id)) {

@@ -30,8 +30,14 @@ const UniversityScholarityConfig = ScholarityConfig.discriminator('faculty', new
 
 }));
 
+// Center of Formation Configuration Schema and Model
+const CenterFormationConfig = ScholarityConfig.discriminator('center', new Schema({
+  subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectCenter" }],
+   classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseCenter" }], 
+}));
 
 module.exports = {
   ScholarityConfig,
   UniversityScholarityConfig,
+  CenterFormationConfig
 };

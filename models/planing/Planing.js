@@ -12,6 +12,11 @@ const planSchema = new Schema({
   // End date of the plan
   endDate: { type: Date, required: true },
 
+  // Start time of the plan
+  startTime: { type: String, required: true },
+  // End time of the plan
+  endTime: { type: String, required: true },
+
   // Days of the week when the plan is scheduled
   days: [{ type: String, enum: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"] }],
 

@@ -10,7 +10,7 @@ const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../utils/fileUtils");
 const Facility = require("../../models/Facility");
 const Licence = require("../../models/Licence");
-const { checkForTheRemainingUsers } = require("./userHelper");
+const { checkForTheRemainingUsers, createChangePasswordLink } = require("./userHelper");
 const fs = require('fs');
 
 const Parcours = require("../../models/scholarity/faculty/Parcours");
@@ -445,7 +445,7 @@ exports.addOneUser = async (req, res) => {
       return res.status(400).json({ message: "Invalid Code" });
     }
     // Check if parcour is required for student role
-    if (role === "student" && !parcour) {
+    if (role === "student" && facility.type !== "centreDeFormation" && !parcour) {
       return res
         .status(400)
         .json({ message: "Parcour est obligatoire " });
@@ -461,8 +461,7 @@ exports.addOneUser = async (req, res) => {
       lastName,
       email,
       facility: facilityId && facilityId,
-      password:
-        role === "student" || role === "responsable" ? "" : hashedPassword,
+      password:"",
       plainPassword: plainPassword,
       imageUrl:
         req.files && req.files.imageUrl
@@ -484,36 +483,36 @@ exports.addOneUser = async (req, res) => {
     const savedUser = await User.create(newUser);
     // cache sync...
     cacheUpdate("ADD", [{ key: savedUser.email }]);
+    await createChangePasswordLink(savedUser._id);
+    // const transporter = nodemailer.createTransport({
+    //   service: "Gmail",
+    //   auth: {
+    //     user: process.env.EMAIL_ADDRESS,
+    //     pass: process.env.EMAIL_PASS,
+    //   },
+    // });
 
-    const transporter = nodemailer.createTransport({
-      service: "Gmail",
-      auth: {
-        user: process.env.EMAIL_ADDRESS,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
+    // const mailOptions = {
+    //   from: process.env.EMAIL_ADDRESS,
+    //   to: savedUser.email,
+    //   subject: "Welcome to Our Platform",
+    //   html: `<html>
+    //       <body>
+    //         <p>Dear ${savedUser.lastName},</p>
+    //         <p>Welcome to our platform!</p>
+    //         <p>Your account has been created successfully.</p>
+    //         ${savedUser.role === "student" || savedUser.role === "responsable"
+    //       ? ""
+    //       : `<p>Your password is: <strong>${plainPassword}</strong></p>`
+    //     }
+    //         <p>Thank you,</p>
+    //         <p>The Platform Team</p>
+    //       </body>
+    //     </html>`, // Email body
+    // };
 
-    const mailOptions = {
-      from: process.env.EMAIL_ADDRESS,
-      to: savedUser.email,
-      subject: "Welcome to Our Platform",
-      html: `<html>
-          <body>
-            <p>Dear ${savedUser.lastName},</p>
-            <p>Welcome to our platform!</p>
-            <p>Your account has been created successfully.</p>
-            ${savedUser.role === "student" || savedUser.role === "responsable"
-          ? ""
-          : `<p>Your password is: <strong>${plainPassword}</strong></p>`
-        }
-            <p>Thank you,</p>
-            <p>The Platform Team</p>
-          </body>
-        </html>`, // Email body
-    };
-
-    // Send the email
-    await transporter.sendMail(mailOptions);
+    // // Send the email
+    // await transporter.sendMail(mailOptions);
 
     if (savedUser.role !== "commercial") {
       await Facility.findByIdAndUpdate(
@@ -705,36 +704,7 @@ exports.addStudentInSpeceficResponsable = async (req, res) => {
       await student.save();
     }
 
-    // Send email to each created student
-    const transporter = nodemailer.createTransport({
-      // Configure your email provider settings
-      service: "Gmail",
-      auth: {
-        user: process.env.EMAIL_ADDRESS,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
-    {
-      /* <p>Your password is: <strong>${student.plainPassword}</strong></p> */
-    }
-    for (const student of savedStudents) {
-      const studentMailOptions = {
-        from: process.env.EMAIL_ADDRESS,
-        to: student.email,
-        subject: "Welcome to the platform",
-        html: `<html>
-            <body>
-              <p>Dear ${student.lastName},</p>
-              <p>Welcome to our platform!</p>
-              <p>Your account has been created successfully.</p>
-              <p>Thank you,</p>
-              <p>The Platform Team</p>
-            </body>
-          </html>`,
-      };
-
-      await transporter.sendMail(studentMailOptions);
-    }
+    await createChangePasswordLink(savedStudents.map((student) => student._id));
     facility.users.push(...savedStudents.map((student) => student._id));
     // Update the responsableFor field in the responsible object
     responsable.responsableFor.push(
@@ -875,7 +845,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
         .status(400)
         .json({ message: "CIN est obligatoire" });
     }
-    if (!parcour) {
+    if (facility.type !== "centreDeFormation" && !parcour) {
       return res
         .status(400)
         .json({ message: "Parcour est obligatoire " });
