@@ -1,6 +1,7 @@
 const Subject = require("../../../models/scholarity/centerFormation/Subject");
 const User = require("../../../models/User");
 const { CenterFormationConfig } = require('../../../models/scholarity/ScholarityConfig.js');
+const Classe = require("../../../models/scholarity/centerFormation/Classe.js");
 
 module.exports = {
   async createSubject(req, res) {
@@ -134,4 +135,45 @@ module.exports = {
       res.status(500).json({ message: 'Internal server error' });
     }
   },
+
+  async getSubjectsByClasse(req, res) {
+    const { classId } = req.params;
+    try {
+      const classe = await Classe.findById(classId).populate('subjects_instructors.subject');
+      if (!classe) {
+        return res.status(404).json({ message: 'Classe non trouvée' });
+      }
+      const subjects = classe.subjects_instructors.map(item => item.subject);
+      res.status(200).json(subjects);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error'});
+    }
+  },
+
+  async  getSubjectsByInstructor(req, res) {
+    const { instructorId } = req.params;
+    try {
+      const subjects = await Subject.find({ instructors: instructorId }).populate('instructors');
+      res.status(200).json(subjects);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
+  
+  async getSubjectsByClasseAndInstructor(req, res) {
+    const { classId, instructorId } = req.params;
+    try {
+      const classe = await Classe.findById(classId).populate('subjects_instructors.subject');
+      if (!classe) {
+        return res.status(404).json({ message: 'Classe not found' });
+      }
+      const subjects = classe.subjects_instructors
+        .filter(item => String(item.instructor) === instructorId)
+        .map(item => item.subject);
+      res.status(200).json(subjects);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error'});
+    }
+  }
+  
 };

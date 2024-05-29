@@ -3,8 +3,10 @@ const {
   UniversityScholarityConfig,
 } = require("../../../models/scholarity/ScholarityConfig");
 const Subject = require("../../../models/scholarity/faculty/Subject");
+const Parcours = require("../../../models/scholarity/faculty/Parcours");
 const SubjectType = require("../../../models/scholarity/faculty/SubjectType");
 const _Module = require("../../../models/scholarity/faculty/_Module");
+const Classe = require('../../../models/scholarity/faculty/Classe');
 const { comparerSansEspacesEtCases } = require("../../../utils/nameCheck");
 
 /**
@@ -444,7 +446,92 @@ async getSubjectTypesByInstructor(req, res) {
     console.error(error);
     res.status(500).json({ message: "Internal Server Error" });
   }
-}
+},
+async getSubjectTypesByClass(req, res) {
+  try {
+    const { classId } = req.params;
 
+    // Find the class and populate the parcour field
+    const classe = await Classe.findById(classId).populate('parcour');
+
+    if (!classe) {
+      return res.status(404).json({ message: 'Class not found' });
+    }
+
+    // Find the parcours associated with the class and populate modules
+    const parcours = await Parcours.findById(classe.parcour).populate({
+      path: 'modules',
+      populate: {
+        path: 'subjects',
+        populate: {
+          path: 'type'
+        }
+      }
+    });
+
+    if (!parcours) {
+      return res.status(404).json({ message: 'Parcours not found' });
+    }
+
+    // Collect all subject types from the modules
+    const subjectTypes = [];
+    for (const module of parcours.modules) {
+      for (const subject of module.subjects) {
+        const types = await SubjectType.find({ subject: subject._id });
+        subjectTypes.push(...types);
+      }
+    }
+
+    res.status(200).json(subjectTypes);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Internal Server Error' });
+  }
+},
+
+async getSubjectTypesByClassAndInstructor(req, res) {
+  try {
+    const { classId, instructorId } = req.params;
+
+    // Find the class and populate the parcour field
+    const classe = await Classe.findById(classId).populate('parcour');
+
+    if (!classe) {
+      return res.status(404).json({ message: 'Class not found' });
+    }
+
+    // Find the parcours associated with the class and populate modules
+    const parcours = await Parcours.findById(classe.parcour).populate({
+      path: 'modules',
+      populate: {
+        path: 'subjects',
+        populate: {
+          path: 'type'
+        }
+      }
+    });
+
+    if (!parcours) {
+      return res.status(404).json({ message: 'Parcours not found' });
+    }
+
+    // Collect all subject types from the modules, filtering by the instructor
+    const subjectTypes = [];
+    for (const module of parcours.modules) {
+      for (const subject of module.subjects) {
+        const types = await SubjectType.find({ 
+          subject: subject._id,
+          profs: instructorId
+        });
+        subjectTypes.push(...types);
+      }
+    }
+
+    res.status(200).json(subjectTypes);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Internal Server Error' });
+  }
+}
 
 };
