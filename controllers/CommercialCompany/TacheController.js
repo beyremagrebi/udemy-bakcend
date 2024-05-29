@@ -79,18 +79,21 @@ exports.createTache = async (req, res) => {
   try {
     const data = req.body;
     const user = await User.findById(req.user._id);
+    const arrayObservateur = []
     if (!user || !user.role) {
       return res.status(404).json({
         message: "Utilisateur non trouvé ou rôle non défini",
       });
     } 
-
+    const splitt = data.observateurs.split(",")
+    arrayObservateur.push(...splitt);
+   
     if (user.role === "company-admin") {
-      if (!data.observateurs) {
-        data.observateurs = [];
+      if (!arrayObservateur) {
+        arrayObservateur = [];
       }
 
-       data.observateurs.push(user.email) 
+       arrayObservateur.push(user.email) 
     }  else if (user.role === "admin" || user.role === "editor") {
 
       let populateOptions = {
@@ -107,10 +110,10 @@ exports.createTache = async (req, res) => {
       };
       const userconnected = await User.findById(req.user._id).populate(populateOptions);
 
-      if (!data.observateurs) {
-        data.observateurs = [];
+      if (!arrayObservateur) {
+        arrayObservateur = [];
       }
-      data.observateurs.push(userconnected.facility.enterpriseId.enterpriseAdmin.email)
+      arrayObservateur.push(userconnected.facility.enterpriseId.enterpriseAdmin.email)
     };
 
     data.creerPar = req.user._id;
@@ -141,8 +144,8 @@ exports.createTache = async (req, res) => {
     if (typeof data.rappel === "string") {
       Taches.rappel = data.rappel.split(",");
     }
-    if (typeof data.observateurs === "string") {
-      Taches.observateurs = data.observateurs.split(",");
+    if (typeof arrayObservateur === "string") {
+      Taches.observateurs = arrayObservateur.split(",");
     }
     const savedTask = await Taches.save();
     if (!savedTask) {
@@ -159,7 +162,8 @@ exports.createTache = async (req, res) => {
 
     res.status(200).send(savedTask);
   } catch (err) {
-    res.status(500).send(err);
+    console.log(err)
+    res.status(500).send(err.message);
   }
 };
 
@@ -225,19 +229,58 @@ exports.updateTask = async (req, res) => {
       });
     }
 
-    if (newData.nom?.length < 2) {
+    const user = await User.findById(req.user._id);
+    if (!user || !user.role) {
+      return res.status(404).json({
+        message: "Utilisateur non trouvé ou rôle non défini",
+      });
+    }
+
+    // Initialize arrayObservateur to ensure it's always defined
+    let arrayObservateur = [];
+    if (newData.observateurs) {
+      const splitt = newData.observateurs.split(",");
+      arrayObservateur.push(...splitt);
+    }
+
+    if (user.role === "company-admin") {
+      if (!arrayObservateur) {
+        arrayObservateur = [];
+      }
+      arrayObservateur.push(user.email);
+    } else if (user.role === "admin" || user.role === "editor") {
+      let populateOptions = {
+        path: "facility",
+        select: "enterpriseId -_id",
+        populate: {
+          path: "enterpriseId",
+          select: "enterpriseAdmin -_id",
+          populate: {
+            path: "enterpriseAdmin",
+            select: "email -_id"
+          }
+        }
+      };
+      const userconnected = await User.findById(req.user._id).populate(populateOptions);
+      if (!arrayObservateur) {
+        arrayObservateur = [];
+      }
+      arrayObservateur.push(userconnected.facility.enterpriseId.enterpriseAdmin.email);
+    }
+
+    // Validate fields
+    if (newData.nom && newData.nom.length < 2) {
       return res.status(404).send({ message: "Nom doit contenir au moins 2 caractères" });
     }
-    if (newData.description?.length < 5) {
+    if (newData.description && newData.description.length < 5) {
       return res.status(404).send({ message: "Description doit contenir au moins 5 caractères" });
     }
 
-    // Assurez que newData est initialisé avec la propriété 'fichiers' qui est un tableau
+    // Initialize fichiers array if not defined
     if (newData.fichiers === undefined) {
       newData.fichiers = [];
     }
     if (typeof newData.fichiers === "string") {
-      // Si newData.fichiers est une chaîne, divisez-la en tableau
       newData.fichiers = newData.fichiers.split(",");
     }
     if (req.files && req.files.length > 0) {
@@ -246,23 +289,27 @@ exports.updateTask = async (req, res) => {
       }
     }
 
+    // Handle rappel field
     if (typeof newData.rappel === "string") {
       newData.rappel = newData.rappel.split(",");
     }
 
+    // Handle observateurs field
     if (typeof newData.observateurs === "string") {
       newData.observateurs = newData.observateurs.split(",");
     }
 
+    // Handle commentaires field
     if (typeof newData.commentaires === "string") {
-      // Si newData.commentaires est une chaîne de caractères, convertissez-la en tableau
       newData.commentaires = JSON.parse(newData.commentaires);
     }
+
+    newData.observateurs = arrayObservateur; // Update observateurs with the split array
 
     // Update the task
     const updatedTask = await Tache.findByIdAndUpdate(req.params.id, newData, { new: true });
 
-    if(!updatedTask){
+    if (!updatedTask) {
       return res.status(404).send({
         message: "Task not updated",
       });
@@ -282,9 +329,11 @@ exports.updateTask = async (req, res) => {
       Tache: updatedTask,
     });
   } catch (err) {
-    res.status(500).json({ message: "Internal server error", error: err });
+    console.log(err);
+    res.status(500).json({ message: "Internal server error", error: err.message });
   }
 };
+
 
 exports.deleteTask = async (req, res) => {
   try {
