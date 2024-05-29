@@ -62,6 +62,7 @@ const salleFacultyRoutes = require("./routes/scholarity/faculty/salleRoutes.js")
 const sessionFacultyRoutes = require("./routes/scholarity/faculty/emploie/sessionRoutes.js");
 const timeTableRoutes = require("./routes/scholarity/faculty/emploie/timeTableSettingsRoutes.js");
 const studyMaterialRoutes = require("./routes/studyMaterialRoutes.js")
+const attendanceFacultyRoutes = require('./routes/scholarity/faculty/attendanceRoutes.js');
 
 
 
@@ -83,7 +84,7 @@ const tacheRoutes = require("./routes/CommercialCompany/tacheRoutes.js")
 const subjectCenterRoutes = require("./routes/scholarity/centerFormation/subjectRoutes.js");
 const classeTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/classeRoutes.js");
 const lessonTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/lessonRoutes.js");
-const attendanceRoutes = require('./routes/scholarity/centerFormation/attendanceRoutes.js');
+const attendanceTrainingCompanyRoutes = require('./routes/scholarity/centerFormation/attendanceRoutes.js');
 
 const app = express();
 
@@ -190,11 +191,12 @@ app.use("/faculty", salleFacultyRoutes);
 app.use("/faculty", sessionFacultyRoutes);
 app.use("/faculty", timeTableRoutes);
 app.use("/faculty", lessonRoute);
+app.use("/faculty", attendanceFacultyRoutes);
 ///---------------------------------------------------------------------------------------------------- Training company ROUTES
 app.use("/training-company", classeTrainingCompanyRoutes);
 app.use("/training-company", subjectCenterRoutes);
 app.use("/training-company", lessonTrainingCompanyRoutes);
-app.use("/training-company", attendanceRoutes);
+app.use("/training-company", attendanceTrainingCompanyRoutes);
 //--------------------------------------------------------------------------------------------------------------------------
 app.use(scholarityConfigRoutes);
 
