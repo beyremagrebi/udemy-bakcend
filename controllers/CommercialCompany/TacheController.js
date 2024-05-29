@@ -372,7 +372,6 @@ exports.getComments = async (req, res) => {
     const TacheId = req.params.id;
 
     // Retrieve the task from the database
-
     const tache = await Tache.findById({ _id: TacheId });
     if (!tache) {
       return res.status(404).json({ message: "Task not found" });
@@ -389,29 +388,37 @@ exports.getComments = async (req, res) => {
 exports.commentTask = async (req, res) => {
   try {
     const TacheId = req.params.id;
+
     const newComment = req.body.comment; // Assuming the request body contains a single comment object
 
     // Retrieve the task from the database
     const tache = await Tache.findById({ _id: TacheId });
 
-    if (!tache) {
 
+    if (!tache) {
       return res.status(404).json({ message: "Task not found" });
     }
+
     // Add the new comment to the task's commentaires array
     if (!tache.commentaires) {
         tache.commentaires = [];
     }
     // Add the new comment to the beginning of the commentaires array
     tache.commentaires.unshift(newComment);
-    // Save the updated task back to the database
-    await Tache.save();
 
-    res.status(200).json({ message: "Comment added successfully", Tache });
-  } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error });
-  }
-};
+        // Save the updated task back to the database
+        const updatedTache = await tache.save();
+
+        if (!updatedTache) {
+          return res.status(404).json({ message: "Failed to update task" });
+        }
+    
+        res.status(200).json({ message: "Comment added successfully", tache: updatedTache });
+      } catch (error) {
+        console.error("Error adding comment:", error);
+        res.status(500).json({ message: "Internal server error" });
+      }
+    };
 
 exports.getTask = async (req, res) => {
   try {
