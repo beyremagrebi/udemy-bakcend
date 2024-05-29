@@ -79,46 +79,38 @@ exports.createTache = async (req, res) => {
   try {
     const data = req.body;
     const user = await User.findById(req.user._id);
-    const arrayObservateur = []
+
     if (!user || !user.role) {
       return res.status(404).json({
         message: "Utilisateur non trouvé ou rôle non défini",
       });
-    } 
-    const splitt = data.observateurs.split(",")
-    arrayObservateur.push(...splitt);
-   
+    }
+
+    let arrayObservateur = new Set(data.observateurs.split(","));
+
     if (user.role === "company-admin") {
-      if (!arrayObservateur) {
-        arrayObservateur = [];
-      }
-
-       arrayObservateur.push(user.email) 
-    }  else if (user.role === "admin" || user.role === "editor") {
-
+      arrayObservateur.add(user.email);
+    } else if (user.role === "admin" || user.role === "editor") {
       let populateOptions = {
-        path : "facility",
-        select:"enterpriseId -_id",
-        populate:{
+        path: "facility",
+        select: "enterpriseId -_id",
+        populate: {
           path: "enterpriseId",
-          select : "enterpriseAdmin -_id",
-          populate :{
-            path:"enterpriseAdmin",
-            select :"email -_id" 
+          select: "enterpriseAdmin -_id",
+          populate: {
+            path: "enterpriseAdmin",
+            select: "email -_id"
           }
-        } 
+        }
       };
       const userconnected = await User.findById(req.user._id).populate(populateOptions);
-
-      if (!arrayObservateur) {
-        arrayObservateur = [];
-      }
-      arrayObservateur.push(userconnected.facility.enterpriseId.enterpriseAdmin.email)
-    };
+      arrayObservateur.add(userconnected.facility.enterpriseId.enterpriseAdmin.email);
+    }
 
     data.creerPar = req.user._id;
 
     let Taches = new Tache(data);
+
     if (data.nom.length < 2) {
       return res.status(404).send({ message: "Nom doit contenir au moins 2 caractères" });
     }
@@ -138,15 +130,14 @@ exports.createTache = async (req, res) => {
       }
     }
 
+    Taches.observateurs = Array.from(arrayObservateur);
+
     if (!data.rappel) {
       Taches.rappel = [];
-    }
-    if (typeof data.rappel === "string") {
+    } else if (typeof data.rappel === "string") {
       Taches.rappel = data.rappel.split(",");
     }
-    if (typeof arrayObservateur === "string") {
-      Taches.observateurs = arrayObservateur.split(",");
-    }
+
     const savedTask = await Taches.save();
     if (!savedTask) {
       return res.status(400).send({ message: "Task not added" });
@@ -162,7 +153,7 @@ exports.createTache = async (req, res) => {
 
     res.status(200).send(savedTask);
   } catch (err) {
-    console.log(err)
+    console.log(err);
     res.status(500).send(err.message);
   }
 };

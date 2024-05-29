@@ -141,7 +141,7 @@ exports.getEventsByConnection = async (req, res) => {
         select: "users"
       });
       companyAdminInfo.ownedFacilities.forEach(facility=>{
-              if (facility._id === facilityId) {
+              if (facility._id == facilityId) {
                 userIds=facility.users 
               }
 
