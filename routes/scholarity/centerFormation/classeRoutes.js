@@ -3,7 +3,7 @@ const router = express.Router();
 const verifyToken = require("../../../middlewares/guardAuth.js");
 
 const {addClasse} = require("../../../controllers/scholarity/centerFormation/ClasseController/addClasee");
-const {getAllClasses, getOneClasse,getStudentsByClasse, getSubjectsByClasse} = require("../../../controllers/scholarity/centerFormation/ClasseController/getClasse");
+const {getAllClasses, getOneClasse,getStudentsByClasse, getSubjectsByClasse, getUsersByClasseId} = require("../../../controllers/scholarity/centerFormation/ClasseController/getClasse");
 const {updateClasse, updateStudentInClasse} = require("../../../controllers/scholarity/centerFormation/ClasseController/updateClasse");
 const {deleteClasse} = require("../../../controllers/scholarity/centerFormation/ClasseController/deleteClasse");
 // Defining the routes for adding a new class
@@ -22,6 +22,8 @@ router.patch("/update-student-in-classe/:id", verifyToken, updateStudentInClasse
 router.delete("/delete-classe/:id", verifyToken, deleteClasse);
 // Route to get subjects by class ID
 router.get('/classe/:id/subjects', verifyToken,getSubjectsByClasse);
+
+router.get("/get-students/:facilityId/class/:classeId", verifyToken, getUsersByClasseId);
 
 
 module.exports = router;

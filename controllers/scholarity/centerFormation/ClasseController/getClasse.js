@@ -1,4 +1,5 @@
 
+const Facility = require("../../../../models/Facility");
 const User = require("../../../../models/User");
 const Classe = require("../../../../models/scholarity/centerFormation/Classe");
 /**
@@ -91,4 +92,52 @@ async getAllClasses(req, res) {
       res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
     }
   },
+
+  async getUsersByClasseId  (req, res)  {
+    // get the users have status enAttente
+  
+    const facilityId = req.params.facilityId;
+    const classeId = req.params.classeId;
+    const role = "student"; // Assuming the role value is passed in the query parameter
+  
+    try {
+      // Use the Enterprise model to find an enterprise by ID and populate its user data
+      const facility = await Facility.findById(facilityId).populate(
+        "users"
+      );
+      const classe = await Classe.findById(classeId);
+      if (!classe) {
+        return res.status(404).json({ message: "Classe not found" })
+      }
+      // console.log(enterprise);
+      if (!facility || !facility.users) {
+        // if enterprise or users not found
+        return res.status(404).json({ message: "Facility or users not found" });
+      }
+      // Filter the enterprise's users array to include only those with a matching role
+      const studentsWithoutClasse = facility.users.filter((user) => {
+        if (user.role === role && !user.classe) {
+          // Test the user's role against the regular expression, returning true if it matches
+          return true;
+        }
+        // If the user has no role or etat, exclude them from the results
+        return false;
+      });
+      const studentsInClasse = facility.users.filter((user) => {
+        if (user.role === role && user.classe && user.classe.toString() === classe._id.toString()) {
+          return true;
+        }
+        // If the user has no role or etat, exclude them from the results
+        return false;
+      })
+      // If the user search is successful, send a 200 response with a JSON body containing the found users
+      res.status(200).json({ studentsWithoutClasse: studentsWithoutClasse, studentInSpecificClasse: studentsInClasse });
+    } catch (error) {
+      console.log(error);
+      res
+        .status(500)
+        .json({ message: "Internal server error", error: error.message });
+    }
+  },
+  
 }

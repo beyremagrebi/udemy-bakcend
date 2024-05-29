@@ -83,6 +83,7 @@ const tacheRoutes = require("./routes/CommercialCompany/tacheRoutes.js")
 const subjectCenterRoutes = require("./routes/scholarity/centerFormation/subjectRoutes.js");
 const classeTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/classeRoutes.js");
 const lessonTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/lessonRoutes.js");
+const attendanceRoutes = require('./routes/scholarity/centerFormation/attendanceRoutes.js');
 
 const app = express();
 
@@ -193,7 +194,7 @@ app.use("/faculty", lessonRoute);
 app.use("/training-company", classeTrainingCompanyRoutes);
 app.use("/training-company", subjectCenterRoutes);
 app.use("/training-company", lessonTrainingCompanyRoutes);
-
+app.use("/training-company", attendanceRoutes);
 //--------------------------------------------------------------------------------------------------------------------------
 app.use(scholarityConfigRoutes);
 
