@@ -77,8 +77,8 @@ const kpicompanyRoutes = require ("./routes/KpiCompanyRoutes.js")
 const financierRoutes = require("./routes/financierRoutes.js");
 const kpiRoutes = require("./routes/kpiRoutes.js")
 
-const tacheRoutes = require("./routes/CommercialCompany/tacheRoutes.js")
-
+const tacheRoutes = require("./routes/CommercialCompany/tacheRoutes.js");
+const gestionProjetRoutes = require("./routes/CommercialCompany/gestionProjetRoutes.js");
 
 
 const subjectCenterRoutes = require("./routes/scholarity/centerFormation/subjectRoutes.js");
@@ -216,6 +216,8 @@ app.use("/mobile", require("./routes/mobile-routes.js"));
 
 app.use(kpicompanyRoutes) ; //-----------------------------------------------------------//
 app.use(tacheRoutes) ;
+
+app.use(gestionProjetRoutes);//---------------------------------------------------------------- GESTION PROJECTS ROUTES
 
 app.use(financierRoutes); //------------------------------------------------------------------- GESTION FINANCIER ROUTES
 app.use(kpiRoutes); //------------------------------------------------------------------------- KPI ROUTES

@@ -1,5 +1,3 @@
-//model
-
 const nodemailer = require("nodemailer");
 const cron = require("node-cron");
 
@@ -143,6 +141,18 @@ exports.createTache = async (req, res) => {
       return res.status(400).send({ message: "Task not added" });
     }
 
+    // // Find the corresponding project and update tachesId field
+    // const project = await GestionProjet.findOneAndUpdate(
+    //   { nom: nomProjet },
+    //   { $push: { tachesId: savedTask._id } },
+    //   { new: true, useFindAndModify: false }
+    // );
+
+    // if (!project) {
+    //   return res.status(404).send({ message: 'Project not found' });
+    // }
+
+
     Taches.observateurs.forEach((observateur) => {
       sendEmail(
         "Nouvelle Tâche Ajoutée",
@@ -181,7 +191,7 @@ exports.getTasks = async (req, res) => {
               if (facility._id == facilityId) {
 
                 userIds=facility.users 
-              }
+              } 
 
       })
      } else if (user.role === "admin" || user.role === "editor") {
