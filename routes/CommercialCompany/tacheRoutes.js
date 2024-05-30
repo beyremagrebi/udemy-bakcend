@@ -4,7 +4,7 @@ const verifyToken = require('../../middlewares/guardAuth');
 const { createTache, getTasks, deleteTask, getTask, updateTask, getComments, commentTask, getEmails } = require("../../controllers/CommercialCompany/TacheController");
 const { upload } = require("../../utils/multer");
 
-router.post("/create-tache", verifyToken, upload.array("fichiers"), createTache);
+router.post("/create-tache/:projectId", verifyToken, upload.array("fichiers"), createTache);
 router.get("/get-taches/:facilityId", verifyToken,getTasks);
 router.delete("/delete-tache/:id", verifyToken, deleteTask);
 router.get("/get-tache/:id", verifyToken ,getTask);
