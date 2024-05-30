@@ -4,6 +4,7 @@ const Subject = require("../../models/Subject.js");
 const Lesson = require("../../models/Lesson.js");
 const fs = require('fs');
 const path = require('path');
+const { query } = require("express");
 
 
 
@@ -33,13 +34,15 @@ catch (error) {
 }
 }
 exports.deletefileByfilename = async (req, res) => {
-    const { lessonId, filename } = req.body;
-    const filePath = path.join(__dirname, '../../../uploads/', filename);
+    const { lessonID, filename } = req.query;
+    if(filename == null) return res.status(404).send('File not found');
+    const filePath = path.join(__dirname, '../../../../uploads/', filename);
   
     try {
       // Check if the file exists
       fs.access(filePath, fs.constants.F_OK, async (err) => {
         if (err) {
+
           return res.status(404).send('File not found');
         }
   
@@ -50,8 +53,9 @@ exports.deletefileByfilename = async (req, res) => {
           }
   
           // Remove the filename from the lesson's studyMaterials array
-          const lesson = await Lesson.findById(lessonId);
+          const lesson = await Lesson.findById(lessonID);
           if (!lesson) {
+            
             return res.status(404).send('Lesson not found');
           }
   // remove the filename from the lesson's studyMaterials array
@@ -60,11 +64,11 @@ exports.deletefileByfilename = async (req, res) => {
           await lesson.save();
 
   
-          res.status(200).send('File deleted and lesson updated');
+          return res.status(200).send('File deleted and lesson updated');
         });
       });
     } catch (error) {
       console.error(error);
-      res.status(500).send('Server error');
+      return res.status(500).send('Server error');
     }
   };
