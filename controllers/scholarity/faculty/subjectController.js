@@ -522,7 +522,8 @@ async getSubjectTypesByClassAndInstructor(req, res) {
         const types = await SubjectType.find({ 
           subject: subject._id,
           profs: instructorId
-        });
+        }).populate('subject'); 
+
         subjectTypes.push(...types);
       }
     }
@@ -533,5 +534,6 @@ async getSubjectTypesByClassAndInstructor(req, res) {
     res.status(500).json({ message: 'Internal Server Error' });
   }
 }
+
 
 };

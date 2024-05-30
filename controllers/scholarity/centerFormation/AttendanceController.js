@@ -128,4 +128,19 @@ module.exports = {
       res.status(500).json({ message: 'Internal server error', error: error.message });
     }
   },
+
+  async  getAttendanceByClasse(req, res) {
+    const { classId } = req.params;
+    try {
+      const attendances = await Attendance.find({ classId })
+        .populate('instructor')
+        .populate('classeId')
+        .populate('subjectId')
+        .populate('students.student');
+      res.status(200).json(attendances);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+    }
+  }
+  
 };
