@@ -176,7 +176,7 @@ exports.getTasks = async (req, res) => {
   try {
     const facilityId = req.params.facilityId ;
     const user = await User.findById(req.user._id);
-
+    
     if (!user || !user.role) {
       return res.status(404).json({
         message: "Utilisateur non trouvé ou rôle non défini",
@@ -221,6 +221,52 @@ exports.getTasks = async (req, res) => {
     res.status(500).send(error);
   }
 };
+exports.getAllTasksByProjectID = async (req, res) => {
+  try {
+
+    const projectId = req.params.projectId;
+    const user = await User.findById(req.user._id);
+    
+    if (!user || !user.role) {
+      return res.status(404).json({
+        message: "Utilisateur non trouvé ou rôle non défini",
+      });
+    }
+
+    let project;
+    if (user.role === "company-admin") {
+      project = await GestionProjet.findOne({ _id: projectId }).populate("tachesId");
+      if (!project) {
+        return res.status(404).json({
+          message: "Projet non trouvé",
+        });
+      }
+    } else if (user.role === "admin" || user.role === "editor") {
+      project = await GestionProjet.findOne({ _id: projectId, collaborateursEmail: user.email }).populate("tachesId");
+      if (!project) {
+        return res.status(404).json({
+          message: "Projet non trouvé ou accès non autorisé",
+        });
+      }
+    } else {
+      return res.status(403).json({
+        message: "Accès non autorisé pour ce rôle",
+      });
+    }
+
+    const tasks = project.tachesId;
+    if (!tasks.length) {
+      return res.status(404).json({
+        message: "Aucune tâche trouvée pour ce projet",
+      });
+    }
+
+    res.status(200).json(tasks);
+  } catch (error) {
+    res.status(500).send(error);
+  }
+};
+
 
 
 
