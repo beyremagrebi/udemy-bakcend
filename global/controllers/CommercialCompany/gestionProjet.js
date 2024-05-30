@@ -41,9 +41,9 @@ exports.createProject = async (req, res)=>{
 exports.getTasksByProjectID = async (req, res) => {
   try {
     const { projectID } = req.params;
-
-    // Find the project by its ID and populate the tachesId field with the associated tasks
+   
     const project = await GestionProjet.findById(projectID).populate('tachesId');
+    console.log(project);
 
     if (!project) {
       return res.status(404).json({ message: "Project not found" });
@@ -51,7 +51,7 @@ exports.getTasksByProjectID = async (req, res) => {
 
     // Extract the tasks from the populated project
     const tasks = project.tachesId;
-
+      console.log(tasks) ;
     // Return the tasks
     res.status(200).json(tasks);
   } catch (err) {
