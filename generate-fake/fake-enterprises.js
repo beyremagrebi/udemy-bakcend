@@ -4,11 +4,11 @@ const path = require('path');
 const { faker } = require("@faker-js/faker");
 require("dotenv").config();
 
-const Enterprise = require("../models/Enterprise.js");
-const User = require("../models/User.js");
+const Enterprise = require("../global/models/Enterprise.js");
+const User = require("../global/models/User.js");
 const { generateRandomUsers } = require("./fake-users.js");
 const { generateRandomInvoicesConfig } = require('../generate-fake/fake-invoices-config.js');
-const InvoicesConfig = require('../models/InvoicesConfig.js');
+const InvoicesConfig = require('../global/models/InvoicesConfig.js');
 
 
 /**

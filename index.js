@@ -6,85 +6,85 @@ const morgan = require("morgan");
 const swaggerUi = require("swagger-ui-express");
 const path = require("path");
 require("dotenv").config();
-const entrepriseRoutes = require("./routes/enterpriseRoutes.js");
-const authRoutes = require("./routes/authRoutes.js");
+const entrepriseRoutes = require("./global/routes/enterpriseRoutes.js");
+const authRoutes = require("./global/routes/authRoutes.js");
 const swaggerDocument = require("./swagger.json");
-const userRoutes = require("./routes/userRoutes");
+const userRoutes = require("./global/routes/userRoutes");
 
-const salleRoute = require("./routes/salleRoute");
-const departementRoute = require("./routes/derparmentRoutes");
-const postRoutes = require("./routes/postRoutes");
+const salleRoute = require("./global/routes/salleRoute");
+const departementRoute = require("./global/routes/derparmentRoutes");
+const postRoutes = require("./global/routes/postRoutes");
 
-const classeRoutes = require("./routes/classeRoutes.js");
-const subjectRoutes = require("./routes/subjectRoutes.js");
-const chatRoutes = require("./routes/chatRoutes");
-const messageRoutes = require("./routes/messageRoutes");
+const classeRoutes = require("./global/routes/classeRoutes.js");
+const subjectRoutes = require("./global/routes/subjectRoutes.js");
+const chatRoutes = require("./global/routes/chatRoutes");
+const messageRoutes = require("./global/routes/messageRoutes");
 
-const specialityRoutes = require("./routes/specialityRoutes");
-const levelRoutes = require("./routes/levelRoutes");
-const moduleRoutes = require("./routes/moduleRoutes");
+const specialityRoutes = require("./global/routes/specialityRoutes");
+const levelRoutes = require("./global/routes/levelRoutes");
+const moduleRoutes = require("./global/routes/moduleRoutes");
 
-const validatorRoutes = require("./routes/validatorRoutes");
-const devisRoutes = require("./routes/devisRoutes.js");
-const invoicesConfigRoutes = require("./routes/invoicesConfigRoutes");
-const invoicesRoutes = require("./routes/invoicesRoutes");
-const notifRoutes = require("./routes/notifRoutes");
+const validatorRoutes = require("./global/routes/validatorRoutes");
+const devisRoutes = require("./global/routes/devisRoutes.js");
+const invoicesConfigRoutes = require("./global/routes/invoicesConfigRoutes");
+const invoicesRoutes = require("./global/routes/invoicesRoutes");
+const notifRoutes = require("./global/routes/notifRoutes");
 
-const facilityRoute = require("./routes/facilityRoutes");
-const lessonRoute = require("./routes/scholarity/faculty/lessonRoutes.js");
-const domaineRoute = require("./routes/domaineRoutes");
-const semesterRoutes = require("./routes/semesterRoutes");
-const licenceRoutes = require("./routes/licenceRoutes");
-const plainRoutes = require("./routes/planRoutes");
-const periodRoutes = require("./routes/periodRoutes.js");
-const planingRoutes = require("./routes/planing/planingRoutes.js");
-const planingSettingRoutes = require("./routes/planing/planingSettingRoutes.js");
-const sessionRoutes = require("./routes/planing/sessionRoutes.js");
-
-
-const scholarityConfigRoutes = require("./routes/scholarity/scholarityConfigRoutes.js");
-const domainFacultyRoutes = require("./routes/scholarity/faculty/domaineRoutes.js");
-const formationFacultyRoutes = require("./routes/scholarity/faculty/formationRoutes.js");
-const filiereFacultyRoutes = require("./routes/scholarity/faculty/filiereRoutes.js");
-const parcoursFacultyRoutes = require("./routes/scholarity/faculty/parcoursRoutes.js");
-const niveauFacultyRoutes = require("./routes/scholarity/faculty/niveauRoutes.js");
-const specialiteFacultyRoutes = require("./routes/scholarity/faculty/specialityRoutes.js");
-const troncFacultyRoutes = require("./routes/scholarity/faculty/troncRoutes.js");
-const departementFacultyRoutes = require("./routes/scholarity/faculty/departementRoutes.js");
-const sousPeriodeFacultyRoutes = require("./routes/scholarity/faculty/sousPeriodeRoutes.js");
-const moduleFacultyRoutes = require("./routes/scholarity/faculty/moduleRoutes.js");
-const subjectFacultyRoutes = require("./routes/scholarity/faculty/subjectRoutes.js");
-const periodFacultyRoutes = require("./routes/scholarity/faculty/periodeRoutes.js");
-const classeFacultyRoutes = require("./routes/scholarity/faculty/classeRoutes.js");
-const typeSalleFacultyRoutes = require("./routes/scholarity/faculty/typeSalleRoutes.js");
-const blocFacultyRoutes = require("./routes/scholarity/faculty/blocRoutes.js");
-const salleFacultyRoutes = require("./routes/scholarity/faculty/salleRoutes.js");
-const sessionFacultyRoutes = require("./routes/scholarity/faculty/emploie/sessionRoutes.js");
-const timeTableRoutes = require("./routes/scholarity/faculty/emploie/timeTableSettingsRoutes.js");
-const studyMaterialRoutes = require("./routes/studyMaterialRoutes.js")
-const attendanceFacultyRoutes = require('./routes/scholarity/faculty/attendanceRoutes.js');
+const facilityRoute = require("./global/routes/facilityRoutes");
+const lessonRoute = require("./faculty/routes/lessonRoutes.js");
+const domaineRoute = require("./global/routes/domaineRoutes");
+const semesterRoutes = require("./global/routes/semesterRoutes");
+const licenceRoutes = require("./global/routes/licenceRoutes");
+const plainRoutes = require("./global/routes/planRoutes");
+const periodRoutes = require("./global/routes/periodRoutes.js");
+const planingRoutes = require("./global/routes/planing/planingRoutes.js");
+const planingSettingRoutes = require("./global/routes/planing/planingSettingRoutes.js");
+const sessionRoutes = require("./global/routes/planing/sessionRoutes.js");
 
 
+const scholarityConfigRoutes = require("./global/routes/scholarity/scholarityConfigRoutes.js");
+const domainFacultyRoutes = require("./faculty/routes/domaineRoutes.js");
+const formationFacultyRoutes = require("./faculty/routes/formationRoutes.js");
+const filiereFacultyRoutes = require("./faculty/routes/filiereRoutes.js");
+const parcoursFacultyRoutes = require("./faculty/routes/parcoursRoutes.js");
+const niveauFacultyRoutes = require("./faculty/routes/niveauRoutes.js");
+const specialiteFacultyRoutes = require("./faculty/routes/specialityRoutes.js");
+const troncFacultyRoutes = require("./faculty/routes/troncRoutes.js");
+const departementFacultyRoutes = require("./faculty/routes/departementRoutes.js");
+const sousPeriodeFacultyRoutes = require("./faculty/routes/sousPeriodeRoutes.js");
+const moduleFacultyRoutes = require("./faculty/routes/moduleRoutes.js");
+const subjectFacultyRoutes = require("./faculty/routes/subjectRoutes.js");
+const periodFacultyRoutes = require("./faculty/routes/periodeRoutes.js");
+const classeFacultyRoutes = require("./faculty/routes/classeRoutes.js");
+const typeSalleFacultyRoutes = require("./faculty/routes/typeSalleRoutes.js");
+const blocFacultyRoutes = require("./faculty/routes/blocRoutes.js");
+const salleFacultyRoutes = require("./faculty/routes/salleRoutes.js");
+const sessionFacultyRoutes = require("./faculty/routes/emploie/sessionRoutes.js");
+const timeTableRoutes = require("./faculty/routes/emploie/timeTableSettingsRoutes.js");
+const studyMaterialRoutes = require("./global/routes/studyMaterialRoutes.js")
+const attendanceFacultyRoutes = require('./faculty/routes/attendanceRoutes.js');
 
 
-const filesRoutes = require("./routes/filesRoutes.js");
+
+
+const filesRoutes = require("./global/routes/filesRoutes.js");
 
 //const eventsRoutes = require("./routes/Events/eventsRouter.js");
-const demandeRoutes = require("./routes/demandeDocumentRoutes.js");
-const eventRoutes = require("./routes/demandeEventRoutes.js");
-const kpicompanyRoutes = require ("./routes/KpiCompanyRoutes.js")
+const demandeRoutes = require("./global/routes/demandeDocumentRoutes.js");
+const eventRoutes = require("./global/routes/demandeEventRoutes.js");
+const kpicompanyRoutes = require ("./global/routes/KpiCompanyRoutes.js")
 
-const financierRoutes = require("./routes/financierRoutes.js");
-const kpiRoutes = require("./routes/kpiRoutes.js")
+const financierRoutes = require("./global/routes/financierRoutes.js");
+const kpiRoutes = require("./global/routes/kpiRoutes.js")
 
-const tacheRoutes = require("./routes/CommercialCompany/tacheRoutes.js");
-const gestionProjetRoutes = require("./routes/CommercialCompany/gestionProjetRoutes.js");
+const tacheRoutes = require("./global/routes/CommercialCompany/tacheRoutes.js");
+const gestionProjetRoutes = require("./global/routes/CommercialCompany/gestionProjetRoutes.js");
 
 
-const subjectCenterRoutes = require("./routes/scholarity/centerFormation/subjectRoutes.js");
-const classeTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/classeRoutes.js");
-const lessonTrainingCompanyRoutes = require("./routes/scholarity/centerFormation/lessonRoutes.js");
-const attendanceTrainingCompanyRoutes = require('./routes/scholarity/centerFormation/attendanceRoutes.js');
+const subjectCenterRoutes = require("./training-center/routes/subjectRoutes.js");
+const classeTrainingCompanyRoutes = require("./training-center/routes/classeRoutes.js");
+const lessonTrainingCompanyRoutes = require("./training-center/routes/lessonRoutes.js");
+const attendanceTrainingCompanyRoutes = require('./training-center/routes/attendanceRoutes.js');
 
 const app = express();
 
@@ -209,10 +209,10 @@ app.use(demandeRoutes); //------------------------------------------------------
 
 app.use(eventRoutes);//------------------- EVENTS ROUTES
 
-app.use('/documents', require("./routes/userDocumentRoutes"));
-app.use('/assignments', require("./routes/assignmentRoutes"));
-app.use("/statistics", require("./routes/statisticsRoutes"));
-app.use("/mobile", require("./routes/mobile-routes.js"));
+app.use('/documents', require("./global/routes/userDocumentRoutes"));
+app.use('/assignments', require("./global/routes/assignmentRoutes"));
+app.use("/statistics", require("./global/routes/statisticsRoutes"));
+app.use("/mobile", require("./global/routes/mobile-routes.js"));
 
 app.use(kpicompanyRoutes) ; //-----------------------------------------------------------//
 app.use(tacheRoutes) ;

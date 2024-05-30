@@ -3,8 +3,8 @@ const mongoose = require('mongoose');
 const { faker } = require("@faker-js/faker");
 require("dotenv").config();
 
-const InvoicesConfig = require('../models/InvoicesConfig');
-const Enterprise = require('../models/Enterprise');
+const InvoicesConfig = require('../global/models/InvoicesConfig');
+const Enterprise = require('../global/models/Enterprise');
 
 const generateRandomInvoicesConfig = async (enterpriseId, fileWrite) => {
   

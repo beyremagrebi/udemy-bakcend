@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const UserRefreshToken = require('../models/UserRefreshToken');
+const UserRefreshToken = require('../global/models/UserRefreshToken');
 
 const generateTokens = async (user) => {
     try {

@@ -2,9 +2,9 @@ const fs = require("fs");
 const { faker } = require("@faker-js/faker");
 require("dotenv").config();
 
-const User = require("../models/User.js");
-const Facility = require("../models/Facility.js");
-const generateHashedPassword = require("../utils/generatePassword.js");
+const User = require("../global/models/User.js");
+const Facility = require("../global/models/Facility.js");
+const generateHashedPassword = require("../../utils/generatePassword.js");
 
 
 /**

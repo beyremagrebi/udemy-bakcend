@@ -1,0 +1,179 @@
+const Subject = require("../models/Subject");
+const User = require("../../global/models/User");
+const { CenterFormationConfig } = require('../../global/models/ScholarityConfig.js');
+const Classe = require("../models/Classe.js");
+
+module.exports = {
+  async createSubject(req, res) {
+    const { name, instructors } = req.body;
+    try {
+      const user = req.user;
+      let scholarityConfigId;
+
+      if (user) {
+        if (!req.query.scholarityConfigId) {
+          return res.status(400).json({ message: 'scholarityConfigId is required' });
+        }
+        scholarityConfigId = req.query.scholarityConfigId;
+
+        if (!name) {
+          return res.status(400).json({ message: 'Name is required' });
+        }
+
+        // Check if the subject name already exists
+        const existingSubject = await Subject.findOne({ name, scholarityConfigId });
+        if (existingSubject) {
+          return res.status(400).json({ message: `Le nom de la matière"${name}" existe déjà, merci de saisir un autre nom !` });
+        }
+
+        const newSubject = new Subject({
+          name,
+          instructors,
+          scholarityConfigId
+        });
+
+        const savedSubject = await newSubject.save();
+        const config = await CenterFormationConfig.findById(req.query.scholarityConfigId);
+        config.subjects.push(savedSubject._id);
+        await config.save();
+
+        return res.status(200).json({ message: 'Matière ajoutée avec succès', savedSubject });
+      } else {
+        return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
+      }
+    } catch (error) {
+      res.status(500).json(error.message);
+    }
+  },
+
+  async getOneSubject(req, res) {
+    const { subjectId } = req.params;
+    try {
+      const subject = await Subject.findById(subjectId).populate('instructors');
+      if (!subject) return res.status(404).json({ message: 'Matière non trouvée' });
+      res.status(200).json(subject);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
+
+  async getAllSubjects(req, res) {
+    const { scholarityConfigId } = req.params;
+    try {
+      const subjects = await Subject.find({ scholarityConfigId }).populate('instructors');
+      res.status(200).json(subjects);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
+
+  async updateSubject(req, res) {
+    const { id } = req.params;
+    try {
+      if (!req.body.name) {
+        return res.status(400).json({ message: "Name is required" });
+      }
+
+      const subject = await Subject.findById(id);
+      if (!subject) {
+        return res.status(404).json({ message: "Matière non trouvée" });
+      }
+      //if the subject scholarityConfigId is not present in one of the user.ownedfacilities return an error
+      const config = await CenterFormationConfig.findById(subject.scholarityConfigId);
+      if (!config) {
+        return res.status(404).json({ message: "ScholarityConfig not found" });
+      }
+
+      // Check if the new name already exists in the same scholarityConfigId, excluding the current subject
+      const existingSubject = await Subject.findOne({ name: req.body.name, scholarityConfigId: subject.scholarityConfigId, _id: { $ne: id } });
+      if (existingSubject) {
+        return res.status(400).json({ message: `Le nom de la matière "${req.body.name}" existe déjà, merci de saisir un autre nom !` });
+      }
+
+      subject.name = req.body.name;
+      subject.instructors = req.body.instructors || subject.instructors;
+      await subject.save();
+
+      return res.status(200).json(subject);
+    } catch (error) {
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+
+  async deleteSubject(req, res) {
+    const { id } = req.params;
+    try {
+      const subject = await Subject.findById(id);
+      if (!subject) {
+        return res.status(404).json({ message: "Matière non trouvée" });
+      }
+
+      await subject.deleteOne();
+
+      // Finding the associated UniversityScholarityConfig by its ID
+      const config = await CenterFormationConfig.findById(subject.scholarityConfigId);
+      if (!config) {
+        return res.status(404).json({ message: "ScholarityConfig not found" });
+      }
+
+      config.subjects.pull(subject._id);
+      await config.save();
+
+      res.status(200).json({ message: "Matière supprimée avec succès" });
+    } catch (error) {
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+ 
+  async getInstructorsBySubject(req, res) {
+    const { subjectId } = req.params;
+    try {
+      const subject = await Subject.findById(subjectId).populate('instructors');
+      if (!subject) return res.status(404).json({ message: 'Matière non trouvée' });
+      res.status(200).json(subject.instructors);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
+
+  async getSubjectsByClasse(req, res) {
+    const { classId } = req.params;
+    try {
+      const classe = await Classe.findById(classId).populate('subjects_instructors.subject');
+      if (!classe) {
+        return res.status(404).json({ message: 'Classe non trouvée' });
+      }
+      const subjects = classe.subjects_instructors.map(item => item.subject);
+      res.status(200).json(subjects);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error'});
+    }
+  },
+
+  async  getSubjectsByInstructor(req, res) {
+    const { instructorId } = req.params;
+    try {
+      const subjects = await Subject.find({ instructors: instructorId }).populate('instructors');
+      res.status(200).json(subjects);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
+  
+  async getSubjectsByClasseAndInstructor(req, res) {
+    const { classId, instructorId } = req.params;
+    try {
+      const classe = await Classe.findById(classId).populate('subjects_instructors.subject');
+      if (!classe) {
+        return res.status(404).json({ message: 'Classe not found' });
+      }
+      const subjects = classe.subjects_instructors
+        .filter(item => String(item.instructor) === instructorId)
+        .map(item => item.subject);
+      res.status(200).json(subjects);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error'});
+    }
+  }
+  
+};

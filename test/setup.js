@@ -1,16 +1,16 @@
 
 const mongoose = require('mongoose');
-const Period = require('../models/Period');
-const Level = require('../models/Level');
-const Facility = require('../models/Facility');
-const Speciality = require('../models/Speciality');
-const Classe = require('../models/Classe');
-const Subject = require('../models/Subject');
-const _Module = require('../models/_Module');
-const Semester = require('../models/Semester');
-const Departement = require('../models/Departement');
-const Planing = require("../models/planing/Planing");
-const Session = require("../models/planing/Session");
+const Period = require('../global/models/Period');
+const Level = require('../global/models/Level');
+const Facility = require('../global/models/Facility');
+const Speciality = require('../global/models/Speciality');
+const Classe = require('../global/models/Classe');
+const Subject = require('../global/models/Subject');
+const _Module = require('../global/models/_Module');
+const Semester = require('../global/models/Semester');
+const Departement = require('../global/models/Departement');
+const Planing = require("../global/models/planing/Planing");
+const Session = require("../global/models/planing/Session");
 
 // Connect to the actual application database in a testing environment
 beforeAll(async () => {

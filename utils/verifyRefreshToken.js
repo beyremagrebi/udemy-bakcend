@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const UserRefreshToken = require('../models/UserRefreshToken');
+const UserRefreshToken = require('../global/models/UserRefreshToken');
 
 const verifyRefreshToken = (refreshToken) => {
     const privateKey = process.env.JWT_REFRESH_KEY;

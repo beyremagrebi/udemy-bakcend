@@ -32,7 +32,6 @@ const sendNotificationToUser = async(
                     sound: "default",
                     status: "done",
                     screen: screen,
-                    image: image,
                     createdAt: new Date().toISOString(),
                     userImage: userImage,
                 },

@@ -1,7 +1,7 @@
 const mongoose = require ('mongoose')
 const moment = require ('moment')
-const Facture = require ('../models/Facture')
-const Financier = require ('../models/Financier')
+const Facture = require ('../global/models/Facture')
+const Financier = require ('../global/models/Financier')
 
 exports.calculeGainCompanyadminYearly = async (userId) => {
     try {

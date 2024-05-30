@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const { faker } = require("@faker-js/faker");
 require("dotenv").config();
 
-const Subject = require("../models/Subject.js");
+const Subject = require("../global/models/Subject.js");
 
 mongoose
   .connect(process.env.DATA_BASE_URL)

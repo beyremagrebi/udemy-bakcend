@@ -1,0 +1,151 @@
+const Attendance = require("../models/Attendance");
+const { UniversityScholarityConfig } = require('../../global/models/ScholarityConfig');
+
+module.exports = {
+  async createAttendance(req, res) {
+    const { classeId, subjectId, sessionDate, startDate, endDate, students } = req.body;
+    try {
+      const user = req.user;
+      if (!user) {
+        return res.status(400).json({ message: 'Unauthorized action' });
+      }
+
+      const scholarityConfigId = req.query.scholarityConfigId;
+      if (!scholarityConfigId) {
+        return res.status(400).json({ message: 'scholarityConfigId is required' });
+      }
+
+      const attendance = new Attendance({
+        instructor: user._id,
+        classeId,
+        subjectId,
+        sessionDate,
+        startDate,
+        endDate,
+        students,
+        scholarityConfigId,
+      });
+
+      const savedAttendance = await attendance.save();
+      const config = await UniversityScholarityConfig.findById(scholarityConfigId);
+      config.attendances.push(savedAttendance._id);
+      await config.save();
+
+      return res.status(200).json({ message: 'Attendance recorded successfully', savedAttendance });
+    } catch (error) {
+      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+    }
+  },
+
+  async getAttendance(req, res) {
+    const { attendanceId } = req.params;
+    try {
+      const attendance = await Attendance.findById(attendanceId)
+        .populate('instructor')
+        .populate('classeId')
+        .populate('subjectId')
+        .populate('students.student');
+      if (!attendance) {
+        return res.status(404).json({ message: 'Attendance record not found' });
+      }
+      res.status(200).json(attendance);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+    }
+  },
+
+  async getAllAttendances(req, res) {
+    const { scholarityConfigId } = req.params;
+    try {
+      const attendances = await Attendance.find({ scholarityConfigId })
+        .populate('instructor')
+        .populate('classeId')
+        .populate({
+          path: 'subjectId',
+          populate: { path: 'subject' } 
+        })
+        .populate('students.student');
+      res.status(200).json(attendances);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+    }
+  },
+
+  async updateAttendance(req, res) {
+    const { attendanceId } = req.params;
+    const { classeId, subjectId, sessionDate, startDate, endDate, students } = req.body;
+    try {
+      const attendance = await Attendance.findById(attendanceId);
+      if (!attendance) {
+        return res.status(404).json({ message: 'Attendance record not found' });
+      }
+
+      attendance.classeId = classeId || attendance.classeId;
+      attendance.subjectId = subjectId || attendance.subjectId;
+      attendance.sessionDate = sessionDate || attendance.sessionDate;
+      attendance.startDate = startDate || attendance.startDate;
+      attendance.endDate = endDate || attendance.endDate;
+      attendance.students = students || attendance.students;
+
+      const updatedAttendance = await attendance.save();
+      res.status(200).json({ message: 'Attendance updated successfully', updatedAttendance });
+    } catch (error) {
+      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+    }
+  },
+
+  async deleteAttendance(req, res) {
+    const { attendanceId } = req.params;
+    try {
+      const attendance = await Attendance.findById(attendanceId);
+      if (!attendance) {
+        return res.status(404).json({ message: 'Attendance record not found' });
+      }
+
+      await attendance.deleteOne();
+
+      const config = await UniversityScholarityConfig.findById(attendance.scholarityConfigId);
+      if (!config) {
+        return res.status(404).json({ message: 'ScholarityConfig not found' });
+      }
+
+      config.attendances.pull(attendance._id);
+      await config.save();
+
+      res.status(200).json({ message: 'Attendance record deleted successfully' });
+    } catch (error) {
+      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+    }
+  },
+
+  async getStudentsByAttendance(req, res) {
+    const { attendanceId } = req.params;
+    try {
+      const attendance = await Attendance.findById(attendanceId).populate('students.student');
+      if (!attendance) {
+        return res.status(404).json({ message: 'Attendance record not found' });
+      }
+      res.status(200).json(attendance.students);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error', error: error.message });
+    }
+  },
+
+  async getAttendanceByClasse(req, res) {
+    const { classId } = req.params;
+    try {
+      const attendances = await Attendance.find({ classId })
+        .populate('instructor')
+        .populate('classeId')
+        .populate({
+          path: 'subjectId',
+          populate: { path: 'subject' } 
+        })
+        .populate('students.student');
+      res.status(200).json(attendances);
+    } catch (error) {
+      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+    }
+  }
+  
+};
