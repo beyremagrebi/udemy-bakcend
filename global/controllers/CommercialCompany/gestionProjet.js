@@ -1,6 +1,6 @@
 const { default: mongoose } = require("mongoose");
 const GestionProjet = require("../../models/CommercialCompany/GestionProjet");
-
+const Tache = require ("../../models/CommercialCompany/Tache")
 exports.createProject = async (req, res)=>{
     try{
         const data = req.body;
@@ -38,6 +38,26 @@ exports.createProject = async (req, res)=>{
         })
     }
 }
+exports.getTasksByProjectID = async (req, res) => {
+  try {
+    const { projectID } = req.params;
+
+    // Find the project by its ID and populate the tachesId field with the associated tasks
+    const project = await GestionProjet.findById(projectID).populate('tachesId');
+
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    // Extract the tasks from the populated project
+    const tasks = project.tachesId;
+
+    // Return the tasks
+    res.status(200).json(tasks);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
 
 exports.updateProject = async (req, res)=>{
     try{
