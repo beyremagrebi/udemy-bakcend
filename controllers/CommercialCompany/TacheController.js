@@ -5,8 +5,10 @@ const moment = require("moment");
 
 const { default: mongoose } = require("mongoose");
 const Tache = require("../../models/CommercialCompany/Tache");
+const gestionProjet = require ("../../models/CommercialCompany/GestionProjet")
 
-const User = require("../../models/User")
+const User = require("../../models/User");
+const GestionProjet = require("../../models/CommercialCompany/GestionProjet");
 // Create a nodemailer transporter to send emails.
 const transporter = nodemailer.createTransport({
   host: "smtp.proservices-training-company.com",
@@ -75,16 +77,18 @@ cron.schedule("* * * * * *", async () => {
 
 exports.createTache = async (req, res) => {
   try {
+    
     const data = req.body;
     const user = await User.findById(req.user._id);
-
+    const { projectId } = req.params;
+     console.log(projectId)
     if (!user || !user.role) {
       return res.status(404).json({
         message: "Utilisateur non trouvé ou rôle non défini",
       });
     }
 
-    let arrayObservateur = new Set(data.observateurs.split(","));
+    let arrayObservateur = new Set(data.observateurs ? data.observateurs.split(",") : []);
 
     if (user.role === "company-admin") {
       arrayObservateur.add(user.email);
@@ -106,7 +110,7 @@ exports.createTache = async (req, res) => {
     }
 
     data.creerPar = req.user._id;
-
+    data.projectId = projectId;
     let Taches = new Tache(data);
 
     if (data.nom.length < 2) {
@@ -135,23 +139,23 @@ exports.createTache = async (req, res) => {
     } else if (typeof data.rappel === "string") {
       Taches.rappel = data.rappel.split(",");
     }
-
+     console.log(Taches)
     const savedTask = await Taches.save();
     if (!savedTask) {
       return res.status(400).send({ message: "Task not added" });
     }
+    
 
-    // // Find the corresponding project and update tachesId field
-    // const project = await GestionProjet.findOneAndUpdate(
-    //   { nom: nomProjet },
-    //   { $push: { tachesId: savedTask._id } },
-    //   { new: true, useFindAndModify: false }
-    // );
+    // Update the project's tachesId array
+    const project = await GestionProjet.findByIdAndUpdate(
+      projectId,
+      { $push: { tachesId: savedTask._id } },
+      { new: true, useFindAndModify: false }
+    );
 
-    // if (!project) {
-    //   return res.status(404).send({ message: 'Project not found' });
-    // }
-
+    if (!project) {
+      return res.status(404).send({ message: 'Project not found' });
+    }
 
     Taches.observateurs.forEach((observateur) => {
       sendEmail(

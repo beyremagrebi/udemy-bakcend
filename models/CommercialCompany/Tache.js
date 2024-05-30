@@ -49,8 +49,16 @@ const taskSchema = new mongoose.Schema(
     creerPar:{
       type : mongoose.Types.ObjectId,
       ref: "User",
-    }
+    },
+
+    projectId: { 
+      type: mongoose.Types.ObjectId,
+      ref: "GestionProjet",
+      required: true,
+    }, 
   },
+  
+
 
   { timestamps: true }
 );
