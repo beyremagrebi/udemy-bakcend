@@ -22,13 +22,13 @@ module.exports = async (req, res) => {
     const id = req.params.id;
     const enterprise = await Enterprise.findById(id);
 
-    if ( !mongoose.isValidObjectId(id) || !enterprise) {
+    if (!mongoose.isValidObjectId(id) || !enterprise) {
       // if the sent id is not valid or if it does not exist in our documents of entreprises...
       return res.status(400).json({ message: "invalid enterprise id" });
     }
 
     // delete the enterprise users...
-    [enterprise.enterpriseAdmin, ...enterprise.users].forEach( async (userId) => {
+    [enterprise.enterpriseAdmin, ...enterprise.users].forEach(async (userId) => {
       try {
         await deletedUserFunction(userId.toString());
       } catch (error) {
@@ -37,12 +37,12 @@ module.exports = async (req, res) => {
     });
 
     // delete the enterprise facilities...
-    enterprise.facilities.forEach( async (facilityId) => {
+    enterprise.facilities.forEach(async (facilityId) => {
       try {
         // todo delete also the invoices config related to that facility...
         const facility = await Facility.findById(facilityId);
         const invoicesConfig = await InvoicesConfig.findById(facility.invoicesConfigId);
-        
+
         facility.deleteOne();
         invoicesConfig.deleteOne();
       } catch (error) {
@@ -62,17 +62,17 @@ module.exports = async (req, res) => {
     });
 
     await enterprise.deleteOne();
-    
+
     // delete the enterprise files in uploads...
     const delEntFiles = (req.query.withFiles && req.query.withFiles === "false") ? false : true;
     if (delEntFiles) {
       const entFilePaths = [enterprise.logoUrl, ...enterprise.files].map(filename => path.resolve("uploads", filename));
       deleteFiles(entFilePaths);
     }
-    
+
     // cache sync ...
-    cacheUpdate("DELETE", [{ key: enterprise.email}, { key: enterprise.serialNumber}, {key: enterprise.name.toLowerCase()}]);
-  
+    cacheUpdate("DELETE", [{ key: enterprise.email.toLowerCase() }, { key: enterprise.serialNumber }, { key: enterprise.name.toLowerCase() }]);
+
     return res.status(201).json({ message: `enterprise with id ${id} deleted successfully` });
 
   } catch (error) {
