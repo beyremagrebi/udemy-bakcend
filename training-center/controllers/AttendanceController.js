@@ -129,25 +129,49 @@ module.exports = {
     }
   },
 
-  async  getAttendanceByClasse(req, res) {
-    const { classId } = req.params;
+  async getAttendanceByClasse(req, res) {
+    const { classId, userId } = req.params;
+
     try {
-      // Find all attendance records related to the given classId
-      const attendances = await Attendance.find({ classeId: classId })
-        .populate('instructor')
-        .populate('classeId')
-        .populate('subjectId')
-        .populate('students.student');
-        
-      if (!attendances) {
-        return res.status(404).json({ message: 'No attendances found for this class' });
+      const user = await User.findById(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
       }
-  
+
+      let attendances;
+
+      if (user.role === 'instructor') {
+        attendances = await Attendance.find({ classeId: classId, instructor: user._id })
+          .populate('instructor')
+          .populate('classeId')
+          .populate('subjectId')
+          .populate('students.student');
+          
+      } else if (user.role === 'student') {
+        attendances = await Attendance.find({ classeId: classId, 'students.student': user._id })
+          .populate('instructor')
+          .populate('classeId')
+          .populate('subjectId')
+          .populate('students.student');
+
+        // Filter the students array to only include the specific student
+        attendances = attendances.map(attendance => {
+          attendance.students = attendance.students.filter(s => s.student._id.equals(user._id));
+          return attendance;
+        });
+      } else {
+        // If the user's role is neither instructor nor student, return all attendances for the class
+        attendances = await Attendance.find({ classeId: classId })
+          .populate('instructor')
+          .populate('classeId')
+          .populate('subjectId')
+          .populate('students.student');
+      }
+
+      
       res.status(200).json(attendances);
     } catch (error) {
       res.status(500).json({ message: 'Internal Server Error', error: error.message });
     }
   }
-  
-  
 };
