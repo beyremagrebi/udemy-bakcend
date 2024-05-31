@@ -78,7 +78,7 @@ exports.addResponsable = async (req, res) => {
     }
 
     // Check if email already exists
-    if (cacheHas(email)) {
+    if (cacheHas(email.toLowerCase())) {
       const response = { message: "dublicate inputs" };
       if (cacheHas(email)) response["email"] = email;
       deleteFiles(filesPaths);
@@ -152,7 +152,7 @@ exports.addResponsable = async (req, res) => {
       return res.status(400).json({ message: "Invalid coporation" });
     }
     const savedResponsable = await newResponsable.save();
-    cacheUpdate("ADD", [{ key: savedResponsable.email }]);
+    cacheUpdate("ADD", [{ key: savedResponsable.email.toLowerCase() }]);
 
     // Send email to the responsible user
     const transporter = nodemailer.createTransport({
@@ -184,7 +184,7 @@ exports.addResponsable = async (req, res) => {
     if (responsableType === "B2C" || responsableType === "B2B") {
       const students = JSON.parse(req.body.students);
       if (!students || students.length === 0) {
-        cacheUpdate("DELETE", [{ key: savedResponsable.email }]);
+        cacheUpdate("DELETE", [{ key: savedResponsable.email.toLowerCase() }]);
         await savedResponsable.deleteOne();
         deleteFiles(filesPaths);
         return res.status(400).json({ message: "no students provided" });
@@ -252,7 +252,7 @@ exports.addResponsable = async (req, res) => {
             savedResponsable && (await savedResponsable.deleteOne());
             await User.deleteOne(student);
           }
-          cacheUpdate("DELETE", [{ key: savedResponsable.email }]);
+          cacheUpdate("DELETE", [{ key: savedResponsable.email.toLowerCase() }]);
           deleteFiles(filesPaths);
           return res.status(400).json({
             message: `Emails already used: ${existingEmails.join(", ")}`,
@@ -265,7 +265,7 @@ exports.addResponsable = async (req, res) => {
               await generatePasswordHashed(8, 50);
             user.password = hashedPassword;
             user.plainPassword = plainPassword;
-            cacheUpdate("ADD", [{ key: user.email }]);
+            cacheUpdate("ADD", [{ key: user.email.toLowerCase() }]);
             return user.save();
           })
         );
@@ -382,10 +382,10 @@ exports.addOneUser = async (req, res) => {
     }
 
     // Check for duplicate email
-    if (cacheHas(email)) {
+    if (cacheHas(email.toLowerCase())) {
       deleteFiles(filesPaths);
       const response = { message: "dublicate inputs" };
-      if (cacheHas(email)) response["email"] = email;
+      if (cacheHas(email.toLowerCase())) response["email"] = email;
       return res.status(400).json(response);
     }
     const isUserValid = userValidatorDefinedValues(
@@ -461,7 +461,7 @@ exports.addOneUser = async (req, res) => {
       lastName,
       email,
       facility: facilityId && facilityId,
-      password:"",
+      password: "",
       plainPassword: plainPassword,
       imageUrl:
         req.files && req.files.imageUrl
@@ -482,7 +482,7 @@ exports.addOneUser = async (req, res) => {
 
     const savedUser = await User.create(newUser);
     // cache sync...
-    cacheUpdate("ADD", [{ key: savedUser.email }]);
+    cacheUpdate("ADD", [{ key: savedUser.email.toLowerCase() }]);
     await createChangePasswordLink(savedUser._id);
     // const transporter = nodemailer.createTransport({
     //   service: "Gmail",
@@ -700,7 +700,7 @@ exports.addStudentInSpeceficResponsable = async (req, res) => {
       );
       student.password = hashedPassword;
       student.plainPassword = plainPassword;
-      cacheUpdate("ADD", [{ key: student.email }]);
+      cacheUpdate("ADD", [{ key: student.email.toLowerCase() }]);
       await student.save();
     }
 
@@ -873,7 +873,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
     const savedUser = await User.create(newUser);
 
     // Update cache
-    cacheUpdate("ADD", [{ key: savedUser.email }]);
+    cacheUpdate("ADD", [{ key: savedUser.email.toLowerCase() }]);
 
     // Add student to facility users
     facility.users.push(savedUser._id);

@@ -21,7 +21,7 @@ const login = async (req, res) => {
   const { email, password } = req.body;
 
   try {
-    let existingUser = await User.findOne({ email: email });
+    let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
     if (!existingUser) {
       // email does not exist in the database
       return res.status(401).json({
@@ -72,10 +72,10 @@ const login = async (req, res) => {
     });
     existingUser._doc.facilityInfo = facilityInfo;
     const enterpriseInfo = existingUser.role !== "commercial" || existingUser.role !== "super-admin" &&
-    (await Enterprise.findById(existingUser.enterprise || (facilityInfo && facilityInfo.enterpriseId),
-      { name: true, logoUrl: true, type: true, invoicesConfigId: true }
-    ));
-  
+      (await Enterprise.findById(existingUser.enterprise || (facilityInfo && facilityInfo.enterpriseId),
+        { name: true, logoUrl: true, type: true, invoicesConfigId: true }
+      ));
+
 
     existingUser._doc.enterpriseInfo = enterpriseInfo;
 
@@ -174,8 +174,8 @@ const refreshAccessToken = (req, res) => {
             message: "user deactivated",
           });
         }
-        if(existingUser.role === "super-admin" || existingUser.role === "commercial"){
-          const newPayload = {...existingUser.toObject()};
+        if (existingUser.role === "super-admin" || existingUser.role === "commercial") {
+          const newPayload = { ...existingUser.toObject() };
           const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
             expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || "15m"),
           })
