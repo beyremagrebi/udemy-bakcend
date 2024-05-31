@@ -132,15 +132,22 @@ module.exports = {
   async  getAttendanceByClasse(req, res) {
     const { classId } = req.params;
     try {
-      const attendances = await Attendance.find({ classId })
+      // Find all attendance records related to the given classId
+      const attendances = await Attendance.find({ classeId: classId })
         .populate('instructor')
         .populate('classeId')
         .populate('subjectId')
         .populate('students.student');
+        
+      if (!attendances) {
+        return res.status(404).json({ message: 'No attendances found for this class' });
+      }
+  
       res.status(200).json(attendances);
     } catch (error) {
       res.status(500).json({ message: 'Internal Server Error', error: error.message });
     }
   }
+  
   
 };

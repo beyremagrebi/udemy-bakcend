@@ -136,19 +136,30 @@ module.exports = {
     }
   },
 
-  async getSubjectsByClasse(req, res) {
-    const { classId } = req.params;
+ async getSubjectsByClasseAndStudent (req, res)  {
+    const { classId, userId } = req.params;
+  
     try {
-      const classe = await Classe.findById(classId).populate('subjects_instructors.subject');
+      const classe = await Classe.findById(classId).populate({
+        path: 'subjects_instructors.subject',
+        populate: { path: 'blockedStudents' }
+      });
+  
       if (!classe) {
         return res.status(404).json({ message: 'Classe non trouvée' });
       }
-      const subjects = classe.subjects_instructors.map(item => item.subject);
+  
+      // Filter subjects where the user is not listed as a blocked student
+      const subjects = classe.subjects_instructors
+        .map(item => item.subject)
+        .filter(subject => !subject.blockedStudents.some(student => student.equals(userId)));
+  
       res.status(200).json(subjects);
     } catch (error) {
-      res.status(500).json({ message: 'Internal server error'});
+      res.status(500).json({ message: 'Internal server error' });
     }
   },
+
 
   async  getSubjectsByInstructor(req, res) {
     const { instructorId } = req.params;
@@ -174,6 +185,24 @@ module.exports = {
     } catch (error) {
       res.status(500).json({ message: 'Internal server error'});
     }
-  }
-  
+  },
+ 
+  async addBlockedStudentsToSubject(req, res) {
+    const { subjectId } = req.params;
+    const { blockedStudentIds } = req.body;
+
+    try {
+      const subject = await Subject.findById(subjectId);
+      if (!subject) {
+        return res.status(404).json({ message: "Subject not found" });
+      }
+
+      subject.blockedStudents = blockedStudentIds;
+      await subject.save();
+
+      return res.status(200).json({ message: "Blocked students updated successfully", subject });
+    } catch (error) {
+      return res.status(500).json({ message: "Could not update blocked students: " + error.message });
+    }
+  },
 };
