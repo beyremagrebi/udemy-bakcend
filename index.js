@@ -37,10 +37,6 @@ const semesterRoutes = require("./global/routes/semesterRoutes");
 const licenceRoutes = require("./global/routes/licenceRoutes");
 const plainRoutes = require("./global/routes/planRoutes");
 const periodRoutes = require("./global/routes/periodRoutes.js");
-const planingRoutes = require("./global/routes/planing/planingRoutes.js");
-const planingSettingRoutes = require("./global/routes/planing/planingSettingRoutes.js");
-const sessionRoutes = require("./global/routes/planing/sessionRoutes.js");
-
 
 const scholarityConfigRoutes = require("./global/routes/scholarity/scholarityConfigRoutes.js");
 const domainFacultyRoutes = require("./faculty/routes/domaineRoutes.js");
@@ -59,13 +55,8 @@ const classeFacultyRoutes = require("./faculty/routes/classeRoutes.js");
 const typeSalleFacultyRoutes = require("./faculty/routes/typeSalleRoutes.js");
 const blocFacultyRoutes = require("./faculty/routes/blocRoutes.js");
 const salleFacultyRoutes = require("./faculty/routes/salleRoutes.js");
-const sessionFacultyRoutes = require("./faculty/routes/emploie/sessionRoutes.js");
-const timeTableRoutes = require("./faculty/routes/emploie/timeTableSettingsRoutes.js");
 const studyMaterialRoutes = require("./global/routes/studyMaterialRoutes.js")
 const attendanceFacultyRoutes = require('./faculty/routes/attendanceRoutes.js');
-
-
-
 
 const filesRoutes = require("./global/routes/filesRoutes.js");
 
@@ -172,6 +163,10 @@ app.use(sessionRoutes); //------------------------------------------------------
 app.use(scholarityConfigRoutes);
 
 // ---------------------------------------------------------------------------------------------------- FACULTY ROUTES
+
+// handle all errors
+
+
 app.use("/faculty", domainFacultyRoutes);
 app.use("/faculty", formationFacultyRoutes);
 app.use("/faculty", filiereFacultyRoutes);
@@ -188,8 +183,8 @@ app.use("/faculty", classeFacultyRoutes);
 app.use("/faculty", typeSalleFacultyRoutes);
 app.use("/faculty", blocFacultyRoutes);
 app.use("/faculty", salleFacultyRoutes);
-app.use("/faculty", sessionFacultyRoutes);
-app.use("/faculty", timeTableRoutes);
+app.use("/faculty/timetables", require("./faculty/routes/timetableRoutes"));
+app.use("/faculty/sessions", require("./faculty/routes/sessionRoutes"));
 app.use("/faculty", lessonRoute);
 app.use("/faculty", attendanceFacultyRoutes);
 ///---------------------------------------------------------------------------------------------------- Training company ROUTES
@@ -238,3 +233,8 @@ mongoose
 
 // for handling Error
 // app.use(ErrorHandler);
+
+// Handle 404 errors
+app.use((req, res) => {
+    res.status(404).json({ message: "Route not found" });
+});
