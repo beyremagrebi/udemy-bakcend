@@ -15,7 +15,7 @@ jobs:
 
     steps:
     - run: sudo chown -R ubuntu:ubuntu files
-    - run: rsync -av --delete /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/ /home/ubuntu/back/files/
+    - run: rsync -av /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/ /home/ubuntu/back/files/
     - uses: actions/checkout@v3
     - name: Use Node.js ${{ matrix.node-version }}
       uses: actions/setup-node@v3
