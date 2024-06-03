@@ -5,6 +5,7 @@ const path = require("path");
 const User = require("../../global/models/User");
 const { CenterFormationConfig } = require('../../global/models/ScholarityConfig.js');
 const { deleteFile, deleteFiles } = require("../../utils/fileUtils.js");
+const { query } = require("express");
 module.exports = {
     /**
      * This method adds lessons to the system.
@@ -245,16 +246,20 @@ module.exports = {
         }
     },
     async deleteFilesOfLesson(req,res){
-        const { id } = req.params;
+        const {id} = req.params;
         const user = req.user;
-        const filesToDelete = req.body;
+        const {filesToDelete} = req.query;
+        console.log(filesToDelete);
+        if (!Array.isArray(filesToDelete)) {
+            return res.status(400).json({ message: "filesToDelete should be an array" });
+        }
         try {
             // Ensuring the user is an admin
             // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
             
             //find lesson by id
-            const lessonToDelete = await Lesson.findById(id);
-            if (!lessonToDelete) {
+            const lessonToUpdate = await Lesson.findById(id);
+            if (!lessonToUpdate) {
                 return res.status(404).json({ message: "Lesson not found" });
             }
             // Deleting the files 
@@ -264,7 +269,7 @@ module.exports = {
 
             }
             // save the lesson 
-            const savedLesson = await newLesson.save();
+            const savedLesson = await lessonToUpdate.save();
 
             // Sending success response
             res.status(200).json({ message: "file deleted successfully",savedLesson });
