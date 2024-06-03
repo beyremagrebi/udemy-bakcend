@@ -17,7 +17,7 @@ const lessonSchema = mongoose.Schema({
   meetCode: {
     type: String,
   },
-});
+}, { timestamps: true },);
 const Lesson = mongoose.model(
   "LessonTC",
   lessonSchema,
