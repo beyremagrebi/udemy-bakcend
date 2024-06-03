@@ -7,6 +7,7 @@ const {
   getSubjectTypesByInstructor,
   getSubjectTypesByClassAndInstructor,
   getSubjectTypesByClass,
+  getSubjectsTypesByClassByRole,
 } = require("../controllers/subjectController");
 const verifyToken = require("../../middlewares/guardAuth");
 const router = require("express").Router();
@@ -19,6 +20,9 @@ router.delete("/delete-subject/:id", verifyToken, deleteSubject);
 router.get("/subject-types/:instructorId", verifyToken, getSubjectTypesByInstructor);
 router.get("/subject-types-by-class/:classId", verifyToken,getSubjectTypesByClass);
 router.get('/subject-types-by-class-and-instructor/:classId/:instructorId', getSubjectTypesByClassAndInstructor);
+
+// Route for getting subjects by class and user role
+router.get('/subjects-types-by-class-and-role/:classId/:userId', verifyToken, getSubjectsTypesByClassByRole);
 
 
 
