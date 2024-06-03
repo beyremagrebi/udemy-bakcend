@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const { createSubject, getAllSubjects, getOneSubject, updateSubject, deleteSubject, getInstructorsBySubject, getSubjectsByInstructor, getSubjectsByClasseAndInstructor, addBlockedStudentsToSubject, getSubjectsByClasseAndStudent } = require("../controllers/subjectController");
+const { createSubject, getAllSubjects, getOneSubject, updateSubject, deleteSubject, getInstructorsBySubject, getSubjectsByInstructor, getSubjectsByClasseAndInstructor, addBlockedStudentsToSubject, getSubjectsByClasseAndStudent, getSubjectsByClassByRole } = require("../controllers/subjectController");
 
 const verifyToken = require('../../middlewares/guardAuth');
 
@@ -15,6 +15,8 @@ router.get('/subject-by-Instructor/:instructorId', getSubjectsByInstructor);
 router.get('/subject-by-class-and-instructor/:classId/:instructorId', getSubjectsByClasseAndInstructor);
 // black list students
 router.put('/add-blocked-students-to-subject/:subjectId', verifyToken, addBlockedStudentsToSubject);
+// route for getting subjects by class and role
+router.get('/subjects-by-class-and-role/:classId/:userId', verifyToken, getSubjectsByClassByRole);
 
 
 module.exports = router;
