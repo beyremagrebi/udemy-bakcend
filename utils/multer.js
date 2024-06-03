@@ -63,6 +63,7 @@ const fileFilter = (req, file, cb) => { console.log("multer middleware file filt
     file.mimetype.startsWith("application/msword") ||
     file.mimetype.startsWith("application/vnd.ms-excel") ||
     file.mimetype.startsWith("application/msword") ||
+    file.mimetype.startsWith("text/plain") ||
     file.mimetype.startsWith("application/vnd.openxmlformats-officedocument.wordprocessingml.document") ||
     file.mimetype.startsWith("application/vnd.ms-powerpoint") ||
     file.mimetype.startsWith("application/vnd.openxmlformats-officedocument.presentationml.presentation") ||
