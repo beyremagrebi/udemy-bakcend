@@ -1,6 +1,6 @@
 const Attendance = require("../models/Attendance");
 const { UniversityScholarityConfig } = require('../../global/models/ScholarityConfig');
-
+const User = require("../../global/models/User");
 module.exports = {
   async createAttendance(req, res) {
     const { classeId, subjectId, sessionDate, startDate, endDate, students } = req.body;
@@ -43,7 +43,10 @@ module.exports = {
       const attendance = await Attendance.findById(attendanceId)
         .populate('instructor')
         .populate('classeId')
-        .populate('subjectId')
+        .populate({
+          path: 'subjectId',
+          populate: { path: 'subject' } 
+        })
         .populate('students.student');
       if (!attendance) {
         return res.status(404).json({ message: 'Attendance record not found' });
@@ -132,20 +135,80 @@ module.exports = {
   },
 
   async getAttendanceByClasse(req, res) {
-    const { classId } = req.params;
+    const { classId, userId } = req.params;
+
     try {
-      const attendances = await Attendance.find({ classId })
-        .populate('instructor')
-        .populate('classeId')
-        .populate({
-          path: 'subjectId',
-          populate: { path: 'subject' } 
-        })
-        .populate('students.student');
+      const user = await User.findById(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      let attendances;
+
+      if (user.role === 'instructor') {
+        attendances = await Attendance.find({ classeId: classId, instructor: user._id })
+          .populate('instructor')
+          .populate('classeId')
+          .populate({
+            path: 'subjectId',
+            populate: { path: 'subject' } 
+          })
+          .populate('students.student');
+          
+      } else if (user.role === 'student') {
+        attendances = await Attendance.find({ classeId: classId, 'students.student': user._id })
+          .populate('instructor')
+          .populate('classeId')
+          .populate({
+            path: 'subjectId',
+            populate: { path: 'subject' } 
+          })
+          .populate('students.student');
+
+        // Filter the students array to only include the specific student
+        attendances = attendances.map(attendance => {
+          attendance.students = attendance.students.filter(s => s.student._id.equals(user._id));
+          return attendance;
+        });
+      } else if (user.role === 'responsable') {
+        // Get the list of students the responsable is responsible for
+        const responsibleFor = user.responsableFor || [];
+        
+        // Find attendance records for the class and filter them based on the responsable's list of students
+        attendances = await Attendance.find({ classeId: classId })
+          .populate('instructor')
+          .populate('classeId')
+          .populate({
+            path: 'subjectId',
+            populate: { path: 'subject' } 
+          })
+          .populate('students.student');
+          
+        // Filter the attendance records to include only those that have students in the responsable's list
+        attendances = attendances.map(attendance => {
+          attendance.students = attendance.students.filter(s => responsibleFor.includes(s.student._id.toString()));
+          return attendance;
+        });
+
+        // Further filter to remove attendance records that don't include any of the responsable's students
+        attendances = attendances.filter(attendance => attendance.students.length > 0);
+      }  else {
+        // If the user's role is neither instructor nor student, return all attendances for the class
+        attendances = await Attendance.find({ classeId: classId })
+          .populate('instructor')
+          .populate('classeId')
+          .populate({
+            path: 'subjectId',
+            populate: { path: 'subject' } 
+          })
+          .populate('students.student');
+      }
+
       res.status(200).json(attendances);
     } catch (error) {
       res.status(500).json({ message: 'Internal Server Error', error: error.message });
     }
   }
+  
   
 };

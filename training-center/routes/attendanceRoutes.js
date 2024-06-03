@@ -10,6 +10,6 @@ router.get("/get-one-attendance/:attendanceId", verifyToken, getAttendance);
 router.put("/update-attendance/:attendanceId", verifyToken, updateAttendance);
 router.delete("/delete-attendance/:attendanceId", verifyToken, deleteAttendance);
 router.get('/students-by-attendance/:attendanceId', verifyToken, getStudentsByAttendance);
-router.get('/attendance-by-class/:classId', verifyToken, getAttendanceByClasse);
+router.get('/attendance-by-class/:classId/:userId', verifyToken, getAttendanceByClasse);
 
 module.exports = router;

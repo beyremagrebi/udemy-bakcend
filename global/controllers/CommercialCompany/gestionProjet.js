@@ -1,6 +1,6 @@
 const { default: mongoose } = require("mongoose");
 const GestionProjet = require("../../models/CommercialCompany/GestionProjet");
-
+const Tache = require ("../../models/CommercialCompany/Tache")
 exports.createProject = async (req, res)=>{
     try{
         const data = req.body;
@@ -38,10 +38,29 @@ exports.createProject = async (req, res)=>{
         })
     }
 }
+exports.getTasksByProjectID = async (req, res) => {
+  try {
+    const { projectID } = req.params;
+   
+    const project = await GestionProjet.findById(projectID).populate('tachesId');
+
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    // Extract the tasks from the populated project
+    const tasks = project.tachesId;
+    // Return the tasks
+    res.status(200).json(tasks);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
 
 exports.updateProject = async (req, res)=>{
     try{
-        const newData = req.body;
+      const newData = req.body;
+      console.log(newData);
 
         if(!mongoose.Types.ObjectId.isValid(req.params.id)){
             return res.status(400).send({
@@ -50,8 +69,7 @@ exports.updateProject = async (req, res)=>{
         }
         let arraycollaborateursEmail = [];
         if (newData.collaborateursEmail) {
-            const splitt = newData.collaborateursEmail.split(",");
-            arraycollaborateursEmail.push(...splitt);
+           arraycollaborateursEmail = newData.collaborateursEmail;
         }
         
         // Validate fields
