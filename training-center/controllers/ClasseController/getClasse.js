@@ -76,6 +76,12 @@ module.exports = {
           res.status(500).json({ message: "Internal Server Error" }); 
       }
     },
+    /**
+   * This method retrieves all classes associated with a specific scholarityConfigId.
+   * @author ghayeth bouraoui
+   * @param {object} req 
+   * @param {object} res 
+   */
     async getSubjectsByClasse(req, res) {
       const { id } = req.params; // Extracting class ID from request parameters
       try {
@@ -93,11 +99,10 @@ module.exports = {
       }
     },
   
-    
     async getUsersByClasseId(req, res) {
       const facilityId = req.params.facilityId;
       const classeId = req.params.classeId;
-      const role = "student"; // Assuming the role value is passed in the query parameter
+      const role = "student";
     
       try {
         const facility = await Facility.findById(facilityId).populate("users");
@@ -124,6 +129,59 @@ module.exports = {
         console.error(error);
         res.status(500).json({ message: "Internal server error", error: error.message });
       }
+    },   
+   
+    async getClassesByRole(req, res) {
+      const { userId, scholarityConfigId } = req.params; 
+      try {
+        const user = await User.findById(userId);
+        if (!user) {
+          return res.status(404).json({ message: 'User not found' });
+        }
+        
+        let classes;
+        if (user.role === 'instructor') {
+          // Finding all classes associated with the provided instructor ID and scholarityConfigId
+          classes = await Classe.find({ 'subjects_instructors.instructor': userId, scholarityConfigId }).populate({
+            path: 'subjects_instructors.subject',
+            model: 'SubjectCenter'
+          })
+          .populate({
+            path: 'subjects_instructors.instructor',
+            model: 'User'
+          });
+        } else if (user.role === 'student') {
+          // Finding all classes where the provided student ID is in the 'students' array and scholarityConfigId
+          classes = await Classe.find({ students: userId, scholarityConfigId }).populate({
+            path: 'subjects_instructors.subject',
+            model: 'SubjectCenter'
+          })
+          .populate({
+            path: 'subjects_instructors.instructor',
+            model: 'User'
+          });
+        } else {
+          // Fetch all classes with scholarityConfigId
+          classes = await Classe.find({ scholarityConfigId }).populate({
+            path: 'subjects_instructors.subject',
+            model: 'SubjectCenter'
+          })
+          .populate({
+            path: 'subjects_instructors.instructor',
+            model: 'User'
+          });
+        }
+    
+        res.status(200).json(classes); // Sending the retrieved classes as a JSON response
+      } catch (error) {
+        console.log(error); // Logging any errors that occur
+        res.status(500).json({ message: "Internal Server Error" });
+      }
     }
+    
+    
+
+    
+    
     
   }
