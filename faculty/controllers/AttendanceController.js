@@ -1,8 +1,7 @@
 const Attendance = require("../models/Attendance");
 const { UniversityScholarityConfig } = require('../../global/models/ScholarityConfig');
 const User = require("../../global/models/User");
-module.exports = {
-  async createAttendance(req, res) {
+module.exports = {async createAttendance(req, res) {
     const { classeId, subjectId, sessionDate, startDate, endDate, students } = req.body;
     try {
       const user = req.user;
