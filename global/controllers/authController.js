@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
+const useragent = require('useragent');
 const bcrypt = require("bcryptjs");
 
 const User = require("../models/User.js");
@@ -97,7 +98,18 @@ const login = async (req, res) => {
     }
 
     const { accessToken, refreshToken } = await generateTokens(existingUser);
+    const userAgentString = req.headers['user-agent'];
+    const agent = useragent.parse(userAgentString);
 
+    const deviceInfo = {
+      userId: existingUser._id,
+      browser: agent.toAgent(),
+      os: agent.os.toString(),
+      device: agent.device.toString(),
+      platform: agent.platform,
+      ip: req.ip,
+    };
+    existingUser.deviceInfo = deviceInfo;
     res.status(200).json({
       accessToken,
       refreshToken,

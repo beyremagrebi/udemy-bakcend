@@ -62,6 +62,13 @@ const userSchema = new Schema(
         ],
       },
     ],
+    deviceInfo: {
+      browser: { type: String },
+      os: { type: String },
+      device: { type: String },
+      platform: { type: String },
+      ip: { type: String },
+    },
     // isResponsable: { type: Boolean, required: true, default: false },
     responsableFor: [{ type: mongoose.Types.ObjectId, ref: "User" }],
     codeResponsable: { type: String },
