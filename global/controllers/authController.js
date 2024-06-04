@@ -131,6 +131,73 @@ const login = async (req, res) => {
   }
 };
 
+const loginDesktopApp = async(req,res) => {
+  const {email} = req.body;
+  try {
+    const existingUser = await User.findOne({email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') }});
+    if (!existingUser) {
+      return res.status(401).json({
+        message: "les informations d'identification invalides",
+      });
+    }
+    const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
+    if (!userRefreshToken) {
+      return res.status(400).json({ message: "You need to Open from the web browser" })
+    }
+    // guard: the user stat (active or not)
+    if (existingUser.etat === "desactive") {
+      return res.status(400).json({
+        message: "votre compte est désactivé",
+      });
+    }
+
+    const facilityInfo = await Facility.findById(existingUser.facility, {
+      name: true,
+      type: true,
+      enterpriseId: true,
+      scholarityConfigId: true,
+    });
+    existingUser._doc.facilityInfo = facilityInfo;
+    const enterpriseInfo = existingUser.role !== "commercial" || existingUser.role !== "super-admin" &&
+      (await Enterprise.findById(existingUser.enterprise || (facilityInfo && facilityInfo.enterpriseId),
+        { name: true, logoUrl: true, type: true, invoicesConfigId: true }
+      ));
+
+
+    existingUser._doc.enterpriseInfo = enterpriseInfo;
+
+    //find the user.ownedFacilities and add it to the user object
+    const ownedFacilities = await Facility.find(
+      { _id: { $in: existingUser.ownedFacilities } },
+      { name: true, type: true, scholarityConfigId: true }
+    );
+    existingUser._doc.ownedFacilities = ownedFacilities;
+    if (
+      existingUser.role === "company-admin" ||
+      existingUser.role === "admin" ||
+      existingUser.role === "editor"
+    ) {
+      const licenceInfo = await Licence.findOne({
+        enterpriseId: existingUser.enterprise,
+      });
+      existingUser._doc.licenceInfo = licenceInfo;
+    }
+    const { accessToken, refreshToken } = await generateTokens(existingUser);
+    res.status(200).json({
+      accessToken,
+      refreshToken,
+      message: "user logged in successfully",
+      isFirstLogin: !existingUser.accessToken,
+      etat: existingUser.etat,
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: "Erreur interne du serveur",
+    });
+  }
+}
+
 //------------------------------------------------------------------------------------------------------------------------------------------DELETE /api/logout
 const logout = async (req, res) => {
   const refreshToken =
@@ -492,4 +559,5 @@ module.exports = {
   checkIsFirstLogin,
   sendSignInVerification,
   setPasswordAndLogin,
+  loginDesktopApp
 };
