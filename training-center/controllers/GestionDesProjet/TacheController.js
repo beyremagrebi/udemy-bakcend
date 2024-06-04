@@ -3,7 +3,8 @@ const cron = require("node-cron");
 
 const moment = require("moment");
 const { default: mongoose } = require("mongoose");
-const Tache = require("../../../training-center/models/GestionDesProjet/tache");
+const Tache = require("../../../training-center/models/GestionDesProjet/Tache")
+// const Tache = require("../../../training-center/models/GestionDesProjet/tache");
 const User = require ("../../../global/models/User")
 const Projet = require("../../../training-center/models/GestionDesProjet/Projet");
 // Create a nodemailer transporter to send emails.
