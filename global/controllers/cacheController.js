@@ -67,7 +67,7 @@ const init = async () => {
 };
 
 
-while(!init()); // keep trying until we retrive all the cache values
+// while(!init()); // keep trying until we retrive all the cache values
 
 
 /**

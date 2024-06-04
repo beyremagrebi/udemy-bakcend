@@ -3,9 +3,10 @@ const Session = require("../../models/timetable/Session");
 const dayEnum = require("../../models/timetable/dayEnum");
 const timetableHelper = require("./timetableHelper");
 const Classe = require("../../models/Classe");
+const Salle = require("../../models/Salle");
 
 exports.getAll = function (req, res) {
-    Timetable.find({})
+    Timetable.find({}).populate('class subject')
         .then(function (timetable) {
             res.json(timetable);
         })
@@ -57,7 +58,7 @@ exports.deleteAll = function (req, res) {
 
 exports.affectSessionsAutomatically = async function (req, res) {
     try {
-        const {_id, professorList} = req.body;
+        const {_id} = req.body;
 
         // TODO REMOVE
         await Timetable.deleteMany({});
@@ -65,7 +66,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
         await Session.deleteMany({});
 
 
-        let classList = await Classe.find({_id: {$in: req.body.classList}});
+        let classList = await Classe.find({});
 
         let timetableArray = [];
 
@@ -73,42 +74,40 @@ exports.affectSessionsAutomatically = async function (req, res) {
             const timetable = new Timetable({
                 startTime: '08:00',
                 endTime: '17:00',
-                days: [dayEnum.monday, dayEnum.tuesday, dayEnum.wednesday, dayEnum.thursday, dayEnum.friday],
+                days: [dayEnum[0], dayEnum[1], dayEnum[2], dayEnum[3], dayEnum[4]],
                 sessions: [],
                 class: classModel,
                 subject: _id,
-                timetableSubjects: [],
+                affectedSubjects: [],
             });
 
             timetableArray.push(timetable);
         }
 
-        timetableArray = await Timetable.insertMany(timetableArray, {});
+        await Timetable.insertMany(timetableArray, {});
 
-        let sessionArray = [];
+        let result = timetableHelper.generateSessions(
+            await Timetable.find({}).populate({
+                path: 'class',
+                populate: {
+                    path: 'subjectInstructors',
+                    populate: [
+                        {path: 'subject'},
+                        {path: 'instructor'},
+                    ]
+                },
+            }),
+            await Salle.find({}),
+        );
 
-        for (let timetable of timetableArray) {
-            let currentClass = timetable.class;
-
-            let availableDayTime = timetableHelper.getRandomAvailableDay(
-                sessionArray,
-                timetable.days
-            );
-
-            if (availableDayTime === null) {
-                return res.status(400).json({message: 'No available time for session : ' + currentClass.name});
-            }
-
-            sessionArray.push({
-                professor: currentClass.professor,
-                day: availableDayTime.day,
-                startTime: availableDayTime.time + ':00',
-                endTime: (availableDayTime.time + 1) + ':00',
-                timetable: (await timetable)._id,
+        if (!result.sessionArray) {
+            return res.status(500).json({
+                message: result.message,
+                unassignedSessions: result.unassignedSessions,
             });
         }
 
-        await Session.insertMany(sessionArray, {});
+        await Session.insertMany(result.sessionArray, {});
 
         return res.status(200).json(
             {
@@ -117,6 +116,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
             }
         );
     } catch (error) {
+        console.log(error);
         return res.status(500).json({message: error.message});
     }
 };

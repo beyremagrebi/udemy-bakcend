@@ -1,3 +1,193 @@
+const dayEnum = require("../../models/timetable/dayEnum");
+
+exports.generateSessions = (timetables, rooms) => {
+    let sessionArray = [];
+
+    let remainingSessions = {};
+    let timetableIndex = 0;
+    for (let timetable of timetables) {
+        remainingSessions[timetable._id] = [];
+
+        for (let subjectInstructor of timetable.class.subjectInstructors) {
+            remainingSessions[timetable._id].push({
+                timetableIndex: timetableIndex,
+                remainingNumberOfSessions: subjectInstructor.numberOfSessions,
+                subjectInstructor: subjectInstructor,
+                didAssignSubjectPerDay: false,
+            });
+        }
+
+        timetableIndex++;
+    }
+
+    // Day loop (Generally 5 days per week)
+    for (let day in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) {
+        const sessionDurationInMin = 75;
+        const hourlyLoad = {start: '9:00', end: '16:45'};
+        const pauseList = [
+            {start: '10:15', end: '10:30'},
+            {start: '12:00', end: '13:00'},
+            {start: '15:00', end: '15:15'},
+        ];
+
+        let sessionTimesList = this.calculateSessionTimes(
+            sessionDurationInMin,
+            hourlyLoad,
+            pauseList,
+        );
+
+
+        // Reset didAssignSubjectPerDay for all remainingSessions
+        for (let remainingSession in remainingSessions) {
+            for (let session of remainingSessions[remainingSession]) {
+                session.didAssignSubjectPerDay = false;
+            }
+
+            // Shuffle the remaining sessions
+            // remainingSessions[remainingSession].sort(() => Math.random() - 0.5);
+        }
+
+        // Session slots loop (Generally 4 slots per day)
+        for (let sessionTimes of sessionTimesList) {
+            console.log("--- Time slot " + sessionTimes.start)
+
+            let remainingRooms = rooms;
+
+            // Timetable loop (1 timetable per class)
+            let timetableIndex = 0
+            let assignedInstructors = [];
+
+            for (let timetable of timetables) {
+                console.log("-------------------- Timetable " + timetableIndex)
+
+                let didAssignPerTime = false;
+
+                for (let sessionToAssign of remainingSessions[timetable._id]) {
+                    if (
+                        !didAssignPerTime &&
+                        !sessionToAssign.didAssignSubjectPerDay &&
+                        assignedInstructors.indexOf(sessionToAssign.subjectInstructor.instructor) === -1
+                    ) {
+
+                        // If number of sessions is 0, update the remaining sessions
+                        // And continue to the next session
+                        if (sessionToAssign.remainingNumberOfSessions <= 0) {
+                            remainingSessions[timetable._id] = remainingSessions[timetable._id].filter(
+                                s => s !== sessionToAssign
+                            );
+                        } else {
+                            // Assign subject to session
+                            let selectedRoom = this.getRandomRoom(remainingRooms);
+
+                            if (remainingRooms.length > 0) {
+                                console.log(
+                                    "----------------------------------- Affected subject : ",
+                                    "-day-", "'" + dayEnum[day] + "'",
+                                    "-subject-", "'" + sessionToAssign.subjectInstructor.subject.name + "'",
+                                    "-instructor", "'" + sessionToAssign.subjectInstructor.instructor.firstName + "'",
+                                    "-room-", "'" + selectedRoom.name + "'"
+                                )
+
+                                let session = {
+                                    day: dayEnum[day],
+                                    class: timetable.class,
+                                    room: selectedRoom,
+                                    subject: sessionToAssign.subjectInstructor.subject,
+                                    instructor: sessionToAssign.subjectInstructor.instructor,
+                                    startTime: sessionTimes.start,
+                                    endTime: sessionTimes.end,
+                                    timetable: timetable._id,
+                                };
+
+                                sessionArray.push(session);
+
+                                // Update remaining hours and remaining rooms
+                                sessionToAssign.remainingNumberOfSessions--;
+                                sessionToAssign.didAssignSubjectPerDay = true;
+                                assignedInstructors.push(sessionToAssign.subjectInstructor.instructor);
+                                remainingRooms = remainingRooms.filter(r => r !== selectedRoom);
+                                didAssignPerTime = true;
+                            }
+                        }
+                    }
+                }
+
+                timetableIndex++;
+            }
+        }
+    }
+
+    // Check if there are any remaining sessions
+    for (let remainingSession in remainingSessions) {
+        if (remainingSessions[remainingSession].length > 0 && remainingSessions[remainingSession].remainingNumberOfSessions > 0) {
+            return {
+                message: 'Some sessions are not assigned',
+                unassignedSessions: remainingSessions[remainingSession],
+            }
+        }
+    }
+
+    return {sessionArray}
+}
+
+exports.calculateSessionTimes = (sessionDurationInMin, hourlyLoad, pauseList) => {
+    let times = [];
+
+    const parseTime = (timeStr) => {
+        const [hours, minutes] = timeStr.split(':').map(Number);
+        return hours * 60 + minutes;
+    };
+
+    const formatTime = (minutes) => {
+        const hours = Math.floor(minutes / 60);
+        const mins = minutes % 60;
+        return `${hours}:${mins < 10 ? '0' : ''}${mins}`;
+    };
+
+    const isDuringPause = (startTime, endTime) => {
+        return pauseList.some(pause => {
+            const pauseStart = parseTime(pause.start);
+            const pauseEnd = parseTime(pause.end);
+            return (startTime < pauseEnd && endTime > pauseStart);
+        });
+    };
+
+    let startTime = parseTime(hourlyLoad.start);
+    const endTime = parseTime(hourlyLoad.end);
+
+    while (startTime + sessionDurationInMin <= endTime) {
+        let sessionEndTime = startTime + sessionDurationInMin;
+
+        // Check if the session overlaps with any pause
+        if (isDuringPause(startTime, sessionEndTime)) {
+            // Find the next possible start time after the pause
+            for (const pause of pauseList) {
+                const pauseStart = parseTime(pause.start);
+                const pauseEnd = parseTime(pause.end);
+                if (startTime < pauseEnd && sessionEndTime > pauseStart) {
+                    startTime = pauseEnd;
+                    sessionEndTime = startTime + sessionDurationInMin;
+                    break;
+                }
+            }
+        } else {
+            times.push({
+                start: formatTime(startTime),
+                end: formatTime(sessionEndTime)
+            });
+            startTime = sessionEndTime;
+        }
+    }
+
+    return times;
+}
+
+exports.getRandomRoom = (remainingRooms) => {
+    if (remainingRooms.length === 0) return null;
+
+    return remainingRooms[Math.floor(Math.random() * remainingRooms.length)];
+}
+
 exports.getRandomAvailableDay = (sessions, days) => {
     if (days.length === 0) return null;
 

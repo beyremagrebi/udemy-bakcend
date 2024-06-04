@@ -26,6 +26,8 @@ const subjectSchema = new mongoose.Schema({
   ],
   icon: { type: Number }, // Material icon / EXP : 0xe55a
   color: { type: String }, // HTML Color code / EXP : AABBCC
+
+  instructor: { type: mongoose.Types.ObjectId, ref: "User" },
 });
 
 const Subject = mongoose.model(

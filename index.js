@@ -155,9 +155,6 @@ app.use(invoicesRoutes); //-----------------------------------------------------
 app.use(facilityRoute);
 
 app.use(licenceRoutes); //------------------------------------------------------------------- INVOICES ROUTES
-app.use(planingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
-app.use(planingSettingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
-app.use(sessionRoutes); //------------------------------------------------------------------- SESSION ROUTES
 
 //---------------------------------------------------------------------------------------------------- SCHOLARITY ROUTES
 app.use(scholarityConfigRoutes);
@@ -183,6 +180,7 @@ app.use("/faculty", classeFacultyRoutes);
 app.use("/faculty", typeSalleFacultyRoutes);
 app.use("/faculty", blocFacultyRoutes);
 app.use("/faculty", salleFacultyRoutes);
+app.use("/faculty/subject-instructor", require("./faculty/routes/subjectInstructorRoutes"));
 app.use("/faculty/timetables", require("./faculty/routes/timetableRoutes"));
 app.use("/faculty/sessions", require("./faculty/routes/sessionRoutes"));
 app.use("/faculty", lessonRoute);

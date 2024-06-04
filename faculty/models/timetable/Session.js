@@ -7,12 +7,11 @@ const schema = new Schema({
     endTime: {type: String, required: true},
 
     day: {type: String, enum: dayEnum},
-    sessions: [{type: Types.ObjectId, ref: "Session"}],
-    planingSettings: {type: Types.ObjectId, ref: 'PlaningSettings'},
 
     timetable: {type: Types.ObjectId, ref: "Timetable"},
-    subject: {type: Types.ObjectId, ref: "Subject"},
+    subject: {type: Types.ObjectId, ref: "SubjectFaculty"},
     instructor: {type: Types.ObjectId, ref: "User"},
+    room: {type: Types.ObjectId, ref: "SalleFaculty"},
     class: {type: Types.ObjectId, ref: "ClasseFaculty"},
 })
 
