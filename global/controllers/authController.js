@@ -30,10 +30,10 @@ const login = async (req, res) => {
       });
     }
 
-    // const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
-    // if (userRefreshToken) {
-    //   return res.status(400).json({ message: "Utilisateur déjà connecté" })
-    // }
+    const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
+    if (userRefreshToken) {
+      return res.status(400).json({ message: "Utilisateur déjà connecté" })
+    }
 
     // guard: the user stat (active or not)
     if (existingUser.etat === "desactive") {
@@ -131,17 +131,17 @@ const login = async (req, res) => {
   }
 };
 
-const loginDesktopApp = async (req, res) => {
-  const { email } = req.body;
+const loginDesktopApp = async(req,res) => {
+  const {email} = req.body;
   try {
-    const existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+    const existingUser = await User.findOne({email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') }});
     if (!existingUser) {
       return res.status(401).json({
         message: "les informations d'identification invalides",
       });
     }
-    const refreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
-    if (!refreshToken) {
+    const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
+    if (!userRefreshToken) {
       return res.status(400).json({ message: "You need to Open from the web browser" })
     }
     // guard: the user stat (active or not)
@@ -182,7 +182,7 @@ const loginDesktopApp = async (req, res) => {
       });
       existingUser._doc.licenceInfo = licenceInfo;
     }
-    const accessToken = jwt.sign(existingUser, process.env.JWT_ACCESS_KEY);
+    const { accessToken, refreshToken } = await generateTokens(existingUser);
     res.status(200).json({
       accessToken,
       refreshToken,
@@ -212,11 +212,11 @@ const logout = async (req, res) => {
   try {
     const tokenDecoded = jwt.decode(refreshToken);
     const tokenId = tokenDecoded._id;
-    if (!(await UserRefreshToken.findOne({ userId: tokenId }))) {
+    if (!(await UserRefreshToken.findOne({userId:tokenId}))) {
       return res.status(400).json({ message: "user already logged out" });
     }
 
-    await UserRefreshToken.findOneAndDelete({ userId: tokenId });
+    await UserRefreshToken.findOneAndDelete({userId:tokenId});
 
     return res.status(200).json({ message: "logged out sucessfully" });
   } catch (error) {
