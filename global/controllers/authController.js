@@ -182,8 +182,7 @@ const loginDesktopApp = async (req, res) => {
       });
       existingUser._doc.licenceInfo = licenceInfo;
     }
-    const payload = { ...existingUser['_doc'] };
-    const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_KEY);
+    const accessToken = jwt.sign(existingUser, process.env.JWT_ACCESS_KEY);
     res.status(200).json({
       accessToken,
       refreshToken,
