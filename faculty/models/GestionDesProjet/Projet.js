@@ -8,7 +8,7 @@ const gestionProjetSchema = new mongoose.Schema(
     tachesId: [
       {
         type: mongoose.Types.ObjectId,
-        ref: "Tache"
+        ref: "TacheFaculty"
       },
     ],
     collaborateursEmail: [

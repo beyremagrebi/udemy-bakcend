@@ -63,7 +63,7 @@ exports.getTasksByProjectID = async (req, res) => {
   try {
     const { projectID } = req.params;
    
-    const project = await Projet.findById(projectID).populate('tachesId');
+    const project = await Projet.findById(projectID).populate("tachesId")
 
     if (!project) {
       return res.status(404).json({ message: "Project not found" });
@@ -109,7 +109,7 @@ exports.updateProject = async (req, res)=>{
 
 
         // Update the task
-        const updatedProject = await GestionProjet.findByIdAndUpdate(req.params.id, newData, { new: true });
+        const updatedProject = await Projet.findByIdAndUpdate(req.params.id, newData, { new: true });
 
         if (!updatedProject) {
           return res.status(404).send({
@@ -132,7 +132,7 @@ exports.deleteProject = async (req, res)=>{
         message: "Id invalide",
       });
     }
-    const deletedProject = await GestionProjet.findByIdAndDelete(req.params.id);
+    const deletedProject = await Projet.findByIdAndDelete(req.params.id);
 
     if (!deletedProject) {
       return res.status(404).send({
@@ -155,7 +155,7 @@ exports.getProjects = async (req, res) => {
         return res.status(400).send({ message: "Invalid scholarityConfigId" });
       }
   
-      const projects = await Projet.find({ scholarityConfigId });
+      const projects = await Projet.find({ scholarityConfigId : scholarityConfigId});
   
       if (!projects) {
         return res.status(404).send({
@@ -177,7 +177,7 @@ exports.getProject = async (req, res)=>{
         message: "Id invalide",
       });
     }
-    const project = await GestionProjet.findById( req.params.id );
+    const project = await Projet.findById( req.params.id );
 
     if (!project) {
       return res.status(404).send({
