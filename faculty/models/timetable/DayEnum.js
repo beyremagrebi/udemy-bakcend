@@ -1,4 +1,4 @@
-const dayEnum = [
+const DayEnum = [
     "Monday",
     "Tuesday",
     "Wednesday",
@@ -7,4 +7,4 @@ const dayEnum = [
     "Saturday",
     "Sunday"
 ];
-module.exports = dayEnum;
+module.exports = DayEnum;

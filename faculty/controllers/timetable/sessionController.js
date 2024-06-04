@@ -11,7 +11,7 @@ exports.getAll = function (req, res) {
 };
 
 exports.getByTimetable = function (req, res) {
-    Session.find({timetable: req.query.timetable}).populate("subject instructor class room")
+    Session.find({timetable: req.query.timetable}).populate("subject subjectType instructor class room")
         .then(function (session) {
             res.json(session);
         })

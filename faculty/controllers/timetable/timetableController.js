@@ -1,6 +1,6 @@
 const Timetable = require("../../models/timetable/Timetable");
 const Session = require("../../models/timetable/Session");
-const dayEnum = require("../../models/timetable/dayEnum");
+const DayEnum = require("../../models/timetable/DayEnum");
 const timetableHelper = require("./timetableHelper");
 const Classe = require("../../models/Classe");
 const Salle = require("../../models/Salle");
@@ -74,7 +74,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
             const timetable = new Timetable({
                 startTime: '08:00',
                 endTime: '17:00',
-                days: [dayEnum[0], dayEnum[1], dayEnum[2], dayEnum[3], dayEnum[4]],
+                days: [DayEnum[0], DayEnum[1], DayEnum[2], DayEnum[3], DayEnum[4]],
                 sessions: [],
                 class: classModel,
                 subject: _id,
@@ -92,8 +92,14 @@ exports.affectSessionsAutomatically = async function (req, res) {
                 populate: {
                     path: 'subjectInstructors',
                     populate: [
-                        {path: 'subject'},
-                        {path: 'instructor'},
+                        {
+                            path: 'subject',
+                            populate: {path: 'type'}
+                        },
+                        {
+                            path: 'instructor',
+                            populate: {path: 'instructorPlanning'}
+                        },
                     ]
                 },
             }),

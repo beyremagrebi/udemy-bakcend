@@ -1,10 +1,10 @@
 const {Schema, model, Types} = require("mongoose");
-const {dayEnum} = require("./dayEnum");
+const {DayEnum} = require("./DayEnum");
 
 const schema = new Schema({
     startTime: {type: String, required: true},
     endTime: {type: String, required: true},
-    days: [{type: String, enum: dayEnum}],
+    days: [{type: String, enum: DayEnum}],
 
     class: {type: Types.ObjectId, ref: "ClasseFaculty"},
     sessions: [{type: Types.ObjectId, ref: "Session"}],

@@ -1,6 +1,8 @@
-const dayEnum = require("../../models/timetable/dayEnum");
+const DayEnum = require("../../models/timetable/DayEnum");
 
 exports.generateSessions = (timetables, rooms) => {
+    let showDebugMessages = true;
+
     let sessionArray = [];
 
     let remainingSessions = {};
@@ -9,12 +11,22 @@ exports.generateSessions = (timetables, rooms) => {
         remainingSessions[timetable._id] = [];
 
         for (let subjectInstructor of timetable.class.subjectInstructors) {
-            remainingSessions[timetable._id].push({
-                timetableIndex: timetableIndex,
-                remainingNumberOfSessions: subjectInstructor.numberOfSessions,
-                subjectInstructor: subjectInstructor,
-                didAssignSubjectPerDay: false,
-            });
+
+            for (let subjectType of subjectInstructor.subject.type) {
+                // Get the total number of sessions for the subject
+                let totalSessions = (subjectType.volumeHoraire * 60) / 75; // TODO Replace 75 with the session duration
+
+                // If totalSessions equal 16.8 for example, we should add 1 to the total sessions
+                if (totalSessions % 1 !== 0) totalSessions = Math.floor(totalSessions) + 1;
+
+                remainingSessions[timetable._id].push({
+                    timetableIndex: timetableIndex,
+                    remainingNumberOfSessions: totalSessions,
+                    subjectInstructor: subjectInstructor,
+                    subjectType: subjectType,
+                    didAssignSubjectPerDay: false,
+                });
+            }
         }
 
         timetableIndex++;
@@ -22,12 +34,14 @@ exports.generateSessions = (timetables, rooms) => {
 
     // Day loop (Generally 5 days per week)
     for (let day in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) {
-        const sessionDurationInMin = 75;
-        const hourlyLoad = {start: '9:00', end: '16:45'};
+        if (showDebugMessages) console.log("- Day " + DayEnum[day])
+
+        const sessionDurationInMin = 75; // TODO Replace 75 with the session duration
+        const hourlyLoad = {start: '9:00', end: '16:45'}; // TODO Replace 9:00 and 16:45 with the working hours
         const pauseList = [
-            {start: '10:15', end: '10:30'},
-            {start: '12:00', end: '13:00'},
-            {start: '15:00', end: '15:15'},
+            {start: '10:15', end: '10:30'}, // TODO Add the pauses
+            {start: '12:00', end: '13:00'}, // TODO Add the pauses
+            {start: '15:00', end: '15:15'}, // TODO Add the pauses
         ];
 
         let sessionTimesList = this.calculateSessionTimes(
@@ -49,7 +63,7 @@ exports.generateSessions = (timetables, rooms) => {
 
         // Session slots loop (Generally 4 slots per day)
         for (let sessionTimes of sessionTimesList) {
-            console.log("--- Time slot " + sessionTimes.start)
+            if (showDebugMessages) console.log("-------------- Time slot " + sessionTimes.start)
 
             let remainingRooms = rooms;
 
@@ -58,7 +72,7 @@ exports.generateSessions = (timetables, rooms) => {
             let assignedInstructors = [];
 
             for (let timetable of timetables) {
-                console.log("-------------------- Timetable " + timetableIndex)
+                if (showDebugMessages) console.log("-------------------------------- Timetable " + timetableIndex)
 
                 let didAssignPerTime = false;
 
@@ -66,7 +80,11 @@ exports.generateSessions = (timetables, rooms) => {
                     if (
                         !didAssignPerTime &&
                         !sessionToAssign.didAssignSubjectPerDay &&
-                        assignedInstructors.indexOf(sessionToAssign.subjectInstructor.instructor) === -1
+                        assignedInstructors.indexOf(sessionToAssign.subjectInstructor.instructor) === -1 &&
+                        (
+                            !sessionToAssign.subjectInstructor.instructor.instructorPlanning ||
+                            sessionToAssign.subjectInstructor.instructor.instructorPlanning.workingDays.includes(DayEnum[day])
+                        )
                     ) {
 
                         // If number of sessions is 0, update the remaining sessions
@@ -80,19 +98,23 @@ exports.generateSessions = (timetables, rooms) => {
                             let selectedRoom = this.getRandomRoom(remainingRooms);
 
                             if (remainingRooms.length > 0) {
-                                console.log(
-                                    "----------------------------------- Affected subject : ",
-                                    "-day-", "'" + dayEnum[day] + "'",
-                                    "-subject-", "'" + sessionToAssign.subjectInstructor.subject.name + "'",
-                                    "-instructor", "'" + sessionToAssign.subjectInstructor.instructor.firstName + "'",
-                                    "-room-", "'" + selectedRoom.name + "'"
-                                )
+                                if (showDebugMessages) {
+                                    console.log(
+                                        "------------------------------------------------ Affected subject :",
+                                        "|day|" + DayEnum[day] + "| -",
+                                        "|subject|" + sessionToAssign.subjectInstructor.subject.name + "| -",
+                                        "|type|" + sessionToAssign.subjectType.type + "| -",
+                                        "|instructor|" + sessionToAssign.subjectInstructor.instructor.firstName + "| -",
+                                        "|room||" + selectedRoom.name + "|",
+                                    )
+                                }
 
                                 let session = {
-                                    day: dayEnum[day],
+                                    day: DayEnum[day],
                                     class: timetable.class,
                                     room: selectedRoom,
                                     subject: sessionToAssign.subjectInstructor.subject,
+                                    subjectType: sessionToAssign.subjectType,
                                     instructor: sessionToAssign.subjectInstructor.instructor,
                                     startTime: sessionTimes.start,
                                     endTime: sessionTimes.end,
@@ -119,7 +141,10 @@ exports.generateSessions = (timetables, rooms) => {
 
     // Check if there are any remaining sessions
     for (let remainingSession in remainingSessions) {
-        if (remainingSessions[remainingSession].length > 0 && remainingSessions[remainingSession].remainingNumberOfSessions > 0) {
+        if (
+            remainingSessions[remainingSession].length > 0 ||
+            remainingSessions[remainingSession].remainingNumberOfSessions > 0
+        ) {
             return {
                 message: 'Some sessions are not assigned',
                 unassignedSessions: remainingSessions[remainingSession],
