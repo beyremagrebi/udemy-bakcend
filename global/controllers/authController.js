@@ -140,18 +140,20 @@ const logout = async (req, res) => {
       message: "you are unauthenticated, please provide a refresh token",
     });
   }
-
   // check and delete the userRefreshToken
 
   try {
-    if (!(await UserRefreshToken.findOne({ refreshToken }))) {
+    const tokenDecoded = jwt.decode(refreshToken);
+    const tokenId = tokenDecoded._id;
+    if (!(await UserRefreshToken.findOne({userId:tokenId}))) {
       return res.status(400).json({ message: "user already logged out" });
     }
 
-    await UserRefreshToken.findOneAndDelete({ refreshToken });
+    await UserRefreshToken.findOneAndDelete({userId:tokenId});
 
     return res.status(200).json({ message: "logged out sucessfully" });
   } catch (error) {
+    console.log(error);
     return res.status(500).json({
       message: "Erreur interne du serveur",
     });
