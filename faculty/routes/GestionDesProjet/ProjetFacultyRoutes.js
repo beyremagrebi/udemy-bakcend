@@ -7,9 +7,9 @@ const { createProject, getProjects, getTasksByProjectID, deleteProject, getProje
 router.post("/create-project-faculty", verifyToken, createProject);
 router.get("/get-projects-faculty/:scholarityConfigId", verifyToken,getProjects);
 router.get("/get-tache-ByProjet-faculty/:projectID", verifyToken ,getTasksByProjectID);
-router.delete("/delete-project/:id", verifyToken, deleteProject);
-router.get("/get-project/:id", verifyToken ,getProject);
-router.put("/update-project/:id", verifyToken, updateProject);
+router.delete("/delete-project-faculty/:id", verifyToken, deleteProject);
+router.get("/get-project-faculty/:id", verifyToken ,getProject);
+router.put("/update-project-faculty/:id", verifyToken, updateProject);
 
 
 

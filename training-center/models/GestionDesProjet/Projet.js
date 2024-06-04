@@ -8,7 +8,7 @@ const gestionProjetSchema = new mongoose.Schema(
     tachesId: [
       {
         type: mongoose.Types.ObjectId,
-        ref: "Tache"
+        ref: "TacheCenterFormation"
       },
     ],
     collaborateursEmail: [
@@ -32,5 +32,5 @@ gestionProjetSchema.pre('save', function(next) {
     next();
   });
 
-const GestionProjet = mongoose.model("GestionProjet", gestionProjetSchema, "gestionProjets", { strict: false });
-module.exports = GestionProjet;
+const Projet = mongoose.model("GestionProjetCenterFormation", gestionProjetSchema, "gestionProjetCenterFormations", { strict: false });
+module.exports = Projet;
