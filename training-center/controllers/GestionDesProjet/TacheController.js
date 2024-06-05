@@ -435,7 +435,7 @@ exports.getEmails = async (req, res) => {
         message: "Id invalide",
       });
     }
-    const facilityId = req.params.facilityId ;
+    const facilityId = req.params.facilityId;
     const user = await User.findById(req.user._id);
 
     if (!user || !user.role) {
@@ -449,17 +449,17 @@ exports.getEmails = async (req, res) => {
     if (user.role === "company-admin") {
       const companyAdminInfo = await User.findById(req.user._id).populate({
         path: "ownedFacilities",
-        select: "users"
+        select: "users",
       });
-      companyAdminInfo.ownedFacilities.forEach(facility=>{
+      companyAdminInfo.ownedFacilities.forEach((facility) => {
         if (facility._id == facilityId) {
-          userIds=facility.users ;
+          userIds = facility.users;
         }
-      })
+      });
     } else if (user.role === "admin" || user.role === "editor") {
       const adminEditorInfo = await User.findById(req.user._id).populate({
         path: "facility",
-        select: "users"
+        select: "users",
       });
       userIds = adminEditorInfo.facility.users;
     } else {
@@ -468,29 +468,30 @@ exports.getEmails = async (req, res) => {
       });
     }
 
-    const emailObjects = await User.find({ 
-      _id: { $in: userIds }, 
-      role: { $in: ["admin", "editor"] } 
-    }).select('email -_id');
-  
-    const emails = emailObjects.map(user => user.email);
+    const emailObjectsAdminEditor = await User.find({
+      _id: { $in: userIds },
+      role: { $in: ["admin", "editor"] },
+    }).select("email -_id");
 
-    const emailObjectComapnyAdmin = await User.find({ 
-      _id: { $in: userIds }, 
-      role: { $in: ["company-admin"] } 
-    }).select('email -_id');
-  
-    const emailCompanyAdmin = emailObjectComapnyAdmin.map(user => user.email);
+    const emailObjectsCompanyAdmin = await User.find({
+      _id: { $in: userIds },
+      role: { $in: ["company-admin"] },
+    }).select("email -_id");
 
-    if (!emails) {
-      return res.status(404).send({ message: "emails not found" });
+    const emailsAdminEditor = emailObjectsAdminEditor.map((user) => user.email);
+    const emailsCompanyAdmin = emailObjectsCompanyAdmin.map((user) => user.email);
+
+    if (!emailsAdminEditor.length) {
+      return res.status(404).send({ message: "Admin or Editor emails not found" });
     }
 
-    if (!emailCompanyAdmin) {
-      return res.status(404).send({ message: "email company-admin not found" });
+    if (!emailsCompanyAdmin.length) {
+      return res.status(404).send({ message: "Company admin emails not found" });
     }
 
-    res.status(200).send({emails , emailCompanyAdmin});
+    const allEmails = [...emailsCompanyAdmin, ...emailsAdminEditor];
+
+    res.status(200).send({ emails: allEmails,  emailCompanyAdmin : emailsCompanyAdmin , emailsAdminEditor });
   } catch (error) {
     res.status(500).send(error);
   }
