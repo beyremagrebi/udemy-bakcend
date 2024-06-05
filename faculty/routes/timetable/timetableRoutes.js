@@ -1,6 +1,6 @@
-const verifyToken = require("../../middlewares/guardAuth");
+const verifyToken = require("../../../middlewares/guardAuth");
 const router = require("express").Router();
-const controller = require("../controllers/timetable/timetableController");
+const controller = require("../../controllers/timetable/timetableController");
 
 router
     .get("/", /*verifyToken,*/ controller.getAll)

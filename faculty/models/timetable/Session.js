@@ -5,8 +5,9 @@ const Timetable = require("./Timetable");
 const schema = new Schema({
     startTime: {type: String, required: true},
     endTime: {type: String, required: true},
-
     day: {type: String, enum: DayEnum},
+    isPerFortnight: {type: Boolean, default: false},
+    week: {type: String, enum: ["A", "B", null]},
 
     timetable: {type: Types.ObjectId, ref: "Timetable"},
     subject: {type: Types.ObjectId, ref: "SubjectFaculty"},

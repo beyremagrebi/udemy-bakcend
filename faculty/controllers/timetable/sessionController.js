@@ -20,6 +20,17 @@ exports.getByTimetable = function (req, res) {
         })
 };
 
+exports.getByInstructor = function (req, res) {
+    Session.find({instructor: req.query.instructor}).populate("subject subjectType instructor class room")
+        .then(function (session) {
+            res.json(session);
+        })
+        .catch(function (err) {
+            res.send(err);
+        })
+
+}
+
 exports.create = function async(req, res) {
     const session = new Session(req.body);
     session.save()

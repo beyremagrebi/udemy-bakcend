@@ -1,7 +1,8 @@
+const timetableHelper = require("../../utils/timetableHelper");
+
 const Timetable = require("../../models/timetable/Timetable");
 const Session = require("../../models/timetable/Session");
 const DayEnum = require("../../models/timetable/DayEnum");
-const timetableHelper = require("./timetableHelper");
 const Classe = require("../../models/Classe");
 const Salle = require("../../models/Salle");
 
@@ -106,9 +107,9 @@ exports.affectSessionsAutomatically = async function (req, res) {
             await Salle.find({}),
         );
 
-        if (!result.sessionArray) return res.status(500).json(result);
+        if (!result.isSuccessful) return res.status(500).json(result);
 
-        await Session.insertMany(result.sessionArray, {});
+        await Session.insertMany(result.generatedSessions, {});
 
         return res.status(200).json(
             {

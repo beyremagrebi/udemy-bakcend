@@ -110,7 +110,7 @@ const userSchema = new Schema(
     classe: { type: mongoose.Types.ObjectId, ref: "Classe" }, // in case the user role is a student he need to belong to a class
     subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectType" }],
     parcour: { type: mongoose.Types.ObjectId, ref: "Parcours" },
-    instructorPlanning: {type:mongoose.Types.ObjectId,ref:"InstructorPlaning"},
+    instructorPlanning: {type:mongoose.Types.ObjectId,ref:"InstructorPlanning"},
 
     //-----------------------------------------------------------------------commercial-special-fields
     addedEnterprises: [{ type: mongoose.Types.ObjectId, ref: "Enterprise" }], // list of enterprises added by this `commercial`

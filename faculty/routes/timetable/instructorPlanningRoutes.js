@@ -1,10 +1,8 @@
-const verifyToken = require("../../middlewares/guardAuth");
 const router = require("express").Router();
-const controller = require("../controllers/timetable/sessionController");
+const controller = require("../../controllers/timetable/instructorPlanningController");
 
 router
     .get("/", /*verifyToken,*/ controller.getAll)
-    .get("/get-by-timetable", /*verifyToken,*/ controller.getByTimetable)
     .post("/", /*verifyToken,*/ controller.create)
     .patch("/", /*verifyToken,*/ controller.update)
     .delete("/", /*verifyToken,*/ controller.delete)
