@@ -78,7 +78,6 @@ exports.createTache = async (req, res) => {
     const data = req.body;
     const user = await User.findById(req.user._id);
     const { projectId } = req.params;
-     console.log(projectId)
     if (!user || !user.role) {
       return res.status(404).json({
         message: "Utilisateur non trouvé ou rôle non défini",
@@ -136,7 +135,6 @@ exports.createTache = async (req, res) => {
     } else if (typeof data.rappel === "string") {
       Taches.rappel = data.rappel.split(",");
     }
-     console.log(Taches)
     const savedTask = await Taches.save();
     if (!savedTask) {
       return res.status(400).send({ message: "Task not added" });
@@ -164,7 +162,6 @@ exports.createTache = async (req, res) => {
 
     res.status(200).send(savedTask);
   } catch (err) {
-    console.log(err);
     res.status(500).send(err.message);
   }
 };
@@ -205,7 +202,6 @@ exports.getAllTasksByProjectID = async (req, res) => {
   
       res.status(200).json(tasks);
     } catch (error) {
-      console.error("Error:", error);
       res.status(500).send(error);
     }
   };
@@ -320,7 +316,6 @@ exports.updateTask = async (req, res) => {
       Tache: updatedTask,
     });
   } catch (err) {
-    console.log(err);
     res.status(500).json({ message: "Internal server error", error: err.message });
   }
 };
@@ -383,7 +378,7 @@ exports.commentTask = async (req, res) => {
 
     // Retrieve the task from the database
     const tache = await Tache.findById({ _id: TacheId });
-
+    
 
     if (!tache) {
       return res.status(404).json({ message: "Task not found" });
@@ -405,7 +400,6 @@ exports.commentTask = async (req, res) => {
     
         res.status(200).json({ message: "Comment added successfully", tache: updatedTache });
       } catch (error) {
-        console.error("Error adding comment:", error);
         res.status(500).json({ message: "Internal server error" });
       }
     };
@@ -436,7 +430,7 @@ exports.getEmails = async (req, res) => {
         message: "Id invalide",
       });
     }
-    const facilityId = req.params.facilityId ;
+    const facilityId = req.params.facilityId;
     const user = await User.findById(req.user._id);
 
     if (!user || !user.role) {
@@ -450,17 +444,17 @@ exports.getEmails = async (req, res) => {
     if (user.role === "company-admin") {
       const companyAdminInfo = await User.findById(req.user._id).populate({
         path: "ownedFacilities",
-        select: "users"
+        select: "users",
       });
-      companyAdminInfo.ownedFacilities.forEach(facility=>{
+      companyAdminInfo.ownedFacilities.forEach((facility) => {
         if (facility._id == facilityId) {
-          userIds=facility.users ;
+          userIds = facility.users;
         }
-      })
+      });
     } else if (user.role === "admin" || user.role === "editor") {
       const adminEditorInfo = await User.findById(req.user._id).populate({
         path: "facility",
-        select: "users"
+        select: "users",
       });
       userIds = adminEditorInfo.facility.users;
     } else {
@@ -469,30 +463,64 @@ exports.getEmails = async (req, res) => {
       });
     }
 
-    const emailObjects = await User.find({ 
-      _id: { $in: userIds }, 
-      role: { $in: ["admin", "editor"] } 
-    }).select('email -_id');
-  
-    const emails = emailObjects.map(user => user.email);
+    const emailObjectsAdminEditor = await User.find({
+      _id: { $in: userIds },
+      role: { $in: ["admin", "editor"] },
+    }).select("email -_id");
 
-    const emailObjectComapnyAdmin = await User.find({ 
-      _id: { $in: userIds }, 
-      role: { $in: ["company-admin"] } 
-    }).select('email -_id');
-  
-    const emailCompanyAdmin = emailObjectComapnyAdmin.map(user => user.email);
+    const emailObjectsCompanyAdmin = await User.find({
+      _id: { $in: userIds },
+      role: { $in: ["company-admin"] },
+    }).select("email -_id");
 
-    if (!emails) {
-      return res.status(404).send({ message: "emails not found" });
+    const emailsAdminEditor = emailObjectsAdminEditor.map((user) => user.email);
+    const emailsCompanyAdmin = emailObjectsCompanyAdmin.map((user) => user.email);
+
+    if (!emailsAdminEditor.length) {
+      return res.status(404).send({ message: "Admin or Editor emails not found" });
     }
 
-    if (!emailCompanyAdmin) {
-      return res.status(404).send({ message: "email company-admin not found" });
+    if (!emailsCompanyAdmin.length) {
+      return res.status(404).send({ message: "Company admin emails not found" });
     }
 
-    res.status(200).send({emails , emailCompanyAdmin});
+    const allEmails = [...emailsCompanyAdmin, ...emailsAdminEditor];
+
+    res.status(200).send({ emails: allEmails,  emailCompanyAdmin : emailsCompanyAdmin , emailsAdminEditor });
   } catch (error) {
     res.status(500).send(error);
+  }
+};
+
+exports.getUsersAvatarsAdminEditor = async (req, res) => {
+  try {
+    // Extract the current user's ID
+    const userId = req.user._id;
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
+    }
+
+    // Find the current user and populate the 'ownedFacilities' with the users
+    const currentUser = await User.findById(userId)
+      .populate({
+        path: 'ownedFacilities',
+        select: 'users',  // Select to fetch users array
+        populate: {
+          path: 'users',
+          select: 'firstName lastName imageUrl role',  // Fetch necessary fields
+          match: { role: { $in: ['admin', 'editor'] } }  // Match users with roles 'admin' or 'editor'
+        }
+      });
+
+    if (!currentUser || !currentUser.ownedFacilities) {
+      return res.status(404).json({ message: "No owned facilities found for this user." });
+    }
+
+    // Respond with the filtered users from all owned facilities
+    res.status(200).json();
+  } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
+    res.status(500).json({ message: "Internal server error", error: error.message });
   }
 };
