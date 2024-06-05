@@ -494,31 +494,49 @@ exports.getEmails = async (req, res) => {
 
 exports.getUsersAvatarsAdminEditor = async (req, res) => {
   try {
-    // Extract the current user's ID
-    const userId = req.user._id;
 
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
+    if (!mongoose.Types.ObjectId.isValid(req.user._id)) {
       return res.status(400).json({ message: "Invalid user ID" });
     }
+    const user = await User.findById(req.user._id);
 
-    // Find the current user and populate the 'ownedFacilities' with the users
-    const currentUser = await User.findById(userId)
-      .populate({
-        path: 'ownedFacilities',
-        select: 'users',  // Select to fetch users array
-        populate: {
-          path: 'users',
-          select: 'firstName lastName imageUrl role',  // Fetch necessary fields
-          match: { role: { $in: ['admin', 'editor'] } }  // Match users with roles 'admin' or 'editor'
+    if (!user || !user.role) {
+      return res.status(404).json({
+        message: "Utilisateur non trouvé ou rôle non défini",
+      });
+    }
+    const facilityId = req.params.facilityId;
+
+    let userIds = [];
+    if (user.role === "company-admin") {
+      const companyAdminInfo = await User.findById(req.user._id).populate({
+        path: "ownedFacilities",
+        select: "users",
+      });
+      companyAdminInfo.ownedFacilities.forEach((facility) => {
+        if (facility._id == facilityId) {
+          userIds = facility.users;
         }
       });
-
-    if (!currentUser || !currentUser.ownedFacilities) {
-      return res.status(404).json({ message: "No owned facilities found for this user." });
+    } else if (user.role === "admin" || user.role === "editor") {
+      const adminEditorInfo = await User.findById(req.user._id).populate({
+        path: "facility",
+        select: "users",
+      });
+      userIds = adminEditorInfo.facility.users;
+    } else {
+      return res.status(403).json({
+        message: "Accès non autorisé pour ce rôle",
+      });
     }
 
+    const usersAdminEditor = await User.find({
+      _id: { $in: userIds },
+      role: { $in: ["admin", "editor"] },
+    });
+
     // Respond with the filtered users from all owned facilities
-    res.status(200).json();
+    res.status(200).json(usersAdminEditor);
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res.status(500).json({ message: "Internal server error", error: error.message });
