@@ -106,7 +106,7 @@ const deletedUserFunction = async (userId) => {
   await user.deleteOne();
 
   // Update cache to reflect the deletion of the user
-  cacheUpdate("DELETE", [{ key: user.email }]);
+  cacheUpdate("DELETE", [{ key: user.email.toLowerCase() }]);
 };
 
 const deletCommercial = async (req, res) => {

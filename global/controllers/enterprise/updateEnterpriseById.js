@@ -46,7 +46,7 @@ module.exports = async (req, res) => {
       return res.status(400).json({ message: "invalid enterprise update inputs" });
     }
 
-    if (company.email && enterprise.email !== company.email && cacheHas(company.email)) {
+    if (company.email && enterprise.email !== company.email && cacheHas(company.email.toLowerCase())) {
       return res.status(400).json({
         message: `Le nouveau courriel ${company.email} existe déjà dans notre base de données, merci de saisir un autre courriel`,
       });
@@ -198,7 +198,7 @@ module.exports = async (req, res) => {
     }
 
     const cacheUpdates = [];
-    if ("email" in company) cacheUpdates.push({ oldKey: enterprise.email, newKey: company.email });
+    if ("email" in company) cacheUpdates.push({ oldKey: enterprise.email.toLowerCase(), newKey: company.email.toLowerCase() });
     if ("serialNumber" in company) cacheUpdates.push({ oldKey: enterprise.serialNumber, newKey: company.serialNumber });
     if ("name" in company) cacheUpdates.push({ oldKey: enterprise.name.toLowerCase(), newKey: company.name.toLowerCase() });
 

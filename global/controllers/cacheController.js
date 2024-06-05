@@ -28,27 +28,27 @@ const reCacheAfter = (Number(process.env.RECACHING_PERIOD) || (60 * 4)) * 1000 *
 
 const init = async () => {
   try {
-    const enterprises = await Enterprise.find({}, { email: true, serialNumber: true,name:true });
+    const enterprises = await Enterprise.find({}, { email: true, serialNumber: true, name: true });
     const users = await User.find({}, { email: true });
 
     // enterprises fields insertion...
     let cacheFormat = [];
-    enterprises.forEach(({ email, serialNumber,name }) => {
-      if ( email !== undefined ) cacheFormat.push( { key: email, val: true } );
-      if ( serialNumber !== undefined ) cacheFormat.push( { key: serialNumber, val: true } );
-      if ( name !== undefined ) cacheFormat.push( { key: name.toLowerCase(), val: true } );
+    enterprises.forEach(({ email, serialNumber, name }) => {
+      if (email !== undefined) cacheFormat.push({ key: email.toLowerCase(), val: true });
+      if (serialNumber !== undefined) cacheFormat.push({ key: serialNumber, val: true });
+      if (name !== undefined) cacheFormat.push({ key: name.toLowerCase(), val: true });
     });
     cache.mset(cacheFormat);
-    
+
     // users fields insertion...
     cacheFormat = [];
     users.forEach(({ email }) => {
       if (email !== undefined) {
-        cacheFormat.push({ key: email, val: true });
+        cacheFormat.push({ key: email.toLowerCase(), val: true });
       }
     });
     cache.mset(cacheFormat);
-    
+
     // logs...
     const startLine = "-".repeat(20) + "cache-initialization" + "-".repeat(20);
     console.log(startLine);
@@ -66,8 +66,8 @@ const init = async () => {
   }
 };
 
-// TODO
-// while(!init()); // keep trying until we retrive all the cache values
+
+while (!init()); // keep trying until we retrive all the cache values
 
 
 /**
@@ -88,13 +88,13 @@ const inputValidation = async (req, res, next) => {
 
   switch (type) {
     case "ENTERPRISE_VALIDATION": {
-      const { email, serialNumber,name } = payload;
-      if (cache.has(email) || cache.has(serialNumber) || cache.has(name.toLowerCase())) {
+      const { email, serialNumber, name } = payload;
+      if (cache.has(email.toLowerCase()) || cache.has(serialNumber) || cache.has(name.toLowerCase())) {
         return res
           .status(400)
           .json({
             message: "some field are invalid",
-            email: cache.has(email) ? `Ce email est déja utilise` : true,
+            email: cache.has(email.toLowerCase()) ? `Ce email est déja utilise` : true,
             serialNumber: cache.has(serialNumber) ? `Ce numéro de série est déja utilise` : true,
             name: cache.has(name.toLowerCase()) ? `Ce nom est deja utilise` : true,
           });
@@ -105,9 +105,9 @@ const inputValidation = async (req, res, next) => {
 
     case "USER_VALIDATION": {
       const { email } = payload;
-      if(cache.has(email)) {
+      if (cache.has(email.toLowerCase())) {
         return res.status(400).json({
-          message:"some field are invalid",
+          message: "some field are invalid",
           email: cache.has(email) ? `This email is already in use` : true,
         });
       }
@@ -192,7 +192,7 @@ const cacheUpdate = async (type, payloads) => {
 };
 
 const reCaching = () => {
-  while(!init());
+  while (!init());
 };
 
 

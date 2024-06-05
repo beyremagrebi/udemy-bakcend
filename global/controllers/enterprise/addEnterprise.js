@@ -57,13 +57,13 @@ module.exports = async (req, res) => {
     }
 
     // guard: check - from cache - for duplicates in unique fields (serialNumber and email)
-    if (cacheHas(company.serialNumber) || cacheHas(company.email) || cacheHas(companyAdmin.email) || cacheHas(company.name.toLowerCase())) {
+    if (cacheHas(company.serialNumber) || cacheHas(company.email.toLowerCase()) || cacheHas(companyAdmin.email.toLowerCase()) || cacheHas(company.name.toLowerCase())) {
       deleteFiles(filesPaths);
       const response = { message: "duplicate inputs" };
-      if (cacheHas(company.email)) response["company.email"] = company.email;
+      if (cacheHas(company.email.toLowerCase())) response["company.email"] = company.email;
       if (cacheHas(company.serialNumber)) response["company.serialNumber"] = company.serialNumber;
       if (cacheHas(company.name)) response["company.name"] = company.name;
-      if (cacheHas(companyAdmin.email)) response["companyAdmin.email"] = companyAdmin.email;
+      if (cacheHas(companyAdmin.email.toLowerCase())) response["companyAdmin.email"] = companyAdmin.email;
       return res.status(400).json(response);
     }
 
@@ -176,7 +176,7 @@ module.exports = async (req, res) => {
     }
 
     // cache sync...
-    cacheUpdate("ADD", [{ key: newEnterprise.email }, { key: newEnterprise.serialNumber }, { key: enterpriseAdmin.email }, { key: newEnterprise.name.toLowerCase() }]);
+    cacheUpdate("ADD", [{ key: newEnterprise.email }, { key: newEnterprise.serialNumber }, { key: enterpriseAdmin.email.toLowerCase() }, { key: newEnterprise.name.toLowerCase() }]);
     // Devis part
     let numeration;
     const language = 'FR'; // FR or EN

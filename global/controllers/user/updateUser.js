@@ -144,13 +144,13 @@ exports.updateUser = catchAsyncError(async (req, res) => {
     // Extract parcour and cin from updates
     const { parcour, cin } = updates;
 
-   // Check if parcour and cin are provided
-   if (user.role === "student" && (!user.facility || user.facility.type !== "centreDeFormation") && !parcour) {
-    return res.status(400).json({ message: "Parcour est obligatoire" });
-  }
-  if (user.role === "student" && !cin) {
-    return res.status(400).json({ message: "CIN est obligatoire" });
-  }
+    // Check if parcour and cin are provided
+    if (user.role === "student" && (!user.facility || user.facility.type !== "centreDeFormation") && !parcour) {
+      return res.status(400).json({ message: "Parcour est obligatoire" });
+    }
+    if (user.role === "student" && !cin) {
+      return res.status(400).json({ message: "CIN est obligatoire" });
+    }
 
     const oldParcourId = user.parcour; // Store the old parcour ID
 
@@ -193,10 +193,10 @@ exports.updateUser = catchAsyncError(async (req, res) => {
       if (key !== "files" && key !== "imageUrl") {
         if (key === "email") {
           const cacheUpdates = [];
-          if (user.email !== updates["email"] && cacheHas(updates["email"])) {
+          if (user.email !== updates["email"] && cacheHas(updates["email"].toLowerCase())) {
             return res.status(400).json({ message: `the new email ${updates["email"]} exist already in our database` });
           }
-          cacheUpdates.push({ oldKey: user.email, newKey: updates["email"] });
+          cacheUpdates.push({ oldKey: user.email.toLowerCase(), newKey: updates["email"].toLowerCase() });
           cacheUpdate("REPLACE", cacheUpdates);
           if (!userValidatorDefinedValues(undefined, undefined, undefined, updates["email"])) {
             validationError = true;
@@ -230,7 +230,7 @@ exports.updateUser = catchAsyncError(async (req, res) => {
     // Update the user's parcour and cin
     user.parcour = (user.role === "student" && (!user.facility || user.facility.type !== "centreDeFormation")) ? parcour : null;
     user.cin = user.role === "student" ? cin : null;
-  
+
     // Save the user
     await user.save();
 

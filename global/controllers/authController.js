@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
+const useragent = require('useragent');
 const bcrypt = require("bcryptjs");
 
 const User = require("../models/User.js");
@@ -21,12 +22,17 @@ const login = async (req, res) => {
   const { email, password } = req.body;
 
   try {
-    let existingUser = await User.findOne({ email: email });
+    let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
     if (!existingUser) {
       // email does not exist in the database
       return res.status(401).json({
         message: "les informations d'identification invalides",
       });
+    }
+
+    const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
+    if (userRefreshToken) {
+      return res.status(400).json({ message: "Utilisateur déjà connecté" })
     }
 
     // guard: the user stat (active or not)
@@ -72,10 +78,10 @@ const login = async (req, res) => {
     });
     existingUser._doc.facilityInfo = facilityInfo;
     const enterpriseInfo = existingUser.role !== "commercial" || existingUser.role !== "super-admin" &&
-    (await Enterprise.findById(existingUser.enterprise || (facilityInfo && facilityInfo.enterpriseId),
-      { name: true, logoUrl: true, type: true, invoicesConfigId: true }
-    ));
-  
+      (await Enterprise.findById(existingUser.enterprise || (facilityInfo && facilityInfo.enterpriseId),
+        { name: true, logoUrl: true, type: true, invoicesConfigId: true }
+      ));
+
 
     existingUser._doc.enterpriseInfo = enterpriseInfo;
 
@@ -97,7 +103,18 @@ const login = async (req, res) => {
     }
 
     const { accessToken, refreshToken } = await generateTokens(existingUser);
+    const userAgentString = req.headers['user-agent'];
+    const agent = useragent.parse(userAgentString);
 
+    const deviceInfo = {
+      userId: existingUser._id,
+      browser: agent.toAgent(),
+      os: agent.os.toString(),
+      device: agent.device.toString(),
+      platform: agent.platform,
+      ip: req.ip,
+    };
+    existingUser.deviceInfo = deviceInfo;
     res.status(200).json({
       accessToken,
       refreshToken,
@@ -174,8 +191,8 @@ const refreshAccessToken = (req, res) => {
             message: "user deactivated",
           });
         }
-        if(existingUser.role === "super-admin" || existingUser.role === "commercial"){
-          const newPayload = {...existingUser.toObject()};
+        if (existingUser.role === "super-admin" || existingUser.role === "commercial") {
+          const newPayload = { ...existingUser.toObject() };
           const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
             expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || "15m"),
           })

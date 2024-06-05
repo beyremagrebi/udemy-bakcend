@@ -70,8 +70,8 @@ const kpiRoutes = require("./global/routes/kpiRoutes.js")
 
 const tacheRoutes = require("./global/routes/CommercialCompany/tacheRoutes.js");
 const gestionProjetRoutes = require("./global/routes/CommercialCompany/gestionProjetRoutes.js");
-
-
+const ProjetFacultyRoutes = require("./faculty/routes/GestionDesProjet/ProjetFacultyRoutes.js")
+const TacheFacultyRoutes = require ("./faculty/routes/GestionDesProjet/TacheFacultyRoutes.js")
 const subjectCenterRoutes = require("./training-center/routes/subjectRoutes.js");
 const classeTrainingCompanyRoutes = require("./training-center/routes/classeRoutes.js");
 const lessonTrainingCompanyRoutes = require("./training-center/routes/lessonRoutes.js");
@@ -186,6 +186,8 @@ app.use("/faculty/timetables", require("./faculty/routes/timetableRoutes"));
 app.use("/faculty/sessions", require("./faculty/routes/sessionRoutes"));
 app.use("/faculty", lessonRoute);
 app.use("/faculty", attendanceFacultyRoutes);
+app.use("/faculty",ProjetFacultyRoutes);
+app.use("/faculty",TacheFacultyRoutes)
 ///---------------------------------------------------------------------------------------------------- Training company ROUTES
 app.use("/training-company", classeTrainingCompanyRoutes);
 app.use("/training-company", subjectCenterRoutes);

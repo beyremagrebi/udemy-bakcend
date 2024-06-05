@@ -424,6 +424,40 @@ async getUsersByClasseId  (req, res)  {
   }
 },
 
+async getClassesByRole(req, res) {
+  const { userId } = req.params; 
+  try {
+    // Find the user by ID to determine their role
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
 
-
+    let classes = [];
+    if (user.role === 'student') {
+      // If the user is a student, find the class associated with the student
+     classes = await Classe.findOne({ students: userId }).populate({
+        path: "parcour",
+        populate: [{ path: "niveau" },{path:"speciality",populate: [{ path: "departement" }]}]
+      }).populate('periode students instructors');
+      
+    } else if (user.role === 'instructor') {
+      // If the user is an instructor, find the classes associated with the instructor
+      classes = await Classe.find({ instructors: userId }).populate({
+        path: "parcour",
+        populate: [{ path: "niveau" },{path:"speciality",populate: [{ path: "departement" }]}]
+      }).populate('periode students instructors');
+    } else {
+      // If the user has an invalid role, return all classes
+      classes = await Classe.find().populate({
+        path: "parcour",
+        populate: [{ path: "niveau" },{path:"speciality",populate: [{ path: "departement" }]}]
+      }).populate('periode students instructors');
+    }
+    res.status(200).json(classes); // Sending the retrieved classes as a JSON response
+  } catch (error) {
+    console.log(error); // Logging any errors that occur
+    res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
+  }
+}
 }

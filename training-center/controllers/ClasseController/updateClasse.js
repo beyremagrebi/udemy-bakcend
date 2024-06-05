@@ -68,48 +68,57 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
     }
   },
+  
   async updateStudentInClasse(req, res) {
     const user = req.user; // Extracting the user from the request object
     const { id } = req.params; // Extracting class ID from request parameters
     const { studentsToAdd, studentsToDelete } = req.body; // Extracting students to add and delete from request body
+  
     try {
-      // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+      // Uncomment the following line to ensure only admins can make this action
+      // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
+  
       // Finding the class by its ID
       const classe = await Classe.findById(id);
-      if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
-
+      if (!classe) return res.status(404).json({ message: "Classe not found" });
+  
       // Removing students from the class
       if (studentsToDelete && studentsToDelete.length > 0) {
         for (let studentId of studentsToDelete) {
           const student = await User.findById(studentId);
           if (student) {
-            student.classe = null;
+            student.classes = student.classes.filter(classId => classId.toString() !== id);
             await student.save();
             classe.students.pull(student._id);
             await classe.save();
           }
         }
       }
-
+  
       // Adding students to the class
       if (studentsToAdd && studentsToAdd.length > 0) {
         for (const studentId of studentsToAdd) {
           const student = await User.findById(studentId);
           if (!student) return res.status(404).json({ message: "Student not found" });
-          student.classe = classe._id;
+          if (!student.classes.includes(classe._id)) {
+            student.classes.push(classe._id);
+          }
           await student.save();
-          classe.students.push(student._id);
+          if (!classe.students.includes(student._id)) {
+            classe.students.push(student._id);
+          }
           await classe.save();
         }
       }
-
+  
       // Sending success response
       res.status(200).json({ message: "Classe updated successfully", classe });
     } catch (error) {
       console.log(error); // Logging any errors that occur
       res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
     }
-  },
+  }
+  
 
 
 
