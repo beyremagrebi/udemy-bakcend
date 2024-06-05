@@ -11,10 +11,12 @@ const {
     checkIsFirstLogin,
     sendSignInVerification,
     setPasswordAndLogin,
+    loginDesktopApp
 } = require('../controllers/authController.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 router.post('/login', login);
+router.post('/login-desktop-app', loginDesktopApp);
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/logout
 router.delete('/logout', logout);

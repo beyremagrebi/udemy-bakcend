@@ -4,7 +4,6 @@ const cron = require("node-cron");
 const moment = require("moment");
 const { default: mongoose } = require("mongoose");
 const Tache = require("../../../training-center/models/GestionDesProjet/Tache")
-// const Tache = require("../../../training-center/models/GestionDesProjet/tache");
 const User = require ("../../../global/models/User")
 const Projet = require("../../../training-center/models/GestionDesProjet/Projet");
 // Create a nodemailer transporter to send emails.
@@ -79,7 +78,6 @@ exports.createTache = async (req, res) => {
     const data = req.body;
     const user = await User.findById(req.user._id);
     const { projectId } = req.params;
-     console.log(projectId)
     if (!user || !user.role) {
       return res.status(404).json({
         message: "Utilisateur non trouvé ou rôle non défini",
