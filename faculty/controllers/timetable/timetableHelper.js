@@ -12,18 +12,16 @@ exports.generateSessions = (timetables, rooms) => {
 
         for (let subjectInstructor of timetable.class.subjectInstructors) {
 
-            for (let subjectType of subjectInstructor.subject.type) {
+            for (let subjectType of subjectInstructor.subject.types) {
                 // Get the total number of sessions for the subject
-                let totalSessions = (subjectType.volumeHoraire * 60) / 75; // TODO Replace 75 with the session duration
-
-                // If totalSessions equal 16.8 for example, we should add 1 to the total sessions
-                if (totalSessions % 1 !== 0) totalSessions = Math.floor(totalSessions) + 1;
+                let totalSessions = subjectType.numberOfSessions
 
                 remainingSessions[timetable._id].push({
                     timetableIndex: timetableIndex,
                     remainingNumberOfSessions: totalSessions,
                     subjectInstructor: subjectInstructor,
                     subjectType: subjectType,
+                    subjectName: subjectInstructor.subject.name,
                     didAssignSubjectPerDay: false,
                 });
             }
@@ -36,12 +34,13 @@ exports.generateSessions = (timetables, rooms) => {
     for (let day in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) {
         if (showDebugMessages) console.log("- Day " + DayEnum[day])
 
-        const sessionDurationInMin = 75; // TODO Replace 75 with the session duration
-        const hourlyLoad = {start: '9:00', end: '16:45'}; // TODO Replace 9:00 and 16:45 with the working hours
+        const sessionDurationInMin = 90; // TODO Replace with the session duration
+        const hourlyLoad = {start: '8:30', end: '17:00'}; // TODO Replace with the working hours
         const pauseList = [
-            {start: '10:15', end: '10:30'}, // TODO Add the pauses
-            {start: '12:00', end: '13:00'}, // TODO Add the pauses
-            {start: '15:00', end: '15:15'}, // TODO Add the pauses
+            {start: '10:00', end: '10:05'}, // TODO Add the pauses
+            {start: '11:35', end: '12:15'}, // TODO Add the pauses
+            {start: '13:45', end: '13:50'}, // TODO Add the pauses
+            {start: '15:20', end: '15:25'}, // TODO Add the pauses
         ];
 
         let sessionTimesList = this.calculateSessionTimes(
@@ -50,7 +49,6 @@ exports.generateSessions = (timetables, rooms) => {
             pauseList,
         );
 
-
         // Reset didAssignSubjectPerDay for all remainingSessions
         for (let remainingSession in remainingSessions) {
             for (let session of remainingSessions[remainingSession]) {
@@ -58,7 +56,7 @@ exports.generateSessions = (timetables, rooms) => {
             }
 
             // Shuffle the remaining sessions
-            // remainingSessions[remainingSession].sort(() => Math.random() - 0.5);
+            remainingSessions[remainingSession].sort(() => Math.random() - 0.5);
         }
 
         // Session slots loop (Generally 4 slots per day)
@@ -103,7 +101,7 @@ exports.generateSessions = (timetables, rooms) => {
                                         "------------------------------------------------ Affected subject :",
                                         "|day|" + DayEnum[day] + "| -",
                                         "|subject|" + sessionToAssign.subjectInstructor.subject.name + "| -",
-                                        "|type|" + sessionToAssign.subjectType.type + "| -",
+                                        "|type|" + sessionToAssign.subjectType.name + "| -",
                                         "|instructor|" + sessionToAssign.subjectInstructor.instructor.firstName + "| -",
                                         "|room||" + selectedRoom.name + "|",
                                     )
@@ -123,8 +121,13 @@ exports.generateSessions = (timetables, rooms) => {
 
                                 sessionArray.push(session);
 
-                                // Update remaining hours and remaining rooms
-                                sessionToAssign.remainingNumberOfSessions--;
+                                // Update remaining sessions and remaining rooms
+                                if (sessionToAssign.remainingNumberOfSessions === 0.5) {
+                                    sessionToAssign.remainingNumberOfSessions =
+                                        sessionToAssign.remainingNumberOfSessions - 0.5;
+                                } else {
+                                    sessionToAssign.remainingNumberOfSessions--;
+                                }
                                 sessionToAssign.didAssignSubjectPerDay = true;
                                 assignedInstructors.push(sessionToAssign.subjectInstructor.instructor);
                                 remainingRooms = remainingRooms.filter(r => r !== selectedRoom);
@@ -139,17 +142,24 @@ exports.generateSessions = (timetables, rooms) => {
         }
     }
 
+    let remainingSessionsCount = 0;
+
     // Check if there are any remaining sessions
-    for (let remainingSession in remainingSessions) {
-        if (
-            remainingSessions[remainingSession].length > 0 ||
-            remainingSessions[remainingSession].remainingNumberOfSessions > 0
-        ) {
-            return {
-                message: 'Some sessions are not assigned',
-                unassignedSessions: remainingSessions[remainingSession],
+    for (let timetable of timetables) {
+        if (remainingSessions[timetable._id].length > 0) {
+            for (let session of remainingSessions[timetable._id]) {
+                remainingSessionsCount += session.remainingNumberOfSessions;
             }
         }
+    }
+
+    if (remainingSessionsCount > 0) {
+        return {
+            sessionArray: null,
+            message: "There are unassigned sessions",
+            unassignedSessionsCount: remainingSessionsCount,
+            unassignedSessions: remainingSessions,
+        };
     }
 
     return {sessionArray}
@@ -217,8 +227,6 @@ exports.getRandomAvailableDay = (sessions, days) => {
     if (days.length === 0) return null;
 
     let day = this.getRandomDay(days);
-
-    console.log("Day: ", day)
 
     let remainingDays = days.filter(d => d !== day);
 

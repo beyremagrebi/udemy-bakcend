@@ -94,7 +94,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
                     populate: [
                         {
                             path: 'subject',
-                            populate: {path: 'type'}
+                            populate: {path: 'types'}
                         },
                         {
                             path: 'instructor',
@@ -106,12 +106,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
             await Salle.find({}),
         );
 
-        if (!result.sessionArray) {
-            return res.status(500).json({
-                message: result.message,
-                unassignedSessions: result.unassignedSessions,
-            });
-        }
+        if (!result.sessionArray) return res.status(500).json(result);
 
         await Session.insertMany(result.sessionArray, {});
 

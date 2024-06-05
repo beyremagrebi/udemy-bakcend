@@ -6,7 +6,7 @@ const subjectSchema = new mongoose.Schema({
   coefficient: { type: Number, default: 1 },
   credit: { type: Number },
   categorie: { type: String, enum: ["Matiere", "PFE", "PFA", "Stage", "PI"] },
-  type: [{ type: mongoose.Types.ObjectId, ref: "SubjectType" }],
+  types: [{ type: mongoose.Types.ObjectId, ref: "SubjectType" }],
   module: { type: mongoose.Types.ObjectId, ref: "Module" },
   scholarityConfigId: {
     type: mongoose.Types.ObjectId,

@@ -180,6 +180,7 @@ app.use("/faculty", classeFacultyRoutes);
 app.use("/faculty", typeSalleFacultyRoutes);
 app.use("/faculty", blocFacultyRoutes);
 app.use("/faculty", salleFacultyRoutes);
+app.use("/faculty/subject-types", require("./faculty/routes/subjectTypeRoutes"));
 app.use("/faculty/subject-instructor", require("./faculty/routes/subjectInstructorRoutes"));
 app.use("/faculty/timetables", require("./faculty/routes/timetableRoutes"));
 app.use("/faculty/sessions", require("./faculty/routes/sessionRoutes"));
