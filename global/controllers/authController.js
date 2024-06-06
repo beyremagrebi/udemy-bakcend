@@ -30,10 +30,10 @@ const login = async (req, res) => {
       });
     }
 
-    const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
+    /* const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
     if (userRefreshToken) {
       return res.status(400).json({ message: "Utilisateur déjà connecté" })
-    }
+    } */
 
     // guard: the user stat (active or not)
     if (existingUser.etat === "desactive") {

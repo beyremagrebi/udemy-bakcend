@@ -576,7 +576,7 @@ async getSubjectsTypesByClassByRole(req, res) {
             profs: userId
           }).populate('subject'); 
         } else {
-          types = await SubjectType.find({ subject: subject._id });
+          types = await SubjectType.find({ subject: subject._id }).populate('subject'); 
         }
         subjectTypes.push(...types);
       }
