@@ -12,7 +12,7 @@ module.exports = {
     const user = req.user; // Extracting the user from the request object
     const { id } = req.params; // Extracting class ID from request parameters
     try {
-      // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+      if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'editor') return res.status(404).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
 
       // Finding the class by its ID
       const classe = await Classe.findById(id);
@@ -47,7 +47,7 @@ module.exports = {
 
         for (const subjectInstructor of req.body.subjects_instructors) {
 
-          const instructor = await User.findById(subjectInstructor.instructor);
+            const instructor = await User.findById(subjectInstructor.instructor);
           instructor.classes.push(id);
           await instructor.save();
         }
@@ -68,20 +68,21 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
     }
   },
-  
+
   async updateStudentInClasse(req, res) {
     const user = req.user; // Extracting the user from the request object
     const { id } = req.params; // Extracting class ID from request parameters
     const { studentsToAdd, studentsToDelete } = req.body; // Extracting students to add and delete from request body
-  
+
     try {
       // Uncomment the following line to ensure only admins can make this action
       // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
-  
+      if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'editor') return res.status(404).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+
       // Finding the class by its ID
       const classe = await Classe.findById(id);
       if (!classe) return res.status(404).json({ message: "Classe not found" });
-  
+
       // Removing students from the class
       if (studentsToDelete && studentsToDelete.length > 0) {
         for (let studentId of studentsToDelete) {
@@ -94,7 +95,7 @@ module.exports = {
           }
         }
       }
-  
+
       // Adding students to the class
       if (studentsToAdd && studentsToAdd.length > 0) {
         for (const studentId of studentsToAdd) {
@@ -110,7 +111,7 @@ module.exports = {
           await classe.save();
         }
       }
-  
+
       // Sending success response
       res.status(200).json({ message: "Classe updated successfully", classe });
     } catch (error) {
@@ -118,7 +119,7 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
     }
   }
-  
+
 
 
 

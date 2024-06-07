@@ -82,7 +82,7 @@ exports.getFileSize = async (req, res) => {
 
   try {
     // Get the file path and file size
-    const filePath = path.join(__dirname, `../uploads/${fileName}`);
+    const filePath = path.join(__dirname, `../uploads/user-documents/${fileName}`);
     const fileSize = fs.statSync(filePath).size;
     // Calculate file size in megabytes
     const fileSizeInMB = fileSize / (1024 * 1024);
