@@ -30,7 +30,7 @@ module.exports = {
 
             let scholarityConfigId;
             //company admin can add classes !!
-            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') throw new CustomError("You are not allowed to make this action", 404);  // Ensuring the user is an admin
+            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') throw new CustomError("You are not allowed to make this action", 444);  // Ensuring the user is an admin
             const support = []; // Change const to let
             if (req.files) {
                 for (const file of req.files) {
@@ -187,7 +187,7 @@ module.exports = {
         try {
             // Ensuring the user is an admin
             // if (user.role !== 'admin') throw new CustomError("You are not allowed to make this action", 400);
-            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') throw new CustomError("You are not allowed to make this action", 404);  // Ensuring the user is an admin
+            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') throw new CustomError("You are not allowed to make this action", 444);  // Ensuring the user is an admin
 
             //find lesson by id
             const lessonToUpdate = await Lesson.findById(id);
@@ -242,7 +242,7 @@ module.exports = {
         const user = req.user;
         try {
             // Ensuring the user is an admin
-            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') return res.status(404).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') return res.status(444).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
 
             //find lesson by id
             const lessonToDelete = await Lesson.findById(id);
@@ -274,7 +274,7 @@ module.exports = {
         try {
 
             // Ensuring the user is an admin
-            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') return res.status(404).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') return res.status(444).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
 
             //find lesson by id
             const lessonToUpdate = await Lesson.findById(id);
