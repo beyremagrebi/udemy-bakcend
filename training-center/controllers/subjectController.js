@@ -103,28 +103,37 @@ module.exports = {
   async deleteSubject(req, res) {
     const { id } = req.params;
     try {
-      const subject = await Subject.findById(id);
-      if (!subject) {
-        return res.status(404).json({ message: "Matière non trouvée" });
-      }
+        const subject = await Subject.findById(id);
+        if (!subject) {
+            return res.status(404).json({ message: "Matière non trouvée" });
+        }
 
-      await subject.deleteOne();
+        // Finding the associated UniversityScholarityConfig by its ID
+        const config = await CenterFormationConfig.findById(subject.scholarityConfigId);
+        if (!config) {
+            return res.status(404).json({ message: "ScholarityConfig not found" });
+        }
 
-      // Finding the associated UniversityScholarityConfig by its ID
-      const config = await CenterFormationConfig.findById(subject.scholarityConfigId);
-      if (!config) {
-        return res.status(404).json({ message: "ScholarityConfig not found" });
-      }
+        // Remove the subject from the associated config
+        config.subjects.pull(subject._id);
+        await config.save();
 
-      config.subjects.pull(subject._id);
-      await config.save();
+        // Remove the subjects_instructors field from any associated classes
+        await Classe.updateMany(
+            { 'subjects_instructors.subject': subject._id },
+            { $pull: { 'subjects_instructors': { 'subject': subject._id } } }
+        );
 
-      res.status(200).json({ message: "Matière supprimée avec succès" });
+        // Finally, delete the subject
+        await subject.deleteOne();
+
+        res.status(200).json({ message: "Matière supprimée avec succès" });
     } catch (error) {
-      res.status(500).json({ message: "Internal Server Error" });
+        console.error(error);
+        res.status(500).json({ message: "Internal Server Error" });
     }
-  },
- 
+},
+
   async getInstructorsBySubject(req, res) {
     const { subjectId } = req.params;
     try {
