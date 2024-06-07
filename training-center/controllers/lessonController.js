@@ -206,12 +206,12 @@ module.exports = {
 
                     for (const file of req.body.filesToDelete) {
                         lessonToUpdate.studyMaterials.pull(file);
-                        deleteFile(`uploads/${file}`);
+                        deleteFile(`uploads/user-documents/${file}`);
                     }
                 }
                 else {
                     lessonToUpdate.studyMaterials.pull(req.body.filesToDelete);
-                    deleteFile(`uploads/${req.body.filesToDelete}`);
+                    deleteFile(`uploads/user-documents/${req.body.filesToDelete}`);
                 }
             }
             // Updating the lesson with the provided data
