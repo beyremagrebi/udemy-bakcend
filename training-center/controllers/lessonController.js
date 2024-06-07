@@ -30,7 +30,7 @@ module.exports = {
 
             let scholarityConfigId;
             //company admin can add classes !!
-            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') throw new CustomError("You are not allowed to make this action", 444);  // Ensuring the user is an admin
+            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor' && user.role!=='instructor') throw new CustomError("You are not allowed to make this action", 444);  // Ensuring the user is an admin
             const support = []; // Change const to let
             if (req.files) {
                 for (const file of req.files) {
