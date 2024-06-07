@@ -251,7 +251,8 @@ module.exports = {
             }
             // Deleting the lesson support files
             for (const file of lessonToDelete.studyMaterials) {
-                deleteFile(file);
+                deleteFile(`uploads/user-documents/${file}`);
+                
             }
             // Deleting the lesson from the database
             await Lesson.findByIdAndDelete(id);
@@ -284,7 +285,7 @@ module.exports = {
             // Deleting the files 
             for (const file of filesToDelete) {
                 lessonToUpdate.studyMaterials.pull(file);
-                deleteFile(file);
+                deleteFile(`uploads/user-documents/${file}`);
 
             }
             // save the lesson 
