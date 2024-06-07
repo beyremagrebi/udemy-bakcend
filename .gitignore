@@ -1,7 +1,7 @@
 .vercel
 .env
 /node_modules
-/uploads/*
+/uploads/user-documents/*
 /files/*
 !/uploads/user-documents/default-avatar-icon.jpg
 !/uploads/user-documents/default-enterprise-icon.jpg
