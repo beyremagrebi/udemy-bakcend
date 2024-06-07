@@ -162,7 +162,7 @@ module.exports = async (req, res) => {
     const enterpriseFileSet = new Set(enterprise.files);
     for (const filename of filesToDelete) {
       if (!enterpriseFileSet.has(filename)) continue;
-      deleteFiles([path.resolve("uploads", filename)]);
+      deleteFiles([path.resolve("uploads/user-documents", filename)]);
       deleteFiles([path.resolve("files", `enterprise-${enterprise._id}`, "files", filename)]);
       enterprise.files.pull(filename);
     }
@@ -174,14 +174,14 @@ module.exports = async (req, res) => {
     };
     const logoUrlToDelete = updatedFields.logoUrlToDelete;
     if (logoUrlToDelete) {
-      deleteFiles(path.resolve("uploads", logoUrlToDelete));
+      deleteFiles(path.resolve("uploads/user-documents", logoUrlToDelete));
       deleteFiles("files", `enterprise-${enterprise._id}`, "images", logoUrlToDelete);
       updatedFields.logoUrl = "default-enterprise-icon.jpg";
       enterprise.logoUrl = "default-enterprise-icon.jpg";
       await enterprise.save();
     }
     if (files && files["company.logo"]) {
-      deleteFiles([path.resolve("uploads", enterprise.logoUrl)]);
+      deleteFiles([path.resolve("uploads/user-documents", enterprise.logoUrl)]);
       deleteFiles([path.resolve("files", `enterprise-${enterprise._id}`, "images", enterprise.logoUrl)]);
       updatedFields.logoUrl = files["company.logo"][0].filename;
     }

@@ -158,7 +158,7 @@ exports.updateUser = catchAsyncError(async (req, res) => {
 
     const imageUrlToDelete = updates["imageUrlToDelete"];
     if (imageUrlToDelete) {
-      deleteFiles(path.resolve("uploads", imageUrlToDelete));
+      deleteFiles(path.resolve("uploads/user-documents", imageUrlToDelete));
       user.facility && deleteFiles('files', `enterprise-${user.facility.enterpriseId}`, 'images', imageUrlToDelete);
       user.imageUrl = "default-avatar-icon.jpg";
       await user.save();
@@ -168,18 +168,18 @@ exports.updateUser = catchAsyncError(async (req, res) => {
       user.files.pull(filename);
       await user.save();
     }
-    deleteFiles(filesToDelete.map((filename) => path.resolve("uploads", filename)));
+    deleteFiles(filesToDelete.map((filename) => path.resolve("uploads/user-documents/", filename)));
     user.facility && deleteFiles(filesToDelete.map((filename) => path.resolve("files", `enterprise-${user.facility.enterpriseId}`, 'storage', filename)));
     if (files && files.imageUrl) {
       user.imageUrl = files.imageUrl && files.imageUrl[0].filename;
       await user.save();
-      user.facility && fs.copyFileSync(path.resolve('uploads', files.imageUrl[0].filename), path.resolve('files', `enterprise-${user.facility.enterpriseId}`, 'images', files.imageUrl[0].filename));
+      user.facility && fs.copyFileSync(path.resolve('uploads/user-documents/', files.imageUrl[0].filename), path.resolve('files', `enterprise-${user.facility.enterpriseId}`, 'images', files.imageUrl[0].filename));
     }
     // Check if files were uploaded
     if (files && files.files) {
       files["files"].forEach((file) => {
         user.files.push(file.filename);
-        user.facility && fs.copyFileSync(path.resolve('uploads', file.filename), path.resolve('files', `enterprise-${user.facility.enterpriseId}`, 'storage', file.filename));
+        user.facility && fs.copyFileSync(path.resolve('uploads/user-documents/', file.filename), path.resolve('files', `enterprise-${user.facility.enterpriseId}`, 'storage', file.filename));
       });
       // Handle any additional operations related to the uploaded files
       // For example, resizing the images or performing any required processing

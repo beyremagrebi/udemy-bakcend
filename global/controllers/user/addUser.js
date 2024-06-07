@@ -542,11 +542,11 @@ exports.addOneUser = async (req, res) => {
         const fileNames = filesCategories[key];
         if (key === 'images') {
           for (const fileName of fileNames) {
-            fs.copyFileSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${facility.enterpriseId}`, 'images', fileName));
+            fs.copyFileSync(path.resolve('uploads/user-documents', fileName), path.resolve('files', `enterprise-${facility.enterpriseId}`, 'images', fileName));
           }
         } else {
           for (const fileName of fileNames) {
-            fs.copyFileSync(path.resolve('uploads', fileName), path.resolve('files', `enterprise-${facility.enterpriseId}`, 'storage', fileName));
+            fs.copyFileSync(path.resolve('uploads/user-documents', fileName), path.resolve('files', `enterprise-${facility.enterpriseId}`, 'storage', fileName));
           }
         }
       }
