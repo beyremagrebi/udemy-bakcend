@@ -364,7 +364,7 @@ doc.addPage();
   doc.moveDown();
 
   // Add an image, constrain it to a given size, and center it vertically and horizontally
-  doc.image(path.resolve('uploads', enterprise.logoUrl), (595.28 - 25 - 75), 25, {
+  doc.image(path.resolve('uploads/user-documents/', enterprise.logoUrl), (595.28 - 25 - 75), 25, {
     fit: [75, 75]
   });
 
