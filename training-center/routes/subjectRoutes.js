@@ -1,8 +1,8 @@
 const router = require('express').Router();
-const { createSubject, getAllSubjects, getOneSubject, updateSubject, deleteSubject, getInstructorsBySubject, getSubjectsByInstructor, getSubjectsByClasseAndInstructor, addBlockedStudentsToSubject, getSubjectsByClasseAndStudent, getSubjectsByClassByRole } = require("../controllers/subjectController");
+const { createSubject, getAllSubjects, getOneSubject, updateSubject, deleteSubject, getInstructorsBySubject, getSubjectsByInstructor, getSubjectsByClasseAndInstructor, addBlockedStudentsToSubject, getSubjectsByClasseAndStudent, getSubjectsByClassByRole, createSubjectsFromExcel } = require("../controllers/subjectController");
 
 const verifyToken = require('../../middlewares/guardAuth');
-
+const { upload } = require("../../utils/multer-memory.js");
 
 router.post("/create-subject", verifyToken, createSubject);
 router.get("/all-subjects/:scholarityConfigId", verifyToken, getAllSubjects);
@@ -18,6 +18,8 @@ router.put('/add-blocked-students-to-subject/:subjectId', verifyToken, addBlocke
 // route for getting subjects by class and role
 router.get('/subjects-by-class-and-role/:classId/:userId', verifyToken, getSubjectsByClassByRole);
 
+
+router.post('/upload-subjects', verifyToken, upload.single('file'), createSubjectsFromExcel);
 
 module.exports = router;
 
