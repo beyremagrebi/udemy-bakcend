@@ -91,15 +91,15 @@ exports.affectSessionsAutomatically = async function (req, res) {
             await Timetable.find({}).populate({
                 path: 'class',
                 populate: {
-                    path: 'subjectInstructors',
+                    path: 'teachings',
                     populate: [
                         {
-                            path: 'subject',
-                            populate: {path: 'types'}
+                            path: 'subjectType',
+                            populate: {path: 'subject'}
                         },
                         {
                             path: 'instructor',
-                            populate: {path: 'instructorPlanning'}
+                            populate: {path: 'planning'}
                         },
                     ]
                 },
@@ -107,16 +107,16 @@ exports.affectSessionsAutomatically = async function (req, res) {
             await Salle.find({}),
         );
 
-        if (!result.isSuccessful) return res.status(500).json(result);
+        if (result.success) {
+            result.message = 'Timetables created successfully';
+        } else {
+            result.message = 'Timetables created with errors';
+            // return res.status(500).json(result);
+        }
 
-        await Session.insertMany(result.generatedSessions, {});
+        await Session.insertMany(result.data, {});
 
-        return res.status(200).json(
-            {
-                message: 'Timetables created successfully',
-                data: await Timetable.find({}),
-            }
-        );
+        return res.status(200).json(result);
     } catch (error) {
         console.log(error);
         return res.status(500).json({message: error.message});

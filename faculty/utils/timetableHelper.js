@@ -18,24 +18,22 @@ exports.generateSessions = (timetables, rooms) => {
 
         for (let subjectInstructor of timetable.class.subjectInstructors) {
 
-            for (let subjectType of subjectInstructor.subject.types) {
-                // Get the total number of sessions for the subject
-                let totalSessions = subjectType.numberOfSessions
+            // Get the total number of sessions for the subject
+            let totalSessions = subjectInstructor.subjectType.numberOfSessions
 
-                totalSessionsToAssign += totalSessions;
+            totalSessionsToAssign += totalSessions;
 
-                remainingSessions[timetable._id].push({
-                    remainingNumberOfSessions: totalSessions,
-                    isPerFortnight: totalSessions % 1 !== 0,
-                    subjectInstructor: subjectInstructor,
-                    subjectType: subjectType,
-                    subjectName: subjectInstructor.subject.name,
-                    didAssignSubjectPerDay: false,
-                    availability: subjectInstructor.instructor.instructorPlanning != null ?
-                        subjectInstructor.instructor.instructorPlanning.availability :
-                        null,
-                });
-            }
+            remainingSessions[timetable._id].push({
+                remainingNumberOfSessions: totalSessions,
+                isPerFortnight: totalSessions % 1 !== 0,
+                instructor: subjectInstructor.instructor,
+                subjectType: subjectInstructor.subjectType,
+                subject: subjectInstructor.subjectType.subject,
+                availability: subjectInstructor.instructor.planning != null ?
+                    subjectInstructor.instructor.planning.availability :
+                    null,
+                didAssignSubjectPerDay: false,
+            });
         }
     }
 
@@ -121,7 +119,7 @@ exports.generateSessions = (timetables, rooms) => {
                     sessionAlreadyAssignedErrors += result.sessionAlreadyAssignedErrors;
                     instructorAlreadyAssignedErrors += result.instructorAlreadyAssignedErrors;
 
-                    if (result.errors.length > 0) {
+                    if (result.errors.length === 0) {
 
                         // Get a random room to assign to the session
                         let selectedRoom = this.getRandomRoom(remainingRooms);
@@ -130,9 +128,9 @@ exports.generateSessions = (timetables, rooms) => {
                             day: DayEnum[day],
                             class: timetable.class,
                             room: selectedRoom,
-                            subject: sessionToAssign.subjectInstructor.subject,
+                            subject: sessionToAssign.subject,
                             subjectType: sessionToAssign.subjectType,
-                            instructor: sessionToAssign.subjectInstructor.instructor,
+                            instructor: sessionToAssign.instructor,
                             startTime: sessionTimes.start,
                             endTime: sessionTimes.end,
                             timetable: timetable._id,
@@ -151,13 +149,14 @@ exports.generateSessions = (timetables, rooms) => {
                             sessionToAssign.remainingNumberOfSessions--;
                         }
                         sessionToAssign.didAssignSubjectPerDay = true;
-                        assignedInstructors.push(sessionToAssign.subjectInstructor.instructor);
+                        assignedInstructors.push(sessionToAssign.instructor);
                         remainingRooms = remainingRooms.filter(r => r !== selectedRoom);
                         /* --- Finished updating the remaining sessions parameters --- */
 
                         // If the session is per fortnight, assign another session
                         // at the same time slot
                         if (sessionToAssign.isPerFortnight) {
+
                             // Lookup for another per fortnight session
                             const perFortnightSession = remainingSessions[timetable._id].filter(
                                 s => s.isPerFortnight && s !== sessionToAssign
@@ -168,9 +167,9 @@ exports.generateSessions = (timetables, rooms) => {
                                     day: DayEnum[day],
                                     class: timetable.class,
                                     room: selectedRoom,
-                                    subject: perFortnightSession.subjectInstructor.subject,
+                                    subject: perFortnightSession.subject,
                                     subjectType: perFortnightSession.subjectType,
-                                    instructor: perFortnightSession.subjectInstructor.instructor,
+                                    instructor: perFortnightSession.instructor,
                                     startTime: sessionTimes.start,
                                     endTime: sessionTimes.end,
                                     timetable: timetable._id,
@@ -179,8 +178,7 @@ exports.generateSessions = (timetables, rooms) => {
                                 };
 
                                 // Update remaining sessions
-                                perFortnightSession.remainingNumberOfSessions =
-                                    perFortnightSession.remainingNumberOfSessions - 0.5;
+                                perFortnightSession.remainingNumberOfSessions -= 0.5;
 
                                 if (showDebugMessages) logSession(perFortnightSessionToAssign)
 
@@ -206,22 +204,18 @@ exports.generateSessions = (timetables, rooms) => {
         }
     }
 
-    if (remainingSessionsCount > 0) {
-        return {
-            isSuccessful: false,
-            message: "There are unassigned sessions",
-            unassignedSessions: remainingSessionsCount,
-            totalSessionsToAssign: totalSessionsToAssign,
-            instructorNotAvailableDayErrors,
-            instructorNotAvailableTimeErrors,
-            noRoomsAvailableErrors,
-            sessionAlreadyAssignedErrors,
-            instructorAlreadyAssignedErrors,
-            generatedSessions: generatedSessions,
-        };
-    }
-
-    return {generatedSessions, isSuccessful: true};
+    return {
+        success: remainingSessionsCount > 0,
+        message: "There are unassigned sessions",
+        unassignedSessions: remainingSessionsCount,
+        totalSessionsToAssign: totalSessionsToAssign,
+        instructorNotAvailableDayErrors,
+        instructorNotAvailableTimeErrors,
+        noRoomsAvailableErrors,
+        sessionAlreadyAssignedErrors,
+        instructorAlreadyAssignedErrors,
+        data: generatedSessions,
+    };
 }
 
 function checkSessionCanBeAssigned(
@@ -276,7 +270,7 @@ function checkSessionCanBeAssigned(
     }
 
     // Check if the instructor is not already assigned to a session at the same time
-    if (assignedInstructors.indexOf(sessionToAssign.subjectInstructor.instructor) !== -1) {
+    if (assignedInstructors.indexOf(sessionToAssign.instructor) !== -1) {
         isInstructorAlreadyAssigned = true;
     }
 
@@ -289,7 +283,7 @@ function checkSessionCanBeAssigned(
     if (isInstructorNotAvailableDay) {
         errors.push(
             "Instructor " +
-            sessionToAssign.subjectInstructor.instructor.firstName +
+            sessionToAssign.instructor.firstName +
             " not available on " + DayEnum[day]
         )
     }
@@ -297,7 +291,7 @@ function checkSessionCanBeAssigned(
     if (isInstructorNotAvailableTime) {
         errors.push(
             "Instructor " +
-            sessionToAssign.subjectInstructor.instructor.firstName +
+            sessionToAssign.instructor.firstName +
             " not available at " + startTime
         )
     }

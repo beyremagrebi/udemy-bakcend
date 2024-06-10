@@ -51,8 +51,6 @@ class BaseController {
     update = this.baseController(async (req) => {
         const model = req.body;
 
-        console.log(req.body)
-
         const existingModel = await this.Model.findById(model._id)
         let oldPhoto
 

@@ -3,13 +3,12 @@ const DayEnum = require("./DayEnum");
 const User = require("../../../global/models/User");
 
 const schema = new Schema({
-    availability: [
+    workingTime: [
         {
             day: {type: String, enum: DayEnum},
-            time: {
-                start: {type: String, default: "08:00"},
-                end: {type: String, default: "16:00"},
-            },
+            start: {type: String},
+            end: {type: String},
+            isOff: {type: Boolean, default: false},
         }
     ],
     instructor: {type: Schema.Types.ObjectId, ref: "Instructor", required: true},
@@ -19,12 +18,12 @@ schema.post("save", async (doc) => {
     const instructor = await User.findById(doc.instructor);
     if (!instructor) throw new Error("Instructor not found");
     if (instructor.instructorPlanning) {
-        await InstructorPlanning.findByIdAndDelete(instructor.instructorPlanning);
+        await Planning.findByIdAndDelete(instructor.instructorPlanning);
     }
     instructor.instructorPlanning = doc._id;
     await instructor.save();
 })
 
-const InstructorPlanning = model("InstructorPlanning", schema, "instructorPlannings");
+const Planning = model("Planning", schema, "plannings");
 
-module.exports = InstructorPlanning;
+module.exports = Planning;

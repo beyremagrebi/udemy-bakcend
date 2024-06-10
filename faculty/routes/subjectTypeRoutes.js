@@ -4,7 +4,7 @@ const controller = require("../controllers/subjectTypeController");
 router
     .get("/", /*verifyToken,*/ controller.getAll)
     .post("/", /*verifyToken,*/ controller.create)
-    .patch("/", /*verifyToken,*/ controller.update)
+    .patch("/:id", /*verifyToken,*/ controller.update)
     .delete("/", /*verifyToken,*/ controller.delete)
     .delete("/all", /*verifyToken,*/ controller.deleteAll);
 

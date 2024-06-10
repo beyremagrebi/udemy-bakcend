@@ -1,11 +1,12 @@
 const router = require("express").Router();
-const controller = require("../../controllers/timetable/instructorPlanningController");
+const controller = require("../../controllers/timetable/planningController");
 
 router
     .get("/", /*verifyToken,*/ controller.getAll)
+    .get("/get-by-user", /*verifyToken,*/ controller.getByUser)
     .post("/", /*verifyToken,*/ controller.create)
     .patch("/", /*verifyToken,*/ controller.update)
-    .delete("/", /*verifyToken,*/ controller.delete)
+    .delete("/:id", /*verifyToken,*/ controller.delete)
     .delete("/all", /*verifyToken,*/ controller.deleteAll);
 
 module.exports = router;
