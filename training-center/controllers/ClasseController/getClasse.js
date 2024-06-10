@@ -149,6 +149,9 @@ module.exports = {
           .populate({
             path: 'subjects_instructors.instructor',
             model: 'User'
+          }) .populate({
+            path: 'students',
+            model: 'User'
           });
         } else if (user.role === 'student') {
           // Finding all classes where the provided student ID is in the 'students' array and scholarityConfigId
@@ -159,6 +162,9 @@ module.exports = {
           .populate({
             path: 'subjects_instructors.instructor',
             model: 'User'
+          }).populate({
+            path: 'students',
+            model: 'User'
           });
         } else {
           // Fetch all classes with scholarityConfigId
@@ -168,6 +174,9 @@ module.exports = {
           })
           .populate({
             path: 'subjects_instructors.instructor',
+            model: 'User'
+          }).populate({
+            path: 'students',
             model: 'User'
           });
         }
