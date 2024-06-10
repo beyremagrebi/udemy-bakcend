@@ -1,11 +1,11 @@
 .vercel
 .env
 /node_modules
-/uploads/*
+/uploads/user-documents/*
 /files/*
-!/uploads/default-avatar-icon.jpg
-!/uploads/default-enterprise-icon.jpg
-!/uploads/invoice-example.jpg
+!/uploads/user-documents/default-avatar-icon.jpg
+!/uploads/user-documents/default-enterprise-icon.jpg
+!/uploads/user-documents/invoice-example.jpg
 /generate-fake/*.json
 /public/static/fonts/*.zip
 

@@ -12,7 +12,7 @@ module.exports = {
     const user = req.user; // Extracting the user from the request object
       const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
       try {
-        // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+        if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') return res.status(444).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
         // Finding all classes associated with the provided scholarityConfigId and populating related fields
         const classes = await Classe.find({ scholarityConfigId }).populate({
           path: 'subjects_instructors.subject',
@@ -149,6 +149,9 @@ module.exports = {
           .populate({
             path: 'subjects_instructors.instructor',
             model: 'User'
+          }) .populate({
+            path: 'students',
+            model: 'User'
           });
         } else if (user.role === 'student') {
           // Finding all classes where the provided student ID is in the 'students' array and scholarityConfigId
@@ -159,6 +162,9 @@ module.exports = {
           .populate({
             path: 'subjects_instructors.instructor',
             model: 'User'
+          }).populate({
+            path: 'students',
+            model: 'User'
           });
         } else {
           // Fetch all classes with scholarityConfigId
@@ -168,6 +174,9 @@ module.exports = {
           })
           .populate({
             path: 'subjects_instructors.instructor',
+            model: 'User'
+          }).populate({
+            path: 'students',
             model: 'User'
           });
         }

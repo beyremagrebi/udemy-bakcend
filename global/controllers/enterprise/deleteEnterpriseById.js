@@ -66,7 +66,7 @@ module.exports = async (req, res) => {
     // delete the enterprise files in uploads...
     const delEntFiles = (req.query.withFiles && req.query.withFiles === "false") ? false : true;
     if (delEntFiles) {
-      const entFilePaths = [enterprise.logoUrl, ...enterprise.files].map(filename => path.resolve("uploads", filename));
+      const entFilePaths = [enterprise.logoUrl, ...enterprise.files].map(filename => path.resolve("uploads/user-documents", filename));
       deleteFiles(entFilePaths);
     }
 
