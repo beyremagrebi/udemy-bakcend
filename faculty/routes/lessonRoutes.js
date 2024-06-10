@@ -4,7 +4,7 @@ const { upload } = require("../../utils/multer.js");
 const verifyToken = require("../../middlewares/guardAuth.js");
 
 const {addLesson} =  require("../controllers/lesson/addLesson.js");
-const {getAllLessons} = require("../controllers/lesson/get-all-lessons.js");
+const {getAllLessons,getLessonsBySubjectType} = require("../controllers/lesson/get-all-lessons.js");
 const {deleteLessonByID, deletefileByfilename} = require("../controllers/lesson/deleteLesson.js");
 const {updateLesson} = require("../controllers/lesson/updateLesson.js");
 
@@ -20,7 +20,7 @@ router.delete("/lesson/delete-lesson/:lessonId", verifyToken, deleteLessonByID);
 // a route with filename param to delete a file
 router.delete("/lesson/delete-file", verifyToken, deletefileByfilename);
 
-
+router.get('/get-all-lessons-by-subjectId/:subjectType', verifyToken, getLessonsBySubjectType);
 
 
 module.exports = router;
