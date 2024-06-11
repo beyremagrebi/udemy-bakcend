@@ -94,6 +94,7 @@ exports.getDemandeDoc = async (req, res) => {
 exports.getDemandesDocByUserIdAdminOuEditor = async (req, res) => {
   try {
     const userId = req.params.userId;
+    const facilityId = req.params.facilityId ;
 
     if (!mongoose.Types.ObjectId.isValid(userId)) {
       return res.status(400).send({
@@ -154,21 +155,35 @@ exports.getDemandesDocByUserIdAdminOuEditor = async (req, res) => {
 
     let userIds = [];
     if(user.role === "company-admin"){
-      userIds = userConnectedInfo.ownedFacilities[0].users;
+      if (userConnectedInfo.ownedFacilities && userConnectedInfo.ownedFacilities.length > 0) {
+        userConnectedInfo.ownedFacilities.forEach(facility=>{
+          if (facility._id == facilityId) {
+            userIds=facility.users 
+          }
+  
+        })
+      }
+
+      // userIds = userConnectedInfo.ownedFacilities[0].users;
     }else if(user.role === "editor" || user.role === "admin"){
-      userIds = userConnectedInfo.facility.users;
+      if (userConnectedInfo.facility) {
+        userIds = userConnectedInfo.facility.users;
+      }
     }
 
   let studentsName = ["Default"]; // Initialize with "Default"
 
-  const promises = userIds.map(userId => {
+  const promises = userIds.map((userId) => {
     return User.findById(userId)
       .then(user => {
-        if (user.role === "student") {
+        if (user && user.role === "student") {
           return user.firstName + " " + user.lastName;
         } else {
           return null; // Return null for non-student users
         }
+      })
+      .catch((err) => {
+        return null;
       });
   });
 
