@@ -116,6 +116,8 @@ exports.affectSessionsAutomatically = async function (req, res) {
 
         await Session.insertMany(result.data, {});
 
+        delete result.data;
+
         return res.status(200).json(result);
     } catch (error) {
         console.log(error);

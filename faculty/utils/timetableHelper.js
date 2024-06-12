@@ -16,21 +16,21 @@ exports.generateSessions = (timetables, rooms) => {
     for (let timetable of timetables) {
         remainingSessions[timetable._id] = [];
 
-        for (let subjectInstructor of timetable.class.subjectInstructors) {
+        for (let teaching of timetable.class.teachings) {
 
             // Get the total number of sessions for the subject
-            let totalSessions = subjectInstructor.subjectType.numberOfSessions
+            let totalSessions = teaching.subjectType.numberOfSessions
 
             totalSessionsToAssign += totalSessions;
 
             remainingSessions[timetable._id].push({
                 remainingNumberOfSessions: totalSessions,
                 isPerFortnight: totalSessions % 1 !== 0,
-                instructor: subjectInstructor.instructor,
-                subjectType: subjectInstructor.subjectType,
-                subject: subjectInstructor.subjectType.subject,
-                availability: subjectInstructor.instructor.planning != null ?
-                    subjectInstructor.instructor.planning.availability :
+                instructor: teaching.instructor,
+                subjectType: teaching.subjectType,
+                subject: teaching.subjectType.subject,
+                availability: teaching.instructor.planning != null ?
+                    teaching.instructor.planning.availability :
                     null,
                 didAssignSubjectPerDay: false,
             });
@@ -97,15 +97,6 @@ exports.generateSessions = (timetables, rooms) => {
                 // Assign 1 session for the current time slot (or 2 if the session is per fortnight)
                 for (let sessionToAssign of remainingSessions[timetable._id]) {
 
-                    // Remove sessions with no remaining sessions
-                    for (let sessionToAssign of remainingSessions[timetable._id]) {
-                        if (sessionToAssign.remainingNumberOfSessions <= 0) {
-                            remainingSessions[timetable._id] = remainingSessions[timetable._id].filter(
-                                s => s !== sessionToAssign
-                            )
-                        }
-                    }
-
                     // Check if the session can be assigned to this time slot
                     const result = checkSessionCanBeAssigned(
                         day, sessionTimes.start, sessionTimes.end,
@@ -148,6 +139,7 @@ exports.generateSessions = (timetables, rooms) => {
                         } else {
                             sessionToAssign.remainingNumberOfSessions--;
                         }
+
                         sessionToAssign.didAssignSubjectPerDay = true;
                         assignedInstructors.push(sessionToAssign.instructor);
                         remainingRooms = remainingRooms.filter(r => r !== selectedRoom);
@@ -177,13 +169,25 @@ exports.generateSessions = (timetables, rooms) => {
                                     week: 'B',
                                 };
 
+                                generatedSessions.push(perFortnightSessionToAssign);
+
                                 // Update remaining sessions
                                 perFortnightSession.remainingNumberOfSessions -= 0.5;
 
                                 if (showDebugMessages) logSession(perFortnightSessionToAssign)
 
-                                generatedSessions.push(perFortnightSessionToAssign);
+
+                                remainingSessions[timetable._id] = remainingSessions[timetable._id].filter(
+                                    s => s !== perFortnightSession
+                                );
                             }
+                        }
+
+                        // Remove the session from the remaining sessions list
+                        if (sessionToAssign.remainingNumberOfSessions <= 0) {
+                            remainingSessions[timetable._id] = remainingSessions[timetable._id].filter(
+                                s => s !== sessionToAssign
+                            );
                         }
 
                         break;
@@ -205,7 +209,7 @@ exports.generateSessions = (timetables, rooms) => {
     }
 
     return {
-        success: remainingSessionsCount > 0,
+        success: remainingSessionsCount === 0,
         message: "There are unassigned sessions",
         unassignedSessions: remainingSessionsCount,
         totalSessionsToAssign: totalSessionsToAssign,
@@ -297,7 +301,10 @@ function checkSessionCanBeAssigned(
     }
 
     if (isSessionAlreadyAssigned) {
-        errors.push("Session already assigned in the current day")
+        errors.push(
+            "Session already assigned in the current day - Subject: " +
+            sessionToAssign.subject.name
+        );
     }
 
     if (isInstructorAlreadyAssigned) {

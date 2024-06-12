@@ -2,6 +2,8 @@ const jwt = require("jsonwebtoken");
 
 // verify user
 const verifyToken = async (req, res, next) => {
+  if (process.env.PROFILE === "DEV") return next();
+
   const authHeader = req.headers.authorization;
   if (authHeader) {
     const token = authHeader.split(" ")[1]; // Bearer ${token}
