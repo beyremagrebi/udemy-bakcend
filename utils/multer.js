@@ -22,7 +22,7 @@ const storage = multer.diskStorage({
    */
   destination: function (req, file, cb) {
     // Use the Node.js path module to join the current directory with the uploads folder
-    cb(null, path.join(__dirname, "../uploads"));
+    cb(null, path.join(__dirname, "../uploads/user-documents"));
   },
   /**
    * Generates a unique filename for a given file based on its original name and the current time.

@@ -70,17 +70,18 @@ const kpiRoutes = require("./global/routes/kpiRoutes.js")
 
 const tacheRoutes = require("./global/routes/CommercialCompany/tacheRoutes.js");
 const gestionProjetRoutes = require("./global/routes/CommercialCompany/gestionProjetRoutes.js");
-const ProjetFacultyRoutes = require("./faculty/routes/GestionDesProjet/ProjetFacultyRoutes.js")
-const TacheFacultyRoutes = require ("./faculty/routes/GestionDesProjet/TacheFacultyRoutes.js")
+const ProjetFacultyRoutes = require("./faculty/routes/GestionDesProjet/ProjetFacultyRoutes.js");
+const TacheFacultyRoutes = require ("./faculty/routes/GestionDesProjet/TacheFacultyRoutes.js");
+const ProjetCenterFormationRoutes = require("./training-center/routes/GestionDesProjet/ProjeCentreFormationRoutes.js");
+const TacheCentreFormationRoutes = require("./training-center/routes/GestionDesProjet/TacheCentreFormationRoutes.js");
 const subjectCenterRoutes = require("./training-center/routes/subjectRoutes.js");
 const classeTrainingCompanyRoutes = require("./training-center/routes/classeRoutes.js");
 const lessonTrainingCompanyRoutes = require("./training-center/routes/lessonRoutes.js");
 const attendanceTrainingCompanyRoutes = require('./training-center/routes/attendanceRoutes.js');
-
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
-app.use((req, res, next) => {
+/* app.use((req, res, next) => {
   bodyParser.json()(req, res, (error) => {
     if (error) {
       console.log(error["message"]);
@@ -89,7 +90,9 @@ app.use((req, res, next) => {
     next();
   });
 });
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true })); */
+app.use(express.json({ limit: 'Infinity' }));
+app.use(express.urlencoded({ limit: 'Infinity', extended: true }));
 app.use(morgan("dev"));
 //---------------------------------------------------------------------------------------------------- CORS
 app.use((req, res, next) => {
@@ -106,7 +109,7 @@ app.use((req, res, next) => {
 });
 
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
-app.use("/", express.static(path.join(__dirname, "./uploads")));
+app.use("/", express.static(path.join(__dirname, "./uploads/user-documents")));
 
 // TODO - FILES ACCESS CONTROLE ENDPOINT
 /**
@@ -194,11 +197,12 @@ app.use("/training-company", classeTrainingCompanyRoutes);
 app.use("/training-company", subjectCenterRoutes);
 app.use("/training-company", lessonTrainingCompanyRoutes);
 app.use("/training-company", attendanceTrainingCompanyRoutes);
+app.use("/training-company", ProjetCenterFormationRoutes);
+app.use("/training-company",TacheCentreFormationRoutes);
 //--------------------------------------------------------------------------------------------------------------------------
 app.use(scholarityConfigRoutes);
 
 app.use("/", filesRoutes);
-
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
 

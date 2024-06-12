@@ -84,7 +84,7 @@ const deletedUserFunction = async (userId) => {
 
   // Construct an array of file paths associated with the user
   const userFilePaths = [user.imageUrl, ...user.files].map((filename) =>
-    path.resolve("uploads", filename)
+    path.resolve("uploads/user-documents", filename)
   );
 
   // If the user is associated with a facility, construct file paths within the facility directory

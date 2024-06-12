@@ -6,6 +6,12 @@ const User = require("../../global/models/User");
 const { CenterFormationConfig } = require('../../global/models/ScholarityConfig.js');
 const { deleteFile, deleteFiles } = require("../../utils/fileUtils.js");
 const { query } = require("express");
+class CustomError extends Error {
+    constructor(message, statusCode) {
+        super(message);
+        this.statusCode = statusCode;
+    }
+};
 module.exports = {
     /**
      * This method adds lessons to the system.
@@ -14,15 +20,17 @@ module.exports = {
      * @param {object} res 
      * @returns 
      */
+
     async createLesson(req, res) {
         const lesson = req.body;
         const { subjectId, instructorId, classeId } = req.body;
         const user = req.user;
+        console.log(user);
         try {
 
             let scholarityConfigId;
             //company admin can add classes !!
-            // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor' && user.role!=='instructor') throw new CustomError("You are not allowed to make this action", 444);  // Ensuring the user is an admin
             const support = []; // Change const to let
             if (req.files) {
                 for (const file of req.files) {
@@ -31,16 +39,17 @@ module.exports = {
                 }
             }
             // Checking if scholarityConfigId is provided in the query parameters
-            if (!req.query.scholarityConfigId) return res.status(400).json({ message: "scholarityConfigId is required" });
+            if (!req.query.scholarityConfigId) throw new CustomError("scholarityConfigId is required", 400);
+
             scholarityConfigId = req.query.scholarityConfigId; // Assigning the provided scholarityConfigId
 
-            if (!lesson.title) return res.status(400).json({ message: "Title is required" }); // Ensuring class name is provided
+            if (!lesson.title) throw new CustomError("Title is required", 400);// Ensuring class name is provided
 
             // Retrieving existing lesson titles for the given subject,intructor and class
             const existingLessonName = new Set((await Lesson.find({ subjectId, instructorId, classeId })).map((lsn) => lsn.title.toLowerCase()));
 
             // Checking if the class name already exists for the given subject,intructor and class
-            if (existingLessonName.has(lesson.title.toLowerCase())) return res.status(400).json({ message: `The lesson title '${lesson.title}' has already been used. Please choose another one!` });
+            if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
 
             // Creating a new instance of Classe
             const newLesson = new Lesson({
@@ -52,15 +61,18 @@ module.exports = {
                 classeId: lesson.classeId,
                 meetCode: lesson.meetCode
             });
+
             // Retrieving the training company scholarity configuration
             const TRconfig = await CenterFormationConfig.findById(scholarityConfigId);
-            if (!TRconfig) return res.status(404).json({ message: "Scholarity config is not found" });
+            if (!TRconfig) throw new CustomError("Scholarity config is not found", 404);
+
             // Retrieving the training company scholarity configuration
             const subject = await Subject.findById(lesson.subjectId);
-            if (!subject) return res.status(404).json({ message: "Subject not found" });
+            if (!subject) throw new CustomError("Subject not found", 404);
+
             // Retrieving the training company scholarity configuration
             const classe = await Classe.findById(lesson.classeId);
-            if (!classe) return res.status(404).json({ message: "classe not found" });
+            if (!classe) throw new CustomError("Classe not found", 404);
             // Inserting the lesson into the database
             const savedLesson = await newLesson.save();
 
@@ -72,8 +84,13 @@ module.exports = {
 
                 deleteFile(file.path);
             }
-            console.log(error); // Logging any errors that occur
-            res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
+            if (error instanceof CustomError) {
+                res.status(error.statusCode).json({ message: error.message });
+            } else {
+                console.error(error); // Log unexpected errors for debugging
+                res.status(500).json({ message: "Internal Server Error" });
+            }
+
         }
     },
     /**
@@ -89,7 +106,7 @@ module.exports = {
         try {
             // Ensuring the user is an admin
             // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
-            
+
             //find lesson by id
             const lesson = await Lesson.findById(id)
                 .populate({
@@ -129,7 +146,7 @@ module.exports = {
         try {
             // Ensuring the user is an admin
             // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
-            
+                
             if (subjectId) {
                 query.subjectId = subjectId;
             }
@@ -163,37 +180,38 @@ module.exports = {
     },
 
     async updateLesson(req, res) {
-        
-        
+
+
         const { id } = req.params;
         const user = req.user;
         try {
             // Ensuring the user is an admin
-            // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
-            
+            // if (user.role !== 'admin') throw new CustomError("You are not allowed to make this action", 400);
+            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') throw new CustomError("You are not allowed to make this action", 444);  // Ensuring the user is an admin
+
             //find lesson by id
             const lessonToUpdate = await Lesson.findById(id);
-            if (!lessonToUpdate) {
-                return res.status(404).json({ message: "Lesson not found" });
-            }
-            const support = lessonToUpdate.studyMaterials;
+            if (!lessonToUpdate) throw new CustomError("Lesson not found", 404);
+
+
+            // const support = lessonToUpdate.studyMaterials;
             if (req.files) {
                 for (const file of req.files) {
                     //only save the file name
                     lessonToUpdate.studyMaterials.push(file.filename);
                 }
             }
-            if(req.body.filesToDelete){
-                if(Array.isArray(req.body.filesToDelete) &&  req.body.filesToDelete.length>1){
-                    
-                for(const file of req.body.filesToDelete){
-                    lessonToUpdate.studyMaterials.pull(file);
-                    deleteFile(`uploads/${file}`);
+            if (req.body.filesToDelete) {
+                if (Array.isArray(req.body.filesToDelete) && req.body.filesToDelete.length > 1) {
+
+                    for (const file of req.body.filesToDelete) {
+                        lessonToUpdate.studyMaterials.pull(file);
+                        deleteFile(`uploads/user-documents/${file}`);
+                    }
                 }
-            }
-                else{
+                else {
                     lessonToUpdate.studyMaterials.pull(req.body.filesToDelete);
-                    deleteFile(`uploads/${req.body.filesToDelete}`);
+                    deleteFile(`uploads/user-documents/${req.body.filesToDelete}`);
                 }
             }
             // Updating the lesson with the provided data
@@ -201,9 +219,6 @@ module.exports = {
                 title: req.body.title,
                 description: req.body.description,
                 studyMaterials: lessonToUpdate.studyMaterials,
-                subjectId: req.body.subjectId,
-                instructorId: req.body.instructorId,
-                classeId: req.body.classeId,
                 meetCode: req.body.meetCode
             }, { new: true });
 
@@ -211,21 +226,24 @@ module.exports = {
             res.status(200).json({ message: "Lesson updated successfully", updatedLesson });
         } catch (error) {
             for (const file of req.files) {
-                
 
-                deleteFile(`uploads/${file}`);
+                deleteFile(file.path);
             }
-            console.log(error); // Logging any errors that occur
-            res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
+            if (error instanceof CustomError) {
+                res.status(error.statusCode).json({ message: error.message });
+            } else {
+                console.error(error); // Log unexpected errors for debugging
+                res.status(500).json({ message: "Internal Server Error" });
+            }
         }
     },
-    async deleteLesson(req, res) { 
+    async deleteLesson(req, res) {
         const { id } = req.params;
         const user = req.user;
         try {
             // Ensuring the user is an admin
-            // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
-            
+            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') return res.status(444).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+
             //find lesson by id
             const lessonToDelete = await Lesson.findById(id);
             if (!lessonToDelete) {
@@ -233,7 +251,8 @@ module.exports = {
             }
             // Deleting the lesson support files
             for (const file of lessonToDelete.studyMaterials) {
-                deleteFile(file);
+                deleteFile(`uploads/user-documents/${file}`);
+                
             }
             // Deleting the lesson from the database
             await Lesson.findByIdAndDelete(id);
@@ -245,18 +264,19 @@ module.exports = {
             res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
     },
-    async deleteFilesOfLesson(req,res){
-        const {id} = req.params;
+    async deleteFilesOfLesson(req, res) {
+        const { id } = req.params;
         const user = req.user;
-        const {filesToDelete} = req.query;
+        const { filesToDelete } = req.query;
         console.log(filesToDelete);
         if (!Array.isArray(filesToDelete)) {
             return res.status(400).json({ message: "filesToDelete should be an array" });
         }
         try {
+
             // Ensuring the user is an admin
-            // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
-            
+            if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') return res.status(444).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+
             //find lesson by id
             const lessonToUpdate = await Lesson.findById(id);
             if (!lessonToUpdate) {
@@ -265,18 +285,18 @@ module.exports = {
             // Deleting the files 
             for (const file of filesToDelete) {
                 lessonToUpdate.studyMaterials.pull(file);
-                deleteFile(file);
+                deleteFile(`uploads/user-documents/${file}`);
 
             }
             // save the lesson 
             const savedLesson = await lessonToUpdate.save();
 
             // Sending success response
-            res.status(200).json({ message: "file deleted successfully",savedLesson });
+            res.status(200).json({ message: "file deleted successfully", savedLesson });
         } catch (error) {
             console.log(error); // Logging any errors that occur
             res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
-        
+
     }
 }

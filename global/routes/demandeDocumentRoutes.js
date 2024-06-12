@@ -11,7 +11,7 @@ router.post(
 router.get("/get-demandes", demandeDocumentController.getDemandesDoc);
 router.get("/get-demande/:id", demandeDocumentController.getDemandeDoc);
 router.get(
-  "/get-demandes-by-userId/:userId",
+  "/get-demandes-by-userId/:userId/:facilityId",
   demandeDocumentController.getDemandesDocByUserIdAdminOuEditor
 );
 router.get(

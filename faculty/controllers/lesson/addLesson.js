@@ -26,7 +26,7 @@ function getMaterialTypeValue(studyMaterialType) {
 exports.addLesson = async (req, res) => {
     try {
         const { title, description, studyMaterials,topicsCount,subjectId, meetCode } = req.body;
-        const support = []; // Change const to let
+        const support = [];   
         if (req.files) {
             for (const file of req.files) {
              //only save the file name
