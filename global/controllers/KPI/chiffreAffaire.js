@@ -63,6 +63,7 @@ exports.getChiffreAffaireSuperAdminPerMonth = async (req, res) => {
 
 exports.getChiffreAffairePerDayForSpecificMonth = async (req, res) => {
     try {
+        
 
         // Get the gain data for the specific month
         const gain  = await calculGainForSpecificMonth(req.params.month);

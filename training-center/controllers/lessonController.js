@@ -298,5 +298,26 @@ module.exports = {
             res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
 
+    },
+    async lockUnlockLesson(req, res) {
+        const { id } = req.params;  
+        try {
+            // Attempt to find the lesson by its ID
+            const lesson = await Lesson.findById(id);
+            // If the lesson doesn't exist, return a 404 error
+            if (!lesson) {
+                return res.status(404).json({ message: 'Lesson not found' });
+            }
+            // Toggle the lock status of the lesson
+            lesson.isLocked = !lesson.isLocked;
+            // Save the updated lesson
+            const updatedLesson = await lesson.save();
+            // Respond with a success message and the updated lesson
+            res.status(200).json({ message: 'Lesson updated successfully', updatedLesson });
+        } catch (error) {
+            // Respond with a 500 status code and an appropriate error message
+            res.status(500).json({ message: 'Internal Server Error' });
+        }
     }
+    
 }
