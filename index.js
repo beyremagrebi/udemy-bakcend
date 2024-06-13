@@ -90,7 +90,7 @@ const attendanceTrainingCompanyRoutes = require('./training-center/routes/attend
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
-app.use((req, res, next) => {
+/* app.use((req, res, next) => {
   bodyParser.json()(req, res, (error) => {
     if (error) {
       console.log(error["message"]);
@@ -99,7 +99,9 @@ app.use((req, res, next) => {
     next();
   });
 });
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true })); */
+app.use(express.json({ limit: 'Infinity' }));
+app.use(express.urlencoded({ limit: 'Infinity', extended: true }));
 app.use(morgan("dev"));
 //---------------------------------------------------------------------------------------------------- CORS
 app.use((req, res, next) => {
@@ -116,7 +118,7 @@ app.use((req, res, next) => {
 });
 
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
-app.use("/", express.static(path.join(__dirname, "./uploads")));
+app.use("/", express.static(path.join(__dirname, "./uploads/user-documents")));
 
 // TODO - FILES ACCESS CONTROLE ENDPOINT
 /**

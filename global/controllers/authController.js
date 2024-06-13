@@ -14,12 +14,14 @@ const { sendEmail } = require("../../utils/email-sender.js");
 const { passwordRegEx } = require("../../utils/regular-expressions.js");
 const Facility = require("../models/Facility.js");
 const Licence = require("../models/Licence.js");
+const { v4: uuidv4 } = require("uuid");
+
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res) => {
   // https://dev.to/cyberwolves/jwt-authentication-with-access-tokens-refresh-tokens-in-node-js-5aa9
 
-  const { email, password } = req.body;
+  const { email, password,sessionId } = req.body;
 
   try {
     let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
@@ -48,7 +50,21 @@ const login = async (req, res) => {
         message: "les informations d'identification invalides",
       });
     }
-
+    if(existingUser.firstLogin > 0 && !sessionId) {
+      return res.status(400).json({message:"You need to Open from the same web browser"})
+    }
+    if(existingUser.firstLogin > 0 && sessionId !== existingUser.sessionId) {
+      return res.status(400).json({message:"You need to Open from the same web browser"})
+    }
+    if(existingUser.firstLogin === 0){
+      existingUser.sessionId = uuidv4();
+      await existingUser.save();
+    }
+    
+    if(existingUser.firstLogin === 0 && existingUser.etat === "active") {
+      existingUser.firstLogin = 1;
+      await existingUser.save();
+    }
     if (existingUser.firstLogin === 0 && existingUser.etat === "enAttente") {
       existingUser.etat = "active";
       existingUser.firstLogin = 1;
@@ -60,6 +76,7 @@ const login = async (req, res) => {
     ) {
       return res.status(403).json({ message: "votre compte est désactivé" });
     }
+  
     // if(existingUser.role === "super-admin" || existingUser.role === "commercial"){
     //   const {accessToken, refreshToken} = await generateTokens(existingUser);
     //   return res.status(200).json({
@@ -101,20 +118,10 @@ const login = async (req, res) => {
       });
       existingUser._doc.licenceInfo = licenceInfo;
     }
-
+    
     const { accessToken, refreshToken } = await generateTokens(existingUser);
-    const userAgentString = req.headers['user-agent'];
-    const agent = useragent.parse(userAgentString);
+    
 
-    const deviceInfo = {
-      userId: existingUser._id,
-      browser: agent.toAgent(),
-      os: agent.os.toString(),
-      device: agent.device.toString(),
-      platform: agent.platform,
-      ip: req.ip,
-    };
-    existingUser.deviceInfo = deviceInfo;
     res.status(200).json({
       accessToken,
       refreshToken,
