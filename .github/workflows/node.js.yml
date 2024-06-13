@@ -26,7 +26,7 @@ jobs:
         cache: 'npm'
     - run: npm install
     - run: mkdir -p /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/
-    - run: cp -r /home/ubuntu/back/user-documents/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/user-documents/ 
+    #- run: cp -r /home/ubuntu/back/user-documents/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/user-documents/ 
     - run: cp -r /home/ubuntu/back/files/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/
     - run: cp /home/ubuntu/back/env /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/.env
     - run: sudo pm2 restart backend
