@@ -99,7 +99,7 @@ console.log(facture, 'Facture instance');
     //   res.status(201).json(result);
     // }, 1000);
     
-
+    res.status(200).json(result);
   } catch (error) {
     // clean up work
     console.log(error.message);
