@@ -207,12 +207,12 @@ app.use("/training-company",TacheCentreFormationRoutes);
 //--------------------------------------------------------------------------------------------------------------------------
 app.use(scholarityConfigRoutes);
 
+///---------------- GLOBAL ROUTES ----------------///
+
+app.use("/file-manager", require("./global/routes/fileManagerRoutes"));
 app.use("/", filesRoutes);
-
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
-
 app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
-
 app.use(eventRoutes);//------------------- EVENTS ROUTES
 
 app.use('/documents', require("./global/routes/userDocumentRoutes"));
