@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const verifyToken = require("../../middlewares/guardAuth.js");
 const { upload } = require("../../utils/multer.js");
-const { createLesson,getAllLessons,getOneLesson,updateLesson,deleteLesson ,deleteFilesOfLesson} = require("../controllers/lessonController.js");
+const { createLesson,getAllLessons,getOneLesson,updateLesson,deleteLesson ,deleteFilesOfLesson,lockUnlockLesson} = require("../controllers/lessonController.js");
 const formidable = require("formidable");
 
 
@@ -41,7 +41,9 @@ router.post('/upload-file', (req, res) => {
  router.get('/get-lesson/:id',verifyToken,getOneLesson);
  // Defining the routes for updating lesson by id
  router.patch('/update-lesson/:id',verifyToken,upload.array("support"),updateLesson);
-    // Defining the routes for deleting lesson by id
+ //lock-unlock
+ router.patch('/lock-unlock-lesson/:id',verifyToken,lockUnlockLesson);
+// Defining the routes for deleting lesson by id
 router.delete('/delete-lesson/:id',verifyToken,deleteLesson);
 // Defining the routes 
 router.delete('/delete-files-from-lesson/:id',verifyToken,deleteFilesOfLesson)
