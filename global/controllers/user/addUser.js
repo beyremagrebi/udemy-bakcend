@@ -12,7 +12,7 @@ const Facility = require("../../models/Facility");
 const Licence = require("../../models/Licence");
 const { checkForTheRemainingUsers, createChangePasswordLink } = require("./userHelper");
 const fs = require('fs');
-
+const xlsx = require('xlsx');
 const Parcours = require("../../../faculty/models/Parcours");
 //-----------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 /**
@@ -940,3 +940,131 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
     res.status(400).json({ message: "Internal Server Error" });
   }
 };
+
+
+exports.createUsersFromExcel = async (req, res) => {
+  try {
+    const file = req.file;
+
+    if (!file) {
+      return res.status(400).json({ message: 'Le fichier est requis' });
+    }
+
+    const workbook = xlsx.read(file.buffer, { type: 'buffer' });
+    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+    const usersData = xlsx.utils.sheet_to_json(worksheet);
+
+    const createdUsers = [];
+    const userLogged = req.user;
+
+    let facilityId;
+    if (userLogged.role === "company-admin") {
+      facilityId = req.query.facilityId;
+      if (!facilityId) {
+        return res.status(400).json({ message: "facilityId is required" });
+      }
+      const ownedFacilities = userLogged.ownedFacilities;
+      const matchsIds = ownedFacilities.find(
+        (facility) => facility._id.toString() === facilityId
+      );
+      if (!matchsIds) {
+        return res.status(400).json({
+          message: "facilityId does not match any of the user's facilities",
+        });
+      }
+    } else {
+      facilityId = userLogged.facility;
+    }
+
+    const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise });
+    if (licence && licence.remainingUser === 0) {
+      return res.status(400).json({
+        message: "Vous avez atteint le nombre maximum d'utilisateurs",
+      });
+    }
+
+    for (const userData of usersData) {
+      try {
+        const { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city } = userData;
+
+        // Validate required fields
+        if (!firstName || !lastName || !email || !cin || !gender || !phoneNumber) {
+          return res.status(400).json({ message: 'Tous les champs (Nom, Prénom, Email, Cin, Genre, Téléphone) sont obligatoires pour chaque utilisateur' });
+        }
+
+        // Check if email already exists
+        const existingUser = await User.findOne({ email: email.toLowerCase() });
+        if (existingUser) {
+          return res.status(400).json({ message: "L'email existe déjà" });
+        }
+
+        // Validate user data
+        const isUserValid = userValidatorDefinedValues(
+          undefined,
+          firstName,
+          lastName,
+          email
+        );
+
+        if (!isUserValid) {
+          return res.status(400).json({ message: "Données utilisateur invalides" });
+        }
+
+        const { plainPassword } = await generatePasswordHashed(8, 50);
+
+        const newUser = {
+          ...req.body,
+          firstName,
+          lastName,
+          email,
+          gender,
+          facility: facilityId && facilityId,
+          password: "",
+          plainPassword,
+          subjects: subjects ? subjects.split(',').map(subject => subject.trim()) : [],
+          birthday,
+          role: "student",
+          responsableType: "B2C",
+          cin,
+          phoneNumber,
+          codeResponsable: "", 
+          address,
+          zipCode,
+          comment,
+          country,
+          city
+        };
+
+        const savedUser = await User.create(newUser);
+
+        // Update facility with the new user's ID if the role is not "commercial"
+        if (savedUser.role !== "commercial") {
+          await Facility.findByIdAndUpdate(
+            { _id: savedUser.facility },
+            { $push: { users: savedUser._id } },
+            { new: true }
+          );
+        }
+
+        // Decrement the remainingUser counter in the enterprise's licence
+        if (licence) {
+          licence.remainingUser -= 1;
+          await licence.save();
+        }
+
+        createdUsers.push(savedUser);
+      } catch (error) {
+        console.error('Error creating user:', error.message);
+        return res.status(500).json({ message: 'Erreur interne du serveur' });
+      }
+    }
+
+    res.status(200).json({ message: 'Utilisateurs créés avec succès', createdUsers });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Erreur interne du serveur' });
+  }
+};
+
+
+

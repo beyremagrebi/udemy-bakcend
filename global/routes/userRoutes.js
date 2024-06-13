@@ -41,10 +41,14 @@ const {
   addOneStudentInSpecificResponsable,
   getStudentsWithResponsableAndWithout,
   removeResponsableFromUser,
-  updateStudentResponsable
+  updateStudentResponsable,
+  
 } = require("../controllers/user");
-const { upload } = require("../../utils/multer");
+
 const verifyToken = require("../../middlewares/guardAuth");
+const { upload } = require("../../utils/multer-memory.js");
+const { createUsersFromExcel } = require("../controllers/user/addUser.js");
+
 
 //----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
 router.post(
@@ -151,4 +155,10 @@ router.get("/get-students-by-responsable-id/:responsableId", getStudentsByRespon
 router.patch("/change-student-responsable/:student",updateStudentResponsable);
 router.patch("/remove-responsable-from-student/:student",removeResponsableFromUser)
 router.get("/get-all-students-with-and-without-responsable/:facilityId", getStudentsWithResponsableAndWithout);
+router.post(
+  "/create-users-from-excel",
+  verifyToken,
+  upload.single("file"), 
+  createUsersFromExcel
+);
 module.exports = router;
