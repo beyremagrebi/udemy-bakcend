@@ -17,7 +17,7 @@ const createFacture = async (req, res) => {
     const enterprise = await Enterprise.findById(enterpriseId);
     const invoicesConfig = await InvoicesConfig.findById(enterprise.invoicesConfigId);
       console.log(enterprise,"Entreprise")
-      // console.log(invoicesConfig,"invoice Config")
+      console.log(invoicesConfig,"invoice Config")
       
     // important: check if the current year is greater than the year of the counters
     const currentYear = new Date().getFullYear();
@@ -41,14 +41,18 @@ const createFacture = async (req, res) => {
     const image = { path: path.resolve('files', `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl), name: enterprise.logoUrl };
 
     const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
-    
+    console.log(image.path ," : imagePath");
+    console.log(image.name ," : imageName");
     const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> theme
 
     const allowedTVAs = invoicesConfig.tva.map(({value}) => value); // source: database -> InvoicesConfig -> tva
       
     transmitter.matriculeFiscal = enterprise.serialNumber ;
-    console.log(transmitter,"transmitter")
-      //  recipient.matriculeFiscal=recipient.serialNumber ;
+    // console.log(transmitter,"transmitter")
+
+    // recipient.matriculeFiscal = recipient.coporationSerialNumber ;
+
+    console.log(recipient," : recipient");
     const facture = new Facture({
       numeration,
       purshes,
@@ -70,14 +74,14 @@ const createFacture = async (req, res) => {
       notes,
       allowedTVAs
     });
-    console.log(`Enterprise ID: ${enterpriseId}`);
-console.log(`Numeration: ${numeration}`);
+//     console.log(`Enterprise ID: ${enterpriseId}`);
+// console.log(`Numeration: ${numeration}`);
 
-console.log(facture, 'Facture instance');
+// console.log(facture, 'Facture instance');
 
 
-    const filePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
-    console.log(filePath,":filePath")
+    // const filePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
+    // console.log(filePath,":filePath")
     
     // const facturePdfPath = await facture.generatePDF(filePath, {isInsc: isInscription, type: req.query.type});
     //    console.log(facturePdfPath,":facturePdfPath")
@@ -86,7 +90,7 @@ console.log(facture, 'Facture instance');
 
     // save the facture to the database
     const result = await facture.saveInDB(enterpriseId, req.user._id, {isInsc: isInscription, type: req.query.type});
-                   console.log(result,"---------result------------") ;
+                  //  console.log(result,"---------result------------") ;
     if (isInscription) invoicesConfig.numbering.inscriptionCounter += 1;
     else invoicesConfig.numbering.factureCounter += 1;
 
@@ -97,7 +101,7 @@ console.log(facture, 'Facture instance');
     // setTimeout(async () => {
     //   await facture.sendEmail(facturePdfPath, undefined, (isInscription ? "Facture d'inscription" : 'Facture'));
     //   res.status(201).json(result);
-    // }, 1000);
+    // }, 1000)
     
     res.status(200).json(result);
   } catch (error) {
