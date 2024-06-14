@@ -29,8 +29,8 @@ exports.generateSessions = (timetables, rooms) => {
                 instructor: teaching.instructor,
                 subjectType: teaching.subjectType,
                 subject: teaching.subjectType.subject,
-                availability: teaching.instructor.planning != null ?
-                    teaching.instructor.planning.availability :
+                availableTime: teaching.instructor.planning != null ?
+                    teaching.instructor.planning.workingTime :
                     null,
                 didAssignSubjectPerDay: false,
             });
@@ -42,13 +42,15 @@ exports.generateSessions = (timetables, rooms) => {
         // Shuffle the remaining sessions
         remainingSessions[remainingSession].sort(() => Math.random() - 0.5);
 
-        // Put the sessions with availability defined first
+        // Put the sessions with start workingTime defined first
         remainingSessions[remainingSession].sort((a, b) => {
-            if (a.availability && !b.availability) {
-                return -1;
-            }
-            if (!a.availability && b.availability) {
-                return 1;
+            if (a.availableTime && b.availableTime) {
+                if (a.availableTime.start && !b.availableTime.start) {
+                    return -1;
+                }
+                if (!a.availableTime.start && b.availableTime.start) {
+                    return 1;
+                }
             }
             return 0;
         });
@@ -241,16 +243,16 @@ function checkSessionCanBeAssigned(
     }
 
     // Check if the instructor is available
-    if (sessionToAssign.availability) {
+    if (sessionToAssign.availableTime) {
         let dayIsAvailable = false;
         let timeIsAvailable = false;
 
-        for (let availability of sessionToAssign.availability) {
-            if (availability.day === DayEnum[day]) {
+        for (let workingTime of sessionToAssign.availableTime) {
+            if (workingTime.day === DayEnum[day] && !workingTime.isOff) {
                 dayIsAvailable = true;
 
-                if (availability.time) {
-                    if (availability.time.start <= startTime && availability.time.end >= endTime) {
+                if (workingTime.start && workingTime.end) {
+                    if (startTime >= workingTime.start && endTime <= workingTime.end) {
                         timeIsAvailable = true;
                         break;
                     }
@@ -287,7 +289,7 @@ function checkSessionCanBeAssigned(
     if (isInstructorNotAvailableDay) {
         errors.push(
             "Instructor " +
-            sessionToAssign.instructor.firstName +
+            sessionToAssign.instructor.lastName +
             " not available on " + DayEnum[day]
         )
     }
@@ -295,7 +297,7 @@ function checkSessionCanBeAssigned(
     if (isInstructorNotAvailableTime) {
         errors.push(
             "Instructor " +
-            sessionToAssign.instructor.firstName +
+            sessionToAssign.instructor.lastName +
             " not available at " + startTime
         )
     }
@@ -391,7 +393,7 @@ const logSession = (session) => {
         "|day|" + session.day + "| -",
         "|subject|" + session.subject.name + "| -",
         "|type|" + session.subjectType.type + "| -",
-        "|instructor|" + session.instructor.firstName + "| -",
+        "|instructor|" + session.instructor.lastName + "| -",
         "|room||" + session.room.name + "|",
     )
 }

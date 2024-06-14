@@ -5,7 +5,7 @@ router
     .get("/", /*verifyToken,*/ controller.getAll)
     .get("/get-by-user", /*verifyToken,*/ controller.getByUser)
     .post("/", /*verifyToken,*/ controller.create)
-    .patch("/", /*verifyToken,*/ controller.update)
+    .patch("/:id", /*verifyToken,*/ controller.update)
     .delete("/:id", /*verifyToken,*/ controller.delete)
     .delete("/all", /*verifyToken,*/ controller.deleteAll);
 

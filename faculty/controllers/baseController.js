@@ -60,9 +60,8 @@ class BaseController {
         }
 
         existingModel.updateOne(model).then(async _ => {
-            if (oldPhoto) // TODO Delete photo
-
-                return new SingleResponse(await this.Model.findById(model._id));
+            // TODO Delete photo if (oldPhoto)
+            return new SingleResponse(await this.Model.findById(model._id));
         })
     });
 

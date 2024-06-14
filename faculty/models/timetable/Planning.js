@@ -1,6 +1,7 @@
 const {Schema, model} = require("mongoose");
 const DayEnum = require("./DayEnum");
 const User = require("../../../global/models/User");
+const mongoose = require("mongoose");
 
 const schema = new Schema({
     workingTime: [
@@ -17,11 +18,13 @@ const schema = new Schema({
 schema.post("save", async (doc) => {
     const instructor = await User.findById(doc.instructor);
     if (!instructor) throw new Error("Instructor not found");
-    if (instructor.instructorPlanning) {
-        await Planning.findByIdAndDelete(instructor.instructorPlanning);
+    if (instructor.planning) {
+        await Planning.findByIdAndDelete(instructor.planning);
     }
-    instructor.instructorPlanning = doc._id;
-    await instructor.save();
+
+    instructor.planning = new mongoose.Types.ObjectId(doc._id);
+
+    await instructor.save()
 })
 
 const Planning = model("Planning", schema, "plannings");
