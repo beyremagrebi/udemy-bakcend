@@ -5,18 +5,23 @@ const path = require('path');
  * @author Jamel Bouassida
  */
 exports.createInitialChunk = async (req, res) => {
-    if (req.file) {
-        res.status(200).json({
-            message: 'Initial chunk created successfully',
-            data: {
-                filename: req.filename,
-            }
-        });
-    } else {
-        console.log('Error creating initial chunk - no file')
-        res.status(500).json({
-            message: 'Error creating initial chunk'
-        });
+    try {
+        if (req.file) {
+            res.status(200).json({
+                message: 'Initial chunk created successfully',
+                data: {
+                    filename: req.filename,
+                }
+            });
+        } else {
+            console.log('Error creating initial chunk - no file')
+            res.status(500).json({
+                message: 'Error creating initial chunk'
+            });
+        }
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({message: 'Error creating initial chunk'});
     }
 }
 
@@ -24,29 +29,34 @@ exports.createInitialChunk = async (req, res) => {
  * @author Jamel Bouassida
  */
 exports.uploadChunk = async (req, res) => {
-    const {filename, chunkIndex} = req.body;
+    try {
+        const {filename, chunkIndex} = req.body;
 
-    res.status(200).json({
-        message: 'Chunk uploaded successfully',
-        data: {filename, chunkIndex}
-    });
+        res.status(200).json({
+            message: 'Chunk uploaded successfully',
+            data: {filename, chunkIndex}
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({message: 'Error uploading chunk'});
+    }
 }
 
 /**
  * @author Jamel Bouassida
  */
 exports.combineChunks = async (req, res) => {
-    const {folder, filename, chunkCount} = req.body;
-
-    let uploadDirectory = path.join(__dirname, '..', '..', 'uploads');
-
-    if (folder) {
-        uploadDirectory = path.join(uploadDirectory, folder);
-    }
-
-    const finalFilePath = path.join(uploadDirectory, filename);
-
     try {
+        const {folder, filename, chunkCount} = req.body;
+
+        let uploadDirectory = path.join(__dirname, '..', '..', 'uploads');
+
+        if (folder) {
+            uploadDirectory = path.join(uploadDirectory, folder);
+        }
+
+        const finalFilePath = path.join(uploadDirectory, filename);
+
         const writeStream = fs.createWriteStream(finalFilePath);
 
         for (let i = 0; i < chunkCount; i++) {
@@ -66,8 +76,7 @@ exports.combineChunks = async (req, res) => {
             console.error(err);
             res.status(500).send('Error combining chunks');
         });
-    } catch
-        (error) {
+    } catch (error) {
         console.error(error);
         res.status(500).send('Error completing file upload');
     }
