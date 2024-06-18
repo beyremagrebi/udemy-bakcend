@@ -1,5 +1,4 @@
 const express = require("express");
-const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 const morgan = require("morgan");
 
@@ -110,6 +109,7 @@ app.use((req, res, next) => {
 
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
 app.use("/", express.static(path.join(__dirname, "./uploads/user-documents")));
+app.use("/", express.static(path.join(__dirname, "./uploads/lesson")));
 
 // TODO - FILES ACCESS CONTROLE ENDPOINT
 /**
@@ -188,7 +188,7 @@ app.use("/faculty/teachings", require("./faculty/routes/teachingRoutes"));
 app.use("/faculty/timetables", require("./faculty/routes/timetable/timetableRoutes"));
 app.use("/faculty/sessions", require("./faculty/routes/timetable/sessionRoutes"));
 app.use("/faculty/plannings", require("./faculty/routes/timetable/planningRoutes"));
-app.use("/faculty", lessonRoute);
+app.use("/faculty/lesson", lessonRoute);
 app.use("/faculty", attendanceFacultyRoutes);
 app.use("/faculty",ProjetFacultyRoutes);
 app.use("/faculty",TacheFacultyRoutes)
