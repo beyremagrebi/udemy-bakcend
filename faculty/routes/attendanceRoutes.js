@@ -1,6 +1,6 @@
 const router = require('express').Router();
 
-const { createAttendance, getAllAttendances, getAttendance, updateAttendance, deleteAttendance, getStudentsByAttendance, getAttendanceByClasse } = require('../controllers/AttendanceController');
+const { createAttendance, getAllAttendances, getAttendance, updateAttendance, deleteAttendance, getStudentsByAttendance, getAttendanceByClasse } = require('../controllers/attendanceController');
 const verifyToken = require('../../middlewares/guardAuth');
 
 router.post("/create-attendance", verifyToken, createAttendance);
