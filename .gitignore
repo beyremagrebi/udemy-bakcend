@@ -1,13 +1,22 @@
-.vercel
-.env
+# Node JS
 /node_modules
-/uploads/user-documents/*
-/files/*
-!/uploads/user-documents/default-avatar-icon.jpg
-!/uploads/user-documents/default-enterprise-icon.jpg
-!/uploads/user-documents/invoice-example.jpg
+.env
 /generate-fake/*.json
 /public/static/fonts/*.zip
 
+# Vercel
+.vercel
+
+# Uploads
+uploads
+/uploads/user-documents/*
+!/uploads/user-documents/default-avatar-icon.jpg
+!/uploads/user-documents/default-enterprise-icon.jpg
+!/uploads/user-documents/invoice-example.jpg
+/files/*
+
 # Intellij
 .idea
+
+# VSCode
+.vscode

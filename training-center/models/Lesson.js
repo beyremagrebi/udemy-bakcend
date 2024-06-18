@@ -17,6 +17,10 @@ const lessonSchema = mongoose.Schema({
   meetCode: {
     type: String,
   },
+  isLocked: {
+    type: Boolean,
+    default: true,
+  },
 },
 {timestamps:true},);
 const Lesson = mongoose.model(
