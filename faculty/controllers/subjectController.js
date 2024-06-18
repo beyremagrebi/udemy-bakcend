@@ -79,13 +79,13 @@ module.exports = {
         const newSubjectType = new SubjectType({
           type: subejctType.type,
           duration: subejctType.duration,
-          volumeHoraire: subejctType.volumeHoraire,
+          numberOfSessions: subejctType.numberOfSessions,
           bloc: subejctType.bloc,
           salles: subejctType.salles,
           profs: subejctType.profs,
           subject: newSubject._id,
         });
-        newSubject.type.push(newSubjectType._id);
+        newSubject.types.push(newSubjectType._id);
         await newSubjectType.save();
          // Update professors with the new SubjectType
       for (const professorId of newSubjectType.profs) {
@@ -148,7 +148,7 @@ module.exports = {
           populate: [{ path: "parcour", populate: [{ path: "niveau" }] }],
         })
         .populate({
-          path:"type",
+          path:"types",
           populate: [{ path: "salles" },{ path: "profs" }]
         });
       res.status(200).json(subjects);
@@ -170,7 +170,7 @@ module.exports = {
     try {
       const subject = await Subject.findById(id)
       .populate({path:"module",populate:[{path:"parcour",populate: [{ path: "niveau" }]}]})
-      .populate({path:"type", populate: [{ path: "profs" },{path:"salles"}]})
+      .populate({path:"types", populate: [{ path: "profs" },{path:"salles"}]})
       if (!subject)
         return res.status(404).json({ message: "Subject not found" });
       res.status(200).json(subject);
@@ -269,7 +269,7 @@ module.exports = {
              // If the existing subject type is not included in the request body, delete it
              if (!isExistingSubjectTypeInRequestBody) {
                  // Remove the subject type from the subject's types array
-                 subject.type.pull(existingSubjectType._id);
+                 subject.types.pull(existingSubjectType._id);
                  await subject.save();
  
                  // Delete the subject type from the database
@@ -299,7 +299,7 @@ module.exports = {
                   // Update existing subject type details
                   existingSubjectType.type = subejctType.type;
                   existingSubjectType.duration = subejctType.duration;
-                  existingSubjectType.volumeHoraire = subejctType.volumeHoraire;
+                  existingSubjectType.numberOfSessions = subejctType.numberOfSessions;
                   existingSubjectType.bloc = subejctType.bloc;
                   existingSubjectType.salles = subejctType.salles;
                   existingSubjectType.profs = subejctType.profs;
@@ -321,13 +321,13 @@ module.exports = {
                   const newSubjectType = new SubjectType({
                       type: subejctType.type,
                       duration: subejctType.duration,
-                      volumeHoraire: subejctType.volumeHoraire,
+                      numberOfSessions: subejctType.numberOfSessions,
                       bloc: subejctType.bloc,
                       salles: subejctType.salles,
                       profs: subejctType.profs,
                       subject: subject._id,
                   });
-                  subject.type.push(newSubjectType._id);
+                  subject.types.push(newSubjectType._id);
                   await newSubjectType.save();
       
                   // Update professors with the new SubjectType
@@ -464,7 +464,7 @@ async getSubjectTypesByClass(req, res) {
       populate: {
         path: 'subjects',
         populate: {
-          path: 'type'
+          path: 'types'
         }
       }
     });
@@ -506,7 +506,7 @@ async getSubjectTypesByClassAndInstructor(req, res) {
       populate: {
         path: 'subjects',
         populate: {
-          path: 'type'
+          path: 'types'
         }
       }
     });
