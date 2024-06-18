@@ -9,8 +9,8 @@ const Subject = require('../global/models/Subject');
 const _Module = require('../global/models/_Module');
 const Semester = require('../global/models/Semester');
 const Departement = require('../global/models/Departement');
-const Planing = require("../global/models/planing/Planing");
-const Session = require("../global/models/planing/Session");
+const Planing = require("../faculty/models/planing/Planing");
+const Session = require("../faculty/models/planing/Session");
 
 // Connect to the actual application database in a testing environment
 beforeAll(async () => {

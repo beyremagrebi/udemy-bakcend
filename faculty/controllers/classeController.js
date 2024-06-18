@@ -104,10 +104,33 @@ module.exports = {
     const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
     try {
       // Finding all classes associated with the provided scholarityConfigId and populating related fields
-      const classes = await Classe.find({ scholarityConfigId }).populate({
+      const classes = await Classe.find({scholarityConfigId}).populate({
         path: "parcour",
-        populate: [{ path: "niveau" },{path:"speciality",populate: [{ path: "departement" }]}]
-      }).populate('periode students instructors');
+        populate: [
+          {path: "niveau"},
+          {
+            path: "speciality",
+            populate: [
+              {path: "departement"}
+            ]
+          },
+        ]
+      }).populate(
+          {
+            path: "teachings",
+            populate: [
+              {
+                path: "instructor"
+              },
+              {
+                path: "subjectType",
+                populate: {
+                  path: "subject"
+                }
+              },
+            ],
+          }
+      ).populate('periode students instructors');
       res.status(200).json(classes); // Sending the retrieved classes as a JSON response
     } catch (error) {
       console.log(error); // Logging any errors that occur
@@ -167,9 +190,8 @@ module.exports = {
       // Updating groupNumber if provided
       classe.groupNumber = req.body.groupNumber !== undefined ? req.body.groupNumber : classe.groupNumber;
 
-   
-
       classe.name = req.body.name;
+      classe.teachings = req.body.teachings;
 
       // Updating parcour if provided and different from the current parcour
       if (req.body.parcour && req.body.parcour !== classe.parcour) {

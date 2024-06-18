@@ -10,6 +10,7 @@ const classeSchema = new mongoose.Schema({
     type: mongoose.Types.ObjectId,
     ref: "ScholarityConfig",
   },
+  teachings: [{ type: mongoose.Types.ObjectId, ref: "Teaching" }],
   instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   groupNumber: { type: Number },
   avaibility: [{ type: mongoose.Types.ObjectId, ref: "SessionFaculty" }],

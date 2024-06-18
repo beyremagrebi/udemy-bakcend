@@ -148,7 +148,7 @@ const factureSchema = new Schema({
          enum: ["unpaid", "paid"],
          default:'unpaid'
       },  // unpaid or paid
-      amount: {type:Number }, //nes2lo 3leha Aziz
+      // amount: {type:Number }, //nes2lo 3leha Aziz
       date: {type : String},
       transactionNumber: {type :String}, // in case: paymentMethod === 'Virement bancaire'
       // in case: paymentMethod === 'Chèque'
@@ -158,7 +158,7 @@ const factureSchema = new Schema({
          enum: ["Versable", "Non versable"],
          default : 'Versable'
          },
-      percentage: { type: Number}, //nes2lo 3leha Aziz0
+      // percentage: { type: Number}, //nes2lo 3leha Aziz
       startDate: { type: String}, 
       // a disscuté Chéque dateFin o dateDebut
       endDate: { type: String}
