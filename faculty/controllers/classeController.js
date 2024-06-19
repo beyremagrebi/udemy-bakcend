@@ -211,7 +211,29 @@ module.exports = {
             classe.groupNumber = req.body.groupNumber !== undefined ? req.body.groupNumber : classe.groupNumber;
 
             classe.name = req.body.name;
-            classe.teachings = req.body.teachings;
+
+            if (req.body.teachings && req.body.teachings.length > 0) {
+                // Removing existing teachings
+                await Teaching.deleteMany({_id: {$in: classe.teachings}});
+                let teachings = [];
+                for (const teaching of req.body.teachings) {
+                    if (!teaching.instructor) return res.status(400).json({message: "Instructor is required"});
+                    if (!teaching.subjectType) return res.status(400).json({message: "Subject type is required"});
+
+                    const newTeaching = new Teaching({
+                        instructor: teaching.instructor,
+                        subjectType: teaching.subjectType,
+                    });
+
+                    // Saving the new teaching instance
+                    await newTeaching.save();
+                    teachings.push(newTeaching._id);
+                }
+                classe.teachings = teachings;
+            } else {
+                await Teaching.deleteMany({_id: {$in: classe.teachings}});
+                classe.teachings = [];
+            }
 
             // Updating parcour if provided and different from the current parcour
             if (req.body.parcour && req.body.parcour !== classe.parcour) {
