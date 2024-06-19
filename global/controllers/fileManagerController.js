@@ -63,21 +63,53 @@ exports.combineChunks = async (req, res) => {
             const chunkPath = path.join(uploadDirectory, `${filename}.part${i}`);
             const data = fs.readFileSync(chunkPath);
             writeStream.write(data);
-            fs.unlinkSync(chunkPath);  // Remove the chunk file after appending
+            fs.unlinkSync(chunkPath);
         }
 
         writeStream.end();
 
         writeStream.on('finish', () => {
-            res.send('File upload completed successfully');
+            res.json({message: 'File uploaded successfully'});
         });
 
         writeStream.on('error', (err) => {
             console.error(err);
-            res.status(500).send('Error combining chunks');
+            res.status(500).json({message: 'Error when trying to combine chunks into final file'});
         });
     } catch (error) {
         console.error(error);
-        res.status(500).send('Error completing file upload');
+        res.status(500).json({message: error.message});
+    }
+}
+
+/**
+ * @author Jamel Bouassida
+ */
+exports.deleteChunksOrFile = async (req, res) => {
+    try {
+        const {folder, filename} = req.body;
+
+        let uploadDirectory = path.join(__dirname, '..', '..', 'uploads');
+
+        if (folder) {
+            uploadDirectory = path.join(uploadDirectory, folder);
+        }
+
+        if (!filename) return res.status(400).json({message: 'Filename is required'});
+
+        for (const existingFilename of fs.readdirSync(uploadDirectory)) {
+            console.log(`Existing file: ${existingFilename}`);
+
+            // Delete anything starting with {filename}.part or the filename itself
+            if (existingFilename.startsWith(`${filename}.part`) || existingFilename === filename) {
+                console.log(`Deleting file with path: ${path.join(uploadDirectory, existingFilename)}`);
+                fs.unlinkSync(path.join(uploadDirectory, existingFilename));
+            }
+        }
+
+        return res.status(200).json({message: 'File deleted successfully'});
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({message: 'Error deleting file'});
     }
 }

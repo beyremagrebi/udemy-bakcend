@@ -12,6 +12,7 @@ const schema = new Schema({
             isOff: {type: Boolean, default: false},
         }
     ],
+    numberOfHours: {type: Number},
     instructor: {type: Schema.Types.ObjectId, ref: "Instructor", required: true},
 })
 
