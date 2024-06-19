@@ -165,7 +165,22 @@ module.exports = {
             const classe = await Classe.findById(id).populate({
                 path: "parcour",
                 populate: [{path: "niveau"}]
-            });
+            }).populate(
+                {
+                    path: "teachings",
+                    populate: [
+                        {
+                            path: "instructor"
+                        },
+                        {
+                            path: "subjectType",
+                            populate: {
+                                path: "subject"
+                            }
+                        },
+                    ],
+                }
+            );
             if (!classe) return res.status(404).json({message: "Classe not found"}); // Handling if the class is not found
             res.status(200).json(classe); // Sending the retrieved class as a JSON response
         } catch (error) {
