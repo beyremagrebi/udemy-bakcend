@@ -14,7 +14,7 @@ jobs:
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
-    - run: sudo chown -R ubuntu:ubuntu files
+  #  - run: sudo chown -R ubuntu:ubuntu files
    # - run: sudo chown -R ubuntu:ubuntu back/actions-runner/_work/square-backend/square-backend/uploads/user-documents
     #- run: rsync -av /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/user-documents/ /home/ubuntu/back/user-documents/
     - run: rsync -av /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/ /home/ubuntu/back/files/
