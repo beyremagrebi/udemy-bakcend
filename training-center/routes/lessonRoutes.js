@@ -11,6 +11,7 @@ router.get('/get-all-lessons', verifyToken, controller.getAllLessons);
 router.get('/get-lesson/:id', verifyToken, controller.getOneLesson);
 // Defining the routes for updating lesson by id
 router.patch('/update-lesson/:id', verifyToken, controller.updateLesson);
+router.patch('/lock-unlock-lesson/:id', verifyToken, controller.lockUnlockLesson);
 // Defining the routes for deleting lesson by id
 router.delete('/delete-lesson/:id', verifyToken, controller.deleteLesson);
 // Defining the routes 
