@@ -16,7 +16,7 @@ jobs:
     steps:
   #  - run: sudo chown -R ubuntu:ubuntu files
    # - run: sudo chown -R ubuntu:ubuntu /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/*
-    - run: rsync -av /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/ /home/ubuntu/back/user-documents/
+   # - run: rsync -av /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/ /home/ubuntu/back/user-documents/
 #    - run: rsync -av /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/ /home/ubuntu/back/files/
     - uses: actions/checkout@v3
     - name: Use Node.js ${{ matrix.node-version }}
