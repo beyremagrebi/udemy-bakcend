@@ -138,7 +138,7 @@ module.exports = {
      */
     async getAllLessons(req, res) {
         const user = req.user; // Extracting the user from the request object
-        const {subjectId, instructorId, classeId} = req.query; // Extracting query parametersÍ
+        const {subjectId, classeId} = req.query; // Extracting query parametersÍ
         const query = {};
         try {
             // Ensuring the user is an admin
@@ -147,9 +147,7 @@ module.exports = {
             if (subjectId) {
                 query.subjectId = subjectId;
             }
-            if (instructorId) {
-                query.instructorId = instructorId;
-            }
+            
             if (classeId) {
                 query.classeId = classeId;
             }
