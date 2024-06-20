@@ -175,20 +175,34 @@ module.exports = {
     async updateLesson(req, res) {
         const {id} = req.params;
         const user = req.user;
-        const lesson = req.body;
-
+       const subjectId = req.body.lesson.subjectId;
+       const instructorId = req.body.lesson.instructorId;
+       const classeId = req.body.lesson.classeId;
         try {
             // Ensuring the user is an admin
             // if (user.role !== 'admin') throw new CustomError("You are not allowed to make this action", 400);
             if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'editor') throw new CustomError("You are not allowed to make this action", 444);  // Ensuring the user is an admin
-
+            
             //find lesson by id
             const lessonToUpdate = await Lesson.findById(id);
             if (!lessonToUpdate) throw new CustomError("Lesson not found", 404);
 
-            
+            if (!req.body.lesson.title) throw new CustomError("Title is required", 400);// Ensuring class name is provided
+            const oldLesson = await Lesson.findById(id);
+            if (!oldLesson) throw new CustomError("Lesson not found", 404);
+            else if (oldLesson.title !== req.body.lesson.title) {
+            // Retrieving existing lesson titles for the given subject,intructor and class
+            const existingLessonName = new Set((await Lesson.find({
+                subjectId,
+                instructorId,
+                classeId
+            })).map((lsn) => lsn.title.toLowerCase()));
+
+            // Checking if the class name already exists for the given subject,intructor and class
+            if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
+        }
             // Updating the lesson with the provided data
-            const updatedLesson = await Lesson.findByIdAndUpdate(id, lesson, {new: true});
+            const updatedLesson = await Lesson.findByIdAndUpdate(id, {$set:req.body}, {new: true});
 
             // Sending the updated lesson as a JSON response
             res.status(200).json({message: "Lesson updated successfully", updatedLesson});
