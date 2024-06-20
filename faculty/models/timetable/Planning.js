@@ -4,6 +4,7 @@ const User = require("../../../global/models/User");
 const mongoose = require("mongoose");
 
 const schema = new Schema({
+    hoursPerWeek: {type: Number},
     workingTime: [
         {
             day: {type: String, enum: DayEnum},
@@ -12,7 +13,6 @@ const schema = new Schema({
             isOff: {type: Boolean, default: false},
         }
     ],
-    numberOfHours: {type: Number},
     instructor: {type: Schema.Types.ObjectId, ref: "Instructor", required: true},
 })
 

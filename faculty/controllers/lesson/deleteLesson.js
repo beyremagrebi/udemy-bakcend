@@ -36,7 +36,7 @@ catch (error) {
 exports.deletefileByfilename = async (req, res) => {
     const { lessonID, filename } = req.query;
     if(filename == null) return res.status(404).send('File not found');
-    const filePath = path.join(__dirname, '../../../uploads/user-documents/', filename);
+    const filePath = path.join(__dirname, '../../../uploads/lesson/', filename);
   
     try {
       // Check if the file exists
