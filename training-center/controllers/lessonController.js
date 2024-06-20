@@ -198,9 +198,18 @@ module.exports = {
                 classeId
             })).map((lsn) => lsn.title.toLowerCase()));
 
-            // Checking if the class name already exists for the given subject,intructor and class
-            if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
-        }
+            if (req.body.filesToDelete) {
+                if (Array.isArray(req.body.filesToDelete) && req.body.filesToDelete.length > 1) {
+
+                    for (const file of req.body.filesToDelete) {
+                        lessonToUpdate.studyMaterials.pull(file);
+                        deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
+                    }
+                } else {
+                    lessonToUpdate.studyMaterials.pull(req.body.filesToDelete);
+                    deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${req.body.filesToDelete}`);
+                }
+            }
             // Updating the lesson with the provided data
             const updatedLesson = await Lesson.findByIdAndUpdate(id, {$set:req.body}, {new: true});
 
@@ -230,7 +239,7 @@ module.exports = {
             }
             // Deleting the lesson support files
             for (const file of lessonToDelete.studyMaterials) {
-                deleteFile(`uploads/lesson/${file}`);
+                deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
 
             }
             // Deleting the lesson from the database
@@ -263,8 +272,7 @@ module.exports = {
             // Deleting the files 
             for (const file of filesToDelete) {
                 lessonToUpdate.studyMaterials.pull(file);
-                deleteFile(`uploads/lesson/${file}`);
-
+                deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
             }
             // save the lesson 
             const savedLesson = await lessonToUpdate.save();
