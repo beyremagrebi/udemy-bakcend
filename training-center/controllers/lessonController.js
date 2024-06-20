@@ -197,11 +197,11 @@ module.exports = {
 
                     for (const file of req.body.filesToDelete) {
                         lessonToUpdate.studyMaterials.pull(file);
-                        deleteFile(`uploads/user-documents/${file}`);
+                        deleteFile(`uploads/lesson/${file}`);
                     }
                 } else {
                     lessonToUpdate.studyMaterials.pull(req.body.filesToDelete);
-                    deleteFile(`uploads/user-documents/${req.body.filesToDelete}`);
+                    deleteFile(`uploads/lesson/${req.body.filesToDelete}`);
                 }
             }
             // Updating the lesson with the provided data
@@ -240,7 +240,7 @@ module.exports = {
             }
             // Deleting the lesson support files
             for (const file of lessonToDelete.studyMaterials) {
-                deleteFile(`uploads/user-documents/${file}`);
+                deleteFile(`uploads/lesson/${file}`);
 
             }
             // Deleting the lesson from the database
@@ -274,7 +274,7 @@ module.exports = {
             // Deleting the files 
             for (const file of filesToDelete) {
                 lessonToUpdate.studyMaterials.pull(file);
-                deleteFile(`uploads/user-documents/${file}`);
+                deleteFile(`uploads/lesson/${file}`);
 
             }
             // save the lesson 
