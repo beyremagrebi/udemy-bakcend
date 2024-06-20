@@ -165,7 +165,22 @@ module.exports = {
             const classe = await Classe.findById(id).populate({
                 path: "parcour",
                 populate: [{path: "niveau"}]
-            });
+            }).populate(
+                {
+                    path: "teachings",
+                    populate: [
+                        {
+                            path: "instructor"
+                        },
+                        {
+                            path: "subjectType",
+                            populate: {
+                                path: "subject"
+                            }
+                        },
+                    ],
+                }
+            );
             if (!classe) return res.status(404).json({message: "Classe not found"}); // Handling if the class is not found
             res.status(200).json(classe); // Sending the retrieved class as a JSON response
         } catch (error) {
@@ -211,7 +226,29 @@ module.exports = {
             classe.groupNumber = req.body.groupNumber !== undefined ? req.body.groupNumber : classe.groupNumber;
 
             classe.name = req.body.name;
-            classe.teachings = req.body.teachings;
+
+            if (req.body.teachings && req.body.teachings.length > 0) {
+                // Removing existing teachings
+                await Teaching.deleteMany({_id: {$in: classe.teachings}});
+                let teachings = [];
+                for (const teaching of req.body.teachings) {
+                    if (!teaching.instructor) return res.status(400).json({message: "Instructor is required"});
+                    if (!teaching.subjectType) return res.status(400).json({message: "Subject type is required"});
+
+                    const newTeaching = new Teaching({
+                        instructor: teaching.instructor,
+                        subjectType: teaching.subjectType,
+                    });
+
+                    // Saving the new teaching instance
+                    await newTeaching.save();
+                    teachings.push(newTeaching._id);
+                }
+                classe.teachings = teachings;
+            } else {
+                await Teaching.deleteMany({_id: {$in: classe.teachings}});
+                classe.teachings = [];
+            }
 
             // Updating parcour if provided and different from the current parcour
             if (req.body.parcour && req.body.parcour !== classe.parcour) {

@@ -5,7 +5,6 @@ const schema = new Schema({
     startTime: {type: String, required: true},
     endTime: {type: String, required: true},
     days: [{type: String, enum: DayEnum}],
-
     class: {type: Types.ObjectId, ref: "ClasseFaculty"},
     sessions: [{type: Types.ObjectId, ref: "Session"}],
     subject: {type: Types.ObjectId, ref: "Subject"},
