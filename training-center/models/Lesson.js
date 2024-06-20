@@ -8,14 +8,16 @@ const lessonSchema = mongoose.Schema({
   description: {
     type: String,
   },
-  studyMaterials: [{
-    type: String,
-  }],
+  studyMaterials: [{type: String}],
   subjectId: { type: mongoose.Types.ObjectId, ref: "SubjectCenter" },
   instructorId: { type: mongoose.Types.ObjectId, ref: "User" },
   classeId: { type: mongoose.Types.ObjectId, ref: "ClasseCenter" },
   meetCode: {
     type: String,
+  },
+  isLocked: {
+    type: Boolean,
+    default: true,
   },
 },
 {timestamps:true},);

@@ -1,5 +1,6 @@
 const User = require("../../../global/models/User");
 const Classe = require("../../models/Classe");
+const Lesson = require("../../models/Lesson");
 module.exports = {
   /**
    * This method updates classes in the system.
@@ -39,6 +40,7 @@ module.exports = {
         }
         //delete old classes form instructors and subjects
         for (const subjectInstructor of classe.subjects_instructors) {
+
           const instructor = await User.findById(subjectInstructor.instructor);
           instructor.classes.pull(id);
           await instructor.save();
@@ -46,8 +48,12 @@ module.exports = {
 
 
         for (const subjectInstructor of req.body.subjects_instructors) {
-
-            const instructor = await User.findById(subjectInstructor.instructor);
+          const lesson = await Lesson.findOne({ subjectId: subjectInstructor.subject, classeId: id });
+          if (lesson) {
+            lesson.instructorId = subjectInstructor.instructor;
+            lesson.save();
+          }
+          const instructor = await User.findById(subjectInstructor.instructor);
           instructor.classes.push(id);
           await instructor.save();
         }

@@ -6,8 +6,6 @@ const Inscription = require('../../models/Inscription');
 
 const Invoice = require('./Invoice');
 
-
-
 class Facture extends Invoice {
   
   constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, paymentDetails, noneTvaTxt, notes, allowedTVAs }) {

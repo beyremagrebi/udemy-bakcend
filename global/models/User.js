@@ -110,7 +110,7 @@ const userSchema = new Schema(
     classe: { type: mongoose.Types.ObjectId, ref: "Classe" }, // in case the user role is a student he need to belong to a class
     subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectType" }],
     parcour: { type: mongoose.Types.ObjectId, ref: "Parcours" },
-    plannings:[{type:mongoose.Types.ObjectId,ref:"Planing"}],
+    planning: {type:mongoose.Types.ObjectId, ref:"Planning"},
 
     //-----------------------------------------------------------------------commercial-special-fields
     addedEnterprises: [{ type: mongoose.Types.ObjectId, ref: "Enterprise" }], // list of enterprises added by this `commercial`
@@ -130,7 +130,7 @@ const userSchema = new Schema(
   { timestamps: true }
 );
 
-userSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
+/* userSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
   try {
     await mongoose.model("Planing").deleteMany({ _id: { $in: this.planings } });
     next();
@@ -138,9 +138,9 @@ userSchema.pre("deleteOne", { document: true, query: false }, async function (ne
     console.error(error);
     next(error);
   }
-});
+}); */
 
-userSchema.pre("deleteMany", { document: false, query: true }, async function (next) {
+/* userSchema.pre("deleteMany", { document: false, query: true }, async function (next) {
   try {
     const planingModel = mongoose.model("Planing");
     const users = await this.model.find(this.getQuery());
@@ -153,6 +153,6 @@ userSchema.pre("deleteMany", { document: false, query: true }, async function (n
     console.error(error);
     next(error);
   }
-})
+}) */
 
 module.exports = mongoose.model("User", userSchema, "users", { strict: false });

@@ -50,12 +50,12 @@ const login = async (req, res) => {
         message: "les informations d'identification invalides",
       });
     }
-    if(existingUser.firstLogin > 0 && !sessionId) {
-      return res.status(400).json({message:"You need to Open from the same web browser"})
-    }
-    if(existingUser.firstLogin > 0 && sessionId !== existingUser.sessionId) {
-      return res.status(400).json({message:"You need to Open from the same web browser"})
-    }
+    // if(existingUser.firstLogin > 0 && !sessionId) {
+    //   return res.status(400).json({message:"You need to Open from the same web browser"})
+    // }
+    // if(existingUser.firstLogin > 0 && sessionId !== existingUser.sessionId) {
+    //   return res.status(400).json({message:"You need to Open from the same web browser"})
+    // }
     if(existingUser.firstLogin === 0){
       existingUser.sessionId = uuidv4();
       await existingUser.save();
@@ -322,6 +322,7 @@ const refreshAccessToken = (req, res) => {
         });
       })
       .catch((error) => {
+        console.log(error)
         res.status(400).json({ message: error.message });
       });
   } catch (error) {

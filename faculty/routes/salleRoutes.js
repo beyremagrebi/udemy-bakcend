@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const { createSalle, getAllSalle, getOneSalle, updateSalle, deleteSalle, getSallesBySubjectType } = require("../controllers/SalleController");
+const { createSalle, getAllSalle, getOneSalle, updateSalle, deleteSalle, getSallesBySubjectType } = require("../controllers/salleController");
 
 const verifyToken = require('../../middlewares/guardAuth');
 

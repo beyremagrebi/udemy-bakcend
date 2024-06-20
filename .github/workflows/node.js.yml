@@ -15,9 +15,9 @@ jobs:
 
     steps:
     - run: sudo chown -R ubuntu:ubuntu files
+    - run: sudo chown -R ubuntu:ubuntu /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson
+    - run: rsync -av /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/ /home/ubuntu/back/user-documents/
 
-   # - run: sudo chown -R ubuntu:ubuntu back/actions-runner/_work/square-backend/square-backend/uploads/user-documents
-    - run: rsync -av /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/user-documents/ /home/ubuntu/back/user-documents/
     - run: rsync -av /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/ /home/ubuntu/back/files/
     - uses: actions/checkout@v3
     - name: Use Node.js ${{ matrix.node-version }}
@@ -26,8 +26,9 @@ jobs:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
     - run: npm install
+    - run: mkdir -p /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/
     - run: mkdir -p /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/
-    - run: cp -r /home/ubuntu/back/user-documents/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/user-documents/ 
+    - run: cp -r /home/ubuntu/back/user-documents/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/ 
     - run: cp -r /home/ubuntu/back/files/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/
     - run: cp /home/ubuntu/back/env /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/.env
     - run: sudo pm2 restart backend

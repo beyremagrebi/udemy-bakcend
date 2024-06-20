@@ -14,8 +14,8 @@ module.exports = {
     const classe = req.body; // Extracting classes data from the request body
     try {
       const user = req.user; // Extracting the user from the request object
-      if(user.role !== 'admin'&& user.role!=='company-admin' && user.role!=='editor') return res.status(404).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
-      
+      if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'editor') return res.status(404).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+
       let scholarityConfigId;
       // Checking if scholarityConfigId is provided in the query parameters
       if (!req.query.scholarityConfigId) return res.status(400).json({ message: "scholarityConfigId is required" });
@@ -76,11 +76,12 @@ module.exports = {
         }
         // Retrieving instructors data for the class if instructors are provided
         for (const instr of classe.subjects_instructors) {
-          instructorsIds.push(instr.instructors);
+          instructorsIds.push(instr.instructor);
         }
       }
       // Updating the instructors with the new class information
       let instructors = [];
+      console.log(instructorsIds)
       if (instructorsIds.length > 0) {
         // Retrieving instructors data for the class if instructors are provided
         instructors = await User.find({ _id: { $in: instructorsIds } });// Updating instructors's class references

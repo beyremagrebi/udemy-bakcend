@@ -1,5 +1,4 @@
 const express = require("express");
-const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 const morgan = require("morgan");
 
@@ -37,10 +36,6 @@ const semesterRoutes = require("./global/routes/semesterRoutes");
 const licenceRoutes = require("./global/routes/licenceRoutes");
 const plainRoutes = require("./global/routes/planRoutes");
 const periodRoutes = require("./global/routes/periodRoutes.js");
-const planingRoutes = require("./global/routes/planing/planingRoutes.js");
-const planingSettingRoutes = require("./global/routes/planing/planingSettingRoutes.js");
-const sessionRoutes = require("./global/routes/planing/sessionRoutes.js");
-
 
 const scholarityConfigRoutes = require("./global/routes/scholarity/scholarityConfigRoutes.js");
 const domainFacultyRoutes = require("./faculty/routes/domaineRoutes.js");
@@ -59,13 +54,8 @@ const classeFacultyRoutes = require("./faculty/routes/classeRoutes.js");
 const typeSalleFacultyRoutes = require("./faculty/routes/typeSalleRoutes.js");
 const blocFacultyRoutes = require("./faculty/routes/blocRoutes.js");
 const salleFacultyRoutes = require("./faculty/routes/salleRoutes.js");
-const sessionFacultyRoutes = require("./faculty/routes/emploie/sessionRoutes.js");
-const timeTableRoutes = require("./faculty/routes/emploie/timeTableSettingsRoutes.js");
 const studyMaterialRoutes = require("./global/routes/studyMaterialRoutes.js")
 const attendanceFacultyRoutes = require('./faculty/routes/attendanceRoutes.js');
-
-
-
 
 const filesRoutes = require("./global/routes/filesRoutes.js");
 
@@ -87,6 +77,8 @@ const subjectCenterRoutes = require("./training-center/routes/subjectRoutes.js")
 const classeTrainingCompanyRoutes = require("./training-center/routes/classeRoutes.js");
 const lessonTrainingCompanyRoutes = require("./training-center/routes/lessonRoutes.js");
 const attendanceTrainingCompanyRoutes = require('./training-center/routes/attendanceRoutes.js');
+const quizTrainingCompanyRoutes = require('./training-center/routes/quizRoutes.js');
+const resultQuizTrainingCompanyRoutes = require('./training-center/routes/resultRoutes.js');
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
@@ -119,6 +111,9 @@ app.use((req, res, next) => {
 
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
 app.use("/", express.static(path.join(__dirname, "./uploads/user-documents")));
+app.use("/", express.static(path.join(__dirname, "./uploads/lesson")));
+app.use("/", express.static(path.join(process.env.UPLOADS_FOLDER, "lesson")));
+app.use("/", express.static(process.env.UPLOADS_FOLDER));
 
 // TODO - FILES ACCESS CONTROLE ENDPOINT
 /**
@@ -167,14 +162,15 @@ app.use(invoicesRoutes); //-----------------------------------------------------
 app.use(facilityRoute);
 
 app.use(licenceRoutes); //------------------------------------------------------------------- INVOICES ROUTES
-app.use(planingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
-app.use(planingSettingRoutes); //------------------------------------------------------------------- PLANINIG ROUTES
-app.use(sessionRoutes); //------------------------------------------------------------------- SESSION ROUTES
 
 //---------------------------------------------------------------------------------------------------- SCHOLARITY ROUTES
 app.use(scholarityConfigRoutes);
 
 // ---------------------------------------------------------------------------------------------------- FACULTY ROUTES
+
+// handle all errors
+
+
 app.use("/faculty", domainFacultyRoutes);
 app.use("/faculty", formationFacultyRoutes);
 app.use("/faculty", filiereFacultyRoutes);
@@ -191,9 +187,12 @@ app.use("/faculty", classeFacultyRoutes);
 app.use("/faculty", typeSalleFacultyRoutes);
 app.use("/faculty", blocFacultyRoutes);
 app.use("/faculty", salleFacultyRoutes);
-app.use("/faculty", sessionFacultyRoutes);
-app.use("/faculty", timeTableRoutes);
-app.use("/faculty", lessonRoute);
+app.use("/faculty/subject-types", require("./faculty/routes/subjectTypeRoutes"));
+app.use("/faculty/teachings", require("./faculty/routes/teachingRoutes"));
+app.use("/faculty/timetables", require("./faculty/routes/timetable/timetableRoutes"));
+app.use("/faculty/sessions", require("./faculty/routes/timetable/sessionRoutes"));
+app.use("/faculty/plannings", require("./faculty/routes/timetable/planningRoutes"));
+app.use("/faculty/lesson", lessonRoute);
 app.use("/faculty", attendanceFacultyRoutes);
 app.use("/faculty",ProjetFacultyRoutes);
 app.use("/faculty",TacheFacultyRoutes)
@@ -202,17 +201,19 @@ app.use("/training-company", classeTrainingCompanyRoutes);
 app.use("/training-company", subjectCenterRoutes);
 app.use("/training-company", lessonTrainingCompanyRoutes);
 app.use("/training-company", attendanceTrainingCompanyRoutes);
+app.use("/training-company", quizTrainingCompanyRoutes);
+app.use("/training-company", resultQuizTrainingCompanyRoutes);
 app.use("/training-company", ProjetCenterFormationRoutes);
 app.use("/training-company",TacheCentreFormationRoutes);
 //--------------------------------------------------------------------------------------------------------------------------
 app.use(scholarityConfigRoutes);
 
+///---------------- GLOBAL ROUTES ----------------///
+
+app.use("/file-manager", require("./global/routes/fileManagerRoutes"));
 app.use("/", filesRoutes);
-
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
-
 app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
-
 app.use(eventRoutes);//------------------- EVENTS ROUTES
 
 app.use('/documents', require("./global/routes/userDocumentRoutes"));
@@ -244,3 +245,8 @@ mongoose
 
 // for handling Error
 // app.use(ErrorHandler);
+
+// Handle 404 errors
+app.use((req, res) => {
+    res.status(404).json({ message: "Route not found" });
+});
