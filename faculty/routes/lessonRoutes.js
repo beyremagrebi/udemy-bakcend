@@ -4,9 +4,8 @@ const verifyToken = require("../../middlewares/guardAuth.js");
 
 const {addLesson} = require("../controllers/lesson/addLesson.js");
 const {getAllLessons, getLessonsBySubjectType} = require("../controllers/lesson/get-all-lessons.js");
-const {deleteLessonByID, deletefileByfilename} = require("../controllers/lesson/deleteLesson.js");
+const {deleteLessonByID, deleteFileByFilename} = require("../controllers/lesson/deleteLesson.js");
 const {updateLesson} = require("../controllers/lesson/updateLesson.js");
-
 
 // a route with subject param to add a lesson
 router.post("/create-lesson", verifyToken, addLesson);
@@ -17,7 +16,7 @@ router.get("/get-all-lessons", verifyToken, getAllLessons);
 // a route with lesson param to delete a lesson
 router.delete("/delete-lesson/:lessonId", verifyToken, deleteLessonByID);
 // a route with filename param to delete a file
-router.delete("/delete-file", verifyToken, deletefileByfilename);
+router.delete("/delete-file", verifyToken, deleteFileByFilename);
 
 router.get('/get-all-lessons-by-subjectId/:subjectType', verifyToken, getLessonsBySubjectType);
 
