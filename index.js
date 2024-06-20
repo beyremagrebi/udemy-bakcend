@@ -112,6 +112,8 @@ app.use((req, res, next) => {
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
 app.use("/", express.static(path.join(__dirname, "./uploads/user-documents")));
 app.use("/", express.static(path.join(__dirname, "./uploads/lesson")));
+app.use("/", express.static(path.join(process.env.UPLOADS_FOLDER, "lesson")));
+app.use("/", express.static(process.env.UPLOADS_FOLDER));
 
 // TODO - FILES ACCESS CONTROLE ENDPOINT
 /**
