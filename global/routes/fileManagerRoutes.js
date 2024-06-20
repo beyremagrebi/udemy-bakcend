@@ -9,4 +9,6 @@ router.post('/upload-chunk', FileManager.single('chunk'), controller.uploadChunk
 
 router.post('/combine-chunks', controller.combineChunks)
 
+router.delete('/delete', controller.deleteChunksOrFile)
+
 module.exports = router;

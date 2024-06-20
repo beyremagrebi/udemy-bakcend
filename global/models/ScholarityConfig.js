@@ -37,6 +37,8 @@ const CenterFormationConfig = ScholarityConfig.discriminator('center', new Schem
    subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectCenter" }],
    classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseCenter" }], 
    attendances : [{ type: mongoose.Types.ObjectId, ref: "AttendanceCenter" }],
+   quizzes : [{ type: mongoose.Types.ObjectId, ref: "QuizCenter" }],
+   results : [{ type: mongoose.Types.ObjectId, ref: "ResultCenter" }],
    projet : [{ type: mongoose.Types.ObjectId, ref: "GestionProjetCenterFormation" }],
 }));
 
