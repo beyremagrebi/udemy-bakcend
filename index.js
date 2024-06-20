@@ -87,6 +87,8 @@ const subjectCenterRoutes = require("./training-center/routes/subjectRoutes.js")
 const classeTrainingCompanyRoutes = require("./training-center/routes/classeRoutes.js");
 const lessonTrainingCompanyRoutes = require("./training-center/routes/lessonRoutes.js");
 const attendanceTrainingCompanyRoutes = require('./training-center/routes/attendanceRoutes.js');
+const quizTrainingCompanyRoutes = require('./training-center/routes/quizRoutes.js');
+const resultQuizTrainingCompanyRoutes = require('./training-center/routes/resultRoutes.js');
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
@@ -202,6 +204,8 @@ app.use("/training-company", classeTrainingCompanyRoutes);
 app.use("/training-company", subjectCenterRoutes);
 app.use("/training-company", lessonTrainingCompanyRoutes);
 app.use("/training-company", attendanceTrainingCompanyRoutes);
+app.use("/training-company", quizTrainingCompanyRoutes);
+app.use("/training-company", resultQuizTrainingCompanyRoutes);
 app.use("/training-company", ProjetCenterFormationRoutes);
 app.use("/training-company",TacheCentreFormationRoutes);
 //--------------------------------------------------------------------------------------------------------------------------
