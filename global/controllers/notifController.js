@@ -1,8 +1,9 @@
+const Classe = require('../../training-center/models/Classe')
 const Notification = require('../models/Notification')
 
 exports.createNotification = async (req, res) => {
 
-  const { userId,fromUser,title, body, screen, image,type } = req.body
+  const { userId, fromUser, title, body, screen, image, type } = req.body
   try {
     const newNotif = new Notification({
       userId,
@@ -12,12 +13,63 @@ exports.createNotification = async (req, res) => {
       screen,
       image,
       type,
-      
+
     })
     const savedNotif = await newNotif.save()
     res.status(201).json(savedNotif)
   } catch (error) {
     res.status(500).json({ message: error.message })
+  }
+}
+
+exports.createMultipleNotifications = async (req, res) => {
+  const { users, fromUser, title, body, screen, image, type } = req.body
+  try {
+    const notificationsToCreated = [];
+    for (const user of users) {
+      const newNotif = new Notification({
+        userId: user,
+        fromUser,
+        title,
+        body,
+        screen,
+        image,
+        type,
+      })
+      notificationsToCreated.push(newNotif)
+    }
+    const savedNotif = await Notification.insertMany(notificationsToCreated)
+    res.status(201).json(savedNotif)
+  } catch (error) {
+    res.status(500).json({ message: "Internal Server Error" })
+  }
+
+}
+
+exports.createNotificationWithClasse = async (req, res) => {
+  const { classe, fromUser, title, body, screen, image, type } = req.body;
+  try {
+    const classeFind = await Classe.findById(classe);
+    if (!classeFind) return res.status(404).json({ message: "Classe not found" });
+
+    const users = classeFind.students;
+    const notificationsToCreated = [];
+    for (const user of users) {
+      const newNotif = new Notification({
+        userId: user,
+        fromUser,
+        title,
+        body,
+        screen,
+        image,
+        type,
+      })
+      notificationsToCreated.push(newNotif)
+    }
+    const savedNotif = await Notification.insertMany(notificationsToCreated)
+    res.status(201).json(savedNotif)
+  } catch (error) {
+    res.status(500).json({ message: "Internal Server Error" })
   }
 }
 
