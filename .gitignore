@@ -8,7 +8,6 @@
 .vercel
 
 # Uploads
-# uploads
 /uploads/user-documents/*
 !/uploads/user-documents/default-enterprise-icon.jpg
 !/uploads/user-documents/default-avatar-icon.jpg
