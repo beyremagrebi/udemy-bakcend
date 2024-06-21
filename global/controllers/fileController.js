@@ -19,7 +19,9 @@ exports.getEnterpriseSizes = async (req, res) => {
     const enterprise = await Enterprise.findById(id); // Finding enterprise by ID in the database
     if (!enterprise) return res.status(404).json({ message: "Enterprise not found" }); // Returning error if enterprise not found
     // Calculating directory size for the enterprise
-    const sizeInfo = await calculateDirectorySize(`files/enterprise-${id}/storage`);
+    const sizeInfo = await calculateDirectorySize(
+        process.env.UPLOADS_FOLDER + `/enterprise-${id}/storage`
+    );
     // Sending response with size information
     res.status(200).json({ bytes: sizeInfo.bytes, Kilobytes: sizeInfo.kilobytes, Megabytes: sizeInfo.megabytes, Gigabytes: sizeInfo.gigabytes });
   } catch (error) {

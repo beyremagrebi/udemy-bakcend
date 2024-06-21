@@ -454,11 +454,13 @@ exports.addOneUser = async (req, res) => {
     if (role === "student" && !cin) {
       return res.status(400).json({ message: "CIN est obligatoire" });
     }
+
     // Create a new user
     const newUser = {
       ...req.body,
       firstName,
       lastName,
+      enterprise: facility && facility.enterpriseId,
       email,
       facility: facilityId && facilityId,
       password: "",

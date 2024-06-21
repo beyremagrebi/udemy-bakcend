@@ -3,6 +3,7 @@ const Subject = require("../models/Subject.js");
 const Classe = require("../models/Classe.js");
 const {CenterFormationConfig} = require('../../global/models/ScholarityConfig.js');
 const {deleteFile} = require("../../utils/fileUtils.js");
+const FileManager = require("../../utils/fileManager");
 
 class CustomError extends Error {
     constructor(message, statusCode) {
@@ -20,6 +21,8 @@ module.exports = {
         const lesson = req.body;
         const {subjectId, instructorId, classeId} = req.body;
         const user = req.user;
+
+        if (instructorId === '') instructorId = null;
 
         try {
             let scholarityConfigId;
@@ -43,8 +46,6 @@ module.exports = {
 
             // Checking if the class name already exists for the given subject,intructor and class
             if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
-
-            console.log(lesson.studyMaterials);
 
             // Creating a new instance of Classe
             const newLesson = new Lesson({
@@ -185,15 +186,17 @@ module.exports = {
             }
 
             if (req.body.filesToDelete) {
-                if (Array.isArray(req.body.filesToDelete) && req.body.filesToDelete.length > 1) {
+                const destination = await FileManager.getEnterprisePath(req.user);
 
+                if (Array.isArray(req.body.filesToDelete) && req.body.filesToDelete.length > 1) {
                     for (const file of req.body.filesToDelete) {
                         lessonToUpdate.studyMaterials.pull(file);
-                        deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
+                        deleteFile(destination + `/lesson/${file}`);
                     }
                 } else {
                     lessonToUpdate.studyMaterials.pull(req.body.filesToDelete);
-                    deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${req.body.filesToDelete}`);
+
+                    deleteFile(destination + `/lesson/${req.body.filesToDelete}`);
                 }
             }
             // Updating the lesson with the provided data
@@ -234,7 +237,7 @@ module.exports = {
 
             // Deleting the files associated with the lesson
             for (const file of lessonToDelete.studyMaterials) {
-                deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
+                deleteFile(await FileManager.getEnterprisePath(user) + `/lesson/${file}`);
             }
 
             // Deleting the lesson from the database
@@ -257,7 +260,6 @@ module.exports = {
             return res.status(400).json({message: "filesToDelete should be an array"});
         }
         try {
-
             // Ensuring the user is an admin
             if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'editor') return res.status(444).json({message: "You are not allowed to make this action"}); // Ensuring the user is an admin
 
@@ -269,7 +271,7 @@ module.exports = {
             // Deleting the files 
             for (const file of filesToDelete) {
                 lessonToUpdate.studyMaterials.pull(file);
-                deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
+                deleteFile(await FileManager.getEnterprisePath(req.user) + `/lesson/${file}`);
             }
             // save the lesson 
             const savedLesson = await lessonToUpdate.save();
