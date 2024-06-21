@@ -24,7 +24,7 @@ module.exports = {
         const lesson = req.body;
         const {subjectId, instructorId, classeId} = req.body;
         const user = req.user;
-
+        // console.log(`scolarityConfigId ${req.query.scholarityConfigId}`);
         try {
             let scholarityConfigId;
 
@@ -60,7 +60,7 @@ module.exports = {
                 classeId: lesson.classeId,
                 meetCode: lesson.meetCode
             });
-
+            
             // Retrieving the training company scholarity configuration
             const TRconfig = await CenterFormationConfig.findById(scholarityConfigId);
             if (!TRconfig) throw new CustomError("Scholarity config is not found", 404);
@@ -175,8 +175,11 @@ module.exports = {
     },
 
     async updateLesson(req, res) {
+        
         const {id} = req.params;
         const user = req.user;
+        const lesson = req.body;   
+        const {subjectId, instructorId, classeId} = req.body;
 
         try {
             // Ensuring the user is an admin
@@ -187,10 +190,16 @@ module.exports = {
             const lessonToUpdate = await Lesson.findById(id);
             if (!lessonToUpdate) throw new CustomError("Lesson not found", 404);
 
-            for (const studyMaterial of req.body.studyMaterials) {
-                //only save the file name
-                lessonToUpdate.studyMaterials.push(studyMaterial);
-            }
+            if (!lesson.title) throw new CustomError("Title is required", 400);// Ensuring class name is provided
+            const oldLesson = await Lesson.findById(id);
+            if (!oldLesson) throw new CustomError("Lesson not found", 404);
+            else if (oldLesson.title !== lesson.title) {
+            // Retrieving existing lesson titles for the given subject,intructor and class
+            const existingLessonName = new Set((await Lesson.find({
+                subjectId,
+                instructorId,
+                classeId
+            })).map((lsn) => lsn.title.toLowerCase()));
 
             if (req.body.filesToDelete) {
                 if (Array.isArray(req.body.filesToDelete) && req.body.filesToDelete.length > 1) {
@@ -243,6 +252,7 @@ module.exports = {
                 deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
 
             }
+
             // Deleting the lesson from the database
             await Lesson.findByIdAndDelete(id);
 
