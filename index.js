@@ -100,9 +100,9 @@ app.use((req, res, next) => {
 });
 
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
-app.use("/", express.static(path.join(__dirname, "./uploads/user-documents")));
-app.use("/", express.static(path.join(process.env.UPLOADS_FOLDER, "lesson")));
 app.use("/", express.static(process.env.UPLOADS_FOLDER));
+app.use("/", express.static(path.join(process.env.UPLOADS_FOLDER, "user-documents")));
+app.use("/", express.static(path.join(process.env.UPLOADS_FOLDER, "lesson")));
 
 app.use("/world-countries-and-cities", (req, res) => {
   res.status(200).json(require("./utils/world-countries-and-cities.json"));

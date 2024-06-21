@@ -34,7 +34,7 @@ const createDevis = async (req, res) => {
     const leadingZeros = (invoicesConfig.numbering.minCmpDigits - number.length) > 0 ? (invoicesConfig.numbering.minCmpDigits - number.length) : 0;
     numeration = 'D' + String(currentYear).slice(-2) + '0'.repeat(leadingZeros) + number;
 
-    const image = { path: path.resolve('files', `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl), name: enterprise.logoUrl };
+    const image = { path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl), name: enterprise.logoUrl };
 
     const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
 
@@ -65,7 +65,7 @@ const createDevis = async (req, res) => {
       allowedTVAs,
     });
 
-    const filePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
+    const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
     const devisPdfPath = await devis.generatePDF(filePath);
 
     // save the 'devis' to the database

@@ -2,7 +2,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
-const UPLOAD_DIR = process.env.UPLOADS_FOLDER || path.join(__dirname, '..', 'uploads');
+const UPLOAD_DIR = process.env.UPLOADS_FOLDER;
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {

@@ -51,7 +51,7 @@ exports.combineChunks = async (req, res) => {
     try {
         const {folder, filename, chunkCount} = req.body;
 
-        let uploadDirectory = process.env.UPLOADS_FOLDER || path.join(__dirname, '..', '..', 'uploads');
+        let uploadDirectory = process.env.UPLOADS_FOLDER;
 
         if (folder) {
             uploadDirectory = path.join(uploadDirectory, folder);
@@ -91,7 +91,7 @@ exports.deleteChunksOrFile = async (req, res) => {
     try {
         const {folder, filename} = req.body;
 
-        let uploadDirectory = process.env.UPLOADS_FOLDER || path.join(__dirname, '..', '..', 'uploads');
+        let uploadDirectory = process.env.UPLOADS_FOLDER;
 
         if (folder) uploadDirectory = path.join(uploadDirectory, folder);
 

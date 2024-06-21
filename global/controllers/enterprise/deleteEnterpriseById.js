@@ -57,7 +57,7 @@ module.exports = async (req, res) => {
     await Licence.findOneAndDelete(enterprise.licenceId);
 
     // delete the enterprise files folder in files...
-    fs.rm(path.resolve('files', `enterprise-${enterprise._id}`), { recursive: true }, (err) => {
+    fs.rm(path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`), { recursive: true }, (err) => {
       if (err) throw err;
     });
 
@@ -66,7 +66,7 @@ module.exports = async (req, res) => {
     // delete the enterprise files in uploads...
     const delEntFiles = (req.query.withFiles && req.query.withFiles === "false") ? false : true;
     if (delEntFiles) {
-      const entFilePaths = [enterprise.logoUrl, ...enterprise.files].map(filename => path.resolve("uploads/user-documents", filename));
+      const entFilePaths = [enterprise.logoUrl, ...enterprise.files].map(filename => path.join(process.env.UPLOADS_FOLDER, filename));
       deleteFiles(entFilePaths);
     }
 

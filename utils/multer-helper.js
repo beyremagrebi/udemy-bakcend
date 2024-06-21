@@ -3,7 +3,7 @@ const path = require("path");
 const fs = require('fs');
 const { PassThrough } = require('stream');
 
-const uploadFolder = path.join(__dirname, "../uploads/user-documents");
+const uploadFolder = path.join(process.env.UPLOADS_FOLDER, "/user-documents");
 
 // Ensure destination folder exists, if not create it
 if (!fs.existsSync(uploadFolder)) {
@@ -12,7 +12,7 @@ if (!fs.existsSync(uploadFolder)) {
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, path.join(__dirname, "../uploads"));
+    cb(null, process.env.UPLOADS_FOLDER);
   },
   filename: function (req, file, cb) {
     const uniqueSuffix = Date.now() + "_" + Math.round(Math.random() * 1e9);

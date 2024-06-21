@@ -30,11 +30,11 @@ class Facture extends Invoice {
 
     // list of the available fonts names
     const fontsPaths = {
-      'Lato': path.resolve('public', 'static', 'fonts', 'Lato', 'Lato-Regular.ttf'),
-      'Nunito': path.resolve('public', 'static', 'fonts', 'Nunito', 'Nunito-Regular.ttf'),
-      'Open Sans': path.resolve('public', 'static', 'fonts', 'Open_Sans', 'OpenSans-Regular.ttf'),
-      'Roboto': path.resolve('public', 'static', 'fonts', 'Roboto', 'Roboto-Regular.ttf'),
-      'Rubik': path.resolve('public', 'static', 'fonts', 'Rubik', 'Rubik-Regular.ttf'),
+      'Lato': path.join(process.env.UPLOADS_FOLDER, 'static', 'fonts', 'Lato', 'Lato-Regular.ttf'),
+      'Nunito': path.join(process.env.UPLOADS_FOLDER, 'static', 'fonts', 'Nunito', 'Nunito-Regular.ttf'),
+      'Open Sans': path.join(process.env.UPLOADS_FOLDER, 'static', 'fonts', 'Open_Sans', 'OpenSans-Regular.ttf'),
+      'Roboto': path.join(process.env.UPLOADS_FOLDER, 'static', 'fonts', 'Roboto', 'Roboto-Regular.ttf'),
+      'Rubik': path.join(process.env.UPLOADS_FOLDER, 'static', 'fonts', 'Rubik', 'Rubik-Regular.ttf'),
     };
     const months = [ "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre" ];
 

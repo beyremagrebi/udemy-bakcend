@@ -15,11 +15,7 @@ module.exports = {
     /**
      * This method adds lessons to the system.
      * @author kamel fardi
-     * @param {object} req
-     * @param {object} res
-     * @returns
      */
-
     async createLesson(req, res) {
         const lesson = req.body;
         const {subjectId, instructorId, classeId} = req.body;
@@ -91,16 +87,14 @@ module.exports = {
 
         }
     },
+
     /**
      * This method retrieves all lessons in the system.
      * @author kamel fardi
-     * @param {object} req
-     * @param {object} res
-     * @returns
      */
     async getOneLesson(req, res) {
-        const user = req.user; // Extracting the user from the request object
         const {id} = req.params; // Extracting query parametersÍ
+
         try {
             // Ensuring the user is an admin
             // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
@@ -129,17 +123,15 @@ module.exports = {
 
 
     },
+
     /**
      * This method retrieves all lessons in the system.
      * @author kamel fardi
-     * @param {object} req
-     * @param {object} res
-     * @returns
      */
     async getAllLessons(req, res) {
-        const user = req.user; // Extracting the user from the request object
         const {subjectId, classeId} = req.query; // Extracting query parametersÍ
         const query = {};
+
         try {
             // Ensuring the user is an admin
             // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
@@ -226,6 +218,7 @@ module.exports = {
             }
         }
     },
+
     async deleteLesson(req, res) {
         const {id} = req.params;
         const user = req.user;
@@ -238,11 +231,12 @@ module.exports = {
             if (!lessonToDelete) {
                 return res.status(404).json({message: "Lesson not found"});
             }
-            // Deleting the lesson support files
+
+            // Deleting the files associated with the lesson
             for (const file of lessonToDelete.studyMaterials) {
                 deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
-
             }
+
             // Deleting the lesson from the database
             await Lesson.findByIdAndDelete(id);
 
@@ -253,6 +247,7 @@ module.exports = {
             res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
         }
     },
+
     async deleteFilesOfLesson(req, res) {
         const {id} = req.params;
         const user = req.user;
@@ -285,8 +280,8 @@ module.exports = {
             console.log(error); // Logging any errors that occur
             res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
         }
-
     },
+
     async lockUnlockLesson(req, res) {
         const {id} = req.params;
         try {

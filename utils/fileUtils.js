@@ -38,7 +38,7 @@ const deleteFile = (filePath) => {
  * so if there is some mandatory files that the server needs theme put there paths in this hash set datastructure
  * for example : default-avatar-icon.jpg, default-enterprise-icon.jpg...
  */
-const mandatoryFileSet = new Set([path.resolve("./uploads/user-documents", "default-avatar-icon.jpg"), path.resolve("./uploads/user-documents", "default-enterprise-icon.jpg")]);
+const mandatoryFileSet = new Set([path.join('public/static/img', "default-avatar-icon.jpg"), path.join('public/static/img', "default-enterprise-icon.jpg")]);
 
 /**
  * @param files = an array of file paths or an object of keys maped to an array full of file paths
