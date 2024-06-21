@@ -1,6 +1,5 @@
 const router = require('express').Router();
 
-
 const { createAttendance, getAllAttendances, getAttendance, updateAttendance, deleteAttendance, getStudentsByAttendance, getAttendanceByClasse } = require('../controllers/AttendanceController');
 const verifyToken = require('../../middlewares/guardAuth');
 

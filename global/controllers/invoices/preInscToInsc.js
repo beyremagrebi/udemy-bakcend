@@ -63,7 +63,7 @@ const preInscToInsc = async (req, res, next) => {
       transmitter,
       recipient,
       introTxt,
-      image: { path: path.resolve('files', `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl), name: enterprise.logoUrl },
+      image: { path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl), name: enterprise.logoUrl },
       showNoneTvaMsg,
       generalDiscount,
       rib,
@@ -85,7 +85,7 @@ const preInscToInsc = async (req, res, next) => {
     });
 
     // delete the old preinscription PDF
-    const pdfFilePath = path.resolve('files', `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
+    const pdfFilePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
     deleteFiles([pdfFilePath]);
 
     // generate the new inscription PDF

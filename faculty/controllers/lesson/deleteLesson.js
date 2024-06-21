@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Lesson = require("../../models/Lesson.js");
 const fs = require('fs');
 const path = require('path');
+const {deleteFile} = require("../../../utils/fileUtils");
 
 exports.deleteLessonByID = async (req, res) => {
     try {
@@ -15,6 +16,10 @@ exports.deleteLessonByID = async (req, res) => {
         const lesson = await Lesson.findByIdAndDelete(lessonId);
 
         if (!lesson) return res.status(404).json({message: "lesson not found"});
+
+        for (const file of lesson.studyMaterials) {
+            deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
+        }
 
         return res.status(200).json({message: "lesson deleted successfully"});
 

@@ -162,8 +162,8 @@ module.exports = async (req, res) => {
     const enterpriseFileSet = new Set(enterprise.files);
     for (const filename of filesToDelete) {
       if (!enterpriseFileSet.has(filename)) continue;
-      deleteFiles([path.resolve("uploads/user-documents", filename)]);
-      deleteFiles([path.resolve("files", `enterprise-${enterprise._id}`, "files", filename)]);
+      deleteFiles([path.join(process.env.UPLOADS_FOLDER, filename)]);
+      deleteFiles([path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "storage", filename)]);
       enterprise.files.pull(filename);
     }
     await enterprise.save();
@@ -174,23 +174,23 @@ module.exports = async (req, res) => {
     };
     const logoUrlToDelete = updatedFields.logoUrlToDelete;
     if (logoUrlToDelete) {
-      deleteFiles(path.resolve("uploads/user-documents", logoUrlToDelete));
+      deleteFiles(path.join(process.env.UPLOADS_FOLDER, logoUrlToDelete));
       deleteFiles("files", `enterprise-${enterprise._id}`, "images", logoUrlToDelete);
       updatedFields.logoUrl = "default-enterprise-icon.jpg";
       enterprise.logoUrl = "default-enterprise-icon.jpg";
       await enterprise.save();
     }
     if (files && files["company.logo"]) {
-      deleteFiles([path.resolve("uploads/user-documents", enterprise.logoUrl)]);
-      deleteFiles([path.resolve("files", `enterprise-${enterprise._id}`, "images", enterprise.logoUrl)]);
+      deleteFiles([path.join(process.env.UPLOADS_FOLDER, enterprise.logoUrl)]);
+      deleteFiles([path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", enterprise.logoUrl)]);
       updatedFields.logoUrl = files["company.logo"][0].filename;
     }
 
     if (files && files["company.files"]) {
       for (const file of files["company.files"]) {
         const sourceFilePath = file.path;
-        const destinationDirectory = path.resolve("files", `enterprise-${enterprise._id}`, "images");
-        const destinationFilePath = path.resolve(destinationDirectory, file.filename);
+        const destinationDirectory = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "storage");
+        const destinationFilePath = path.join(destinationDirectory, file.filename);
         fs.copyFileSync(sourceFilePath, destinationFilePath);
         enterprise.files.push(file.filename);
       }

@@ -46,7 +46,7 @@ const {
 } = require("../controllers/user");
 
 const verifyToken = require("../../middlewares/guardAuth");
-const { upload } = require("../../utils/multer-memory.js");
+const { upload } = require("../../utils/multer.js");
 const { createUsersFromExcel } = require("../controllers/user/addUser.js");
 
 

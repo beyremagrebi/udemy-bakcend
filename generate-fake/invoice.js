@@ -288,11 +288,11 @@ console.log(tvaMap);
 const months = [ "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre" ];
 
 const fontsPaths = {
-  'Lato': path.resolve('public', 'static', 'fonts', 'Lato', 'Lato-Regular.ttf'),
-  'Nunito': path.resolve('public', 'static', 'fonts', 'Nunito', 'Nunito-Regular.ttf'),
-  'Open Sans': path.resolve('public', 'static', 'fonts', 'Open_Sans', 'OpenSans-Regular.ttf'),
-  'Roboto': path.resolve('public', 'static', 'fonts', 'Roboto', 'Roboto-Regular.ttf'),
-  'Rubik': path.resolve('public', 'static', 'fonts', 'Rubik', 'Rubik-Regular.ttf'),
+  'Lato': path.join(process.env.UPLOADS_FOLDER, 'static', 'fonts', 'Lato', 'Lato-Regular.ttf'),
+  'Nunito': path.join(process.env.UPLOADS_FOLDER, 'static', 'fonts', 'Nunito', 'Nunito-Regular.ttf'),
+  'Open Sans': path.join(process.env.UPLOADS_FOLDER, 'static', 'fonts', 'Open_Sans', 'OpenSans-Regular.ttf'),
+  'Roboto': path.join(process.env.UPLOADS_FOLDER, 'static', 'fonts', 'Roboto', 'Roboto-Regular.ttf'),
+  'Rubik': path.join(process.env.UPLOADS_FOLDER, 'static', 'fonts', 'Rubik', 'Rubik-Regular.ttf'),
 };
 
 
@@ -364,7 +364,7 @@ doc.addPage();
   doc.moveDown();
 
   // Add an image, constrain it to a given size, and center it vertically and horizontally
-  doc.image(path.resolve('uploads/user-documents/', enterprise.logoUrl), (595.28 - 25 - 75), 25, {
+  doc.image(path.join(process.env.UPLOADS_FOLDER, enterprise.logoUrl), (595.28 - 25 - 75), 25, {
     fit: [75, 75]
   });
 
