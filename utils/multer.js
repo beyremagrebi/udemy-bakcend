@@ -3,7 +3,7 @@ const path = require("path");
 const fs = require('fs');
 const { deleteFile, getVideoDuration } = require("./fileUtils");
 
-const uploadFolder = path.join(__dirname, "../uploads/user-documents");
+const uploadFolder = path.join(process.env.UPLOADS_FOLDER, "user-documents");
 
 // Ensure destination folder exists, if not create it
 if (!fs.existsSync(uploadFolder)) {
@@ -22,7 +22,7 @@ const storage = multer.diskStorage({
    */
   destination: function (req, file, cb) {
     // Use the Node.js path module to join the current directory with the uploads folder
-    cb(null, path.join(__dirname, "../uploads/user-documents"));
+    cb(null, path.join(process.env.UPLOADS_FOLDER));
   },
   /**
    * Generates a unique filename for a given file based on its original name and the current time.

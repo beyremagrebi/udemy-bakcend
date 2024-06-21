@@ -1,8 +1,10 @@
 const Lesson = require("../models/Lesson.js");
 const Subject = require("../models/Subject.js");
 const Classe = require("../models/Classe.js");
-const { CenterFormationConfig } = require('../../global/models/ScholarityConfig.js');
-const { deleteFile } = require("../../utils/fileUtils.js");
+
+const {CenterFormationConfig} = require('../../global/models/ScholarityConfig.js');
+const {deleteFile} = require("../../utils/fileUtils.js");
+const FileManager = require("../../utils/fileManager");
 
 class CustomError extends Error {
     constructor(message, statusCode) {
@@ -15,16 +17,14 @@ module.exports = {
     /**
      * This method adds lessons to the system.
      * @author kamel fardi
-     * @param {object} req
-     * @param {object} res
-     * @returns
      */
-
     async createLesson(req, res) {
         const lesson = req.body;
         const { subjectId, instructorId, classeId } = req.body;
         const user = req.user;
-        // console.log(`scolarityConfigId ${req.query.scholarityConfigId}`);
+
+        if (instructorId === '') instructorId = null;
+      
         try {
             let scholarityConfigId;
 
@@ -47,8 +47,6 @@ module.exports = {
 
             // Checking if the class name already exists for the given subject,intructor and class
             if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
-
-            console.log(lesson.studyMaterials);
 
             // Creating a new instance of Classe
             const newLesson = new Lesson({
@@ -91,16 +89,15 @@ module.exports = {
 
         }
     },
+
     /**
      * This method retrieves all lessons in the system.
      * @author kamel fardi
-     * @param {object} req
-     * @param {object} res
-     * @returns
      */
     async getOneLesson(req, res) {
-        const user = req.user; // Extracting the user from the request object
-        const { id } = req.params; // Extracting query parametersÍ
+
+        const {id} = req.params; // Extracting query parametersÍ
+
         try {
             // Ensuring the user is an admin
             // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
@@ -129,17 +126,17 @@ module.exports = {
 
 
     },
+
     /**
      * This method retrieves all lessons in the system.
      * @author kamel fardi
-     * @param {object} req
-     * @param {object} res
-     * @returns
      */
     async getAllLessons(req, res) {
-        const user = req.user; // Extracting the user from the request object
-        const { subjectId, classeId } = req.query; // Extracting query parametersÍ
+
+        const {subjectId, classeId} = req.query; // Extracting query parametersÍ
+      
         const query = {};
+
         try {
             // Ensuring the user is an admin
             // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
@@ -205,17 +202,19 @@ module.exports = {
                 if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
             
             }
-                else {
-                    // Updating the lesson with the provided data
-                    const updatedLesson = await Lesson.findByIdAndUpdate(id, {
-                        title: req.body.title,
-                        description: req.body.description,
-                        studyMaterials: req.body.studyMaterials,
-                        meetCode: req.body.meetCode
-                    }, { new: true });
 
-                    // Sending the updated lesson as a JSON response
-                    res.status(200).json({ message: "Lesson updated successfully", updatedLesson });
+            if (req.body.filesToDelete) {
+                const destination = await FileManager.getEnterprisePath(req.user);
+
+                if (Array.isArray(req.body.filesToDelete) && req.body.filesToDelete.length > 1) {
+                    for (const file of req.body.filesToDelete) {
+                        lessonToUpdate.studyMaterials.pull(file);
+                        deleteFile(destination + `/lesson/${file}`);
+                    }
+                } else {
+                    lessonToUpdate.studyMaterials.pull(req.body.filesToDelete);
+
+                    deleteFile(destination + `/lesson/${req.body.filesToDelete}`);
                 }
             
         } catch (error) {
@@ -227,6 +226,7 @@ module.exports = {
             }
         }
     },
+
     async deleteLesson(req, res) {
         const { id } = req.params;
         const user = req.user;
@@ -239,10 +239,10 @@ module.exports = {
             if (!lessonToDelete) {
                 return res.status(404).json({ message: "Lesson not found" });
             }
-            // Deleting the lesson support files
-            for (const file of lessonToDelete.studyMaterials) {
-                deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
 
+            // Deleting the files associated with the lesson
+            for (const file of lessonToDelete.studyMaterials) {
+                deleteFile(await FileManager.getEnterprisePath(user) + `/lesson/${file}`);
             }
 
             // Deleting the lesson from the database
@@ -255,6 +255,7 @@ module.exports = {
             res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
     },
+
     async deleteFilesOfLesson(req, res) {
         const { id } = req.params;
         const user = req.user;
@@ -264,7 +265,6 @@ module.exports = {
             return res.status(400).json({ message: "filesToDelete should be an array" });
         }
         try {
-
             // Ensuring the user is an admin
             if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'editor') return res.status(444).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
 
@@ -276,7 +276,7 @@ module.exports = {
             // Deleting the files 
             for (const file of filesToDelete) {
                 lessonToUpdate.studyMaterials.pull(file);
-                deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
+                deleteFile(await FileManager.getEnterprisePath(req.user) + `/lesson/${file}`);
             }
             // save the lesson 
             const savedLesson = await lessonToUpdate.save();
@@ -287,8 +287,8 @@ module.exports = {
             console.log(error); // Logging any errors that occur
             res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
-
     },
+
     async lockUnlockLesson(req, res) {
         const { id } = req.params;
         try {

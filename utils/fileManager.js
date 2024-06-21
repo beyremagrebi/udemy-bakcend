@@ -1,20 +1,31 @@
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const Facility = require("../global/models/Facility");
 
-const UPLOAD_DIR = process.env.UPLOADS_FOLDER || path.join(__dirname, '..', 'uploads');
+exports.getEnterprisePath = async (user) => {
+    let enterpriseId;
+
+    if (user.enterprise) {
+        enterpriseId = user.enterprise;
+    } else {
+        const facility = await Facility.findById(user.facility);
+
+        if (!facility) throw new Error("Facility not found");
+        enterpriseId = facility.enterpriseId;
+    }
+
+    return path.join(process.env.UPLOADS_FOLDER, "enterprise-" + enterpriseId.toString(), "storage");
+}
 
 const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
+    destination: async (req, file, cb) => {
+        const user = req.user;
         const {folder} = req.body;
 
-        let uploadDestination;
+        let uploadDestination = await this.getEnterprisePath(user);
 
-        if (folder) {
-            uploadDestination = path.join(UPLOAD_DIR, folder);
-        } else {
-            uploadDestination = UPLOAD_DIR;
-        }
+        if (folder) uploadDestination = path.join(uploadDestination, folder);
 
         // create if not exist
         if (!fs.existsSync(uploadDestination)) {

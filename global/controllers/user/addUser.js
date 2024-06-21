@@ -454,11 +454,13 @@ exports.addOneUser = async (req, res) => {
     if (role === "student" && !cin) {
       return res.status(400).json({ message: "CIN est obligatoire" });
     }
+
     // Create a new user
     const newUser = {
       ...req.body,
       firstName,
       lastName,
+      enterprise: facility && facility.enterpriseId,
       email,
       facility: facilityId && facilityId,
       password: "",
@@ -542,11 +544,11 @@ exports.addOneUser = async (req, res) => {
         const fileNames = filesCategories[key];
         if (key === 'images') {
           for (const fileName of fileNames) {
-            fs.copyFileSync(path.resolve('uploads/user-documents', fileName), path.resolve('files', `enterprise-${facility.enterpriseId}`, 'images', fileName));
+            fs.copyFileSync(path.join(process.env.UPLOADS_FOLDER, fileName), path.join(process.env.UPLOADS_FOLDER, `enterprise-${facility.enterpriseId}`, 'images', fileName));
           }
         } else {
           for (const fileName of fileNames) {
-            fs.copyFileSync(path.resolve('uploads/user-documents', fileName), path.resolve('files', `enterprise-${facility.enterpriseId}`, 'storage', fileName));
+            fs.copyFileSync(path.join(process.env.UPLOADS_FOLDER, fileName), path.join(process.env.UPLOADS_FOLDER, `enterprise-${facility.enterpriseId}`, 'storage', fileName));
           }
         }
       }

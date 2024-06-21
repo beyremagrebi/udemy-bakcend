@@ -154,9 +154,9 @@ module.exports = async (req, res) => {
 
     delete enterpriseAdmin.password;
 
-    fs.mkdirSync(path.resolve('files', `enterprise-${newEnterprise._id}`, 'invoices'), { recursive: true }); // invoices folder
-    fs.mkdirSync(path.resolve('files', `enterprise-${newEnterprise._id}`, 'images'), { recursive: true }); // images folder
-    fs.mkdirSync(path.resolve('files', `enterprise-${newEnterprise._id}`, 'storage'), { recursive: true });
+    fs.mkdirSync(path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`, 'invoices'), { recursive: true }); // invoices folder
+    fs.mkdirSync(path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`, 'images'), { recursive: true }); // images folder
+    fs.mkdirSync(path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`, 'storage'), { recursive: true });
 
 
     const filesCategories = { images: [newEnterprise.logoUrl, enterpriseAdmin.imageUrl], otherFiles: [...newEnterprise.files, ...enterpriseAdmin.files] };
@@ -166,11 +166,11 @@ module.exports = async (req, res) => {
       const fileNames = filesCategories[key];
       if (key === 'images') {
         for (const fileName of fileNames) {
-          fs.copyFileSync(path.resolve('uploads/user-documents', fileName), path.resolve('files', `enterprise-${newEnterprise._id}`, 'images', fileName));
+          fs.copyFileSync(path.join(process.env.UPLOADS_FOLDER, fileName), path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`, 'images', fileName));
         }
       } else {
         for (const fileName of fileNames) {
-          fs.copyFileSync(path.resolve('uploads/user-documents', fileName), path.resolve('files', `enterprise-${newEnterprise._id}`, 'storage', fileName));
+          fs.copyFileSync(path.join(process.env.UPLOADS_FOLDER, fileName), path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`, 'storage', fileName));
         }
       }
     }
@@ -194,7 +194,7 @@ module.exports = async (req, res) => {
     const leadingZeros = (invoicesConfig.numbering.minCmpDigits - number.length) > 0 ? (invoicesConfig.numbering.minCmpDigits - number.length) : 0;
     numeration = 'D' + String(currentYear).slice(-2) + '0'.repeat(leadingZeros) + number;
 
-    const image = { path: path.resolve('files', `enterprise-${newEnterprise._id}`, 'images', newEnterprise.logoUrl), name: newEnterprise.logoUrl };
+    const image = { path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`, 'images', newEnterprise.logoUrl), name: newEnterprise.logoUrl };
     const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
 
     const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> theme
@@ -258,7 +258,7 @@ module.exports = async (req, res) => {
       notes: ''
     });
 
-    const filePath = path.resolve('files', `enterprise-${newEnterprise._id}`, 'invoices', `${numeration}.pdf`);
+    const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`, 'invoices', `${numeration}.pdf`);
     const devisPdfPath = await newDevie.generatePDF(filePath);
     const result = await newDevie.saveInDB(newEnterprise._id, req.user._id);
 
@@ -278,10 +278,12 @@ module.exports = async (req, res) => {
     });
 
   } catch (error) {
+    console.log(error)
+
     // clean up ...
     deleteFiles(filesPaths);
     // delete the enterprise files folder in files...
-    fs.rm(path.resolve('files', `enterprise-${newEnterprise._id}`), { recursive: true }, (err) => {
+    fs.rm(path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`), { recursive: true }, (err) => {
       if (err) throw err;
     });
 
