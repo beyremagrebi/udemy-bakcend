@@ -203,23 +203,14 @@ module.exports = {
                     classeId
                 })).map((lsn) => lsn.title.toLowerCase()));
                 if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
-            // Updating the lesson with the provided data
-            const updatedLesson = await Lesson.findByIdAndUpdate(id, {
-                title: req.body.title,
-                description: req.body.description,
-                studyMaterials: lessonToUpdate.studyMaterials,
-                meetCode: req.body.meetCode
-            }, { new: true });
-
-            // Sending the updated lesson as a JSON response
-            res.status(200).json({ message: "Lesson updated successfully", updatedLesson });
+            
             }
                 else {
                     // Updating the lesson with the provided data
                     const updatedLesson = await Lesson.findByIdAndUpdate(id, {
                         title: req.body.title,
                         description: req.body.description,
-                        studyMaterials: lessonToUpdate.studyMaterials,
+                        studyMaterials: req.body.studyMaterials,
                         meetCode: req.body.meetCode
                     }, { new: true });
 
