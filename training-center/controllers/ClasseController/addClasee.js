@@ -46,7 +46,7 @@ module.exports = {
       // Retrieving the training company scholarity configuration
       const config = await CenterFormationConfig.findById(scholarityConfigId);
       if (!config) return res.status(404).json({ message: "Scholarity config is not found" });
-
+      config.classes.push(newClasse._id); // Updating config with the newly added class ID
       // Inserting the classes into the database
       const savedClasse = await newClasse.save(); config.classes.push(savedClasse._id); // Updating config with the newly added class ID
       await config.save();
@@ -81,7 +81,6 @@ module.exports = {
       }
       // Updating the instructors with the new class information
       let instructors = [];
-      console.log(instructorsIds)
       if (instructorsIds.length > 0) {
         // Retrieving instructors data for the class if instructors are provided
         instructors = await User.find({ _id: { $in: instructorsIds } });// Updating instructors's class references
