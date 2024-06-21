@@ -1,5 +1,7 @@
 const fs = require('fs');
 const path = require('path');
+const LessonTC = require("../../training-center/models/Lesson");
+const LessonFaculty = require("../../faculty/models/Lesson");
 
 /**
  * @author Jamel Bouassida
@@ -49,7 +51,7 @@ exports.combineChunks = async (req, res) => {
     try {
         const {folder, filename, chunkCount} = req.body;
 
-        let uploadDirectory = path.join(__dirname, '..', '..', 'uploads');
+        let uploadDirectory = process.env.UPLOADS_FOLDER || path.join(__dirname, '..', '..', 'uploads');
 
         if (folder) {
             uploadDirectory = path.join(uploadDirectory, folder);
@@ -89,27 +91,88 @@ exports.deleteChunksOrFile = async (req, res) => {
     try {
         const {folder, filename} = req.body;
 
-        let uploadDirectory = path.join(__dirname, '..', '..', 'uploads');
+        let uploadDirectory = process.env.UPLOADS_FOLDER || path.join(__dirname, '..', '..', 'uploads');
 
-        if (folder) {
-            uploadDirectory = path.join(uploadDirectory, folder);
-        }
+        if (folder) uploadDirectory = path.join(uploadDirectory, folder);
 
         if (!filename) return res.status(400).json({message: 'Filename is required'});
 
-        for (const existingFilename of fs.readdirSync(uploadDirectory)) {
-            console.log(`Existing file: ${existingFilename}`);
-
-            // Delete anything starting with {filename}.part or the filename itself
-            if (existingFilename.startsWith(`${filename}.part`) || existingFilename === filename) {
-                console.log(`Deleting file with path: ${path.join(uploadDirectory, existingFilename)}`);
-                fs.unlinkSync(path.join(uploadDirectory, existingFilename));
-            }
-        }
+        deleteFileAndChunks(uploadDirectory, filename);
 
         return res.status(200).json({message: 'File deleted successfully'});
     } catch (error) {
         console.error(error);
         return res.status(500).json({message: 'Error deleting file'});
+    }
+}
+
+/**
+ * @author Jamel Bouassida
+ */
+exports.cleanOrphanFiles = async (req, res) => {
+    try {
+        const lessonListFaculty = await LessonFaculty.find({}).select('studyMaterials');
+        const lessonListTC = await LessonTC.find({}).select('studyMaterials');
+
+        let lessonFiles = [];
+
+        for (let lessonFaculty of lessonListFaculty) {
+            for (let filename of lessonFaculty.studyMaterials) {
+                lessonFiles.push(filename);
+            }
+        }
+        for (let lessonTC of lessonListTC) {
+            for (let filename of lessonTC.studyMaterials) {
+                lessonFiles.push(filename);
+            }
+        }
+
+        console.log('Lesson files:', lessonFiles);
+
+        let uploadDirectory = path.join(process.env.UPLOADS_FOLDER, 'lesson');
+
+        const orphanFiles = fs.readdirSync(uploadDirectory).filter(existingFilename => {
+            return !(lessonFiles.some(filename => filename === existingFilename));
+        });
+
+        for (const orphanFile of orphanFiles) {
+            let orphanFilePath = path.join(uploadDirectory, orphanFile);
+
+            // Copy to archive folder
+            if (!fs.statSync(orphanFilePath).isDirectory()) {
+                console.log(`Archiving orphan file with path: ${orphanFilePath}`);
+
+                // Create archive folder if it doesn't exist
+                if (!fs.existsSync(path.join(uploadDirectory, 'archive'))) fs.mkdirSync(path.join(uploadDirectory, 'archive'));
+
+                fs.copyFileSync(orphanFilePath, path.join(uploadDirectory, 'archive', orphanFile));
+                fs.unlinkSync(orphanFilePath);
+            }
+        }
+
+        return res.status(200).json({message: 'Orphan files deleted successfully'});
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({message: 'Error deleting orphan files'});
+    }
+}
+
+function deleteFileAndChunks(uploadDirectory, filename) {
+    for (const existingFilename of fs.readdirSync(uploadDirectory)) {
+        console.log(`Existing file: ${existingFilename}`);
+
+        let filePath = path.join(uploadDirectory, existingFilename);
+
+        // Check if the file path is not a folder
+        if (fs.statSync(filePath).isDirectory()) {
+            console.log(`File path is a directory: ${filePath}, skipping`);
+            continue;
+        }
+
+        // Delete anything starting with {filename}.part or the filename itself
+        if (existingFilename.startsWith(`${filename}.part`) || existingFilename === filename) {
+            console.log(`Deleting file with path: ${filePath}`);
+            fs.unlinkSync(filePath);
+        }
     }
 }

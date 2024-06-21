@@ -11,4 +11,6 @@ router.post('/combine-chunks', controller.combineChunks)
 
 router.delete('/delete', controller.deleteChunksOrFile)
 
+router.get('/clean', controller.cleanOrphanFiles)
+
 module.exports = router;

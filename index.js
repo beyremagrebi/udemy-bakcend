@@ -82,16 +82,6 @@ const resultQuizTrainingCompanyRoutes = require('./training-center/routes/result
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
-/* app.use((req, res, next) => {
-  bodyParser.json()(req, res, (error) => {
-    if (error) {
-      console.log(error["message"]);
-      return res.status(400).json({ message: error["message"] });
-    }
-    next();
-  });
-});
-app.use(express.urlencoded({ extended: true })); */
 app.use(express.json({ limit: 'Infinity' }));
 app.use(express.urlencoded({ limit: 'Infinity', extended: true }));
 app.use(morgan("dev"));
@@ -111,15 +101,8 @@ app.use((req, res, next) => {
 
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
 app.use("/", express.static(path.join(__dirname, "./uploads/user-documents")));
-app.use("/", express.static(path.join(__dirname, "./uploads/lesson")));
-
-// TODO - FILES ACCESS CONTROLE ENDPOINT
-/**
- app.use("/files", verifyToken, (req, res, next) => {
-   const filePath = req.query.filePath;
-   res.status(200).sendFile(path.resolve('files', `enterprise-${req.user.enterprise}`, filePath));
- });
-*/
+app.use("/", express.static(path.join(process.env.UPLOADS_FOLDER, "lesson")));
+app.use("/", express.static(process.env.UPLOADS_FOLDER));
 
 app.use("/world-countries-and-cities", (req, res) => {
   res.status(200).json(require("./utils/world-countries-and-cities.json"));
@@ -167,8 +150,6 @@ app.use(scholarityConfigRoutes);
 // ---------------------------------------------------------------------------------------------------- FACULTY ROUTES
 
 // handle all errors
-
-
 app.use("/faculty", domainFacultyRoutes);
 app.use("/faculty", formationFacultyRoutes);
 app.use("/faculty", filiereFacultyRoutes);

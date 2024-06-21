@@ -48,7 +48,7 @@ module.exports = {
             // Checking if the class name already exists for the given subject,intructor and class
             if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
 
-           
+            console.log(lesson.studyMaterials);
 
             // Creating a new instance of Classe
             const newLesson = new Lesson({
@@ -79,7 +79,9 @@ module.exports = {
             // Sending success response with saved classes data
             res.status(201).json({message: "lesson ajoutées avec succès", savedLesson});
         } catch (error) {
-          
+            for (const studyMaterial of lesson.studyMaterials) {
+                deleteFile(studyMaterial);
+            }
             if (error instanceof CustomError) {
                 res.status(error.statusCode).json({message: error.message});
             } else {
@@ -145,7 +147,7 @@ module.exports = {
             if (subjectId) {
                 query.subjectId = subjectId;
             }
-            
+
             if (classeId) {
                 query.classeId = classeId;
             }
@@ -178,11 +180,12 @@ module.exports = {
         const user = req.user;
         const lesson = req.body;   
         const {subjectId, instructorId, classeId} = req.body;
+
         try {
             // Ensuring the user is an admin
             // if (user.role !== 'admin') throw new CustomError("You are not allowed to make this action", 400);
             if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'editor') throw new CustomError("You are not allowed to make this action", 444);  // Ensuring the user is an admin
-            
+
             //find lesson by id
             const lessonToUpdate = await Lesson.findById(id);
             if (!lessonToUpdate) throw new CustomError("Lesson not found", 404);
@@ -198,16 +201,32 @@ module.exports = {
                 classeId
             })).map((lsn) => lsn.title.toLowerCase()));
 
-            // Checking if the class name already exists for the given subject,intructor and class
-            if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
-        }
+            if (req.body.filesToDelete) {
+                if (Array.isArray(req.body.filesToDelete) && req.body.filesToDelete.length > 1) {
+
+                    for (const file of req.body.filesToDelete) {
+                        lessonToUpdate.studyMaterials.pull(file);
+                        deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
+                    }
+                } else {
+                    lessonToUpdate.studyMaterials.pull(req.body.filesToDelete);
+                    deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${req.body.filesToDelete}`);
+                }
+            }
             // Updating the lesson with the provided data
-            const updatedLesson = await Lesson.findByIdAndUpdate(id, {$set:req.body}, {new: true});
+            const updatedLesson = await Lesson.findByIdAndUpdate(id, {
+                title: req.body.title,
+                description: req.body.description,
+                studyMaterials: lessonToUpdate.studyMaterials,
+                meetCode: req.body.meetCode
+            }, {new: true});
 
             // Sending the updated lesson as a JSON response
             res.status(200).json({message: "Lesson updated successfully", updatedLesson});
         } catch (error) {
-            
+            for (const studyMaterial of req.body.studyMaterials) {
+                deleteFile(studyMaterial);
+            }
             if (error instanceof CustomError) {
                 res.status(error.statusCode).json({message: error.message});
             } else {
@@ -230,7 +249,7 @@ module.exports = {
             }
             // Deleting the lesson support files
             for (const file of lessonToDelete.studyMaterials) {
-                deleteFile(`uploads/lesson/${file}`);
+                deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
 
             }
 
@@ -248,6 +267,7 @@ module.exports = {
         const {id} = req.params;
         const user = req.user;
         const {filesToDelete} = req.query;
+        console.log(filesToDelete);
         if (!Array.isArray(filesToDelete)) {
             return res.status(400).json({message: "filesToDelete should be an array"});
         }
@@ -264,8 +284,7 @@ module.exports = {
             // Deleting the files 
             for (const file of filesToDelete) {
                 lessonToUpdate.studyMaterials.pull(file);
-                deleteFile(`uploads/lesson/${file}`);
-
+                deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
             }
             // save the lesson 
             const savedLesson = await lessonToUpdate.save();
