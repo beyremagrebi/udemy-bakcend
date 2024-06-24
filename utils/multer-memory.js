@@ -25,5 +25,5 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-exports.upload = multer({ storage: storage, fileFilter: fileFilter });
+exports.uploadMemory = multer({ storage: storage, fileFilter: fileFilter });
 

@@ -5,7 +5,6 @@ const User = require("../../models/User.js");
 const Enterprise = require("../../models/Enterprise.js");
 const InvoicesConfig = require('../../models/InvoicesConfig.js');
 const Licence = require('../../models/Licence.js');
-const generatePasswordHashed = require("../../../utils/generatePassword.js");
 
 const { enterpriseValidator } = require('../../../utils/inputValidators.js');
 const { deleteFiles } = require("../../../utils/fileUtils.js");
@@ -164,9 +163,15 @@ module.exports = async (req, res) => {
     // copy them instead of moving them for the momment
     for (const key in filesCategories) {
       const fileNames = filesCategories[key];
+
       if (key === 'images') {
         for (const fileName of fileNames) {
-          fs.copyFileSync(path.join(process.env.UPLOADS_FOLDER, fileName), path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`, 'images', fileName));
+          if (fileName !== "default-enterprise-icon.jpg") {
+            fs.copyFileSync(
+                path.join(process.env.UPLOADS_FOLDER, fileName),
+                path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`, 'images', fileName),
+            );
+          }
         }
       } else {
         for (const fileName of fileNames) {
