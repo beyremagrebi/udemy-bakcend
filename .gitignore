@@ -8,11 +8,7 @@
 .vercel
 
 # Uploads
-/uploads/user-documents/*
-!/uploads/user-documents/default-enterprise-icon.jpg
-!/uploads/user-documents/default-avatar-icon.jpg
-!/uploads/user-documents/invoice-example.jpg
-/files/*
+uploads
 
 # Intellij
 .idea

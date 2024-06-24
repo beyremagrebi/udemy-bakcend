@@ -1,7 +1,6 @@
 const multer = require("multer");
 const path = require("path");
 const fs = require('fs');
-const { deleteFile, getVideoDuration } = require("./fileUtils");
 
 const uploadFolder = path.join(process.env.UPLOADS_FOLDER, "user-documents");
 
