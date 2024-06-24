@@ -47,6 +47,7 @@ const {
 
 const verifyToken = require("../../middlewares/guardAuth");
 const { upload } = require("../../utils/multer.js");
+const { uploadMemory } = require("../../utils/multer-memory.js");
 const { createUsersFromExcel } = require("../controllers/user/addUser.js");
 
 
@@ -158,7 +159,7 @@ router.get("/get-all-students-with-and-without-responsable/:facilityId", getStud
 router.post(
   "/create-users-from-excel",
   verifyToken,
-  upload.single("file"), 
+  uploadMemory.single("file"), 
   createUsersFromExcel
 );
 module.exports = router;
