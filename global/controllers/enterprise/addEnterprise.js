@@ -176,20 +176,30 @@ module.exports = async (req, res) => {
         for (const key in filesCategories) {
             const fileNames = filesCategories[key];
 
-            if (key === 'images') {
-                for (const fileName of fileNames) {
-                    if (fileName !== "default-enterprise-icon.jpg" && fileName !== "default-avatar-icon.jpg") {
-                        fs.copyFileSync(
-                            path.join(process.env.UPLOADS_FOLDER, fileName),
-                            path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`, 'images', fileName),
-                        );
-                    }
-                }
-            } else {
-                for (const fileName of fileNames) {
-                    if (fileName !== "default-enterprise-icon.jpg" && fileName !== "default-avatar-icon.jpg") {
-                        fs.copyFileSync(path.join(process.env.UPLOADS_FOLDER, fileName), path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`, 'storage', fileName));
-                    }
+            for (const fileName of fileNames) {
+                if (
+                    fileName === "default-enterprise-icon.jpg" ||
+                    fileName === "default-avatar-icon.jpg"
+                ) {
+                    fs.copyFileSync(
+                        path.join('public', 'static', 'img', fileName),
+                        path.join(
+                            process.env.UPLOADS_FOLDER,
+                            `enterprise-${newEnterprise._id}`,
+                            key === 'images' ? 'images' : 'storage',
+                            fileName
+                        ),
+                    );
+                } else {
+                    fs.copyFileSync(
+                        path.join(process.env.UPLOADS_FOLDER, fileName),
+                        path.join(
+                            process.env.UPLOADS_FOLDER,
+                            `enterprise-${newEnterprise._id}`,
+                            key === 'images' ? 'images' : 'storage',
+                            fileName
+                        ),
+                    );
                 }
             }
         }
