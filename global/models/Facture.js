@@ -33,10 +33,30 @@ const factureSchema = new Schema({
       totalHT: { type: Number },
       totalTTC: { type: Number },
       startDate: { type: String},
-      endDate: { type: String}
+      endDate: { type: String},
 
    
-      
+      typePayment: { type: String, required: true , default : 'Espèce'},
+      statusPayment: { 
+         type: String,
+         enum: ["unpaid", "paid"],
+         default:'unpaid'
+      },  // unpaid or paid
+      // amount: {type:Number }, //nes2lo 3leha Aziz
+      datePayment: {type : String},
+      transactionNumber: {type :String}, // in case: paymentMethod === 'Virement bancaire'
+      chequeNumber: { type: String},      // in case: paymentMethod === 'Chèque'
+      dateChequeRecu: { type: String},
+      versable : {type : String ,
+        enum: ["Versable", "Non versable"],
+        // default : 'Versable'
+      },
+      chequeGarantie:{ 
+        type: Boolean,
+        // default :false
+      },
+      noteCheque: { type: String},
+      // percentage: { type: Number}, //nes2lo 3leha Aziz
 
     }
   ],
@@ -138,32 +158,32 @@ const factureSchema = new Schema({
 // }, { timestamps: true });
 
 // module.exports = mongoose.model("Facture", factureSchema, "factures", { strict: false });
-  paymentDetails: [
-    // payment can be through multiple slices so each payment slice can have different payment method (espèces, chèque-garantie, chèque-versable virement bancaire)
-    {
-      _id: false,
-      type: { type: String, required: true , default : 'Espèce'},
-      status: { 
-         type: String,
-         enum: ["unpaid", "paid"],
-         default:'unpaid'
-      },  // unpaid or paid
-      // amount: {type:Number }, //nes2lo 3leha Aziz
-      date: {type : String},
-      transactionNumber: {type :String}, // in case: paymentMethod === 'Virement bancaire'
-      // in case: paymentMethod === 'Chèque'
-      chequeNumber: { type: String},
-      chequeGarantie:{ type: Boolean , default :false },
-      versable : {type : String ,
-         enum: ["Versable", "Non versable"],
-         default : 'Versable'
-         },
-      // percentage: { type: Number}, //nes2lo 3leha Aziz
-      startDate: { type: String}, 
-      // a disscuté Chéque dateFin o dateDebut
-      endDate: { type: String}
-    }
-  ],
+  // paymentDetails: [
+  //   // payment can be through multiple slices so each payment slice can have different payment method (espèces, chèque-garantie, chèque-versable virement bancaire)
+  //   {
+  //     _id: false,
+  //     type: { type: String, required: true , default : 'Espèce'},
+  //     status: { 
+  //        type: String,
+  //        enum: ["unpaid", "paid"],
+  //        default:'unpaid'
+  //     },  // unpaid or paid
+  //     // amount: {type:Number }, //nes2lo 3leha Aziz
+  //     date: {type : String},
+  //     transactionNumber: {type :String}, // in case: paymentMethod === 'Virement bancaire'
+  //     // in case: paymentMethod === 'Chèque'
+  //     chequeNumber: { type: String},
+  //     chequeGarantie:{ type: Boolean , default :false },
+  //     versable : {type : String ,
+  //        enum: ["Versable", "Non versable"],
+  //        default : 'Versable'
+  //        },
+  //     // percentage: { type: Number}, //nes2lo 3leha Aziz
+  //     startDate: { type: String}, 
+  //     // a disscuté Chéque dateFin o dateDebut
+  //     endDate: { type: String}
+  //   }
+  // ],
   footerTxt: {type : String},
   noneTvaTxt: {type :String},
 
