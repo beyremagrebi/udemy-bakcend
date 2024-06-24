@@ -178,7 +178,7 @@ module.exports = async (req, res) => {
 
             if (key === 'images') {
                 for (const fileName of fileNames) {
-                    if (fileName !== "default-enterprise-icon.jpg") {
+                    if (fileName !== "default-enterprise-icon.jpg" && fileName !== "default-avatar-icon.jpg") {
                         fs.copyFileSync(
                             path.join(process.env.UPLOADS_FOLDER, fileName),
                             path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`, 'images', fileName),
@@ -187,7 +187,7 @@ module.exports = async (req, res) => {
                 }
             } else {
                 for (const fileName of fileNames) {
-                    if (fileName !== "default-avatar-icon.jpg") {
+                    if (fileName !== "default-enterprise-icon.jpg" && fileName !== "default-avatar-icon.jpg") {
                         fs.copyFileSync(path.join(process.env.UPLOADS_FOLDER, fileName), path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`, 'storage', fileName));
                     }
                 }
