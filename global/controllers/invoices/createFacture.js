@@ -8,7 +8,8 @@ const InvoicesConfig = require('../../models/InvoicesConfig');
 const createFacture = async (req, res) => {
 
   const isInscription = (req.query.type === 'insc') || (req.query.type === 'pre-insc');
-  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, paymentDetails, footerTxt, generalDiscount, notes } = req.body;
+  // const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, paymentDetails, footerTxt, generalDiscount, notes } = req.body;
+  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes } = req.body;
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   let numeration;
@@ -68,12 +69,19 @@ const createFacture = async (req, res) => {
       generalDiscount,
       rib,
       conditions,
+      total,
       footerTxt,
-      paymentDetails,
+      // paymentDetails,
       noneTvaTxt,
       notes,
       allowedTVAs
     });
+
+    console.log(facture.total," : facture.total");
+
+    // Log the facture instance before saving
+    console.log('Facture before save:', facture);
+    
 //     console.log(`Enterprise ID: ${enterpriseId}`);
 // console.log(`Numeration: ${numeration}`);
 
