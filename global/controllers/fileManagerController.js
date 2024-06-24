@@ -93,7 +93,7 @@ exports.deleteChunksOrFile = async (req, res) => {
     try {
         const {folder, filename} = req.body;
 
-        let uploadDirectory = process.env.UPLOADS_FOLDER;
+        let uploadDirectory = await FileManager.getEnterprisePath(req.user);
 
         if (folder) uploadDirectory = path.join(uploadDirectory, folder);
 
