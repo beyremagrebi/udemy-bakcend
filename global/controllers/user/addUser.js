@@ -966,10 +966,10 @@ exports.createUsersFromExcel = async (req, res) => {
         return res.status(400).json({ message: "facilityId is required" });
       }
       const ownedFacilities = userLogged.ownedFacilities;
-      const matchsIds = ownedFacilities.find(
+      const matchIds = ownedFacilities.find(
         (facility) => facility._id.toString() === facilityId
       );
-      if (!matchsIds) {
+      if (!matchIds) {
         return res.status(400).json({
           message: "facilityId does not match any of the user's facilities",
         });
@@ -986,33 +986,63 @@ exports.createUsersFromExcel = async (req, res) => {
     }
 
     for (const userData of usersData) {
+      let { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city } = userData;
+
+      // Validate required fields
+      if (!firstName || !lastName || !email || !cin || !gender || !phoneNumber) {
+        return res.status(400).json({ message: 'Tous les champs (Nom, Prénom, Email, Cin, Genre, Téléphone) sont obligatoires pour chaque utilisateur' });
+      }
+
+      if (String(firstName).length < 2 || String(firstName).length > 30 || String(lastName).length < 2 || String(lastName).length > 30) {
+        return res.status(400).json({ message: 'Les champs Nom et Prénom doivent contenir entre 2 et 30 caractères' });
+      }
+
+      // Validate CIN length and format
+      if (String(cin).length === 7) {
+        cin = '0' + cin; // prepend '0' if CIN length is 7
+      } else if (String(cin).length < 7) {
+        return res.status(400).json({ message: 'Le numéro de CIN doit contenir 8 caractères' });
+      }
+
+      // Validate gender
+      if (!["homme", "femme"].includes(gender)) {
+        return res.status(400).json({ message: 'Le genre doit être "homme" or "femme" ' });
+      }
+
+      // Validate phone number length
+      if (String(phoneNumber).length < 8 || String(phoneNumber).length > 16) {
+        return res.status(400).json({ message: 'Le numéro de téléphone doit contenir entre 8 et 16 caractères' });
+      }
+
+      // Check if email already exists
+      const existingUser = await User.findOne({ email: email.toLowerCase() });
+      if (existingUser) {
+        return res.status(400).json({ message: `L'email ${email} existe déjà` });
+      }
+
+      // Validate user data
+      const isUserValid = userValidatorDefinedValues(
+        undefined,
+        firstName,
+        lastName,
+        email
+      );
+
+      if (!isUserValid) {
+        return res.status(400).json({ message: 'Données utilisateur invalides ( firstName, lastName, email )' });
+      }
+    }
+
+    for (const userData of usersData) {
       try {
-        const { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city } = userData;
-
-        // Validate required fields
-        if (!firstName || !lastName || !email || !cin || !gender || !phoneNumber) {
-          return res.status(400).json({ message: 'Tous les champs (Nom, Prénom, Email, Cin, Genre, Téléphone) sont obligatoires pour chaque utilisateur' });
-        }
-
-        // Check if email already exists
-        const existingUser = await User.findOne({ email: email.toLowerCase() });
-        if (existingUser) {
-          return res.status(400).json({ message: "L'email existe déjà" });
-        }
-
-        // Validate user data
-        const isUserValid = userValidatorDefinedValues(
-          undefined,
-          firstName,
-          lastName,
-          email
-        );
-
-        if (!isUserValid) {
-          return res.status(400).json({ message: "Données utilisateur invalides" });
-        }
+        let { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city } = userData;
 
         const { plainPassword } = await generatePasswordHashed(8, 50);
+
+        // Prepend '0' to CIN if its length is 7
+        if (String(cin).length === 7) {
+          cin = '0' + cin;
+        }
 
         const newUser = {
           ...req.body,
@@ -1029,7 +1059,7 @@ exports.createUsersFromExcel = async (req, res) => {
           responsableType: "B2C",
           cin,
           phoneNumber,
-          codeResponsable: "", 
+          codeResponsable: "",
           address,
           zipCode,
           comment,
@@ -1067,6 +1097,3 @@ exports.createUsersFromExcel = async (req, res) => {
     res.status(500).json({ message: 'Erreur interne du serveur' });
   }
 };
-
-
-
