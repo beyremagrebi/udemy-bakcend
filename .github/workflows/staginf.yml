@@ -14,7 +14,7 @@ jobs:
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
-    - run: sudo chown -R ubuntu:ubuntu files
+    #- run: sudo chown -R ubuntu:ubuntu files
 
     #- run: sudo chown -R ubuntu:ubuntu /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson
    # - run: rsync -av /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/ /home/ubuntu/back/user-documents/
@@ -29,8 +29,8 @@ jobs:
         cache: 'npm'
     - run: npm install
    # - run: mkdir -p /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/
-    - run: mkdir -p /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/
+   # - run: mkdir -p /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/
    # - run: cp -r /home/ubuntu/back/user-documents/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/ 
-    - run: cp -r /home/ubuntu/back/files/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/
+   # - run: cp -r /home/ubuntu/back/files/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/
     - run: cp /home/ubuntu/back/env /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/.env
     - run: sudo pm2 restart backend
