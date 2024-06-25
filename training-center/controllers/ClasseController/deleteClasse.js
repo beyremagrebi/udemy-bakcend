@@ -18,12 +18,14 @@ async deleteClasse(req, res) {
       // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
       if(user.role !== 'admin' && user.role!=='company-admin' && user.role!=='editor') return res.status(444).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
 
+
       // Finding the class by its ID
       const classe = await Classe.findById(id);
       if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
 
       // Finding related university scholarity config, periode, parcour, and students
       const config = await CenterFormationConfig.findById(classe.scholarityConfigId);
+      if (!config) return res.status(404).json({ message: "Scholarity config not found" });
       const students = await User.find({ classe: classe._id });
       const instructors = await User.find({ _id: { $in: classe.instructors } });
 
@@ -42,6 +44,7 @@ async deleteClasse(req, res) {
             await ins.save();
             }
         }
+        
       config && config.classes.pull(classe._id);
       config && await config.save();
 

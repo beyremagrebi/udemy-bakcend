@@ -1,8 +1,10 @@
 const Lesson = require("../models/Lesson.js");
 const Subject = require("../models/Subject.js");
 const Classe = require("../models/Classe.js");
+
 const {CenterFormationConfig} = require('../../global/models/ScholarityConfig.js');
 const {deleteFile} = require("../../utils/fileUtils.js");
+const FileManager = require("../../utils/fileManager");
 
 class CustomError extends Error {
     constructor(message, statusCode) {
@@ -15,16 +17,12 @@ module.exports = {
     /**
      * This method adds lessons to the system.
      * @author kamel fardi
-     * @param {object} req
-     * @param {object} res
-     * @returns
      */
-
     async createLesson(req, res) {
         const lesson = req.body;
         const {subjectId, instructorId, classeId} = req.body;
         const user = req.user;
-
+        // console.log(`scolarityConfigId ${req.query.scholarityConfigId}`);
         try {
             let scholarityConfigId;
 
@@ -47,8 +45,6 @@ module.exports = {
 
             // Checking if the class name already exists for the given subject,intructor and class
             if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
-
-           
 
             // Creating a new instance of Classe
             const newLesson = new Lesson({
@@ -79,7 +75,9 @@ module.exports = {
             // Sending success response with saved classes data
             res.status(201).json({message: "lesson ajoutées avec succès", savedLesson});
         } catch (error) {
-          
+            for (const studyMaterial of lesson.studyMaterials) {
+                deleteFile(studyMaterial);
+            }
             if (error instanceof CustomError) {
                 res.status(error.statusCode).json({message: error.message});
             } else {
@@ -89,16 +87,14 @@ module.exports = {
 
         }
     },
+
     /**
      * This method retrieves all lessons in the system.
      * @author kamel fardi
-     * @param {object} req
-     * @param {object} res
-     * @returns
      */
     async getOneLesson(req, res) {
-        const user = req.user; // Extracting the user from the request object
-        const {id} = req.params; // Extracting query parametersÍ
+        const {id} = req.params;
+
         try {
             // Ensuring the user is an admin
             // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
@@ -124,28 +120,22 @@ module.exports = {
             console.log(error); // Logging any errors that occur
             res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
         }
-
-
     },
+
     /**
      * This method retrieves all lessons in the system.
      * @author kamel fardi
-     * @param {object} req
-     * @param {object} res
-     * @returns
      */
     async getAllLessons(req, res) {
-        const user = req.user; // Extracting the user from the request object
         const {subjectId, classeId} = req.query; // Extracting query parametersÍ
-        const query = {};
-        try {
-            // Ensuring the user is an admin
-            // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
 
+        const query = {};
+
+        try {
             if (subjectId) {
                 query.subjectId = subjectId;
             }
-            
+
             if (classeId) {
                 query.classeId = classeId;
             }
@@ -175,39 +165,45 @@ module.exports = {
     async updateLesson(req, res) {
         const {id} = req.params;
         const user = req.user;
-       const subjectId = req.body.lesson.subjectId;
-       const instructorId = req.body.lesson.instructorId;
-       const classeId = req.body.lesson.classeId;
+        const lesson = req.body;
+        const {subjectId, instructorId, classeId} = req.body;
+
         try {
             // Ensuring the user is an admin
             // if (user.role !== 'admin') throw new CustomError("You are not allowed to make this action", 400);
             if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'editor') throw new CustomError("You are not allowed to make this action", 444);  // Ensuring the user is an admin
-            
+
             //find lesson by id
             const lessonToUpdate = await Lesson.findById(id);
             if (!lessonToUpdate) throw new CustomError("Lesson not found", 404);
 
-            if (!req.body.lesson.title) throw new CustomError("Title is required", 400);// Ensuring class name is provided
+            if (!lesson.title) throw new CustomError("Title is required", 400);// Ensuring class name is provided
             const oldLesson = await Lesson.findById(id);
             if (!oldLesson) throw new CustomError("Lesson not found", 404);
-            else if (oldLesson.title !== req.body.lesson.title) {
-            // Retrieving existing lesson titles for the given subject,intructor and class
-            const existingLessonName = new Set((await Lesson.find({
-                subjectId,
-                instructorId,
-                classeId
-            })).map((lsn) => lsn.title.toLowerCase()));
+            else if (oldLesson.title !== lesson.title) {
 
-            // Checking if the class name already exists for the given subject,intructor and class
-            if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
-        }
-            // Updating the lesson with the provided data
-            const updatedLesson = await Lesson.findByIdAndUpdate(id, {$set:req.body}, {new: true});
+                // Retrieving existing lesson titles for the given subject,intructor and class
+                const existingLessonName = new Set((await Lesson.find({
+                    subjectId,
+                    instructorId,
+                    classeId
+                })).map((lsn) => lsn.title.toLowerCase()));
+                if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
 
-            // Sending the updated lesson as a JSON response
-            res.status(200).json({message: "Lesson updated successfully", updatedLesson});
+            } else {
+                // Updating the lesson with the provided data
+                const updatedLesson = await Lesson.findByIdAndUpdate(id, {
+                    title: req.body.title,
+                    description: req.body.description,
+                    studyMaterials: req.body.studyMaterials,
+                    meetCode: req.body.meetCode
+                }, {new: true});
+
+                // Sending the updated lesson as a JSON response
+                res.status(200).json({message: "Lesson updated successfully", updatedLesson});
+            }
+
         } catch (error) {
-            
             if (error instanceof CustomError) {
                 res.status(error.statusCode).json({message: error.message});
             } else {
@@ -216,9 +212,11 @@ module.exports = {
             }
         }
     },
+
     async deleteLesson(req, res) {
         const {id} = req.params;
         const user = req.user;
+
         try {
             // Ensuring the user is an admin
             if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'editor') return res.status(444).json({message: "You are not allowed to make this action"}); // Ensuring the user is an admin
@@ -230,9 +228,10 @@ module.exports = {
             }
             // Deleting the lesson support files
             for (const file of lessonToDelete.studyMaterials) {
-                deleteFile(`uploads/lesson/${file}`);
+                deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file}`);
 
             }
+
             // Deleting the lesson from the database
             await Lesson.findByIdAndDelete(id);
 
@@ -243,15 +242,16 @@ module.exports = {
             res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
         }
     },
+
     async deleteFilesOfLesson(req, res) {
         const {id} = req.params;
         const user = req.user;
         const {filesToDelete} = req.query;
+        console.log(filesToDelete);
         if (!Array.isArray(filesToDelete)) {
             return res.status(400).json({message: "filesToDelete should be an array"});
         }
         try {
-
             // Ensuring the user is an admin
             if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'editor') return res.status(444).json({message: "You are not allowed to make this action"}); // Ensuring the user is an admin
 
@@ -260,13 +260,12 @@ module.exports = {
             if (!lessonToUpdate) {
                 return res.status(404).json({message: "Lesson not found"});
             }
-            // Deleting the files 
+            // Deleting the files
             for (const file of filesToDelete) {
                 lessonToUpdate.studyMaterials.pull(file);
-                deleteFile(`uploads/lesson/${file}`);
-
+                deleteFile(await FileManager.getEnterprisePath(req.user) + `/lesson/${file}`);
             }
-            // save the lesson 
+            // save the lesson
             const savedLesson = await lessonToUpdate.save();
 
             // Sending success response
@@ -275,8 +274,8 @@ module.exports = {
             console.log(error); // Logging any errors that occur
             res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
         }
-
     },
+
     async lockUnlockLesson(req, res) {
         const {id} = req.params;
         try {

@@ -158,8 +158,8 @@ exports.updateUser = catchAsyncError(async (req, res) => {
 
     const imageUrlToDelete = updates["imageUrlToDelete"];
     if (imageUrlToDelete) {
-      deleteFiles(path.resolve("uploads/user-documents", imageUrlToDelete));
-      user.facility && deleteFiles('files', `enterprise-${user.facility.enterpriseId}`, 'images', imageUrlToDelete);
+      deleteFiles(path.join(process.env.UPLOADS_FOLDER, imageUrlToDelete));
+      deleteFiles(process.env.UPLOADS_FOLDER, `enterprise-${user.facility ? user.facility.enterpriseId : user.enterprise}`, 'images', imageUrlToDelete);
       user.imageUrl = "default-avatar-icon.jpg";
       await user.save();
     }
@@ -168,18 +168,22 @@ exports.updateUser = catchAsyncError(async (req, res) => {
       user.files.pull(filename);
       await user.save();
     }
-    deleteFiles(filesToDelete.map((filename) => path.resolve("uploads/user-documents/", filename)));
-    user.facility && deleteFiles(filesToDelete.map((filename) => path.resolve("files", `enterprise-${user.facility.enterpriseId}`, 'storage', filename)));
+    deleteFiles(filesToDelete.map((filename) => path.resolve(process.env.UPLOADS_FOLDER, filename)));
+    deleteFiles(filesToDelete.map((filename) => path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility ? user.facility.enterpriseId : user.enterprise}`, 'storage', filename)));
     if (files && files.imageUrl) {
       user.imageUrl = files.imageUrl && files.imageUrl[0].filename;
       await user.save();
-      user.facility && fs.copyFileSync(path.resolve('uploads/user-documents/', files.imageUrl[0].filename), path.resolve('files', `enterprise-${user.facility.enterpriseId}`, 'images', files.imageUrl[0].filename));
+      fs.copyFileSync(path.join(process.env.UPLOADS_FOLDER, files.imageUrl[0].filename), path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility ? user.facility.enterpriseId : user.enterprise}`, 'images', files.imageUrl[0].filename));
     }
+
     // Check if files were uploaded
     if (files && files.files) {
       files["files"].forEach((file) => {
         user.files.push(file.filename);
-        user.facility && fs.copyFileSync(path.resolve('uploads/user-documents/', file.filename), path.resolve('files', `enterprise-${user.facility.enterpriseId}`, 'storage', file.filename));
+        fs.copyFileSync(
+            path.join(process.env.UPLOADS_FOLDER, file.filename),
+            path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility ? user.facility.enterpriseId : user.enterprise}`, 'storage', file.filename)
+        );
       });
       // Handle any additional operations related to the uploaded files
       // For example, resizing the images or performing any required processing
@@ -248,6 +252,7 @@ exports.updateUser = catchAsyncError(async (req, res) => {
     // Return the updated user
     res.status(200).json({ message: "User updated successfully", user });
   } catch (error) {
+    console.log(error);
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res
       .status(500)

@@ -73,10 +73,10 @@ const generateFakeEnterprises = async (number, fileWrite) => {
       fakeInvoices.push(await generateRandomInvoicesConfig(insertedEnterprises[i]._id, false));
 
       // create the enterprise file
-      fs.mkdirSync(path.resolve('files', `enterprise-${insertedEnterprises[i]._id}`, 'invoices'), { recursive: true }); // invoices folder
-      fs.mkdirSync(path.resolve('files', `enterprise-${insertedEnterprises[i]._id}`, 'images'), { recursive: true }); // images folder
-      fs.copyFileSync(path.resolve('uploads', 'default-enterprise-icon.jpg'), path.resolve('files', `enterprise-${insertedEnterprises[i]._id}`, 'images', 'default-enterprise-icon.jpg'));
-      fs.copyFileSync(path.resolve('uploads', 'default-avatar-icon.jpg'), path.resolve('files', `enterprise-${insertedEnterprises[i]._id}`, 'images', 'default-avatar-icon.jpg'));
+      fs.mkdirSync(path.join(process.env.UPLOADS_FOLDER, `enterprise-${insertedEnterprises[i]._id}`, 'invoices'), { recursive: true }); // invoices folder
+      fs.mkdirSync(path.join(process.env.UPLOADS_FOLDER, `enterprise-${insertedEnterprises[i]._id}`, 'images'), { recursive: true }); // images folder
+      fs.copyFileSync(path.join('public/static/img', 'default-enterprise-icon.jpg'), path.join(process.env.UPLOADS_FOLDER, `enterprise-${insertedEnterprises[i]._id}`, 'images', 'default-enterprise-icon.jpg'));
+      fs.copyFileSync(path.join('public/static/img', 'default-avatar-icon.jpg'), path.join(process.env.UPLOADS_FOLDER, `enterprise-${insertedEnterprises[i]._id}`, 'images', 'default-avatar-icon.jpg'));
 
       // company-admin ======relation======>  enterprise
       await User.findByIdAndUpdate(enterpriseAdminsIds[i], { enterprise: insertedEnterprises[i]._id });

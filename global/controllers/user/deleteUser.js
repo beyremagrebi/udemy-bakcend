@@ -84,15 +84,15 @@ const deletedUserFunction = async (userId) => {
 
   // Construct an array of file paths associated with the user
   const userFilePaths = [user.imageUrl, ...user.files].map((filename) =>
-    path.resolve("uploads/user-documents", filename)
+    path.join(process.env.UPLOADS_FOLDER, filename)
   );
 
   // If the user is associated with a facility, construct file paths within the facility directory
   if (user.facility) {
     const userEnterpriseFilesPaths = [...user.files].map((filename) =>
-      path.resolve("files", `enterprise-${user.facility.enterpriseId}`, 'storage', filename)
+      path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility.enterpriseId}`, 'storage', filename)
     );
-    const userEnterpriseImage = path.resolve("files", `enterprise-${user.facility.enterpriseId}`, 'images', user.imageUrl);
+    const userEnterpriseImage = path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility.enterpriseId}`, 'images', user.imageUrl);
 
     // Delete files within the facility directory
     deleteFiles(userEnterpriseFilesPaths);

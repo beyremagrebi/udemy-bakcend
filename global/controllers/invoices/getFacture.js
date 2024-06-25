@@ -28,7 +28,7 @@ const getFactureById = async (req, res, next) => {
       return res.status(200).json(facture);
     } else {
       // pdf
-      const facturePdf = path.resolve('files', `enterprise-${facture.enterpriseId}`, 'invoices', `${facture.numeration}.pdf`);
+      const facturePdf = path.join(process.env.UPLOADS_FOLDER, `enterprise-${facture.enterpriseId}`, 'invoices', `${facture.numeration}.pdf`);
       return res.status(200).sendFile(facturePdf);
     }
 

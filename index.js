@@ -62,7 +62,7 @@ const filesRoutes = require("./global/routes/filesRoutes.js");
 //const eventsRoutes = require("./routes/Events/eventsRouter.js");
 const demandeRoutes = require("./global/routes/demandeDocumentRoutes.js");
 const eventRoutes = require("./global/routes/demandeEventRoutes.js");
-const kpicompanyRoutes = require ("./global/routes/KpiCompanyRoutes.js")
+const kpicompanyRoutes = require("./global/routes/KpiCompanyRoutes.js")
 
 const financierRoutes = require("./global/routes/financierRoutes.js");
 const kpiRoutes = require("./global/routes/kpiRoutes.js")
@@ -70,7 +70,7 @@ const kpiRoutes = require("./global/routes/kpiRoutes.js")
 const tacheRoutes = require("./global/routes/CommercialCompany/tacheRoutes.js");
 const gestionProjetRoutes = require("./global/routes/CommercialCompany/gestionProjetRoutes.js");
 const ProjetFacultyRoutes = require("./faculty/routes/GestionDesProjet/ProjetFacultyRoutes.js");
-const TacheFacultyRoutes = require ("./faculty/routes/GestionDesProjet/TacheFacultyRoutes.js");
+const TacheFacultyRoutes = require("./faculty/routes/GestionDesProjet/TacheFacultyRoutes.js");
 const ProjetCenterFormationRoutes = require("./training-center/routes/GestionDesProjet/ProjeCentreFormationRoutes.js");
 const TacheCentreFormationRoutes = require("./training-center/routes/GestionDesProjet/TacheCentreFormationRoutes.js");
 const subjectCenterRoutes = require("./training-center/routes/subjectRoutes.js");
@@ -79,55 +79,37 @@ const lessonTrainingCompanyRoutes = require("./training-center/routes/lessonRout
 const attendanceTrainingCompanyRoutes = require('./training-center/routes/attendanceRoutes.js');
 const quizTrainingCompanyRoutes = require('./training-center/routes/quizRoutes.js');
 const resultQuizTrainingCompanyRoutes = require('./training-center/routes/resultRoutes.js');
+const errorHandler = require("./utils/ErrorHandler");
+
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
-/* app.use((req, res, next) => {
-  bodyParser.json()(req, res, (error) => {
-    if (error) {
-      console.log(error["message"]);
-      return res.status(400).json({ message: error["message"] });
-    }
-    next();
-  });
-});
-app.use(express.urlencoded({ extended: true })); */
-app.use(express.json({ limit: 'Infinity' }));
-app.use(express.urlencoded({ limit: 'Infinity', extended: true }));
+app.use(express.json({limit: 'Infinity'}));
+app.use(express.urlencoded({limit: 'Infinity', extended: true}));
 app.use(morgan("dev"));
 //---------------------------------------------------------------------------------------------------- CORS
 app.use((req, res, next) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader(
-    "Access-Control-Allow-Headers",
-    "Origin, X-Requested-With, Content-Type, Accept, Authorization"
-  );
-  res.setHeader(
-    "Access-Control-Allow-Methods",
-    "GET, POST, PUT, PATCH, DELETE"
-  );
-  next();
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader(
+        "Access-Control-Allow-Headers",
+        "Origin, X-Requested-With, Content-Type, Accept, Authorization"
+    );
+    res.setHeader(
+        "Access-Control-Allow-Methods",
+        "GET, POST, PUT, PATCH, DELETE"
+    );
+    next();
 });
 
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
-app.use("/", express.static(path.join(__dirname, "./uploads/user-documents")));
-app.use("/", express.static(path.join(__dirname, "./uploads/lesson")));
-app.use("/", express.static(path.join(process.env.UPLOADS_FOLDER, "lesson")));
 app.use("/", express.static(process.env.UPLOADS_FOLDER));
-
-// TODO - FILES ACCESS CONTROLE ENDPOINT
-/**
- app.use("/files", verifyToken, (req, res, next) => {
-   const filePath = req.query.filePath;
-   res.status(200).sendFile(path.resolve('files', `enterprise-${req.user.enterprise}`, filePath));
- });
-*/
+app.use("/", express.static("public/static/img"));
 
 app.use("/world-countries-and-cities", (req, res) => {
-  res.status(200).json(require("./utils/world-countries-and-cities.json"));
+    res.status(200).json(require("./utils/world-countries-and-cities.json"));
 });
 app.use("/common-currency", (req, res) => {
-  res.status(200).json(require("./utils/Common-Currency.json"));
+    res.status(200).json(require("./utils/Common-Currency.json"));
 });
 
 app.use(authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
@@ -168,9 +150,7 @@ app.use(scholarityConfigRoutes);
 
 // ---------------------------------------------------------------------------------------------------- FACULTY ROUTES
 
-// handle all errors
-
-
+app.use("/settings", require("./global/routes/settingsRoutes"));
 app.use("/faculty", domainFacultyRoutes);
 app.use("/faculty", formationFacultyRoutes);
 app.use("/faculty", filiereFacultyRoutes);
@@ -194,8 +174,8 @@ app.use("/faculty/sessions", require("./faculty/routes/timetable/sessionRoutes")
 app.use("/faculty/plannings", require("./faculty/routes/timetable/planningRoutes"));
 app.use("/faculty/lesson", lessonRoute);
 app.use("/faculty", attendanceFacultyRoutes);
-app.use("/faculty",ProjetFacultyRoutes);
-app.use("/faculty",TacheFacultyRoutes)
+app.use("/faculty", ProjetFacultyRoutes);
+app.use("/faculty", TacheFacultyRoutes)
 ///---------------------------------------------------------------------------------------------------- Training company ROUTES
 app.use("/training-company", classeTrainingCompanyRoutes);
 app.use("/training-company", subjectCenterRoutes);
@@ -204,7 +184,7 @@ app.use("/training-company", attendanceTrainingCompanyRoutes);
 app.use("/training-company", quizTrainingCompanyRoutes);
 app.use("/training-company", resultQuizTrainingCompanyRoutes);
 app.use("/training-company", ProjetCenterFormationRoutes);
-app.use("/training-company",TacheCentreFormationRoutes);
+app.use("/training-company", TacheCentreFormationRoutes);
 //--------------------------------------------------------------------------------------------------------------------------
 app.use(scholarityConfigRoutes);
 
@@ -221,8 +201,8 @@ app.use('/assignments', require("./global/routes/assignmentRoutes"));
 app.use("/statistics", require("./global/routes/statisticsRoutes"));
 app.use("/mobile", require("./global/routes/mobile-routes.js"));
 
-app.use(kpicompanyRoutes) ; //-----------------------------------------------------------//
-app.use(tacheRoutes) ;
+app.use(kpicompanyRoutes); //-----------------------------------------------------------//
+app.use(tacheRoutes);
 
 app.use(gestionProjetRoutes);//---------------------------------------------------------------- GESTION PROJECTS ROUTES
 
@@ -232,21 +212,19 @@ app.use(kpiRoutes); //----------------------------------------------------------
 const PORT = process.env.PORT;
 
 mongoose
-  .connect(process.env.DATA_BASE_URL)
-  .then(() => {
-    console.log("connection with database success...");
-    app.listen(PORT, () =>
-      console.log(`the application is running at port ${PORT}`)
-    );
-  })
-  .catch((error) => {
-    console.log(error["message"]);
-  });
+    .connect(process.env.DATA_BASE_URL)
+    .then(() => {
+        console.log("connection with database success...");
 
-// for handling Error
-// app.use(ErrorHandler);
+        app.listen(PORT, () =>
+            console.log(`the application is running at port ${PORT}`)
+        );
+    })
+    .catch((error) => {
+        console.log(error["message"]);
+    });
 
 // Handle 404 errors
 app.use((req, res) => {
-    res.status(404).json({ message: "Route not found" });
+    res.status(404).json({message: "Route not found"});
 });

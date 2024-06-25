@@ -19,11 +19,14 @@ exports.getEnterpriseSizes = async (req, res) => {
     const enterprise = await Enterprise.findById(id); // Finding enterprise by ID in the database
     if (!enterprise) return res.status(404).json({ message: "Enterprise not found" }); // Returning error if enterprise not found
     // Calculating directory size for the enterprise
-    const sizeInfo = await calculateDirectorySize(`files/enterprise-${id}/storage`);
+    const sizeInfo = await calculateDirectorySize(
+        process.env.UPLOADS_FOLDER + `/enterprise-${id}/storage`
+    );
     // Sending response with size information
     res.status(200).json({ bytes: sizeInfo.bytes, Kilobytes: sizeInfo.kilobytes, Megabytes: sizeInfo.megabytes, Gigabytes: sizeInfo.gigabytes });
   } catch (error) {
     // Handling internal server error
+    console.log(error)
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
@@ -82,7 +85,7 @@ exports.getFileSize = async (req, res) => {
 
   try {
     // Get the file path and file size
-    const filePath = path.join(__dirname, `../uploads/user-documents/${fileName}`);
+    const filePath = path.join(process.env.UPLOADS_FOLDER, `${fileName}`);
     const fileSize = fs.statSync(filePath).size;
     // Calculate file size in megabytes
     const fileSizeInMB = fileSize / (1024 * 1024);
