@@ -36,6 +36,7 @@ const semesterRoutes = require("./global/routes/semesterRoutes");
 const licenceRoutes = require("./global/routes/licenceRoutes");
 const plainRoutes = require("./global/routes/planRoutes");
 const periodRoutes = require("./global/routes/periodRoutes.js");
+const meetRoutes = require('./global/routes/meetRoutes.js');
 
 const scholarityConfigRoutes = require("./global/routes/scholarity/scholarityConfigRoutes.js");
 const domainFacultyRoutes = require("./faculty/routes/domaineRoutes.js");
@@ -84,21 +85,21 @@ const errorHandler = require("./utils/ErrorHandler");
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
-app.use(express.json({limit: 'Infinity'}));
-app.use(express.urlencoded({limit: 'Infinity', extended: true}));
+app.use(express.json({ limit: 'Infinity' }));
+app.use(express.urlencoded({ limit: 'Infinity', extended: true }));
 app.use(morgan("dev"));
 //---------------------------------------------------------------------------------------------------- CORS
 app.use((req, res, next) => {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader(
-        "Access-Control-Allow-Headers",
-        "Origin, X-Requested-With, Content-Type, Accept, Authorization"
-    );
-    res.setHeader(
-        "Access-Control-Allow-Methods",
-        "GET, POST, PUT, PATCH, DELETE"
-    );
-    next();
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Origin, X-Requested-With, Content-Type, Accept, Authorization"
+  );
+  res.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, PATCH, DELETE"
+  );
+  next();
 });
 
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
@@ -107,10 +108,10 @@ app.use("/", express.static(path.join(process.env.UPLOADS_FOLDER, "user-document
 app.use("/", express.static(path.join(process.env.UPLOADS_FOLDER, "lesson")));
 
 app.use("/world-countries-and-cities", (req, res) => {
-    res.status(200).json(require("./utils/world-countries-and-cities.json"));
+  res.status(200).json(require("./utils/world-countries-and-cities.json"));
 });
 app.use("/common-currency", (req, res) => {
-    res.status(200).json(require("./utils/Common-Currency.json"));
+  res.status(200).json(require("./utils/Common-Currency.json"));
 });
 
 app.use(authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
@@ -120,6 +121,7 @@ app.use(userRoutes); //---------------------------------------------------------
 app.use(salleRoute); //----------------------------------------------------------------------- SALLE ROUTES (CLASSEROM)
 
 app.use(postRoutes); //----------------------------------------------------------------------- PUBLICATION ROUTES
+app.use(meetRoutes); //----------------------------------------------------------------------- MEET ROUTES
 
 app.use(departementRoute); //----------------------------------------------------------------- DEPARTEMENT ROUTES
 app.use(specialityRoutes); //----------------------------------------------------------------- SPECIALITY ROUTES
@@ -213,19 +215,19 @@ app.use(kpiRoutes); //----------------------------------------------------------
 const PORT = process.env.PORT;
 
 mongoose
-    .connect(process.env.DATA_BASE_URL)
-    .then(() => {
-        console.log("connection with database success...");
+  .connect(process.env.DATA_BASE_URL)
+  .then(() => {
+    console.log("connection with database success...");
 
-        app.listen(PORT, () =>
-            console.log(`the application is running at port ${PORT}`)
-        );
-    })
-    .catch((error) => {
-        console.log(error["message"]);
-    });
+    app.listen(PORT, () =>
+      console.log(`the application is running at port ${PORT}`)
+    );
+  })
+  .catch((error) => {
+    console.log(error["message"]);
+  });
 
 // Handle 404 errors
 app.use((req, res) => {
-    res.status(404).json({message: "Route not found"});
+  res.status(404).json({ message: "Route not found" });
 });
