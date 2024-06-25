@@ -112,6 +112,8 @@ exports.deleteChunksOrFile = async (req, res) => {
  * @author Jamel Bouassida
  */
 exports.cleanOrphanFiles = async (req, res) => {
+    const createdAt = req.params.createdAt;
+
     try {
         const lessonListFaculty = await LessonFaculty.find({}).select('studyMaterials');
         const lessonListTC = await LessonTC.find({}).select('studyMaterials');
@@ -133,47 +135,60 @@ exports.cleanOrphanFiles = async (req, res) => {
         console.log('Lesson files:', lessonFiles);
 
         const enterprises = await Enterprise.find({});
+        const archivedOrphanFiles = [];
 
         for (const enterprise of enterprises) {
 
-            let uploadDirectory = path.join(
+            let lessonUploadDirectory = path.join(
                 process.env.UPLOADS_FOLDER,
                 `enterprise-${enterprise._id.toString()}`,
-                "storage"
-            )
+                'storage',
+                'lesson'
+            );
 
             // check if the directory exists
-            if (!fs.existsSync(uploadDirectory)) {
-                console.log(`Directory not found: ${uploadDirectory}`);
+            if (!fs.existsSync(lessonUploadDirectory)) {
+                console.log(
+                    `Directory not found for enterprise : ${enterprise.name}`
+                );
                 continue;
-            }else {
-                console.log(`Directory found: ${uploadDirectory}`);
             }
 
-            const orphanFiles = fs.readdirSync(uploadDirectory).filter(existingFilename => {
-                return !(lessonFiles.some(filename => filename === existingFilename));
+            const orphanFiles = fs.readdirSync(lessonUploadDirectory).filter(filename => {
+                return !lessonFiles.includes(filename);
             });
 
             for (const orphanFile of orphanFiles) {
-                let orphanFilePath = path.join(uploadDirectory, orphanFile);
+                let orphanFilePath = path.join(lessonUploadDirectory, orphanFile);
 
                 // Copy to archive folder
-                if (!fs.statSync(orphanFilePath).isDirectory()) {
+                if (
+                    fs.existsSync(orphanFilePath) &&
+                    !fs.statSync(orphanFilePath).isDirectory() &&
+                    (!createdAt || fs.statSync(orphanFilePath).birthtime < new Date(createdAt))
+                ) {
                     console.log(`Archiving orphan file with path: ${orphanFilePath}`);
 
                     // Create archive folder if it doesn't exist
-                    if (!fs.existsSync(path.join(uploadDirectory, 'archive'))) fs.mkdirSync(path.join(uploadDirectory, 'archive'));
+                    if (!fs.existsSync(path.join(lessonUploadDirectory, 'archive'))) {
+                        fs.mkdirSync(path.join(lessonUploadDirectory, 'archive'));
+                    }
 
-                    fs.copyFileSync(orphanFilePath, path.join(uploadDirectory, 'archive', orphanFile));
+                    fs.copyFileSync(orphanFilePath, path.join(lessonUploadDirectory, 'archive', orphanFile));
                     fs.unlinkSync(orphanFilePath);
+
+                    archivedOrphanFiles.push(orphanFile);
                 }
             }
         }
 
-        return res.status(200).json({message: 'Orphan files deleted successfully'});
+        return res.status(200).json({
+            message: 'Orphan files archived successfully',
+            archivedOrphanFiles,
+        });
     } catch (error) {
         console.error(error);
-        return res.status(500).json({message: 'Error deleting orphan files'});
+        return res.status(500).json({message: 'There was an error while trying to archive orphan files'});
     }
 }
 

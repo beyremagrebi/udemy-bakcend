@@ -12,6 +12,7 @@ exports.getEnterprisePath = async (user) => {
         const facility = await Facility.findById(user.facility);
 
         if (!facility) throw new Error("Facility not found");
+
         enterpriseId = facility.enterpriseId;
     }
 
