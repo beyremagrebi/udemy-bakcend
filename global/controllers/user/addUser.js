@@ -1029,7 +1029,7 @@ exports.createUsersFromExcel = async (req, res) => {
           responsableType: "B2C",
           cin,
           phoneNumber,
-          codeResponsable: "", 
+          codeResponsable: "",
           address,
           zipCode,
           comment,
