@@ -107,72 +107,71 @@ class Invoice {
     }
 
     if (this.applayTVA) {
+        let generalTotalHT = 0; // Total HT 
+        let totalDiscount = 0;
+        let finalTotalHT;
+        let generalTotalTTC = 0;
+        const tvaMap = {};
 
-      let generalTotalHT = 0; // Total HT 
-      let totalDiscount = 0;
-      let finalTotalHT;
-      let generalTotalTTC = 0;
+        for (let i = 0; i < this.purshes.length; i++) {
+            const { tva, discount, totalHT } = this.purshes[i];
+            generalTotalHT += totalHT;
 
+            // tvaList
+            if (!tvaMap.hasOwnProperty(tva)) tvaMap[tva] = 0;
+            if (this.generalDiscount > 0 && Object.keys(tvaMap).length > 1) {
+                throw new Error('we can not apply a general discount if we have a set of different tva percentages');
+            }
+            tvaMap[tva] += (tva / 100) * totalHT;
+        }
 
-      const tvaMap = {};
+        detailedCalc.push({ title: 'Total HT', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });
 
-      for (let i = 0; i < this.purshes.length; i++) {
-        const { tva, discount, totalHT, totalTTC } = this.purshes[i];
+        if (this.generalDiscount > 0) {
+            for (const tva in tvaMap) {
+                tvaMap[tva] -= tvaMap[tva] * (this.generalDiscount / 100);
+            }
+            totalDiscount = (this.generalDiscount / 100) * generalTotalHT;
+            detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%)`, value: `${totalDiscount.toFixed(2)} ${this.currency}` });
+            finalTotalHT = generalTotalHT - totalDiscount;
+            detailedCalc.push({ title: `Total HT final`, value: `${finalTotalHT.toFixed(2)} ${this.currency}` });
+        }
 
-        generalTotalHT += totalHT;
+        const tvaMapSortedKeys = Object.keys(tvaMap).sort((key1, key2) => Number(key1) - Number(key2));
 
-        // tvaList
-        if (!tvaMap.hasOwnProperty(tva)) tvaMap[tva] = 0;
-        if ( this.generalDiscount > 0 && Object.keys(tvaMap).length > 1 ) throw new Error('we can not applay a general discount if we have a set of different tva pourcentage');
-        tvaMap[tva] += (tva/100) * totalHT;
-      }
+        for (const tva of tvaMapSortedKeys) {
+            detailedCalc.push({ title: `TVA(${tva}%)`, value: `${tvaMap[tva].toFixed(2)} ${this.currency}` });
+            generalTotalTTC += Number(tvaMap[tva].toFixed(2));
+        }
 
-      detailedCalc.push({ title: 'Total HT ', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });
-
-      if (this.generalDiscount > 0) {
-        for(const tva in tvaMap) tvaMap[tva] -= tvaMap[tva] * (this.generalDiscount / 100);
-        totalDiscount = (this.generalDiscount / 100) * generalTotalHT;
-        detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%) `, value: `${totalDiscount.toFixed(2)} ${this.currency}`});
-        finalTotalHT = generalTotalHT - totalDiscount;
-        detailedCalc.push({ title: `Total HT final `, value: `${finalTotalHT.toFixed(2)} ${this.currency}`});
-      }
-
-      const tvaMapSortedKeys = Object.keys(tvaMap).sort((key1, key2) => Number(key1) - Number(key2));
-
-      for (const tva of tvaMapSortedKeys) {
-        detailedCalc.push({ title: `TVA(${tva}%)`, value: `${tvaMap[tva].toFixed(2)} ${this.currency}`});
-        generalTotalTTC += Number(tvaMap[tva].toFixed(2));
-      }
-
-      generalTotalTTC += generalTotalHT - totalDiscount;
-
-      detailedCalc.push({ title: `Total TTC `, value: `${generalTotalTTC.toFixed(2)} ${this.currency}` });
+        generalTotalTTC += generalTotalHT - totalDiscount;
+        detailedCalc.push({ title: `Total TTC`, value: `${generalTotalTTC.toFixed(2)} ${this.currency}` });
 
     } else {
-      let total = 0;
-      let totalDiscount = 0;
-      let finalTotal = 0;
+        let total = 0;
+        let totalDiscount = 0;
+        let finalTotal = 0;
 
-      if (this.showNoneTvaMsg) {
-        detailedCalc.push({ title: ``, value: `${this.noneTvaTxt}` });
-      }
+        if (this.showNoneTvaMsg) {
+            detailedCalc.push({ title: ``, value: `${this.noneTvaTxt}` });
+        }
 
-      for (const purshe of this.purshes) total += purshe.totalHT;
-      detailedCalc.push({ title: `Total `, value: `${total} ${this.currency}` });
-      
-      if (this.generalDiscount > 0) {
-        totalDiscount = (this.generalDiscount / 100) * total;
-        detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%) `, value: `${totalDiscount.toFixed(2)} ${this.currency}`});
-        finalTotal = total - totalDiscount;
-        detailedCalc.push({ title: `Total final `, value: `${finalTotal.toFixed(2)} ${this.currency}`});
-      }
+        for (const purshe of this.purshes) total += purshe.totalHT;
+        detailedCalc.push({ title: `Total`, value: `${total.toFixed(2)} ${this.currency}` });
 
+        if (this.generalDiscount > 0) {
+            totalDiscount = (this.generalDiscount / 100) * total;
+            detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%)`, value: `${totalDiscount.toFixed(2)} ${this.currency}` });
+            finalTotal = total - totalDiscount;
+            detailedCalc.push({ title: `Total final`, value: `${finalTotal.toFixed(2)} ${this.currency}` });
+        }
     }
 
     // console.log(detailedCalc, ": detailedCalc for in")
 
     return detailedCalc;
-  }
+}
+
 
 
 

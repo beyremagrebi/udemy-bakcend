@@ -54,13 +54,13 @@ const factureSchema = new Schema({
   recipient: {
     id: { type: mongoose.Types.ObjectId, ref: 'User', default: null }, // implement-me in the controller... reference to the user
     name: {type:String},
-    matriculeFiscal : {type:String},
+    
     address: {type:String},
+    matriculeFiscal : {type:String},
     country: {type:String},
     phone: {type:String},
     email: {type:String},
     tvaNumber: {type:String},
-    activityCode: {type:String},
     enterpriseNumber: {type:String}
   },
   introTxt: {type:String},

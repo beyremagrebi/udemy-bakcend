@@ -26,6 +26,7 @@ class Facture extends Invoice {
     });
     this.doc.addPage();
 
+
     // Load fonts
     const fontsPaths = this.loadFonts();
 
@@ -52,25 +53,127 @@ class Facture extends Invoice {
 
     // Add total calculations 
     this.addTotalCalculations();
-
     // Add RIB and conditions
     this.addRIBAndConditions();
 
     // Add payment details
-    this.addPaymentDetails();
+    // this.addPaymentDetails();
 
     // Add closing text and footer
     this.addClosingTextAndFooter();
+
+    // Add additional page for Annexe
+    this.doc.addPage();
+    this.addAnnexePage();
 
     // Add pagination
     this.addPagination(pageCounter);
 
     // Finish PDF
     this.doc.end();
-    console.log(filePath)
+
+
+
+
+   
 
     return filePath;
   }
+  addAnnexePage() {
+    this.doc.fillColor('#000000').fontSize(17).text('Annexe De Paiement');
+    this.doc.moveDown();
+
+    const paymentDetailMap = {
+      typePayment: 'Type de paiement : ',
+      statusPayment: 'Statut de paiement : ',
+      transactionNumber: 'Numéro de virement : ',
+      datePayment: 'Date de paiement : ',
+      type: 'Type : ',
+      chequeNumber: 'Numéro de chèque : ',
+      startDate: 'Date de début : ',
+      endDate: 'Date de fin : ',
+      dateChequeRecu: 'Date chèque reçu : ',
+      chequeGarantie: 'Chèque de garantie : ',
+      versable: 'Versable : ',
+      noteCheque: 'Note chèque : '
+    };
+  
+    for (let i = 0; i < this.purshes.length; i += 1) {
+      const purshes = this.purshes[i];
+      this.doc.fillColor('#000000').fontSize(12).text(`Tranche n°${i + 1} ${'-'.repeat(40)}`, 25, undefined, { width: 265 });
+      this.doc.moveDown();
+      // Display start date for the first tranche
+      if (i === 0 && purshes.startDate) {
+        this.doc.fillColor("#344767").text(paymentDetailMap.startDate, 25, undefined, { width: 265, continued: true })
+        this.doc.fillColor("#000000").text(purshes.startDate || '', 25, undefined, { width: 265 });
+      }
+  
+      switch (purshes.typePayment) {
+        case 'Espèce':
+          this.doc.fillColor("#344767").text(paymentDetailMap.typePayment, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text('Espèce', 25, undefined, { width: 265 });
+  
+          this.doc.fillColor("#344767").text(paymentDetailMap.statusPayment, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text(purshes.statusPayment || 'unpaid', 25, undefined, { width: 265 });
+  
+          this.doc.fillColor("#344767").text(paymentDetailMap.endDate, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text(purshes.endDate || '', 25, undefined, { width: 265 });
+          break;
+  
+        case 'Chèque':
+          this.doc.fillColor("#344767").text(paymentDetailMap.typePayment, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text('Chèque', 25, undefined, { width: 265 });
+  
+          this.doc.fillColor("#344767").text(paymentDetailMap.statusPayment, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text(purshes.statusPayment || 'unpaid', 25, undefined, { width: 265 });
+  
+          if (purshes.statusPayment === 'paid') {
+            this.doc.fillColor("#344767").text(paymentDetailMap.datePayment, 25, undefined, { width: 265, continued: true });
+            this.doc.fillColor("#000000").text(purshes.datePayment || '', 25, undefined, { width: 265 });
+          }
+  
+          this.doc.fillColor("#344767").text(paymentDetailMap.chequeNumber, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text(purshes.chequeNumber || '', 25, undefined, { width: 265 });
+  
+          this.doc.fillColor("#344767").text(paymentDetailMap.dateChequeRecu, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text(purshes.dateChequeRecu || '', 25, undefined, { width: 265 });
+  
+          this.doc.fillColor("#344767").text(paymentDetailMap.chequeGarantie, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text(purshes.chequeGarantie ? 'Oui' : 'Non', 25, undefined, { width: 265 });
+  
+          this.doc.fillColor("#344767").text(paymentDetailMap.versable, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text(purshes.versable || '', 25, undefined, { width: 265 });
+  
+          this.doc.fillColor("#344767").text(paymentDetailMap.noteCheque, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text(purshes.noteCheque || '', 25, undefined, { width: 265 });
+  
+          this.doc.fillColor("#344767").text(paymentDetailMap.endDate, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text(purshes.endDate || '', 25, undefined, { width: 265 });
+          break;
+  
+        case 'Virement bancaire':
+          this.doc.fillColor("#344767").text(paymentDetailMap.typePayment, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text('Virement bancaire', 25, undefined, { width: 265 });
+  
+          this.doc.fillColor("#344767").text(paymentDetailMap.transactionNumber, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text(purshes.transactionNumber || '', 25, undefined, { width: 265 });
+  
+          this.doc.fillColor("#344767").text(paymentDetailMap.statusPayment, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text(purshes.statusPayment || 'unpaid', 25, undefined, { width: 265 });
+  
+          this.doc.fillColor("#344767").text(paymentDetailMap.endDate, 25, undefined, { width: 265, continued: true });
+          this.doc.fillColor("#000000").text(purshes.endDate || '', 25, undefined, { width: 265 });
+          break;
+  
+        default:
+          this.doc.fillColor("#000000").text('Type de paiement inconnu', 25, undefined, { width: 265 });
+      }
+  
+      this.doc.moveDown();
+    }
+  }
+  
+
 
   loadFonts() {
     const fontsPaths = {
@@ -113,35 +216,36 @@ class Facture extends Invoice {
     this.doc.moveDown();
     this.doc.fontSize(10).fillColor('#757575').text('Société :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.name);
     if (this.transmitter.contact) {
-      this.doc.fillColor('#757575').text('Votre contact :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.contact);
-    }
+      this.doc.fillColor('#757575').text('Votre contact :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.contact);}
     this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.address);
+    this.doc.moveDown();
     this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.country);
     this.doc.fillColor('#757575').text('Adresse email :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.email);
   }
 
   addRecipientDetails() {
     this.doc.moveDown();
-    this.doc.fillColor(this.theme.color).fontSize(15).text('Destinataire', 297.64, 105);
+    this.doc.fillColor(this.theme.color).fontSize(14).text('Destinataire', 297.64, 105);
     this.doc.moveDown();
     this.doc.fontSize(10).fillColor('#757575').text('Nom :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.name);
-    this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address);
-    this.doc.fillColor('#757575').text('MatriculeFiscal :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal);
+    this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address);    
+    this.doc.moveDown();
+    this.doc.fillColor('#757575').text('MatriculeFiscal  :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal);
     this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.country);
     this.doc.fillColor('#757575').text(`Numéro d'entreprise :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.enterpriseNumber);
-    this.doc.fillColor('#757575').text(`Code d'activité :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.activityCode);
     this.doc.fillColor('#757575').text(`Numéro de TVA :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.tvaNumber);
     this.doc.fillColor('#757575').text(`Numéro de téléphone :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.phone);
     this.doc.fillColor('#757575').text(`Adresse email :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.email);
   }
-
   addIntroTextAndImage() {
+  
     this.doc.text(this.introTxt, 25);
     this.doc.moveDown();
-    console.log(this.image.path) ;
+   
+    console.log("Image Path:", this.image.path);
     this.doc.image(this.image.path, (595.28 - 25 - 75), 25, { fit: [75, 75] });
   }
-
+ 
   async addPurchaseTable(showReducCol) {
     const totalWidth = 595.28 - 25;
     const headers = this.prepareTableHeaders(totalWidth, showReducCol);
@@ -170,6 +274,8 @@ class Facture extends Invoice {
     headers.push({ label: 'Total HT', width: totalWidth * 0.14, headerColor: this.theme.color });
       
     return headers;
+
+    
   }
 
   prepareTableRows(showReducCol) {
@@ -185,13 +291,26 @@ class Facture extends Invoice {
       return row;
     });
   }
-
   addTotalCalculations() {
-    const detailedCalc = super.calculateTotal();
-    for (const { title, value } of detailedCalc) {
-      this.doc.fillColor(this.theme.color).fontSize(13).text(`${title} ------ `, { lineGap: 5, continued: true }).fillColor('#424242').text(value);
-    }
+    const detailedCalc = this.calculateTotal();
+    const leftMargin = 385; // Adjust this as per your page layout
+    const textWidth = 500; // Adjust as necessary to ensure no overflow
+  
+    detailedCalc.forEach(({ title, value }) => {
+        // Set text at left margin for left alignment
+        this.doc.fillColor(this.theme.color)
+            .fontSize(13)
+            .text(`${title} ------ `, leftMargin, this.doc.y, { width: textWidth, align: 'left', continued: true })
+            .fillColor('#424242')
+            .text(value, { align: 'left', continued: false });
+  
+       
+        this.doc.moveDown();
+        //to fix condition Margin left (fadetdtny)
+    });
   }
+  
+  
 
   addRIBAndConditions() {
     const ribExisting = this.rib && this.rib.iban && this.rib.bic && this.rib.titulaire;
@@ -202,28 +321,32 @@ class Facture extends Invoice {
     this.doc.fillColor('#424242').fontSize(10).text(`Conditions de règlement:  ${this.conditions.paymentTerm}`, 25, undefined, { lineBreak: false, width: 265 });
     this.doc.text((ribExisting ? `IBAN: ${this.rib.iban}` : ''), 297.64);
     this.doc.text(`Intérêts de retard:  ${this.conditions.lateInterest}`, 25, undefined, { lineBreak: false, width: 265 });
-    this.doc.text((ribExisting ? `BIC: ${this.rib.bic}` : ''), 297.64);
-    this.doc.text((this.conditions.paymentMethod ? `Mode de règlement:  ${this.conditions.paymentMethod}` : ''), 25, undefined, { lineBreak: false, width: 265 });
-    this.doc.text((ribExisting ? `Titulaire: ${this.rib.titulaire}` : ''), 297.64);
-  }
 
-  addPaymentDetails() {
-    const paymentDetailMap = {
-      datePayment: 'Date de paiement : ',
-      transactionNumber: 'Numéro de virement : ',
-      type: 'Type : ',
-      chequeNumber: 'Numéro de chèque : ',
-      startDate: 'Date de début : ',
-      endDate: 'Date de fin : '
-    };
-    for (let i = 0; i < this.paymentDetails.length; i += 1) {
-      const paymentDetail = this.paymentDetails[i];
-      this.doc.text(`Tranche n°${i + 1} ${'-'.repeat(40)}`, 25, undefined, { width: 265 });
-      for (const title in paymentDetail) {
-        this.doc.text((paymentDetailMap[title] + paymentDetail[title] + (title === 'amount' ? this.currency : '')), 25, undefined, { width: 265 });
-      }
-    }
+    this.doc.text((ribExisting ? `BIC: ${this.rib.bic}` : ''), 297.64);
+    // this.doc.text((this.conditions.paymentMethod ? `Mode de règlement:  ${this.conditions.paymentMethod}` : ''), 25, undefined, { lineBreak: false, width: 265 });
+    this.doc.text(`Modalité de paiement:  ${this.conditions.modalityPayment}`, 25, undefined, { lineBreak: false, width: 265 });
+    this.doc.text((ribExisting ? `Titulaire: ${this.rib.titulaire}` : ''), 297.64);
+
   }
+  
+
+  // addPaymentDetails() {
+  //   const paymentDetailMap = {
+  //     datePayment: 'Date de paiement : ',
+  //     transactionNumber: 'Numéro de virement : ',
+  //     type: 'Type : ',
+  //     chequeNumber: 'Numéro de chèque : ',
+  //     startDate: 'Date de début : ',
+  //     endDate: 'Date de fin : '
+  //   };
+  //   for (let i = 0; i < this.purshes.length; i += 1) {
+  //     const purshes = this.purshes[i];
+  //     this.doc.text(`Tranche n°${i + 1} ${'-'.repeat(40)}`, 25, undefined, { width: 265 });
+  //     for (const title in purshes) {
+  //       this.doc.text((paymentDetailMap[title] + purshes[title] + (title === 'amount' ? this.currency : '')), 25, undefined, { width: 265 });
+  //     }
+  //   }
+  // }
 
   addClosingTextAndFooter() {
     this.doc.text((this.conditions.closingTxt ? `NOTES: ${this.conditions.closingTxt}` : ''), 25, undefined, { lineGap: 3 });
@@ -237,7 +360,11 @@ class Facture extends Invoice {
       this.doc.switchToPage(pageNum);
       this.doc.fillColor('#424242').fontSize(8).text(`Page ${pageNum + 1} sur ${pageCounter}`, 500, 5);
     }
+
+    
   }
+ 
+
 
   async saveInDB(enterpriseId, createdBy, { isInsc, type }) {
     const dbModel = isInsc ? Inscription : FactureModel;
@@ -262,6 +389,7 @@ class Facture extends Invoice {
       notes: this.notes,
       enterpriseId
     });
+    
 
     return await facture.save();
   }

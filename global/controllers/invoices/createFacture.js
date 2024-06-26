@@ -39,8 +39,10 @@ const createFacture = async (req, res) => {
     const leadingZeros = (invoicesConfig.numbering.minCmpDigits - number.length) > 0 ? (invoicesConfig.numbering.minCmpDigits - number.length) : 0;
     numeration = (isInscription ? 'I' : 'F') + String(currentYear).slice(-2) + '0'.repeat(leadingZeros) + number;
     
-    const image = { path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl), name: enterprise.logoUrl };
-
+    const image = {
+      path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl),
+      name: enterprise.logoUrl
+    };
     const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
     console.log(image.path ," : imagePath");
     console.log(image.name ," : imageName");
@@ -60,7 +62,7 @@ const createFacture = async (req, res) => {
       recipient,
       introTxt,
       // imageUrl:image,
-      image : image.name ,
+      image : image ,
       showNoneTvaMsg,
       generalDiscount,
       rib,
@@ -73,16 +75,18 @@ const createFacture = async (req, res) => {
       allowedTVAs
     });
 
-    console.log(facture.total," : facture.total");
+    
    
     // Log the facture instance before saving
-    console.log('Facture before save:', facture);
+  
+    console.log(image.path ," : imagePath");
+    console.log(image.name ," : imageName");
 
     
-const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
-console.log(filePath,":filePath")
-const facturePdfPath = await facture.generatePDF(filePath, {isInsc: isInscription, type: req.query.type});
-   console.log(facturePdfPath,":facturePdfPath")
+    const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
+    console.log(filePath, ":filePath");
+    
+    const facturePdfPath = await facture.generatePDF(filePath, {isInsc: isInscription, type: req.query.type});
    
 
   
