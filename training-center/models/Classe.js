@@ -12,6 +12,7 @@ const classeSchema = new mongoose.Schema({
     {
       subject: { type: mongoose.Types.ObjectId, ref: "SubjectCenter" },
       instructor: { type: mongoose.Types.ObjectId, ref: "User" },
+      blockedStudents: [{ type: mongoose.Types.ObjectId, ref: "User" }],
     },
   ],
 });
