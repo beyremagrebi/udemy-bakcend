@@ -29,7 +29,7 @@ exports.createChangePasswordLink = async (userId) => {
     // Construct password reset url with token
     const url = `${process.env.FRONT_BASE_URL}set-password?token=${activation}`;
     await sendMailToGolangServer({
-      to: user.email, subject: "Change Password", user, url
+      to: user.email, subject: "Change Password", user, url, mailType: "set-password"
     })
 
   } catch (error) {
