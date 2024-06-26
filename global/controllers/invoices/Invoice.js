@@ -3,6 +3,7 @@ const { sendEmail } = require('../../../utils/email-sender');
 class Invoice {
 
   constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs}) {
+
     this.numeration = numeration;
     this.image = image;
     this.creationDate = new Date(createdAt);
@@ -26,9 +27,10 @@ class Invoice {
     this.totalHT = 0;
 
     this.applayTVA;
+    // this.applayTVA = applayTVA !== undefined ? applayTVA : true;
     this.noneTvaTxt = noneTvaTxt;
 
-    this.total;
+    // this.total;
 
     this.allowedTVAs = new Set(allowedTVAs);
   }
@@ -100,6 +102,10 @@ class Invoice {
   calculateTotal() {
     const detailedCalc = [];
 
+    if(this.applayTVA == undefined){
+      this.applayTVA = true
+    }
+
     if (this.applayTVA) {
 
       let generalTotalHT = 0; // Total HT 
@@ -162,6 +168,8 @@ class Invoice {
       }
 
     }
+
+    // console.log(detailedCalc, ": detailedCalc for in")
 
     return detailedCalc;
   }
