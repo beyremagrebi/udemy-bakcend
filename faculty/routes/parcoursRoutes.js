@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const { GetPlan } = require('../controllers/getPlan');
-const { CreateParcours, getAllParcours, getOneParcours, deleteParcour, updateParcour, getParcourByLevel, GetAllParcoursByFiltrage,getSousPeriodByParcours } = require("../controllers/parcoursController");
+const { CreateParcours, getAllParcours, getOneParcours, deleteParcour, updateParcour, getParcourByLevel, GetAllParcoursByFiltrage,getSousPeriodByParcours, getClassesByParcour } = require("../controllers/parcoursController");
 
 const verifyToken = require('../../middlewares/guardAuth');
 
@@ -14,4 +14,7 @@ router.get("/get-parcours-by-filtrage/:scholarityConfigId", verifyToken, GetAllP
 router.get("/get-plan/:scholarityConfigId", verifyToken,GetPlan);
 router.patch("/update-parcour/:id", verifyToken, updateParcour);
 router.delete("/delete-parcours/:id", verifyToken, deleteParcour);
+
+router.get("/get-classes-by-parcours/:parcoursId", verifyToken, getClassesByParcour); 
+
 module.exports = router;

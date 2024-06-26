@@ -14,7 +14,7 @@ router.get('/subject-by-class/:classId/:userId', verifyToken, getSubjectsByClass
 router.get('/subject-by-Instructor/:instructorId', getSubjectsByInstructor);
 router.get('/subject-by-class-and-instructor/:classId/:instructorId', getSubjectsByClasseAndInstructor);
 // black list students
-router.put('/add-blocked-students-to-subject/:subjectId', verifyToken, addBlockedStudentsToSubject);
+router.put('/add-blocked-students-to-subject/:subjectId/:classeId', verifyToken, addBlockedStudentsToSubject);
 // route for getting subjects by class and role
 router.get('/subjects-by-class-and-role/:classId/:userId', verifyToken, getSubjectsByClassByRole);
 
