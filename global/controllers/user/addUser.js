@@ -556,6 +556,7 @@ exports.addOneUser = async (req, res) => {
     res.status(201).json({ data: savedUser });
   } catch (error) {
     deleteFiles(filesPaths);
+    console.log(error);
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
