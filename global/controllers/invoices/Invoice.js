@@ -2,7 +2,7 @@ const { sendEmail } = require('../../../utils/email-sender');
 
 class Invoice {
 
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, paymentDetails, noneTvaTxt, coordinates, notes, allowedTVAs}) {
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs}) {
     this.numeration = numeration;
     this.image = image;
     this.creationDate = new Date(createdAt);
@@ -10,7 +10,7 @@ class Invoice {
     this.recipient = recipient;
     this.introTxt = introTxt;
     this.currency = currency;
-    this.purshes = purshes; // [{type: string, description: string, unitPriceHT: number, quantity: number, tva: number, discount: number, totalHT: number, totalTTC: number}]
+    this.purshes = purshes; // [{type:String , description:String ,unitPriceHT :Number , quantity: Number , Tva : discount : Number  totalHT:Number , TotalTtc : Number , startdate:String , endDate : String , typePayment :Sttring , StatusPayment : String }]
     this.purshesFullDetail = [];
     this.showNoneTvaMsg = showNoneTvaMsg;
     this.conditions = conditions; // { paymentTerm: string, paymentMethod?: string, lateInterest: string, closingTxt?: string, generalCondition: string, devisValidity: number }
@@ -21,7 +21,7 @@ class Invoice {
     this.theme = theme;
     this.coordinates = coordinates;
     this.notes = notes;
-    this.paymentDetails = (paymentDetails || []);
+
     this.tvaMap = {};
     this.totalHT = 0;
 
@@ -105,7 +105,6 @@ class Invoice {
       let generalTotalHT = 0; // Total HT 
       let totalDiscount = 0;
       let finalTotalHT;
-      let tvaList;
       let generalTotalTTC = 0;
 
 
