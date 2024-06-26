@@ -9,12 +9,16 @@ const sendEmail = async (config) => {
 
 
 const sendMailToGolangServer = async (config) => {
-  const { to, subject, html } = config;
+  const { to, subject, user, url } = config;
   try {
+    const { firstName, lastName } = user;
     await axios.post(`${process.env.GOLANG_MAIL_SERVER}/send-mail`, {
       to,
       subject,
-      html
+      link: url,
+      mailType: "set-password",
+      firstName,
+      lastName
     });
   } catch (error) {
     console.log(error);
