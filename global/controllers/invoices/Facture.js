@@ -306,7 +306,7 @@ class Facture extends Invoice {
   
        
         this.doc.moveDown();
-        //to fix condition Margin left (fadetdtny)
+        //to fix condition Margin left (fadetdtny)  
     });
   }
   
