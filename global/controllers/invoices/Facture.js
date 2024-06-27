@@ -81,8 +81,7 @@ class Facture extends Invoice {
     return filePath;
   }
   addAnnexePage() {
-    this.doc.fillColor('#000000').fontSize(17).text('Annexe De Paiement');
-    this.doc.moveDown();
+   
 
     const paymentDetailMap = {
         typePayment: 'Type de paiement : ',
@@ -101,45 +100,86 @@ class Facture extends Invoice {
 
     for (let i = 0; i < this.purshes.length; i += 1) {
         const purshes = this.purshes[i];
-        this.doc.fillColor('#000000').fontSize(12).text(`Tranche n°${i + 1} ${'-'.repeat(40)}`, 25, this.doc.y, { width: 265 });
-        this.doc.moveDown();
+        const isInscription = purshes.type === 'Inscription';
 
-        // Display start date for the first tranche
-        if (i === 0 && purshes.startDate) {
-            this.doc.fillColor("#344767").text(paymentDetailMap.startDate, 25, this.doc.y, { width: 265, continued: true });
-            this.doc.fillColor("#000000").text(purshes.startDate || '', 25, this.doc.y, { width: 265 });
+        if (isInscription) {
+            // For "Inscription" type
+            this.doc.fillColor('#000000').fontSize(17).text('Annexe De Paiement');
+          
+            this.doc.moveDown();
+            this.doc.fillColor('#000000').fontSize(12).text(`Tranche n°${i + 1} ${'-'.repeat(40)}`, 25, this.doc.y, { width: 265 });
+            this.doc.moveDown();
+
+            // Display start date for the first tranche
+            if (i === 0 && purshes.startDate) {
+                this.doc.fillColor("#344767").text(paymentDetailMap.startDate, 25, this.doc.y, { width: 265, continued: true });
+                this.doc.fillColor("#000000").text(purshes.startDate || '', 25, this.doc.y, { width: 265 });
+                this.doc.moveDown();
+            }
+
+            // Handling different payment types
+            const detailsToPrint = [];
+
+            detailsToPrint.push({ key: paymentDetailMap.typePayment, value: purshes.typePayment });
+
+            if (purshes.typePayment === 'Chèque') {
+                detailsToPrint.push({ key: paymentDetailMap.chequeNumber, value: purshes.chequeNumber });
+                detailsToPrint.push({ key: paymentDetailMap.dateChequeRecu, value: purshes.dateChequeRecu });
+                detailsToPrint.push({ key: paymentDetailMap.chequeGarantie, value: purshes.chequeGarantie ? 'Oui' : 'Non' });
+                detailsToPrint.push({ key: paymentDetailMap.versable, value: purshes.versable });
+                detailsToPrint.push({ key: paymentDetailMap.noteCheque, value: purshes.noteCheque });
+            } else if (purshes.typePayment === 'Virement bancaire') {
+                detailsToPrint.push({ key: paymentDetailMap.transactionNumber, value: purshes.transactionNumber });
+            }
+
+            detailsToPrint.push({ key: paymentDetailMap.statusPayment, value: purshes.statusPayment || 'unpaid' });
+            if (purshes.statusPayment === 'paid') {
+                detailsToPrint.push({ key: paymentDetailMap.datePayment, value: purshes.datePayment });
+            }
+            detailsToPrint.push({ key: paymentDetailMap.endDate, value: purshes.endDate });
+
+            // Print each detail with spacing
+            detailsToPrint.forEach(detail => {
+                this.doc.fillColor("#344767").text(detail.key, 25, this.doc.y, { width: 265, continued: true });
+                this.doc.fillColor("#000000").text(detail.value || '', 25, this.doc.y, { width: 265 });
+                this.doc.moveDown();
+            });
+
+            this.doc.moveDown();
+        } else {
+            // For other types
+            this.doc.fillColor('#000000').fontSize(12).text(`Article Numéro ${i + 1} ${'-'.repeat(40)}`, 25, this.doc.y, { width: 265 });
+            this.doc.moveDown();
+
+            // Handling different payment types
+            const detailsToPrint = [];
+
+            detailsToPrint.push({ key: paymentDetailMap.typePayment, value: purshes.typePayment });
+
+            if (purshes.typePayment === 'Chèque') {
+                detailsToPrint.push({ key: paymentDetailMap.chequeNumber, value: purshes.chequeNumber });
+                detailsToPrint.push({ key: paymentDetailMap.dateChequeRecu, value: purshes.dateChequeRecu });
+                detailsToPrint.push({ key: paymentDetailMap.chequeGarantie, value: purshes.chequeGarantie ? 'Oui' : 'Non' });
+                detailsToPrint.push({ key: paymentDetailMap.versable, value: purshes.versable });
+                detailsToPrint.push({ key: paymentDetailMap.noteCheque, value: purshes.noteCheque });
+            } else if (purshes.typePayment === 'Virement bancaire') {
+                detailsToPrint.push({ key: paymentDetailMap.transactionNumber, value: purshes.transactionNumber });
+            }
+
+            detailsToPrint.push({ key: paymentDetailMap.statusPayment, value: purshes.statusPayment || 'unpaid' });
+            if (purshes.statusPayment === 'paid') {
+                detailsToPrint.push({ key: paymentDetailMap.datePayment, value: purshes.datePayment });
+            }
+
+            // Print each detail with spacing
+            detailsToPrint.forEach(detail => {
+                this.doc.fillColor("#344767").text(detail.key, 25, this.doc.y, { width: 265, continued: true });
+                this.doc.fillColor("#000000").text(detail.value || '', 25, this.doc.y, { width: 265 });
+                this.doc.moveDown();
+            });
+
             this.doc.moveDown();
         }
-
-        // Handling different payment types
-        const detailsToPrint = [];
-
-        detailsToPrint.push({ key: paymentDetailMap.typePayment, value: purshes.typePayment });
-
-        if (purshes.typePayment === 'Chèque') {
-            detailsToPrint.push({ key: paymentDetailMap.chequeNumber, value: purshes.chequeNumber });
-            detailsToPrint.push({ key: paymentDetailMap.dateChequeRecu, value: purshes.dateChequeRecu });
-            detailsToPrint.push({ key: paymentDetailMap.chequeGarantie, value: purshes.chequeGarantie ? 'Oui' : 'Non' });
-            detailsToPrint.push({ key: paymentDetailMap.versable, value: purshes.versable });
-            detailsToPrint.push({ key: paymentDetailMap.noteCheque, value: purshes.noteCheque });
-        } else if (purshes.typePayment === 'Virement bancaire') {
-            detailsToPrint.push({ key: paymentDetailMap.transactionNumber, value: purshes.transactionNumber });
-        }
-
-        detailsToPrint.push({ key: paymentDetailMap.statusPayment, value: purshes.statusPayment || 'unpaid' });
-        if (purshes.statusPayment === 'paid') {
-            detailsToPrint.push({ key: paymentDetailMap.datePayment, value: purshes.datePayment });
-        }
-        detailsToPrint.push({ key: paymentDetailMap.endDate, value: purshes.endDate });
-
-        // Print each detail with spacing
-        detailsToPrint.forEach(detail => {
-            this.doc.fillColor("#344767").text(detail.key, 25, this.doc.y, { width: 265, continued: true });
-            this.doc.fillColor("#000000").text(detail.value || '', 25, this.doc.y, { width: 265 });
-            this.doc.moveDown(0.5);  // Adjust the line height here
-        });
-
-        this.doc.moveDown();
     }
 }
 
