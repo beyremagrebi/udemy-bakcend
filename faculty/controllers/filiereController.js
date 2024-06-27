@@ -149,19 +149,19 @@ module.exports = {
     }
 }
 ,
-  async getAllFiliere(req, res) {
-    const { scholarityConfigId } = req.params;
-    try {
-      const filieres = await Filiere.find({ scholarityConfigId }).populate('departement formation').populate({
-        path: "niveaux",
-        populate: [{ path: "parcours" }]
-      });
-      res.status(200).json(filieres);
-    } catch (error) {
-      console.log(error);
-      res.status(500).json({ message: "Internal Server Error" });
-    }
-  },
+async getAllFiliere(req, res) {
+  const { scholarityConfigId } = req.params;
+  try {
+    const filieres = await Filiere.find({ scholarityConfigId }).populate('departement formation').populate({
+      path: "niveaux",
+      populate: [{ path: "parcours",populate:[{path:"classes"}] }]
+    });
+    res.status(200).json(filieres);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+},
   async getOneFiliere(req, res) {
     const { filiereId } = req.params;
     try {
