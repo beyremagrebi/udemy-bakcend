@@ -2,7 +2,6 @@ const Lesson = require("../models/Lesson.js");
 const Subject = require("../models/Subject.js");
 const Classe = require("../models/Classe.js");
 
-const {CenterFormationConfig} = require('../../global/models/ScholarityConfig.js');
 const {deleteFile} = require("../../utils/fileUtils.js");
 const FileManager = require("../../utils/fileManager");
 
@@ -13,86 +12,81 @@ class CustomError extends Error {
     }
 }
 
-module.exports = {
-    /**
-     * This method adds lessons to the system.
-     * @author kamel fardi
-     */
-    async createLesson(req, res) {
-        const lesson = req.body;
-        const {subjectId, instructorId, classeId} = req.body;
-        const user = req.user;
-        // console.log(`scolarityConfigId ${req.query.scholarityConfigId}`);
-        try {
-            let scholarityConfigId;
 
-            // Company admin can add classes !!
-            if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'editor' && user.role !== 'instructor') throw new CustomError("You are not allowed to make this action", 444);  // Ensuring the user is an admin
+/**
+ * This method adds lessons to the system.
+ * @author kamel fardi
+ */
+exports.createLesson = async (req, res) => {
+    const lesson = req.body;
+    const {subjectId, instructorId, classeId} = req.body;
+    const user = req.user;
 
-            // Checking if scholarityConfigId is provided in the query parameters
-            if (!req.query.scholarityConfigId) throw new CustomError("scholarityConfigId is required", 400);
-
-            scholarityConfigId = req.query.scholarityConfigId; // Assigning the provided scholarityConfigId
-
-            if (!lesson.title) throw new CustomError("Title is required", 400);// Ensuring class name is provided
-
-            // Retrieving existing lesson titles for the given subject,intructor and class
-            const existingLessonName = new Set((await Lesson.find({
-                subjectId,
-                instructorId,
-                classeId
-            })).map((lsn) => lsn.title.toLowerCase()));
-
-            // Checking if the class name already exists for the given subject,intructor and class
-            if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
-
-            // Creating a new instance of Classe
-            const newLesson = new Lesson({
-                title: lesson.title,
-                description: lesson.description,
-                studyMaterials: lesson.studyMaterials,
-                subjectId: lesson.subjectId,
-                instructorId: lesson.instructorId,
-                classeId: lesson.classeId,
-                meetCode: lesson.meetCode
-            });
-
-            // Retrieving the training company scholarity configuration
-            const TRconfig = await CenterFormationConfig.findById(scholarityConfigId);
-            if (!TRconfig) throw new CustomError("Scholarity config is not found", 404);
-
-            // Retrieving the training company scholarity configuration
-            const subject = await Subject.findById(lesson.subjectId);
-            if (!subject) throw new CustomError("Subject not found", 404);
-
-            // Retrieving the training company scholarity configuration
-            const classe = await Classe.findById(lesson.classeId);
-            if (!classe) throw new CustomError("Classe not found", 404);
-            // Inserting the lesson into the database
-            const savedLesson = await newLesson.save();
-
-
-            // Sending success response with saved classes data
-            res.status(201).json({message: "lesson ajoutées avec succès", savedLesson});
-        } catch (error) {
-            for (const studyMaterial of lesson.studyMaterials) {
-                deleteFile(studyMaterial);
-            }
-            if (error instanceof CustomError) {
-                res.status(error.statusCode).json({message: error.message});
-            } else {
-                console.error(error); // Log unexpected errors for debugging
-                res.status(500).json({message: "Internal Server Error"});
-            }
-
+    try {
+        // Company admin can add classes !!
+        if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'editor' && user.role !== 'instructor') {
+            // Ensuring the user is an admin
+            throw new CustomError("You are not allowed to make this action", 444);
         }
-    },
+
+        if (!lesson.title) {
+            // Ensuring class name is provided
+            throw new CustomError("Title is required", 400)
+        }
+
+        // Retrieving existing lesson titles for the given subject,intructor and class
+        const existingLessonName = new Set((await Lesson.find({
+            subjectId,
+            instructorId,
+            classeId
+        })).map((lsn) => lsn.title.toLowerCase()));
+
+        // Checking if the class name already exists for the given subject,intructor and class
+        if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
+
+        // Creating a new instance of Classe
+        const newLesson = new Lesson({
+            title: lesson.title,
+            description: lesson.description,
+            studyMaterials: lesson.studyMaterials,
+            subjectId: lesson.subjectId,
+            instructorId: lesson.instructorId,
+            classeId: lesson.classeId,
+            meetCode: lesson.meetCode
+        });
+
+        // Retrieving the training company scholarity configuration
+        const subject = await Subject.findById(lesson.subjectId);
+        if (!subject) throw new CustomError("Subject not found", 404);
+
+        // Retrieving the training company scholarity configuration
+        const classe = await Classe.findById(lesson.classeId);
+        if (!classe) throw new CustomError("Classe not found", 404);
+        // Inserting the lesson into the database
+        const savedLesson = await newLesson.save();
+
+
+        // Sending success response with saved classes data
+        res.status(201).json({message: "lesson ajoutées avec succès", savedLesson});
+    } catch (error) {
+        console.error(error);
+
+        for (const studyMaterial of lesson.studyMaterials) {
+            deleteFile(studyMaterial);
+        }
+        if (error instanceof CustomError) {
+            res.status(error.statusCode).json({message: error.message});
+        } else {
+            res.status(500).json({message: "Internal Server Error"});
+        }
+    }
+},
 
     /**
      * This method retrieves all lessons in the system.
      * @author kamel fardi
      */
-    async getOneLesson(req, res) {
+    exports.getOneLesson = async (req, res) => {
         const {id} = req.params;
 
         try {
@@ -126,7 +120,7 @@ module.exports = {
      * This method retrieves all lessons in the system.
      * @author kamel fardi
      */
-    async getAllLessons(req, res) {
+    exports.getAllLessons = async (req, res) => {
         const {subjectId, classeId} = req.query; // Extracting query parametersÍ
 
         const query = {};
@@ -162,7 +156,7 @@ module.exports = {
         }
     },
 
-    async updateLesson(req, res) {
+    exports.updateLesson = async (req, res) => {
         const {id} = req.params;
         const user = req.user;
         const lesson = req.body;
@@ -188,21 +182,24 @@ module.exports = {
                     instructorId,
                     classeId
                 })).map((lsn) => lsn.title.toLowerCase()));
-                if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
 
-            } else {
-                // Updating the lesson with the provided data
-                const updatedLesson = await Lesson.findByIdAndUpdate(id, {
-                    title: req.body.title,
-                    description: req.body.description,
-                    studyMaterials: req.body.studyMaterials,
-                    meetCode: req.body.meetCode
-                }, {new: true});
-
-                // Sending the updated lesson as a JSON response
-                res.status(200).json({message: "Lesson updated successfully", updatedLesson});
+                if (existingLessonName.has(lesson.title.toLowerCase())) {
+                    return res.status(400).json({
+                        message: `The lesson title '${lesson.title}' has already been used.Please choose another one!`
+                    })
+                }
             }
 
+            // Updating the lesson with the provided data
+            const updatedLesson = await Lesson.findByIdAndUpdate(id, {
+                title: req.body.title,
+                description: req.body.description,
+                studyMaterials: req.body.studyMaterials,
+                meetCode: req.body.meetCode
+            }, {new: true});
+
+            // Sending the updated lesson as a JSON response
+            return res.status(200).json({message: "Lesson updated successfully", updatedLesson});
         } catch (error) {
             if (error instanceof CustomError) {
                 res.status(error.statusCode).json({message: error.message});
@@ -213,7 +210,7 @@ module.exports = {
         }
     },
 
-    async deleteLesson(req, res) {
+    exports.deleteLesson = async (req, res) => {
         const {id} = req.params;
         const user = req.user;
 
@@ -243,7 +240,7 @@ module.exports = {
         }
     },
 
-    async deleteFilesOfLesson(req, res) {
+    exports.deleteFilesOfLesson = async (req, res) => {
         const {id} = req.params;
         const user = req.user;
         const {filesToDelete} = req.query;
@@ -276,7 +273,7 @@ module.exports = {
         }
     },
 
-    async lockUnlockLesson(req, res) {
+    exports.lockUnlockLesson = async (req, res) => {
         const {id} = req.params;
         try {
             // Attempt to find the lesson by its ID
@@ -296,5 +293,3 @@ module.exports = {
             res.status(500).json({message: 'Internal Server Error'});
         }
     }
-
-}
