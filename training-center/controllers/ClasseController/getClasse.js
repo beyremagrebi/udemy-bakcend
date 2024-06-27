@@ -194,7 +194,32 @@ module.exports = {
         console.log(error); // Logging any errors that occur
         res.status(500).json({ message: "Internal Server Error" });
       }
+    },
+    async  getStudentsWithoutClasse(req, res) {
+      const facilityId = req.params.facilityId;
+      const role = "student";
+    
+      try {
+        // Find facility and populate users
+        const facility = await Facility.findById(facilityId).populate("users");
+        
+        if (!facility) {
+          return res.status(404).json({ message: "Facility not found" });
+        }
+    
+        // Get all students in the facility
+        const students = facility.users.filter(user => user.role === role);
+    
+        // Filter out students who have classes associated
+        const studentsWithoutClasse = students.filter(student => !student.classes || student.classes.length === 0);
+    
+        res.status(200).json(studentsWithoutClasse);
+      } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Internal server error", error: error.message });
+      }
     }
+    
     
     
 
