@@ -17,8 +17,7 @@ const createFacture = async (req, res) => {
     
     const enterprise = await Enterprise.findById(enterpriseId);
     const invoicesConfig = await InvoicesConfig.findById(enterprise.invoicesConfigId);
-      console.log(enterprise,"Entreprise")
-      console.log(invoicesConfig,"invoice Config")
+
       
     // important: check if the current year is greater than the year of the counters
     const currentYear = new Date().getFullYear();
@@ -44,14 +43,13 @@ const createFacture = async (req, res) => {
       name: enterprise.logoUrl
     };
     const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
-    console.log(image.path ," : imagePath");
-    console.log(image.name ," : imageName");
+
     const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> theme
 
     const allowedTVAs = invoicesConfig.tva.map(({value}) => value); // source: database -> InvoicesConfig -> tva
       
     transmitter.matriculeFiscal = enterprise.serialNumber ;
-    console.log(recipient," : recipient");
+
     const facture = new Facture({
       numeration,
       purshes,
@@ -79,12 +77,9 @@ const createFacture = async (req, res) => {
    
     // Log the facture instance before saving
   
-    console.log(image.path ," : imagePath");
-    console.log(image.name ," : imageName");
-
+ 
     
     const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
-    console.log(filePath, ":filePath");
     
     const facturePdfPath = await facture.generatePDF(filePath, {isInsc: isInscription, type: req.query.type});
    
