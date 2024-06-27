@@ -382,7 +382,15 @@ module.exports = {
         const {id} = req.params; // Extracting class ID from request parameters
         try {
             // Finding the class by its ID
-            const classe = await Classe.findById(id).populate('students');
+            const classe = await Classe.findById(id).populate([
+                {
+                  path: "students",
+                  populate: [
+                    { path: "classe" },
+                    { path: "classes" }
+                  ]
+                }
+              ]);
             if (!classe) return res.status(404).json({message: "Classe non trouvée"});
 
             // Extracting students from the class
