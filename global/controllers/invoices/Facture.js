@@ -65,6 +65,7 @@ class Facture extends Invoice {
     // Add additional page for Annexe
     this.doc.addPage();
     this.addAnnexePage();
+    this.addClosingTextAndFooter(); 
 
     // Add pagination
     this.addPagination(pageCounter);
@@ -170,6 +171,7 @@ class Facture extends Invoice {
       }
   
       this.doc.moveDown();
+     
     }
   }
   
@@ -242,12 +244,11 @@ class Facture extends Invoice {
     this.doc.text(this.introTxt, 25);
     this.doc.moveDown();
    
-    console.log("Image Path:", this.image.path);
     this.doc.image(this.image.path, (595.28 - 25 - 75), 25, { fit: [75, 75] });
   }
  
   async addPurchaseTable(showReducCol) {
-    const totalWidth = 595.28 - 25;
+    const totalWidth = 650 - 25;
     const headers = this.prepareTableHeaders(totalWidth, showReducCol);
     const rows = this.prepareTableRows(showReducCol);
     const table = {
@@ -293,7 +294,7 @@ class Facture extends Invoice {
   }
   addTotalCalculations() {
     const detailedCalc = this.calculateTotal();
-    const leftMargin = 385; // Adjust this as per your page layout
+    const leftMargin = 360; // Adjust this as per your page layout
     const textWidth = 500; // Adjust as necessary to ensure no overflow
   
     detailedCalc.forEach(({ title, value }) => {
@@ -315,9 +316,12 @@ class Facture extends Invoice {
   addRIBAndConditions() {
     const ribExisting = this.rib && this.rib.iban && this.rib.bic && this.rib.titulaire;
     this.doc.moveDown();
-    this.doc.fillColor(this.theme.color).fontSize(15).text('Conditions', { lineBreak: false });
+
+    this.doc.fillColor(this.theme.color).fontSize(15).text(('Conditions'),25) ;
+
     this.doc.text((ribExisting ? 'RIB' : ''), 297.64);
-    this.doc.moveDown();
+ 
+
     this.doc.fillColor('#424242').fontSize(10).text(`Conditions de règlement:  ${this.conditions.paymentTerm}`, 25, undefined, { lineBreak: false, width: 265 });
     this.doc.text((ribExisting ? `IBAN: ${this.rib.iban}` : ''), 297.64);
     this.doc.text(`Intérêts de retard:  ${this.conditions.lateInterest}`, 25, undefined, { lineBreak: false, width: 265 });
