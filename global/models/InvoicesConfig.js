@@ -27,6 +27,11 @@ const invoicesConfigSchema = new Schema({
     type: [{ type: String, maxLength: 1000 }],
     default: ['À réception', 'Fin de mois', '10 jours', '30 jours', '30 jours fin de mois', '45 jours', '45 jours fin de mois', '60 jours', '60 jours fin de mois', '90 jours', '90 jours fin de mois', '120 jours']  
   },
+  modalityPayment: {
+    type: [{ type: String, maxLength: 100 }],
+    default: ["sans facilité", "avec facilité"]
+  },
+
   // 5 methods of payment - (mode de reglement) in french
   paymentMethods: {
     type: [{ type: String, maxLength: 100 }],

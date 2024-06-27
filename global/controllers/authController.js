@@ -61,7 +61,8 @@ const login = async (req, res) => {
       await existingUser.save();
     }
 
-    if (existingUser.firstLogin === 0 && existingUser.etat === "active") {
+
+    if(existingUser.firstLogin === 0 && existingUser.etat === "active") {
       existingUser.firstLogin = 1;
       await existingUser.save();
     }
@@ -520,7 +521,10 @@ const sendSignInVerification = async (req, res) => {
 
     await sendEmail(emailOptions);
 
-    return res.status(200).json(otp);
+    return res.status(200).json({
+        data: otp,
+        message: "Email sent successfully",
+    });
   } catch (error) {
     console.log(error);
     return res.status(500).json({

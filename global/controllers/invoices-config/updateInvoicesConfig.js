@@ -31,6 +31,8 @@ const updateInvoicesConfig = async (req, res) => {
         'general.noneTvaFRText',
         'general.paymentTerm',
         'general.paymentMethod',
+        'general.paymentMethod',
+        
         'general.lateInterest',
         'tva',
         'stampDuty',
@@ -96,6 +98,7 @@ const updateInvoicesConfig = async (req, res) => {
       noneTvaENText : req.body['general.noneTvaENText'],
       noneTvaFRText : req.body['general.noneTvaFRText'],
       paymentTerm : req.body['general.paymentTerm'], // NEEDS GUARD - condition de règlement in french, it should be chosen from one of paymentTerms array field values
+      modalityPayment:req.body['general.modalityPayment'],
       paymentMethod: req.body['general.paymentMethod'], // NEEDS GUARD - mode de règlement in french, it should be chosen from one of paymentMethods array field values
       lateInterest : (
         typeof req.body['general.lateInterest'] === "object"
