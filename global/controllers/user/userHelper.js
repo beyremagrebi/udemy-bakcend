@@ -1,6 +1,6 @@
 const Enterprise = require("../../models/Enterprise");
 const User = require("../../models/User");
-const { sendEmail } = require("../../../utils/email-sender");
+const { sendEmail, sendMailToGolangServer } = require("../../../utils/email-sender");
 const jwt = require("jsonwebtoken");
 
 /**
@@ -28,25 +28,9 @@ exports.createChangePasswordLink = async (userId) => {
     const activation = activationToken(user.email, user._id);
     // Construct password reset url with token
     const url = `${process.env.FRONT_BASE_URL}set-password?token=${activation}`;
-
-    // Configure email options
-    const emailOptions = {
-      service: "Gmail",
-      user: process.env.EMAIL_ADDRESS,
-      pass: process.env.EMAIL_PASS,
-      from: process.env.EMAIL_ADDRESS,
-      to: user.email,
-      subject: "Change Password",
-      html: `
-        <html>
-          <body>
-            <p>Click <a href="${url}">here</a> to change your password</p>  
-          </body>
-        </html>`
-    };
-
-    // Send password reset email
-    await sendEmail(emailOptions);
+    await sendMailToGolangServer({
+      to: user.email, subject: "Change Password", user, url, mailType: "set-password"
+    })
 
   } catch (error) {
     throw new Error(error);

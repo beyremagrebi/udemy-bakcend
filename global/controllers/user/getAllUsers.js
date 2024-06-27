@@ -388,9 +388,11 @@ exports.getStudentsWithResponsableAndWithout = async (req, res) => {
     const facility = await Facility.findById(facilityId).populate([
       {
         path: "users",
-        populate: {
-          path: "responsable"
-        }
+        populate: [
+          { path: "responsable" },
+          { path: "classe" },
+          { path: "classes" }
+        ]
       }
     ]);
 
@@ -399,7 +401,7 @@ exports.getStudentsWithResponsableAndWithout = async (req, res) => {
     }
 
     // Filter users to only students
-    const students = facility.users.filter(user => user.role === "student");
+    const students = facility.users.filter(user => user.role === "student")
 
     // Filter students without responsable
     const studentsWithoutResponsable = students.filter(
