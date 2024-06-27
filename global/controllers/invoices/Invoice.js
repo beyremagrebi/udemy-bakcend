@@ -45,7 +45,6 @@ class Invoice {
     for (const purshe of this.purshes) {
       if (
         typeof purshe.unitPriceHT !== 'number'
-        || typeof purshe.quantity !== 'number'
         || typeof purshe.tva !== 'number'
         || typeof purshe.discount !== 'number'
         || typeof purshe.totalHT !== 'number'
@@ -65,7 +64,7 @@ class Invoice {
       
 
       // important note: when we calculate the totals of each purchase w do not round theme, we round the totals of the list of all purchases
-      const totalPrice = purshe.unitPriceHT * purshe.quantity;
+      const totalPrice = purshe.unitPriceHT
       const discountAmount = (purshe.discount / 100) * totalPrice;
 
       const totalHT = totalPrice - discountAmount;

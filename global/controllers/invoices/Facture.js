@@ -85,96 +85,64 @@ class Facture extends Invoice {
     this.doc.moveDown();
 
     const paymentDetailMap = {
-      typePayment: 'Type de paiement : ',
-      statusPayment: 'Statut de paiement : ',
-      transactionNumber: 'Numéro de virement : ',
-      datePayment: 'Date de paiement : ',
-      type: 'Type : ',
-      chequeNumber: 'Numéro de chèque : ',
-      startDate: 'Date de début : ',
-      endDate: 'Date de fin : ',
-      dateChequeRecu: 'Date chèque reçu : ',
-      chequeGarantie: 'Chèque de garantie : ',
-      versable: 'Versable : ',
-      noteCheque: 'Note chèque : '
+        typePayment: 'Type de paiement : ',
+        statusPayment: 'Statut de paiement : ',
+        transactionNumber: 'Numéro de virement : ',
+        datePayment: 'Date de paiement : ',
+        type: 'Type : ',
+        chequeNumber: 'Numéro de chèque : ',
+        startDate: 'Date de début : ',
+        endDate: 'Date de fin : ',
+        dateChequeRecu: 'Date chèque reçu : ',
+        chequeGarantie: 'Chèque de garantie : ',
+        versable: 'Versable : ',
+        noteCheque: 'Note chèque : '
     };
-  
+
     for (let i = 0; i < this.purshes.length; i += 1) {
-      const purshes = this.purshes[i];
-      this.doc.fillColor('#000000').fontSize(12).text(`Tranche n°${i + 1} ${'-'.repeat(40)}`, 25, undefined, { width: 265 });
-      this.doc.moveDown();
-      // Display start date for the first tranche
-      if (i === 0 && purshes.startDate) {
-        this.doc.fillColor("#344767").text(paymentDetailMap.startDate, 25, undefined, { width: 265, continued: true })
-        this.doc.fillColor("#000000").text(purshes.startDate || '', 25, undefined, { width: 265 });
-      }
-  
-      switch (purshes.typePayment) {
-        case 'Espèce':
-          this.doc.fillColor("#344767").text(paymentDetailMap.typePayment, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text('Espèce', 25, undefined, { width: 265 });
-  
-          this.doc.fillColor("#344767").text(paymentDetailMap.statusPayment, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text(purshes.statusPayment || 'unpaid', 25, undefined, { width: 265 });
-  
-          this.doc.fillColor("#344767").text(paymentDetailMap.endDate, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text(purshes.endDate || '', 25, undefined, { width: 265 });
-          break;
-  
-        case 'Chèque':
-          this.doc.fillColor("#344767").text(paymentDetailMap.typePayment, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text('Chèque', 25, undefined, { width: 265 });
-  
-          this.doc.fillColor("#344767").text(paymentDetailMap.statusPayment, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text(purshes.statusPayment || 'unpaid', 25, undefined, { width: 265 });
-  
-          if (purshes.statusPayment === 'paid') {
-            this.doc.fillColor("#344767").text(paymentDetailMap.datePayment, 25, undefined, { width: 265, continued: true });
-            this.doc.fillColor("#000000").text(purshes.datePayment || '', 25, undefined, { width: 265 });
-          }
-  
-          this.doc.fillColor("#344767").text(paymentDetailMap.chequeNumber, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text(purshes.chequeNumber || '', 25, undefined, { width: 265 });
-  
-          this.doc.fillColor("#344767").text(paymentDetailMap.dateChequeRecu, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text(purshes.dateChequeRecu || '', 25, undefined, { width: 265 });
-  
-          this.doc.fillColor("#344767").text(paymentDetailMap.chequeGarantie, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text(purshes.chequeGarantie ? 'Oui' : 'Non', 25, undefined, { width: 265 });
-  
-          this.doc.fillColor("#344767").text(paymentDetailMap.versable, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text(purshes.versable || '', 25, undefined, { width: 265 });
-  
-          this.doc.fillColor("#344767").text(paymentDetailMap.noteCheque, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text(purshes.noteCheque || '', 25, undefined, { width: 265 });
-  
-          this.doc.fillColor("#344767").text(paymentDetailMap.endDate, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text(purshes.endDate || '', 25, undefined, { width: 265 });
-          break;
-  
-        case 'Virement bancaire':
-          this.doc.fillColor("#344767").text(paymentDetailMap.typePayment, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text('Virement bancaire', 25, undefined, { width: 265 });
-  
-          this.doc.fillColor("#344767").text(paymentDetailMap.transactionNumber, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text(purshes.transactionNumber || '', 25, undefined, { width: 265 });
-  
-          this.doc.fillColor("#344767").text(paymentDetailMap.statusPayment, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text(purshes.statusPayment || 'unpaid', 25, undefined, { width: 265 });
-  
-          this.doc.fillColor("#344767").text(paymentDetailMap.endDate, 25, undefined, { width: 265, continued: true });
-          this.doc.fillColor("#000000").text(purshes.endDate || '', 25, undefined, { width: 265 });
-          break;
-  
-        default:
-          this.doc.fillColor("#000000").text('Type de paiement inconnu', 25, undefined, { width: 265 });
-      }
-  
-      this.doc.moveDown();
-     
+        const purshes = this.purshes[i];
+        this.doc.fillColor('#000000').fontSize(12).text(`Tranche n°${i + 1} ${'-'.repeat(40)}`, 25, this.doc.y, { width: 265 });
+        this.doc.moveDown();
+
+        // Display start date for the first tranche
+        if (i === 0 && purshes.startDate) {
+            this.doc.fillColor("#344767").text(paymentDetailMap.startDate, 25, this.doc.y, { width: 265, continued: true });
+            this.doc.fillColor("#000000").text(purshes.startDate || '', 25, this.doc.y, { width: 265 });
+            this.doc.moveDown();
+        }
+
+        // Handling different payment types
+        const detailsToPrint = [];
+
+        detailsToPrint.push({ key: paymentDetailMap.typePayment, value: purshes.typePayment });
+
+        if (purshes.typePayment === 'Chèque') {
+            detailsToPrint.push({ key: paymentDetailMap.chequeNumber, value: purshes.chequeNumber });
+            detailsToPrint.push({ key: paymentDetailMap.dateChequeRecu, value: purshes.dateChequeRecu });
+            detailsToPrint.push({ key: paymentDetailMap.chequeGarantie, value: purshes.chequeGarantie ? 'Oui' : 'Non' });
+            detailsToPrint.push({ key: paymentDetailMap.versable, value: purshes.versable });
+            detailsToPrint.push({ key: paymentDetailMap.noteCheque, value: purshes.noteCheque });
+        } else if (purshes.typePayment === 'Virement bancaire') {
+            detailsToPrint.push({ key: paymentDetailMap.transactionNumber, value: purshes.transactionNumber });
+        }
+
+        detailsToPrint.push({ key: paymentDetailMap.statusPayment, value: purshes.statusPayment || 'unpaid' });
+        if (purshes.statusPayment === 'paid') {
+            detailsToPrint.push({ key: paymentDetailMap.datePayment, value: purshes.datePayment });
+        }
+        detailsToPrint.push({ key: paymentDetailMap.endDate, value: purshes.endDate });
+
+        // Print each detail with spacing
+        detailsToPrint.forEach(detail => {
+            this.doc.fillColor("#344767").text(detail.key, 25, this.doc.y, { width: 265, continued: true });
+            this.doc.fillColor("#000000").text(detail.value || '', 25, this.doc.y, { width: 265 });
+            this.doc.moveDown(0.5);  // Adjust the line height here
+        });
+
+        this.doc.moveDown();
     }
-  }
-  
+}
+
 
 
   loadFonts() {
@@ -251,20 +219,28 @@ class Facture extends Invoice {
     const totalWidth = 650 - 25;
     const headers = this.prepareTableHeaders(totalWidth, showReducCol);
     const rows = this.prepareTableRows(showReducCol);
+
     const table = {
-      title: { label: 'Détail', color: this.theme.color },
-      headers,
-      rows,
+        title: { label: 'Détail', color: this.theme.color },
+        headers,
+        rows,
+        options: {
+            width: totalWidth,
+            columnSpacing: 5,
+            padding: 10,
+            margin: { top: 20, bottom: 20 }, // Add margins to prevent overlap
+        }
     };
+
     await this.doc.table(table);
-  }
+}
+
 
   prepareTableHeaders(totalWidth, showReducCol) {
     const headers = [
       { label: 'Type', width: totalWidth * 0.14, headerColor: this.theme.color },
       { label: 'Description', width: totalWidth * 0.28, headerColor: this.theme.color },
       { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color },
-      { label: 'Quantité', width: totalWidth * 0.10, headerColor: this.theme.color }
     ];
     if (this.applayTVA) {
       headers.push({ label: 'TVA', width: totalWidth * 0.06, headerColor: this.theme.color });
@@ -281,7 +257,7 @@ class Facture extends Invoice {
 
   prepareTableRows(showReducCol) {
     return this.purshes.map(purshe => {
-      const row = [purshe.type, purshe.description, `(${Number(purshe.unitPriceHT)} DT)`, purshe.quantity];
+      const row = [purshe.type, purshe.description, `(${Number(purshe.unitPriceHT)} DT)`];
       if (this.applayTVA) {
         row.push(`(${purshe.tva} %)`);
       }
