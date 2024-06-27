@@ -11,20 +11,14 @@ module.exports = {
     const { name, instructors } = req.body;
     try {
       const user = req.user;
-      let scholarityConfigId;
 
       if (user) {
-        if (!req.query.scholarityConfigId) {
-          return res.status(400).json({ message: 'scholarityConfigId is required' });
-        }
-        scholarityConfigId = req.query.scholarityConfigId;
-
         if (!name) {
           return res.status(400).json({ message: 'Name is required' });
         }
 
         // Check if the subject name already exists
-        const existingSubject = await Subject.findOne({ name, scholarityConfigId });
+        const existingSubject = await Subject.findOne({ name });
         if (existingSubject) {
           return res.status(400).json({ message: `Le nom de la matière"${name}" existe déjà, merci de saisir un autre nom !` });
         }
@@ -32,13 +26,9 @@ module.exports = {
         const newSubject = new Subject({
           name,
           instructors,
-          scholarityConfigId
         });
 
         const savedSubject = await newSubject.save();
-        const config = await CenterFormationConfig.findById(req.query.scholarityConfigId);
-        config.subjects.push(savedSubject._id);
-        await config.save();
 
         return res.status(200).json({ message: 'Matière ajoutée avec succès', savedSubject });
       } else {
@@ -61,9 +51,8 @@ module.exports = {
   },
 
   async getAllSubjects(req, res) {
-    const { scholarityConfigId } = req.params;
     try {
-      const subjects = await Subject.find({ scholarityConfigId }).populate('instructors');
+      const subjects = await Subject.find().populate('instructors');
       res.status(200).json(subjects);
     } catch (error) {
       res.status(500).json({ message: 'Internal server error' });

@@ -60,7 +60,7 @@ const login = async (req, res) => {
       existingUser.sessionId = uuidv4();
       await existingUser.save();
     }
-    
+
     if(existingUser.firstLogin === 0 && existingUser.etat === "active") {
       existingUser.firstLogin = 1;
       await existingUser.save();
@@ -76,7 +76,7 @@ const login = async (req, res) => {
     ) {
       return res.status(403).json({ message: "votre compte est désactivé" });
     }
-  
+
     // if(existingUser.role === "super-admin" || existingUser.role === "commercial"){
     //   const {accessToken, refreshToken} = await generateTokens(existingUser);
     //   return res.status(200).json({
@@ -118,9 +118,9 @@ const login = async (req, res) => {
       });
       existingUser._doc.licenceInfo = licenceInfo;
     }
-    
+
     const { accessToken, refreshToken } = await generateTokens(existingUser);
-    
+
 
     res.status(200).json({
       accessToken,
@@ -513,7 +513,10 @@ const sendSignInVerification = async (req, res) => {
 
     await sendEmail(emailOptions);
 
-    return res.status(200).json(otp);
+    return res.status(200).json({
+        data: otp,
+        message: "Email sent successfully",
+    });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
