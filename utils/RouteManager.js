@@ -14,33 +14,33 @@ class RouteManager {
     this.router = express.Router()
   }
 
-  _applyMiddlewares() {
+  _applyMiddlewares(handlers) {
     let middlewares = []
 
-    middlewares.push(errorHandler)
     if (this.requireAuth) middlewares.push(verifyToken)
+    for (let handler of handlers) middlewares.push(errorHandler(handler))
 
     return middlewares
   }
 
-  get(path, ...middlewares) {
-    this.router.get(path, [...this._applyMiddlewares(), ...middlewares])
+  get(path, ...handlers) {
+    this.router.get(path, this._applyMiddlewares(handlers))
   }
 
-  post(path, ...middlewares) {
-    this.router.post(path, [...this._applyMiddlewares(), ...middlewares])
+  post(path, ...handlers) {
+    this.router.post(path, this._applyMiddlewares(handlers))
   }
 
-  put(path, ...middlewares) {
-    this.router.put(path, [...this._applyMiddlewares(), ...middlewares])
+  put(path, ...handlers) {
+    this.router.put(path, this._applyMiddlewares(handlers))
   }
 
-  patch(path, ...middlewares) {
-    this.router.patch(path, [...this._applyMiddlewares(), ...middlewares])
+  patch(path, ...handlers) {
+    this.router.patch(path, this._applyMiddlewares(handlers))
   }
 
-  delete(path, ...middlewares) {
-    this.router.delete(path, [...this._applyMiddlewares(), ...middlewares])
+  delete(path, ...handlers) {
+    this.router.delete(path, this._applyMiddlewares(handlers))
   }
 
   getRouter() {

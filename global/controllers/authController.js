@@ -33,7 +33,7 @@ const login = async (req, res) => {
     }
 
      const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
-    if (userRefreshToken) {
+    if (userRefreshToken && process.env.PROFILE !== "DEV") {
       return res.status(400).json({ message: "Utilisateur déjà connecté" })
     } 
 
@@ -50,10 +50,18 @@ const login = async (req, res) => {
         message: "les informations d'identification invalides",
       });
     }
-     if(existingUser.firstLogin > 0 && !sessionId) {
+     if(
+       existingUser.firstLogin > 0 &&
+       !sessionId &&
+       process.env.PROFILE !== "DEV"
+     ) {
        return res.status(400).json({message:"You need to Open from the same web browser"})
     }
-     if(existingUser.firstLogin > 0 && sessionId !== existingUser.sessionId) {
+     if(
+       existingUser.firstLogin > 0 &&
+       sessionId !== existingUser.sessionId &&
+       process.env.PROFILE !== "DEV"
+     ) {
        return res.status(400).json({message:"You need to Open from the same web browser"})
      }
     if (existingUser.firstLogin === 0) {
