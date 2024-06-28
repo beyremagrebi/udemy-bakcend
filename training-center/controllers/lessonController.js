@@ -176,7 +176,7 @@ exports.createLesson = async (req, res) => {
             else if (oldLesson.title !== lesson.title) {
 
                 // Retrieving existing lesson titles for the given subject,intructor and class
-                const existingLessonName = new Set((await Lesson.findById(lesson._id,))
+                const existingLessonName = new Set((await Lesson.find())
                   .map((lsn) => lsn.title.toLowerCase()));
 
                 if (existingLessonName.has(lesson.title.toLowerCase())) {
