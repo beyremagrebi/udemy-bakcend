@@ -1,20 +1,23 @@
-const express = require('express');
-const router = express.Router();
+const rm = new (require("../../utils/RouteManager"))()
 
-const verifyToken = require("../../middlewares/guardAuth.js");
+const {
+  getAll,
+  getMy,
+  add,
+  update,
+  updateStatus,
+  updateEvaluation,
+  remove,
+} = require("../controllers/userDocumentController")
+const { upload } = require("../../middlewares/multer")
 
-const { getAll, getMy, add, update, updateStatus, updateEvaluation, remove } = require('../controllers/userDocumentController');
-const { upload } = require("../../utils/multer");
+rm.get("", getAll)
+rm.get("/my", getMy)
+rm.post("", upload.single("file"), add)
+rm.patch("/:id", upload.single("file"), update)
+rm.patch("/update-status/:id", updateStatus)
+rm.patch("/update-evaluation/:id", updateEvaluation)
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/add-levels
+rm.delete("/:id", remove)
 
-router.patch('/update-status/:id', updateStatus);
-router.patch('/update-evaluation/:id', updateEvaluation);
-
-router.get("", verifyToken, getAll)
-    .get("/my", verifyToken, getMy)
-    .post("", upload.single("file"), verifyToken, add)
-    .patch("/:id", upload.single("file"), verifyToken, update)
-    .delete("/:id", verifyToken, remove)
-
-module.exports = router;
+module.exports = rm

@@ -1,7 +1,6 @@
 const path = require("path");
 const User = require("../../models/User");
 const { cacheUpdate } = require("../cacheController");
-const catchAsyncError = require("../../../middlewares/catchAsyncError");
 const { deleteFiles } = require("../../../utils/fileUtils");
 const Facility = require("../../models/Facility");
 const Classe = require("../../models/Classe");
@@ -18,7 +17,7 @@ const Parcours = require("../../../faculty/models/Parcours");
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-const deleteUser = catchAsyncError(async (req, res) => {
+const deleteUser = async (req, res) => {
   // Extract the userId
   const userId = req.params.userId;
   const { facilityId } = req.params;
@@ -63,7 +62,7 @@ const deleteUser = catchAsyncError(async (req, res) => {
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
-});
+};
 
 /**
  * Deletes a user and associated files from the system.

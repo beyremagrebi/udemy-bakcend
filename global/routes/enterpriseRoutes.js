@@ -1,37 +1,43 @@
-const express = require("express");
-const router = express.Router();
-const { addEnterprise, getAllEnterprises, getEnterpriseById, updateEnterpriseById, deleteEnterpriseById } = require("../controllers/enterprise");
-const { upload } = require("../../utils/multer.js");
-const verifyToken = require("../../middlewares/guardAuth.js");
+const rm = new (require("../../utils/RouteManager"))()
+const {
+  addEnterprise,
+  getAllEnterprises,
+  getEnterpriseById,
+  updateEnterpriseById,
+  deleteEnterpriseById,
+} = require("../controllers/enterprise")
+const { upload } = require("../../middlewares/multer.js")
+
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
-router.post("/add-enterprise",
-verifyToken,
-upload.fields([{ name: 'company.logo', maxCount: 1 }, { name: "company.files", maxCount: 15}, { name: "companyAdmin.image", maxCount: 1}, { name: 'companyAdmin.files', maxCount: 15 }]),
-addEnterprise);
+rm.post("/add-enterprise",
+  upload.fields([{ name: "company.logo", maxCount: 1 }, {
+    name: "company.files",
+    maxCount: 15,
+  }, { name: "companyAdmin.image", maxCount: 1 }, { name: "companyAdmin.files", maxCount: 15 }]),
+  addEnterprise)
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-enterprise-with-company-admin
-// router.post("/add-enterprise-with-company-admin", verifyToken, addEnterprisesWithCompanyAdmin);
+// rm.post("/add-enterprise-with-company-admin", addEnterprisesWithCompanyAdmin);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprises
-router.get("/get-enterprises", verifyToken, getAllEnterprises);
+rm.get("/get-enterprises", getAllEnterprises)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise/:id
-router.get("/get-enterprise/:id", getEnterpriseById);
+rm.get("/get-enterprise/:id", getEnterpriseById)
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
-router.patch(
+rm.patch(
   "/update-enterprise/:id",
-  verifyToken,
   upload.fields([{ name: "company.logo", maxCount: 1 }, { name: "company.files", maxCount: 15 }]),
-  updateEnterpriseById
-);
+  updateEnterpriseById,
+)
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /delete-enterprise/:id
-router.delete("/delete-enterprise/:id", verifyToken, deleteEnterpriseById);
+rm.delete("/delete-enterprise/:id", deleteEnterpriseById)
 
 //------------------------------------------------MICROSERVICES--COMMUNICATIONS--ENDPOINTS------------------------------------------------
-// router.patch("/add-post-enterprise/:enterpriseId", addPostInEnterprise);
+// rm.patch("/add-post-enterprise/:enterpriseId", addPostInEnterprise);
 
 
-module.exports = router;
+module.exports = rm

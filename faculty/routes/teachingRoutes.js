@@ -1,13 +1,12 @@
-const verifyToken = require("../../middlewares/guardAuth");
-const router = require("express").Router();
-const controller = require("../controllers/teachingController");
+const rm = new (require("../../utils/RouteManager"))()
 
-router
-    .get("/", /*verifyToken,*/ controller.getAll)
-    .get("/by-id/:id", /*verifyToken,*/ controller.getById)
-    .post("/", /*verifyToken,*/ controller.create)
-    .patch("/", /*verifyToken,*/ controller.update)
-    .delete("/:id", /*verifyToken,*/ controller.delete)
-    .delete("/all", /*verifyToken,*/ controller.deleteAll);
+const controller = require("../controllers/teachingController")
 
-module.exports = router;
+rm.get("/", controller.getAll)
+rm.get("/by-id/:id", controller.getById)
+rm.post("/", controller.create)
+rm.patch("/", controller.update)
+rm.delete("/:id", controller.delete)
+rm.delete("/all", controller.deleteAll)
+
+module.exports = rm

@@ -1,17 +1,17 @@
-const router = require('express').Router();
+const rm = new (require("../../utils/RouteManager"))()
+
 const {
   createQuiz,
   getQuizzes,
   getQuizById,
   updateQuiz,
-  deleteQuiz
-} = require('../controllers/quizController');
-const verifyToken = require('../../middlewares/guardAuth');
+  deleteQuiz,
+} = require("../controllers/quizController")
 
-router.post("/create-quiz", verifyToken, createQuiz);
-router.get("/all-quizzes/:scholarityConfigId", verifyToken, getQuizzes);
-router.get("/get-quiz/:quizId", verifyToken, getQuizById);
-router.put("/update-quiz/:quizId", verifyToken, updateQuiz);
-router.delete("/delete-quiz/:quizId", verifyToken, deleteQuiz);
+rm.post("/create-quiz", createQuiz)
+rm.get("/all-quizzes/:scholarityConfigId", getQuizzes)
+rm.get("/get-quiz/:quizId", getQuizById)
+rm.put("/update-quiz/:quizId", updateQuiz)
+rm.delete("/delete-quiz/:quizId", deleteQuiz)
 
-module.exports = router;
+module.exports = rm

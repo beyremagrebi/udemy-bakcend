@@ -1,12 +1,10 @@
-const verifyToken = require("../../middlewares/guardAuth");
-const { createMeet, deleteMeet, getMeetById, getMeetByName } = require("../controllers/meetController");
+const { createMeet, deleteMeet, getMeetById, getMeetByName } = require("../controllers/meetController")
 
-const router = require("express").Router();
+const rm = new (require("../../utils/RouteManager"))()
 
-router.post("/create-meet", verifyToken, createMeet);
-router.get("/get-meet/:id", verifyToken, getMeetById);
-router.post("/get-meet-by-name", verifyToken, getMeetByName);
-router.post("/delete-meet/:id", verifyToken, deleteMeet);
+rm.post("/create-meet", createMeet)
+rm.get("/get-meet/:id", getMeetById)
+rm.post("/get-meet-by-name", getMeetByName)
+rm.post("/delete-meet/:id", deleteMeet)
 
-
-module.exports = router;
+module.exports = rm

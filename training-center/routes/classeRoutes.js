@@ -1,35 +1,40 @@
-const express = require("express");
-const router = express.Router();
-const verifyToken = require("../../middlewares/guardAuth.js");
+const rm = new (require("../../utils/RouteManager"))()
 
-const {addClasse} = require("../controllers/ClasseController/addClasee");
-const {getAllClasses, getOneClasse,getStudentsByClasse, getSubjectsByClasse, getUsersByClasseId, getClassesByRole, getStudentsWithoutClasse} = require("../controllers/ClasseController/getClasse");
-const {updateClasse, updateStudentInClasse} = require("../controllers/ClasseController/updateClasse");
-const {deleteClasse} = require("../controllers/ClasseController/deleteClasse");
+const { addClasse } = require("../controllers/ClasseController/addClasee")
+const {
+  getAllClasses,
+  getOneClasse,
+  getStudentsByClasse,
+  getSubjectsByClasse,
+  getUsersByClasseId,
+  getClassesByRole,
+  getStudentsWithoutClasse,
+} = require("../controllers/ClasseController/getClasse")
+const { updateClasse, updateStudentInClasse } = require("../controllers/ClasseController/updateClasse")
+const { deleteClasse } = require("../controllers/ClasseController/deleteClasse")
 // Defining the routes for adding a new class
-router.post("/create-classe", verifyToken, addClasse);
+rm.post("/create-classe", addClasse)
 // get all classes with scholarityConfigId
-router.get("/get-all-classes/:scholarityConfigId", verifyToken, getAllClasses);
+rm.get("/get-all-classes/:scholarityConfigId", getAllClasses)
 // get one class by id with scholarityConfigId as query parameter
-router.get("/get-classe/:id", verifyToken, getOneClasse);
+rm.get("/get-classe/:id", getOneClasse)
 // get students by class id
-router.get("/classes/:id/students", verifyToken, getStudentsByClasse);
+rm.get("/classes/:id/students", getStudentsByClasse)
 // update class with class id as query parameter
-router.patch("/update-classe/:id", verifyToken, updateClasse);
+rm.patch("/update-classe/:id", updateClasse)
 // update student in class with class id as query parameter
-router.patch("/update-student-in-classe/:id", verifyToken, updateStudentInClasse);
+rm.patch("/update-student-in-classe/:id", updateStudentInClasse)
 // delete class with class id as query parameter
-router.delete("/delete-classe/:id", verifyToken, deleteClasse);
+rm.delete("/delete-classe/:id", deleteClasse)
 // Route to get subjects by class ID
-router.get('/classe/:id/subjects', verifyToken,getSubjectsByClasse);
+rm.get("/classe/:id/subjects", getSubjectsByClasse)
 
-router.get("/get-students/:facilityId/class/:classeId", verifyToken, getUsersByClasseId);
+rm.get("/get-students/:facilityId/class/:classeId", getUsersByClasseId)
 
 // Define the route for getting classes by user role
-router.get("/classes/byRole/:userId/:scholarityConfigId", verifyToken, getClassesByRole);
+rm.get("/classes/byRole/:userId/:scholarityConfigId", getClassesByRole)
 
 // Define the route for getting students without a class by facilityId
-router.get('/get-students-without-classe/:facilityId', verifyToken, getStudentsWithoutClasse);
+rm.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse)
 
-
-module.exports = router;
+module.exports = rm

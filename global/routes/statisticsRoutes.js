@@ -1,13 +1,9 @@
-const express = require('express');
-const router = express.Router();
+const rm = new (require("../../utils/RouteManager"))()
 
-const verifyToken = require("../../middlewares/guardAuth.js");
-
-const {count} = require('../controllers/statisticsController');
+const { count } = require("../controllers/statisticsController")
 
 //----------------POST /api/count
 
-router
-    .get("/count", verifyToken, count)
+rm.get("/count", count)
 
-module.exports = router;
+module.exports = rm

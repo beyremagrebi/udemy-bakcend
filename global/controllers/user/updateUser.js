@@ -4,7 +4,6 @@ const nodemailer = require("nodemailer");
 const User = require("../../models/User");
 const { cacheHas, cacheUpdate } = require("../cacheController");
 const { userValidatorDefinedValues } = require("../../../utils/inputValidators");
-const catchAsyncError = require("../../../middlewares/catchAsyncError");
 const { deleteFiles } = require("../../../utils/fileUtils");
 const jwt = require("jsonwebtoken")
 const fs = require('fs');
@@ -121,7 +120,7 @@ exports.changeStatusUser = async (req, res) => {
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.updateUser = catchAsyncError(async (req, res) => {
+exports.updateUser = async (req, res) => {
   try {
     // Extract the enterpriseId and userId from the request parameters
     const { userId } = req.params;
@@ -258,7 +257,7 @@ exports.updateUser = catchAsyncError(async (req, res) => {
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
-});
+};
 
 exports.resetPasswordVerification = async (req, res) => {
   try {

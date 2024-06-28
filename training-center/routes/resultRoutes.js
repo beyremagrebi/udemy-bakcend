@@ -1,11 +1,11 @@
-const router = require('express').Router();
-const { submitQuizResult, getQuizResult } = require('../controllers/resultController');
-const verifyToken = require('../../middlewares/guardAuth');
+const rm = new (require("../../utils/RouteManager"))()
+
+const { submitQuizResult, getQuizResult } = require("../controllers/resultController")
 
 // Route for submitting quiz result
-router.post('/submit-quiz-result', verifyToken, submitQuizResult);
+rm.post("/submit-quiz-result", submitQuizResult)
 
 // Route for getting quiz result by ID
-router.get('/result/:resultId', verifyToken, getQuizResult);
+rm.get("/result/:resultId", getQuizResult)
 
-module.exports = router;
+module.exports = rm

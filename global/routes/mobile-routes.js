@@ -1,8 +1,7 @@
-const express = require('express');
-const router = express.Router();
+const rm = new (require("../../utils/RouteManager"))()
 
-const controller = require('../controllers/mobile.controller');
+const controller = require("../controllers/mobile.controller")
 
-router.get("/latest-version", controller.getLatestVersion);
+rm.get("/latest-version", controller.getLatestVersion)
 
-module.exports = router;
+module.exports = rm

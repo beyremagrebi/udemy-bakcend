@@ -1,103 +1,28 @@
+require("dotenv").config();
+const swaggerUi = require("swagger-ui-express");
+
 const express = require("express");
-const mongoose = require("mongoose");
 const morgan = require("morgan");
 
-const swaggerUi = require("swagger-ui-express");
-const path = require("path");
-require("dotenv").config();
-const entrepriseRoutes = require("./global/routes/enterpriseRoutes.js");
-const authRoutes = require("./global/routes/authRoutes.js");
+const mongoose = require("mongoose");
 const swaggerDocument = require("./swagger.json");
-const userRoutes = require("./global/routes/userRoutes");
-
-const salleRoute = require("./global/routes/salleRoute");
-const departementRoute = require("./global/routes/derparmentRoutes");
-const postRoutes = require("./global/routes/postRoutes");
-
-const classeRoutes = require("./global/routes/classeRoutes.js");
-const subjectRoutes = require("./global/routes/subjectRoutes.js");
-const chatRoutes = require("./global/routes/chatRoutes");
-const messageRoutes = require("./global/routes/messageRoutes");
-
-const specialityRoutes = require("./global/routes/specialityRoutes");
-const levelRoutes = require("./global/routes/levelRoutes");
-const moduleRoutes = require("./global/routes/moduleRoutes");
-
-const validatorRoutes = require("./global/routes/validatorRoutes");
-const devisRoutes = require("./global/routes/devisRoutes.js");
-const invoicesConfigRoutes = require("./global/routes/invoicesConfigRoutes");
-const invoicesRoutes = require("./global/routes/invoicesRoutes");
-const notifRoutes = require("./global/routes/notifRoutes");
-
-const facilityRoute = require("./global/routes/facilityRoutes");
-const lessonRoute = require("./faculty/routes/lessonRoutes.js");
-const domaineRoute = require("./global/routes/domaineRoutes");
-const semesterRoutes = require("./global/routes/semesterRoutes");
-const licenceRoutes = require("./global/routes/licenceRoutes");
-const plainRoutes = require("./global/routes/planRoutes");
-const periodRoutes = require("./global/routes/periodRoutes.js");
-const meetRoutes = require('./global/routes/meetRoutes.js');
-
-const scholarityConfigRoutes = require("./global/routes/scholarity/scholarityConfigRoutes.js");
-const domainFacultyRoutes = require("./faculty/routes/domaineRoutes.js");
-const formationFacultyRoutes = require("./faculty/routes/formationRoutes.js");
-const filiereFacultyRoutes = require("./faculty/routes/filiereRoutes.js");
-const parcoursFacultyRoutes = require("./faculty/routes/parcoursRoutes.js");
-const niveauFacultyRoutes = require("./faculty/routes/niveauRoutes.js");
-const specialiteFacultyRoutes = require("./faculty/routes/specialityRoutes.js");
-const troncFacultyRoutes = require("./faculty/routes/troncRoutes.js");
-const departementFacultyRoutes = require("./faculty/routes/departementRoutes.js");
-const sousPeriodeFacultyRoutes = require("./faculty/routes/sousPeriodeRoutes.js");
-const moduleFacultyRoutes = require("./faculty/routes/moduleRoutes.js");
-const subjectFacultyRoutes = require("./faculty/routes/subjectRoutes.js");
-const periodFacultyRoutes = require("./faculty/routes/periodeRoutes.js");
-const classeFacultyRoutes = require("./faculty/routes/classeRoutes.js");
-const typeSalleFacultyRoutes = require("./faculty/routes/typeSalleRoutes.js");
-const blocFacultyRoutes = require("./faculty/routes/blocRoutes.js");
-const salleFacultyRoutes = require("./faculty/routes/salleRoutes.js");
-const studyMaterialRoutes = require("./global/routes/studyMaterialRoutes.js")
-const attendanceFacultyRoutes = require('./faculty/routes/attendanceRoutes.js');
-
-const filesRoutes = require("./global/routes/filesRoutes.js");
-
-//const eventsRoutes = require("./routes/Events/eventsRouter.js");
-const demandeRoutes = require("./global/routes/demandeDocumentRoutes.js");
-const eventRoutes = require("./global/routes/demandeEventRoutes.js");
-const kpicompanyRoutes = require("./global/routes/KpiCompanyRoutes.js")
-
-const financierRoutes = require("./global/routes/financierRoutes.js");
-const kpiRoutes = require("./global/routes/kpiRoutes.js")
-
-const tacheRoutes = require("./global/routes/CommercialCompany/tacheRoutes.js");
-const gestionProjetRoutes = require("./global/routes/CommercialCompany/gestionProjetRoutes.js");
-const ProjetFacultyRoutes = require("./faculty/routes/GestionDesProjet/ProjetFacultyRoutes.js");
-const TacheFacultyRoutes = require("./faculty/routes/GestionDesProjet/TacheFacultyRoutes.js");
-const ProjetCenterFormationRoutes = require("./training-center/routes/GestionDesProjet/ProjeCentreFormationRoutes.js");
-const TacheCentreFormationRoutes = require("./training-center/routes/GestionDesProjet/TacheCentreFormationRoutes.js");
-const subjectCenterRoutes = require("./training-center/routes/subjectRoutes.js");
-const classeTrainingCompanyRoutes = require("./training-center/routes/classeRoutes.js");
-const lessonTrainingCompanyRoutes = require("./training-center/routes/lessonRoutes.js");
-const attendanceTrainingCompanyRoutes = require('./training-center/routes/attendanceRoutes.js');
-const quizTrainingCompanyRoutes = require('./training-center/routes/quizRoutes.js');
-const resultQuizTrainingCompanyRoutes = require('./training-center/routes/resultRoutes.js');
-const errorHandler = require("./utils/ErrorHandler");
-
 const app = express();
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
-app.use(express.json({ limit: 'Infinity' }));
-app.use(express.urlencoded({ limit: 'Infinity', extended: true }));
+app.use(express.json({ limit: "Infinity" }));
+app.use(express.urlencoded({ limit: "Infinity", extended: true }));
 app.use(morgan("dev"));
+
 //---------------------------------------------------------------------------------------------------- CORS
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Origin, X-Requested-With, Content-Type, Accept, Authorization"
+    "Origin, X-Requested-With, Content-Type, Accept, Authorization",
   );
   res.setHeader(
     "Access-Control-Allow-Methods",
-    "GET, POST, PUT, PATCH, DELETE"
+    "GET, POST, PUT, PATCH, DELETE",
   );
   next();
 });
@@ -113,103 +38,88 @@ app.use("/common-currency", (req, res) => {
   res.status(200).json(require("./utils/Common-Currency.json"));
 });
 
-app.use(authRoutes); //----------------------------------------------------------------------- AUTHENTIFICATION ROUTES
-app.use(entrepriseRoutes); //----------------------------------------------------------------- ENTERPRISE ROUTES
-app.use(userRoutes); //----------------------------------------------------------------------- USER ROUTES
-
-app.use(salleRoute); //----------------------------------------------------------------------- SALLE ROUTES (CLASSEROM)
-
-app.use(postRoutes); //----------------------------------------------------------------------- PUBLICATION ROUTES
-app.use(meetRoutes); //----------------------------------------------------------------------- MEET ROUTES
-
-app.use(departementRoute); //----------------------------------------------------------------- DEPARTEMENT ROUTES
-app.use(specialityRoutes); //----------------------------------------------------------------- SPECIALITY ROUTES
-app.use(levelRoutes); //---------------------------------------------------------------------- LEVEL ROUTES
-app.use(classeRoutes); //--------------------------------------------------------------------- CLASSE ROUTES
-app.use(moduleRoutes); //--------------------------------------------------------------------  MODULE ROUTES
-app.use(subjectRoutes); //-------------------------------------------------------------------- SUBJECT ROUTES
-app.use(domaineRoute); //--------------------------------------------------------------------- DOMAINE ROUTES
-app.use(semesterRoutes); //------------------------------------------------------------------- SEMESTER ROUTES
-app.use(plainRoutes); //---------------------------------------------------------------------- PLAIN ROUTES
-app.use(periodRoutes); //--------------------------------------------------------------------- PERIOD ROUTES
-app.use(studyMaterialRoutes); //-------------------------------------------------------------- STUDYMATERIAL ROUTES
-
-app.use(chatRoutes); //----------------------------------------------------------------------- CHAT ROUTES
-app.use(messageRoutes); //-------------------------------------------------------------------- MESSAGE ROUTES
-app.use(notifRoutes); //---------------------------------------------------------------------- Notif Routes
-
-app.use(validatorRoutes); //--------------------------
-app.use(devisRoutes); //---------------------------------------------------------------------- DEVIS ROUTES
-app.use(invoicesConfigRoutes); //------------------------------------------------------------- INVOICES CONFIG ROUTES
-app.use(invoicesRoutes); //------------------------------------------------------------------- INVOICES ROUTES
-
-app.use(facilityRoute);
-
-app.use(licenceRoutes); //------------------------------------------------------------------- INVOICES ROUTES
-
-//---------------------------------------------------------------------------------------------------- SCHOLARITY ROUTES
-app.use(scholarityConfigRoutes);
-
-// ---------------------------------------------------------------------------------------------------- FACULTY ROUTES
-
-app.use("/settings", require("./global/routes/settingsRoutes"));
-app.use("/faculty", domainFacultyRoutes);
-app.use("/faculty", formationFacultyRoutes);
-app.use("/faculty", filiereFacultyRoutes);
-app.use("/faculty", parcoursFacultyRoutes);
-app.use("/faculty", niveauFacultyRoutes);
-app.use("/faculty", specialiteFacultyRoutes);
-app.use("/faculty", troncFacultyRoutes);
-app.use("/faculty", departementFacultyRoutes);
-app.use("/faculty", sousPeriodeFacultyRoutes);
-app.use("/faculty", moduleFacultyRoutes);
-app.use("/faculty", subjectFacultyRoutes);
-app.use("/faculty", periodFacultyRoutes);
-app.use("/faculty", classeFacultyRoutes);
-app.use("/faculty", typeSalleFacultyRoutes);
-app.use("/faculty", blocFacultyRoutes);
-app.use("/faculty", salleFacultyRoutes);
-app.use("/faculty/subject-types", require("./faculty/routes/subjectTypeRoutes"));
-app.use("/faculty/teachings", require("./faculty/routes/teachingRoutes"));
-app.use("/faculty/timetables", require("./faculty/routes/timetable/timetableRoutes"));
-app.use("/faculty/sessions", require("./faculty/routes/timetable/sessionRoutes"));
-app.use("/faculty/plannings", require("./faculty/routes/timetable/planningRoutes"));
-app.use("/faculty/lesson", lessonRoute);
-app.use("/faculty", attendanceFacultyRoutes);
-app.use("/faculty", ProjetFacultyRoutes);
-app.use("/faculty", TacheFacultyRoutes)
-///---------------------------------------------------------------------------------------------------- Training company ROUTES
-app.use("/training-company", classeTrainingCompanyRoutes);
-app.use("/training-company", subjectCenterRoutes);
-app.use("/training-company", lessonTrainingCompanyRoutes);
-app.use("/training-company", attendanceTrainingCompanyRoutes);
-app.use("/training-company", quizTrainingCompanyRoutes);
-app.use("/training-company", resultQuizTrainingCompanyRoutes);
-app.use("/training-company", ProjetCenterFormationRoutes);
-app.use("/training-company", TacheCentreFormationRoutes);
-//--------------------------------------------------------------------------------------------------------------------------
-app.use(scholarityConfigRoutes);
-
 ///---------------- GLOBAL ROUTES ----------------///
+app.use(require("./global/routes/enterpriseRoutes.js").getRouter())
+app.use(require("./global/routes/authRoutes.js").getRouter())
+app.use(require("./global/routes/userRoutes").getRouter())
+app.use(require("./global/routes/salleRoute").getRouter())
+app.use(require("./global/routes/derparmentRoutes").getRouter())
+app.use(require("./global/routes/postRoutes").getRouter())
+app.use(require("./global/routes/classeRoutes.js").getRouter())
+app.use(require("./global/routes/subjectRoutes.js").getRouter())
+app.use(require("./global/routes/chatRoutes").getRouter())
+app.use(require("./global/routes/messageRoutes").getRouter())
+app.use(require("./global/routes/specialityRoutes").getRouter())
+app.use(require("./global/routes/levelRoutes").getRouter())
+app.use(require("./global/routes/moduleRoutes").getRouter())
+app.use(require("./global/routes/validatorRoutes").getRouter())
+app.use(require("./global/routes/devisRoutes.js").getRouter())
+app.use(require("./global/routes/invoicesConfigRoutes").getRouter())
+app.use(require("./global/routes/invoicesRoutes").getRouter())
+app.use(require("./global/routes/notifRoutes").getRouter())
+app.use(require("./global/routes/facilityRoutes").getRouter())
+app.use(require("./global/routes/domaineRoutes").getRouter())
+app.use(require("./global/routes/semesterRoutes").getRouter())
+app.use(require("./global/routes/licenceRoutes").getRouter())
+app.use(require("./global/routes/planRoutes").getRouter())
+app.use(require("./global/routes/periodRoutes.js").getRouter())
+app.use(require("./global/routes/meetRoutes.js").getRouter())
+app.use(require("./global/routes/scholarity/scholarityConfigRoutes.js").getRouter())
+app.use(require("./global/routes/studyMaterialRoutes.js").getRouter())
+app.use(require("./global/routes/demandeDocumentRoutes.js").getRouter())
+app.use(require("./global/routes/demandeEventRoutes.js").getRouter())
+app.use(require("./global/routes/KpiCompanyRoutes.js").getRouter())
+app.use(require("./global/routes/financierRoutes.js").getRouter())
+app.use(require("./global/routes/kpiRoutes.js").getRouter())
+app.use(require("./global/routes/CommercialCompany/tacheRoutes.js").getRouter())
+app.use(require("./global/routes/CommercialCompany/gestionProjetRoutes.js").getRouter())
+app.use("/", require("./global/routes/filesRoutes.js").getRouter())
+app.use("/settings", require("./global/routes/settingsRoutes").getRouter())
+app.use("/documents", require("./global/routes/userDocumentRoutes").getRouter())
+app.use("/assignments", require("./global/routes/assignmentRoutes").getRouter())
+app.use("/statistics", require("./global/routes/statisticsRoutes").getRouter())
+app.use("/mobile", require("./global/routes/mobile-routes.js").getRouter())
+app.use("/file-manager", require("./global/routes/fileManagerRoutes").getRouter())
 
-app.use("/file-manager", require("./global/routes/fileManagerRoutes"));
-app.use("/", filesRoutes);
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument)); //------------------- SWAGGER API DOCUMENTAION
-app.use(demandeRoutes); //------------------------------------------------------------------- DEMANDE DOCUMENT ROUTES
-app.use(eventRoutes);//------------------- EVENTS ROUTES
+///---------------- FACULTY ROUTES ----------------///
+app.use("/faculty", require("./faculty/routes/domaineRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/formationRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/filiereRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/parcoursRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/niveauRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/specialityRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/troncRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/departementRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/sousPeriodeRoutes.js").getRouter())
+app.use("/faculty", (require("./faculty/routes/moduleRoutes.js")).getRouter())
+app.use("/faculty", require("./faculty/routes/subjectRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/periodeRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/classeRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/typeSalleRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/blocRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/salleRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/attendanceRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/GestionDesProjet/ProjetFacultyRoutes.js").getRouter())
+app.use("/faculty", require("./faculty/routes/GestionDesProjet/TacheFacultyRoutes.js").getRouter())
+app.use("/faculty/subject-types", require("./faculty/routes/subjectTypeRoutes").getRouter())
+app.use("/faculty/teachings", require("./faculty/routes/teachingRoutes").getRouter())
+app.use("/faculty/timetables", require("./faculty/routes/timetable/timetableRoutes").getRouter())
+app.use("/faculty/sessions", require("./faculty/routes/timetable/sessionRoutes").getRouter())
+app.use("/faculty/plannings", require("./faculty/routes/timetable/planningRoutes").getRouter())
+app.use("/faculty/lesson", require("./faculty/routes/lessonRoutes.js").getRouter())
 
-app.use('/documents', require("./global/routes/userDocumentRoutes"));
-app.use('/assignments', require("./global/routes/assignmentRoutes"));
-app.use("/statistics", require("./global/routes/statisticsRoutes"));
-app.use("/mobile", require("./global/routes/mobile-routes.js"));
+///---------------- TRAINING-CENTER ROUTES ----------------///
+app.use("/training-company", require("./training-center/routes/GestionDesProjet/ProjeCentreFormationRoutes.js").getRouter())
+app.use("/training-company", require("./training-center/routes/GestionDesProjet/TacheCentreFormationRoutes.js").getRouter())
+app.use("/training-company", require("./training-center/routes/subjectRoutes.js").getRouter())
+app.use("/training-company", require("./training-center/routes/classeRoutes.js").getRouter())
+app.use("/training-company", require("./training-center/routes/lessonRoutes.js").getRouter())
+app.use("/training-company", require("./training-center/routes/attendanceRoutes.js").getRouter())
+app.use("/training-company", require("./training-center/routes/quizRoutes.js").getRouter())
+app.use("/training-company", require("./training-center/routes/resultRoutes.js").getRouter())
 
-app.use(kpicompanyRoutes); //-----------------------------------------------------------//
-app.use(tacheRoutes);
-
-app.use(gestionProjetRoutes);//---------------------------------------------------------------- GESTION PROJECTS ROUTES
-
-app.use(financierRoutes); //------------------------------------------------------------------- GESTION FINANCIER ROUTES
-app.use(kpiRoutes); //------------------------------------------------------------------------- KPI ROUTES
+//----------------- SWAGGER API DOCUMENTATION -----------------//
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 const PORT = process.env.PORT;
 
@@ -219,7 +129,7 @@ mongoose
     console.log("connection with database success...");
 
     app.listen(PORT, () =>
-      console.log(`the application is running at port ${PORT}`)
+      console.log(`the application is running at port ${PORT}`),
     );
   })
   .catch((error) => {
