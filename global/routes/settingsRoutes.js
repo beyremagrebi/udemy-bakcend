@@ -1,6 +1,6 @@
-const rm = new (require("../../utils/RouteManager"))()
+const rm = new (require("../../utils/RouteManager"))(false)
 const controller = require("../controllers/settingsController")
 
-rm.get("", controller.getAppSettings)
+rm.get("/app-settings", controller.getAppSettings)
 
 module.exports = rm

@@ -1,8 +1,7 @@
-exports.errorHandler = async (req, res, next) => {
-  try {
-    await next();
-  } catch (error) {
-    console.log(error);
-    res.status(500).json("Internal server error");
-  }
-};
+exports.errorHandler = (fn) => (req, res, next) => {
+  Promise.resolve(fn(req, res, next))
+    .catch((err) => {
+      console.error(err);
+      res.status(500).json({ message: "Something went wrong !" });
+    });
+}

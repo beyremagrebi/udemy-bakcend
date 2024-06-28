@@ -1,42 +1,46 @@
-require("dotenv").config();
-const swaggerUi = require("swagger-ui-express");
+require("dotenv").config()
+const swaggerUi = require("swagger-ui-express")
 
-const express = require("express");
-const morgan = require("morgan");
+const express = require("express")
+const morgan = require("morgan")
 
-const mongoose = require("mongoose");
-const swaggerDocument = require("./swagger.json");
-const app = express();
+const cronJobs = require("./utils/CronJobs")
+const mongoose = require("mongoose")
+const swaggerDocument = require("./swagger.json")
+const app = express()
+
+// Start the cron jobs
+cronJobs.scheduleCron()
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
-app.use(express.json({ limit: "Infinity" }));
-app.use(express.urlencoded({ limit: "Infinity", extended: true }));
-app.use(morgan("dev"));
+app.use(express.json({ limit: "Infinity" }))
+app.use(express.urlencoded({ limit: "Infinity", extended: true }))
+app.use(morgan("dev"))
 
 //---------------------------------------------------------------------------------------------------- CORS
 app.use((req, res, next) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Origin", "*")
   res.setHeader(
     "Access-Control-Allow-Headers",
     "Origin, X-Requested-With, Content-Type, Accept, Authorization",
-  );
+  )
   res.setHeader(
     "Access-Control-Allow-Methods",
     "GET, POST, PUT, PATCH, DELETE",
-  );
-  next();
-});
+  )
+  next()
+})
 
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
-app.use("/", express.static(process.env.UPLOADS_FOLDER));
-app.use("/", express.static("public/static/img"));
+app.use("/", express.static(process.env.UPLOADS_FOLDER))
+app.use("/", express.static("public/static/img"))
 
 app.use("/world-countries-and-cities", (req, res) => {
-  res.status(200).json(require("./utils/world-countries-and-cities.json"));
-});
+  res.status(200).json(require("./utils/world-countries-and-cities.json"))
+})
 app.use("/common-currency", (req, res) => {
-  res.status(200).json(require("./utils/Common-Currency.json"));
-});
+  res.status(200).json(require("./utils/Common-Currency.json"))
+})
 
 ///---------------- GLOBAL ROUTES ----------------///
 app.use(require("./global/routes/enterpriseRoutes.js").getRouter())
@@ -73,12 +77,11 @@ app.use(require("./global/routes/financierRoutes.js").getRouter())
 app.use(require("./global/routes/kpiRoutes.js").getRouter())
 app.use(require("./global/routes/CommercialCompany/tacheRoutes.js").getRouter())
 app.use(require("./global/routes/CommercialCompany/gestionProjetRoutes.js").getRouter())
+app.use(require("./global/routes/settingsRoutes").getRouter())
 app.use("/", require("./global/routes/filesRoutes.js").getRouter())
-app.use("/settings", require("./global/routes/settingsRoutes").getRouter())
 app.use("/documents", require("./global/routes/userDocumentRoutes").getRouter())
 app.use("/assignments", require("./global/routes/assignmentRoutes").getRouter())
 app.use("/statistics", require("./global/routes/statisticsRoutes").getRouter())
-app.use("/mobile", require("./global/routes/mobile-routes.js").getRouter())
 app.use("/file-manager", require("./global/routes/fileManagerRoutes").getRouter())
 
 ///---------------- FACULTY ROUTES ----------------///
@@ -119,24 +122,24 @@ app.use("/training-company", require("./training-center/routes/quizRoutes.js").g
 app.use("/training-company", require("./training-center/routes/resultRoutes.js").getRouter())
 
 //----------------- SWAGGER API DOCUMENTATION -----------------//
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument))
 
-const PORT = process.env.PORT;
+const PORT = process.env.PORT
 
 mongoose
   .connect(process.env.DATA_BASE_URL)
   .then(() => {
-    console.log("connection with database success...");
+    console.log("connection with database success...")
 
     app.listen(PORT, () =>
       console.log(`the application is running at port ${PORT}`),
-    );
+    )
   })
   .catch((error) => {
-    console.log(error["message"]);
-  });
+    console.log(error["message"])
+  })
 
 // Handle 404 errors
 app.use((req, res) => {
-  res.status(404).json({ message: "Route not found" });
-});
+  res.status(404).json({ message: "Route not found" })
+})
