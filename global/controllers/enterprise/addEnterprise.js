@@ -264,10 +264,10 @@ module.exports = async (req, res) => {
             currency: 'DT',
             purshes: [
                 {
-                    quantity: 8,
-                    unitPriceHT: 322323,
+                    quantity: 1,
+                    unitPriceHT: -8331997978.32,
                     tva: 0,
-                    discount: 323223,
+                    discount: 0 ,
                     description: '',
                     applyTva: true,
                     totalHT: -8331997978.32,

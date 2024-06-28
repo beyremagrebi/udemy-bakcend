@@ -1,5 +1,7 @@
 const User = require("../../../global/models/User");
 const Classe = require("../../models/Classe");
+const { CenterFormationConfig } = require('../../../global/models/ScholarityConfig');
+
 module.exports = {
   /**
    * This method adds classes to the system.
@@ -9,7 +11,7 @@ module.exports = {
    * @returns 
    */
   async addClasse(req, res) {
-
+   
     const classe = req.body; // Extracting classes data from the request body
     try {
       const user = req.user; // Extracting the user from the request object
@@ -23,6 +25,11 @@ module.exports = {
 
       if (existingClasseName.has(classe.name.toLowerCase())) return res.status(400).json({ message: `Le nom de la classe "${classe.name}" existe déjà, merci de saisir un autre nom !` });
 
+      const scholarityConfigId = req.query.scholarityConfigId;
+      if (!scholarityConfigId) {
+        return res.status(400).json({ message: 'scholarityConfigId is required' });
+      }
+
       // Creating a new instance of Classe
       const newClasse = new Classe({
         name: classe.name,
@@ -32,10 +39,14 @@ module.exports = {
         subjects_instructors: classe.subjects_instructors && classe.subjects_instructors.length > 0 ? classe.subjects_instructors : [],
         // instructors: classe.instructors && classe.instructors.length > 0 ? classe.instructors : [],
         // subjects: classe.subjects && classe.subjects.length > 0 ? classe.subjects : []
+        scholarityConfigId,
       });
 
       // Inserting the classes into the database
       const savedClasse = await newClasse.save();
+      const config = await CenterFormationConfig.findById(scholarityConfigId);
+      config.classes.push(savedClasse._id);
+      await config.save();
 
       // Updating the students with the new class information
       let students = [];
