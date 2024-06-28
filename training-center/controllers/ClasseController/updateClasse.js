@@ -97,6 +97,10 @@ module.exports = {
             student.classes = student.classes.filter(classId => classId.toString() !== id);
             await student.save();
             classe.students.pull(student._id);
+            // Remove student from blockedStudents in each subject
+            classe.subjects_instructors.forEach(subjectInstructor => {
+              subjectInstructor.blockedStudents.pull(student._id);
+            });
             await classe.save();
           }
         }

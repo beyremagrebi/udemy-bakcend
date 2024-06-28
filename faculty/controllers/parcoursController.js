@@ -467,7 +467,24 @@ module.exports = {
         console.log(error);
         res.status(500).json({ message: "Internal Server Error" });
     }
-}
+},
+  async getClassesByParcour(req, res) {
+    const { parcoursId } = req.params;
+    try {
+      // Find the parcours by ID and populate the classes
+      const parcours = await Parcours.findById(parcoursId).populate('classes');
 
+      // If parcours is not found, return a 404 response
+      if (!parcours) {
+        return res.status(404).json({ message: "Parcours not found" });
+      }
+
+      // Return the classes associated with the parcours
+      res.status(200).json(parcours.classes);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  }
 
 };
