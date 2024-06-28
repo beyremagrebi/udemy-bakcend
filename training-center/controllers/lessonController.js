@@ -160,7 +160,6 @@ exports.createLesson = async (req, res) => {
         const {id} = req.params;
         const user = req.user;
         const lesson = req.body;
-        const {subjectId, instructorId, classeId} = req.body;
 
         try {
             // Ensuring the user is an admin
@@ -177,11 +176,8 @@ exports.createLesson = async (req, res) => {
             else if (oldLesson.title !== lesson.title) {
 
                 // Retrieving existing lesson titles for the given subject,intructor and class
-                const existingLessonName = new Set((await Lesson.find({
-                    subjectId,
-                    instructorId,
-                    classeId
-                })).map((lsn) => lsn.title.toLowerCase()));
+                const existingLessonName = new Set((await Lesson.findById(lesson._id,))
+                  .map((lsn) => lsn.title.toLowerCase()));
 
                 if (existingLessonName.has(lesson.title.toLowerCase())) {
                     return res.status(400).json({
