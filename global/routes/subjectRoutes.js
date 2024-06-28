@@ -1,5 +1,4 @@
-const express = require("express");
-const router = express.Router();
+const rm = new (require("../../utils/RouteManager"))()
 
 const {
   addinstructorsToSubject,
@@ -9,52 +8,38 @@ const {
   updateSubject,
   getUsersSubjects,
   getSubjectsWithPagination,
-  updateSubjectSemester
-} = require("../controllers/resource-management/subject/index");
-const verifyToken = require("../../middlewares/guardAuth.js");
-const { createSubjectss } = require("../controllers/resource-management/subject/addSubject");
-const { getAllSubjects } = require("../controllers/resource-management/subject/getSubject");
+  updateSubjectSemester,
+} = require("../controllers/resource-management/subject/index")
+
+const { createSubjectss } = require("../controllers/resource-management/subject/addSubject")
+const { getAllSubjects } = require("../controllers/resource-management/subject/getSubject")
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
-router.post("/add-subjects", verifyToken, createSubjectss);
+rm.post("/add-subjects", createSubjectss)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-subjects
-router.get("/get-all-subjects", verifyToken, getAllSubjects);
+rm.get("/get-all-subjects", getAllSubjects)
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-subject
-// router.post("/add-subjects/:moduleId", verifyToken, addSubjects);
+// rm.post("/add-subjects/:moduleId", addSubjects);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-subject-by-id/:subjectId
-router.get("/get-subject-by-id/:subjectId", verifyToken, getSubjectById);
+rm.get("/get-subject-by-id/:subjectId", getSubjectById)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-subjects/:enterpriseId
-router.get(
-  "/get-facility-subjects/:facilityId",
-  verifyToken,
-  getFacilitySubjects
-);
-router.get(
-  "/get-subjects-with-pagination/:facilityId",
-  verifyToken,
-  getSubjectsWithPagination
-);
+rm.get("/get-facility-subjects/:facilityId", getFacilitySubjects)
+rm.get("/get-subjects-with-pagination/:facilityId", getSubjectsWithPagination)
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-subject/:subjectId
-router.patch("/update-subject/:code", verifyToken, updateSubject);
-router.patch("/update-subject-semester/:code",verifyToken,updateSubjectSemester);
+rm.patch("/update-subject/:code", updateSubject)
+rm.patch("/update-subject-semester/:code", updateSubjectSemester)
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/add-instructors-to-subject/:subjectId
-router.patch(
-  "/add-instructors-to-subject/:subjectId",
-  verifyToken,
-  addinstructorsToSubject
-);
+rm.patch("/add-instructors-to-subject/:subjectId", addinstructorsToSubject)
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-subject/:subjectId
-router.delete("/delete-subject/:code", verifyToken, deleteSubjectById);
-
-
+rm.delete("/delete-subject/:code", deleteSubjectById)
 
 //---------------
-router.get("/get-users-subjects/:facilityId",verifyToken,getUsersSubjects)
+rm.get("/get-users-subjects/:facilityId", getUsersSubjects)
 
-module.exports = router;
+module.exports = rm

@@ -1,19 +1,24 @@
-const router = require('express').Router();
+const rm = new (require("../../utils/RouteManager"))()
 
-const { createDomaine,getAllDomain,getDomainByCode,checkDomaineReferences,deleteDomaine,deleteDomaineReferences,updateDomain } = require('../controllers/resource-management/domaine');
+const {
+  createDomaine,
+  getAllDomain,
+  getDomainByCode,
+  checkDomaineReferences,
+  deleteDomaine,
+  deleteDomaineReferences,
+  updateDomain,
+} = require("../controllers/resource-management/domaine")
 
-const verifyToken = require('../../middlewares/guardAuth');
 
+rm.post("/create-domaine", createDomaine)
+rm.get("/all-domaines/:facilityId", getAllDomain)
+rm.get("/domaine/:code", getDomainByCode)
 
-router.post("/create-domaine",verifyToken,createDomaine);
-router.get("/all-domaines/:facilityId",verifyToken,getAllDomain);
-router.get("/domaine/:code",verifyToken,getDomainByCode);
+rm.patch("/update-domaine/:code", updateDomain)
 
-router.patch("/update-domaine/:code",verifyToken,updateDomain);
+rm.delete("/delete-domaine/:code", deleteDomaine)
+rm.post("/check-domaine-references/:code", checkDomaineReferences)
+rm.patch("/delete-domaine-references/:code", deleteDomaineReferences)
 
-
-router.delete("/delete-domaine/:code",verifyToken,deleteDomaine);
-router.post("/check-domaine-references/:code",verifyToken,checkDomaineReferences);
-router.patch("/delete-domaine-references/:code",verifyToken,deleteDomaineReferences);
-
-module.exports = router;
+module.exports = rm

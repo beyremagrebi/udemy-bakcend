@@ -1,13 +1,19 @@
-const router = require('express').Router();
-const { CreateSpecialities, getAllSpecialities, getSpecialitiesByDepartement, getOneSpeciality, deleteSpeciality, updateSpeciality } = require("../controllers/specialityController");
+const rm = new (require("../../utils/RouteManager"))()
 
-const verifyToken = require('../../middlewares/guardAuth');
+const {
+  CreateSpecialities,
+  getAllSpecialities,
+  getSpecialitiesByDepartement,
+  getOneSpeciality,
+  deleteSpeciality,
+  updateSpeciality,
+} = require("../controllers/specialityController")
 
+rm.post("/create-speciality", CreateSpecialities)
+rm.get("/all-specialities/:scholarityConfigId", getAllSpecialities)
+rm.get("/get-one-speciality/:specialityId", getOneSpeciality)
+rm.get("/get-specialities-by-departement/:departementId", getSpecialitiesByDepartement)
+rm.patch("/update-speciality/:id", updateSpeciality)
+rm.delete("/delete-speciality/:id", deleteSpeciality)
 
-router.post("/create-speciality", verifyToken, CreateSpecialities);
-router.get("/all-specialities/:scholarityConfigId", verifyToken, getAllSpecialities);
-router.get("/get-one-speciality/:specialityId", verifyToken, getOneSpeciality);
-router.get("/get-specialities-by-departement/:departementId", verifyToken, getSpecialitiesByDepartement);
-router.patch("/update-speciality/:id", verifyToken, updateSpeciality);
-router.delete("/delete-speciality/:id", verifyToken, deleteSpeciality);
-module.exports = router;
+module.exports = rm

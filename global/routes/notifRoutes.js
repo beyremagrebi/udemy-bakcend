@@ -1,10 +1,17 @@
-const route = require('express').Router()
-const { createNotification, getAllNotification, updateNotification, createMultipleNotifications, createNotificationWithClasse } = require('../controllers/notifController');
-const verifyToken = require('../../middlewares/guardAuth');
+const rm = new (require("../../utils/RouteManager"))()
 
-route.post('/save-notif', createNotification);
-route.post('/save-multiple-notif', createMultipleNotifications);
-route.post('/save-notif-with-classe', createNotificationWithClasse);
-route.get('/get-all-notif', verifyToken, getAllNotification);
-route.patch("/update-notif/:notifId", verifyToken, updateNotification);
-module.exports = route;
+const {
+  createNotification,
+  getAllNotification,
+  updateNotification,
+  createMultipleNotifications,
+  createNotificationWithClasse,
+} = require("../controllers/notifController")
+
+rm.post("/save-notif", createNotification)
+rm.post("/save-multiple-notif", createMultipleNotifications)
+rm.post("/save-notif-with-classe", createNotificationWithClasse)
+rm.get("/get-all-notif", getAllNotification)
+rm.patch("/update-notif/:notifId", updateNotification)
+
+module.exports = rm

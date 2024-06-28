@@ -1,9 +1,8 @@
-const express = require('express');
-const { getEnterpriseSizes, getFileSize } = require('../controllers/fileController');
-const route = express.Router();
+const rm = new (require("../../utils/RouteManager"))()
 
+const { getEnterpriseSizes, getFileSize } = require("../controllers/fileController")
 
-route.get("/get-files-size-enterprise/:id", getEnterpriseSizes);
-route.get("/get-file-size/:fileName", getFileSize);
+rm.get("/get-files-size-enterprise/:id", getEnterpriseSizes)
+rm.get("/get-file-size/:fileName", getFileSize)
 
-module.exports = route;
+module.exports = rm

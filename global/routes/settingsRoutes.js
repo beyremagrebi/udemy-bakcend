@@ -1,8 +1,6 @@
-const express = require('express');
-const router = express.Router();
-const controller = require('../controllers/settingsController');
-const {handler} = require("../../utils/ErrorHandler");
+const rm = new (require("../../utils/RouteManager"))()
+const controller = require("../controllers/settingsController")
 
-router.get("", handler(controller.getAppSettings))
+rm.get("", controller.getAppSettings)
 
-module.exports = router;
+module.exports = rm

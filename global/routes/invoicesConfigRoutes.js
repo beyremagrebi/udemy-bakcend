@@ -1,15 +1,13 @@
-const router = require('express').Router();
+const rm = new (require("../../utils/RouteManager"))()
 
-const { getInvoicesConfigById } = require('../controllers/invoices-config/getInvoicesConfigById');
-const { updateInvoicesConfig } = require('../controllers/invoices-config/updateInvoicesConfig');
-
-const verifyToken = require("../../middlewares/guardAuth.js");
+const { getInvoicesConfigById } = require("../controllers/invoices-config/getInvoicesConfigById")
+const { updateInvoicesConfig } = require("../controllers/invoices-config/updateInvoicesConfig")
 
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-invoices-config?invoicesConfigId=<value>&enterpriseId=<value>
-router.get('/get-invoices-config', verifyToken, getInvoicesConfigById);
+rm.get("/get-invoices-config", getInvoicesConfigById)
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-invoices-config/:invoicesConfigId
-router.patch('/update-invoices-config/:invoicesConfigId', verifyToken, updateInvoicesConfig);
+rm.patch("/update-invoices-config/:invoicesConfigId", updateInvoicesConfig)
 
-module.exports = router;
+module.exports = rm

@@ -1,6 +1,4 @@
 const User = require("../../models/User");
-const catchAsyncError = require("../../../middlewares/catchAsyncError");
-
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user/:id
 /**
@@ -17,7 +15,7 @@ const catchAsyncError = require("../../../middlewares/catchAsyncError");
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.getOneUser = catchAsyncError(async (req, res) => {
+exports.getOneUser = async (req, res) => {
 
   // Get user ID from request parameters
   const userId = req.params.id;
@@ -78,5 +76,4 @@ exports.getOneUser = catchAsyncError(async (req, res) => {
     // Handle errors
     res.status(500).json({ message: 'Internal Server Error', error: error.message });
   }
-
-});
+};

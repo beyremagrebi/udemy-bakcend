@@ -1,13 +1,20 @@
-const verifyToken = require('../../middlewares/guardAuth');
-const route = require('express').Router();
-const { addPeriod, getAllPeriods, getAllPeriodsByLevel, getOnePeriod, updatePeriod, updatePeriodLevel, deletePeriod } = require("../controllers/resource-management/period/index");
+const rm = new (require("../../utils/RouteManager"))()
+const {
+  addPeriod,
+  getAllPeriods,
+  getAllPeriodsByLevel,
+  getOnePeriod,
+  updatePeriod,
+  updatePeriodLevel,
+  deletePeriod,
+} = require("../controllers/resource-management/period/index")
 
-route.post("/add-period", verifyToken, addPeriod);
-route.get("/get-all-periods/:facilityId", getAllPeriods);
-route.get("/one-periode/:code", verifyToken, getOnePeriod);
-route.get("/all-periods-by-level/:levelCode", getAllPeriodsByLevel);
-route.patch("/update-period/:code", updatePeriod);
-route.patch("/update-period-level/:code", updatePeriodLevel);
-route.delete("/delete-period/:code", deletePeriod);
+rm.post("/add-period", addPeriod)
+rm.get("/get-all-periods/:facilityId", getAllPeriods)
+rm.get("/one-periode/:code", getOnePeriod)
+rm.get("/all-periods-by-level/:levelCode", getAllPeriodsByLevel)
+rm.patch("/update-period/:code", updatePeriod)
+rm.patch("/update-period-level/:code", updatePeriodLevel)
+rm.delete("/delete-period/:code", deletePeriod)
 
-module.exports = route;
+module.exports = rm

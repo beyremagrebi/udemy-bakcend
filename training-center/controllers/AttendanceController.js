@@ -7,6 +7,7 @@ module.exports = {
     const { classeId, subjectId, sessionDate, startDate, endDate, students } = req.body;
     try {
       const user = req.user;
+
       if (!user) {
         return res.status(400).json({ message: 'Unauthorized action' });
       }
