@@ -7,6 +7,7 @@ const morgan = require("morgan")
 const cronJobs = require("./utils/CronJobs")
 const mongoose = require("mongoose")
 const swaggerDocument = require("./swagger.json")
+const fs = require("node:fs")
 const app = express()
 
 // Start the cron jobs
@@ -30,6 +31,13 @@ app.use((req, res, next) => {
   )
   next()
 })
+
+// Middleware to log requests into a file
+app.use((req, res, next) => {
+  const log = `${req.method} ${req.originalUrl} ${new Date().toISOString()}\n`;
+  fs.appendFileSync("requests.log", log);
+  next();
+});
 
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
 app.use("/", express.static(process.env.UPLOADS_FOLDER))
