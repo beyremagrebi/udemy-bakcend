@@ -34,7 +34,10 @@ const createDevis = async (req, res) => {
     const leadingZeros = (invoicesConfig.numbering.minCmpDigits - number.length) > 0 ? (invoicesConfig.numbering.minCmpDigits - number.length) : 0;
     numeration = 'D' + String(currentYear).slice(-2) + '0'.repeat(leadingZeros) + number;
 
-    const image = { path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl), name: enterprise.logoUrl };
+    const image = { 
+      path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`,'images', enterprise.logoUrl),
+      name: enterprise.logoUrl 
+    };
 
     const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
 
@@ -78,12 +81,12 @@ const createDevis = async (req, res) => {
     await invoicesConfig.save();
 
     // wait some time until the pdf file is generated and send it... ( maybe 1000 ms ok, you can increase it )
-    setTimeout(async () => {
-      await devis.sendEmail(devisPdfPath, undefined, 'Devis');
-      res.status(201).json(result);
-    }, 1000);
+    // setTimeout(async () => {
+    //   await devis.sendEmail(devisPdfPath, undefined, 'Devis');
+    //   res.status(201).json(result);
+    // }, 1000);
 
-
+    res.status(200).json(result);
   } catch (error) {
     // clean up work
     console.log(error.message);
