@@ -5,12 +5,18 @@ const createDevis = require("../controllers/invoices/createDevis")
 const { getFactureById, getFacturesByEnterpriseId } = require("../controllers/invoices/getFacture")
 const { getDevisById, getDevisByEnterpriseId } = require("../controllers/invoices/getDevis")
 const { preInscToInsc } = require("../controllers/invoices/preInscToInsc.js")
+const { marquerCommePayer, marquerCommeAnnuler } = require("../controllers/invoices/marquerFacture")
 
 // POST /api/create-facture?type=<facture|insc|pre-insc>
 rm.post("/create-facture", createFacture)
 
 // GET /api/get-facture-by-id/:id?type=<inscription|facture>&resType=<pdf|json>
 rm.get("/get-facture-by-id/:id", getFactureById)
+
+rm.put("/marquer-facture-comme-payer-by-id/:id", marquerCommePayer)
+
+rm.put("/marquer-facture-comme-paiement-annuler-by-id/:id", marquerCommeAnnuler)
+
 
 // GET /api/get-facture-by-enterprise-id/:id?type=<facture|insc|pre-insc>
 rm.get("/get-facture-by-enterprise-id/:id", getFacturesByEnterpriseId)
