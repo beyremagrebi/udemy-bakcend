@@ -1,30 +1,42 @@
-const mongoose = require("mongoose");
+const mongoose = require("mongoose")
 
 const lessonSchema = mongoose.Schema({
-  title: {
-    type: String,
-    required: true,
+    title: {
+      type: String,
+      required: true,
+    },
+    description: {
+      type: String,
+    },
+    studyMaterials: [
+      {
+        fileName: {
+          type: String,
+        },
+        originalFileName: {
+          type: String,
+        },
+      },
+    ],
+    subjectId: { type: mongoose.Types.ObjectId, ref: "SubjectCenter" },
+    instructorId: { type: mongoose.Types.ObjectId, ref: "User" },
+    classeId: { type: mongoose.Types.ObjectId, ref: "ClasseCenter" },
+    meetCode: {
+      type: String,
+    },
+    isLocked: {
+      type: Boolean,
+      default: true,
+    },
   },
-  description: {
-    type: String,
-  },
-  studyMaterials: [{type: String}],
-  subjectId: { type: mongoose.Types.ObjectId, ref: "SubjectCenter" },
-  instructorId: { type: mongoose.Types.ObjectId, ref: "User" },
-  classeId: { type: mongoose.Types.ObjectId, ref: "ClasseCenter" },
-  meetCode: {
-    type: String,
-  },
-  isLocked: {
-    type: Boolean,
-    default: true,
-  },
-},
-{timestamps:true},);
+  { timestamps: true },
+)
+
 const Lesson = mongoose.model(
   "LessonTC",
   lessonSchema,
   "LessonTCs",
-  { strict: false }
-);
-module.exports = Lesson;
+  { strict: false },
+)
+
+module.exports = Lesson
