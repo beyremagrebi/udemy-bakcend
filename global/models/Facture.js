@@ -3,7 +3,7 @@ const Schema = mongoose.Schema;
 
 const factureSchema = new Schema({
 
-  numeration:{ type: String },
+  numeration:{ type: String }, 
   purshes: [
     {
       _id: false,

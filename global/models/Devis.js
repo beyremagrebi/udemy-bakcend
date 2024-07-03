@@ -4,7 +4,7 @@ const mongoose = require("mongoose");
 const devisSchema = new mongoose.Schema({
   // numeration: String,
   numeration:{ type: String },
-  etat:{ type: String, enum:["Signé", "Refusé"] },
+  etat:{ type: String },
   purshes: [
     {
       _id: false,

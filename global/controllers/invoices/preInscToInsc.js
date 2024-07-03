@@ -32,6 +32,7 @@ const preInscToInsc = async (req, res, next) => {
     // delete the old pdf of the pre-inscription and generate a new one for the newlly added inscription
     const {
       numeration,
+      etat,
       purshes,
       currency,
       transmitter,
@@ -56,6 +57,7 @@ const preInscToInsc = async (req, res, next) => {
 
     const newInscription = new Facture({
       numeration,
+      etat,
       purshes,
       theme,
       currency,

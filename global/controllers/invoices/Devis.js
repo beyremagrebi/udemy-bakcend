@@ -9,8 +9,8 @@ const { sendEmail } = require('../../../utils/email-sender');
 
 class Devis extends Invoice {
   
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, showSignBlock, allowedTVAs}) {
-    super({numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs});
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, showSignBlock, allowedTVAs, etat}) {
+    super({numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs, etat});
     this.showSignBlock = showSignBlock;
     this.doc = new PDFDocument({ margins: {top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true});
   }
@@ -249,6 +249,7 @@ class Devis extends Invoice {
 
     const devis = new DevisModel({
       numeration: this.numeration,
+      etat: this.etat,
       purshes: this.purshes,
       currency: this.currency,
       transmitter: this.transmitter,
