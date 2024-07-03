@@ -95,4 +95,4 @@ const factureSchema = new Schema({
   enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }
 }, { timestamps: true });
 
-module.exports = mongoose.model("Facture", factureSchema, "factures", { strict: false });
+module.exports = mongoose.model("Facture", factureSchema, "factures", { strict: false }); 

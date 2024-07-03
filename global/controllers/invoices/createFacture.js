@@ -14,7 +14,7 @@ const createFacture = async (req, res) => {
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   let numeration;
   try {
-    
+      
     const enterprise = await Enterprise.findById(enterpriseId);
     const invoicesConfig = await InvoicesConfig.findById(enterprise.invoicesConfigId);
 

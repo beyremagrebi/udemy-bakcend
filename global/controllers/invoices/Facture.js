@@ -4,6 +4,7 @@ const PDFDocument = require('pdfkit-table'); // https://www.npmjs.com/package/pd
 const FactureModel = require('../../models/Facture');
 const Inscription = require('../../models/Inscription');
 const Invoice = require('./Invoice');
+const { type } = require('os');
 
 class Facture extends Invoice {
 
@@ -222,7 +223,7 @@ class Facture extends Invoice {
 
   addTransmitterDetails() {
     this.doc.moveDown();
-    this.doc.fillColor(this.theme.color).text('Émetteur');
+    this.doc.fillColor(this.theme.color).fontSize(14).text('Émetteur');
     this.doc.moveDown();
     this.doc.fontSize(10).fillColor('#757575').text('Société :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.name);
     if (this.transmitter.contact) {
@@ -276,24 +277,30 @@ class Facture extends Invoice {
 }
 
 
-  prepareTableHeaders(totalWidth, showReducCol) {
-    const headers = [
-      { label: 'Type', width: totalWidth * 0.14, headerColor: this.theme.color },
-      { label: 'Description', width: totalWidth * 0.28, headerColor: this.theme.color },
-      { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color },
-    ];
-    if (this.applayTVA) {
-      headers.push({ label: 'TVA', width: totalWidth * 0.06, headerColor: this.theme.color });
-    }
-    if (showReducCol) {
-      headers.push({ label: 'Réduction', width: totalWidth * 0.14, headerColor: this.theme.color });
-    }
-    headers.push({ label: 'Total HT', width: totalWidth * 0.14, headerColor: this.theme.color });
-      
-    return headers;
+prepareTableHeaders(totalWidth, showReducCol) {
+  let headers = [];
 
-    
-  }
+  const hasInscriptionType = this.purshes.some(purchase => purchase.type === 'Inscription');
+
+
+      headers = [
+          !hasInscriptionType ? { label: 'Type', width: totalWidth * 0.14, headerColor: this.theme.color }:{ label: 'Tranche', width: totalWidth * 0.14, headerColor: this.theme.color },
+        
+          { label: 'Description', width: totalWidth * 0.28, headerColor: this.theme.color },
+          { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color }
+      ];
+      if (this.applayTVA) {
+          headers.push({ label: 'TVA', width: totalWidth * 0.06, headerColor: this.theme.color });
+      }
+      if (showReducCol) {
+          headers.push({ label: 'Réduction', width: totalWidth * 0.14, headerColor: this.theme.color });
+      }
+      headers.push({ label: 'Total HT', width: totalWidth * 0.14, headerColor: this.theme.color });
+
+
+  return headers;
+}
+
 
   prepareTableRows(showReducCol) {
     return this.purshes.map(purshe => {
@@ -323,7 +330,6 @@ class Facture extends Invoice {
   
        
         this.doc.moveDown();
-        //to fix condition Margin left (fadetdtny)  
     });
   }
   
@@ -333,7 +339,7 @@ class Facture extends Invoice {
     const ribExisting = this.rib && this.rib.iban && this.rib.bic && this.rib.titulaire;
     this.doc.moveDown();
 
-    this.doc.fillColor(this.theme.color).fontSize(15).text(('Conditions'),25) ;
+    this.doc.fillColor(this.theme.color).fontSize(15).text(('Conditions'),25,297.64) ;
 
     this.doc.text((ribExisting ? 'RIB' : ''), 297.64);
  
