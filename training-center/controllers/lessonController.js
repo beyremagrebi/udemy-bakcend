@@ -296,11 +296,16 @@ exports.createLesson = async (req, res) => {
           (e) => e._doc.fileName === fileName,
         )
 
-        if (studyMaterial && studyMaterial[0]._id) {
+        if (studyMaterial && studyMaterial[0] && studyMaterial[0]._id) {
           // Remove the study material from the lesson
           lessonToUpdate.studyMaterials.pull(studyMaterial[0]._id)
 
-          deleteFile(await FileManager.getEnterprisePath(req.user) + `/lesson/${fileName}`)
+          deleteFile(
+            await FileManager.getEnterprisePath(req.user) +
+            `/lesson/${fileName}`,
+          )
+        } else {
+          return res.status(200).json({ message: "File not found" })
         }
       }
 
