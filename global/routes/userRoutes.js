@@ -34,7 +34,6 @@ const {
   getUsers,
   getUsersByRole,
   getOneUser,
-  resetPasswordVerification,
   getStudentsWithoutClasse,
   getStudentsByResponsableId,
   getUsersByClasseId,
@@ -118,7 +117,6 @@ rm.patch(
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 rm.put("/password/:id", updateUserPassword)
 
-rm.put("/create-password/:activation_Token", resetPasswordVerification)
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
 rm.delete("/facilities/:facilityId/users/:userId", deleteUser) //changed

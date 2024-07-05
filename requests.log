@@ -2956,3 +2956,11 @@ OPTIONS /refresh-token 2024-07-05T09:16:26.029Z
 GET /refresh-token 2024-07-05T09:16:26.033Z
 OPTIONS /get-files-size-enterprise/666e349c0486e3788c54c1d7 2024-07-05T09:16:27.068Z
 GET /get-files-size-enterprise/666e349c0486e3788c54c1d7 2024-07-05T09:16:27.083Z
+OPTIONS /refresh-token 2024-07-05T15:01:52.383Z
+GET /refresh-token 2024-07-05T15:01:52.456Z
+GET /refresh-token 2024-07-05T15:01:52.749Z
+OPTIONS /get-all-notif 2024-07-05T15:01:53.265Z
+GET /get-all-notif 2024-07-05T15:01:53.275Z
+GET /get-all-notif 2024-07-05T15:01:53.299Z
+GET /default-avatar-icon.jpg 2024-07-05T15:01:53.342Z
+GET /default-avatar-icon.jpg 2024-07-05T15:01:53.393Z
