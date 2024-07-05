@@ -6,13 +6,11 @@ const { getFactureById, getFacturesByEnterpriseId } = require("../controllers/in
 const { getDevisById, getDevisByEnterpriseId } = require("../controllers/invoices/getDevis")
 const { preInscToInsc } = require("../controllers/invoices/preInscToInsc.js")
 const { marquerCommePayer, marquerCommeAnnuler } = require("../controllers/invoices/marquerFacture")
-<<<<<<< Updated upstream
-const { UpdateFacture } = require("../controllers/invoices/UpdateFacture.js")
+// const { UpdateFacture } = require("../controllers/invoices/UpdateFacture.js")
 const { verifyToken } = require("../../middlewares/verifyToken.js")
-=======
 const { marquerDevisCommeSignee, marquerDevisCommeRefusee } = require("../controllers/invoices/marquerDevis")
 const { marquerPreInscriptionCommeSignee, marquerPreInscriptionCommeRefusee } = require("../controllers/invoices/marquerPreInscription")
->>>>>>> Stashed changes
+const  updateFacture  = require("../controllers/invoices/updateFacture")
 
 // POST /api/create-facture?type=<facture|insc|pre-insc>
 rm.post("/create-facture",verifyToken, createFacture)
@@ -21,15 +19,10 @@ rm.post("/create-facture",verifyToken, createFacture)
 
 // GET /api/get-facture-by-id/:id?type=<inscription|facture>&resType=<pdf|json>
 rm.get("/get-facture-by-id/:id", verifyToken,getFactureById)
-rm.get ("/Modifier-Facture/:id",UpdateFacture)
-rm.put("/marquer-facture-comme-payer-by-id/:id",verifyToken,marquerCommePayer)
+// rm.get ("/Modifier-Facture/:id",UpdateFacture)
+rm.post("/create-devis",verifyToken, createDevis)
+rm.put ("/update-facture-by-id/:id", verifyToken, updateFacture)
 
-<<<<<<< Updated upstream
-rm.put("/marquer-facture-comme-paiement-annuler-by-id/:id",verifyToken, marquerCommeAnnuler)
-
-
-=======
->>>>>>> Stashed changes
 // GET /api/get-facture-by-enterprise-id/:id?type=<facture|insc|pre-insc>
 rm.get("/get-facture-by-enterprise-id/:id",verifyToken, getFacturesByEnterpriseId)
 
