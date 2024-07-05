@@ -1,8 +1,7 @@
-const express = require("express");
-const router = express.Router();
-const verifyToken = require("../../middlewares/guardAuth.js");
-const { inputValidation } = require("../controllers/cacheController.js");
+const rm = new (require("../../utils/RouteManager"))()
 
-router.post("/validation", verifyToken, inputValidation);
+const { inputValidation } = require("../controllers/cacheController.js")
 
-module.exports = router;
+rm.post("/validation", inputValidation)
+
+module.exports = rm

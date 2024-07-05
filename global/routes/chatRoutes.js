@@ -1,27 +1,26 @@
-const route = require("express").Router();
+const rm = new (require("../../utils/RouteManager"))()
+
 const {
-    createChat,
-    createGroupChat,
-    fetchChats,
-    getUserChats,
-    addToGroup,
-    removeUserFromGroup,
-    renameGroupe,
-} = require("../controllers/chatController");
-const verifyToken = require("../../middlewares/guardAuth.js");
+  createChat,
+  createGroupChat,
+  fetchChats,
+  addToGroup,
+  removeUserFromGroup,
+  renameGroupe,
+} = require("../controllers/chatController")
 
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-chat
-route.post("/create-chat", verifyToken, createChat);
-//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-chats/:id
-route.get("/get-chats", verifyToken, fetchChats);
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-group
-route.post("/create-group", createGroupChat);
-//------------------------------------------------------------------------------------------------------------------------------------PUT /api/rename-group/:adminId
-route.put("/rename-group/:adminId", renameGroupe); // Group Chat Admin
-//------------------------------------------------------------------------------------------------------------------------------------PUT /api/add-user/:adminId
-route.put("/add-user/:adminId", addToGroup); // Group Chat Admin
-//------------------------------------------------------------------------------------------------------------------------------------PUT /api/remove-user/:adminId
-route.put("/remove-user/:adminId", removeUserFromGroup); // Group Chat Admin
+// POST /api/create-chat
+rm.post("/create-chat", createChat)
+// GET /api/get-chats/:id
+rm.get("/get-chats", fetchChats)
+// POST /api/create-group
+rm.post("/create-group", createGroupChat)
+// PUT /api/rename-group/:adminId
+rm.put("/rename-group/:adminId", renameGroupe)
+// PUT /api/add-user/:adminId
+rm.put("/add-user/:adminId", addToGroup)
+// PUT /api/remove-user/:adminId
+rm.put("/remove-user/:adminId", removeUserFromGroup)
 
-module.exports = route;
+module.exports = rm

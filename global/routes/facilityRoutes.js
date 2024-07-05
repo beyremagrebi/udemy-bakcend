@@ -1,14 +1,21 @@
-const {addFacility,getFacilities,deleteFacility,getFacility,updateFacility, addFacilities} = require('../controllers/facilityController');
-const verifyToken = require('../../middlewares/guardAuth');
-const route = require('express').Router();
+const {
+  addFacility,
+  getFacilities,
+  deleteFacility,
+  getFacility,
+  updateFacility,
+  addFacilities,
+} = require("../controllers/facilityController")
 
-route.post("/addFacility",verifyToken,addFacility);
-route.post("/addFacilities",addFacilities);
-route.get("/getFacilities/:enterpriseId",getFacilities);
-route.get("/getOneFacility/:facilityId",getFacility);
-route.patch("/updateFacility/:facilityId",updateFacility);
-route.delete("/deleteFacility/:facilityId",deleteFacility);
+const rm = new (require("../../utils/RouteManager"))()
 
-module.exports = route;
+rm.post("/addFacility", addFacility)
+rm.post("/addFacilities", addFacilities)
+rm.get("/getFacilities/:enterpriseId", getFacilities)
+rm.get("/getOneFacility/:facilityId", getFacility)
+rm.patch("/updateFacility/:facilityId", updateFacility)
+rm.delete("/deleteFacility/:facilityId", deleteFacility)
+
+module.exports = rm
 
 

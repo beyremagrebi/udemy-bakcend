@@ -156,6 +156,50 @@ module.exports = {
             res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
         }
     },
+    async getAllClassesPagination(req, res) {
+        const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
+        const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
+      
+        try {
+          // Finding all classes associated with the provided scholarityConfigId and populating related fields with pagination
+          const classes = await Classe.find({ scholarityConfigId })
+            .populate({
+              path: 'parcour',
+              populate: [
+                { path: 'niveau' },
+                {
+                  path: 'speciality',
+                  populate: [{ path: 'departement' }],
+                },
+              ],
+            })
+            .populate({
+              path: 'teachings',
+              populate: [
+                { path: 'instructor' },
+                {
+                  path: 'subjectType',
+                  populate: { path: 'subject' },
+                },
+              ],
+            })
+            .populate('periode students instructors')
+            .skip((page - 1) * limit)
+            .limit(limit);
+      
+          // Get total count for pagination info
+          const totalClasses = await Classe.countDocuments({ scholarityConfigId });
+      
+          res.status(200).json({
+            data: classes,
+            totalPages: Math.ceil(totalClasses / limit),
+            currentPage: page,
+          });
+        } catch (error) {
+          console.error(error); // Logging any errors that occur
+          res.status(500).json({ message: 'Internal Server Error' }); // Sending a generic internal server error response
+        }
+      },
 
     // This method retrieves information about a specific class based on its ID.
     async getOneClasse(req, res) {

@@ -162,6 +162,42 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  async  getAllParcoursPagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination; 
+  
+    try {
+      const parcours = await Parcours.find({ scholarityConfigId })
+        .populate({
+          path: 'speciality',
+          populate: [{ path: 'sousPeriodes', populate: [{ path: 'modules' }] }],
+        })
+        .populate({
+          path: 'tronc',
+          populate: [{ path: 'sousPeriodes', populate: [{ path: 'modules' }] }],
+        })
+        .populate({
+          path: 'modules',
+          populate: [{ path: 'sousPeriode' }],
+        })
+        .populate('niveau')
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalParcours = await Parcours.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: parcours,
+        totalPages: Math.ceil(totalParcours / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: 'Internal Server Error' });
+    }
+  },
+  
   async GetAllParcoursByFiltrage(req, res) {
     const { scholarityConfigId } = req.params;
     try {

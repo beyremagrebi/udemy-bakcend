@@ -1,26 +1,22 @@
-var express = require("express");
-var router = express.Router();
-const demandeDocumentController = require("../controllers/demande/demandeDocumentController");
-const verifyToken = require("../../middlewares/guardAuth.js");
+const rm = new (require("../../utils/RouteManager"))()
 
-router.post(
-  "/create-demande",
-  verifyToken,
-  demandeDocumentController.createDemandeDoc
-);
-router.get("/get-demandes", demandeDocumentController.getDemandesDoc);
-router.get("/get-demande/:id", demandeDocumentController.getDemandeDoc);
-router.get(
+const demandeDocumentController = require("../controllers/demande/demandeDocumentController")
+
+rm.post("/create-demande", demandeDocumentController.createDemandeDoc)
+rm.get("/get-demandes", demandeDocumentController.getDemandesDoc)
+rm.get("/get-demande/:id", demandeDocumentController.getDemandeDoc)
+rm.get(
   "/get-demandes-by-userId/:userId/:facilityId",
-  demandeDocumentController.getDemandesDocByUserIdAdminOuEditor
-);
-router.get(
+  demandeDocumentController.getDemandesDocByUserIdAdminOuEditor,
+)
+rm.get(
   "/get-demandes-student/:userId",
-  demandeDocumentController.getDemandesDocByUserEtudiant
-);
-router.put("/update-demande/:id", demandeDocumentController.updateDemandeDoc);
-router.delete(
+  demandeDocumentController.getDemandesDocByUserEtudiant,
+)
+rm.put("/update-demande/:id", demandeDocumentController.updateDemandeDoc)
+rm.delete(
   "/delete-demande/:id",
-  demandeDocumentController.deleteDemandeDoc
-);
-module.exports = router;
+  demandeDocumentController.deleteDemandeDoc,
+)
+
+module.exports = rm

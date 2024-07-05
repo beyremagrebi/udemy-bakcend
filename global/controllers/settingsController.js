@@ -1,6 +1,15 @@
+const AppVersion = require("../models/mobile/AppVersion")
+
 exports.getAppSettings = async (req, res) => {
-  let a = 1;
+  try {
+    const [latestVersion] = await AppVersion.find().sort({ date: -1 }).limit(1)
+    if (latestVersion) {
+      res.status(200).json(latestVersion)
+    } else {
+      res.status(404).json({ message: "No version found" })
+    }
+  } catch (error) {
+    res.status(500).json({ message: error.message })
+  }
+}
 
-  a.fgjdfmg.mgjhk = 2;
-
-};

@@ -90,6 +90,29 @@ module.exports = {
       res.status(500).json({ message: 'Internal server error' });
     }
   },
+  async  getAllDomainPagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination;
+  
+    try {
+      const domaines = await Domaine.find({ scholarityConfigId })
+        .populate('departements')
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalDomaines = await Domaine.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: domaines,
+        totalPages: Math.ceil(totalDomaines / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
 
   async updateDomain(req, res) {
     const { id } = req.params;

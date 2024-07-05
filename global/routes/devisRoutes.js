@@ -1,19 +1,15 @@
-const express = require("express");
-const router = express.Router();
-const { createDevis, getAllDevis, getUserDevis } = require('../controllers/devisController.js');
-const { upload } = require("../../utils/multer.js");
-const verifyToken = require("../../middlewares/guardAuth.js");
-
-
+const rm = new (require("../../utils/RouteManager"))()
+const { createDevis, getAllDevis, getUserDevis } = require("../controllers/devisController.js")
+const { upload } = require("../../middlewares/multer.js")
 
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/devis/create-devis
-router.post('/devis/create-devis', verifyToken, upload.single("file"), createDevis);
+rm.post("/devis/create-devis", upload.single("file"), createDevis)
 
 //------------------------------------------------------------------------------------------------------------------------------------------GET /api/devis/get-all-devis
-router.get('/devis/get-all-devis', verifyToken, getAllDevis);
+rm.get("/devis/get-all-devis", getAllDevis)
 
 //------------------------------------------------------------------------------------------------------------------------------------------GET /api/devis/get-user-devis/:id
-router.get('/devis/get-user-devis/:id', verifyToken, getUserDevis);
+rm.get("/devis/get-user-devis/:id", getUserDevis)
 
-module.exports = router;
+module.exports = rm

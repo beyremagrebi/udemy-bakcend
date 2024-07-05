@@ -84,6 +84,31 @@ module.exports = {
     }
   },
 
+  async  getAllTypeSallePagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination; 
+  
+    try {
+      // Query typeSalles with pagination and populate salles
+      const typeSalles = await TypeSalle.find({ scholarityConfigId })
+        .populate('salles')
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalTypeSalles = await TypeSalle.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: typeSalles,
+        totalPages: Math.ceil(totalTypeSalles / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.error(error); 
+      res.status(500).json({ message: "Internal Server Error" }); 
+    }
+  },
+  
   async updateTypeSalle(req, res) {
     const { id } = req.params;
 

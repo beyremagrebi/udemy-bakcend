@@ -1,13 +1,20 @@
-const router = require('express').Router();
-const {createFormation,getAllFormation,getOneFormation,deleteFormation,updateFormation} = require("../controllers/formationController");
+const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
-const verifyToken = require('../../middlewares/guardAuth');
+const {
+  createFormation,
+  getAllFormation,
+  getOneFormation,
+  deleteFormation,
+  updateFormation,
+  getAllFormationPagination,
+} = require("../controllers/formationController")
 
+rm.post("/create-formation", createFormation)
+rm.get("/get-all-formations/:scholarityConfigId", getAllFormation)
+rm.get("/all-formations-pagination/:scholarityConfigId", paginationMiddleware, getAllFormationPagination)
+rm.get("/get-one-formation/:formationId", getOneFormation)
+rm.patch("/update-formation/:id", updateFormation)
+rm.delete("/delete-formation/:id", deleteFormation)
 
-router.post("/create-formation",verifyToken,createFormation);
-router.get("/get-all-formations/:scholarityConfigId",verifyToken,getAllFormation);
-router.get("/get-one-formation/:formationId",verifyToken,getOneFormation);
-router.patch("/update-formation/:id",verifyToken,updateFormation);
-router.delete("/delete-formation/:id",verifyToken,deleteFormation);
-
-module.exports = router;
+module.exports = rm

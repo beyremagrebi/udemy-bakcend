@@ -118,6 +118,33 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  async  getAllTroncsPagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
+  
+    try {
+      const Troncs = await Tronc.find({ scholarityConfigId })
+        .populate({
+          path: 'parcours',
+          populate: [{ path: 'niveau' }],
+        })
+        .populate('sousPeriodes departement')
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalTroncs = await Tronc.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: Troncs,
+        totalPages: Math.ceil(totalTroncs / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: 'Internal Server Error' });
+    }
+  },
   async  getOneTronc(req, res) {
     const { TroncId } = req.params;
     try {

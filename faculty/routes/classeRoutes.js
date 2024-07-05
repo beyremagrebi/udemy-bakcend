@@ -1,18 +1,30 @@
-const router = require("express").Router();
+const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
-const verifyToken = require("../../middlewares/guardAuth");
-const { addClasse, deleteClasse, getAllClasses, getOneClasse, updateClasse, updateStudentInClasse,getStudentsByClasse, getStudentsWithoutClasse, getUsersByClasseId, getClassesByRole } = require("../controllers/classeController");
+const {
+  addClasse,
+  deleteClasse,
+  getAllClasses,
+  getOneClasse,
+  updateClasse,
+  updateStudentInClasse,
+  getStudentsByClasse,
+  getStudentsWithoutClasse,
+  getUsersByClasseId,
+  getClassesByRole,
+  getAllClassesPagination,
+} = require("../controllers/classeController")
 
-router.post("/create-classe", verifyToken, addClasse);
-router.get("/get-all-classes/:scholarityConfigId", verifyToken, getAllClasses);
-router.get("/get-classe/:id", verifyToken, getOneClasse);
-router.get('/classes/:id/students', verifyToken,getStudentsByClasse);
-router.patch("/update-classe/:id", verifyToken, updateClasse);
-router.patch("/update-student-in-classe/:id", verifyToken, updateStudentInClasse);
-router.delete("/delete-classe/:id", verifyToken, deleteClasse);
-router.get("/get-students-without-classe/:facilityId",verifyToken, getStudentsWithoutClasse);
-router.get("/get-students/:facilityId/class/:classeId", getUsersByClasseId);
-router.get('/get-classes-by-role/:userId',getClassesByRole);
+rm.post("/create-classe", addClasse)
+rm.get("/get-all-classes/:scholarityConfigId", getAllClasses)
+rm.get("/get-classe/:id", getOneClasse)
+rm.get("/classes/:id/students", getStudentsByClasse)
+rm.patch("/update-classe/:id", updateClasse)
+rm.patch("/update-student-in-classe/:id", updateStudentInClasse)
+rm.delete("/delete-classe/:id", deleteClasse)
+rm.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse)
+rm.get("/get-students/:facilityId/class/:classeId", getUsersByClasseId)
+rm.get("/get-classes-by-role/:userId", getClassesByRole)
+rm.get("/all-classes-pagination/:scholarityConfigId", paginationMiddleware, getAllClassesPagination); // Route with pagination
 
-
-module.exports = router;
+module.exports = rm

@@ -1,21 +1,19 @@
-var express = require("express");
-var router = express.Router();
-const verifyToken = require('../../../middlewares/guardAuth');
+const rm = new (require("../../../utils/RouteManager"))()
+
 const {
-    createProject,
-    getProjects,
-    getTasksByProjectID,
-    deleteProject,
-    getProject,
-    updateProject
-} = require("../../../faculty/controllers/GestionDesProjet/ProjetController");
-const {handler} = require("../../../utils/ErrorHandler");
+  createProject,
+  getProjects,
+  getTasksByProjectID,
+  deleteProject,
+  getProject,
+  updateProject,
+} = require("../../../faculty/controllers/GestionDesProjet/ProjetController")
 
-router.post("/create-project-faculty", verifyToken, handler(createProject));
-router.get("/get-projects-faculty/:scholarityConfigId", verifyToken, handler(getProjects));
-router.get("/get-tache-ByProjet-faculty/:projectID", verifyToken, handler(getTasksByProjectID));
-router.delete("/delete-project-faculty/:id", verifyToken, handler(deleteProject));
-router.get("/get-project-faculty/:id", verifyToken, handler(getProject));
-router.put("/update-project-faculty/:id", verifyToken, handler(updateProject));
+rm.post("/create-project-faculty", createProject)
+rm.get("/get-projects-faculty/:scholarityConfigId", getProjects)
+rm.get("/get-tache-ByProjet-faculty/:projectID", getTasksByProjectID)
+rm.delete("/delete-project-faculty/:id", deleteProject)
+rm.get("/get-project-faculty/:id", getProject)
+rm.put("/update-project-faculty/:id", updateProject)
 
-module.exports = router;
+module.exports = rm

@@ -1,6 +1,5 @@
-const express = require("express");
-const router = express.Router();
-const verifyToken = require("../../middlewares/guardAuth.js");
+const rm = new (require("../../utils/RouteManager"))()
+
 
 const {
   addSpecialities,
@@ -12,50 +11,34 @@ const {
   checkSpecialityReferences,
   deleteSpecailityReferences,
   getSpecialitiesWithPagination,
-  updateSpecialityDepartement
-} = require("../controllers/resource-management/speciality/index.js");
+  updateSpecialityDepartement,
+} = require("../controllers/resource-management/speciality/index.js")
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-specialities
-router.post("/add-specialities", verifyToken, addSpecialities);
+rm.post("/add-specialities", addSpecialities)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-specialities/:enterpriseId
-router.get(
-  "/get-facility-specialities/:facilityId",
-  verifyToken,
-  getAllSpecialities
-);
+rm.get("/get-facility-specialities/:facilityId", getAllSpecialities)
 // ---------------------------------------------------------------------------------
 
-router.get(
-  "/get-specialities-with-pagination/:facilityId",
-  verifyToken,
-  getSpecialitiesWithPagination
-);
+rm.get("/get-specialities-with-pagination/:facilityId", getSpecialitiesWithPagination)
 // ----------------------------------------------------------------------------------------
 
-router.get("/get-departement-speciality/:departmentId",verifyToken,getSpecialityByDepartementId);
+rm.get("/get-departement-speciality/:departmentId", getSpecialityByDepartementId)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-speciality/:specialitiId
-router.get("/get-speciality/:code", verifyToken, getSpecialitieById);
+rm.get("/get-speciality/:code", getSpecialitieById)
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-speciality/:specialityId
-router.patch(
-  "/update-speciality/:code",
-  verifyToken,
-  updateSpecialityById
-);
+rm.patch("/update-speciality/:code", updateSpecialityById)
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-speciality/:specialityId
-router.delete(
-  "/delete-speciality/:code",
-  verifyToken,
-  deleteSpecialityById
-);
+rm.delete("/delete-speciality/:code", deleteSpecialityById)
 
-router.post("/check-speciality-references/:code",checkSpecialityReferences);
+rm.post("/check-speciality-references/:code", checkSpecialityReferences)
 
-router.patch("/delete-speciality-references/:code",deleteSpecailityReferences);
+rm.patch("/delete-speciality-references/:code", deleteSpecailityReferences)
 
-router.patch("/update-speciality-departement/:code",updateSpecialityDepartement);
+rm.patch("/update-speciality-departement/:code", updateSpecialityDepartement)
 
-module.exports = router;
+module.exports = rm

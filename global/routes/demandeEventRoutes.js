@@ -1,5 +1,7 @@
-const express = require("express");
-const eventsRouter = express.Router();
+const rm = new (require("../../utils/RouteManager"))()
+
+const { upload } = require("../../middlewares/multer")
+
 const {
   getAllEvents,
   getEventById,
@@ -9,26 +11,23 @@ const {
   updateEvaluation,
   deleteEvent,
   getEventsByConnection,
-} = require("../controllers/demande/demandeEventController");
-
-const verifyToken = require("../../middlewares/guardAuth");
-const { upload } = require("../../utils/multer");
-
-eventsRouter.get("/get-all-events", getAllEvents);
-
-eventsRouter.get("/get-events/:userId/:facilityId",verifyToken, getEventsByConnection);
+} = require("../controllers/demande/demandeEventController")
 
 
+rm.get("/get-all-events", getAllEvents)
 
-eventsRouter.get("/get-event/:id", getEventById);
-eventsRouter.post("/create-event", verifyToken, upload.single("image"), addEvent);
+rm.get("/get-events/:userId/:facilityId", getEventsByConnection)
 
-eventsRouter.put("/update-event/:id", upload.single("image"), updateEvent);
 
-eventsRouter.delete("/delete-event/:id", deleteEvent);
+rm.get("/get-event/:id", getEventById)
+rm.post("/create-event", upload.single("image"), addEvent)
 
-eventsRouter.patch("/update-event-status/:id", updateStatus);
+rm.put("/update-event/:id", upload.single("image"), updateEvent)
 
-eventsRouter.patch("/update-event-evaluation/:id", updateEvaluation);
+rm.delete("/delete-event/:id", deleteEvent)
 
-module.exports = eventsRouter;
+rm.patch("/update-event-status/:id", updateStatus)
+
+rm.patch("/update-event-evaluation/:id", updateEvaluation)
+
+module.exports = rm

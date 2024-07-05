@@ -1,12 +1,22 @@
-const router = require('express').Router();
-const { GenerateLevels, getAllLevels, getOneLevel, deleteLevel, getLevelByFiliere,updateLevelWithSousPeriodes } = require("../controllers/levelAndFiliereController");
-const verifyToken = require('../../middlewares/guardAuth');
+const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
+const {
+  GenerateLevels,
+  getAllLevels,
+  getOneLevel,
+  deleteLevel,
+  getLevelByFiliere,
+  updateLevelWithSousPeriodes,
+  getAllLevelsPagination,
+} = require("../controllers/levelAndFiliereController")
 
-router.post("/create-level", verifyToken, GenerateLevels);
-router.get("/get-all-levels/:scholarityConfigId", verifyToken, getAllLevels);
-router.get("/get-one-level/:levelId", verifyToken, getOneLevel);
-router.get("/get-levels-by-filiere/:filiereId", verifyToken, getLevelByFiliere);
-router.patch("/update-levels-by-sp/:levelId", verifyToken, updateLevelWithSousPeriodes);
-router.delete("/delete-level/:id", verifyToken, deleteLevel);
-module.exports = router;
+rm.post("/create-level", GenerateLevels)
+rm.get("/get-all-levels/:scholarityConfigId", getAllLevels)
+rm.get("/all-levels-pagination/:scholarityConfigId", paginationMiddleware, getAllLevelsPagination)
+rm.get("/get-one-level/:levelId", getOneLevel)
+rm.get("/get-levels-by-filiere/:filiereId", getLevelByFiliere)
+rm.patch("/update-levels-by-sp/:levelId", updateLevelWithSousPeriodes)
+rm.delete("/delete-level/:id", deleteLevel)
+
+module.exports = rm
