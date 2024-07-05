@@ -11,7 +11,8 @@ const {
   sendSignInVerification,
   setPasswordAndLogin,
   loginDesktopApp,
-} = require("../controllers/authController.js")
+} = require("../controllers/authController.js");
+const {resetPasswordVerification: resetPasswordWithLink} = require("../controllers/user/updateUser.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 rm.post("/login", login)
@@ -37,5 +38,6 @@ rm.post("/check-is-first-login", checkIsFirstLogin)
 rm.post("/send-sign-in-verification-otp", sendSignInVerification)
 
 rm.post("/set-password-and-login", setPasswordAndLogin)
+rm.put("/create-password/:activation_Token", resetPasswordWithLink)
 
 module.exports = rm
