@@ -50,7 +50,7 @@ const login = async (req, res) => {
         message: "les informations d'identification invalides",
       });
     }
-    /*  if(
+     if(
        existingUser.firstLogin > 0 &&
        !sessionId &&
        process.env.PROFILE !== "DEV"
@@ -68,7 +68,7 @@ const login = async (req, res) => {
       existingUser.sessionId = uuidv4();
       await existingUser.save();
     }
- */
+ 
 
     if(existingUser.firstLogin === 0 && existingUser.etat === "active") {
       existingUser.firstLogin = 1;
