@@ -1,11 +1,11 @@
-const router = require("express").Router();
-const controller = require("../controllers/subjectTypeController");
+const rm = new (require("../../utils/RouteManager"))()
 
-router
-    .get("/", /*verifyToken,*/ controller.getAll)
-    .post("/", /*verifyToken,*/ controller.create)
-    .patch("/:id", /*verifyToken,*/ controller.update)
-    .delete("/", /*verifyToken,*/ controller.delete)
-    .delete("/all", /*verifyToken,*/ controller.deleteAll);
+const controller = require("../controllers/subjectTypeController")
 
-module.exports = router;
+rm.get("/", controller.getAll)
+rm.post("/", controller.create)
+rm.patch("/:id", controller.update)
+rm.delete("/", controller.delete)
+rm.delete("/all", controller.deleteAll)
+
+module.exports = rm

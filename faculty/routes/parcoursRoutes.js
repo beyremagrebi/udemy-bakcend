@@ -1,20 +1,30 @@
-const router = require('express').Router();
-const { GetPlan } = require('../controllers/getPlan');
-const { CreateParcours, getAllParcours, getOneParcours, deleteParcour, updateParcour, getParcourByLevel, GetAllParcoursByFiltrage,getSousPeriodByParcours, getClassesByParcour } = require("../controllers/parcoursController");
+const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
-const verifyToken = require('../../middlewares/guardAuth');
+const { GetPlan } = require("../controllers/getPlan")
+const {
+  CreateParcours,
+  getAllParcours,
+  getOneParcours,
+  deleteParcour,
+  updateParcour,
+  getParcourByLevel,
+  GetAllParcoursByFiltrage,
+  getSousPeriodByParcours,
+  getClassesByParcour,
+  getAllParcoursPagination,
+} = require("../controllers/parcoursController")
 
+rm.post("/create-parcours", CreateParcours)
+rm.get("/all-parcours/:scholarityConfigId", getAllParcours)
+rm.get("/get-one-parcours/:parcoursId", getOneParcours)
+rm.get("/get-parcours-by-level/:levelId", getParcourByLevel)
+rm.get("/get-sous-period-by-parcours/:parcoursId", getSousPeriodByParcours)
+rm.get("/get-parcours-by-filtrage/:scholarityConfigId", GetAllParcoursByFiltrage)
+rm.get("/get-plan/:scholarityConfigId", GetPlan)
+rm.patch("/update-parcour/:id", updateParcour)
+rm.delete("/delete-parcours/:id", deleteParcour)
+rm.get("/get-classes-by-parcours/:parcoursId", getClassesByParcour)
+rm.get("/all-parcours-pagination/:scholarityConfigId", paginationMiddleware, getAllParcoursPagination)
 
-router.post("/create-parcours", verifyToken, CreateParcours);
-router.get("/all-parcours/:scholarityConfigId", verifyToken, getAllParcours);
-router.get("/get-one-parcours/:parcoursId", verifyToken, getOneParcours);
-router.get("/get-parcours-by-level/:levelId", verifyToken, getParcourByLevel);
-router.get("/get-sous-period-by-parcours/:parcoursId", verifyToken, getSousPeriodByParcours);
-router.get("/get-parcours-by-filtrage/:scholarityConfigId", verifyToken, GetAllParcoursByFiltrage);
-router.get("/get-plan/:scholarityConfigId", verifyToken,GetPlan);
-router.patch("/update-parcour/:id", verifyToken, updateParcour);
-router.delete("/delete-parcours/:id", verifyToken, deleteParcour);
-
-router.get("/get-classes-by-parcours/:parcoursId", verifyToken, getClassesByParcour); 
-
-module.exports = router;
+module.exports = rm

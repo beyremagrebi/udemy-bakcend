@@ -1,12 +1,22 @@
-const { createModule, getAllModules, getOneModule, updateModule, deleteModule, getModulesByParcour } = require("../controllers/moduleController");
-const verifyToken = require("../../middlewares/guardAuth");
-const router = require("express").Router();
+const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
-router.post("/create-module", verifyToken, createModule);
-router.get("/get-all-modules/:scholarityConfigId", verifyToken, getAllModules);
-router.get("/one-module/:id", verifyToken, getOneModule);
-router.get("/get-all-modules-by-parcour/:parcourId", verifyToken, getModulesByParcour);
-router.patch("/update-module/:id", verifyToken, updateModule);
-router.delete("/delete-module/:id", verifyToken, deleteModule);
+const {
+  createModule,
+  getAllModules,
+  getOneModule,
+  updateModule,
+  deleteModule,
+  getModulesByParcour,
+  getAllModulesPagination,
+} = require("../controllers/moduleController")
 
-module.exports = router;
+rm.post("/create-module", createModule)
+rm.get("/get-all-modules/:scholarityConfigId", getAllModules)
+rm.get("/one-module/:id", getOneModule)
+rm.get("/get-all-modules-by-parcour/:parcourId", getModulesByParcour)
+rm.patch("/update-module/:id", updateModule)
+rm.delete("/delete-module/:id", deleteModule)
+rm.get("/all-modules-pagination/:scholarityConfigId", paginationMiddleware, getAllModulesPagination); // Route with pagination
+
+module.exports = rm

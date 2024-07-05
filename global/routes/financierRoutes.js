@@ -1,14 +1,13 @@
-const express = require("express");
-const financierRouter = express.Router();
-const financierController = require("../controllers/financierController");
-const verifyToken = require("../../middlewares/guardAuth.js");
+const rm = new (require("../../utils/RouteManager"))()
 
-financierRouter.post("/create-financier", verifyToken, financierController.createFinancier);
+const financierController = require("../controllers/financierController")
 
-financierRouter.get("/get-financiers", verifyToken,financierController.getFinanciers);
-financierRouter.get("/get-financier/:id", verifyToken,financierController.getFinancier);
+rm.post("/create-financier", financierController.createFinancier)
 
-financierRouter.put("/update-financier/:id", financierController.updateFinancier);
-financierRouter.delete("/delete-financier/:id", financierController.deleteFinancier);
+rm.get("/get-financiers", financierController.getFinanciers)
+rm.get("/get-financier/:id", financierController.getFinancier)
 
-module.exports = financierRouter;
+rm.put("/update-financier/:id", financierController.updateFinancier)
+rm.delete("/delete-financier/:id", financierController.deleteFinancier)
+
+module.exports = rm

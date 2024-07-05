@@ -1,22 +1,20 @@
-const express = require("express");
-const router = express.Router();
-const verifyToken = require("../../middlewares/guardAuth.js");
-const controller = require("../controllers/lessonController.js");
+const rm = new (require("../../utils/RouteManager"))()
+
+const controller = require("../controllers/lessonController.js")
 
 // Defining the routes for adding a new lesson
-router.post("/create-lesson", verifyToken, controller.createLesson);
+rm.post("/create-lesson", controller.createLesson)
 // Defining the routes for getting all lessons
-router.get('/get-all-lessons', verifyToken, controller.getAllLessons);
+rm.get("/get-all-lessons", controller.getAllLessons)
 // Defining the routes for getting lesson by id
-router.get('/get-lesson/:id', verifyToken, controller.getOneLesson);
+rm.get("/get-lesson/:id", controller.getOneLesson)
 // Defining the routes for updating lesson by id
-router.patch('/update-lesson/:id', verifyToken, controller.updateLesson);
-router.patch('/lock-unlock-lesson/:id', verifyToken, controller.lockUnlockLesson);
+rm.patch("/update-lesson/:id", controller.updateLesson)
+rm.patch("/lock-unlock-lesson/:id", controller.lockUnlockLesson)
 // Defining the routes for deleting lesson by id
-router.delete('/delete-lesson/:id', verifyToken, controller.deleteLesson);
+rm.delete("/delete-lesson/:id", controller.deleteLesson)
 // Defining the routes 
 router.delete("/delete-files-from-lesson/:id",verifyToken, controller.deleteFilesOfLesson)
 router.put('/update-study-material', verifyToken,controller.updateStudyMaterial)
 
-
-module.exports = router;
+module.exports = rm

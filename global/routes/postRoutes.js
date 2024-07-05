@@ -1,4 +1,5 @@
-const route = require("express").Router();
+const rm = new (require("../../utils/RouteManager"))()
+
 const {
   createPost,
   getAllPosts,
@@ -12,43 +13,43 @@ const {
   updateComment,
   updatePost,
   likedPost,
-} = require("../controllers/postController");
-const { upload } = require("../../utils/multer");
+} = require("../controllers/postController")
+const { upload } = require("../../middlewares/multer")
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/create-post
-route.post("/create-post", upload.single("image"), createPost);
+// POST /api/create-post
+rm.post("/create-post", upload.single("image"), createPost)
 
-//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-posts/:entrepriseId
-route.get("/get-all-posts/:entrepriseId", getAllPosts);
+// GET /api/get-all-posts/:entrepriseId
+rm.get("/get-all-posts/:entrepriseId", getAllPosts)
 
-//------------------------------------------------------------------------------------------------------------------------------------GET /api/post/:postId
-route.get("/post/:postId", getPost);
+// GET /api/post/:postId
+rm.get("/post/:postId", getPost)
 
-//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-post/:postId
-route.patch("/update-post/:postId", updatePost); // postId
+// PATCH /api/update-post/:postId
+rm.patch("/update-post/:postId", updatePost)
 
-//------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-post/:postId
-route.delete("/delete-post/:postId", deletePost); // postId
+// DELETE /api/delete-post/:postId
+rm.delete("/delete-post/:postId", deletePost)
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/post/like
-route.post("/post/like", likePost);
+// POST /api/post/like
+rm.post("/post/like", likePost)
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/like/:id
- route.post("/like/:id", likedPost); // :id = postId
+// POST /api/like/:id
+rm.post("/like/:id", likedPost)
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/post/unlike
-route.post("/post/unlike", unlikePost);
+// POST /api/post/unlike
+rm.post("/post/unlike", unlikePost)
 
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/post/add-comment
-route.post("/post/add-comment", addComment);
+// POST /api/post/add-comment
+rm.post("/post/add-comment", addComment)
 
-//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/comment/update-comment
-route.patch("/comment/update-comment", updateComment);
+// PATCH /api/comment/update-comment
+rm.patch("/comment/update-comment", updateComment)
 
-//------------------------------------------------------------------------------------------------------------------------------------DELETE /api/comment/delete-comment
-route.delete("/comment/delete-comment", deleteComment);
+// DELETE /api/comment/delete-comment
+rm.delete("/comment/delete-comment", deleteComment)
 
-//------------------------------------------------------------------------------------------------------------------------------------GET /api/posts/get-time-line-posts/:userId/:entrepriseId
-route.get("/posts/get-time-line-posts/:userId/:entrepriseId", getTimelinePosts);
+// GET /api/posts/get-time-line-posts/:userId/:entrepriseId
+rm.get("/posts/get-time-line-posts/:userId/:entrepriseId", getTimelinePosts)
 
-module.exports = route;
+module.exports = rm

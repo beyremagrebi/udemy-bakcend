@@ -1,13 +1,11 @@
-const verifyToken = require("../../../middlewares/guardAuth");
-const router = require("express").Router();
-const controller = require("../../controllers/timetable/timetableController");
+const rm = new (require("../../../utils/RouteManager"))()
+const controller = require("../../controllers/timetable/timetableController")
 
-router
-    .get("/", /*verifyToken,*/ controller.getAll)
-    .post("/", /*verifyToken,*/ controller.create)
-    .patch("/", /*verifyToken,*/ controller.update)
-    .delete("/", /*verifyToken,*/ controller.delete)
-    .delete("/all", /*verifyToken,*/ controller.deleteAll)
-    .post("/affect-sessions-automatically", /*verifyToken,*/ controller.affectSessionsAutomatically);
+rm.get("/", controller.getAll)
+rm.post("/", controller.create)
+rm.patch("/", controller.update)
+rm.delete("/", controller.delete)
+rm.delete("/all", controller.deleteAll)
+rm.post("/affect-sessions-automatically", controller.affectSessionsAutomatically)
 
-module.exports = router;
+module.exports = rm

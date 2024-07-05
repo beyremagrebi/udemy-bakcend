@@ -1,14 +1,14 @@
-const router = require('express').Router();
-const verifyToken = require("../../middlewares/guardAuth.js");
-const { getLicenceById, getLicenceByEnterpriseId, updateLicence } = require('../controllers/licence');
+const rm = new (require("../../utils/RouteManager"))()
 
-//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-licence-by-id/:id
-router.get('/get-licence-by-id/:id', verifyToken, getLicenceById);
+const { getLicenceById, getLicenceByEnterpriseId, updateLicence } = require("../controllers/licence")
 
-//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-licence-by-enterprise-id/:enterpriseId
-router.get('/get-licence-by-enterprise-id/:enterpriseId', verifyToken, getLicenceByEnterpriseId);
+// GET /api/get-licence-by-id/:id
+rm.get("/get-licence-by-id/:id", getLicenceById)
 
-//------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-enterprise-licence/:id
-router.patch('/update-enterprise-licence/:id', verifyToken, updateLicence);
+// GET /api/get-licence-by-enterprise-id/:enterpriseId
+rm.get("/get-licence-by-enterprise-id/:enterpriseId", getLicenceByEnterpriseId)
 
-module.exports = router;
+// PATCH /api/update-enterprise-licence/:id
+rm.patch("/update-enterprise-licence/:id", updateLicence)
+
+module.exports = rm

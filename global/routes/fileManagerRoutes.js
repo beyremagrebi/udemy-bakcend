@@ -1,17 +1,16 @@
-const express = require("express");
-const router = express.Router();
-const {FileManager} = require("../../utils/fileManager");
-const controller = require("../controllers/fileManagerController");
-const verifyToken = require("../../middlewares/guardAuth");
+const rm = new (require("../../utils/RouteManager"))()
+const { FileManager } = require("../../utils/fileManager")
+const controller = require("../controllers/fileManagerController")
 
-router.post('/create-initial-chunk', verifyToken, FileManager.single('chunk'), controller.createInitialChunk)
 
-router.post('/upload-chunk', verifyToken, FileManager.single('chunk'), controller.uploadChunk)
+rm.post("/create-initial-chunk", FileManager.single("chunk"), controller.createInitialChunk)
 
-router.post('/combine-chunks', verifyToken, controller.combineChunks)
+rm.post("/upload-chunk", FileManager.single("chunk"), controller.uploadChunk)
 
-router.delete('/delete', verifyToken, controller.deleteChunksOrFile)
+rm.post("/combine-chunks", controller.combineChunks)
 
-router.get('/clean', controller.cleanOrphanFiles)
+rm.delete("/delete", controller.deleteChunksOrFile)
 
-module.exports = router;
+rm.get("/clean", controller.cleanOrphanFiles)
+
+module.exports = rm
