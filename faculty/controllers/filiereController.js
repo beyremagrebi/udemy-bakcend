@@ -162,6 +162,33 @@ async getAllFiliere(req, res) {
     res.status(500).json({ message: "Internal Server Error" });
   }
 },
+async getAllFilierePagination(req, res) {
+  const { scholarityConfigId } = req.params;
+  const { page, limit } = req.pagination; 
+
+  try {
+    const filieres = await Filiere.find({ scholarityConfigId })
+      .populate('departement formation')
+      .populate({
+        path: 'niveaux',
+        populate: [{ path: 'parcours', populate: [{ path: 'classes' }] }]
+      })
+      .skip((page - 1) * limit)
+      .limit(limit);
+
+    // Get total count for pagination info
+    const totalFilieres = await Filiere.countDocuments({ scholarityConfigId });
+
+    res.status(200).json({
+      data: filieres,
+      totalPages: Math.ceil(totalFilieres / limit),
+      currentPage: page,
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+},
   async getOneFiliere(req, res) {
     const { filiereId } = req.params;
     try {

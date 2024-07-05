@@ -6,10 +6,13 @@ const {
   updateSalle,
   deleteSalle,
   getSallesBySubjectType,
+  getAllSallePagination,
 } = require("../controllers/salleController")
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
 rm.post("/create-salle", createSalle)
 rm.get("/all-salles/:scholarityConfigId", getAllSalle)
+rm.get("/all-salles-pagination/:scholarityConfigId", paginationMiddleware, getAllSallePagination); 
 rm.get("/get-one-salle/:type-salleId", getOneSalle)
 rm.put("/update-salle/:id", updateSalle)
 rm.delete("/delete-salle/:id", deleteSalle)

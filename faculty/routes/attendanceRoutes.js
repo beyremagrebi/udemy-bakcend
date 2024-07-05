@@ -1,4 +1,5 @@
 const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
 const {
   createAttendance,
@@ -8,6 +9,8 @@ const {
   deleteAttendance,
   getStudentsByAttendance,
   getAttendanceByClasse,
+  getAllAttendancesPagination,
+  getAttendanceByClassePagination,
 } = require("../controllers/attendanceController")
 
 rm.post("/create-attendance", createAttendance)
@@ -17,5 +20,7 @@ rm.put("/update-attendance/:attendanceId", updateAttendance)
 rm.delete("/delete-attendance/:attendanceId", deleteAttendance)
 rm.get("/students-by-attendance/:attendanceId", getStudentsByAttendance)
 rm.get("/attendance-by-class/:classId/:userId", getAttendanceByClasse)
+rm.get("/attendance-by-classe-pagination/:classId/:userId", paginationMiddleware, getAttendanceByClassePagination);
+rm.get("/all-attendances-pagination/:scholarityConfigId", paginationMiddleware, getAllAttendancesPagination); // Route with pagination
 
 module.exports = rm

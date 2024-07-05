@@ -1,4 +1,5 @@
 const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
 const {
   createModule,
@@ -7,6 +8,7 @@ const {
   updateModule,
   deleteModule,
   getModulesByParcour,
+  getAllModulesPagination,
 } = require("../controllers/moduleController")
 
 rm.post("/create-module", createModule)
@@ -15,5 +17,6 @@ rm.get("/one-module/:id", getOneModule)
 rm.get("/get-all-modules-by-parcour/:parcourId", getModulesByParcour)
 rm.patch("/update-module/:id", updateModule)
 rm.delete("/delete-module/:id", deleteModule)
+rm.get("/all-modules-pagination/:scholarityConfigId", paginationMiddleware, getAllModulesPagination); // Route with pagination
 
 module.exports = rm

@@ -157,6 +157,37 @@ module.exports = {
         }
     },
 
+    async  getAllSubjectsPagination(req, res) {
+        const { scholarityConfigId } = req.params;
+        const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
+      
+        try {
+          const subjects = await Subject.find({ scholarityConfigId })
+            .populate({
+              path: 'module',
+              populate: [{ path: 'parcour', populate: [{ path: 'niveau' }] }],
+            })
+            .populate({
+              path: 'types',
+              populate: [{ path: 'salles' }, { path: 'profs' }, { path: 'subject' }],
+            })
+            .skip((page - 1) * limit)
+            .limit(limit);
+      
+          // Get total count for pagination info
+          const totalSubjects = await Subject.countDocuments({ scholarityConfigId });
+      
+          res.status(200).json({
+            data: subjects,
+            totalPages: Math.ceil(totalSubjects / limit),
+            currentPage: page,
+          });
+        } catch (error) {
+          console.error(error);
+          res.status(500).json({ message: 'Internal Server Error' });
+        }
+    },
+    
     /**
      * Retrieves details of a specific subject.
      * @author Med Aziz Guennichi
