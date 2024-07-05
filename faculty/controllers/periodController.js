@@ -76,6 +76,30 @@ module.exports = {
     }
   },
 
+  async  getAllPeriodesPagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page , limit } = req.pagination; // Extract pagination parameters
+  
+    try {
+      // Query periodes with pagination
+      const periodes = await Periode.find({ scholarityConfigId })
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalPeriodes = await Periode.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: periodes,
+        totalPages: Math.ceil(totalPeriodes / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.error(error); // Log error to console
+      res.status(500).json({ message: "Internal Server Error" }); // Respond with internal server error
+    }
+  },
+
   /**
    * Retrieves details of a specific period.
    * @author Med Aziz Guennichi

@@ -86,6 +86,39 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+
+  async getAllLevelsPagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
+  
+    try {
+      // Query levels with pagination and populate filiere, departement, domaine, parcours, and sousPeriodes
+      const levels = await LevelAndFiliere.find({ scholarityConfigId })
+        .populate({
+          path: 'filiere',
+          populate: [
+            { path: 'departement', populate: [{ path: 'domaine' }] }
+          ]
+        })
+        .populate('parcours')
+        .populate('sousPeriodes')
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalLevels = await LevelAndFiliere.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: levels,
+        totalPages: Math.ceil(totalLevels / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.error(error); // Log error to console
+      res.status(500).json({ message: "Internal Server Error" }); // Respond with internal server error
+    }
+  },
+
   async getOneLevel(req, res) {
     const { levelId } = req.params;
     try {

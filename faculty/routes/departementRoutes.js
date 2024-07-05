@@ -1,4 +1,5 @@
 const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
 const {
   createDepartement,
@@ -6,6 +7,7 @@ const {
   getOneDepartement,
   UpdateDepartement,
   deleteDepartement,
+  getAllDepartementPagination,
 } = require("../controllers/departementController")
 
 // POST /api/add-department/:enterpriseId
@@ -21,5 +23,5 @@ rm.get("/get-departement/:departementId", getOneDepartement)
 rm.put("/update-departement/:id", UpdateDepartement)
 
 rm.delete("/delete-departement/:id", deleteDepartement)
-
+rm.get("/all-departements-pagination/:scholarityConfigId", paginationMiddleware, getAllDepartementPagination);
 module.exports = rm
