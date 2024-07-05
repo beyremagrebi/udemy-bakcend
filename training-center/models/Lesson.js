@@ -10,12 +10,8 @@ const lessonSchema = mongoose.Schema({
     },
     studyMaterials: [
       {
-        fileName: {
-          type: String,
-        },
-        originalFileName: {
-          type: String,
-        },
+        displayName: {type: String},
+        fileName: {type: String},
       },
     ],
     subjectId: { type: mongoose.Types.ObjectId, ref: "SubjectCenter" },
