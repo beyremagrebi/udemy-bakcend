@@ -2,6 +2,9 @@ const rm = new (require("../../utils/RouteManager"))()
 
 const controller = require("../controllers/lessonController.js")
 
+const { verifyToken } = require("../../middlewares/verifyToken.js");
+const router = require("express").Router();
+
 // Defining the routes for adding a new lesson
 rm.post("/create-lesson", controller.createLesson)
 // Defining the routes for getting all lessons
