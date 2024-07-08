@@ -1085,6 +1085,9 @@ exports.createUsersFromExcel = async (req, res) => {
           await licence.save();
         }
 
+        cacheUpdate("ADD", [{ key: savedUser.email.toLowerCase() }]);
+        await createChangePasswordLink(savedUser._id);
+        
         createdUsers.push(savedUser);
       } catch (error) {
         console.error('Error creating user:', error.message);

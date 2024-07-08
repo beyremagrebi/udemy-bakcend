@@ -7,8 +7,7 @@ const InvoicesConfig = require('../../models/InvoicesConfig');
 
 const createDevis = async (req, res) => {
 
-  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, conditions, footerTxt, generalDiscount, coordinates, notes } = req.body;
-
+  const { transmitter, recipient, etat, introTxt, currency, purshes, showNoneTvaMsg, conditions, footerTxt, generalDiscount, coordinates, notes } = req.body;
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   let numeration;
@@ -49,6 +48,7 @@ const createDevis = async (req, res) => {
 
     const devis = new Devis({
       numeration,
+      etat,
       purshes,
       theme,
       currency,

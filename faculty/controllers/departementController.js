@@ -93,6 +93,30 @@ module.exports = {
       res.status(500).json({ message: 'Internal server error' });
     }
   },
+  async  getAllDepartementPagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination; // Get pagination parameters from request
+  
+    try {
+      const departements = await Departement.find({ scholarityConfigId })
+        .populate('domaine')
+        .populate('filieres')
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalDepartements = await Departement.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: departements,
+        totalPages: Math.ceil(totalDepartements / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
   async UpdateDepartement(req, res) {
     const { id } = req.params;
     try {

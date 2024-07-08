@@ -1,4 +1,5 @@
 const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
 const {
   CreateSpecialities,
@@ -7,6 +8,7 @@ const {
   getOneSpeciality,
   deleteSpeciality,
   updateSpeciality,
+  getAllSpecialitiesPagination,
 } = require("../controllers/specialityController")
 
 rm.post("/create-speciality", CreateSpecialities)
@@ -15,5 +17,6 @@ rm.get("/get-one-speciality/:specialityId", getOneSpeciality)
 rm.get("/get-specialities-by-departement/:departementId", getSpecialitiesByDepartement)
 rm.patch("/update-speciality/:id", updateSpeciality)
 rm.delete("/delete-speciality/:id", deleteSpeciality)
+rm.get("/all-specialities-pagination/:scholarityConfigId", paginationMiddleware, getAllSpecialitiesPagination)
 
 module.exports = rm

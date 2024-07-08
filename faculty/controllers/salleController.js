@@ -109,6 +109,31 @@ module.exports = {
       res.status(500).json({ message: 'Internal server error' });
     }
   },
+  async getAllSallePagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
+  
+    try {
+      // Query salles with pagination and populate bloc and typeSalle
+      const salles = await Salle.find({ scholarityConfigId })
+        .populate('bloc')
+        .populate('typeSalle')
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalSalles = await Salle.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: salles,
+        totalPages: Math.ceil(totalSalles / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.error(error); // Log error to console
+      res.status(500).json({ message: "Internal Server Error" }); 
+    }
+  },
 
   async updateSalle(req, res) {
     const { id } = req.params;
