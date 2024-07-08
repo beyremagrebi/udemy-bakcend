@@ -32,10 +32,10 @@ const login = async (req, res) => {
       });
     }
 
-     /* const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
+      const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
     if (userRefreshToken && process.env.PROFILE !== "DEV") {
       return res.status(400).json({ message: "Utilisateur déjà connecté" })
-    }  */
+    }  
 
     // guard: the user stat (active or not)
     if (existingUser.etat === "desactive") {
@@ -50,7 +50,7 @@ const login = async (req, res) => {
         message: "les informations d'identification invalides",
       });
     }
-    /*  if(
+     if(
        existingUser.firstLogin > 0 &&
        !sessionId &&
        process.env.PROFILE !== "DEV"
@@ -68,7 +68,7 @@ const login = async (req, res) => {
       existingUser.sessionId = uuidv4();
       await existingUser.save();
     }
- */
+ 
 
     if(existingUser.firstLogin === 0 && existingUser.etat === "active") {
       existingUser.firstLogin = 1;

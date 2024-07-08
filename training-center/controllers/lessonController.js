@@ -207,6 +207,37 @@ exports.createLesson = async (req, res) => {
     }
   },
 
+  exports.updateStudyMaterial = async (req, res) => {
+    const { lessonId, studyMaterial } = req.body
+
+    try {
+      // Find lesson by ID and update the specific studyMaterial item
+      const lessonToUpdate = await Lesson.findOneAndUpdate(
+        {
+          _id: lessonId,
+          "studyMaterials._id": studyMaterial._id,
+        },
+        {
+          $set: {
+            "studyMaterials.$.displayName": studyMaterial.displayName,
+          },
+        },
+        { new: true }, // To return the updated document
+      )
+
+      if (!lessonToUpdate) {
+        return res.status(404).json({ message: "Lesson or studyMaterial not found" })
+      }
+
+      res.json({ lesson: lessonToUpdate })
+    } catch (error) {
+      console.error("Error updating study material:", error)
+      res.status(500).json({ message: "Internal Server Error" })
+    }
+  }
+  ,
+
+
   exports.deleteLesson = async (req, res) => {
     const { id } = req.params
     const user = req.user
@@ -243,25 +274,38 @@ exports.createLesson = async (req, res) => {
     const { id } = req.params
     const user = req.user
     const { filesToDelete } = req.query
+
     console.log(filesToDelete)
     if (!Array.isArray(filesToDelete)) {
       return res.status(400).json({ message: "filesToDelete should be an array" })
     }
     try {
       // Ensuring the user is an admin
-      if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
+      // if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
 
       //find lesson by id
       const lessonToUpdate = await Lesson.findById(id)
+
       if (!lessonToUpdate) {
         return res.status(404).json({ message: "Lesson not found" })
       }
 
       // Deleting the files
-      for (const file of filesToDelete) {
-        if (file.fileName) {
-          lessonToUpdate.studyMaterials.pull(file.fileName)
-          deleteFile(await FileManager.getEnterprisePath(req.user) + `/lesson/${file.fileName}`)
+      for (const fileName of filesToDelete) {
+        const studyMaterial = lessonToUpdate.studyMaterials.filter(
+          (e) => e._doc.fileName === fileName,
+        )
+
+        if (studyMaterial && studyMaterial[0] && studyMaterial[0]._id) {
+          // Remove the study material from the lesson
+          lessonToUpdate.studyMaterials.pull(studyMaterial[0]._id)
+
+          deleteFile(
+            await FileManager.getEnterprisePath(req.user) +
+            `/lesson/${fileName}`,
+          )
+        } else {
+          return res.status(200).json({ message: "File not found" })
         }
       }
 

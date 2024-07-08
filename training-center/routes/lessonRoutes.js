@@ -2,6 +2,9 @@ const rm = new (require("../../utils/RouteManager"))()
 
 const controller = require("../controllers/lessonController.js")
 
+const { verifyToken } = require("../../middlewares/verifyToken.js");
+const router = require("express").Router();
+
 // Defining the routes for adding a new lesson
 rm.post("/create-lesson", controller.createLesson)
 // Defining the routes for getting all lessons
@@ -14,6 +17,7 @@ rm.patch("/lock-unlock-lesson/:id", controller.lockUnlockLesson)
 // Defining the routes for deleting lesson by id
 rm.delete("/delete-lesson/:id", controller.deleteLesson)
 // Defining the routes 
-rm.delete("/delete-files-from-lesson/:id", controller.deleteFilesOfLesson)
+router.delete("/delete-files-from-lesson/:id",verifyToken, controller.deleteFilesOfLesson)
+router.put('/update-study-material', verifyToken,controller.updateStudyMaterial)
 
 module.exports = rm
