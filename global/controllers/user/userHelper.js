@@ -46,7 +46,7 @@ exports.createChangePasswordLink = async (userId) => {
 */
 
 const activationToken = (userEmail, userId) => {
-  const token = jwt.sign({ userId, userEmail }, process.env.JWT_ACCESS_KEY, { expiresIn: "24h" });
+  const token = jwt.sign({ userId, userEmail }, process.env.JWT_ACCESS_KEY, { expiresIn: "7d" });
   return token;
 }
 

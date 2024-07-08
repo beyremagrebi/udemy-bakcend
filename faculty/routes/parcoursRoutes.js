@@ -1,4 +1,5 @@
 const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
 const { GetPlan } = require("../controllers/getPlan")
 const {
@@ -11,6 +12,7 @@ const {
   GetAllParcoursByFiltrage,
   getSousPeriodByParcours,
   getClassesByParcour,
+  getAllParcoursPagination,
 } = require("../controllers/parcoursController")
 
 rm.post("/create-parcours", CreateParcours)
@@ -23,5 +25,6 @@ rm.get("/get-plan/:scholarityConfigId", GetPlan)
 rm.patch("/update-parcour/:id", updateParcour)
 rm.delete("/delete-parcours/:id", deleteParcour)
 rm.get("/get-classes-by-parcours/:parcoursId", getClassesByParcour)
+rm.get("/all-parcours-pagination/:scholarityConfigId", paginationMiddleware, getAllParcoursPagination)
 
 module.exports = rm

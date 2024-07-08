@@ -109,6 +109,32 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+
+  async getAllSousPeriodesPagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page , limit  } = req.pagination; // Extract pagination parameters
+  
+    try {
+      // Query sous periodes with pagination and populate modules
+      const sousPeriodes = await SousPeriode.find({ scholarityConfigId })
+        .populate('modules')
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalSousPeriodes = await SousPeriode.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: sousPeriodes,
+        totalPages: Math.ceil(totalSousPeriodes / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.error(error); // Log error to console
+      res.status(500).json({ message: "Internal Server Error" }); // Respond with internal server error
+    }
+  },
+  
   async getOneSousPeriode(req, res) {
     const { sousPeriodeId } = req.params;
     try {

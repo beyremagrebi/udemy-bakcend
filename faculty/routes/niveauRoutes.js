@@ -1,4 +1,5 @@
 const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
 const {
   GenerateLevels,
@@ -7,10 +8,12 @@ const {
   deleteLevel,
   getLevelByFiliere,
   updateLevelWithSousPeriodes,
+  getAllLevelsPagination,
 } = require("../controllers/levelAndFiliereController")
 
 rm.post("/create-level", GenerateLevels)
 rm.get("/get-all-levels/:scholarityConfigId", getAllLevels)
+rm.get("/all-levels-pagination/:scholarityConfigId", paginationMiddleware, getAllLevelsPagination)
 rm.get("/get-one-level/:levelId", getOneLevel)
 rm.get("/get-levels-by-filiere/:filiereId", getLevelByFiliere)
 rm.patch("/update-levels-by-sp/:levelId", updateLevelWithSousPeriodes)

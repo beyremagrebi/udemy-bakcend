@@ -1,4 +1,5 @@
 const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
 const {
   addClasse,
@@ -11,6 +12,7 @@ const {
   getStudentsWithoutClasse,
   getUsersByClasseId,
   getClassesByRole,
+  getAllClassesPagination,
 } = require("../controllers/classeController")
 
 rm.post("/create-classe", addClasse)
@@ -23,5 +25,6 @@ rm.delete("/delete-classe/:id", deleteClasse)
 rm.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse)
 rm.get("/get-students/:facilityId/class/:classeId", getUsersByClasseId)
 rm.get("/get-classes-by-role/:userId", getClassesByRole)
+rm.get("/all-classes-pagination/:scholarityConfigId", paginationMiddleware, getAllClassesPagination); // Route with pagination
 
 module.exports = rm

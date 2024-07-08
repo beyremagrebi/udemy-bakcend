@@ -1,5 +1,6 @@
 const { UniversityScholarityConfig } = require('../../global/models/ScholarityConfig.js');
 const Domaine = require('../models/Domaine.js');
+const Department = require('../models/Departement.js');
 const { comparerSansEspacesEtCases } = require('../../utils/nameCheck.js');
 
 
@@ -87,6 +88,59 @@ module.exports = {
       console.log(error);
 
       // Return an error message as a JSON response with a status code of 500
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
+  async  getAllDomainPagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination;
+  
+    try {
+      const domaines = await Domaine.find({ scholarityConfigId })
+        .populate('departements')
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalDomaines = await Domaine.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: domaines,
+        totalPages: Math.ceil(totalDomaines / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
+  async getDomainDepartmentsPagination(req, res) {
+    const { domainId } = req.params;
+    const { page, limit } = req.pagination; // Assuming req.pagination contains page and limit
+
+    try {
+      // Retrieve the domain with the specified ID
+      const domaine = await Domaine.findById(domainId);
+      if (!domaine) {
+        return res.status(404).json({ message: 'Domaine not found' });
+      }
+
+      // Fetch departments for the domain with pagination
+      const departments = await Department.find({ domaine: domaine._id })
+      .populate('domaine')
+        .skip((page - 1) * limit)
+        .limit(limit);
+
+      // Get total count of departments for pagination info
+      const totalDepartments = await Department.countDocuments({ domaine: domaine._id });
+
+      res.status(200).json({
+        data: departments,
+        totalPages: Math.ceil(totalDepartments / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.error(error);
       res.status(500).json({ message: 'Internal server error' });
     }
   },
