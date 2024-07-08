@@ -4,7 +4,7 @@ const createFacture = require("../controllers/invoices/createFacture")
 const createDevis = require("../controllers/invoices/createDevis")
 const { getFactureById, getFacturesByEnterpriseId } = require("../controllers/invoices/getFacture")
 const { getDevisById, getDevisByEnterpriseId } = require("../controllers/invoices/getDevis")
-const { preInscToInsc } = require("../controllers/invoices/preInscToInsc.js")
+// const { preInscToInsc } = require("../controllers/invoices/preInscToInsc.js")
 const { marquerCommePayer, marquerCommeAnnuler } = require("../controllers/invoices/marquerFacture")
 // const { UpdateFacture } = require("../controllers/invoices/UpdateFacture.js")
 const { verifyToken } = require("../../middlewares/verifyToken.js")
@@ -27,7 +27,7 @@ rm.put ("/update-facture-by-id/:id", verifyToken, updateFacture)
 rm.get("/get-facture-by-enterprise-id/:id",verifyToken, getFacturesByEnterpriseId)
 
 // GET /api/pre-inscription-to-inscription/:id
-rm.post("/pre-inscription-to-inscription/:id",verifyToken, preInscToInsc)
+// rm.post("/pre-inscription-to-inscription/:id",verifyToken, preInscToInsc)
 
 // POST /api/create-devis
 rm.post("/create-devis",verifyToken, createDevis)
