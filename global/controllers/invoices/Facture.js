@@ -33,10 +33,16 @@ class Facture extends Invoice {
 
     // Prepare invoice title
     const title = this.prepareTitle(isInsc, type);
+    console.log("dadadadadadada",fontsPaths) ;
 
     // Set the font
     this.setFont(fontsPaths);
 
+    console.log("dadadadadadada",fontsPaths) ;
+
+    if (!this.theme || !this.theme.font || !this.theme.color) {
+      throw new Error('Theme is not properly defined.');
+    }
     // Add title and creation date
     this.addTitleAndDate(title);
 
@@ -110,7 +116,6 @@ class Facture extends Invoice {
             this.doc.moveDown();
             this.doc.fillColor('#000000').fontSize(12).text(`Tranche n°${i + 1} ${'-'.repeat(40)}`, 25, this.doc.y, { width: 265 });
             this.doc.moveDown();
-
             // Display start date for the first tranche
             if (i === 0 && purshes.startDate) {
                 this.doc.fillColor("#344767").text(paymentDetailMap.startDate, 25, this.doc.y, { width: 265, continued: true });
@@ -223,7 +228,10 @@ class Facture extends Invoice {
 
   addTransmitterDetails() {
     this.doc.moveDown();
-    this.doc.fillColor(this.theme.color).fontSize(14).text('Émetteur');
+    this.doc.moveDown();
+    this.doc.moveDown();
+
+    this.doc.fillColor(this.theme.color).fontSize(14).text('Émetteur',25, 105);
     this.doc.moveDown();
     this.doc.fontSize(10).fillColor('#757575').text('Société :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.name);
     if (this.transmitter.contact) {
@@ -252,9 +260,10 @@ class Facture extends Invoice {
   
     this.doc.text(this.introTxt, 25);
     this.doc.moveDown();
-   
+   console.log("imagepath",this.image.path)
     this.doc.image(this.image.path, (595.28 - 25 - 75), 25, { fit: [75, 75] });
   }
+
  
   async addPurchaseTable(showReducCol) {
     const totalWidth = 650 - 25;
@@ -287,8 +296,10 @@ prepareTableHeaders(totalWidth, showReducCol) {
           !hasInscriptionType ? { label: 'Type', width: totalWidth * 0.14, headerColor: this.theme.color }:{ label: 'Tranche', width: totalWidth * 0.14, headerColor: this.theme.color },
         
           { label: 'Description', width: totalWidth * 0.28, headerColor: this.theme.color },
-          { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color }
-      ];
+          { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color },
+          { label: 'Quantité', width: totalWidth * 0.14, headerColor: this.theme.color }
+
+        ];
       if (this.applayTVA) {
           headers.push({ label: 'TVA', width: totalWidth * 0.06, headerColor: this.theme.color });
       }
@@ -339,7 +350,7 @@ prepareTableHeaders(totalWidth, showReducCol) {
     const ribExisting = this.rib && this.rib.iban && this.rib.bic && this.rib.titulaire;
     this.doc.moveDown();
 
-    this.doc.fillColor(this.theme.color).fontSize(15).text(('Conditions'),25,297.64) ;
+    this.doc.fillColor(this.theme.color).fontSize(15).text(('Conditions'),25) ;
 
     this.doc.text((ribExisting ? 'RIB' : ''), 297.64);
  

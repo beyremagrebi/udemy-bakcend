@@ -1,5 +1,4 @@
 const path = require('path');
-
 const Facture = require('./Facture.js');
 const Enterprise = require('../../models/Enterprise');
 const InvoicesConfig = require('../../models/InvoicesConfig');

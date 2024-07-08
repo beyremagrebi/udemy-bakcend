@@ -66,23 +66,14 @@ class Devis extends Invoice {
     if (this.transmitter.contact) {
       this.doc.fillColor('#757575').text('Votre contact :  ', { continued: true, lineGap: 2 } ).fillColor('#424242').text(this.transmitter.contact);
     }
-
-
     this.doc.fillColor('#757575').text('Adresse :  ',  { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.address);
-
-
+    this.doc.moveDown();
     this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.country);
-
-
+    this.doc.moveDown();
     this.doc.fillColor('#757575').text('Adress email :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.email);
-
     this.doc.moveDown();
     this.doc.moveDown();
     this.doc.moveDown();
-    this.doc.moveDown();
-    this.doc.moveDown();
-    
-
     this.doc.fillColor(this.theme.color).fontSize(14).text('Destinataire', 297.64, 105);
 
     this.doc.moveDown();
@@ -90,35 +81,17 @@ class Devis extends Invoice {
     this.doc.fontSize(10).fillColor('#757575').text('Nom :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.name);
     this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address);    
     this.doc.moveDown();
-    this.doc.moveDown();
-
     this.doc.fillColor('#757575').text('MatriculeFiscal  :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal);
     this.doc.moveDown();
-
     this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.country);
-
-
+    this.doc.moveDown();
     this.doc.fillColor('#757575').text(`Numéro d'entreprise :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.enterpriseNumber);
-
-
-    
     this.doc.fillColor('#757575').text(`Numéro de TVA :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.tvaNumber);
-
-   
-   
     this.doc.fillColor('#757575').text(`Numéro de téléphone :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.phone);
-   
-
     this.doc.fillColor('#757575').text(`Adresse email :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.email);
-
- 
-  
-      this.doc.text(this.introTxt, 25);
-      this.doc.moveDown();
-     
-      this.doc.image(this.image.path, (595.28 - 25 - 75), 25, { fit: [75, 75] });
-    
-
+    this.doc.text(this.introTxt, 25);
+    this.doc.moveDown();
+    this.doc.image(this.image.path, (595.28 - 25 - 75), 25, { fit: [75, 75] });
     // applay tva if showNoneTvaMsg == false and at least one of the purshes tva is greater then 0
     this.applayTVA = !this.showNoneTvaMsg && (!!this.purshes.find(purshe => (purshe.tva > 0)));
     
@@ -196,16 +169,14 @@ class Devis extends Invoice {
     this.doc.moveDown();
     this.doc.moveDown();
     // Conditions + Signature Bloc
-    this.doc.fillColor(this.theme.color).fontSize(15).text('Conditions', { lineBreak: false });
-    this.doc.text((this.showSignBlock ? 'Bon pour accord' : ''), 297.64);
+    this.doc.fillColor(this.theme.color).fontSize(15).text('Conditions', 25);
 
     // paymentTerm + Signature
     this.doc.moveDown();
-    this.doc.moveDown();
-    this.doc.moveDown();
+
     this.doc.fillColor('#424242').fontSize(10).text(`Conditions de règlement:  ${this.conditions.paymentTerm}`, 25, undefined, { lineBreak: false, width: 265 });
     this.doc.text((this.showSignBlock ? `À _____________________ ,  le ______ / ______ / ______ ` : ''), 297.64);
-
+    this.doc.moveDown();
     // lateInterest + Signature et cachet
     this.doc.text(`Intérêts de retard:  ${this.conditions.lateInterest}`, 25, undefined, { lineBreak: false, width: 265 });
     if (this.showSignBlock) {
@@ -225,17 +196,14 @@ class Devis extends Invoice {
     this.doc.text((this.conditions.closingTxt ? `NOTES: ${this.conditions.closingTxt}` : ''), 25, undefined, { lineBreak: false, width: 265 });
     this.doc.text((this.showSignBlock ? '______________________________________________' : ''), 297.64, undefined);
 
-    // general conditions
-    this.doc.fillColor(this.theme.color).fontSize(15).text('Conditions générales de vente', 25, undefined);
-    this.doc.moveDown();
-    this.doc.fillColor('#424242').fontSize(10).text(this.conditions.generalCondition);
+
 
     // footer
-    this.doc.text((this.footerTxt || `Devis ${this.numeration}`));
+    this.doc.text((this.footerTxt || `Devis ${this.numeration}`,25));
     // pagination
     for (let pageNum = 0; pageNum < pageCounter; pageNum++) {
       this.doc.switchToPage(pageNum);
-      this.doc.fillColor('#424242').fontSize(8).text(`Page ${pageNum+1} sur ${pageCounter}`, 500, 5);
+      this.doc.fillColor('#424242').fontSize(8).text(`Page ${pageNum+1} sur ${pageCounter}`, 25);
     }
 
 
