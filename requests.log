@@ -4647,3 +4647,12 @@ OPTIONS /faculty/domain-departments-pagination/667c08836fa009a4c2c8882c?page=2&l
 GET /faculty/domain-departments-pagination/667c08836fa009a4c2c8882c?page=2&limit=7 2024-07-08T08:06:27.563Z
 OPTIONS /faculty/domain-departments-pagination/667c08836fa009a4c2c8882c?page=1&limit=7 2024-07-08T08:06:31.047Z
 GET /faculty/domain-departments-pagination/667c08836fa009a4c2c8882c?page=1&limit=7 2024-07-08T08:06:31.053Z
+OPTIONS /refresh-token 2024-07-05T15:01:52.383Z
+GET /refresh-token 2024-07-05T15:01:52.456Z
+GET /refresh-token 2024-07-05T15:01:52.749Z
+OPTIONS /get-all-notif 2024-07-05T15:01:53.265Z
+GET /get-all-notif 2024-07-05T15:01:53.275Z
+GET /get-all-notif 2024-07-05T15:01:53.299Z
+GET /default-avatar-icon.jpg 2024-07-05T15:01:53.342Z
+GET /default-avatar-icon.jpg 2024-07-05T15:01:53.393Z
+
