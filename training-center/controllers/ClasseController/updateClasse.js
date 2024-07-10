@@ -40,12 +40,13 @@ module.exports = {
         }
         //delete old classes form instructors and subjects
         for (const subjectInstructor of classe.subjects_instructors) {
-
           const instructor = await User.findById(subjectInstructor.instructor);
-          instructor.classes.pull(id);
-          await instructor.save();
+          if (instructor) {
+            instructor.classes.pull(id);
+            await instructor.save();
+          }
         }
-
+      
 
         for (const subjectInstructor of req.body.subjects_instructors) {
           const lesson = await Lesson.findOne({ subjectId: subjectInstructor.subject, classeId: id });
