@@ -2,6 +2,7 @@ const rm = new (require("../../../utils/RouteManager"))()
 const controller = require("../../controllers/timetable/timetableController")
 
 rm.get("/", controller.getAll)
+rm.get("/get-by-class", controller.getByClass)
 rm.post("/", controller.create)
 rm.patch("/", controller.update)
 rm.delete("/", controller.delete)

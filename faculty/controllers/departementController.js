@@ -3,8 +3,6 @@ const { UniversityScholarityConfig } = require('../../global/models/ScholarityCo
 const Domaine = require('../models/Domaine.js');
 const { comparerSansEspacesEtCases } = require('../../utils/nameCheck.js');
 
-
-
 module.exports = {
   async createDepartement(req, res) {
     const departments = req.body; // Assuming the request body is an array of department objects
