@@ -140,7 +140,8 @@ module.exports = {
     },   
    
     async getClassesByRole(req, res) {
-      const { userId, scholarityConfigId } = req.params; 
+      const userId = req.user._id;
+      const {scholarityConfigId } = req.params; 
       try {
         const user = await User.findById(userId);
         if (!user) {

@@ -68,8 +68,9 @@ module.exports = {
   },
 
   async getAllSubjects(req, res) {
+    const { scholarityConfigId } = req.params;
     try {
-      const subjects = await Subject.find().populate('instructors');
+      const subjects = await Subject.find({ scholarityConfigId }).populate('instructors');
       res.status(200).json(subjects);
     } catch (error) {
       res.status(500).json({ message: 'Internal server error' });
@@ -324,9 +325,9 @@ module.exports = {
 
         const existingSubjects = (await Subject.find({ scholarityConfigId })).map(subject => subject.name);
         for (const subjectData of subjectsData) {
-            const { name, instructors } = subjectData;
+            const { name, instructorsEmails } = subjectData;
 
-            if (!name || !instructors) {
+            if (!name || !instructorsEmails) {
                 return res.status(400).json({ message: 'Champs requis manquants dans les données Excel' });
             }
 
@@ -338,18 +339,18 @@ module.exports = {
 
         const createdSubjects = [];
         for (const subjectData of subjectsData) {
-            const { name, instructors } = subjectData;
+            const { name, instructorsEmails } = subjectData;
 
-            const instructorEmails = instructors.split(',').map(instructor => instructor.trim());
-            const instructorIds = await User.find({ email: { $in: instructorEmails } }).select('_id');
+            const instructorEmails = instructorsEmails.split(',').map(email => email.trim());
+            const instructors = await User.find({ email: { $in: instructorEmails } });
 
-            if (instructorIds.length !== instructorEmails.length) {
-                return res.status(400).json({ message: `Certains instructeurs non trouvés : ${instructors}` });
+            if (instructors.length !== instructorEmails.length) {
+                return res.status(400).json({ message: `Certains instructeurs non trouvés : ${instructorsEmails}` });
             }
 
             const newSubject = new Subject({
                 name,
-                instructors: instructorIds.map(instructor => instructor._id),
+                instructors: instructors.map(instructor => instructor._id),
                 scholarityConfigId
             });
 
@@ -366,7 +367,6 @@ module.exports = {
         }
 
         if (createdSubjects.length === 0) {
-            // Si aucune matière n'a été créée, retourner un message approprié
             return res.status(400).json({ message: 'Aucune matière n\'a été créée' });
         }
 
@@ -376,6 +376,7 @@ module.exports = {
         res.status(500).json({ message: 'Erreur interne du serveur' });
     }
 }
+
 
 
 };

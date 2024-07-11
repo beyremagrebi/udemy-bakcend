@@ -19,8 +19,8 @@ rm.get("/get-one-attendance/:attendanceId", getAttendance)
 rm.put("/update-attendance/:attendanceId", updateAttendance)
 rm.delete("/delete-attendance/:attendanceId", deleteAttendance)
 rm.get("/students-by-attendance/:attendanceId", getStudentsByAttendance)
-rm.get("/attendance-by-class/:classId/:userId", getAttendanceByClasse)
-rm.get("/attendance-by-classe-pagination/:classId/:userId", paginationMiddleware, getAttendanceByClassePagination);
-rm.get("/all-attendances-pagination/:scholarityConfigId", paginationMiddleware, getAllAttendancesPagination); // Route with pagination
+rm.get("/attendance-by-class/:classId/:scholarityConfigId", getAttendanceByClasse)
+rm.get("/attendance-by-classe-pagination/:classId/:scholarityConfigId", paginationMiddleware, getAttendanceByClassePagination);
+rm.get("/all-attendances-pagination/:scholarityConfigId", paginationMiddleware, getAllAttendancesPagination); 
 
 module.exports = rm
