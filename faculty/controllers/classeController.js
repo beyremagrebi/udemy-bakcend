@@ -558,7 +558,8 @@ module.exports = {
     },
 
     async getClassesByRole(req, res) {
-        const {userId} = req.params;
+        const userId = req.user._id;
+        const {scholarityConfigId } = req.params; 
         try {
             // Find the user by ID to determine their role
             const user = await User.findById(userId);
@@ -569,20 +570,20 @@ module.exports = {
             let classes = [];
             if (user.role === 'student') {
                 // If the user is a student, find the class associated with the student
-                classes = await Classe.findOne({students: userId}).populate({
+                classes = await Classe.findOne({students: userId, scholarityConfigId }).populate({
                     path: "parcour",
                     populate: [{path: "niveau"}, {path: "speciality", populate: [{path: "departement"}]}]
                 }).populate('periode students instructors');
 
             } else if (user.role === 'instructor') {
                 // If the user is an instructor, find the classes associated with the instructor
-                classes = await Classe.find({instructors: userId}).populate({
+                classes = await Classe.find({instructors: userId, scholarityConfigId }).populate({
                     path: "parcour",
                     populate: [{path: "niveau"}, {path: "speciality", populate: [{path: "departement"}]}]
                 }).populate('periode students instructors');
             } else {
                 // If the user has an invalid role, return all classes
-                classes = await Classe.find().populate({
+                classes = await Classe.find({ scholarityConfigId }).populate({
                     path: "parcour",
                     populate: [{path: "niveau"}, {path: "speciality", populate: [{path: "departement"}]}]
                 }).populate('periode students instructors');

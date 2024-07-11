@@ -32,7 +32,7 @@ rm.get("/classe/:id/subjects", getSubjectsByClasse)
 rm.get("/get-students/:facilityId/class/:classeId", getUsersByClasseId)
 
 // Define the route for getting classes by user role
-rm.get("/classes/byRole/:userId/:scholarityConfigId", getClassesByRole)
+rm.get("/classes/byRole/:scholarityConfigId", getClassesByRole)
 
 // Define the route for getting students without a class by facilityId
 rm.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse)
