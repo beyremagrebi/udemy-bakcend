@@ -11,7 +11,7 @@ const fs = require("node:fs")
 const app = express()
 
 // Start the cron jobs
-cronJobs.scheduleCron()
+//cronJobs.scheduleCron()
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
 app.use(express.json({ limit: "Infinity" }))
