@@ -47,6 +47,7 @@ const {
 const { upload } = require("../../middlewares/multer.js")
 const { uploadMemory } = require("../../middlewares/multer-memory.js")
 const { createUsersFromExcel } = require("../controllers/user/addUser.js")
+const { checkInstructorAssociation, checkStudentAssociation } = require("../controllers/user/deleteUser.js")
 
 //----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
 rm.post(
@@ -157,5 +158,7 @@ rm.post(
   uploadMemory.single("file"),
   createUsersFromExcel,
 )
+rm.get("/facilities/:facilityId/users/:userId/check-instructor", checkInstructorAssociation)
+rm.get("/facilities/:facilityId/users/:userId/check-student", checkStudentAssociation)
 
 module.exports = rm

@@ -235,6 +235,8 @@ module.exports = async (req, res) => {
 
         const allowedTVAs = invoicesConfig.tva.map(({value}) => value); // source: database -> InvoicesConfig -> tva
 
+        // const etat = invoice
+
         const newDevie = new Devis({
             numeration,
             theme,

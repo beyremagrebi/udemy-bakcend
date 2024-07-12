@@ -2,7 +2,7 @@ const { sendEmail } = require('../../../utils/email-sender');
 
 class Invoice {
 
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs}) {
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs, etat}) {
 
     this.numeration = numeration;
     this.image = image;
@@ -33,6 +33,7 @@ class Invoice {
     // this.total;
 
     this.allowedTVAs = new Set(allowedTVAs);
+    this.etat = etat;
   }
 
   // ---------------------------------------------------------------------- most important method - that check and calculate each purchase row
