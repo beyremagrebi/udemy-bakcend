@@ -10379,8 +10379,6 @@ OPTIONS /get-responsable-by-type/66798969768e33a94d5b406d?responsableType=b2b 20
 OPTIONS /get-responsable-by-type/66798969768e33a94d5b406d?responsableType=b2c 2024-07-08T09:53:03.781Z
 GET /get-responsable-by-type/66798969768e33a94d5b406d?responsableType=b2c 2024-07-08T09:53:03.794Z
 GET /get-responsable-by-type/66798969768e33a94d5b406d?responsableType=b2b 2024-07-08T09:53:03.796Z
-<<<<<<< Updated upstream
-=======
 OPTIONS /login 2024-07-02T23:23:33.451Z
 POST /login 2024-07-02T23:23:33.470Z
 OPTIONS /login 2024-07-02T23:23:50.355Z
