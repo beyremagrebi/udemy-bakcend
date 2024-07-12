@@ -51,9 +51,8 @@ module.exports = {
   },
 
   async getAllSubjects(req, res) {
-    const { scholarityConfigId } = req.params;
     try {
-      const subjects = await Subject.find({ scholarityConfigId }).populate('instructors');
+      const subjects = await Subject.find().populate('instructors');
       res.status(200).json(subjects);
     } catch (error) {
       res.status(500).json({ message: 'Internal server error' });
