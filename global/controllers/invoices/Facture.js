@@ -361,7 +361,7 @@ prepareTableHeaders(totalWidth, showReducCol) {
 
     this.doc.text((ribExisting ? `BIC: ${this.rib.bic}` : ''), 297.64);
     // this.doc.text((this.conditions.paymentMethod ? `Mode de règlement:  ${this.conditions.paymentMethod}` : ''), 25, undefined, { lineBreak: false, width: 265 });
-    this.doc.text(`Modalité de paiement:  ${this.conditions.modalityPayment}`, 25, undefined, { lineBreak: false, width: 265 });
+    this.doc.text(`Modalité de paiement:  ${this.conditions.modalityPayments}`, 25, undefined, { lineBreak: false, width: 265 });
     this.doc.text((ribExisting ? `Titulaire: ${this.rib.titulaire}` : ''), 297.64);
 
   }

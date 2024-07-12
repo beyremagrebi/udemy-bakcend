@@ -74,10 +74,16 @@ const factureSchema = new Schema({
       value: String
     }
   ],
+  // rib: {
+  //   iban: String,
+  //   bic: String,
+  //   titulaire: String
+  // },
   rib: {
-    iban: String,
-    bic: String,
-    titulaire: String
+    iban: { type:  String },
+    bic: { type:  String },
+    titulaire: { type:  String },
+    label: { type: String}
   },
  
   conditions: {
