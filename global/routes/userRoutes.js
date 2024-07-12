@@ -1,5 +1,7 @@
 const rm = new (require("../../utils/RouteManager"))()
 
+const controller = require("../controllers/userController")
+
 const {
   changeStatusUser,
   updateUser,
@@ -160,5 +162,9 @@ rm.post(
 )
 rm.get("/facilities/:facilityId/users/:userId/check-instructor", checkInstructorAssociation)
 rm.get("/facilities/:facilityId/users/:userId/check-student", checkStudentAssociation)
+
+
+// DEBUG ROUTES ----------------------------------------------------------------
+rm.put("/update-role", controller.updateRole)
 
 module.exports = rm
