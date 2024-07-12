@@ -40,18 +40,6 @@ const updateFacture = async (req, res) => {
     }
 
 
-    // Generate new numeration
-    // let number;
-    // if (isInscription) {
-    //   number = String(invoicesConfig.numbering.inscriptionCmpStart + invoicesConfig.numbering.inscriptionCounter);
-    // } else {
-    //   number = String(invoicesConfig.numbering.factureCmpStart + invoicesConfig.numbering.factureCounter);
-    // }
-    
-    // const leadingZeros = Math.max(0, invoicesConfig.numbering.minCmpDigits - number.length);
-    // numeration = (isInscription ? 'I' : 'F') + String(currentYear).slice(-2) + '0'.repeat(leadingZeros) + number;
-
-    // Handle image path and name
     const image = {
       path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl),
       name: enterprise.logoUrl

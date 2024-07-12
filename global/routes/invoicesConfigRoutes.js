@@ -14,6 +14,6 @@ rm.patch("/update-invoices-config/:invoicesConfigId", updateInvoicesConfig)
 
 //------------------------------------------------------------------------------------------------------------------------------------3asba
 
-rm.get("/get-Emmeteur", getEmmeteur)
+rm.get("/get-Emmeteur",verifyToken, getEmmeteur)
 
 module.exports = rm

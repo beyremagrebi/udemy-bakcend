@@ -81,14 +81,7 @@ const devisSchema = new mongoose.Schema({
     generalCondition: { type: String},
     devisValidity: { type: Number}
   },
-  // conditions: {
-  //   paymentTerm: String,
-  //   paymentMethod: String,
-  //   lateInterest: String,
-  //   closingTxt: String,
-  //   generalCondition: String,
-  //   devisValidity: Number
-  // },
+  
   footerTxt: {type : String},
   noneTvaTxt: {type :String},
 
