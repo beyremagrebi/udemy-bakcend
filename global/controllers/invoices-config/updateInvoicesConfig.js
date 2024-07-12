@@ -25,14 +25,12 @@ const updateInvoicesConfig = async (req, res) => {
         'general.country',
         'general.devis',
         'general.tva',
-        'general.articleType',
+        // 'general.articleType',
         'general.tvaApplication',
         'general.noneTvaENText',
         'general.noneTvaFRText',
         'general.paymentTerm',
         'general.paymentMethod',
-        'general.paymentMethod',
-        
         'general.lateInterest',
         'tva',
         'stampDuty',
@@ -81,19 +79,19 @@ const updateInvoicesConfig = async (req, res) => {
       ]
     );
 
-    for (const key in req.body) {
-      if (!configSet.has(key)) {
-        return res.status(400).json({
-          message: `invalid request body key ${key}`
-        })
-      }
-    }
+    // for (const key in req.body) {
+    //   if (!configSet.has(key)) {
+    //     return res.status(400).json({
+    //       message: `invalid request body key ${key}`
+    //     })
+    //   }
+    // }
     
     const general = {
       country: req.body['general.country'],
       devis: req.body['general.devis'],
       tva: req.body['general.tva'], // TODO - NEEDS GUARD - default tva name should be chosen from one of tva array field values
-      articleType: req.body['general.articleType'], // NEEDS GUARD - default article type , it should be chosen from one of articleTypes array field values
+      // articleType: req.body['general.articleType'], // NEEDS GUARD - default article type , it should be chosen from one of articleTypes array field values
       tvaApplication: req.body['general.tvaApplication'],
       noneTvaENText : req.body['general.noneTvaENText'],
       noneTvaFRText : req.body['general.noneTvaFRText'],
@@ -127,10 +125,17 @@ const updateInvoicesConfig = async (req, res) => {
       });
     }
 
-    // guard 02 - invalid default article type
-    if (general.articleType !== undefined && invoicesConfig.articleTypes.find(article => (article ===  general.articleType)) === undefined) {
+    // // guard 02 - invalid default article type
+    // if (general.articleType !== undefined && invoicesConfig.articleTypes.find(article => (article ===  general.articleType)) === undefined) {
+    //   return res.status(400).json({
+    //     message: `invalid article type: '${general.articleType}' - article type value should be chosen from one of this predefined values ${invoicesConfig.articleTypes.join(', ')}`
+    //   });
+    // }
+
+    // guard 02 - invalid default modality paymnet
+    if (general.modalityPayment !== undefined && invoicesConfig.modalityPayments.find(modalityPayment => (modalityPayment ===  general.modalityPayment)) === undefined) {
       return res.status(400).json({
-        message: `invalid article type: '${general.articleType}' - article type value should be chosen from one of this predefined values ${invoicesConfig.articleTypes.join(', ')}`
+        message: `invalid modaility payment: '${general.modalityPayment}' - modality payment value should be chosen from one of this predefined values ${invoicesConfig.modalityPayments.join(', ')}`
       });
     }
 
