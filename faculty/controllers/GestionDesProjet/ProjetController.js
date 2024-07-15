@@ -38,7 +38,6 @@ exports.createProject = async (req, res) => {
             projet.collaborateursEmail = collaborateursEmail.split(",");
         }
 
-        const savedProjet = await projet.save();
 
         // Update the UniversityScholarityConfig to include the newly created project
         const config = await UniversityScholarityConfig.findById(scholarityConfigId);
@@ -52,6 +51,9 @@ exports.createProject = async (req, res) => {
         if (!savedProjet) {
             return res.status(400).send({ message: "Project not added" });
         }
+        
+        const savedProjet = await projet.save();
+
 
         res.status(200).send(savedProjet);
     } catch(err) {

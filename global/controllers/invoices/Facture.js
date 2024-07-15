@@ -33,12 +33,10 @@ class Facture extends Invoice {
 
     // Prepare invoice title
     const title = this.prepareTitle(isInsc, type);
-    console.log("dadadadadadada",fontsPaths) ;
 
     // Set the font
     this.setFont(fontsPaths);
 
-    console.log("dadadadadadada",fontsPaths) ;
 
     if (!this.theme || !this.theme.font || !this.theme.color) {
       throw new Error('Theme is not properly defined.');

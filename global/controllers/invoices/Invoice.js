@@ -65,7 +65,7 @@ class Invoice {
       
 
       // important note: when we calculate the totals of each purchase w do not round theme, we round the totals of the list of all purchases
-      const totalPrice = purshe.unitPriceHT
+      const totalPrice = purshe.unitPriceHT * purshe.quantity
       const discountAmount = (purshe.discount / 100) * totalPrice;
 
       const totalHT = totalPrice - discountAmount;
@@ -79,8 +79,9 @@ class Invoice {
         messages.push('showing none tva message flag == true, but some tva value is greater then zero ' + purshe.tva);
         isValid = false;
       }
+      console.log(purshe.quantity)
 
-      const totalTTC = totalHT + totalHT * (purshe.tva / 100);
+      const totalTTC = ( totalHT + totalHT * (purshe.tva / 100) );
 
       if ( totalTTC !== Number(purshe.totalTTC) ) {
         messages.push(`the correct totalTTC = ${totalTTC} is different from the provided one = ${purshe.totalTTC}`);
