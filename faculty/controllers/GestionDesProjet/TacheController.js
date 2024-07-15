@@ -129,6 +129,7 @@ exports.createTache = async (req, res) => {
     }
 
     Taches.observateurs = Array.from(arrayObservateur);
+     
 
     if (!data.rappel) {
       Taches.rappel = [];
@@ -224,17 +225,10 @@ exports.updateTask = async (req, res) => {
     }
 
     // Initialize arrayObservateur to ensure it's always defined
-    let arrayObservateur = [];
-    if (newData.observateurs) {
-      const splitt = newData.observateurs.split(",");
-      arrayObservateur.push(...splitt);
-    }
+    let arrayObservateur = new Set(newData.observateurs ? newData.observateurs.split(",") : []);
 
     if (user.role === "company-admin") {
-      if (!arrayObservateur) {
-        arrayObservateur = [];
-      }
-      arrayObservateur.push(user.email);
+      arrayObservateur.add(user.email);
     } else if (user.role === "admin" || user.role === "editor") {
       let populateOptions = {
         path: "facility",
@@ -291,7 +285,7 @@ exports.updateTask = async (req, res) => {
       newData.commentaires = JSON.parse(newData.commentaires);
     }
 
-    newData.observateurs = arrayObservateur; // Update observateurs with the split array
+    newData.observateurs = Array.from(arrayObservateur); 
 
     // Update the task
     const updatedTask = await Tache.findByIdAndUpdate(req.params.id, newData, { new: true });
@@ -301,7 +295,7 @@ exports.updateTask = async (req, res) => {
         message: "Task not updated",
       });
     }
-
+   
     // Send email notifications
     updatedTask.observateurs.forEach((observateur) => {
       sendEmail(
@@ -316,6 +310,7 @@ exports.updateTask = async (req, res) => {
       Tache: updatedTask,
     });
   } catch (err) {
+    console.log(err)
     res.status(500).json({ message: "Internal server error", error: err.message });
   }
 };

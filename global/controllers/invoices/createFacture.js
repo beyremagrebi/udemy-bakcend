@@ -77,7 +77,8 @@ const createFacture = async (req, res) => {
       facture.etat = undefined;
     }
 
-    
+    console.log("idInvoices Configgg ",invoicesConfig._id)
+
    
     // Log the facture instance before saving
   
