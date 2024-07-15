@@ -8,8 +8,8 @@ const { type } = require('os');
 
 class Facture extends Invoice {
 
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs, etat }) {
-    super({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs, etat });
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs }) {
+    super({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs });
     this.doc = new PDFDocument({ margins: { top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true });
   }
 
@@ -406,7 +406,6 @@ prepareTableHeaders(totalWidth, showReducCol) {
     const facture = new dbModel({
       type,
       numeration: this.numeration,
-      etat: this.etat,
       purshes: this.purshes,
       currency: this.currency,
       transmitter: this.transmitter,

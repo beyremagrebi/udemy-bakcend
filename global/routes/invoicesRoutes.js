@@ -9,7 +9,6 @@ const { marquerCommePayer, marquerCommeAnnuler } = require("../controllers/invoi
 // const { UpdateFacture } = require("../controllers/invoices/UpdateFacture.js")
 const { verifyToken } = require("../../middlewares/verifyToken.js")
 const { marquerDevisCommeSignee, marquerDevisCommeRefusee } = require("../controllers/invoices/marquerDevis")
-const { marquerPreInscriptionCommeSignee, marquerPreInscriptionCommeRefusee } = require("../controllers/invoices/marquerPreInscription")
 const  updateFacture  = require("../controllers/invoices/updateFacture")
 
 // POST /api/create-facture?type=<facture|insc|pre-insc>
@@ -45,10 +44,6 @@ rm.put("/marquer-facture-comme-paiement-annuler-by-id/:id", marquerCommeAnnuler)
 rm.put("/marquer-devis-by-id-comme-signee/:id", marquerDevisCommeSignee)
 
 rm.put("/marquer-devis-by-id-comme-refusee/:id", marquerDevisCommeRefusee)
-
-rm.put("/marquer-pre-inscription-by-id-comme-signee/:id", marquerPreInscriptionCommeSignee)
-
-rm.put("/marquer-pre-inscription-by-id-comme-refusee/:id", marquerPreInscriptionCommeRefusee)
 
 
 module.exports = rm
