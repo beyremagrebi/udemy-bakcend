@@ -48,6 +48,9 @@ const { upload } = require("../../middlewares/multer.js")
 const { uploadMemory } = require("../../middlewares/multer-memory.js")
 const { createUsersFromExcel } = require("../controllers/user/addUser.js")
 const { checkInstructorAssociation, checkStudentAssociation } = require("../controllers/user/deleteUser.js")
+const { getAllUsersByRolePagination, getResponsableByTypePagination, getStudentsWithResponsableAndWithoutPagination } = require("../controllers/user/getAllUsers.js")
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
+
 
 //----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
 rm.post(
@@ -91,11 +94,14 @@ rm.get("/get-user/:id", getOneUser)
 rm.get("/get-user-by-role/:facilityId", getUserByRole)// changed
 //----------------------------------------------------------------------------------------------------------
 rm.get("/get-all-users-by-role/:facilityId", getAllUsersByRole)// changed
+
+rm.get("/users-by-role-pagination/:facilityId", paginationMiddleware, getAllUsersByRolePagination);
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
 rm.get("/get-user-by-role/enAttente/:facilityId", getUserByRoleStatus)//changed
 
 //----------------------------------------------------------------------------------------------------------------------------------GET /api/get-responsable-by-type/:enterpriseId
 rm.get("/get-responsable-by-type/:facilityId", getResponsableByType)//changed
+rm.get("/get-responsable-by-type-pagination/:facilityId", paginationMiddleware,getResponsableByTypePagination);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
 rm.get("/facility/:facilityId/users", getUsers)// changed
@@ -153,6 +159,8 @@ rm.get("/get-students-by-responsable-id/:responsableId", getStudentsByResponsabl
 rm.patch("/change-student-responsable/:student", updateStudentResponsable)
 rm.patch("/remove-responsable-from-student/:student", removeResponsableFromUser)
 rm.get("/get-all-students-with-and-without-responsable/:facilityId", getStudentsWithResponsableAndWithout)
+rm.get("/students-with-responsable-without/:facilityId", paginationMiddleware, getStudentsWithResponsableAndWithoutPagination);
+
 rm.post(
   "/create-users-from-excel",
   uploadMemory.single("file"),

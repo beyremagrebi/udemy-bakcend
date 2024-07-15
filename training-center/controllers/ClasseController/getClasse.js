@@ -219,12 +219,50 @@ module.exports = {
         console.error(error);
         res.status(500).json({ message: "Internal server error", error: error.message });
       }
-    }
-    
-    
-    
+    },
+    async getStudentsWithoutClassePagination(req, res) {
+    const facilityId = req.params.facilityId;
+    const role = "student";
+    const { page, limit } = req.pagination;
+    const search = req.query.search ? req.query.search.toLowerCase() : '';
 
-    
+    try {
+      // Find facility and populate users
+      const facility = await Facility.findById(facilityId).populate("users");
+
+      if (!facility) {
+        return res.status(404).json({ message: "Facility not found" });
+      }
+
+      // Get all students in the facility
+      const students = facility.users.filter(user => user.role === role);
+
+      // Apply search filter
+      const filteredStudents = students.filter(student =>
+        student.firstName.toLowerCase().includes(search) ||
+        student.lastName.toLowerCase().includes(search) ||
+        student.phoneNumber.toLowerCase().includes(search)
+      );
+
+      // Filter out students who have classes associated
+      const studentsWithoutClasse = filteredStudents.filter(student => !student.classes || student.classes.length === 0);
+
+      // Pagination logic
+      const startIndex = (page - 1) * limit;
+      const endIndex = page * limit;
+      const paginatedStudents = studentsWithoutClasse.slice(startIndex, endIndex);
+
+      res.status(200).json({
+        data: paginatedStudents,
+        totalStudents: studentsWithoutClasse.length,
+        totalPages: Math.ceil(studentsWithoutClasse.length / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Internal server error", error: error.message });
+    }
+  }
     
     
   }

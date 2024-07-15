@@ -77,6 +77,30 @@ module.exports = {
     }
   },
 
+  async getAllSubjectsPagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination; 
+
+    try {
+      // Retrieve paginated subjects
+      const subjects = await Subject.find({ scholarityConfigId })
+        .populate('instructors')
+        .skip((page - 1) * limit)
+        .limit(limit);
+
+      // Get total count for pagination info
+      const totalSubjects = await Subject.countDocuments({ scholarityConfigId });
+
+      res.status(200).json({
+        data: subjects,
+        totalPages: Math.ceil(totalSubjects / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
+
   async updateSubject(req, res) {
     const { id } = req.params;
     try {
@@ -260,6 +284,35 @@ module.exports = {
       return res.status(500).json({ message: "Could not update blocked students: " + error.message });
     }
   },
+ 
+  /*  async addStudentToBlockedSubjects(req, res) {
+     const { studentId } = req.params;
+     const { subjectIds } = req.body;
+ 
+     try {
+         const classes = await Classe.find({ "subjects_instructors.subject": { $in: subjectIds } });
+ 
+         if (classes.length === 0) {
+             return res.status(404).json({ message: "No classes found for the given subjects" });
+         }
+ 
+         for (const classe of classes) {
+             for (const subjectInstructor of classe.subjects_instructors) {
+                 if (subjectIds.includes(subjectInstructor.subject.toString())) {
+                     if (!subjectInstructor.blockedStudents.includes(studentId)) {
+                         subjectInstructor.blockedStudents.push(studentId);
+                     }
+                 }
+             }
+             await classe.save();
+         }
+ 
+         return res.status(200).json({ message: "Student added to blocked subjects successfully", classes });
+     } catch (error) {
+         return res.status(500).json({ message: "Could not update blocked subjects: " + error.message });
+     }
+ }
+  */
 
   async addBlockedStudentsToSubjectMobile(req, res) {
     const { classeId, studentId } = req.params;
@@ -406,8 +459,6 @@ module.exports = {
       console.error(error);
       res.status(500).json({ message: 'Erreur interne du serveur' });
     }
-  }
 
-
-
+}
 };

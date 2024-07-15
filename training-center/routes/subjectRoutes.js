@@ -16,8 +16,10 @@ const {
   getSubjectsByClassByRole,
   createSubjectsFromExcel,
   checkSubjectAssociation,
+  getAllSubjectsPagination,
   addBlockedStudentsToSubjectMobile
 } = require("../controllers/subjectController")
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
 rm.post("/create-subject", createSubject)
 rm.get("/all-subjects/:scholarityConfigId", getAllSubjects)
@@ -37,6 +39,5 @@ rm.get("/subjects-by-class-and-role/:classId/:userId", getSubjectsByClassByRole)
 
 rm.post("/upload-subjects", uploadMemory.single("file"), createSubjectsFromExcel)
 rm.get("/check-subject-association/:id", checkSubjectAssociation);
-
-
+rm.get("/all-subjects-pagination/:scholarityConfigId", paginationMiddleware, getAllSubjectsPagination)
 module.exports = rm
