@@ -173,6 +173,7 @@ module.exports = async (req, res) => {
       ...company,
     };
     const logoUrlToDelete = updatedFields.logoUrlToDelete;
+    
     if (logoUrlToDelete) {
       deleteFiles(path.join(process.env.UPLOADS_FOLDER, logoUrlToDelete));
       deleteFiles("files", `enterprise-${enterprise._id}`, "images", logoUrlToDelete);

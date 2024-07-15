@@ -71,8 +71,11 @@ const createFacture = async (req, res) => {
       notes,
       allowedTVAs
     });
-    
-   
+
+
+    if(req.query.type === "insc"){
+      facture.etat = undefined;
+    }   
     // Log the facture instance before saving
   
  
@@ -95,7 +98,6 @@ const createFacture = async (req, res) => {
     res.status(200).json(result);
   } catch (error) {
     // clean up work
-    console.log(error);
     res.status(500).json({ message: 'Internal server error' });
   }
 

@@ -258,7 +258,6 @@ class Facture extends Invoice {
   
     this.doc.text(this.introTxt, 25);
     this.doc.moveDown();
-   console.log("imagepath",this.image.path)
     this.doc.image(this.image.path, (595.28 - 25 - 75), 25, { fit: [75, 75] });
   }
 
@@ -424,7 +423,7 @@ prepareTableHeaders(totalWidth, showReducCol) {
       notes: this.notes,
       enterpriseId
     });
-    
+
 
     return await facture.save();
   }

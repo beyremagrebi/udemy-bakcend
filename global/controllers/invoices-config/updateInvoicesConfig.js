@@ -377,6 +377,7 @@ const updateInvoicesConfig = async (req, res) => {
         invoicesConfig.inscriptionPreferences[key] = inscriptionPreferences[key];
       }
     }
+    
 
 
 
@@ -385,6 +386,7 @@ const updateInvoicesConfig = async (req, res) => {
 
   } catch (error) {
     console.log(error.message);
+    console.log(error)
     res.status(500).json({ message: "Internal server error" });
   }
 

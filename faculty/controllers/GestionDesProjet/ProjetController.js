@@ -34,17 +34,18 @@ exports.createProject = async (req, res) => {
 
         if (!collaborateursEmail) {
             projet.collaborateursEmail = [];
-        } else if (typeof collaborateursEmail === "string") {
+          } else if (typeof collaborateursEmail === "string") {
             projet.collaborateursEmail = collaborateursEmail.split(",");
-        }
-
-
-        // Update the UniversityScholarityConfig to include the newly created project
-        const config = await UniversityScholarityConfig.findById(scholarityConfigId);
-        if (!config) {
+          }
+          
+          
+          // Update the UniversityScholarityConfig to include the newly created project
+          const config = await UniversityScholarityConfig.findById(scholarityConfigId);
+          if (!config) {
             return res.status(404).send({ message: "UniversityScholarityConfig not found" });
-        }
-
+          }
+          
+          const savedProjet = await projet.save();
         config.projet.push(savedProjet._id);
         await config.save();
 
@@ -52,7 +53,6 @@ exports.createProject = async (req, res) => {
             return res.status(400).send({ message: "Project not added" });
         }
         
-        const savedProjet = await projet.save();
 
 
         res.status(200).send(savedProjet);
@@ -189,7 +189,7 @@ exports.getProject = async (req, res)=>{
     res.status(200).send(project);
   }catch(err){
     res.status(500).send({
-        message: err.message
+      message: err.message
     })
   }
 }
