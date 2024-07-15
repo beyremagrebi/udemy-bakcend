@@ -21,6 +21,7 @@ class Devis extends Invoice {
     // guard: check purshes details validity...
     const { isValid, messages } = super.validatePurshesCalc();
     if (!isValid) {
+      console.log(super.validatePurshesCalc)
       throw new Error(`${messages} - pdf not generated, invalid provided data`);
     }
 
@@ -69,7 +70,6 @@ class Devis extends Invoice {
     this.doc.fillColor('#757575').text('Adresse :  ',  { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.address);
     this.doc.moveDown();
     this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.country);
-    this.doc.moveDown();
     this.doc.fillColor('#757575').text('Adress email :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.email);
     this.doc.moveDown();
     this.doc.moveDown();
@@ -80,11 +80,9 @@ class Devis extends Invoice {
     this.doc.fontSize(10);
     this.doc.fontSize(10).fillColor('#757575').text('Nom :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.name);
     this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address);    
-    this.doc.moveDown();
     this.doc.fillColor('#757575').text('MatriculeFiscal  :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal);
     this.doc.moveDown();
     this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.country);
-    this.doc.moveDown();
     this.doc.fillColor('#757575').text(`Numéro d'entreprise :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.enterpriseNumber);
     this.doc.fillColor('#757575').text(`Numéro de TVA :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.tvaNumber);
     this.doc.fillColor('#757575').text(`Numéro de téléphone :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.phone);
@@ -99,10 +97,11 @@ class Devis extends Invoice {
     const totalWidth = 595.28 - 25;
     // header row
     const headers = [
+      { label: 'Quantité', width: totalWidth*0.10, headerColor: this.theme.color },
       { label: 'Type', width: totalWidth*0.14, headerColor: this.theme.color },
       { label: 'Description', width: totalWidth*0.28, headerColor: this.theme.color },
       { label: 'Prix unitaire HT', width: totalWidth*0.14, headerColor: this.theme.color },
-      { label: 'Quantité', width: totalWidth*0.10, headerColor: this.theme.color }
+     
     ];
     if (this.applayTVA) {
       headers.push({ label: 'TVA', width: totalWidth*0.06, headerColor: this.theme.color });
@@ -115,7 +114,7 @@ class Devis extends Invoice {
 
     // table content
     const rows = this.purshes.map(purshe => {
-      const row = [purshe.type, purshe.description, purshe.unitPriceHT.toFixed(2)+' DT', purshe.quantity];
+      const row = [purshe.quantity ,purshe.type, purshe.description, purshe.unitPriceHT.toFixed(2)+' DT'];
 
       if (this.applayTVA) {
         row.push(purshe.tva + ' %');
@@ -172,11 +171,9 @@ class Devis extends Invoice {
     this.doc.fillColor(this.theme.color).fontSize(15).text('Conditions', 25);
 
     // paymentTerm + Signature
-    this.doc.moveDown();
 
     this.doc.fillColor('#424242').fontSize(10).text(`Conditions de règlement:  ${this.conditions.paymentTerm}`, 25, undefined, { lineBreak: false, width: 265 });
     this.doc.text((this.showSignBlock ? `À _____________________ ,  le ______ / ______ / ______ ` : ''), 297.64);
-    this.doc.moveDown();
     // lateInterest + Signature et cachet
     this.doc.text(`Intérêts de retard:  ${this.conditions.lateInterest}`, 25, undefined, { lineBreak: false, width: 265 });
     if (this.showSignBlock) {

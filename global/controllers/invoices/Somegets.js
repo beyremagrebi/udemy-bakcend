@@ -1,15 +1,13 @@
 
-const express = require('express');
 const User = require('../../models/User');
 
 const getEmmeteur = async (req, res) => {
   try {
     const userId = req.user._id;
 
-    // Find the user and populate the enterprise associated with the user
     const user = await User.findById(userId).populate({
-      path: 'enterprise', // Correct path based on your User schema
-      model: 'Enterprise' // Ensure the correct model is populated
+      path: 'enterprise', 
+      model: 'Enterprise' 
     });
 
     if (!user || !user.enterprise) {
@@ -18,7 +16,6 @@ const getEmmeteur = async (req, res) => {
 
     const entreprise = user.enterprise;
 
-    // Prepare the response
     const response = {
       société: entreprise.name,
       matriculeFiscal: entreprise.serialNumber,
