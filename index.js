@@ -11,7 +11,7 @@ const fs = require("node:fs")
 const app = express()
 
 // Start the cron jobs
-cronJobs.scheduleCron()
+//cronJobs.scheduleCron()
 
 //---------------------------------------------------------------------------------------------------- check the validty of the json format of the body requests
 app.use(express.json({ limit: "Infinity" }))
@@ -128,6 +128,7 @@ app.use("/training-company", require("./training-center/routes/lessonRoutes.js")
 app.use("/training-company", require("./training-center/routes/attendanceRoutes.js").getRouter())
 app.use("/training-company", require("./training-center/routes/quizRoutes.js").getRouter())
 app.use("/training-company", require("./training-center/routes/resultRoutes.js").getRouter())
+app.use("/training-company/timetables", require("./training-center/routes/timetable/timetableRoutes.js").getRouter())
 
 //----------------- SWAGGER API DOCUMENTATION -----------------//
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument))

@@ -21,7 +21,7 @@ exports.getAll = function (req, res) {
 };
 
 exports.getById = function (req, res) {
-    Teaching.findById(req.query.id)
+    Teaching.findById(req.params.id)
         .populate({
             path: 'subjectType',
             populate: {
