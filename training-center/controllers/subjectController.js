@@ -9,33 +9,48 @@ const { comparerSansEspacesEtCases } = require("../../utils/nameCheck.js");
 module.exports = {
   async createSubject(req, res) {
     const { name, instructors } = req.body;
+    const scholarityConfigId = req.query.scholarityConfigId;
+  
+    if (!scholarityConfigId) {
+      return res.status(400).json({ message: 'scholarityConfigId is required' });
+    }
+  
     try {
       const user = req.user;
-
-      if (user) {
-        if (!name) {
-          return res.status(400).json({ message: 'Name is required' });
-        }
-
-        // Check if the subject name already exists
-        const existingSubject = await Subject.findOne({ name });
-        if (existingSubject) {
-          return res.status(400).json({ message: `Le nom de la matière"${name}" existe déjà, merci de saisir un autre nom !` });
-        }
-
-        const newSubject = new Subject({
-          name,
-          instructors,
-        });
-
-        const savedSubject = await newSubject.save();
-
-        return res.status(200).json({ message: 'Matière ajoutée avec succès', savedSubject });
-      } else {
-        return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
+  
+      if (!user) {
+        return res.status(403).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
       }
+  
+      if (!name) {
+        return res.status(400).json({ message: 'Name is required' });
+      }
+  
+      // Check if the subject name already exists
+      const existingSubject = await Subject.findOne({ name });
+      if (existingSubject) {
+        return res.status(400).json({ message: `Le nom de la matière "${name}" existe déjà, merci de saisir un autre nom !` });
+      }
+  
+      const newSubject = new Subject({
+        name,
+        instructors,
+        scholarityConfigId,
+      });
+  
+      const savedSubject = await newSubject.save();
+  
+      const config = await CenterFormationConfig.findById(scholarityConfigId);
+      if (!config) {
+        return res.status(404).json({ message: 'Scholarly configuration not found' });
+      }
+  
+      config.subjects.push(savedSubject._id);
+      await config.save();
+  
+      return res.status(200).json({ message: 'Matière ajoutée avec succès', savedSubject });
     } catch (error) {
-      res.status(500).json(error.message);
+      res.status(500).json({ message: error.message });
     }
   },
 
@@ -51,8 +66,9 @@ module.exports = {
   },
 
   async getAllSubjects(req, res) {
+    const { scholarityConfigId } = req.params;
     try {
-      const subjects = await Subject.find().populate('instructors');
+      const subjects = await Subject.find({ scholarityConfigId }).populate('instructors');
       res.status(200).json(subjects);
     } catch (error) {
       res.status(500).json({ message: 'Internal server error' });
