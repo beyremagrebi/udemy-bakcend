@@ -16,7 +16,6 @@ const getFactureById = async (req, res, next) => {
     }
 
     let dbModel = type === 'insc' ? Inscription : FactureModel;
-     //dbModel
     const facture = await dbModel.findById(id);
       console.log(facture)
     if (!facture) {
@@ -27,7 +26,7 @@ const getFactureById = async (req, res, next) => {
     if (resType === 'json') {
       return res.status(200).json(facture);
     } else {
-      // pdf
+    
       const facturePdf = path.join(process.env.UPLOADS_FOLDER, `enterprise-${facture.enterpriseId}`, 'invoices', `${facture.numeration}.pdf`);
       return res.status(200).sendFile(facturePdf);
     }
@@ -59,7 +58,6 @@ const getFacturesByEnterpriseId = async (req, res, next) => {
     } else {
       factures = await FactureModel.find({ enterpriseId: id });
     }
-    console.log("typeset",factures)
     return res.status(200).json(factures);
 
   } catch (error) {
