@@ -16,6 +16,7 @@ const {
   getSubjectsByClassByRole,
   createSubjectsFromExcel,
   checkSubjectAssociation,
+  addBlockedStudentsToSubjectMobile
 } = require("../controllers/subjectController")
 
 rm.post("/create-subject", createSubject)
@@ -29,6 +30,8 @@ rm.get("/subject-by-Instructor/:instructorId", getSubjectsByInstructor)
 rm.get("/subject-by-class-and-instructor/:classId/:instructorId", getSubjectsByClasseAndInstructor)
 // black list students
 rm.put("/add-blocked-students-to-subject/:subjectId/:classeId", addBlockedStudentsToSubject)
+
+rm.put("/add-blocked-students/:studentId/:classeId", addBlockedStudentsToSubjectMobile)
 // route for getting subjects by class and role
 rm.get("/subjects-by-class-and-role/:classId/:userId", getSubjectsByClassByRole)
 
