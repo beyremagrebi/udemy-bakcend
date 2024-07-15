@@ -1,16 +1,16 @@
 const DayEnum = require("../models/timetable/DayEnum")
 const Session = require("../models/timetable/Session")
 
+let showDebugMessages = true
+
 // Automatic timetable generation algorithm
-
 exports.generateSessions = (timetables, rooms) => {
-  let showDebugMessages = true
-
   let instructorNotAvailableDayErrors = 0
   let instructorNotAvailableTimeErrors = 0
   let noRoomsAvailableErrors = 0
   let sessionAlreadyAssignedErrors = 0
   let instructorAlreadyAssignedErrors = 0
+  let sessionIsSuccessiveErrors = 0
 
   let generatedSessions = []
   let remainingSessions = {}
@@ -36,6 +36,7 @@ exports.generateSessions = (timetables, rooms) => {
           teaching.instructor.planning.workingTime :
           null,
         didAssignSubjectPerDay: false,
+        hasSuccessiveSessions: teaching.subjectType.hasSuccessiveSessions,
       })
     }
   }
@@ -87,7 +88,7 @@ exports.generateSessions = (timetables, rooms) => {
 
     // Session slots loop (Generally 4 slots per day)
     for (let sessionTimes of sessionTimesList) {
-      if (showDebugMessages) console.log("-------------- Time slot " + sessionTimes.start)
+      if (showDebugMessages) console.log("--- Time slot " + sessionTimes.start)
 
       // Reset the remaining rooms since we are starting a new time slot
       let remainingRooms = rooms
@@ -97,7 +98,7 @@ exports.generateSessions = (timetables, rooms) => {
 
       // Timetable loop (1 timetable per class)
       for (let timetable of timetables) {
-        if (showDebugMessages) console.log("-------------------------------- Timetable " + timetable.class.name)
+        if (showDebugMessages) console.log("-------------------- Timetable " + timetable.class.name)
 
         // Assign 1 session for the current time slot (or 2 if the session is per fortnight)
         for (let sessionToAssign of remainingSessions[timetable._id]) {
@@ -105,7 +106,7 @@ exports.generateSessions = (timetables, rooms) => {
           // Check if the session can be assigned to this time slot
           const result = checkSessionCanBeAssigned(
             day, sessionTimes.start, sessionTimes.end,
-            sessionToAssign, remainingRooms, sessionTimes, assignedInstructors,
+            sessionToAssign, remainingRooms, sessionTimesList, assignedInstructors,
           )
 
           // Add the errors to the total errors count
@@ -114,6 +115,7 @@ exports.generateSessions = (timetables, rooms) => {
           noRoomsAvailableErrors += result.noRoomsAvailableErrors
           sessionAlreadyAssignedErrors += result.sessionAlreadyAssignedErrors
           instructorAlreadyAssignedErrors += result.instructorAlreadyAssignedErrors
+          sessionIsSuccessiveErrors += result.sessionIsSuccessiveErrors
 
           if (result.errors.length === 0) {
 
@@ -134,7 +136,7 @@ exports.generateSessions = (timetables, rooms) => {
               week: sessionToAssign.isPerFortnight ? "A" : null,
             }
 
-            if (showDebugMessages) logSession(session)
+            if (showDebugMessages) logSession(session, true)
 
             generatedSessions.push(session)
 
@@ -149,6 +151,42 @@ exports.generateSessions = (timetables, rooms) => {
             assignedInstructors.push(sessionToAssign.instructor)
             remainingRooms = remainingRooms.filter(r => r !== selectedRoom)
             /* --- Finished updating the remaining sessions parameters --- */
+
+            // If the session has
+            if (sessionToAssign.hasSuccessiveSessions) {
+              sessionToAssign.didAssignSubjectPerDay = false
+
+              const successiveSession = remainingSessions[timetable._id].filter(
+                s => s.hasSuccessiveSessions && s !== sessionToAssign,
+              )[0]
+
+              if (successiveSession && successiveSession.remainingNumberOfSessions > 0) {
+                let successiveSessionToAssign = {
+                  day: DayEnum[day],
+                  class: timetable.class,
+                  room: selectedRoom,
+                  subject: successiveSession.subject,
+                  subjectType: successiveSession.subjectType,
+                  instructor: successiveSession.instructor,
+                  startTime: sessionTimes.start,
+                  endTime: sessionTimes.end,
+                  timetable: timetable._id,
+                  isPerFortnight: sessionToAssign.isPerFortnight,
+                  week: null,
+                }
+
+                generatedSessions.push(successiveSessionToAssign)
+
+                // Update remaining sessions
+                successiveSession.remainingNumberOfSessions--
+
+                if (showDebugMessages) logSession(successiveSessionToAssign)
+
+                remainingSessions[timetable._id] = remainingSessions[timetable._id].filter(
+                  s => s !== successiveSession,
+                )
+              }
+            }
 
             // If the session is per fortnight, assign another session
             // at the same time slot
@@ -223,13 +261,14 @@ exports.generateSessions = (timetables, rooms) => {
     noRoomsAvailableErrors,
     sessionAlreadyAssignedErrors,
     instructorAlreadyAssignedErrors,
+    sessionIsSuccessiveErrors,
     data: generatedSessions,
   }
 }
 
 function checkSessionCanBeAssigned(
   day, startTime, endTime,
-  sessionToAssign, remainingRooms, sessionTimes, assignedInstructors,
+  sessionToAssign, remainingRooms, sessionTimesList, assignedInstructors,
 ) {
   let errors = []
   let isInstructorNotAvailableDay = false
@@ -237,6 +276,7 @@ function checkSessionCanBeAssigned(
   let isNoRoomsAvailable = false
   let isSessionAlreadyAssigned = false
   let isInstructorAlreadyAssigned = false
+  let isSessionSuccessiveAndInEnd = false
 
   // ################### START THE CHECKS ##################### //
 
@@ -283,6 +323,12 @@ function checkSessionCanBeAssigned(
     isInstructorAlreadyAssigned = true
   }
 
+  // Successive sessions should not be assigned if it's the last session of the day
+  if (sessionToAssign.hasSuccessiveSessions && sessionToAssign.remainingNumberOfSessions > 1) {
+    const lastSessionTime = sessionTimesList[sessionTimesList.length - 1].end
+    isSessionSuccessiveAndInEnd = endTime === lastSessionTime
+  }
+
   // ################### FINISHED THE CHECKS ##################### //
 
   if (isNoRoomsAvailable) {
@@ -316,9 +362,15 @@ function checkSessionCanBeAssigned(
     errors.push("Instructor already assigned to a session at the same time")
   }
 
+  if (isSessionSuccessiveAndInEnd) {
+    errors.push("Successive session cannot be assigned at the end of the day")
+  }
+
   if (errors.length > 0) {
+    if (showDebugMessages) logSession(sessionToAssign, false)
     console.log("################################################", errors)
   }
+
 
   return {
     errors: errors,
@@ -327,6 +379,7 @@ function checkSessionCanBeAssigned(
     noRoomsAvailableErrors: isNoRoomsAvailable ? 1 : 0,
     sessionAlreadyAssignedErrors: isSessionAlreadyAssigned ? 1 : 0,
     instructorAlreadyAssignedErrors: isInstructorAlreadyAssigned ? 1 : 0,
+    sessionIsSuccessiveErrors: isSessionSuccessiveAndInEnd ? 1 : 0,
   }
 }
 
@@ -338,10 +391,10 @@ exports.calculateSessionTimes = (sessionDurationInMin, hourlyLoad, pauseList) =>
     return hours * 60 + minutes
   }
 
-  const formatTime = (minutes) => {
-    const hours = Math.floor(minutes / 60)
-    const mins = minutes % 60
-    return `${hours}:${mins < 10 ? "0" : ""}${mins}`
+  const formatTime = (inputMinutes) => {
+    const hours = Math.floor(inputMinutes / 60)
+    const minutes = inputMinutes % 60
+    return `${hours}:${minutes < 10 ? "0" : ""}${minutes}`
   }
 
   const isDuringPause = (startTime, endTime) => {
@@ -388,16 +441,20 @@ exports.getRandomRoom = (remainingRooms) => {
   return remainingRooms[Math.floor(Math.random() * remainingRooms.length)]
 }
 
-const logSession = (session) => {
+const logSession = (session, didAffect) => {
   console.log(
-    session.isPerFortnight ?
-      "******************************************[PF]** Affected :" :
-      "************************************************ Affected :",
+    didAffect ?
+      session.isPerFortnight ?
+        "*******************************[PF]** Affected :" :
+        "************************************* Affected :" :
+      session.isPerFortnight ?
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx[PF]xx Not affected :" :
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx Not affected :",
     "|day|" + session.day + "| -",
-    "|subject|" + session.subject.name + "| -",
+    "|subj|" + session.subject.name + "| -",
     "|type|" + session.subjectType.type + "| -",
-    "|instructor|" + session.instructor.lastName + "| -",
-    "|room||" + session.room.name + "|",
+    "|instr|" + session.instructor.lastName + "| -",
+    "|room|" + session.room?.name + "|",
   )
 }
 
@@ -417,7 +474,7 @@ exports.checkSessionAvailability = async (res, session) => {
 
   if (roomIsBusy) {
     res.status(400).json(
-      { message: "The chosen room is not available at this time" }
+      { message: "The chosen room is not available at this time" },
     )
     return false
   }
@@ -427,11 +484,11 @@ exports.checkSessionAvailability = async (res, session) => {
       s.day === session.day &&
       s.startTime === session.startTime &&
       s.endTime === session.endTime,
-  );
+  )
 
   if (instructorIsBusy) {
     res.status(400).json(
-      { message: "The chosen instructor is not available at this time" }
+      { message: "The chosen instructor is not available at this time" },
     )
     return false
   }
