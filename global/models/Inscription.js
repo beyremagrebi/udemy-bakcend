@@ -3,7 +3,6 @@ const Schema = mongoose.Schema;
 
 const inscriptionSchema = new Schema({
   type: { type: String, enum: ['pre-insc', 'insc'], required: true },
-  etat:{type: String},
   numeration:{
     type: String
   },

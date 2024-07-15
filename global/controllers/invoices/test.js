@@ -6,7 +6,7 @@ const InvoicesConfig = require('../../models/InvoicesConfig');
 const createFacture = async (req, res) => {
   const isInscription = (req.query.type === 'insc') || (req.query.type === 'pre-insc');
   // const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, paymentDetails, footerTxt, generalDiscount, notes } = req.body;
-  const { transmitter, recipient, etat, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes } = req.body;
+  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes } = req.body;
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   let numeration;
@@ -44,7 +44,6 @@ const createFacture = async (req, res) => {
     console.log(recipient," : recipient");
     const facture = new Facture({
       numeration,
-      etat,
       purshes,
       theme,
       currency,
