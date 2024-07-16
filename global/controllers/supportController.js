@@ -1,29 +1,40 @@
-const Support = require("../../models/Support/support") ;
+const Support = require("../models/Support");
 
 const createSupport = async (req, res) => {
-    try {
-     const data = req.body ; 
-    
-      let support = new Support(data) ;
-      if (data.nom.length < 2) {
-        return res.status(404).send({ message: "Nom doit contenir au moins 2 caractères" });
-      }
-      if (data.description.length < 5) {
-        return res.status(404).send({ message: "Description doit contenir au moins 5 caractères" });
-      }
-      if (req.files) {
-        for (let file of req.files) {
-          support.fichiers.push(file.filename);
-        }
-      }
+  try {
+    const data = req.body;
 
-
-        const savedSupport = await support.save();
-        res.status(201).json(savedSupport);
-    } catch (err) {
-        res.status(500).json(err.message );
+    // Validate required fields
+    if (!data.nom || data.nom.length < 2) {
+      return res.status(400).send({ message: "Nom doit contenir au moins 2 caractères" });
     }
+    if (!data.description || data.description.length < 5) {
+      return res.status(400).send({ message: "Description doit contenir au moins 5 caractères" });
+    }
+
+    // Create new support object
+    let support = new Support(data);
+
+    // Handle file uploads
+    if (req.files) {
+      for (let file of req.files) {
+        support.fichiers.push(file.filename);
+      }
+    }
+
+    // Save support to database
+    const savedSupport = await support.save();
+
+    if (!savedSupport) {
+      return res.status(400).send({ message: "Support not added" });
+    }
+
+    res.status(200).json(savedSupport);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 };
+
 
 const getAllSupports = async (req, res) => {
     try {
