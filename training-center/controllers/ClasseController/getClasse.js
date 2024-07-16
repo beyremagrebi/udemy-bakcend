@@ -254,7 +254,6 @@ module.exports = {
 
       res.status(200).json({
         data: paginatedStudents,
-        totalStudents: studentsWithoutClasse.length,
         totalPages: Math.ceil(studentsWithoutClasse.length / limit),
         currentPage: page,
       });
