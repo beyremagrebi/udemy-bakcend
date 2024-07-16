@@ -4,6 +4,7 @@ const schema = mongoose.Schema({
     type: {type: String},
     duration: {type: Number, required: true},
     numberOfSessions: {type: Number, default: 1},
+    hasSuccessiveSessions: {type: Boolean, default: false},
     bloc: {type: mongoose.Types.ObjectId, ref: "BlocFaculty"},
     salles: [{type: mongoose.Types.ObjectId, ref: "SalleFaculty"}],
     profs: [{type: mongoose.Types.ObjectId, ref: "User"}],

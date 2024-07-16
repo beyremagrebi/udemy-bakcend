@@ -31,7 +31,7 @@ class BaseController {
     })
 
     getById = this.baseController(async (req) => {
-        const query = this.Model.findById(req.query._id);
+        const query = this.Model.findById(req.params.id);
 
         if (this.populate !== "") query.populate(this.populate);
 
@@ -66,7 +66,7 @@ class BaseController {
     });
 
     delete = this.baseController(async (req) => {
-        await this.Model.findByIdAndDelete(req.query._id).then(async result => {
+        await this.Model.findByIdAndDelete(req.params.id).then(async result => {
             if (result) {
                 if (this.hasImage) {
                     if (result.imageFilename) {

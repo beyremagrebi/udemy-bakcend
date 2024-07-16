@@ -8,11 +8,12 @@ const invoicesConfigSchema = new Schema({
     country: { type: String, required: true, default: 'Tunisia' }, // default country
     devis: { type: String, required: true, default: 'DT' }, // default devis $, £, DT...
     tva: { type: String, default: null }, // tva default value (store the name of the default tva) default is null indicate that no tva applied by default
-    articleType: { type: String, default: 'Inscription' }, // default article type , it should be chosen from one of articleTypes array field values
+    // articleType: { type: String, default: 'Inscription' }, // default article type , it should be chosen from one of articleTypes array field values
     tvaApplication: { type: Boolean, default: false }, // apply tva by default or not
     noneTvaENText : { type: String, default: 'Reverse charge VAT' }, // english text to show by default if tva is not applied
     noneTvaFRText : { type: String, default: 'TVA non applicable, art. 293 B du CGI' }, // french text to show by default if tva is not applied
     paymentTerm : { type: String, default: '30 jours fin de mois' }, //  default term of payment - (condition de règlement) in french, it should be chosen from one of paymentTerms array field values
+    modalityPayment: { type: String, default : "sans facilité"},
     paymentMethod: { type: String, default: 'Prélèvement' }, // default method of payment - (mode de règlement) in french, it should be chosen from one of paymentMethods array field values
     lateInterest : { description: { type: String, default: 'Pas d\'intérêts de retard' }, value: {type: Number, default: 0} }, // default late interest - (interet de retard) in french, it can be chosen from one of lateInterests array field values or any personalized values
   },
@@ -27,15 +28,15 @@ const invoicesConfigSchema = new Schema({
     type: [{ type: String, maxLength: 1000 }],
     default: ['À réception', 'Fin de mois', '10 jours', '30 jours', '30 jours fin de mois', '45 jours', '45 jours fin de mois', '60 jours', '60 jours fin de mois', '90 jours', '90 jours fin de mois', '120 jours']  
   },
-  modalityPayment: {
+  modalityPayments: {
     type: [{ type: String, maxLength: 100 }],
     default: ["sans facilité", "avec facilité"]
   },
-
   // 5 methods of payment - (mode de reglement) in french
   paymentMethods: {
     type: [{ type: String, maxLength: 100 }],
-    default: ['Non spécifié', 'Espèces', 'Chèque', 'Virement bancaire', 'Carte bancaire', 'PayPal', 'Prélèvement', 'Letter de change', 'Lettre de change relevé', 'Lettre de change sans acceptation', 'Billet à ordre']
+    default: ['Espèce', 'Chèque', 'Virement bancaire']
+    // default: ['Non spécifié', 'Espèces', 'Chèque', 'Virement bancaire', 'Carte bancaire', 'PayPal', 'Prélèvement', 'Letter de change', 'Lettre de change relevé', 'Lettre de change sans acceptation', 'Billet à ordre']
   },
   // 6 late interest - (interet de retard) in french
   lateInterests: {
@@ -51,7 +52,7 @@ const invoicesConfigSchema = new Schema({
   // 7 ( type d'article ) in french
   articleTypes: {
     type: [{ type: String, maxLength: 100 }],
-    default: ['Consulting', 'Licence', 'Inscription']
+    default: ['Inscription']
   },
   // 8 compte bancaires
   bankAccounts: [{

@@ -1,5 +1,4 @@
 const path = require('path');
-
 const Facture = require('./Facture.js');
 const Enterprise = require('../../models/Enterprise');
 const InvoicesConfig = require('../../models/InvoicesConfig');
@@ -14,7 +13,7 @@ const createFacture = async (req, res) => {
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   let numeration;
   try {
-    
+      
     const enterprise = await Enterprise.findById(enterpriseId);
     const invoicesConfig = await InvoicesConfig.findById(enterprise.invoicesConfigId);
 
@@ -73,8 +72,10 @@ const createFacture = async (req, res) => {
       allowedTVAs
     });
 
-    
-   
+
+    if(req.query.type === "insc"){
+      facture.etat = undefined;
+    }   
     // Log the facture instance before saving
   
  
@@ -97,7 +98,6 @@ const createFacture = async (req, res) => {
     res.status(200).json(result);
   } catch (error) {
     // clean up work
-    console.log(error);
     res.status(500).json({ message: 'Internal server error' });
   }
 

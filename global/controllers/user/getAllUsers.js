@@ -79,6 +79,37 @@ exports.getAllUsersByRole = async (req, res) => {
   }
 };
 
+exports.getAllUsersByRolePagination = async (req, res) => {
+  const facilityId = req.params.facilityId;
+  const role = req.query.role.toLowerCase();
+  const { page, limit } = req.pagination;
+
+  try {
+    // Find the facility by ID and populate users
+    const facility = await Facility.findById(facilityId).populate("users");
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" });
+    }
+
+    // Filter users by role
+    const users = facility.users.filter(user => user.role && user.role.toLowerCase() === role);
+
+    // Pagination logic
+    const startIndex = (page - 1) * limit;
+    const endIndex = page * limit;
+    const paginatedUsers = users.slice(startIndex, endIndex);
+
+    res.status(200).json({
+      data: paginatedUsers,
+      totalUsers: users.length,
+      totalPages: Math.ceil(users.length / limit),
+      currentPage: page,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Internal server error", error: error.message });
+  }
+};
+
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/:enterpriseId
 /**
  * Get users.etat === active || desactive by role
@@ -237,6 +268,49 @@ exports.getResponsableByType = async (req, res) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
+exports.getResponsableByTypePagination = async (req, res) => {
+  // Extract the responsableType from the query parameters
+  const responsableType = req.query.responsableType.toUpperCase();
+  const { page, limit } = req.pagination; // Extract pagination parameters
+
+  try {
+    // Use the Facility model to find a facility by ID and populate its user data
+    const facility = await Facility.findById(req.params.facilityId).populate("users");
+
+    // If the facility is not found, return a 404 response with a JSON body indicating that the facility was not found
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" });
+    }
+
+    // Filter the facility's users array to include only those with a matching responsableType
+    let filteredUsers = facility.users.filter((user) => {
+      // Check that user.responsableType is defined before comparing it to responsableType
+      if (user.responsableType && user.responsableType === responsableType) {
+        return true;
+      } else {
+        return false;
+      }
+    });
+
+    // Pagination logic
+    const startIndex = (page - 1) * limit;
+    const endIndex = page * limit;
+    const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
+    const totalPages = Math.ceil(filteredUsers.length / limit);
+
+    // If the user search is successful, send a 200 response with a JSON body containing the found users and pagination metadata
+    res.status(200).json({
+      data: paginatedUsers,
+      totalUsers: filteredUsers.length,
+      totalPages: totalPages,
+      currentPage: page,
+    });
+  } catch (error) {
+    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
+    res.status(500).json({ message: "Internal server error", error: error.message });
+  }
+};
+
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
 /**
@@ -402,7 +476,7 @@ exports.getStudentsWithResponsableAndWithout = async (req, res) => {
     }
 
     // Filter users to only students
-    const students = facility.users.filter(user => user.role === "student")
+    const students = facility.users.filter(user => user.role === "student");
 
     // Filter students without responsable
     const studentsWithoutResponsable = students.filter(
@@ -414,11 +488,107 @@ exports.getStudentsWithResponsableAndWithout = async (req, res) => {
       user => user.responsable
     );
 
+    // Filter students with parcour null
+    const studentsWithoutParcour = students.filter(
+      user => user.parcour === null
+    );
+
     // Return filtered lists of students    
     res.status(200).json({
       students: students,
       studentsWithoutResponsable: studentsWithoutResponsable,
-      studentsWithResponsable: studentsWithResponsable
+      studentsWithResponsable: studentsWithResponsable,
+      studentsWithoutParcour: studentsWithoutParcour
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+}
+
+exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
+  const { facilityId } = req.params;
+  const { page, limit } = req.pagination;
+  const search = req.query.search ? req.query.search.toLowerCase() : '';
+
+  try {
+    // Get facility and populate user data
+    const facility = await Facility.findById(facilityId).populate([
+      {
+        path: "users",
+        populate: [
+          { path: "responsable" },
+          { path: "classe" },
+          { path: "classes" }
+        ]
+      }
+    ]);
+
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" });
+    }
+
+    // Filter users to only students
+    const students = facility.users.filter(user => user.role === "student");
+
+    // Apply search filter across multiple fields
+    const filteredStudents = students.filter(student => 
+      student.firstName.toLowerCase().includes(search) ||
+      student.lastName.toLowerCase().includes(search) ||
+      student.phoneNumber.toLowerCase().includes(search)
+    );
+
+    // Filter students without responsable
+    const studentsWithoutResponsable = filteredStudents.filter(
+      user => !user.responsable
+    );
+
+    // Filter students with responsable 
+    const studentsWithResponsable = filteredStudents.filter(
+      user => user.responsable
+    );
+
+    // Filter students with parcour null
+    const studentsWithoutParcour = filteredStudents.filter(
+      user => user.parcour === null
+    );
+
+    // Pagination logic
+    const startIndex = (page - 1) * limit;
+    const endIndex = page * limit;
+
+    const paginatedFilteredStudents = filteredStudents.slice(startIndex, endIndex);
+    const paginatedStudentsWithoutResponsable = studentsWithoutResponsable.slice(startIndex, endIndex);
+    const paginatedStudentsWithResponsable = studentsWithResponsable.slice(startIndex, endIndex);
+    const paginatedStudentsWithoutParcour = studentsWithoutParcour.slice(startIndex, endIndex);
+
+    // Return paginated lists of students    
+    res.status(200).json({
+      students: {
+        data: paginatedFilteredStudents,
+        total: filteredStudents.length,
+        totalPages: Math.ceil(filteredStudents.length / limit),
+        currentPage: page,
+      },
+      studentsWithoutResponsable: {
+        data: paginatedStudentsWithoutResponsable,
+        total: studentsWithoutResponsable.length,
+        totalPages: Math.ceil(studentsWithoutResponsable.length / limit),
+        currentPage: page,
+      },
+      studentsWithResponsable: {
+        data: paginatedStudentsWithResponsable,
+        total: studentsWithResponsable.length,
+        totalPages: Math.ceil(studentsWithResponsable.length / limit),
+        currentPage: page,
+      },
+      studentsWithoutParcour: {
+        data: paginatedStudentsWithoutParcour,
+        total: studentsWithoutParcour.length,
+        totalPages: Math.ceil(studentsWithoutParcour.length / limit),
+        currentPage: page,
+      },
     });
 
   } catch (error) {

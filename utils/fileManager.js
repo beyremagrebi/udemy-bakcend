@@ -69,15 +69,15 @@ exports.cleanOrphanFiles = async (createdAt) => {
     let lessonFiles = []
 
     for (let lessonFaculty of lessonListFaculty) {
-      for (let filename of lessonFaculty.studyMaterials) {
-        lessonFiles.push(filename)
+      for (let studyMaterial of lessonFaculty.studyMaterials) {
+        lessonFiles.push(studyMaterial.fileName)
       }
     }
 
     for (let lessonTC of lessonListTC) {
       if (lessonTC.studyMaterials) {
-        for (let filename of lessonTC.studyMaterials) {
-          lessonFiles.push(filename)
+        for (let studyMaterial of lessonTC.studyMaterials) {
+          lessonFiles.push(studyMaterial.fileName)
         }
       }
     }

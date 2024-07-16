@@ -3,7 +3,7 @@ const Schema = mongoose.Schema;
 
 const factureSchema = new Schema({
 
-  numeration:{ type: String },
+  numeration:{ type: String }, 
   purshes: [
     {
       _id: false,
@@ -74,10 +74,16 @@ const factureSchema = new Schema({
       value: String
     }
   ],
+  // rib: {
+  //   iban: String,
+  //   bic: String,
+  //   titulaire: String
+  // },
   rib: {
-    iban: String,
-    bic: String,
-    titulaire: String
+    iban: { type:  String },
+    bic: { type:  String },
+    titulaire: { type:  String },
+    label: { type: String}
   },
  
   conditions: {
@@ -95,4 +101,4 @@ const factureSchema = new Schema({
   enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }
 }, { timestamps: true });
 
-module.exports = mongoose.model("Facture", factureSchema, "factures", { strict: false });
+module.exports = mongoose.model("Facture", factureSchema, "factures", { strict: false }); 

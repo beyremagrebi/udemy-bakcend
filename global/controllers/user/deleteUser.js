@@ -3,7 +3,8 @@ const User = require("../../models/User");
 const { cacheUpdate } = require("../cacheController");
 const { deleteFiles } = require("../../../utils/fileUtils");
 const Facility = require("../../models/Facility");
-const Classe = require("../../models/Classe");
+const ClasseCenter = require("../../../training-center/models/Classe");
+const ClasseFaculty = require("../../../faculty/models/Classe");
 const Licence = require("../../models/Licence");
 const Parcours = require("../../../faculty/models/Parcours");
 
@@ -17,52 +18,154 @@ const Parcours = require("../../../faculty/models/Parcours");
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-const deleteUser = async (req, res) => {
-  // Extract the userId
+const checkInstructorAssociation = async (req, res) => {
   const userId = req.params.userId;
   const { facilityId } = req.params;
+
   try {
     const facility = await Facility.findById(facilityId);
     if (!facility) {
       return res.status(404).json({ message: "Facility not found" });
     }
+
     const user = await User.findById(userId);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
-    if (user.role === "student" && user.classe) {
-      const updatedClasse = await Classe.findByIdAndUpdate(user.classe, { $pull: { students: userId } });
-      updatedClasse && await updatedClasse.save();
+
+    if (user.role === "instructor" && facility.type === "centreDeFormation") {
+      const classesWithInstructor = await ClasseCenter.find({
+        "subjects_instructors.instructor": userId
+      });
+
+      if (classesWithInstructor.length > 0) {
+        return res.status(200).json({
+          success: false,
+          message: "The instructor is assigned to subjects. Do you want to proceed with deletion?",
+          classes: classesWithInstructor
+        });
+      }
     }
-    // Find the parcours document where the user is listed and remove the user from the users array
+
+    return res.status(200).json({
+      success: true,
+      message: "No associations found. You can proceed with deletion."
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Internal server error", error: error.message });
+  }
+};
+
+const checkStudentAssociation = async (req, res) => {
+  const userId = req.params.userId;
+  const { facilityId } = req.params;
+
+  try {
+    const facility = await Facility.findById(facilityId);
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" });
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (user.role === "student"&& facility.type === "centreDeFormation") {
+      const classesWithStudent = await ClasseCenter.find({
+        students: userId
+      });
+
+      if (classesWithStudent.length > 0) {
+        return res.status(200).json({
+          success: false,
+          message: "The student is enrolled in classes. Do you want to proceed with deletion?",
+          classes: classesWithStudent
+        });
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "No associations found. You can proceed with deletion."
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Internal server error", error: error.message });
+  }
+};
+
+
+
+const deleteUser = async (req, res) => {
+  const userId = req.params.userId;
+  const { facilityId } = req.params;
+
+  try {
+    const facility = await Facility.findById(facilityId);
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" });
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Remove instructor associations from classes if 'subjects_instructors' exists and is an array
+    if (user.role === "instructor" && facility.type === "centreDeFormation") {
+      await ClasseCenter.updateMany(
+        { "subjects_instructors.instructor": userId },
+        { $pull: { "subjects_instructors": { instructor: userId } } }
+      );
+    }
+
+    // Proceed with student deletion
+    if (user.role === "student" && user.classes && user.classes.length > 0) {
+      for (const classeId of user.classes) {
+        await ClasseCenter.findByIdAndUpdate(
+          classeId,
+          { $pull: { students: userId, "subjects_instructors.$[].blockedStudents": userId } },
+          { new: true }
+        );
+      }
+    }
+
+    if (user.role === "student" && user.classe) {
+      await ClasseFaculty.findByIdAndUpdate(
+        user.classe,
+        { $pull: { students: userId } },
+        { new: true }
+      );
+    }
+
     await Parcours.updateMany(
       { users: userId },
       { $pull: { users: userId } }
     );
+
     await deletedUserFunction(userId);
+
     const licence = await Licence.findOne({ enterpriseId: facility.enterpriseId });
     if (licence) {
       licence.remainingUser = licence.remainingUser + 1;
       await licence.save();
     }
-    // Delete the user from the enterprise
+
     await Facility.findByIdAndUpdate(
       req.params.facilityId,
       { $pull: { users: userId } },
       { new: true }
     );
-    // return success with statusCode 200
+
     res.status(200).json({
       success: true,
       message: "User deleted successfully",
     });
   } catch (error) {
-    // If an error occurs, send a 500 response with a JSON body containing a message and the error information
-    res
-      .status(500)
-      .json({ message: "Internal server error", error: error.message });
+    res.status(500).json({ message: "Internal server error", error: error.message });
   }
 };
+
 
 /**
  * Deletes a user and associated files from the system.
@@ -125,4 +228,4 @@ const deletCommercial = async (req, res) => {
   }
 };
 
-module.exports = { deleteUser, deletedUserFunction, deletCommercial };
+module.exports = { deleteUser, deletedUserFunction, deletCommercial,checkInstructorAssociation,checkStudentAssociation };

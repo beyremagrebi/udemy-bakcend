@@ -17,3 +17,6 @@ uploads
 .vscode
 #files
 files
+
+# Logging
+requests.log
