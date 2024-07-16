@@ -14,6 +14,12 @@ exports.getAll = function(req, res) {
 
 exports.getById = function(req, res) {
   Session.findById(req.params.id).populate("subject subjectType instructor class room")
+  .populate({
+    path: 'subjectType',
+    populate: {
+      path: 'subject',
+    }
+  })
     .then(function(session) {
       res.json(session)
     })
@@ -24,7 +30,13 @@ exports.getById = function(req, res) {
 }
 
 exports.getByTimetable = function(req, res) {
-  Session.find({ timetable: req.query.timetable }).populate("subject subjectType instructor class room")
+  Session.find({ timetable: req.query.timetable }).populate("subject subjectType instructor class room timetable")
+  .populate({
+    path: 'subjectType',
+    populate: {
+      path: 'subject',
+    }
+  })
     .then(function(session) {
       res.json(session)
     })
@@ -35,7 +47,13 @@ exports.getByTimetable = function(req, res) {
 }
 
 exports.getByInstructor = function(req, res) {
-  Session.find({ instructor: req.query.instructor }).populate("subject subjectType instructor class room")
+  Session.find({ instructor: req.query.instructor }).populate("subject subjectType instructor class room timetable")
+  .populate({
+    path: 'subjectType',
+    populate: {
+      path: 'subject',
+    }
+  })
     .then(function(session) {
       res.json(session)
     })
