@@ -1,12 +1,13 @@
 const rm = new (require("../../utils/RouteManager"))()
 const { upload } = require("../../middlewares/multer");
 
-const { createSupport, getAllSupports, updateSupport, deleteSupport, getSupportById } = require("../controllers/supportController");
+const { createSupport, getAllSupports, getSupportById, updateSupport, deleteSupport } = require("../controllers/supportController");
 
 rm.post("/createSupport",  upload.array("fichiers"),createSupport); 
 rm.get("/getAllSupports",getAllSupports); 
-rm.put("/updateSupport/:id", upload.array("fichiers"),updateSupport); 
-rm.delete("/deleteSupport",deleteSupport);
-rm.get("/get-support-byid/:id",getSupportById); 
+rm.get("/getSupportById/:id",getSupportById); 
+rm.put("/updateSupport/:id",updateSupport); 
+rm.delete("/deleteSupport",deleteSupport); 
+
 
 module.exports = rm

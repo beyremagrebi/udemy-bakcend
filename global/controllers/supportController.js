@@ -52,7 +52,7 @@ const getSupportById = async (req, res) => {
       
         const support = await Support.findById(id);
         if (!support) return res.status(404).json({ message: "Support not found" });
-        res.json(support);
+        res.status(200).send(support);
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
