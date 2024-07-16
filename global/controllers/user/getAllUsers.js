@@ -567,25 +567,21 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
     res.status(200).json({
       students: {
         data: paginatedFilteredStudents,
-        total: filteredStudents.length,
         totalPages: Math.ceil(filteredStudents.length / limit),
         currentPage: page,
       },
       studentsWithoutResponsable: {
         data: paginatedStudentsWithoutResponsable,
-        total: studentsWithoutResponsable.length,
         totalPages: Math.ceil(studentsWithoutResponsable.length / limit),
         currentPage: page,
       },
       studentsWithResponsable: {
         data: paginatedStudentsWithResponsable,
-        total: studentsWithResponsable.length,
         totalPages: Math.ceil(studentsWithResponsable.length / limit),
         currentPage: page,
       },
       studentsWithoutParcour: {
         data: paginatedStudentsWithoutParcour,
-        total: studentsWithoutParcour.length,
         totalPages: Math.ceil(studentsWithoutParcour.length / limit),
         currentPage: page,
       },
