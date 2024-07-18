@@ -172,6 +172,7 @@ module.exports = async (req, res) => {
     const updatedFields = {
       ...company,
     };
+
     const logoUrlToDelete = updatedFields.logoUrlToDelete;
     
     if (logoUrlToDelete) {
@@ -182,9 +183,23 @@ module.exports = async (req, res) => {
       await enterprise.save();
     }
     if (files && files["company.logo"]) {
+      // deleteFiles([path.join(process.env.UPLOADS_FOLDER, enterprise.logoUrl)]);
+      // deleteFiles([path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", enterprise.logoUrl)]);
+      // updatedFields.logoUrl = files["company.logo"][0].filename;
+
+      // Delete old logo files from both locations
       deleteFiles([path.join(process.env.UPLOADS_FOLDER, enterprise.logoUrl)]);
       deleteFiles([path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", enterprise.logoUrl)]);
+
+      // Copy new logo file to both locations
       updatedFields.logoUrl = files["company.logo"][0].filename;
+      const sourceFilePath = files["company.logo"][0].path;
+      const destinationFilePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", updatedFields.logoUrl);
+      fs.copyFileSync(sourceFilePath, destinationFilePath);
+
+      // Update enterprise with new logoUrl
+      enterprise.logoUrl = updatedFields.logoUrl;
+      await enterprise.save();
     }
 
     if (files && files["company.files"]) {
