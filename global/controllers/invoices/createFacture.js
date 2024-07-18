@@ -11,13 +11,14 @@ const createFacture = async (req, res) => {
   const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes } = req.body;
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
+
   let numeration;
   try {
       
     const enterprise = await Enterprise.findById(enterpriseId);
-    const invoicesConfig = await InvoicesConfig.findById(enterprise.invoicesConfigId);
+    const invoicesConfig = await InvoicesConfig.findById(req.user.role === "super-admin" || req.user.role === "commercial" ? "668d00bd2a377245f9f56646"  : enterprise.invoicesConfigId);
 
-      
+
     // important: check if the current year is greater than the year of the counters
     const currentYear = new Date().getFullYear();
     if ( currentYear > invoicesConfig.numbering.counterYear ) {
@@ -29,6 +30,7 @@ const createFacture = async (req, res) => {
       invoicesConfig.numbering.counterYear = currentYear;
       await invoicesConfig.save();
     }
+
     
     let number;
     if (isInscription) number = String(invoicesConfig.numbering.inscriptionCmpStart + invoicesConfig.numbering.inscriptionCounter);
@@ -36,21 +38,33 @@ const createFacture = async (req, res) => {
     
     const leadingZeros = (invoicesConfig.numbering.minCmpDigits - number.length) > 0 ? (invoicesConfig.numbering.minCmpDigits - number.length) : 0;
     numeration = (isInscription ? 'I' : 'F') + String(currentYear).slice(-2) + '0'.repeat(leadingZeros) + number;
-    
-    const image = {
-      path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl),
-      name: enterprise.logoUrl
-    };
-    const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
 
-    const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> theme
+    let image;
+    (req.user.role === "super-admin" || req.user.role === "commercial") ? 
+      image = {
+        path: path.join(process.env.UPLOADS_FOLDER, "enterprise-000000000000000000000000", 'images', "proservice_training_company_logo.jpeg"),
+        name: "proservice_training_company_logo.jpeg"
+      }
+    :
+      image = {
+        path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl),
+        name: enterprise.logoUrl
+      }
 
-    const allowedTVAs = invoicesConfig.tva.map(({value}) => value); // source: database -> InvoicesConfig -> tva
+      const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
       
-    transmitter.matriculeFiscal = enterprise.serialNumber ;
+      const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> them
+      
 
-    const facture = new Facture({
-      numeration,
+      
+      const allowedTVAs = invoicesConfig.tva.map(({value}) => value); // source: database -> InvoicesConfig -> tva
+      
+      if(req.user.role !== "super-admin" && req.user.role !== "commercial"){
+        transmitter.matriculeFiscal = enterprise.serialNumber ;
+      }
+      
+      const facture = new Facture({
+        numeration,
       purshes,
       theme,
       currency,
@@ -77,10 +91,10 @@ const createFacture = async (req, res) => {
       facture.etat = undefined;
     }   
     // Log the facture instance before saving
-  
- 
     
-    const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'invoices', `${numeration}.pdf`);
+    
+    
+    const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ?  "000000000000000000000000" : enterpriseId}`, 'invoices', `${numeration}.pdf`);
     
     const facturePdfPath = await facture.generatePDF(filePath, {isInsc: isInscription, type: req.query.type});
    
@@ -94,7 +108,7 @@ const createFacture = async (req, res) => {
     await invoicesConfig.save();
 
  
-    
+
     res.status(200).json(result);
   } catch (error) {
     // clean up work

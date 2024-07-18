@@ -13,6 +13,8 @@ class Devis extends Invoice {
     super({numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs, etat});
     this.showSignBlock = showSignBlock;
     this.doc = new PDFDocument({ margins: {top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true});
+    console.log(image, ": image")
+
   }
   
 
@@ -196,7 +198,7 @@ class Devis extends Invoice {
 
 
     // footer
-    this.doc.text((this.footerTxt || `Devis ${this.numeration}`,25));
+    this.doc.text((this.footerTxt || `Devis ${this.numeration}`),25);
     // pagination
     for (let pageNum = 0; pageNum < pageCounter; pageNum++) {
       this.doc.switchToPage(pageNum);

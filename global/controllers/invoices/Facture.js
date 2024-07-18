@@ -11,6 +11,7 @@ class Facture extends Invoice {
   constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs }) {
     super({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs });
     this.doc = new PDFDocument({ margins: { top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true });
+
   }
 
   async generatePDF(filePath, { isInsc, type }) {
@@ -246,8 +247,8 @@ class Facture extends Invoice {
     this.doc.moveDown();
     this.doc.fontSize(10).fillColor('#757575').text('Nom :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.name);
     this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address);    
-    this.doc.moveDown();
     this.doc.fillColor('#757575').text('MatriculeFiscal  :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal);
+    this.doc.moveDown();
     this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.country);
     this.doc.fillColor('#757575').text(`Numéro d'entreprise :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.enterpriseNumber);
     this.doc.fillColor('#757575').text(`Numéro de TVA :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.tvaNumber);
@@ -294,7 +295,7 @@ prepareTableHeaders(totalWidth, showReducCol) {
         
           { label: 'Description', width: totalWidth * 0.28, headerColor: this.theme.color },
           { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color },
-          { label: 'Quantité', width: totalWidth * 0.14, headerColor: this.theme.color }
+          // { label: 'Quantité', width: totalWidth * 0.14, headerColor: this.theme.color }
 
         ];
       if (this.applayTVA) {
