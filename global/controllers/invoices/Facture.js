@@ -8,16 +8,38 @@ const { type } = require('os');
 
 class Facture extends Invoice {
 
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs }) {
-    super({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs });
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty }) {
+    super({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty });
     this.doc = new PDFDocument({ margins: { top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true });
-
   }
 
   async generatePDF(filePath, { isInsc, type }) {
+    console.log('Input data:', {
+      purshes: this.purshes,
+      numeration: this.numeration,
+      createdAt: this.createdAt,
+      image: this.image,
+      transmitter: this.transmitter,
+      recipient: this.recipient,
+      introTxt: this.introTxt,
+      currency: this.currency,
+      conditions: this.conditions,
+      rib: this.rib,
+      footerTxt: this.footerTxt,
+      theme: this.theme,
+      showNoneTvaMsg: this.showNoneTvaMsg,
+      generalDiscount: this.generalDiscount,
+      noneTvaTxt: this.noneTvaTxt,
+      notes: this.notes,
+      allowedTVAs: this.allowedTVAs,
+      tds : this.tds ,
+      stampDuty : this.stampDuty 
+      
+    });
     // Validate purshes details
     const { isValid, messages } = super.validatePurshesCalc();
     if (!isValid) {
+      console.log(isValid,messages)
       throw new Error(`${messages} - PDF not generated, invalid provided data`);
     }
 
@@ -247,8 +269,8 @@ class Facture extends Invoice {
     this.doc.moveDown();
     this.doc.fontSize(10).fillColor('#757575').text('Nom :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.name);
     this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address);    
-    this.doc.fillColor('#757575').text('MatriculeFiscal  :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal);
     this.doc.moveDown();
+    this.doc.fillColor('#757575').text('MatriculeFiscal  :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal);
     this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.country);
     this.doc.fillColor('#757575').text(`Numéro d'entreprise :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.enterpriseNumber);
     this.doc.fillColor('#757575').text(`Numéro de TVA :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.tvaNumber);
@@ -295,7 +317,7 @@ prepareTableHeaders(totalWidth, showReducCol) {
         
           { label: 'Description', width: totalWidth * 0.28, headerColor: this.theme.color },
           { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color },
-          // { label: 'Quantité', width: totalWidth * 0.14, headerColor: this.theme.color }
+          { label: 'Quantité', width: totalWidth * 0.14, headerColor: this.theme.color }
 
         ];
       if (this.applayTVA) {
@@ -333,7 +355,7 @@ prepareTableHeaders(totalWidth, showReducCol) {
         // Set text at left margin for left alignment
         this.doc.fillColor(this.theme.color)
             .fontSize(13)
-            .text(`${title} ------ `, leftMargin, this.doc.y, { width: textWidth, align: 'left', continued: true })
+            .text(` ${title} ------ `, leftMargin, this.doc.y, { width: textWidth, align: 'left', continued: true })
             .fillColor('#424242')
             .text(value, { align: 'left', continued: false });
   
@@ -420,11 +442,12 @@ prepareTableHeaders(totalWidth, showReducCol) {
       footerTxt: this.footerTxt,
       noneTvaTxt: this.noneTvaTxt,
       createdBy,
-
+      tds:this.tds,
+      stampDuty:this.stampDuty,
       notes: this.notes,
       enterpriseId
     });
-
+  
 
     return await facture.save();
   }

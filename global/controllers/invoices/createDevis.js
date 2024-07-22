@@ -40,15 +40,16 @@ const createDevis = async (req, res) => {
 
     let image;
     (req.user.role === "super-admin" || req.user.role === "commercial") ? 
-      image = {
-        path: path.join(process.env.UPLOADS_FOLDER, "enterprise-000000000000000000000000", 'images', "proservice_training_company_logo.jpeg"),
-        name: "proservice_training_company_logo.jpeg"
-      }
-    :
-      image = {
-        path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl),
-        name: enterprise.logoUrl
-      }
+    image = {
+      path: path.join(process.env.UPLOADS_FOLDER, "enterprise-000000000000000000000000", 'images', "proservice_training_company_logo.jpeg"),
+      name: "proservice_training_company_logo.jpeg"
+    }
+  :
+    image = {
+      path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl),
+      name: enterprise.logoUrl
+    }
+
 
     const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
 
