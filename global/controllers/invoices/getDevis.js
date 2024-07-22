@@ -20,7 +20,7 @@ const getDevisById = async (req, res, next) => {
     if (resType === 'json') {
       return res.status(200).json(devis);
     } else {
-      const quotionPdf = path.join(process.env.UPLOADS_FOLDER, `enterprise-${devis.enterpriseId}`, 'invoices', `${devis.numeration}.pdf`);
+      const quotionPdf = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ? "000000000000000000000000" :devis.enterpriseId}`, 'invoices', `${devis.numeration}.pdf`);
       return res.status(200).sendFile(quotionPdf);
     }
   } catch (error) {
