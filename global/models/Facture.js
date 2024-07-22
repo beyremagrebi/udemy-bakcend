@@ -94,6 +94,8 @@ const factureSchema = new Schema({
   },
   footerTxt: {type : String},
   noneTvaTxt: {type :String},
+  tds : {type : Number} ,
+  stampDuty : {type : Number } , 
 
   notes: { type: String },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },

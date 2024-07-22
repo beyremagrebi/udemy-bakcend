@@ -8,7 +8,7 @@ const createFacture = async (req, res) => {
 
   const isInscription = (req.query.type === 'insc') || (req.query.type === 'pre-insc');
   // const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, paymentDetails, footerTxt, generalDiscount, notes } = req.body;
-  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes } = req.body;
+  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes,tds,stampDuty } = req.body;
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
 
@@ -83,7 +83,9 @@ const createFacture = async (req, res) => {
       // paymentDetails,
       noneTvaTxt,
       notes,
-      allowedTVAs
+      allowedTVAs,
+      stampDuty , 
+      tds 
     });
 
 
@@ -109,8 +111,11 @@ const createFacture = async (req, res) => {
 
  
 
+
+     
     res.status(200).json(result);
   } catch (error) {
+    console.log(error)
     // clean up work
     res.status(500).json({ message: 'Internal server error' });
   }
