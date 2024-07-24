@@ -12,18 +12,6 @@ const subjectSchema = new mongoose.Schema({
     type: mongoose.Types.ObjectId,
     ref: "ScholarityConfig",
   },
-  configurations: [
-    {
-      type: {
-        type: String,
-        required: true,
-      },
-      pourcentage: {
-        type: Number,
-        default: 0,
-      },
-    },
-  ],
   icon: { type: Number }, // Material icon / EXP : 0xe55a
   color: { type: String }, // HTML Color code / EXP : AABBCC
 

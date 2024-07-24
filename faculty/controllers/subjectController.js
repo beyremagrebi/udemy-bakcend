@@ -16,7 +16,7 @@ const {comparerSansEspacesEtCases} = require("../../utils/nameCheck");
 
 module.exports = {
     /**
-     * Adds new subjects to the scholarity configuration.
+     * Adds new subjects.
      * @author Ala Eddine Ben Rejab
      * @async
      * @param {Object} req - The request object.
@@ -31,7 +31,6 @@ module.exports = {
             credit,
             categorie,
             types,
-            configurations,
             module,
         } = req.body; // Extracting subjects from request body
         try {
@@ -99,15 +98,6 @@ module.exports = {
                 }
             }
 
-            for (const configuration of configurations) {
-                if (!configuration.type) {
-                    res.status(400).send("type not found and it's required");
-                }
-                newSubject.configurations.push({
-                    type: configuration.type,
-                    pourcentage: configuration.pourcentage,
-                });
-            }
             subjectsToInsert.push(newSubject);
 
             // Retrieving scholarity config and updating subjects
@@ -134,7 +124,7 @@ module.exports = {
     },
 
     /**
-     * Retrieves all subjects for a particular scholarity configuration.
+     * Retrieves all subjects.
      * @author Med Aziz Guennichi
      * @async
      * @param {Object} req - The request object.
@@ -378,9 +368,6 @@ module.exports = {
                     }
                 }
             }
-            // Update subject configurations if provided
-            if (req.body.configurations && req.body.configurations.length > 0)
-                subject.configurations = req.body.configurations;
 
             await subject.save();
 
