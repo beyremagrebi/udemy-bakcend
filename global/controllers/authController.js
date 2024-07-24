@@ -15,6 +15,7 @@ const { passwordRegEx } = require("../../utils/regular-expressions.js");
 const Facility = require("../models/Facility.js");
 const Licence = require("../models/Licence.js");
 const { v4: uuidv4 } = require("uuid");
+const Rules = require("../models/Rules.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
