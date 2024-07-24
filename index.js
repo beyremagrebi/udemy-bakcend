@@ -32,13 +32,6 @@ app.use((req, res, next) => {
   next()
 })
 
-// Middleware to log requests into a file
-app.use((req, res, next) => {
-  const log = `${req.method} ${req.originalUrl} ${new Date().toISOString()}\n`;
-  fs.appendFileSync("requests.log", log);
-  next();
-});
-
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
 app.use("/", express.static(process.env.UPLOADS_FOLDER))
 app.use("/", express.static("public/static/img"))
