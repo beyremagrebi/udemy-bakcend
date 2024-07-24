@@ -1,7 +1,6 @@
 const { sendEmail } = require('../../../utils/email-sender');
-
 class Invoice {
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs, etat, stampDuty = [], tds = [], applayTVA = true }) {
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs, etat, stampDuty, tds, quantite_type }) {
     this.numeration = numeration;
     this.image = image;
     this.creationDate = new Date(createdAt);
@@ -20,18 +19,15 @@ class Invoice {
     this.theme = theme;
     this.coordinates = coordinates;
     this.notes = notes;
-
     this.tvaMap = {};
     this.totalHT = 0;
     this.stampDuty =stampDuty ;
     this.tds =tds ;
-    this.applayTVA = applayTVA;
+    this.quantite_type = quantite_type;
     this.noneTvaTxt = noneTvaTxt;
-
     this.allowedTVAs = new Set(allowedTVAs);
     this.etat = etat;
   }
-
   validatePurshesCalc() {
     let isValid = true;
     let messages = [];
@@ -81,22 +77,18 @@ class Invoice {
 //   // ----------------------------------------------------------------------- calculate totals of the invoice
 //   calculateTotal() {
 //     const detailedCalc = [];
-
 //     if(this.applayTVA == undefined){
 //       this.applayTVA = true
 //     }
-
 //     if (this.applayTVA) {
-//         let generalTotalHT = 0; // Total HT 
+//         let generalTotalHT = 0; // Total HT
 //         let totalDiscount = 0;
 //         let finalTotalHT;
 //         let generalTotalTTC = 0;
 //         const tvaMap = {};
-
 //         for (let i = 0; i < this.purshes.length; i++) {
 //             const { tva, discount, totalHT } = this.purshes[i];
 //             generalTotalHT += totalHT;
-
 //             // tvaList
 //             if (!tvaMap.hasOwnProperty(tva)) tvaMap[tva] = 0;
 //             if (this.generalDiscount > 0 && Object.keys(tvaMap).length > 1) {
@@ -104,9 +96,7 @@ class Invoice {
 //             }
 //             tvaMap[tva] += (tva / 100) * totalHT;
 //         }
-
 //         detailedCalc.push({ title: 'Total HT', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });
-
 //         if (this.generalDiscount > 0) {
 //             for (const tva in tvaMap) {
 //                 tvaMap[tva] -= tvaMap[tva] * (this.generalDiscount / 100);
@@ -116,29 +106,22 @@ class Invoice {
 //             finalTotalHT = generalTotalHT - totalDiscount;
 //             detailedCalc.push({ title: `Total HT final`, value: `${finalTotalHT.toFixed(2)} ${this.currency}` });
 //         }
-
 //         const tvaMapSortedKeys = Object.keys(tvaMap).sort((key1, key2) => Number(key1) - Number(key2));
-
 //         for (const tva of tvaMapSortedKeys) {
 //             detailedCalc.push({ title: `TVA(${tva}%)`, value: `${tvaMap[tva].toFixed(2)} ${this.currency}` });
 //             generalTotalTTC += Number(tvaMap[tva].toFixed(2));
 //         }
-
 //         generalTotalTTC += generalTotalHT - totalDiscount;
 //         detailedCalc.push({ title: `Total TTC`, value: `${generalTotalTTC.toFixed(2)} ${this.currency}` });
-
 //     } else {
 //         let total = 0;
 //         let totalDiscount = 0;
 //         let finalTotal = 0;
-
 //         if (this.showNoneTvaMsg) {
 //             detailedCalc.push({ title: ``, value: `${this.noneTvaTxt}` });
 //         }
-
 //         for (const purshe of this.purshes) total += purshe.totalHT;
 //         detailedCalc.push({ title: `Total`, value: `${total.toFixed(2)} ${this.currency}` });
-
 //         if (this.generalDiscount > 0) {
 //             totalDiscount = (this.generalDiscount / 100) * total;
 //             detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%)`, value: `${totalDiscount.toFixed(2)} ${this.currency}` });
@@ -146,22 +129,17 @@ class Invoice {
 //             detailedCalc.push({ title: `Total final`, value: `${finalTotal.toFixed(2)} ${this.currency}` });
 //         }
 //     }
-
 //     // console.log(detailedCalc, ": detailedCalc for in")
-
 //     return detailedCalc;
 // }
 calculateTotal() {
   const detailedCalc = [];
-  
   if (!Array.isArray(this.purshes)) {
     throw new TypeError('purshes should be an array');
   }
-
   // Calculate Total HT
   const generalTotalHT = this.purshes.reduce((sum, { totalHT }) => sum + totalHT, 0);
   detailedCalc.push({ title: 'Total HT ', value: `${generalTotalHT.toFixed(2)}` });
-
   // Apply General Discount if applicable
   let finalTotalHT = generalTotalHT;
   if (this.generalDiscount > 0) {
@@ -170,7 +148,6 @@ calculateTotal() {
     detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%) `, value: `${totalDiscount.toFixed(2)}` });
     detailedCalc.push({ title: 'Total HT final ', value: `${finalTotalHT.toFixed(2)}` });
   }
-
   // Calculate TVA
   let totalTVA = 0;
   if (this.applayTVA) {
@@ -182,39 +159,29 @@ calculateTotal() {
       }
       return map;
     }, {});
-
     for (const [tva, value] of Object.entries(tvaMap).sort(([a], [b]) => a - b)) {
       detailedCalc.push({ title: `TVA(${tva}%)`, value: `${value.toFixed(2)}` });
     }
-    
     detailedCalc.push({ title: 'TVA Total ', value: `${totalTVA.toFixed(2)}` });
   }
-
   // Calculate Droit de Timbre
   const stampDuty = this.stampDuty || 0;
   if (this.purshes.some(purshe => purshe.tva > 0) && stampDuty > 0) {
     detailedCalc.push({ title: 'Droit de timbre', value: `${stampDuty.toFixed(2)}` });
   }
   const SansretenueAlaSource = finalTotalHT + totalTVA + stampDuty ;
-
   // Apply Retenu à la Source
   const tds = this.tds || 0;
   let retenuALaSource = 0;
-  if (tds > 0 && SansretenueAlaSource > 1000) {
+  if (this.purshes.some(purshe => purshe.tva > 0) && (tds > 0 && SansretenueAlaSource > 1000)) {
     retenuALaSource = SansretenueAlaSource * (tds / 100);
     detailedCalc.push({ title: `Retenue à la source (${tds}%)`, value: `${retenuALaSource.toFixed(2)}` });
   }
-
   // Final Total TTC
   const generalTotalTTC =  SansretenueAlaSource  - retenuALaSource;
   detailedCalc.push({ title: 'Total TTC ', value: `${generalTotalTTC.toFixed(2)}` });
-
   return detailedCalc;
 }
-
-
-
-
   async sendEmail(filePath, email = (this.recipient && this.recipient.email), fileType) {
     try {
       const emailConfigs = {
@@ -236,7 +203,5 @@ calculateTotal() {
       console.log(error.message);
     }
   }
-
 }
-
 module.exports = Invoice;
