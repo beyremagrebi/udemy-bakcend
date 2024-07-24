@@ -78,7 +78,8 @@ app.use(require("./global/routes/financierRoutes.js").getRouter())
 app.use(require("./global/routes/kpiRoutes.js").getRouter())
 app.use(require("./global/routes/CommercialCompany/tacheRoutes.js").getRouter())
 app.use(require("./global/routes/CommercialCompany/gestionProjetRoutes.js").getRouter())
-app.use(require("./global/routes/settingsRoutes").getRouter())
+app.use(require("./global/routes/settingsRoutes").getRouter());
+app.use(require("./global/routes/rulesRoutes.js").getRouter());
 app.use("/", require("./global/routes/filesRoutes.js").getRouter())
 app.use("/documents", require("./global/routes/userDocumentRoutes").getRouter())
 app.use("/assignments", require("./global/routes/assignmentRoutes").getRouter())

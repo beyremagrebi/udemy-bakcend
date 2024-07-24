@@ -45,6 +45,7 @@ const userSchema = new Schema(
         "instructor", // 1..N
         "student", // 1..N
         "responsable", // 1..N (responsable for a group of student) (b2b or b2c)
+        "utilisateur", // 
       ],
       required: true,
     },
@@ -126,6 +127,8 @@ const userSchema = new Schema(
     events: [{ type: Schema.Types.ObjectId, ref: "Event" }],
     avaibility: [{ type: mongoose.Types.ObjectId, ref: "SessionFaculty" }],
     sessionId: { type: String },
+    // which pages or buttons he can the user accesss in. role = "utilisateur"
+    rule:{type:mongoose.Types.ObjectId, ref:"Rule"}
   },
   { timestamps: true }
 );
