@@ -24,7 +24,7 @@ const login = async (req, res) => {
   const { email, password, sessionId } = req.body;
 
   try {
-    let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+    let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }).populate("rule");
     if (!existingUser) {
       // email does not exist in the database
       return res.status(401).json({
@@ -96,6 +96,10 @@ const login = async (req, res) => {
     //     etat: existingUser.etat
     //   })
     // }
+    if(existingUser.role === "utilisateur") {
+      const rule = await Rules.findOne({user:existingUser._id});
+      existingUser._doc.rule = rule;
+    }
     const facilityInfo = await Facility.findById(existingUser.facility, {
       name: true,
       type: true,
