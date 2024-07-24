@@ -267,7 +267,7 @@ const refreshAccessToken = (req, res) => {
         const existingUser = await User.findById(payload._id, {
           password: false,
           __v: false,
-        });
+        }).populate("rule");
         if (!existingUser) {
           // id does not exist in the database
           return res.status(401).json({
@@ -291,6 +291,10 @@ const refreshAccessToken = (req, res) => {
             accessToken,
             message: "access token refreshed successfully",
           })
+        }
+        if(existingUser.role === "utilisateur") {
+          const rule = await Rules.findOne({user:existingUser._id});
+          existingUser._doc.rule = rule;
         }
         const facilityInfo = await Facility.findById(existingUser.facility, {
           name: true,
