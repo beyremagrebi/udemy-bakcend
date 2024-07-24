@@ -78,8 +78,10 @@ module.exports = {
             for (const subejctType of types) {
                 const newSubjectType = new SubjectType({
                     type: subejctType.type,
-                    duration: subejctType.duration,
                     numberOfSessions: subejctType.numberOfSessions,
+                    timePreference: subejctType.timePreference,
+                    hasPerFortnightSessions: subejctType.hasPerFortnightSessions,
+                    hasSuccessiveSessions: subejctType.hasSuccessiveSessions,
                     bloc: subejctType.bloc,
                     salles: subejctType.salles,
                     profs: subejctType.profs,
@@ -329,8 +331,10 @@ module.exports = {
 
                         // Update existing subject type details
                         existingSubjectType.type = subejctType.type;
-                        existingSubjectType.duration = subejctType.duration;
                         existingSubjectType.numberOfSessions = subejctType.numberOfSessions;
+                        existingSubjectType.timePreference = subejctType.timePreference;
+                        existingSubjectType.hasPerFortnightSessions = subejctType.hasPerFortnightSessions;
+                        existingSubjectType.hasSuccessiveSessions = subejctType.hasSuccessiveSessions;
                         existingSubjectType.bloc = subejctType.bloc;
                         existingSubjectType.salles = subejctType.salles;
                         existingSubjectType.profs = subejctType.profs;
@@ -351,8 +355,10 @@ module.exports = {
                         // If _id is not present, create a new subject type
                         const newSubjectType = new SubjectType({
                             type: subejctType.type,
-                            duration: subejctType.duration,
                             numberOfSessions: subejctType.numberOfSessions,
+                            timePreference: subejctType.timePreference,
+                            hasPerFortnightSessions: subejctType.hasPerFortnightSessions,
+                            hasSuccessiveSessions: subejctType.hasSuccessiveSessions,
                             bloc: subejctType.bloc,
                             salles: subejctType.salles,
                             profs: subejctType.profs,
