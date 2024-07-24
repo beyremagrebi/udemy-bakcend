@@ -78,6 +78,7 @@ module.exports = {
                 const newSubjectType = new SubjectType({
                     type: subejctType.type,
                     numberOfSessions: subejctType.numberOfSessions,
+                    totalNumberOfSessions: subejctType.totalNumberOfSessions,
                     timePreference: subejctType.timePreference,
                     hasPerFortnightSessions: subejctType.hasPerFortnightSessions,
                     hasSuccessiveSessions: subejctType.hasSuccessiveSessions,
@@ -323,6 +324,7 @@ module.exports = {
                         existingSubjectType.type = subejctType.type;
                         existingSubjectType.numberOfSessions = subejctType.numberOfSessions;
                         existingSubjectType.timePreference = subejctType.timePreference;
+                        existingSubjectType.totalNumberOfSessions = subejctType.timePreference;
                         existingSubjectType.hasPerFortnightSessions = subejctType.hasPerFortnightSessions;
                         existingSubjectType.hasSuccessiveSessions = subejctType.hasSuccessiveSessions;
                         existingSubjectType.bloc = subejctType.bloc;
@@ -347,6 +349,7 @@ module.exports = {
                             type: subejctType.type,
                             numberOfSessions: subejctType.numberOfSessions,
                             timePreference: subejctType.timePreference,
+                            totalNumberOfSessions: subejctType.totalNumberOfSessions,
                             hasPerFortnightSessions: subejctType.hasPerFortnightSessions,
                             hasSuccessiveSessions: subejctType.hasSuccessiveSessions,
                             bloc: subejctType.bloc,
