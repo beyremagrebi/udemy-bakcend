@@ -153,8 +153,8 @@ calculateTotal(isInsc, type) {
       const totalDiscount = (this.generalDiscount / 100) * generalTotalHT;
       finalTotalHT -= totalDiscount;
       detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%)`, value: `${totalDiscount.toFixed(2)} ${this.currency}` });
+      detailedCalc.push({ title: 'Total Final', value: `${finalTotalHT.toFixed(2)} ${this.currency}` });
     }
-    detailedCalc.push({ title: 'Total Final', value: `${finalTotalHT.toFixed(2)} ${this.currency}` });
   } else  if (type !=="insc"){
     detailedCalc.push({ title: 'Total HT', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });
     if (this.generalDiscount > 0) {

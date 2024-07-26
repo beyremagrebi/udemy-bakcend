@@ -78,7 +78,7 @@ class Facture extends Invoice {
     // Configure table and add purchase details
     const showReducCol = !!this.purshes.find((purshe) => purshe.discount > 0);
     this.applayTVA = !this.showNoneTvaMsg && !!this.purshes.find(purshe => (purshe.tva || 0) > 0);
-    await this.addPurchaseTable(showReducCol);
+    await this.addPurchaseTable(showReducCol,type);
 
     // Add total calculations 
     this.addTotalCalculations(isInsc, type);
@@ -285,10 +285,10 @@ class Facture extends Invoice {
   }
 
  
-  async addPurchaseTable(showReducCol) {
+  async addPurchaseTable(showReducCol,type) {
     const totalWidth = 650 - 25;
-    const headers = this.prepareTableHeaders(totalWidth, showReducCol);
-    const rows = this.prepareTableRows(showReducCol);
+    const headers = this.prepareTableHeaders(totalWidth, showReducCol,type);
+    const rows = this.prepareTableRows(showReducCol,type);
 
     const table = {
         title: { label: 'Détail', color: this.theme.color },
@@ -306,37 +306,46 @@ class Facture extends Invoice {
 }
 
 
-prepareTableHeaders(totalWidth, showReducCol) {
+prepareTableHeaders(totalWidth, showReducCol, type) {
   const headers = [];
   const hasInscriptionType = this.purshes.some(purchase => purchase.type === 'Inscription');
-
+  
+  
   headers.push(
-    { label: hasInscriptionType ? 'Tranche' : 'Type', width: totalWidth * 0.14, headerColor: this.theme.color }
+    { label: hasInscriptionType ? 'Tranche' : 'Type', width: totalWidth * 0.1, headerColor: this.theme.color }
+    
   );
 
-  if (hasInscriptionType) {
-    headers.push({ label: `quantité(${this.quantite_type})`, width: totalWidth * 0.14, headerColor: this.theme.color });
+  if (hasInscriptionType && type != "insc") {
+    const quantiteSecondPart = this.quantite_type.split(' ')[1] || '';
+  
+    headers.push({
+      label: `quantité(${quantiteSecondPart})`,width: totalWidth * 0.14,headerColor: this.theme.color
+    });
   }
-
   headers.push(
-    { label: 'Description', width: totalWidth * 0.28, headerColor: this.theme.color },
+    { label: 'Description', width: totalWidth * 0.14, headerColor: this.theme.color },
     { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color }
   );
 
-  if (this.applayTVA) {
-    headers.push({ label: 'TVA', width: totalWidth * 0.06, headerColor: this.theme.color });
-  }
+  if (this.applayTVA && type !== "insc") {
+    headers.push({ label: 'TVA', width: totalWidth * 0.07, headerColor: this.theme.color });
+}
   if (showReducCol) {
     headers.push({ label: 'Réduction', width: totalWidth * 0.14, headerColor: this.theme.color });
   }
-
+     if (type !=="insc") { 
   headers.push({ label: 'Total HT', width: totalWidth * 0.14, headerColor: this.theme.color });
+     } else {
+      headers.push({ label: 'Total ', width: totalWidth * 0.14, headerColor: this.theme.color });
 
+     }
+ 
   return headers;
 }
-prepareTableRows(showReducCol) {
-  const hasInscriptionType = this.purshes.some(purchase => purchase.type === 'Inscription');
-  let trancheCounter = 0;
+prepareTableRows(showReducCol, type) {
+  const hasInscriptionType = this.purshes.some(purchase => purchase.type === 'Inscription');0
+  let trancheCounter = 0
 
   return this.purshes.map(purshe => {
     let row = [];
@@ -347,21 +356,25 @@ prepareTableRows(showReducCol) {
     } else {
       row.push(purshe.type);
     }
-    
-    if (hasInscriptionType) {
+
+    if (hasInscriptionType && type !=="insc") {
       row.push(this.quantite_type);
     }
-    
+
     row.push(purshe.description, `(${Number(purshe.unitPriceHT)} DT)`);
 
-    if (this.applayTVA) {
+    if (this.applayTVA && type !== "insc") {
       row.push(`(${purshe.tva} %)`);
     }
+    
     if (showReducCol) {
       row.push(`(${purshe.discount} %)`);
     }
-    row.push(`(${purshe.totalHT.toFixed(3)} ${this.currency})`);
     
+    row.push(`(${purshe.totalHT.toFixed(3)} ${this.currency})`);
+
+    console.log("rpowwwwwwww",row) ;
+
     return row;
   });
 }
