@@ -21,6 +21,8 @@ const updateFacture = async (req, res) => {
     const { id } = req.params;
 
     const ModelInvoice = req.query.type === "inscription" ? InscriptionModel : FactureModel
+
+    console.log(ModelInvoice, ": ModelInvoice")
     // Fetch enterprise and invoice config
     const enterprise = await Enterprise.findById(enterpriseId);
     if (!enterprise) throw new Error('Enterprise not found');
@@ -85,10 +87,9 @@ const updateFacture = async (req, res) => {
       quantite_type: factureModel.quantite_type
     });
 
-
-    // If updating an inscription, remove 'etat'
-    if (req.query.type === "insc") {
-      facture.etat = undefined;
+    // Ensure the generatePDF method exists
+    if (typeof facture.generatePDF !== 'function') {
+      throw new Error('generatePDF method is not defined on Facture instance');
     }
 
     // Validate facture ID
@@ -119,10 +120,10 @@ const updateFacture = async (req, res) => {
       `${factureModel.numeration}.pdf`
     );
     console.log("new pdf file path ,",newPdfFilePath) ;
-    await facture.generatePDF(newPdfFilePath, { isInsc: req.query.type === 'insc', type: req.query.type });
+    await facture.generatePDF(newPdfFilePath, { isInsc: req.query.type === 'inscription', type: req.query.type === "inscription" ? "insc" : "facture" });
    await factureModel.deleteOne() ;  
 
-   const result = await facture.saveInDB(enterpriseId, req.user._id, {isInsc: isInscription, type: req.query.type});
+   const result = await facture.saveInDB(enterpriseId, req.user._id, {isInsc: req.query.type === "inscription", type: req.query.type === "inscription" ? "insc" : "facture"});
    if (isInscription) invoicesConfig.numbering.inscriptionCounter += 1;
    else invoicesConfig.numbering.factureCounter += 1;
 
