@@ -49,12 +49,18 @@ const invoicesConfigSchema = new Schema({
       { description: 'Taux d\'intérêt légal en vigueur', value: 5 },
     ]
   },
-  // 7 ( type d'article ) in french
+
+  //7 (quantité type (personne, Homme/Jour, etc))
+  quantityTypes: {
+    type: [{ type: String, maxLength: 100 }],
+    default: ['Personne', 'H/J']
+  },
+  // 8 ( type d'article ) in french
   articleTypes: {
     type: [{ type: String, maxLength: 100 }],
     default: ['Inscription']
   },
-  // 8 compte bancaires
+  // 9 compte bancaires
   bankAccounts: [{
     _id: false,
     iban: { type: String, maxLength: 50, require: true },
@@ -62,7 +68,7 @@ const invoicesConfigSchema = new Schema({
     titulaire: { type: String, maxLength: 50, require: true },
     label: { type: String, maxLength: 50, require: true }
   }],
-  // 9 numérotation
+  // 10 numérotation
   numbering: {
     format: { type: String, default: '<doc><aa><cmp>' },
     minCmpDigits: { type: Number, default: 5, min: 1, max: 14 }, // the minimum digits length to represent the cmp value if minCmpDigits > cmp.length add (minCmpDigits - cmp.length) leading zeros in the front of cmp value
@@ -81,12 +87,12 @@ const invoicesConfigSchema = new Schema({
     bonCommandeCounter: { type: Number, default: 0 },
     inscriptionCounter: { type: Number, default: 0 }
   },
-  // 10 theme 
+  // 11 theme 
   theme: {
     font: { type: String, default: 'Lato' },
     color: { type: String, default: '#000000' }
   },
-  // 11 préférence facture
+  // 12 préférence facture
   facturePreferences: {
     showMyName: { type: Boolean, default: true },
     introTxtEN: { type: String,  maxLength: 1200, default: '' },
@@ -96,7 +102,7 @@ const invoicesConfigSchema = new Schema({
     closingTxtFR: { type: String, maxLength: 8000, default: '' },
     footerFR: { type: String, maxLength: 300, default: '' }
   },
-  // 12 preférence inscription
+  // 13 preférence inscription
   inscriptionPreferences: {
     showMyName: { type: Boolean, default: true },
     introTxtEN: { type: String, maxLength: 1200, default: '' },
@@ -106,7 +112,7 @@ const invoicesConfigSchema = new Schema({
     closingTxtFR: { type: String, maxLength: 8000, default: '' },
     footerFR: { type: String, maxLength: 300, default: '' }
   },
-  // 13 préférence devis
+  // 14 préférence devis
   devisPreferences: {
     showMyName: { type: Boolean, default: true },
     showSignBlock: { type: Boolean, default: false },
