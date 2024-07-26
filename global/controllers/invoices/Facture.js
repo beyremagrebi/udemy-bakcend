@@ -15,6 +15,7 @@ class Facture extends Invoice {
 
   async generatePDF(filePath, { isInsc, type }) {
     console.log('Input data:', {
+      
       purshes: this.purshes,
       numeration: this.numeration,
       createdAt: this.createdAt,
@@ -80,7 +81,7 @@ class Facture extends Invoice {
     await this.addPurchaseTable(showReducCol);
 
     // Add total calculations 
-    this.addTotalCalculations();
+    this.addTotalCalculations(isInsc, type);
     // Add RIB and conditions
     this.addRIBAndConditions();
 
@@ -306,63 +307,84 @@ class Facture extends Invoice {
 
 
 prepareTableHeaders(totalWidth, showReducCol) {
-  let headers = [];
-
+  const headers = [];
   const hasInscriptionType = this.purshes.some(purchase => purchase.type === 'Inscription');
 
+  headers.push(
+    { label: hasInscriptionType ? 'Tranche' : 'Type', width: totalWidth * 0.14, headerColor: this.theme.color }
+  );
 
-      headers = [
-          !hasInscriptionType ? { label: 'Type', width: totalWidth * 0.14, headerColor: this.theme.color }:{ label: 'Tranche', width: totalWidth * 0.14, headerColor: this.theme.color },
-        
-          { label: 'Description', width: totalWidth * 0.28, headerColor: this.theme.color },
-          { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color },
-          { label: 'Quantité', width: totalWidth * 0.14, headerColor: this.theme.color }
+  if (hasInscriptionType) {
+    headers.push({ label: `quantité(${this.quantite_type})`, width: totalWidth * 0.14, headerColor: this.theme.color });
+  }
 
-        ];
-      if (this.applayTVA) {
-          headers.push({ label: 'TVA', width: totalWidth * 0.06, headerColor: this.theme.color });
-      }
-      if (showReducCol) {
-          headers.push({ label: 'Réduction', width: totalWidth * 0.14, headerColor: this.theme.color });
-      }
-      headers.push({ label: 'Total HT', width: totalWidth * 0.14, headerColor: this.theme.color });
+  headers.push(
+    { label: 'Description', width: totalWidth * 0.28, headerColor: this.theme.color },
+    { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color }
+  );
 
+  if (this.applayTVA) {
+    headers.push({ label: 'TVA', width: totalWidth * 0.06, headerColor: this.theme.color });
+  }
+  if (showReducCol) {
+    headers.push({ label: 'Réduction', width: totalWidth * 0.14, headerColor: this.theme.color });
+  }
+
+  headers.push({ label: 'Total HT', width: totalWidth * 0.14, headerColor: this.theme.color });
 
   return headers;
 }
+prepareTableRows(showReducCol) {
+  const hasInscriptionType = this.purshes.some(purchase => purchase.type === 'Inscription');
+  let trancheCounter = 0;
 
+  return this.purshes.map(purshe => {
+    let row = [];
 
-  prepareTableRows(showReducCol) {
-    return this.purshes.map(purshe => {
-      const row = [purshe.type, purshe.description, `(${Number(purshe.unitPriceHT)} DT)`];
-      if (this.applayTVA) {
-        row.push(`(${purshe.tva} %)`);
-      }
-      if (showReducCol) {
-        row.push(`(${purshe.discount} %)`);
-      }
-      row.push(`(${purshe.totalHT.toFixed(3)} ${this.currency})`);
-      return row;
-    });
-  }
-  addTotalCalculations() {
-    const detailedCalc = this.calculateTotal();
-    console.log()
-    const leftMargin = 360; // Adjust this as per your page layout
-    const textWidth = 500; // Adjust as necessary to ensure no overflow
-  
-    detailedCalc.forEach(({ title, value }) => {
-        // Set text at left margin for left alignment
-        this.doc.fillColor(this.theme.color)
-            .fontSize(13)
-            .text(` ${title} ------ `, leftMargin, this.doc.y, { width: textWidth, align: 'left', continued: true })
-            .fillColor('#424242')
-            .text(value, { align: 'left', continued: false });
-  
-       
-        this.doc.moveDown();
-    });
-  }
+    if (hasInscriptionType && purshe.type === 'Inscription') {
+      trancheCounter++;
+      row.push(`${trancheCounter}`);
+    } else {
+      row.push(purshe.type);
+    }
+    
+    if (hasInscriptionType) {
+      row.push(this.quantite_type);
+    }
+    
+    row.push(purshe.description, `(${Number(purshe.unitPriceHT)} DT)`);
+
+    if (this.applayTVA) {
+      row.push(`(${purshe.tva} %)`);
+    }
+    if (showReducCol) {
+      row.push(`(${purshe.discount} %)`);
+    }
+    row.push(`(${purshe.totalHT.toFixed(3)} ${this.currency})`);
+    
+    return row;
+  });
+}
+
+addTotalCalculations(isInsc, type) {
+  const detailedCalc = this.calculateTotal(isInsc, type);
+  const leftMargin = 360; // Adjust this as per your page layout
+  const textWidth = 500; // Adjust as necessary to ensure no overflow
+
+  // Log the detailed calculations to verify correctness
+  console.log("Detailed Calculations:", detailedCalc);
+
+  detailedCalc.forEach(({ title, value }) => {
+    // Set text at left margin for left alignment
+    this.doc.fillColor(this.theme.color)
+      .fontSize(13)
+      .text(` ${title} ------ `, leftMargin, this.doc.y, { width: textWidth, align: 'left', continued: true })
+      .fillColor('#424242')
+      .text(value, { align: 'left', continued: false });
+
+    this.doc.moveDown();
+  });
+}
   
   
 
@@ -436,7 +458,7 @@ prepareTableHeaders(totalWidth, showReducCol) {
       imageUrl: this.image.name,
       showNoneTvaMsg: this.showNoneTvaMsg,
       generalDiscount: this.generalDiscount,
-      total: this.calculateTotal(),
+      total: this.calculateTotal(isInsc, type),
       rib: this.rib,
       conditions: this.conditions,
       footerTxt: this.footerTxt,
