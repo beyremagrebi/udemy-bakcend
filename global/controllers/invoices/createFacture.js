@@ -46,6 +46,8 @@ const createFacture = async (req, res) => {
       if(req.user.role !== "super-admin" && req.user.role !== "commercial"){
         transmitter.matriculeFiscal = enterprise.serialNumber ;
       }
+
+    
       const facture = new Facture({
         numeration,
       purshes,

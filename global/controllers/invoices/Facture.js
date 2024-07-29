@@ -40,7 +40,6 @@ class Facture extends Invoice {
     // Validate purshes details
     const { isValid, messages } = super.validatePurshesCalc();
     if (!isValid) {
-      console.log(isValid,messages)
       throw new Error(`${messages} - PDF not generated, invalid provided data`);
     }
 
@@ -252,31 +251,30 @@ class Facture extends Invoice {
     this.doc.moveDown();
     this.doc.moveDown();
 
-    this.doc.fillColor(this.theme.color).fontSize(14).text('Émetteur',25, 105);
+    this.doc.fillColor(this.theme.color).fontSize(14).text('Émetteur', 25, 105);
     this.doc.moveDown();
-    this.doc.fontSize(10).fillColor('#757575').text('Société :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.name);
+    this.doc.fontSize(10).fillColor('#757575').text('Société :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.name || '-');
     if (this.transmitter.contact) {
-      this.doc.fillColor('#757575').text('Votre contact :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.contact);}
-    this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.address);
-    this.doc.moveDown();
-    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.country);
-    this.doc.fillColor('#757575').text('Adresse email :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.email);
-  }
+        this.doc.fillColor('#757575').text('Votre contact :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.contact || '-');
+    }
+    this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.address || '-');
+    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.country || '-');
+    this.doc.fillColor('#757575').text('Adresse email :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.email || '-');
+}
 
-  addRecipientDetails() {
+addRecipientDetails() {
     this.doc.moveDown();
     this.doc.fillColor(this.theme.color).fontSize(14).text('Destinataire', 297.64, 105);
     this.doc.moveDown();
-    this.doc.fontSize(10).fillColor('#757575').text('Nom :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.name);
-    this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address);    
-    this.doc.moveDown();
-    this.doc.fillColor('#757575').text('MatriculeFiscal  :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal);
-    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.country);
-    this.doc.fillColor('#757575').text(`Numéro d'entreprise :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.enterpriseNumber);
-    this.doc.fillColor('#757575').text(`Numéro de TVA :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.tvaNumber);
-    this.doc.fillColor('#757575').text(`Numéro de téléphone :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.phone);
-    this.doc.fillColor('#757575').text(`Adresse email :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.email);
-  }
+    this.doc.fontSize(10).fillColor('#757575').text('Nom :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.name || '-');
+    this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address || '-');
+    this.doc.fillColor('#757575').text('MatriculeFiscal  :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal || '-');
+    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.country || '-');
+    this.doc.fillColor('#757575').text(`Numéro d'entreprise :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.enterpriseNumber || '-');
+    this.doc.fillColor('#757575').text(`Numéro de TVA :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.tvaNumber || '-');
+    this.doc.fillColor('#757575').text(`Numéro de téléphone :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.phone || '-');
+    this.doc.fillColor('#757575').text(`Adresse email :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.email || '-');
+}
   addIntroTextAndImage() {
   
     this.doc.text(this.introTxt, 25);
@@ -312,7 +310,7 @@ prepareTableHeaders(totalWidth, showReducCol, type) {
   
   
   headers.push(
-    { label: hasInscriptionType ? 'Tranche' : 'Type', width: totalWidth * 0.1, headerColor: this.theme.color }
+    { label: hasInscriptionType ? 'Tranche' : 'Type', width: totalWidth * 0.12, headerColor: this.theme.color }
     
   );
 
@@ -322,22 +320,30 @@ prepareTableHeaders(totalWidth, showReducCol, type) {
     headers.push({
       label: `quantité(${quantiteSecondPart})`,width: totalWidth * 0.14,headerColor: this.theme.color
     });
-  }
-  headers.push(
-    { label: 'Description', width: totalWidth * 0.14, headerColor: this.theme.color },
-    { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color }
+  } 
+   if  (type != "insc") {
+    headers.push(
+      { label: 'Description', width: totalWidth * 0.17, headerColor: this.theme.color },
+      { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color }
+    );
+  
+   } else {
+   headers.push(
+    { label: 'Description', width: totalWidth * 0.24, headerColor: this.theme.color },
+    { label: 'Prix unitaire HT', width: totalWidth * 0.20, headerColor: this.theme.color }
   );
+}   
 
-  if (this.applayTVA && type !== "insc") {
+  if (type !== "insc") {
     headers.push({ label: 'TVA', width: totalWidth * 0.07, headerColor: this.theme.color });
 }
   if (showReducCol) {
     headers.push({ label: 'Réduction', width: totalWidth * 0.14, headerColor: this.theme.color });
   }
      if (type !=="insc") { 
-  headers.push({ label: 'Total HT', width: totalWidth * 0.14, headerColor: this.theme.color });
+  headers.push({ label: 'Total HT', width: totalWidth * 0.17, headerColor: this.theme.color });
      } else {
-      headers.push({ label: 'Total ', width: totalWidth * 0.14, headerColor: this.theme.color });
+      headers.push({ label: 'Total ', width: totalWidth * 0.22, headerColor: this.theme.color });
 
      }
  
@@ -363,7 +369,7 @@ prepareTableRows(showReducCol, type) {
 
     row.push(purshe.description, `(${Number(purshe.unitPriceHT)} DT)`);
 
-    if (this.applayTVA && type !== "insc") {
+    if (type !== "insc") {
       row.push(`(${purshe.tva} %)`);
     }
     
@@ -373,7 +379,6 @@ prepareTableRows(showReducCol, type) {
     
     row.push(`(${purshe.totalHT.toFixed(3)} ${this.currency})`);
 
-    console.log("rpowwwwwwww",row) ;
 
     return row;
   });
@@ -385,7 +390,6 @@ addTotalCalculations(isInsc, type) {
   const textWidth = 500; // Adjust as necessary to ensure no overflow
 
   // Log the detailed calculations to verify correctness
-  console.log("Detailed Calculations:", detailedCalc);
 
   detailedCalc.forEach(({ title, value }) => {
     // Set text at left margin for left alignment
