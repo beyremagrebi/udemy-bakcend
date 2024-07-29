@@ -57,6 +57,10 @@ const schema = new Schema({
   },
   introTxt: { type: String },
   imageUrl: { type: String },
+  theme: {
+    font: { type: String },
+    color: { type: String }
+  },
   showNoneTvaMsg: { type: Boolean },
   generalDiscount: { type: Number, default: 0 },
   total: [

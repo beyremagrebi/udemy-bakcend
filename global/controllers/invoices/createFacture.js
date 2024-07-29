@@ -30,7 +30,7 @@ const createFacture = async (req, res) => {
     const leadingZeros = (invoicesConfig.numbering.minCmpDigits - number.length) > 0 ? (invoicesConfig.numbering.minCmpDigits - number.length) : 0;
     numeration = (isInscription ? 'I' : 'F') + String(currentYear).slice(-2) + '0'.repeat(leadingZeros) + number;
     let image;
-    (req.user.role === "super-admin" || req.user.role === "commercial") ?
+    ((req.user.role === "super-admin" || req.user.role === "commercial") ?
       image = {
         path: path.join(process.env.UPLOADS_FOLDER, "enterprise-000000000000000000000000", 'images', "proservice_training_company_logo.jpeg"),
         name: "proservice_training_company_logo.jpeg"
@@ -40,6 +40,9 @@ const createFacture = async (req, res) => {
         path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl),
         name: enterprise.logoUrl
       }
+    )
+
+    console.log(image, ": image hereeeeeeeeee")
       const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
       const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> them
       const allowedTVAs = invoicesConfig.tva.map(({value}) => value); // source: database -> InvoicesConfig -> tva

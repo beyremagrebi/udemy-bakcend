@@ -468,6 +468,7 @@ addTotalCalculations(isInsc, type) {
       type,
       numeration: this.numeration,
       purshes: this.purshes,
+      theme: this.theme,
       currency: this.currency,
       transmitter: this.transmitter,
       recipient: this.recipient,

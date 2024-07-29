@@ -26,7 +26,8 @@ const getFactureById = async (req, res, next) => {
       return res.status(200).json(facture);
     } else {
       // pdf
-      const facturePdf = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ?  "000000000000000000000000" : facture.enterpriseId}`, 'invoices', `${facture.numeration}.pdf`);      return res.status(200).sendFile(facturePdf);
+      const facturePdf = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ?  "000000000000000000000000" : facture.enterpriseId}`, 'invoices', `${facture.numeration}.pdf`);
+      return res.status(200).sendFile(facturePdf);
     }
          
   } catch (error) {
