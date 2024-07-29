@@ -17,7 +17,6 @@ exports.createRules = async (req, res) => {
     if (!user) {
       return res.status(404).json({ message: "User not found" }); // Return 404 if user not found
     }
-
     const newRules = await Rules.create({
       ...req.body, // Spread request body to create new rules
       user: user._id, // Associate rules with the user
