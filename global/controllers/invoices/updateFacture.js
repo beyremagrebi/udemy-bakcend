@@ -58,7 +58,7 @@ const updateFacture = async (req, res) => {
     
     // Handle noneTvaTxt
     const noneTvaTxt = invoicesConfig.general[language === 'FR' ? 'noneTvaFRText' : 'noneTvaENText'];
-    const theme = { ...invoicesConfig.theme };
+    // const theme = { ...invoicesConfig.theme };
     const allowedTVAs = invoicesConfig.tva.map(({ value }) => value);
 
     // Create a new Facture instance
@@ -66,7 +66,7 @@ const updateFacture = async (req, res) => {
       numeration:factureModel.numeration , 
       etat:factureModel.etat , 
       purshes:req.body.purshes , 
-      theme:theme,
+      theme:factureModel.theme,
       currency:factureModel.currency,
       createdAt: factureModel.createdAt,
       transmitter:factureModel.transmitter,
