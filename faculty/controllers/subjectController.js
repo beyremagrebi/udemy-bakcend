@@ -203,7 +203,6 @@ module.exports = {
         }
     },
 
-
     /**
      * Updates details of a specific subject.
      * It finds the subject by ID, checks for required fields and duplicates,
@@ -324,7 +323,7 @@ module.exports = {
                         existingSubjectType.type = subejctType.type;
                         existingSubjectType.numberOfSessions = subejctType.numberOfSessions;
                         existingSubjectType.timePreference = subejctType.timePreference;
-                        existingSubjectType.totalNumberOfSessions = subejctType.timePreference;
+                        existingSubjectType.totalNumberOfSessions = subejctType.totalNumberOfSessions;
                         existingSubjectType.hasPerFortnightSessions = subejctType.hasPerFortnightSessions;
                         existingSubjectType.hasSuccessiveSessions = subejctType.hasSuccessiveSessions;
                         existingSubjectType.bloc = subejctType.bloc;
@@ -396,6 +395,7 @@ module.exports = {
             res.status(500).json({message: "Internal Server Error"});
         }
     },
+
     /**
      * Deletes a specific subject.
      * @author Med Aziz Guennichi
