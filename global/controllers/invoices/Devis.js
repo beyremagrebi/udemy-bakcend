@@ -13,7 +13,6 @@ class Devis extends Invoice {
     super({numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs, etat});
     this.showSignBlock = showSignBlock;
     this.doc = new PDFDocument({ margins: {top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true});
-    console.log(image, ": image")
 
   }
   
@@ -23,7 +22,6 @@ class Devis extends Invoice {
     // guard: check purshes details validity...
     const { isValid, messages } = super.validatePurshesCalc();
     if (!isValid) {
-      console.log(super.validatePurshesCalc)
       throw new Error(`${messages} - pdf not generated, invalid provided data`);
     }
 
@@ -59,36 +57,26 @@ class Devis extends Invoice {
     // { name: string, contact?: string, address: string, country: string, email: string }
     this.doc.moveDown();
     this.doc.moveDown();
-    this.doc.fillColor(this.theme.color).text('Émetteur');
+    this.doc.fillColor(this.theme.color).fontSize(14).text('Émetteur', 25, 105);
     this.doc.moveDown();
-    this.doc.fontSize(10);
-    this.doc.fillColor('#757575').text('Société :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.name);
-
- 
-
+    this.doc.fontSize(10).fillColor('#757575').text('Société :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.name || '-');
     if (this.transmitter.contact) {
-      this.doc.fillColor('#757575').text('Votre contact :  ', { continued: true, lineGap: 2 } ).fillColor('#424242').text(this.transmitter.contact);
+        this.doc.fillColor('#757575').text('Votre contact :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.contact || '-');
     }
-    this.doc.fillColor('#757575').text('Adresse :  ',  { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.address);
-    this.doc.moveDown();
-    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.country);
-    this.doc.fillColor('#757575').text('Adress email :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.email);
-    this.doc.moveDown();
-    this.doc.moveDown();
+    this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.address || '-');
+    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.country || '-');
+    this.doc.fillColor('#757575').text('Adresse email :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.email || '-');
     this.doc.moveDown();
     this.doc.fillColor(this.theme.color).fontSize(14).text('Destinataire', 297.64, 105);
-
     this.doc.moveDown();
-    this.doc.fontSize(10);
-    this.doc.fontSize(10).fillColor('#757575').text('Nom :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.name);
-    this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address);    
-    this.doc.fillColor('#757575').text('MatriculeFiscal  :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal);
-    this.doc.moveDown();
-    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.country);
-    this.doc.fillColor('#757575').text(`Numéro d'entreprise :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.enterpriseNumber);
-    this.doc.fillColor('#757575').text(`Numéro de TVA :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.tvaNumber);
-    this.doc.fillColor('#757575').text(`Numéro de téléphone :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.phone);
-    this.doc.fillColor('#757575').text(`Adresse email :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.email);
+    this.doc.fontSize(10).fillColor('#757575').text('Nom :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.name || '-');
+    this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address || '-');
+    this.doc.fillColor('#757575').text('MatriculeFiscal  :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal || '-');
+    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.country || '-');
+    this.doc.fillColor('#757575').text(`Numéro d'entreprise :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.enterpriseNumber || '-');
+    this.doc.fillColor('#757575').text(`Numéro de TVA :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.tvaNumber || '-');
+    this.doc.fillColor('#757575').text(`Numéro de téléphone :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.phone || '-');
+    this.doc.fillColor('#757575').text(`Adresse email :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.email || '-');
     this.doc.text(this.introTxt, 25);
     this.doc.moveDown();
     this.doc.image(this.image.path, (595.28 - 25 - 75), 25, { fit: [75, 75] });

@@ -63,7 +63,6 @@ class Invoice {
         messages.push('showing none tva message flag == true, but some tva value is greater then zero ' + purshe.tva);
         isValid = false;
       }
-      console.log(purshe.quantity)
       const totalTTC = ( totalHT + totalHT * (purshe.tva / 100) );
       if ( totalTTC !== Number(purshe.totalTTC) ) {
         messages.push(`the correct totalTTC = ${totalTTC} is different from the provided one = ${purshe.totalTTC}`);
@@ -145,8 +144,7 @@ calculateTotal(isInsc, type) {
   // Calculate Total HT
   let generalTotalHT = this.purshes.reduce((sum, { totalHT }) => sum + totalHT, 0);
   let finalTotalHT = generalTotalHT;
-    console.log("typeaaaaaaaa",type)
-    console.log("isInscaaaaaaa",isInsc)
+
   if (isInsc && type === "insc" )  {
     detailedCalc.push({ title: 'Total', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });
     if (this.generalDiscount > 0) {
@@ -185,20 +183,20 @@ calculateTotal(isInsc, type) {
   // Calculate Droit de Timbre
   const stampDuty = this.stampDuty || 0;
   if (this.purshes.some(purshe => purshe.tva > 0) && stampDuty > 0) {
-    detailedCalc.push({ title: 'Droit de timbre', value: `${stampDuty.toFixed(2)} ${this.currency}` });
+    detailedCalc.push({ title: 'DT', value: `${stampDuty.toFixed(2)} ${this.currency}` });
   }
 
   const SansretenueAlaSource = finalTotalHT + totalTVA + stampDuty;
-  if (this.purshes.some(purshe => purshe.tva > 0)) {
+  const tds = this.tds || 0;
+  if (this.purshes.some(purshe => purshe.tva > 0 ) && (tds > 0)) {
     detailedCalc.push({ title: 'TOTAL TVA', value: `${SansretenueAlaSource.toFixed(2)} ${this.currency}` });
   }
 
   // Apply Retenu à la Source
-  const tds = this.tds || 0;
   let retenuALaSource = 0;
   if (this.purshes.some(purshe => purshe.tva > 0) && (tds > 0 && SansretenueAlaSource > 1000)) {
     retenuALaSource = SansretenueAlaSource * (tds / 100);
-    detailedCalc.push({ title: `Retenue à la source (${tds}%)`, value: `${retenuALaSource.toFixed(2)} ${this.currency}` });
+    detailedCalc.push({ title: `RS (${tds}%)`, value: `${retenuALaSource.toFixed(2)} ${this.currency}` });
   }
 
   // Final Total TTC
