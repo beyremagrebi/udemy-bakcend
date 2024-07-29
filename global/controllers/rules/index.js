@@ -1,5 +1,9 @@
-const {createRules} = require("./addRules");
+const { createRules } = require("./addRules");
+const { getRulesById } = require('./getRules');
+const { updateRules } = require("./updateRules");
 
 module.exports = {
-  createRules
+  createRules,
+  getRulesById,
+  updateRules,
 }
