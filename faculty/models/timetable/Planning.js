@@ -1,33 +1,35 @@
-const {Schema, model} = require("mongoose");
-const DayEnum = require("./DayEnum");
-const User = require("../../../global/models/User");
-const mongoose = require("mongoose");
+const { Schema, model } = require("mongoose")
+const DayEnum = require("./DayEnum")
+const User = require("../../../global/models/User")
+const mongoose = require("mongoose")
 
 const schema = new Schema({
-    hoursPerWeek: {type: Number},
-    workingTime: [
-        {
-            day: {type: String, enum: DayEnum},
-            start: {type: String},
-            end: {type: String},
-            isOff: {type: Boolean, default: false},
-        }
-    ],
-    instructor: {type: Schema.Types.ObjectId, ref: "Instructor", required: true},
+  sessionsPerWeek: { type: Number },
+  workingTime: [
+    {
+      day: { type: String, enum: DayEnum, required: true },
+      start: { type: String },
+      end: { type: String },
+      isOff: { type: Boolean, default: false },
+    },
+  ],
+
+  // References
+  instructor: { type: Schema.Types.ObjectId, ref: "Instructor", required: true },
 })
 
 schema.post("save", async (doc) => {
-    const instructor = await User.findById(doc.instructor);
-    if (!instructor) throw new Error("Instructor not found");
-    if (instructor.planning) {
-        await Planning.findByIdAndDelete(instructor.planning);
-    }
+  const instructor = await User.findById(doc.instructor)
+  if (!instructor) throw new Error("Instructor not found")
+  if (instructor.planning) {
+    await Planning.findByIdAndDelete(instructor.planning)
+  }
 
-    instructor.planning = new mongoose.Types.ObjectId(doc._id);
+  instructor.planning = new mongoose.Types.ObjectId(doc._id)
 
-    await instructor.save()
+  await instructor.save()
 })
 
-const Planning = model("Planning", schema, "plannings");
+const Planning = model("Planning", schema, "plannings")
 
-module.exports = Planning;
+module.exports = Planning
