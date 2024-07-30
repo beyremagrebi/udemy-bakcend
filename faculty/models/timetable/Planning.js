@@ -1,5 +1,6 @@
 const { Schema, model } = require("mongoose")
 const DayEnum = require("./DayEnum")
+const AvailabilityEnum = require("./AvailabilityEnum")
 const User = require("../../../global/models/User")
 
 const schema = new Schema({
@@ -7,8 +8,7 @@ const schema = new Schema({
   workingTime: [
     {
       day: { type: String, enum: DayEnum, required: true },
-      start: { type: String },
-      end: { type: String },
+      availability: { type: String, enum: AvailabilityEnum },
       isOff: { type: Boolean, default: false },
     },
   ],
