@@ -24,6 +24,7 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+
 // Function to send email reminders
 async function sendEmail(subject, text, to) {
   try {

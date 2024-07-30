@@ -86,6 +86,9 @@ app.use("/assignments", require("./global/routes/assignmentRoutes").getRouter())
 app.use("/statistics", require("./global/routes/statisticsRoutes").getRouter())
 app.use("/file-manager", require("./global/routes/fileManagerRoutes").getRouter())
 app.use("/",require("./global/routes/supportRoutes"))
+app.use("/",require("./global/routes/expensesRoutes.js").getRouter())
+app.use("/",require("./global/routes/chargeConfigRoutes.js").getRouter())
+
 ///---------------- FACULTY ROUTES ----------------///
 app.use("/faculty", require("./faculty/routes/domaineRoutes.js").getRouter())
 app.use("/faculty", require("./faculty/routes/formationRoutes.js").getRouter())
