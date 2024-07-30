@@ -1,37 +1,56 @@
-const BaseController = require("../baseController");
+const BaseController = require("../baseController")
 const InstructorPlanning = require("../../models/timetable/Planning")
-const {SingleResponse} = require("../../../utils/response");
+const { SuccessResponse, ErrorResponse } = require("../../../utils/response")
+const User = require("../../../global/models/User")
 
 class PlanningController extends BaseController {
-    constructor() {
-        super(InstructorPlanning, "");
+  constructor() {
+    super(InstructorPlanning, "")
+  }
+
+  create = async (req, res) => {
+    const body = req.body
+
+    const instructor = await User.findById(body.instructor)
+
+    if (!instructor) {
+      return res.status(400).json(
+        new ErrorResponse("Instructor not found"),
+      )
     }
 
-    create = this.baseController(async (req) => {
-        const body = req.body;
-
-        const existing = await InstructorPlanning.findOne({
-            instructor: body.instructor
-        });
-
-        if (existing) {
-            existing.workingTime = body.workingTime;
-
-            return new SingleResponse(await existing.save());
-        } else {
-            return new SingleResponse(await new InstructorPlanning(body).save());
-        }
+    const existing = await InstructorPlanning.findOne({
+      instructor: body.instructor,
     })
 
-    getByUser = this.baseController(async (req) => {
-        const query = InstructorPlanning.findOne({
-            instructor: req.query.userId
-        });
+    if (existing) {
+      existing.workingTime = body.workingTime
 
-        if (this.populate !== "") query.populate(this.populate);
+      return res.json(
+        new SuccessResponse(
+          await existing.save(),
+          "Planning updated",
+        ),
+      )
+    } else {
+      return res.json(
+        new SuccessResponse(
+          await new InstructorPlanning(body).save(),
+          "Planning created",
+        ),
+      )
+    }
+  }
 
-        return new SingleResponse(await query.exec());
+  getByUser = async (req, res) => {
+    const query = InstructorPlanning.findOne({
+      instructor: req.query.userId,
     })
+
+    if (this.populate !== "") query.populate(this.populate)
+
+    return res.json(new SuccessResponse(await query.exec()))
+  }
 }
 
-module.exports = new PlanningController();
+module.exports = new PlanningController()

@@ -1,15 +1,15 @@
-class SingleResponse {
-    constructor(data) {
-        this.data = data;
-        this.message = "Success";
-        this.status = true;
-    }
+class SuccessResponse {
+  constructor(data, message = "Success") {
+    this.data = data
+    this.message = message
+    this.status = true
+  }
 }
 
-class MessageResponse {
-    constructor(message) {
-        this.message = message;
-    }
+class ErrorResponse {
+  constructor(message) {
+    this.message = message
+  }
 }
 
-module.exports = {SingleResponse, MessageResponse}
+module.exports = { SuccessResponse, ErrorResponse }
