@@ -1,6 +1,6 @@
 const AvailabilityEnum = [
-  "Morning",
-  "Afternoon",
+  "morning",
+  "afternoon",
   null,
 ]
 
