@@ -16,7 +16,7 @@ const {comparerSansEspacesEtCases} = require("../../utils/nameCheck");
 
 module.exports = {
     /**
-     * Adds new subjects to the scholarity configuration.
+     * Adds new subjects.
      * @author Ala Eddine Ben Rejab
      * @async
      * @param {Object} req - The request object.
@@ -31,7 +31,6 @@ module.exports = {
             credit,
             categorie,
             types,
-            configurations,
             module,
         } = req.body; // Extracting subjects from request body
         try {
@@ -78,8 +77,11 @@ module.exports = {
             for (const subejctType of types) {
                 const newSubjectType = new SubjectType({
                     type: subejctType.type,
-                    duration: subejctType.duration,
                     numberOfSessions: subejctType.numberOfSessions,
+                    totalNumberOfSessions: subejctType.totalNumberOfSessions,
+                    timePreference: subejctType.timePreference,
+                    hasPerFortnightSessions: subejctType.hasPerFortnightSessions,
+                    hasSuccessiveSessions: subejctType.hasSuccessiveSessions,
                     bloc: subejctType.bloc,
                     salles: subejctType.salles,
                     profs: subejctType.profs,
@@ -97,15 +99,6 @@ module.exports = {
                 }
             }
 
-            for (const configuration of configurations) {
-                if (!configuration.type) {
-                    res.status(400).send("type not found and it's required");
-                }
-                newSubject.configurations.push({
-                    type: configuration.type,
-                    pourcentage: configuration.pourcentage,
-                });
-            }
             subjectsToInsert.push(newSubject);
 
             // Retrieving scholarity config and updating subjects
@@ -132,7 +125,7 @@ module.exports = {
     },
 
     /**
-     * Retrieves all subjects for a particular scholarity configuration.
+     * Retrieves all subjects.
      * @author Med Aziz Guennichi
      * @async
      * @param {Object} req - The request object.
@@ -209,7 +202,6 @@ module.exports = {
             res.status(500).json({message: "Internal Server Error"}); // Responding with internal server error
         }
     },
-
 
     /**
      * Updates details of a specific subject.
@@ -329,8 +321,11 @@ module.exports = {
 
                         // Update existing subject type details
                         existingSubjectType.type = subejctType.type;
-                        existingSubjectType.duration = subejctType.duration;
                         existingSubjectType.numberOfSessions = subejctType.numberOfSessions;
+                        existingSubjectType.timePreference = subejctType.timePreference;
+                        existingSubjectType.totalNumberOfSessions = subejctType.totalNumberOfSessions;
+                        existingSubjectType.hasPerFortnightSessions = subejctType.hasPerFortnightSessions;
+                        existingSubjectType.hasSuccessiveSessions = subejctType.hasSuccessiveSessions;
                         existingSubjectType.bloc = subejctType.bloc;
                         existingSubjectType.salles = subejctType.salles;
                         existingSubjectType.profs = subejctType.profs;
@@ -351,8 +346,11 @@ module.exports = {
                         // If _id is not present, create a new subject type
                         const newSubjectType = new SubjectType({
                             type: subejctType.type,
-                            duration: subejctType.duration,
                             numberOfSessions: subejctType.numberOfSessions,
+                            timePreference: subejctType.timePreference,
+                            totalNumberOfSessions: subejctType.totalNumberOfSessions,
+                            hasPerFortnightSessions: subejctType.hasPerFortnightSessions,
+                            hasSuccessiveSessions: subejctType.hasSuccessiveSessions,
                             bloc: subejctType.bloc,
                             salles: subejctType.salles,
                             profs: subejctType.profs,
@@ -372,9 +370,6 @@ module.exports = {
                     }
                 }
             }
-            // Update subject configurations if provided
-            if (req.body.configurations && req.body.configurations.length > 0)
-                subject.configurations = req.body.configurations;
 
             await subject.save();
 
@@ -400,6 +395,7 @@ module.exports = {
             res.status(500).json({message: "Internal Server Error"});
         }
     },
+
     /**
      * Deletes a specific subject.
      * @author Med Aziz Guennichi

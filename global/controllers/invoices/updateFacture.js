@@ -2,6 +2,7 @@ const path = require('path');
 const fs = require('fs');
 const mongoose = require('mongoose');
 const FactureModel = require('../../models/Facture'); // Ensure correct path
+const InscriptionModel = require('../../models/Inscription'); // Ensure correct path
 const Facture = require('./Facture'); // Ensure this is the correct path to your Facture class
 const InvoicesConfig = require('../../models/InvoicesConfig');
 const Enterprise = require('../../models/Enterprise');
@@ -9,20 +10,24 @@ const Enterprise = require('../../models/Enterprise');
 const updateFacture = async (req, res) => {
   console.log(req.body) ;
   const isInscription = (req.query.type === 'insc') || (req.query.type === 'pre-insc');
-  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes } = req.body;
+  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes, tds, stampDuty, quantite_type } = req.body;
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   let numeration;
 
+  console.log(req.query.type, ": req.query.type")
+
   try {
     const { id } = req.params;
 
+    const ModelInvoice = req.query.type === "inscription" ? InscriptionModel : FactureModel
+
+    console.log(ModelInvoice, ": ModelInvoice")
     // Fetch enterprise and invoice config
     const enterprise = await Enterprise.findById(enterpriseId);
     if (!enterprise) throw new Error('Enterprise not found');
 
-    const invoicesConfig = await InvoicesConfig.findById(enterprise.invoicesConfigId);
-    if (!invoicesConfig) throw new Error('InvoicesConfig not found');
+    const invoicesConfig = await InvoicesConfig.findById(req.user.role === "super-admin" || req.user.role === "commercial" ? "668d00bd2a377245f9f56646"  : enterprise.invoicesConfigId);    if (!invoicesConfig) throw new Error('InvoicesConfig not found');
 
     // Reset counters if the current year has changed
     const currentYear = new Date().getFullYear();
@@ -34,27 +39,34 @@ const updateFacture = async (req, res) => {
       invoicesConfig.numbering.counterYear = currentYear;
       await invoicesConfig.save();
     }
-    const factureModel = await FactureModel.findById(id);
+    const factureModel = await ModelInvoice.findById(id);
     if (!factureModel) {
       return res.status(404).json({ message: 'Facture not found' });
     }
 
-
-    const image = {
-      path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl),
-      name: enterprise.logoUrl
-    };
+    let image;
+    (req.user.role === "super-admin" || req.user.role === "commercial") ?
+      image = {
+        path: path.join(process.env.UPLOADS_FOLDER, "enterprise-000000000000000000000000", 'images', "proservice_training_company_logo.jpeg"),
+        name: "proservice_training_company_logo.jpeg"
+      }
+    :
+      image = {
+        path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl),
+        name: enterprise.logoUrl
+      }
     
     // Handle noneTvaTxt
     const noneTvaTxt = invoicesConfig.general[language === 'FR' ? 'noneTvaFRText' : 'noneTvaENText'];
-    const theme = { ...invoicesConfig.theme };
+    // const theme = { ...invoicesConfig.theme };
     const allowedTVAs = invoicesConfig.tva.map(({ value }) => value);
 
     // Create a new Facture instance
     const facture = new Facture({
       numeration:factureModel.numeration , 
+      etat:factureModel.etat , 
       purshes:req.body.purshes , 
-      theme:theme,
+      theme:factureModel.theme,
       currency:factureModel.currency,
       createdAt: factureModel.createdAt,
       transmitter:factureModel.transmitter,
@@ -70,7 +82,15 @@ const updateFacture = async (req, res) => {
       noneTvaTxt:noneTvaTxt,
       notes:factureModel.notes,
       allowedTVAs:allowedTVAs,
+      tds:factureModel.tds,
+      stampDuty: factureModel.stampDuty,
+      quantite_type: factureModel.quantite_type
     });
+
+    // Ensure the generatePDF method exists
+    if (typeof facture.generatePDF !== 'function') {
+      throw new Error('generatePDF method is not defined on Facture instance');
+    }
 
     // Validate facture ID
     if (!mongoose.isValidObjectId(id)) {
@@ -100,10 +120,10 @@ const updateFacture = async (req, res) => {
       `${factureModel.numeration}.pdf`
     );
     console.log("new pdf file path ,",newPdfFilePath) ;
-    await facture.generatePDF(newPdfFilePath, { isInsc: req.query.type === 'insc', type: req.query.type });
+    await facture.generatePDF(newPdfFilePath, { isInsc: req.query.type === 'inscription', type: req.query.type === "inscription" ? "insc" : "facture" });
    await factureModel.deleteOne() ;  
 
-   const result = await facture.saveInDB(enterpriseId, req.user._id, {isInsc: isInscription, type: req.query.type});
+   const result = await facture.saveInDB(enterpriseId, req.user._id, {isInsc: req.query.type === "inscription", type: req.query.type === "inscription" ? "insc" : "facture"});
    if (isInscription) invoicesConfig.numbering.inscriptionCounter += 1;
    else invoicesConfig.numbering.factureCounter += 1;
 
@@ -118,6 +138,7 @@ const updateFacture = async (req, res) => {
     
   } catch (error) {
     console.error('Error updating facture:', error);
+    console.log(error)
     res.status(500).json({ message: 'An error occurred while updating the facture' });
   }
 };

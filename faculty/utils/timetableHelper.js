@@ -64,7 +64,7 @@ exports.generateSessions = (timetables, rooms) => {
   for (let day in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) {
     if (showDebugMessages) console.log("- Day " + DayEnum[day])
 
-    const sessionDurationInMin = 90 // TODO Replace with the session duration
+    const sessionDurationInMin = 90
     const hourlyLoad = { start: "8:30", end: "17:00" } // TODO Replace with the working hours
     const pauseList = [
       { start: "10:00", end: "10:05" }, // TODO Add the pauses

@@ -67,7 +67,7 @@ const init = async () => {
 };
 
 // keep trying until we retrive all the cache values
-if (process.env.PROFILE !== 'DEV') while(!init());
+while(!init());
 
 /**
  *

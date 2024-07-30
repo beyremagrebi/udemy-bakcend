@@ -96,7 +96,7 @@ module.exports = {
                 await periode.save();
             }
 
-            // Retrieving the university scholarity configuration
+            // Retrieving the university
             const config = await UniversityScholarityConfig.findById(scholarityConfigId);
             if (!config) return res.status(404).json({message: "Scholarity config is not found"});
 

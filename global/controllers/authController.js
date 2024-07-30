@@ -15,6 +15,7 @@ const { passwordRegEx } = require("../../utils/regular-expressions.js");
 const Facility = require("../models/Facility.js");
 const Licence = require("../models/Licence.js");
 const { v4: uuidv4 } = require("uuid");
+const Rules = require("../models/Rules.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
@@ -24,7 +25,7 @@ const login = async (req, res) => {
   const { email, password, sessionId } = req.body;
 
   try {
-    let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+    let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }).populate("rule");
     if (!existingUser) {
       // email does not exist in the database
       return res.status(401).json({
@@ -35,7 +36,7 @@ const login = async (req, res) => {
       const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
     if (userRefreshToken && process.env.PROFILE !== "DEV") {
       return res.status(400).json({ message: "Utilisateur déjà connecté" })
-    }  
+    }
 
     // guard: the user stat (active or not)
     if (existingUser.etat === "desactive") {
@@ -68,7 +69,7 @@ const login = async (req, res) => {
       existingUser.sessionId = uuidv4();
       await existingUser.save();
     }
- 
+
 
     if(existingUser.firstLogin === 0 && existingUser.etat === "active") {
       existingUser.firstLogin = 1;
@@ -96,6 +97,10 @@ const login = async (req, res) => {
     //     etat: existingUser.etat
     //   })
     // }
+    if(existingUser.role === "utilisateur") {
+      const rule = await Rules.findOne({user:existingUser._id});
+      existingUser._doc.rule = rule;
+    }
     const facilityInfo = await Facility.findById(existingUser.facility, {
       name: true,
       type: true,
@@ -262,7 +267,7 @@ const refreshAccessToken = (req, res) => {
         const existingUser = await User.findById(payload._id, {
           password: false,
           __v: false,
-        });
+        }).populate("rule");
         if (!existingUser) {
           // id does not exist in the database
           return res.status(401).json({
@@ -286,6 +291,10 @@ const refreshAccessToken = (req, res) => {
             accessToken,
             message: "access token refreshed successfully",
           })
+        }
+        if(existingUser.role === "utilisateur") {
+          const rule = await Rules.findOne({user:existingUser._id});
+          existingUser._doc.rule = rule;
         }
         const facilityInfo = await Facility.findById(existingUser.facility, {
           name: true,
@@ -501,79 +510,79 @@ const checkIsFirstLogin = async (req, res) => {
 };
 
 const sendSignInVerification = async (req, res) => {
-  const { email } = req.body;
+  const { email } = req.body
 
   try {
     // Lookup user by EMAIL
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email })
 
-    if (!user) return res.status(400).json({ message: "User not found" });
+    if (!user) return res.status(400).json({ message: "User not found" })
 
-    let otp = generateRandomNumber(1000, 9999);
+    let otp = generateRandomNumber(10000, 99999)
 
-    // Configure email options
-    const emailOptions = {
-      service: "Gmail",
-      user: process.env.EMAIL_ADDRESS,
-      pass: process.env.EMAIL_PASS,
-      from: process.env.EMAIL_ADDRESS,
-      to: user.email,
-      subject: "Account verification",
-      html: `
-        <html lang="en">
-          <body>
-            <p>Your verification code is : ${otp}</p>  
-          </body>
-        </html>`,
-    };
-
-    await sendEmail(emailOptions);
+    // // Configure email options
+    // const emailOptions = {
+    //   service: "Gmail",
+    //   user: process.env.EMAIL_ADDRESS,
+    //   pass: process.env.EMAIL_PASS,
+    //   from: process.env.EMAIL_ADDRESS,
+    //   to: user.email,
+    //   subject: "Account verification",
+    //   html: `
+    //     <html lang="en">
+    //       <body>
+    //         <p>Your verification code is : ${otp}</p>
+    //       </body>
+    //     </html>`,
+    // };
+    //
+    // await sendEmail(emailOptions);
 
     return res.status(200).json({
-        data: otp,
-        message: "Email sent successfully",
-    });
+      data: { otp },
+      message: "Email sent successfully",
+    })
   } catch (error) {
-    console.log(error);
+    console.log(error)
     return res.status(500).json({
       error: true,
       message: "Erreur interne du serveur",
-    });
+    })
   }
-};
+}
 
 const setPasswordAndLogin = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body
 
   try {
     // Lookup user by EMAIL
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email })
 
-    if (!user) return res.status(400).json({ message: "User not found" });
+    if (!user) return res.status(400).json({ message: "User not found" })
 
     if (user.password === "" || user.password === null) {
-      user.password = await bcrypt.hash(password, 12);
-      await user.save();
+      user.password = await bcrypt.hash(password, 12)
+      await user.save()
     }
 
-    const { accessToken, refreshToken } = await generateTokens(user);
+    const { accessToken, refreshToken } = await generateTokens(user)
 
     res.status(200).json({
       accessToken,
       refreshToken,
       message: "Password created successfully",
-    });
+    })
   } catch (error) {
-    console.log(error);
+    console.log(error)
     return res.status(500).json({
       error: true,
       message: "Erreur interne du serveur",
-    });
+    })
   }
-};
+}
 
 function generateRandomNumber(min, max) {
-  return Math.floor(Math.random() * (max - min + 1) + min);
+  return Math.floor(Math.random() * (max - min + 1) + min)
 }
 
 module.exports = {

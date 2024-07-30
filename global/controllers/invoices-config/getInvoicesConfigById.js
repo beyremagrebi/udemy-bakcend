@@ -54,7 +54,8 @@ const getInvoicesConfigById = async (req, res, next) => {
 
 
     if(req.user?.role === "super-admin" || req.user?.role === "commercial"){
-      invoicesConfig._doc.theme.logoUrl = "default-enterprise-icon.jpg";
+      // invoicesConfig._doc.theme.logoUrl = "default-enterprise-icon.jpg";
+      invoicesConfig._doc.theme.logoUrl = "proservice_training_company_logo.jpeg";
     }
     else if (invoicesConfig && invoicesConfig._doc.theme.logoUrl === undefined) {
       const enterprise = await Enterprise.findById(invoicesConfig.enterpriseId, { logoUrl: true });

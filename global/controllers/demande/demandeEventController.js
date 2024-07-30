@@ -119,7 +119,7 @@ exports.getEventsByConnection = async (req, res) => {
           path: "ownedFacilities",
           select: "users",
       };
-    } else if (user.role === "admin" || user.role === "editor" || user.role === "student") {
+    } else if (user.role === "utilisateur" || user.role === "editor" || user.role === "student") {
       populateOptions = {
           path: "facility",
           select: "users",
@@ -147,7 +147,7 @@ exports.getEventsByConnection = async (req, res) => {
 
       })
 
-    }else if(user.role === "editor" || user.role === "admin" || user.role === "student"){
+    }else if(user.role === "editor" || user.role === "utilisateur" || user.role === "student"){
       userIds = userConnectedInfo.facility.users;
     }
 

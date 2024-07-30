@@ -232,6 +232,15 @@ const updateInvoicesConfig = async (req, res) => {
       invoicesConfig.lateInterests = lateInterests;
     }
 
+    const quantityTypes = req.body['quantityTypes'];
+    if (quantityTypes !== undefined) {
+      // guard 11 - invalid article types
+      if (!Array.isArray(quantityTypes)) return res.status(400).json({ message: `quantityTypes should be an array of strings` });
+      for (const item of quantityTypes) {
+        if (typeof item !== 'string') return res.status(400).json({ message: `quantityTypes should be an array of strings` });
+      }
+      invoicesConfig.quantityTypes = quantityTypes;
+    }
     
     const articleTypes = req.body['articleTypes'];
     if (articleTypes !== undefined) {
@@ -377,7 +386,6 @@ const updateInvoicesConfig = async (req, res) => {
         invoicesConfig.inscriptionPreferences[key] = inscriptionPreferences[key];
       }
     }
-    
 
 
 
@@ -386,7 +394,6 @@ const updateInvoicesConfig = async (req, res) => {
 
   } catch (error) {
     console.log(error.message);
-    console.log(error)
     res.status(500).json({ message: "Internal server error" });
   }
 

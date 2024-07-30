@@ -32,13 +32,6 @@ app.use((req, res, next) => {
   next()
 })
 
-// Middleware to log requests into a file
-app.use((req, res, next) => {
-  const log = `${req.method} ${req.originalUrl} ${new Date().toISOString()}\n`;
-  fs.appendFileSync("requests.log", log);
-  next();
-});
-
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
 app.use("/", express.static(process.env.UPLOADS_FOLDER))
 app.use("/", express.static("public/static/img"))
@@ -85,13 +78,14 @@ app.use(require("./global/routes/financierRoutes.js").getRouter())
 app.use(require("./global/routes/kpiRoutes.js").getRouter())
 app.use(require("./global/routes/CommercialCompany/tacheRoutes.js").getRouter())
 app.use(require("./global/routes/CommercialCompany/gestionProjetRoutes.js").getRouter())
-app.use(require("./global/routes/settingsRoutes").getRouter())
+app.use(require("./global/routes/settingsRoutes").getRouter());
+app.use(require("./global/routes/rulesRoutes.js").getRouter());
 app.use("/", require("./global/routes/filesRoutes.js").getRouter())
 app.use("/documents", require("./global/routes/userDocumentRoutes").getRouter())
 app.use("/assignments", require("./global/routes/assignmentRoutes").getRouter())
 app.use("/statistics", require("./global/routes/statisticsRoutes").getRouter())
 app.use("/file-manager", require("./global/routes/fileManagerRoutes").getRouter())
-app.use("/",require("./global/routes/supportRoutes").getRouter())
+app.use("/",require("./global/routes/supportRoutes"))
 ///---------------- FACULTY ROUTES ----------------///
 app.use("/faculty", require("./faculty/routes/domaineRoutes.js").getRouter())
 app.use("/faculty", require("./faculty/routes/formationRoutes.js").getRouter())
