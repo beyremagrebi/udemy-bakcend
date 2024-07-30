@@ -40,7 +40,9 @@ exports.userDocumentRouter = require("./global/routes/userDocumentRoutes").getRo
 exports.assignmentRouter = require("./faculty/routes/assignmentRoutes").getRouter()
 exports.statisticsRouter = require("./global/routes/statisticsRoutes").getRouter()
 exports.fileManagerRouter = require("./global/routes/fileManagerRoutes").getRouter()
-exports.supportRouter = require("./global/routes/supportRoutes")
+exports.supportRouter = require("./global/routes/supportRoutes").getRouter()
+exports.expensesRoutes = require("./global/routes/expensesRoutes.js").getRouter()
+exports.chargeConfigRoutes = require("./global/routes/chargeConfigRoutes.js").getRouter()
 
 ///---------------- FACULTY ROUTES ----------------///
 exports.domaineFacultyRouter = require("./faculty/routes/domaineRoutes.js").getRouter()
