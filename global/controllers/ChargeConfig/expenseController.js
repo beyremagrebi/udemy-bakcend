@@ -116,5 +116,35 @@ exports.createExpense = async (req, res) => {
       res.status(500).json({ message: "Failed to delete expense", error: error.message });
     }
   };
+
+
+  exports.UpdateStatut = async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
   
+      if (!["Neutral", "In Progress", "Rejected"].includes(status)) {
+        return res.status(400).send({ message: "Invalid status value. Must be 'Neutral', 'In Progress', or 'Rejected'." });
+      }
+  
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).send({ message: "Invalid Expense ID." });
+      }
+  
+      const updatedExpense = await Expense.findByIdAndUpdate(
+        id,
+        { status },
+        { new: true }            
+      );
+  
+      if (!updatedExpense) {
+        return res.status(404).send({ message: "Expense not found." });
+      }
+  
+      res.status(200).send(updatedExpense);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to update expense status", error: error.message });
+    }
+  };
   
