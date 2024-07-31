@@ -1,46 +1,45 @@
 
 
 
-const mongoose = require("mongoose");
-const Expense = require("../../models/expense");
-const ChargeConfigHelper = require("./helper/chargeConfigHelper");
+const mongoose = require ("mongoose") ; 
+const Expense = require ("../../models/expense")
+
+const ChargeConfigHelper = require ("../ChargeConfig/helper/chargeConfigHelper")
+
+// exports.createExpense = async (req, res) => {
+//   try {
+//     const data = req.body;
+
+//     if (!data.chargeType) {
+//       return res.status(400).send({ message: "Charge Type is required." });
+//     }
+//     if (!data.type) {
+//       return res.status(400).send({ message: "Type is required." });
+//     }
+//     if (!data.title) {
+//       return res.status(400).send({ message: "Title is required." });
+//     }
+//     if (!data.dates) {
+//       return res.status(400).send({ message: "Dates are required." });
+//     } else if (typeof data.dates === "string") {
+//       data.dates = data.dates.split(",")
+//     }
+
+//     if (data.amount < 0) {
+//       return res.status(400).send({ message: "The amount cannot be negative. Please enter a valid amount." });
+//     }
 
 
+//     const expense = new Expense(data);
+//     const newExpense = await expense.save();
 
-exports.createExpense = async (req, res) => {
-  try {
-    const data = req.body;
+//     res.status(200).send(newExpense);
 
-    if (!data.chargeType) {
-      return res.status(400).send({ message: "Charge Type is required." });
-    }
-    if (!data.type) {
-      return res.status(400).send({ message: "Type is required." });
-    }
-    if (!data.title) {
-      return res.status(400).send({ message: "Title is required." });
-    }
-    if (!data.dates) {
-      return res.status(400).send({ message: "Dates are required." });
-    } else if (typeof data.dates === "string") {
-      data.dates = data.dates.split(",").map(date => new Date(date.trim()));
-    }
-
-    if (data.amount < 0) {
-      return res.status(400).send({ message: "The amount cannot be negative. Please enter a valid amount." });
-    }
-
-
-    const expense = new Expense(data);
-    const newExpense = await expense.save();
-
-    res.status(200).send(newExpense);
-
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Failed to create expense", error: error.message });
-  }
-};
+//   } catch (error) {
+//     console.error(error);
+//     res.status(500).json({ message: "Failed to create expense", error: error.message });
+//   }
+// };
 
 exports.createExpense = async (req, res) => {
   try {
@@ -54,7 +53,7 @@ exports.createExpense = async (req, res) => {
     }
 
     if (typeof data.dates === "string") {
-      data.dates = data.dates.split(",").map(date => new Date(date.trim()));
+      data.dates = data.dates.split(",")
     }
 
     const expense = new Expense(data);
@@ -70,27 +69,27 @@ exports.createExpense = async (req, res) => {
 
 exports.getAllExpenses = async (req, res) => {
 
-
-  try {
-    const { FacilityId } = req.params;
-
-    if (!FacilityId || !mongoose.Types.ObjectId.isValid(FacilityId)) {
-      return res.status(400).send({ message: "Invalid FacilityId" });
+    
+    try {
+        const { FacilityId } = req.params;
+  
+        if (!FacilityId || !mongoose.Types.ObjectId.isValid(FacilityId)) {
+          return res.status(400).send({ message: "Invalid FacilityId" });
+        }
+    
+      const expenses = await Expense.find({ FacilityId : FacilityId});
+  
+      if (!expenses || expenses.length === 0) {
+        return res.status(404).send({ message: "No expenses found for this facility" });
+      }
+  
+      res.status(200).send(expenses);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to retrieve expenses", error: error.message });
     }
-
-    const expenses = await Expense.find({ FacilityId: FacilityId });
-
-    if (!expenses || expenses.length === 0) {
-      return res.status(404).send({ message: "No expenses found for this facility" });
-    }
-
-    res.status(200).send(expenses);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Failed to retrieve expenses", error: error.message });
-  }
-};
-
+  };
+  
 
 exports.updateExpense = async (req, res) => {
   const { id } = req.params;
@@ -152,32 +151,33 @@ exports.deleteExpense = async (req, res) => {
 };
 
 
-exports.UpdateStatut = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { status } = req.body;
-
-    if (!["Neutral", "In Progress", "Rejected"].includes(status)) {
-      return res.status(400).send({ message: "Invalid status value. Must be 'Neutral', 'In Progress', or 'Rejected'." });
+  exports.UpdateStatut = async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+  
+      if (!["Neutral", "In Progress", "Rejected"].includes(status)) {
+        return res.status(400).send({ message: "Invalid status value. Must be 'Neutral', 'In Progress', or 'Rejected'." });
+      }
+  
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).send({ message: "Invalid Expense ID." });
+      }
+  
+      const updatedExpense = await Expense.findByIdAndUpdate(
+        id,
+        { status },
+        { new: true }            
+      );
+  
+      if (!updatedExpense) {
+        return res.status(404).send({ message: "Expense not found." });
+      }
+  
+      res.status(200).send(updatedExpense);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to update expense status", error: error.message });
     }
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).send({ message: "Invalid Expense ID." });
-    }
-
-    const updatedExpense = await Expense.findByIdAndUpdate(
-      id,
-      { status },
-      { new: true }
-    );
-
-    if (!updatedExpense) {
-      return res.status(404).send({ message: "Expense not found." });
-    }
-
-    res.status(200).send(updatedExpense);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Failed to update expense status", error: error.message });
-  }
-};
+  };
+  

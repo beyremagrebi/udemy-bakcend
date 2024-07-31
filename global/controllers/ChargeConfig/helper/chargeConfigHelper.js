@@ -7,10 +7,10 @@ class ChargeConfigHelper {
       type: "Type is required.",
       title: "Title is required.",
       dates: "Dates are required.",
-      amount: "The amount cannot be negative. Please enter a valid amount."
+      amount: "The amount cannot be negative. Please enter a valid amount.",
     };
   }
-  validate() {
+    validate() {
     for (const [key, message] of Object.entries(this.validations)) {
       if (!this.data[key] || (key === 'amount' && this.data[key] < 0)) {
         return this.res.status(400).send({ message });
@@ -20,3 +20,4 @@ class ChargeConfigHelper {
 }
 
 module.exports = ChargeConfigHelper;
+

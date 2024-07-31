@@ -9,6 +9,7 @@ const { marquerCommePayer, marquerCommeAnnuler } = require("../controllers/invoi
 // const { UpdateFacture } = require("../controllers/invoices/UpdateFacture.js")
 const { marquerDevisCommeSignee, marquerDevisCommeRefusee } = require("../controllers/invoices/marquerDevis")
 const updateFacture = require("../controllers/invoices/updateFacture")
+const { checkOverduePayments } = require("../controllers/invoices/checkpayment")
 
 // POST /api/create-facture?type=<facture|insc|pre-insc>
 rm.post("/create-facture", createFacture)
@@ -41,6 +42,7 @@ rm.put("/marquer-facture-comme-paiement-annuler-by-id/:id", marquerCommeAnnuler)
 rm.put("/marquer-devis-by-id-comme-signee/:id", marquerDevisCommeSignee)
 
 rm.put("/marquer-devis-by-id-comme-refusee/:id", marquerDevisCommeRefusee)
+rm.get("/checkOverduePayments",checkOverduePayments)
 
 
 module.exports = rm
