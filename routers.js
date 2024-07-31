@@ -37,7 +37,6 @@ exports.settingsRouter = require("./global/routes/settingsRoutes").getRouter()
 exports.rulesRouter = require("./global/routes/rulesRoutes.js").getRouter()
 exports.filesRouter = require("./global/routes/filesRoutes.js").getRouter()
 exports.userDocumentRouter = require("./global/routes/userDocumentRoutes").getRouter()
-exports.assignmentRouter = require("./faculty/routes/assignmentRoutes").getRouter()
 exports.statisticsRouter = require("./global/routes/statisticsRoutes").getRouter()
 exports.fileManagerRouter = require("./global/routes/fileManagerRoutes").getRouter()
 exports.supportRouter = require("./global/routes/supportRoutes").getRouter()
@@ -70,6 +69,7 @@ exports.timetableFacultyRouter = require("./faculty/routes/timetable/timetableRo
 exports.sessionFacultyRouter = require("./faculty/routes/timetable/sessionRoutes").getRouter()
 exports.planningFacultyRouter = require("./faculty/routes/timetable/planningRoutes").getRouter()
 exports.lessonFacultyRouter = require("./faculty/routes/lessonRoutes.js").getRouter()
+exports.assignmentFacultyRouter = require("./faculty/routes/assignmentRoutes.js").getRouter()
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 exports.projeCentreFormationTrainingCenterRouter = require("./training-center/routes/GestionDesProjet/ProjeCentreFormationRoutes.js").getRouter()

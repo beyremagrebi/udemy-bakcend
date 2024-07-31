@@ -25,6 +25,7 @@ class PlanningController extends BaseController {
 
     if (existing) {
       existing.workingTime = body.workingTime
+      existing.sessionsPerWeek = body.sessionsPerWeek
 
       return res.json(
         new SuccessResponse(
