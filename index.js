@@ -86,6 +86,7 @@ app.use("/file-manager", routers.fileManagerRouter)
 app.use("/", routers.supportRouter)
 app.use("/", routers.expensesRoutes)
 app.use("/", routers.chargeConfigRoutes)
+app.use("/",routers.salaryRoutes)
 
 ///---------------- FACULTY ROUTES ----------------///
 app.use("/faculty", routers.domaineFacultyRouter)

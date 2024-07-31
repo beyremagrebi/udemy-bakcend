@@ -10,13 +10,14 @@ const expenseSchema = new Schema({
     required: true,
   },
   title: { type: String, required: true },
-  dates: [{ type: Date, required: true }],
+  dates: [{ type: String, required: true }],
   amount: { type: Number, required: true },
   description: { type: String },
   status: {
     type: String,
-    enum: ["Neutral", "In Progress", "Rejected"],
-    default: "Neutral"
+    enum: ["Neutre", "En cours", "Refuser"],
+
+    default: "Neutre"
     
   },
   comment : {type:String} , 

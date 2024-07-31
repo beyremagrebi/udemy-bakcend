@@ -12,7 +12,7 @@ const salaryManagementSchema = new mongoose.Schema({
     required: true,
   },
   hireDate: {
-    type: Date,
+    type: String,
     required: true,
   },
   Salary: {
@@ -22,6 +22,13 @@ const salaryManagementSchema = new mongoose.Schema({
   teacherName: {
     type: String,
     required: true,
+  },
+  status: {
+    type: String,
+    enum: ["Neutre", "En cours", "Refuser"],
+
+    default: "Neutre"
+    
   },
 
 }, { timestamps: true });
