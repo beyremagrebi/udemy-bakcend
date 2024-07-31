@@ -19,6 +19,7 @@ const expenseSchema = new Schema({
     default: "Neutral"
     
   },
+  comment : {type:String} , 
   facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' },
 
 }, { timestamps: true });
