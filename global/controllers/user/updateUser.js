@@ -232,7 +232,7 @@ exports.updateUser = async (req, res) => {
 
     // Update the user's parcour and cin
     user.parcour = (user.role === "student" && (!user.facility || user.facility.type !== "centreDeFormation")) ? parcour : null;
-    user.cin = user.role === "student" ? cin : null;
+    user.cin = cin;
 
     // Save the user
     await user.save();

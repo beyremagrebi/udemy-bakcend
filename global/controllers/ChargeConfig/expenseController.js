@@ -3,51 +3,43 @@
 
 const mongoose = require ("mongoose") ; 
 const Expense = require ("../../models/expense")
-const Facility = require ("../../models/Facility") ;
+
 
 
 exports.createExpense = async (req, res) => {
-    
-    try {
-    
-      const data = req.body;
-  
-     
-      if (!data.chargeType) {
-        return res.status(400).send({ message: "Type de Charge is required" });
-      }
-      if (!data.type) {
-        return res.status(400).send({ message: "Type is required" });
-      }
-      if (!data.title) {
-        return res.status(400).send({ message: "title is required" });
-      }
-     
-    
-      if (!data.dates) {
-        return res.status(400).send({ message: "dates is required" });
-      } else if (typeof data.dates === "string") {
-        data.dates = data.dates.split(",");
-      }
+  try {
+    const data = req.body;
 
-
-      if (data.amount < 0) {
-        return res.status(400).send({ message: "The amount cannot be negative. Please enter a valid amount." });
-      }
-      
-
-      const expense = new Expense(data) ;
-  
-       const newExpense = await expense.save();
-       if (!newExpense) {
-        return res.status(400).send({ message: "expense not added" });
-      }
-      res.status(200).send(newExpense);
-    } catch (error) {
-      console.log(error);
-      res.status(500).json({ message: "Failed to create expense", error: error.message });
+    if (!data.chargeType) {
+      return res.status(400).send({ message: "Charge Type is required." });
     }
-  };
+    if (!data.type) {
+      return res.status(400).send({ message: "Type is required." });
+    }
+    if (!data.title) {
+      return res.status(400).send({ message: "Title is required." });
+    }
+    if (!data.dates) {
+      return res.status(400).send({ message: "Dates are required." });
+    } else if (typeof data.dates === "string") {
+      data.dates = data.dates.split(",").map(date => new Date(date.trim()));
+    }
+
+    if (data.amount < 0) {
+      return res.status(400).send({ message: "The amount cannot be negative. Please enter a valid amount." });
+    }
+
+ 
+    const expense = new Expense(data);
+    const newExpense = await expense.save();
+
+    res.status(200).send(newExpense);
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Failed to create expense", error: error.message });
+  }
+};
 
 
   exports.getAllExpenses = async (req, res) => {
@@ -93,6 +85,22 @@ exports.createExpense = async (req, res) => {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: "Failed to update expense", error: error.message });
+    }
+  };
+  exports.getExpenseById = async (req, res) => {
+    const { id } = req.params;
+    try {
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).send({ message: "Invalid Expense ID" });
+      }
+  
+
+      const expense = await Expense.findById(id);
+  
+      res.status(200).send(expense);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to retrieve expense", error: error.message });
     }
   };
 

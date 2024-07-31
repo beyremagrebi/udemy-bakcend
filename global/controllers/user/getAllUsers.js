@@ -465,8 +465,19 @@ exports.getStudentsWithResponsableAndWithout = async (req, res) => {
         path: "users",
         populate: [
           { path: "responsable" },
-          { path: "classe" },
-          { path: "classes" }
+          { 
+            path: "classe",
+            populate: [
+              { path: "parcour" },  
+              { path: "periode" }   
+            ]
+          },
+          { 
+            path: "classes",
+            populate: [
+              { path: "periode" }   
+            ]
+          },
         ]
       }
     ]);
@@ -513,14 +524,25 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
   const search = req.query.search ? req.query.search.toLowerCase() : '';
 
   try {
-    // Get facility and populate user data
+    // Get facility and populate user data, including parcour and periode from classe
     const facility = await Facility.findById(facilityId).populate([
       {
         path: "users",
         populate: [
           { path: "responsable" },
-          { path: "classe" },
-          { path: "classes" }
+          { path: "parcour" },
+          { 
+            path: "classe",
+            populate: [
+              { path: "periode" }   
+            ]
+          },
+          { 
+            path: "classes",
+            populate: [
+              { path: "periode" }   
+            ]
+          },
         ]
       }
     ]);
