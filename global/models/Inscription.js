@@ -6,20 +6,6 @@ const inscriptionSchema = new Schema({
   numeration:{
     type: String
   },
-  // numeration: String,
-  // purshes: [
-  //   {
-  //     _id: false,
-  //     type: { type: String },
-  //     description: { type: String },
-  //     unitPriceHT: { type: Number },
-  //     quantity: { type: Number },
-  //     tva: { type: Number },
-  //     discount: { type: Number },
-  //     totalHT: { type: Number },
-  //     totalTTC: { type: Number },
-  //   }
-  // ],
 
   purshes: [
     {
@@ -57,17 +43,9 @@ const inscriptionSchema = new Schema({
       noteCheque: { type: String},
     }
   ],
-  // currency: String,
   currency:{
     type: String
   },
-  // transmitter: {
-  //   name: String,
-  //   contact: String,
-  //   address: String,
-  //   country: String,
-  //   email: String
-  // },
   transmitter: {
     name: {type:String},
     matriculeFiscal : {type:String},
@@ -76,18 +54,6 @@ const inscriptionSchema = new Schema({
     country: {type:String},
     email: {type:String}
   },
-  // recipient: {
-  //   id: { type: mongoose.Types.ObjectId, ref: 'User' }, // the student id
-  //   name: String,
-  //   address: String,
-  //   country: String,
-  //   phone: String,
-  //   webSite: String,
-  //   email: String,
-  //   tvaNumber: String,
-  //   activityCode: String,
-  //   enterpriseNumber: String
-  // },
 
   recipient: {
     id: { type: mongoose.Types.ObjectId, ref: 'User', default: null }, // implement-me in the controller... reference to the user
@@ -102,12 +68,12 @@ const inscriptionSchema = new Schema({
     enterpriseNumber: {type:String}
   },
 
-  // introTxt: String,
-  // imageUrl: String,
-  // showNoneTvaMsg: Boolean,
-
   introTxt: {type:String},
   imageUrl: {type:String},
+  theme: {
+    font: { type: String },
+    color: { type: String }
+  },
   showNoneTvaMsg: {type:Boolean},
 
   generalDiscount: { type: Number, default: 0 },
@@ -123,12 +89,6 @@ const inscriptionSchema = new Schema({
     bic: String,
     titulaire: String
   },
-  // conditions: {
-  //   paymentTerm: String,
-  //   paymentMethod: String,
-  //   lateInterest: String,
-  //   closingTxt: String
-  // },
 
   conditions: {
     paymentTerm: {type:String},
@@ -136,29 +96,7 @@ const inscriptionSchema = new Schema({
     lateInterest: {type:String},
     closingTxt: {type:String},
   },
-  // paymentDetails: [
-  //   // payment can be through multiple slices so each payment slice can have different payment method (espèces, chèque-garantie, chèque-versable virement bancaire)
-  //   // “1 a N blocs de modalité de paiement...”
-  //   {
-  //     _id: false,
-  //     type: { type: String, required: true },
-  //     status: { type: String, default: 'unpaid' }, // unpaid or paid
-  //     amount: Number,
-  //     date: Date,
-  //     transactionNumber: String, // in case: paymentMethod === 'Virement bancaire'
-  //     attachedFile: String, // url of an attached file
-
-
-  //     // in case: paymentMethod === 'Chèque'
-  //     chequeNumber: { type: String, required: false },
-  //     percentage: { type: Number, required: false },
-  //     startDate: { type: Date, required: false },
-  //     endDate: { type: Date, required: false }
-  //   }
-  // ],
-  // footerTxt: String,
-  // noneTvaTxt: String,
-
+  
   footerTxt: {type : String},
   noneTvaTxt: {type :String},
   

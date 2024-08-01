@@ -77,9 +77,9 @@ exports.getAllExpenses = async (req, res) => {
           return res.status(400).send({ message: "Invalid FacilityId" });
         }
     
-      const expenses = await Expense.find({ FacilityId : FacilityId});
+      const expenses = await Expense.find({ facilityId : FacilityId});
   
-      if (!expenses || expenses.length === 0) {
+      if (!expenses) {
         return res.status(404).send({ message: "No expenses found for this facility" });
       }
   

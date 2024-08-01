@@ -6,7 +6,7 @@ const expenseSchema = new Schema({
   chargeType: { type: String },
   type: {
     type: String,
-    enum: ["Variable", "Fixed"],
+    enum: ["Variable", "Fixe"],
     required: true,
   },
   title: { type: String, required: true },
@@ -16,7 +16,6 @@ const expenseSchema = new Schema({
   status: {
     type: String,
     enum: ["Neutre", "En cours", "Refuser"],
-
     default: "Neutre"
     
   },

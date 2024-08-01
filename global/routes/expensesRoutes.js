@@ -1,5 +1,4 @@
 const rm = new (require("../../utils/RouteManager"))()
-
 const {
   getAllExpenses,
   createExpense,
@@ -10,7 +9,7 @@ const {
 } = require("../controllers/ChargeConfig/expenseController")
 
 rm.get("/get-all-expenses/:FacilityId", getAllExpenses)
-rm.post("/create-expenses", createExpense)
+rm.post("/create-expense", createExpense)
 rm.put("/update-expense/:id", updateExpense)
 rm.delete("/delete-expense/:id", deleteExpense)
 rm.get("/get-expense/:id",getExpenseById)
