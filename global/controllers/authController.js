@@ -90,33 +90,35 @@ const login = async (req, res) => {
 
     if (existingUser.role === "student" || existingUser.role === "responsable") {
       const response = await checkOverduePayments();
-      if (!response.success) {
-        if (response.overduePurchases.length > 0) {
-          for (const tranche of response.overduePurchases) {
-            if (tranche.email === existingUser.email) {
-              if (existingUser.role === "responsable") {
-                existingUser.etat = "desactive";
-                await existingUser.save();
-                const students = [];
-                for (const std of existingUser.responsableFor) {
-                  const student = await User.findById(std);
-                  students.push(student);
-                }
-                for (const stdd of students) {
-                  stdd.etat = "desactive";
-                  await stdd.save();
-                }
-                return res.status(400).json({ message: "Vous devez payer pour les achats. Veuillez contacter l'administrateur" });
-              } else {
-                existingUser.etat = "desactive";
-                await existingUser.save();
-                return res.status(400).json({ message: "Vous devez payer pour les achats. Veuillez contacter l'administrateur" });
-              }
+      if (!response.success && response.overduePurchases.length > 0) {
+        const overdueUser = response.overduePurchases.find(tranche => tranche.email === existingUser.email);
+
+        if (overdueUser) {
+          existingUser.etat = "desactive";
+          await existingUser.save();
+
+          if (existingUser.role === "responsable") {
+            existingUser._doc.purchases = response.overduePurchases;
+            const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std)));
+            for (const student of students) {
+              student.etat = "desactive";
+              await student.save();
             }
           }
+
+          return res.status(400).json({ message: "Vous devez payer pour les achats. Veuillez contacter l'administrateur" });
+        }
+
+
+      } else if (response.success && response.successPurchases.length > 0) {
+        const overdueUser = response.successPurchases.find(tranche => tranche.email === existingUser.email);
+
+        if (overdueUser) {
+          existingUser._doc.purchases = response.successPurchases;
         }
       }
     }
+
     if (existingUser.role === "utilisateur") {
       const rule = await Rules.findOne({ user: existingUser._id });
       existingUser._doc.rule = rule;

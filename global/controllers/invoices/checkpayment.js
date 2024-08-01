@@ -72,6 +72,9 @@ const checkOverduePayments = async () => {
             recipientName: facture.recipient.name,
             recipientId: facture.recipient.id ? facture.recipient.id._id : null,
             email: facture.recipient.email,
+            daysDifference,
+            monthsDifference,
+            yearsDifference,
             isOverdue,
           });
         }
@@ -88,11 +91,8 @@ const checkOverduePayments = async () => {
 
     } else {
       return {
-        success: true, 
+        success: true,
         successPurchases,
-        daysDifference,
-        monthsDifference,
-        yearsDifference
       };
     }
   } catch (err) {
