@@ -1,7 +1,6 @@
 const inscription = require("../../models/Inscription");
-const mongoose = require("mongoose");
 
-const checkOverduePayments = async (req, res) => {
+const checkOverduePayments = async () => {
   try {
     // Fetch invoices of type 'Inscription'
     const factures = await inscription.find().populate("recipient");
@@ -11,42 +10,42 @@ const checkOverduePayments = async (req, res) => {
 
     factures.forEach(facture => {
       facture.purshes.forEach(purchase => {
-            const currentDate = new Date();
-             const endDate = purchase.endDate ;
-        
-            const currentDay = currentDate.toString().split("-");
-          
-            const yearsDifference = currentDate.getFullYear() - Number(endDate.split("/")[2])
-            console.log("currentDate",currentDate,"currentYear:",currentDate.getFullYear())
-            console.log("endDate",endDate,"endYear:",Number(endDate.split("/")[2]))
+        const currentDate = new Date();
+        const endDate = purchase.endDate;
 
-          
-            const monthsDifference = currentDate.getMonth()+1 - Number(endDate.split("/")[1]);
-             console.log("currentDate",currentDate,"currentMonth:",currentDate.getMonth()+1)
-             console.log("enddatees",endDate,"endMonth:",Number(endDate.split("/")[1])) 
-             const daysDifference = Number(currentDay[0].split(" ")[2]) - Number(endDate.split("/")[0]);
-             console.log("currentdate",currentDate,"currentday",Number(currentDay[0].split(" ")[2]))
-             console.log("enddatees",endDate,"endday",Number(endDate.split("/")[0]))
+        const currentDay = currentDate.toString().split("-");
 
-        
-     
-              console.log("Years",yearsDifference)
-              console.log("months",monthsDifference)
-              console.log("days",daysDifference)
-              let isOverdue = false;
+        const yearsDifference = currentDate.getFullYear() - Number(endDate.split("/")[2])
+        console.log("currentDate", currentDate, "currentYear:", currentDate.getFullYear())
+        console.log("endDate", endDate, "endYear:", Number(endDate.split("/")[2]))
 
-      
 
-        if (yearsDifference > 0 ) {isOverdue = true ;} else if (yearsDifference <  0) {isOverdue = false}
-          else if (yearsDifference === 0 ){ 
-                        if (monthsDifference > 0 ) {isOverdue = true ;} else if (monthsDifference <  0) {isOverdue = false}
-                          else if (monthsDifference === 0 ){ 
-                            if (daysDifference >= 0 || daysDifference === -1  ) {isOverdue = true ;} else {isOverdue = false}
-                          }
-        
-          }  
-              
-          console.log(isOverdue)
+        const monthsDifference = currentDate.getMonth() + 1 - Number(endDate.split("/")[1]);
+        console.log("currentDate", currentDate, "currentMonth:", currentDate.getMonth() + 1)
+        console.log("enddatees", endDate, "endMonth:", Number(endDate.split("/")[1]))
+        const daysDifference = Number(currentDay[0].split(" ")[2]) - Number(endDate.split("/")[0]);
+        console.log("currentdate", currentDate, "currentday", Number(currentDay[0].split(" ")[2]))
+        console.log("enddatees", endDate, "endday", Number(endDate.split("/")[0]))
+
+
+
+        console.log("Years", yearsDifference)
+        console.log("months", monthsDifference)
+        console.log("days", daysDifference)
+        let isOverdue = false;
+
+
+
+        if (yearsDifference > 0) { isOverdue = true; } else if (yearsDifference < 0) { isOverdue = false }
+        else if (yearsDifference === 0) {
+          if (monthsDifference > 0) { isOverdue = true; } else if (monthsDifference < 0) { isOverdue = false }
+          else if (monthsDifference === 0) {
+            if (daysDifference >= 0 || daysDifference === -1) { isOverdue = true; } else { isOverdue = false }
+          }
+
+        }
+
+        console.log(isOverdue)
 
         if (
           (purchase.statusPayment === "unpaid" || purchase.statusPayment === "en cours") &&
@@ -54,30 +53,35 @@ const checkOverduePayments = async (req, res) => {
         ) {
           overduePurchases.push({
             factureId: facture._id,
-            statusPayment:purchase.statusPayment,
+            numeration: facture.numeration,
+            statusPayment: purchase.statusPayment,
             endDate: purchase.endDate,
             recipientName: facture.recipient.name,
-            recipientId: facture.recipient.id ? facture.recipient.id._id : null
+            recipientId: facture.recipient.id ? facture.recipient.id._id : null,
+            email:facture.recipient.email,
+            isOverdue,
+            yearsDifference,
+            monthsDifference,
+            daysDifference
           });
         }
       });
     });
 
     if (overduePurchases.length > 0) {
-      return res.status(200).send({
+      return {
+        success:false,
         message: "You should pay for the following overdue unpaid purchases.",
-        overduePurchases
-      });
+        overduePurchases,
+        
+      }
+      
     } else {
-      return res.status(200).send({
-        message: "No overdue unpaid purchases found."
-      });
+       return {success:true};
     }
   } catch (err) {
     console.error("Error fetching factures:", err);
-    return res.status(500).send({
-      message: "Internal server error."
-    });
+    throw new Error(err);
   }
 };
 
