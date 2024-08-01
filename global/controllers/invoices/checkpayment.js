@@ -7,6 +7,7 @@ const checkOverduePayments = async () => {
     console.log(factures);
 
     let overduePurchases = [];
+    let successPurchases = [];
 
     factures.forEach(facture => {
       facture.purshes.forEach(purchase => {
@@ -40,7 +41,7 @@ const checkOverduePayments = async () => {
         else if (yearsDifference === 0) {
           if (monthsDifference > 0) { isOverdue = true; } else if (monthsDifference < 0) { isOverdue = false }
           else if (monthsDifference === 0) {
-            if (daysDifference >= 0 || daysDifference === -1) { isOverdue = true; } else { isOverdue = false }
+            if (daysDifference > 0) { isOverdue = true; } else { isOverdue = false }
           }
 
         }
@@ -58,11 +59,20 @@ const checkOverduePayments = async () => {
             endDate: purchase.endDate,
             recipientName: facture.recipient.name,
             recipientId: facture.recipient.id ? facture.recipient.id._id : null,
-            email:facture.recipient.email,
+            email: facture.recipient.email,
             isOverdue,
-            yearsDifference,
-            monthsDifference,
-            daysDifference
+
+          });
+        } else {
+          successPurchases.push({
+            factureId: facture._id,
+            numeration: facture.numeration,
+            statusPayment: purchase.statusPayment,
+            endDate: purchase.endDate,
+            recipientName: facture.recipient.name,
+            recipientId: facture.recipient.id ? facture.recipient.id._id : null,
+            email: facture.recipient.email,
+            isOverdue,
           });
         }
       });
@@ -70,14 +80,20 @@ const checkOverduePayments = async () => {
 
     if (overduePurchases.length > 0) {
       return {
-        success:false,
+        success: false,
         message: "You should pay for the following overdue unpaid purchases.",
         overduePurchases,
-        
+
       }
-      
+
     } else {
-       return {success:true};
+      return {
+        success: true, 
+        successPurchases,
+        daysDifference,
+        monthsDifference,
+        yearsDifference
+      };
     }
   } catch (err) {
     console.error("Error fetching factures:", err);
