@@ -1,50 +1,67 @@
-
-const inscription = require ("../../models/Inscription")
-
+const inscription = require("../../models/Inscription");
 const mongoose = require("mongoose");
-const moment = require("moment");
 
 const checkOverduePayments = async (req, res) => {
   try {
-    // Fetch invoices of type 'Inscriptiion'
-    const factures = await inscription.find().populate("recipient"); 
-      console.log(factures)
+    // Fetch invoices of type 'Inscription'
+    const factures = await inscription.find().populate("recipient");
+    console.log(factures);
 
     let overduePurchases = [];
 
     factures.forEach(facture => {
-        facture.purshes.forEach(purchase => {
-            console.log("purchase.endDate", purchase.endDate);  
-      const endDate = new Date(purchase.endDate);  
-      console.log("endDate", endDate)
-      
-      const currentDate = new Date()
-      console.log("currentDate",currentDate)
-      const yearsUntiDate = currentDate.getFullYear() - endDate.getFullYear(); 
-      const monthUntilDate = currentDate.getMonth() - endDate.getMonth();
-      const endDays = endDate.toString().split("-");
-      const dausss = currentDate.toString().split("-");
-      console.log("hell",dausss );
-       const hello = Number(dausss[0].split(" ")[2]) - Number(endDays[0].split(" ")[2]); 
-             
-          console.log("Days:", hello);
-          console.log("months:", monthUntilDate);
-          console.log("years:", yearsUntiDate);
-          
+      facture.purshes.forEach(purchase => {
+            const currentDate = new Date();
+             const endDate = purchase.endDate ;
         
-          if (
-            (purchase.statusPayment === "unpaid" || purchase.statusPayment === "en cours") &&
-            hello >= 0
-          ) {
-            overduePurchases.push({
-              factureId: facture._id,
-              endDate: purchase.endDate,
-              recipientName: facture.recipient.name,
-              recipientId: facture.recipient.id ? facture.recipient.id._id : null
-            });
-          }
-        });
+            const currentDay = currentDate.toString().split("-");
+          
+            const yearsDifference = currentDate.getFullYear() - Number(endDate.split("/")[2])
+            console.log("currentDate",currentDate,"currentYear:",currentDate.getFullYear())
+            console.log("endDate",endDate,"endYear:",Number(endDate.split("/")[2]))
+
+          
+            const monthsDifference = currentDate.getMonth()+1 - Number(endDate.split("/")[1]);
+             console.log("currentDate",currentDate,"currentMonth:",currentDate.getMonth()+1)
+             console.log("enddatees",endDate,"endMonth:",Number(endDate.split("/")[1])) 
+             const daysDifference = Number(currentDay[0].split(" ")[2]) - Number(endDate.split("/")[0]);
+             console.log("currentdate",currentDate,"currentday",Number(currentDay[0].split(" ")[2]))
+             console.log("enddatees",endDate,"endday",Number(endDate.split("/")[0]))
+
+        
+     
+              console.log("Years",yearsDifference)
+              console.log("months",monthsDifference)
+              console.log("days",daysDifference)
+              let isOverdue = false;
+
+      
+
+        if (yearsDifference > 0 ) {isOverdue = true ;} else if (yearsDifference <  0) {isOverdue = false}
+          else if (yearsDifference === 0 ){ 
+                        if (monthsDifference > 0 ) {isOverdue = true ;} else if (monthsDifference <  0) {isOverdue = false}
+                          else if (monthsDifference === 0 ){ 
+                            if (daysDifference >= 0 || daysDifference === -1  ) {isOverdue = true ;} else {isOverdue = false}
+                          }
+        
+          }  
+              
+          console.log(isOverdue)
+
+        if (
+          (purchase.statusPayment === "unpaid" || purchase.statusPayment === "en cours") &&
+          isOverdue
+        ) {
+          overduePurchases.push({
+            factureId: facture._id,
+            statusPayment:purchase.statusPayment,
+            endDate: purchase.endDate,
+            recipientName: facture.recipient.name,
+            recipientId: facture.recipient.id ? facture.recipient.id._id : null
+          });
+        }
       });
+    });
 
     if (overduePurchases.length > 0) {
       return res.status(200).send({
@@ -67,6 +84,3 @@ const checkOverduePayments = async (req, res) => {
 module.exports = {
   checkOverduePayments
 };
-
-     
-
