@@ -128,7 +128,10 @@ const userSchema = new Schema(
     avaibility: [{ type: mongoose.Types.ObjectId, ref: "SessionFaculty" }],
     sessionId: { type: String },
     // which pages or buttons he can the user accesss in. role = "utilisateur"
-    rule:{type:mongoose.Types.ObjectId, ref:"Rule"}
+    rule:{type:mongoose.Types.ObjectId, ref:"Rule"},
+    barcode: { type: String }, // Field for storing Base64 encoded barcode
+    uniqueNumber: { type: Number, unique: true },
+
   },
   { timestamps: true }
 );
