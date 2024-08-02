@@ -54,7 +54,6 @@ exports.addEvent = async (req, res) => {
     if (!data.datesRecurrenceEvent) {
       newEvent.datesRecurrenceEvent = [];
     }
-
     if (typeof data.datesRecurrenceEvent === "string") {
       newEvent.datesRecurrenceEvent = data.datesRecurrenceEvent.split(",");
     }

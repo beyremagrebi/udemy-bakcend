@@ -1,15 +1,14 @@
 const { Schema, model } = require("mongoose")
 const DayEnum = require("./DayEnum")
+const AvailabilityEnum = require("./AvailabilityEnum")
 const User = require("../../../global/models/User")
-const mongoose = require("mongoose")
 
 const schema = new Schema({
   sessionsPerWeek: { type: Number },
   workingTime: [
     {
       day: { type: String, enum: DayEnum, required: true },
-      start: { type: String },
-      end: { type: String },
+      availability: { type: String, enum: AvailabilityEnum },
       isOff: { type: Boolean, default: false },
     },
   ],
@@ -19,15 +18,9 @@ const schema = new Schema({
 })
 
 schema.post("save", async (doc) => {
-  const instructor = await User.findById(doc.instructor)
-  if (!instructor) throw new Error("Instructor not found")
-  if (instructor.planning) {
-    await Planning.findByIdAndDelete(instructor.planning)
-  }
-
-  instructor.planning = new mongoose.Types.ObjectId(doc._id)
-
-  await instructor.save()
+  await User.findByIdAndUpdate(doc.instructor, {
+    $set: { planning: doc._id },
+  })
 })
 
 const Planning = model("Planning", schema, "plannings")

@@ -14,6 +14,22 @@ const { checkForTheRemainingUsers, createChangePasswordLink } = require("./userH
 const fs = require('fs');
 const xlsx = require('xlsx');
 const Parcours = require("../../../faculty/models/Parcours");
+const bwipjs = require('bwip-js');
+
+
+// Function to generate a unique 9-digit number
+async function generateUniqueNumber() {
+  let uniqueNumber;
+  let isUnique = false;
+  while (!isUnique) {
+    uniqueNumber = Math.floor(100000000 + Math.random() * 900000000); // Generate 9-digit number
+    const existingUser = await User.findOne({ uniqueNumber });
+    if (!existingUser) {
+      isUnique = true;
+    }
+  }
+  return uniqueNumber;
+}
 //-----------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 /**
  * Adds a new responsable user to the system.
@@ -454,7 +470,7 @@ exports.addOneUser = async (req, res) => {
     if (role === "student" && !cin) {
       return res.status(400).json({ message: "CIN est obligatoire" });
     }
-
+    const uniqueNumber = await generateUniqueNumber();
     // Create a new user
     const newUser = {
       ...req.body,
@@ -473,7 +489,7 @@ exports.addOneUser = async (req, res) => {
         files && files["files"] && files["files"].map((file) => file.filename),
       subjects: subjects,
       role,
-
+      uniqueNumber: uniqueNumber,
       codeResponsable: req.body.codeResponsableb ? "" : code,
       ...(role === "student"
         ? { responsableType: "B2C", parcour: parcour, cin: cin }
@@ -483,6 +499,29 @@ exports.addOneUser = async (req, res) => {
     };
 
     const savedUser = await User.create(newUser);
+
+      // Generate barcode for user ID after the user has been saved
+      let barcodeBase64;
+      try {
+        const barcodeBuffer = await bwipjs.toBuffer({
+          bcid: 'code128',
+          text: savedUser.uniqueNumber.toString(),
+          scale: 3,
+          height: 8,
+          includetext: false,
+          textxalign: 'center',
+        });
+        barcodeBase64 = `data:image/png;base64,${barcodeBuffer.toString('base64')}`;
+      } catch (error) {
+        console.error('Barcode generation error:', error);
+        deleteFiles(filesPaths);
+        return res.status(500).json({ message: "Error generating barcode" });
+      }
+  
+      // Update user with barcode
+      savedUser.barcode = barcodeBase64;
+      await savedUser.save();
+
     // cache sync...
     cacheUpdate("ADD", [{ key: savedUser.email.toLowerCase() }]);
     await createChangePasswordLink(savedUser._id);

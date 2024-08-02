@@ -1,0 +1,124 @@
+const mongoose = require ("mongoose") ;
+
+const SalaryManagement = require ("../../models/SalaryManagement")
+const ChargeConfigHelper = require ("../ChargeConfig/helper/chargeConfigHelper")
+
+
+exports.createSalary = async (req,res) => {
+    try {
+
+        const data = req.body ; 
+          
+        const validator = new ChargeConfigHelper(data, res);
+
+        const validationError = validator.validate();
+        if (validationError) {
+          return validationError;
+        }
+       const salaryManagement = new SalaryManagement(data) ;
+       const newSalaryManagement = await salaryManagement.save() ; 
+       res.statut(400).send(newSalaryManagement) ;
+    } catch (error) {
+        console.error(error) ;
+        res.statut(500).json({message : "failed to create a Salary",error : error.message})
+
+
+    }
+};
+
+exports.getAllSalary = async (req,res) => {
+    try {
+         const {FacilityId} = req.params ; 
+
+         if (!FacilityId || !mongoose.Types.ObjectId.isValid(FacilityId)) {
+            return res.status(400).send({ message: "Invalid FacilityId" });
+          }  
+          const salaryManagement = await SalaryManagement.find({FacilityId : FacilityId})  ;
+                       
+          res.status(200).send(salaryManagement);
+
+} catch (error) {
+             console.error(error) ; 
+             res.status(500).json({ message : "Failed tro retrive Salaries",error : error.message}) ;
+} };
+
+
+exports.updateSalary = async (req,res) => {
+    const {id} = req.params ; 
+    const data = req.body ; 
+    try {
+         if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).send({message : "Invalid Salary ID"});
+         }
+         const updatedSalary = await SalaryManagement.findByIdAndUpdate(id,data,{new : true}) ;
+         if (!updateSalary) {
+            return res.status(404).send({ message: "Salary not found" });
+          }
+          return res.status(404).send(updatedSalary) ;
+
+    }catch (error) {
+        console.error(error) ; 
+        res.status(500).json ({message : "failed to update Salary", error : error.message})
+    }
+}
+
+exports.getSalaryById = async (req,res) => {
+    const {id} = req.params ; 
+    try {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.statut(400).send({message : "Invalid Salary ID"});
+        }
+        const salaryManagement = await SalaryManagement.findById(id) ;
+         res.status(200).send(salaryManagement) 
+    } catch {
+        console.error(error)
+        res.status(500).json ({message : "Failed To retreive Salary"})
+    }
+
+}; 
+
+exports.deleteSalary = async (req,res) => {
+
+    const {id} = req.params ; 
+       try {
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).send({messge : "Invalid Salary ID"})  ;}
+        const deleteSalary = await SalaryManagement.findByIdAndDelete(id) ; 
+        if (!deleteSalary) {
+            return res.status(400).send({message : "Salary not found"})
+        }
+        res.status(200).send(deleteSalary) ;
+         
+    
+       }catch (error){
+        console.error(error) ;
+        res.status(500).json({message : "Failed to delete Salary Status",error : error.message})
+       }
+ 
+}
+
+exports.updateStatus = async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+  
+      if (!["Neutre", "En cours", "Refuser"].includes(status)) {
+        return res.status(400).send({ message: "Invalid status value. Must be 'Neutral', 'In Progress', or 'Rejected'." });
+      }
+  
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).send({ message: "Invalid Salary ID" });
+      }
+  
+      const updateSalary = await SalaryManagement.findByIdAndUpdate(id, { status }, { new: true });
+  
+      if (!updateSalary) {
+        return res.status(404).send({ message: "Salary not found" });
+      }
+  
+      res.status(200).send(updateSalary);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to update Salary status", error: error.message });
+    }
+  };
