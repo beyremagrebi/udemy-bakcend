@@ -16,6 +16,7 @@ const Facility = require("../models/Facility.js");
 const Licence = require("../models/Licence.js");
 const { v4: uuidv4 } = require("uuid");
 const Rules = require("../models/Rules.js");
+const { checkOverduePayments } = require("./invoices/checkpayment.js");
 
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
@@ -33,7 +34,7 @@ const login = async (req, res) => {
       });
     }
 
-      const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
+    const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
     if (userRefreshToken && process.env.PROFILE !== "DEV") {
       return res.status(400).json({ message: "Utilisateur déjà connecté" })
     }
@@ -51,27 +52,27 @@ const login = async (req, res) => {
         message: "les informations d'identification invalides",
       });
     }
-     if(
-       existingUser.firstLogin > 0 &&
-       !sessionId &&
-       process.env.PROFILE !== "DEV"
-     ) {
-       return res.status(400).json({message:"You need to Open from the same web browser"})
+    if (
+      existingUser.firstLogin > 0 &&
+      !sessionId &&
+      process.env.PROFILE !== "DEV"
+    ) {
+      return res.status(400).json({ message: "You need to Open from the same web browser" })
     }
-     if(
-       existingUser.firstLogin > 0 &&
-       sessionId !== existingUser.sessionId &&
-       process.env.PROFILE !== "DEV"
-     ) {
-       return res.status(400).json({message:"You need to Open from the same web browser"})
-     }
+    if (
+      existingUser.firstLogin > 0 &&
+      sessionId !== existingUser.sessionId &&
+      process.env.PROFILE !== "DEV"
+    ) {
+      return res.status(400).json({ message: "You need to Open from the same web browser" })
+    }
     if (existingUser.firstLogin === 0) {
       existingUser.sessionId = uuidv4();
       await existingUser.save();
     }
 
 
-    if(existingUser.firstLogin === 0 && existingUser.etat === "active") {
+    if (existingUser.firstLogin === 0 && existingUser.etat === "active") {
       existingUser.firstLogin = 1;
       await existingUser.save();
     }
@@ -87,18 +88,39 @@ const login = async (req, res) => {
       return res.status(403).json({ message: "votre compte est désactivé" });
     }
 
-    // if(existingUser.role === "super-admin" || existingUser.role === "commercial"){
-    //   const {accessToken, refreshToken} = await generateTokens(existingUser);
-    //   return res.status(200).json({
-    //     accessToken,
-    //     refreshToken,
-    //     message: "user logged in successfully",
-    //     isFirstLogin: !existingUser.accessToken,
-    //     etat: existingUser.etat
-    //   })
-    // }
-    if(existingUser.role === "utilisateur") {
-      const rule = await Rules.findOne({user:existingUser._id});
+    if (existingUser.role === "student" || existingUser.role === "responsable") {
+      const response = await checkOverduePayments();
+      if (!response.success && response.overduePurchases.length > 0) {
+        const overdueUser = response.overduePurchases.find(tranche => tranche.email === existingUser.email);
+
+        if (overdueUser) {
+          existingUser.etat = "desactive";
+          await existingUser.save();
+
+          if (existingUser.role === "responsable") {
+            existingUser._doc.purchases = response.overduePurchases;
+            const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std)));
+            for (const student of students) {
+              student.etat = "desactive";
+              await student.save();
+            }
+          }
+
+          return res.status(400).json({ message: "Vous devez payer pour les achats. Veuillez contacter l'administrateur" });
+        }
+
+
+      } else if (response.success && response.successPurchases.length > 0) {
+        const overdueUser = response.successPurchases.find(tranche => tranche.email === existingUser.email);
+
+        if (overdueUser) {
+          existingUser._doc.purchases = response.successPurchases;
+        }
+      }
+    }
+
+    if (existingUser.role === "utilisateur") {
+      const rule = await Rules.findOne({ user: existingUser._id });
       existingUser._doc.rule = rule;
     }
     const facilityInfo = await Facility.findById(existingUser.facility, {
@@ -292,8 +314,40 @@ const refreshAccessToken = (req, res) => {
             message: "access token refreshed successfully",
           })
         }
-        if(existingUser.role === "utilisateur") {
-          const rule = await Rules.findOne({user:existingUser._id});
+        if (existingUser.role === "student" || existingUser.role === "responsable") {
+          const response = await checkOverduePayments();
+          if (!response.success && response.overduePurchases.length > 0) {
+            const overdueUser = response.overduePurchases.find(tranche => tranche.email === existingUser.email);
+
+            if (overdueUser) {
+              existingUser.etat = "desactive";
+              await existingUser.save();
+
+              if (existingUser.role === "responsable") {
+                existingUser._doc.purchases = response.overduePurchases;
+                const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std)));
+                for (const student of students) {
+                  student.etat = "desactive";
+                  await student.save();
+                }
+              }
+
+              return res.status(400).json({ message: "Vous devez payer pour les achats. Veuillez contacter l'administrateur" });
+            }
+
+
+          } else if (response.success && response.successPurchases.length > 0) {
+            const overdueUser = response.successPurchases.find(tranche => tranche.email === existingUser.email);
+
+            if (overdueUser) {
+              existingUser._doc.purchases = response.successPurchases;
+            }
+          }
+        }
+
+
+        if (existingUser.role === "utilisateur") {
+          const rule = await Rules.findOne({ user: existingUser._id });
           existingUser._doc.rule = rule;
         }
         const facilityInfo = await Facility.findById(existingUser.facility, {
