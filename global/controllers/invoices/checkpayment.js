@@ -191,17 +191,16 @@ const getOverduePayments = async (req, res) => {
       if (user && user.etat === "desactive") {
         user.etat = "active";
         await user.save();
-        res.status(200).json({ status: true, message: "User status updated to active" });
+        res.status(200).json({ status: false  , message: "User status updated to active" });
       } else {
-        res.status(200).json({ status: false, message: "User status is already active or user not found" });
+        res.status(200).json({ status: true, message: "User status is already active or user not found" });
       }
-    } else {
-      res.status(200).json({ overduePurchases, successPurchases });
     }
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 };
+
 
 module.exports = {
  checkOverduePayments,getOverduePayments
