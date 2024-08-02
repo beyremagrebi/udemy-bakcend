@@ -1,15 +1,18 @@
-const inscription = require("../../models/Inscription");
+const Inscription = require("../../models/Inscription");
+const Facture= require("../../models/Facture");
 
 const checkOverduePayments = async () => {
   try {
     // Fetch invoices of type 'Inscription'
-    const factures = await inscription.find().populate("recipient");
+    const inscription = await Inscription.find().populate("recipient");
+    const factures = await Facture.find().populate("recipient");
+    const arrayOFTwo = [...inscription, ...factures];
     console.log(factures);
 
     let overduePurchases = [];
     let successPurchases = [];
 
-    factures.forEach(facture => {
+    arrayOFTwo.forEach(facture => {
       facture.purshes.forEach(purchase => {
         const currentDate = new Date();
         const endDate = purchase.endDate;

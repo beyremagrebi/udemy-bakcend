@@ -318,11 +318,11 @@ const refreshAccessToken = (req, res) => {
           const response = await checkOverduePayments();
           if (!response.success && response.overduePurchases.length > 0) {
             const overdueUser = response.overduePurchases.find(tranche => tranche.email === existingUser.email);
-
+    
             if (overdueUser) {
               existingUser.etat = "desactive";
               await existingUser.save();
-
+    
               if (existingUser.role === "responsable") {
                 existingUser._doc.purchases = response.overduePurchases;
                 const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std)));
@@ -331,14 +331,14 @@ const refreshAccessToken = (req, res) => {
                   await student.save();
                 }
               }
-
+    
               return res.status(400).json({ message: "Vous devez payer pour les achats. Veuillez contacter l'administrateur" });
             }
-
-
+    
+    
           } else if (response.success && response.successPurchases.length > 0) {
             const overdueUser = response.successPurchases.find(tranche => tranche.email === existingUser.email);
-
+    
             if (overdueUser) {
               existingUser._doc.purchases = response.successPurchases;
             }
