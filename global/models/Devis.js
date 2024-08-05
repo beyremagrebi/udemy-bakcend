@@ -27,14 +27,6 @@ const devisSchema = new mongoose.Schema({
     country: {type:String},
     email: {type:String}
   },
-  // currency: String,
-  // transmitter: {
-  //   name: String,
-  //   contact: String,
-  //   address: String,
-  //   country: String,
-  //   email: String
-  // },
   recipient: {
     id: { type: mongoose.Types.ObjectId, ref: 'User', default: null }, // implement-me in the controller... reference to the user
     name: {type:String},
@@ -47,22 +39,12 @@ const devisSchema = new mongoose.Schema({
     tvaNumber: {type:String},
     enterpriseNumber: {type:String}
   },
-  // recipient: {
-  //   name: String,
-  //   address: String,
-  //   country: String,
-  //   phone: String,
-  //   webSite: String,
-  //   email: String,
-  //   tvaNumber: String,
-  //   activityCode: String,
-  //   enterpriseNumber: String
-  // },
-  // introTxt: String,
-  // imageUrl: String,
-  // showNoneTvaMsg: Boolean,
   introTxt: {type:String},
   imageUrl: {type:String},
+  theme: {
+    font: { type: String },
+    color: { type: String }
+  },
   showNoneTvaMsg: {type:Boolean},
   generalDiscount: { type: Number, default: 0 },
   total: [
@@ -85,16 +67,11 @@ const devisSchema = new mongoose.Schema({
   footerTxt: {type : String},
   noneTvaTxt: {type :String},
 
-  // footerTxt: String,
-  // noneTvaTxt: String,
-
   coordinates: {
     userLocation: { type: String }, // the location of the commercial when he created the devis
     userLongitude: { type: String }, // the longitude of the commercial when he created the devis (used to display the location on a map)
     userLatitude: { type: String }, // the latitude of the commercial when he created the devis (used to display the location on a map)
   },
-  // showSignBlock: Boolean,
-  // notes: String,
   showSignBlock: { type: Boolean },
   notes: { type: String },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
