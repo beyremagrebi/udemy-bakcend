@@ -109,7 +109,7 @@ const login = async (req, res) => {
             }
           }
 
-          return res.status(400).json({ message: "Vous devez payer pour les achats. Veuillez contacter l'administrateur" });
+          return res.status(400).json({ message: "Merci de contacter l'administration pour régulariser votre paiement.Votre compte est désactivé en raison du non-paiement de votre inscription." });
         }
 
 
@@ -335,7 +335,7 @@ const refreshAccessToken = (req, res) => {
                 }
               }
     
-              return res.status(400).json({ message: "Vous devez payer pour les achats. Veuillez contacter l'administrateur" });
+              return res.status(400).json({ message: "Merci de contacter l'administration pour régulariser votre paiement." });
             }
     
     

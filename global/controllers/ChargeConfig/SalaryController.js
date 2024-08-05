@@ -1,7 +1,7 @@
 const mongoose = require ("mongoose") ;
 
 const SalaryManagement = require ("../../models/SalaryManagement")
-const ChargeConfigHelper = require ("../ChargeConfig/helper/chargeConfigHelper")
+const SalaryConfigHelper = require ("../ChargeConfig/helper/SalaryConfigHelper")
 
 
 exports.createSalary = async (req,res) => {
@@ -9,7 +9,7 @@ exports.createSalary = async (req,res) => {
 
         const data = req.body ; 
           
-        const validator = new ChargeConfigHelper(data, res);
+        const validator = new SalaryConfigHelper(data, res);
 
         const validationError = validator.validate();
         if (validationError) {
@@ -33,7 +33,7 @@ exports.getAllSalary = async (req,res) => {
          if (!FacilityId || !mongoose.Types.ObjectId.isValid(FacilityId)) {
             return res.status(400).send({ message: "Invalid FacilityId" });
           }  
-          const salaryManagement = await SalaryManagement.find({FacilityId : FacilityId})  ;
+          const salaryManagement = await SalaryManagement.find({facilityId : FacilityId})  ;
                        
           res.status(200).send(salaryManagement);
 
@@ -51,7 +51,7 @@ exports.updateSalary = async (req,res) => {
             return res.status(400).send({message : "Invalid Salary ID"});
          }
          const updatedSalary = await SalaryManagement.findByIdAndUpdate(id,data,{new : true}) ;
-         if (!updateSalary) {
+         if (!updatedSalary) {
             return res.status(404).send({ message: "Salary not found" });
           }
           return res.status(404).send(updatedSalary) ;
@@ -87,8 +87,8 @@ exports.deleteSalary = async (req,res) => {
         if (!deleteSalary) {
             return res.status(400).send({message : "Salary not found"})
         }
-        res.status(200).send(deleteSalary) ;
-         
+        res.status(200).send({ message: "Expense deleted successfully" });
+
     
        }catch (error){
         console.error(error) ;
