@@ -156,7 +156,7 @@ exports.deleteExpense = async (req, res) => {
       const { id } = req.params;
       const { status } = req.body;
   
-      if (!["Neutral", "In Progress", "Rejected"].includes(status)) {
+      if (!["Neutre", "En cours", "Refuser"].includes(status)) {
         return res.status(400).send({ message: "Invalid status value. Must be 'Neutral', 'In Progress', or 'Rejected'." });
       }
   

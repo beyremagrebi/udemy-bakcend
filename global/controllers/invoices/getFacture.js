@@ -68,7 +68,6 @@ const getFacturesByRecipientEmail = async (req, res, next) => {
   try {
     const typeSet = new Set(['facture', 'insc']);
     const type = req.query.type;
-
     const email = req.query.email
 
     if (!typeSet.has(type)) {

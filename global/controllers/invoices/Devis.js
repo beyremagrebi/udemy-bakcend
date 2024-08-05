@@ -218,6 +218,7 @@ class Devis extends Invoice {
       numeration: this.numeration,
       etat: this.etat,
       purshes: this.purshes,
+      theme: this.theme,
       currency: this.currency,
       transmitter: this.transmitter,
       recipient: this.recipient,

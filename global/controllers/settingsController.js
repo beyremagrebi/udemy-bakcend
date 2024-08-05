@@ -1,4 +1,4 @@
-const AppVersion = require("../models/mobile/AppVersion")
+const AppVersion = require("../models/AppSettings")
 
 exports.getAppSettings = async (req, res) => {
   try {
@@ -6,10 +6,9 @@ exports.getAppSettings = async (req, res) => {
     if (latestVersion) {
       res.status(200).json(latestVersion)
     } else {
-      res.status(404).json({ message: "No version found" })
+      res.status(200).json({ message: "No version found" })
     }
   } catch (error) {
     res.status(500).json({ message: error.message })
   }
 }
-
