@@ -48,4 +48,18 @@ const getDevisByEnterpriseId = async (req, res, next) => {
   }
 };
 
-module.exports = { getDevisById, getDevisByEnterpriseId };
+const getDevisByRecipientEmail = async (req, res, next) => {
+  try {
+    const email = req.query.email;
+
+    const devis = await DevisModel.find({ "recipient.email": email });
+
+    return res.status(200).json(devis);
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({ message: `` });
+  }
+};
+
+module.exports = { getDevisById, getDevisByEnterpriseId, getDevisByRecipientEmail };

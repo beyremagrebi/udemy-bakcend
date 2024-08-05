@@ -3,7 +3,7 @@ const rm = new (require("../../utils/RouteManager"))()
 const createFacture = require("../controllers/invoices/createFacture")
 const createDevis = require("../controllers/invoices/createDevis")
 const { getFactureById, getFacturesByEnterpriseId, getFacturesByRecipientEmail } = require("../controllers/invoices/getFacture")
-const { getDevisById, getDevisByEnterpriseId } = require("../controllers/invoices/getDevis")
+const { getDevisById, getDevisByEnterpriseId, getDevisByRecipientEmail } = require("../controllers/invoices/getDevis")
 // const { preInscToInsc } = require("../controllers/invoices/preInscToInsc.js")
 const { marquerCommePayer, marquerCommeAnnuler } = require("../controllers/invoices/marquerFacture")
 // const { UpdateFacture } = require("../controllers/invoices/UpdateFacture.js")
@@ -33,6 +33,9 @@ rm.post("/create-devis", createDevis)
 
 // GET /api/get-devis-by-id/:id?resType=<pdf|json>
 rm.get("/get-devis-by-id/:id", getDevisById)
+
+// GET /api/get-devis-by-recipient-email?email=exemple@gmail.com
+rm.get("/get-devis-by-recipient-email", getDevisByRecipientEmail)
 
 // GET /api/get-devis-by-enterprise-id/:id
 rm.get("/get-devis-by-enterprise-id/:id", getDevisByEnterpriseId)

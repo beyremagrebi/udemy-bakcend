@@ -41,8 +41,6 @@ const createFacture = async (req, res) => {
         name: enterprise.logoUrl
       }
     )
-
-    console.log(image, ": image hereeeeeeeeee")
       const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
       const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> them
       const allowedTVAs = invoicesConfig.tva.map(({value}) => value); // source: database -> InvoicesConfig -> tva
