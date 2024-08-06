@@ -18,6 +18,6 @@ class SalaryConfigHelper {
       }
     }
   }
-  
+
   module.exports = SalaryConfigHelper;
   

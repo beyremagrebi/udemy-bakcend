@@ -2,10 +2,10 @@ const mongoose = require ("mongoose") ;
 
 const SalaryManagement = require ("../../models/SalaryManagement")
 const SalaryConfigHelper = require ("../ChargeConfig/helper/SalaryConfigHelper")
-
+const Facility = require ("../../models/Facility")
 
 exports.createSalary = async (req,res) => {
-    try {
+    try {  
 
         const data = req.body ; 
           
@@ -30,6 +30,7 @@ exports.createSalary = async (req,res) => {
 
 exports.getAllSalary = async (req,res) => {
     try {
+      
          const {FacilityId} = req.params ; 
 
          if (!FacilityId || !mongoose.Types.ObjectId.isValid(FacilityId)) {
@@ -122,5 +123,34 @@ exports.updateStatus = async (req, res) => {
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: "Failed to update Salary status", error: error.message });
+    }
+  };
+
+
+  exports.getSalaries = async (req, res) => {
+    const facilityId = req.params.facilityId;
+    const role = req.query.role;
+                            
+    try {
+        const facility = await Facility.findById(facilityId).populate(
+        "users"
+      );
+      if (!facility) {
+        return res.status(404).json({ message: "Facility not found" });
+      }
+      console.log(facility) ;
+      const data = facility.users.filter((user) => {
+        if (!user.role) {
+          return false;
+        }
+        return user.role === role;
+      });
+  
+      res.status(200).json(data);
+
+    } catch (error) {
+      res
+        .status(500)
+        .json({ message: "Internal server error", error: error.message });
     }
   };
