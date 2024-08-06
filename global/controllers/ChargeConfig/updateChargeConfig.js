@@ -85,7 +85,7 @@ exports.getAllChargeConfigs = async (req, res) => {
       }
   
       const deletedChargeConfig = await ChargeConfig.findByIdAndDelete(chargeConfigId);
-  
+      
       if (!deletedChargeConfig) {
         return res.status(404).send({ message: "ChargeConfig not found" });
       }
