@@ -199,7 +199,7 @@ module.exports = {
       // Update module name
       _module.name = req.body.name;
       _module.code = req.body.code;
-
+      _module.credit = req.body.credit
       // Update associated parcour
       if (req.body.parcour && req.body.parcour !== _module.parcour) {
         const oldParcour = await Parcours.findById(_module.parcour);
