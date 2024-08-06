@@ -150,6 +150,16 @@ module.exports = {
         }
     },
 
+    async getByInstructor(req, res) {
+        const { instructorId } = req.params
+        try {
+            const subjects = await Subject.find({ instructors: instructorId }).populate("instructors")
+            res.status(200).json(subjects)
+        } catch (error) {
+            res.status(500).json({ message: "Internal server error" })
+        }
+    },
+
     async  getAllSubjectsPagination(req, res) {
         const { scholarityConfigId } = req.params;
         const { page, limit } = req.pagination; // Destructure page and limit from req.pagination

@@ -79,9 +79,7 @@ exports.getAllExpenses = async (req, res) => {
     
       const expenses = await Expense.find({ facilityId : FacilityId});
   
-      if (!expenses) {
-        return res.status(404).send({ message: "No expenses found for this facility" });
-      }
+   
   
       res.status(200).send(expenses);
     } catch (error) {

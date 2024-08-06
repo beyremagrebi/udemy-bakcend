@@ -1,28 +1,34 @@
 const mongoose = require("mongoose");
 
 const salaryManagementSchema = new mongoose.Schema({
-  teacherType: {
+  type: {
     type: String,
     enum: ["Permanent", "Vocataire"],
-    required: true,
   },
-  Type: {
+  name: {
     type: String,
-    enum: ["Variable", "Fixed"],
     required: true,
   },
   hireDate: {
     type: String,
     required: true,
   },
-  Salary: {
+  salary: {
     type: Number,
     required: true,
   },
-  teacherName: {
-    type: String,
-    required: true,
+  FraisSceance : {
+    type : Number ,
   },
+
+  FraisAbsence : {
+    type: Number,
+  },
+  DateActivation  : {
+    type: Number,
+  },
+
+ 
   status: {
     type: String,
     enum: ["Neutre", "En cours", "Refuser"],
@@ -30,9 +36,12 @@ const salaryManagementSchema = new mongoose.Schema({
     default: "Neutre"
     
   },
+  facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' },
+
+  
 
 }, { timestamps: true });
 
-const SalaryManagement = mongoose.model("SalaryManagement", salaryManagementSchema);
+const SalaryManagement = mongoose.model("salaryManagement", salaryManagementSchema);
 
 module.exports = SalaryManagement;

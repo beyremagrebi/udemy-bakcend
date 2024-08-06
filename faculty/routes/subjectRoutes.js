@@ -7,6 +7,7 @@ const {
   deleteSubject,
   getAllSubjects,
   getOneSubject,
+  getByInstructor,
   getSubjectTypesByInstructor,
   getSubjectTypesByClassAndInstructor,
   getSubjectTypesByClass,
@@ -16,6 +17,7 @@ const {
 
 rm.post("/create-subject", addSubject)
 rm.get("/all-subjects/:scholarityConfigId", getAllSubjects)
+rm.get("/subject-by-Instructor/:instructorId", getByInstructor)
 rm.get("/one-subject/:id", getOneSubject)
 rm.patch("/update-subject/:id", updateSubject)
 rm.delete("/delete-subject/:id", deleteSubject)
