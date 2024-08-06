@@ -3,7 +3,7 @@ const mongoose = require ("mongoose") ;
 const SalaryManagement = require ("../../models/SalaryManagement")
 const SalaryConfigHelper = require ("../ChargeConfig/helper/SalaryConfigHelper")
 const Facility = require ("../../models/Facility")
-
+const User = require ("../../models/User")
 exports.createSalary = async (req,res) => {
     try {  
 
@@ -152,5 +152,76 @@ exports.updateStatus = async (req, res) => {
       res
         .status(500)
         .json({ message: "Internal server error", error: error.message });
+    }
+  };
+
+  exports.getUsers = async (req, res) => {
+    try {
+      if (!mongoose.Types.ObjectId.isValid(req.user._id)) {
+        return res.status(400).send({
+          message: "Id invalide",
+        });
+      }
+  
+      const {FacilityId} = req.params;
+      const user = await User.findById(req.user._id);
+      if (!user || !user.role) {
+        return res.status(404).json({
+          message: "Utilisateur non trouvé ou rôle non défini",
+        });
+      }
+  
+      let userIds = [];
+      if (user.role === "company-admin") {
+        const companyAdminInfo = await User.findById(req.user._id).populate({
+          path: "ownedFacilities",
+          select: "users",
+        });
+  
+        companyAdminInfo.ownedFacilities.forEach((facility) => {
+          if (facility._id.toString() === FacilityId) {
+            userIds = facility.users;
+          }
+        });
+        console.log()
+        console.log("userIds",userIds)
+      } else if (user.role === "utilisateur") {
+        const utilisateurInfo = await User.findById(req.user._id).populate({
+          path: "facility",
+          select: "users",
+        });
+        userIds = utilisateurInfo.facility.users;
+      } else {
+        return res.status(403).json({
+          message: "Accès non autorisé pour ce rôle",
+        });
+      }
+  
+      const collaborateurs = await User.find({
+        _id: { $in: userIds },
+        role: "utilisateur",
+      }).select("firstName lastName");
+  
+      const enseignants = await User.find({
+        _id: { $in: userIds },
+        role: "instructor",
+      }).select("firstName lastName");
+  
+      const ListeCollaborateurs = collaborateurs.map(
+        (user) => `${user.firstName} ${user.lastName}`
+      );
+      console.log("ListeCollaborateurs", ListeCollaborateurs) ;
+      const ListEnseignant = enseignants.map(
+        (user) => `${user.firstName} ${user.lastName}`
+      );
+      const Liste = [...ListeCollaborateurs, ...ListEnseignant];
+  
+      res.status(200).send({
+        Listes: Liste,
+        ListeCollaborateurs: ListeCollaborateurs,
+        ListEnseignant: ListEnseignant,
+      });
+    } catch (error) {
+      res.status(500).send(error);
     }
   };
