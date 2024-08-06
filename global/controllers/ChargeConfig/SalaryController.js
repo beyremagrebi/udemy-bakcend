@@ -17,14 +17,16 @@ exports.createSalary = async (req,res) => {
         }
        const salaryManagement = new SalaryManagement(data) ;
        const newSalaryManagement = await salaryManagement.save() ; 
-       res.statut(400).send(newSalaryManagement) ;
+       res.status(200).send(newSalaryManagement) ;
     } catch (error) {
         console.error(error) ;
-        res.statut(500).json({message : "failed to create a Salary",error : error.message})
+        res.status(500).json({message : "failed to create a Salary",error : error.message})
 
 
     }
 };
+
+
 
 exports.getAllSalary = async (req,res) => {
     try {
@@ -54,7 +56,7 @@ exports.updateSalary = async (req,res) => {
          if (!updatedSalary) {
             return res.status(404).send({ message: "Salary not found" });
           }
-          return res.status(404).send(updatedSalary) ;
+        res.status(200).send(updatedSalary) ;
 
     }catch (error) {
         console.error(error) ; 
@@ -66,7 +68,7 @@ exports.getSalaryById = async (req,res) => {
     const {id} = req.params ; 
     try {
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.statut(400).send({message : "Invalid Salary ID"});
+            return res.status(400).send({message : "Invalid Salary ID"});
         }
         const salaryManagement = await SalaryManagement.findById(id) ;
          res.status(200).send(salaryManagement) 

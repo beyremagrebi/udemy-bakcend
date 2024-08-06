@@ -3,12 +3,12 @@ class SalaryConfigHelper {
       this.data = data;
       this.res = res;
       this.validations = {
-        teacherType: "Teacher  Type is required.",
         type: "Type is required.",
+        name: "Name is required.",
         hireDate: "hire Date is required.",
-        Salary: "The Salary cannot be negative. Please enter a valid Salary.",
-        teacherName: "The amount cannot be negative. Please enter a valid amount.",
+        salary: "The Salary cannot be negative. Please enter a valid Salary.",
       };
+
     }
       validate() {
       for (const [key, message] of Object.entries(this.validations)) {
