@@ -14,6 +14,7 @@ const Facility = require('../../models/Facility.js');
 const ScholarityConfigModels = require('../../models/ScholarityConfig.js');
 const Devis = require('../invoices/Devis.js');
 const {createChangePasswordLink} = require('../../controllers/user/userHelper.js');
+const { generateUniqueNumber } = require("../user/userHelper")
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 
@@ -81,7 +82,8 @@ module.exports = async (req, res) => {
             imageUrl: files && files['companyAdmin.image'] && files['companyAdmin.image'][0].filename,
             password: "",
             role: "company-admin",
-            files: files && files['companyAdmin.files'] && files['companyAdmin.files'].map(file => file.filename)
+            files: files && files['companyAdmin.files'] && files['companyAdmin.files'].map(file => file.filename),
+            uniqueNumber: await generateUniqueNumber(),
         });
         await enterpriseAdmin.save();
 
@@ -317,7 +319,7 @@ module.exports = async (req, res) => {
         deleteFiles(filesPaths);
         // delete the enterprise files folder in files...
         fs.rm(path.join(process.env.UPLOADS_FOLDER, `enterprise-${newEnterprise._id}`), {recursive: true}, (err) => {
-            if (err) throw err;
+          if (err) console.log(err)
         });
 
         if (newEnterprise !== undefined) await newEnterprise.deleteOne();

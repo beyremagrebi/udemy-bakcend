@@ -8,26 +8,12 @@ const { v4: uuidv4 } = require("uuid");
 const { deleteFiles } = require("../../../utils/fileUtils");
 const Facility = require("../../models/Facility");
 const Licence = require("../../models/Licence");
-const { checkForTheRemainingUsers, createChangePasswordLink } = require("./userHelper");
+const { checkForTheRemainingUsers, createChangePasswordLink, generateUniqueNumber } = require("./userHelper");
 const fs = require('fs');
 const xlsx = require('xlsx');
 const Parcours = require("../../../faculty/models/Parcours");
 const bwipjs = require('bwip-js');
 
-
-// Function to generate a unique 9-digit number
-async function generateUniqueNumber() {
-  let uniqueNumber;
-  let isUnique = false;
-  while (!isUnique) {
-    uniqueNumber = Math.floor(100000000 + Math.random() * 900000000); // Generate 9-digit number
-    const existingUser = await User.findOne({ uniqueNumber });
-    if (!existingUser) {
-      isUnique = true;
-    }
-  }
-  return uniqueNumber;
-}
 //-----------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 /**
  * Adds a new responsable user to the system.
