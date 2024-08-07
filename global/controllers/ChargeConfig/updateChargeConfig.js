@@ -1,12 +1,9 @@
 const ChargeConfig = require("../../models/ChargeConfig");
-const Facility = require("../../models/Facility");
+const { Types } = require("mongoose")
 
 exports.createChargeConfig = async (req, res) => {
   try {
     const data = req.body;
-
-   
- 
 
     const chargeConfig = new ChargeConfig(data);
 
@@ -39,7 +36,7 @@ exports.getAllChargeConfigs = async (req, res) => {
     const { chargeConfigId } = req.params;
   
     try {
-      if (!mongoose.Types.ObjectId.isValid(chargeConfigId)) {
+      if (!Types.ObjectId.isValid(chargeConfigId)) {
         return res.status(400).send({ message: "Invalid ChargeConfig ID" });
       }
   
@@ -60,7 +57,7 @@ exports.getAllChargeConfigs = async (req, res) => {
     const data = req.body;
   
     try {
-      if (!mongoose.Types.ObjectId.isValid(chargeConfigId)) {
+      if (!Types.ObjectId.isValid(chargeConfigId)) {
         return res.status(400).send({ message: "Invalid ChargeConfig ID" });
       }
   
@@ -80,7 +77,7 @@ exports.getAllChargeConfigs = async (req, res) => {
     const { chargeConfigId } = req.params;
   
     try {
-      if (!mongoose.Types.ObjectId.isValid(chargeConfigId)) {
+      if (!Types.ObjectId.isValid(chargeConfigId)) {
         return res.status(400).send({ message: "Invalid ChargeConfig ID" });
       }
   

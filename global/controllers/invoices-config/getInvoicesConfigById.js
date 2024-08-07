@@ -4,19 +4,8 @@ const Enterprise = require('../../models/Enterprise');
 
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-invoices-config?invoicesConfigId=<value>&enterpriseId=<value>
-const getInvoicesConfigById = async (req, res, next) => {
-
+const getInvoicesConfigById = async (req, res) => {
   const { invoicesConfigId, enterpriseId } = req.query;
-
-  // if our user has one of this roles he need to a member of the same enterprise otherwise if he is a super-admin or a commercial he have permission to access without any check
-  const AUTHORIZED_ROLES = new Set([
-    "company-admin",
-    "admin",
-    "editor",
-    "instructor",
-    "student",
-    "responsable",
-  ]);
 
   try {
     
@@ -48,7 +37,7 @@ const getInvoicesConfigById = async (req, res, next) => {
       if (enterprise) {
         invoicesConfig = enterprise.invoicesConfigId;
         invoicesConfig._doc.theme.logoUrl = enterprise.logoUrl;
-      };
+      }
     }
 
 

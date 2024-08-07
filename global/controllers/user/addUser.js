@@ -1,12 +1,10 @@
 const path = require("path");
 const nodemailer = require("nodemailer");
 const User = require("../../models/User");
-const Subject = require("../../models/Subject");
 const { cacheHas, cacheUpdate } = require("../cacheController");
 const { userValidatorDefinedValues } = require("../../../utils/inputValidators");
 const generatePasswordHashed = require("../../../utils/generatePassword");
 const { v4: uuidv4 } = require("uuid");
-const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../../utils/fileUtils");
 const Facility = require("../../models/Facility");
 const Licence = require("../../models/Licence");
@@ -431,7 +429,7 @@ exports.addOneUser = async (req, res) => {
         });
     }
 
-    const { hashedPassword, plainPassword } = await generatePasswordHashed(
+    const { plainPassword } = await generatePasswordHashed(
       8,
       50
     );
@@ -1026,7 +1024,7 @@ exports.createUsersFromExcel = async (req, res) => {
     }
 
     for (const userData of usersData) {
-      let { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city } = userData;
+      let { firstName, lastName, email, cin, gender, phoneNumber } = userData;
 
       // Validate required fields
       if (!firstName || !lastName || !email || !cin || !gender || !phoneNumber) {

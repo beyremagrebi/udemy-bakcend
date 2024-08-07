@@ -13,7 +13,6 @@ const {emailRegEx, userNameRegEx} = require("../../../utils/regular-expressions.
 const Facility = require('../../models/Facility.js');
 const ScholarityConfigModels = require('../../models/ScholarityConfig.js');
 const Devis = require('../invoices/Devis.js');
-const {sendEmail} = require('../../../utils/email-sender.js');
 const {createChangePasswordLink} = require('../../controllers/user/userHelper.js');
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise

@@ -1,6 +1,6 @@
 const Enterprise = require("../../models/Enterprise");
 const User = require("../../models/User");
-const { sendEmail, sendMailToGolangServer } = require("../../../utils/email-sender");
+const { sendMailToGolangServer } = require("../../../utils/email-sender");
 const jwt = require("jsonwebtoken");
 
 /**

@@ -4,7 +4,6 @@ const PDFDocument = require('pdfkit-table'); // https://www.npmjs.com/package/pd
 const FactureModel = require('../../models/Facture');
 const Inscription = require('../../models/Inscription');
 const Invoice = require('./Invoice');
-const { type } = require('os');
 
 class Facture extends Invoice {
 
@@ -234,7 +233,7 @@ class Facture extends Invoice {
   }
 
   setFont(fontsPaths) {
-    if (!fontsPaths.hasOwnProperty(this.theme.font)) {
+    if (!Object.prototype.hasOwnProperty.call(fontsPaths, this.theme.font)) {
       throw new Error('Invalid font name ' + this.theme.font);
     }
     this.doc.fillColor(this.theme.color).font(fontsPaths[this.theme.font]);

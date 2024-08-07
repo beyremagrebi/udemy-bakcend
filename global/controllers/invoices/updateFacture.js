@@ -10,10 +10,8 @@ const Enterprise = require('../../models/Enterprise');
 const updateFacture = async (req, res) => {
   console.log(req.body) ;
   const isInscription = (req.query.type === 'insc') || (req.query.type === 'pre-insc');
-  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes, tds, stampDuty, quantite_type } = req.body;
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
-  let numeration;
 
   console.log(req.query.type, ": req.query.type")
 

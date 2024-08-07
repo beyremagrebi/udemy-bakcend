@@ -272,7 +272,6 @@ exports.createLesson = async (req, res) => {
 
   exports.deleteFilesOfLesson = async (req, res) => {
     const { id } = req.params
-    const user = req.user
     const { filesToDelete } = req.query
 
     console.log(filesToDelete)

@@ -1,5 +1,4 @@
 const {Schema, model, Types} = require("mongoose");
-const {DayEnum} = require("./DayEnum");
 
 const schema = new Schema({
     class: {type: Types.ObjectId, ref: "ClasseFaculty"},

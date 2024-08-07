@@ -2,7 +2,7 @@ const path = require('path');
 const mongoose = require('mongoose');
 const DevisModel = require('../../models/Devis');
 
-const getDevisById = async (req, res, next) => {
+const getDevisById = async (req, res) => {
   try {
     const id = req.params.id;
     const resType = req.query.resType === 'pdf' ? 'pdf' : 'json';
@@ -30,7 +30,7 @@ const getDevisById = async (req, res, next) => {
 };
 
 
-const getDevisByEnterpriseId = async (req, res, next) => {
+const getDevisByEnterpriseId = async (req, res) => {
   try {
     const id = req.params.id;
 
@@ -48,7 +48,7 @@ const getDevisByEnterpriseId = async (req, res, next) => {
   }
 };
 
-const getDevisByRecipientEmail = async (req, res, next) => {
+const getDevisByRecipientEmail = async (req, res) => {
   try {
     const email = req.query.email;
 
