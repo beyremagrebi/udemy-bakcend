@@ -27,7 +27,7 @@ module.exports = {
       }
 
       // Check if the subject name already exists
-      const existingSubject = await Subject.findOne({ name });
+      const existingSubject = await Subject.findOne({ name,scholarityConfigId });
       if (existingSubject) {
         return res.status(400).json({ message: `Le nom de la matière "${name}" existe déjà, merci de saisir un autre nom !` });
       }
