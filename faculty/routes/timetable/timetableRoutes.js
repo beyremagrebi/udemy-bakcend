@@ -1,4 +1,4 @@
-const RouteManager = require("../../../utils/routeManager")
+const RouteManager = require("../../../utils/RouteManager")
 const rm = new RouteManager()
 
 const controller = require("../../controllers/timetable/timetableController")
