@@ -1,6 +1,6 @@
 const Enterprise = require("../../models/Enterprise");
 const User = require("../../models/User");
-const { sendEmail, sendMailToGolangServer } = require("../../../utils/email-sender");
+const { sendMailToGolangServer } = require("../../../utils/email-sender");
 const jwt = require("jsonwebtoken");
 
 /**
@@ -9,9 +9,9 @@ const jwt = require("jsonwebtoken");
  * Creates a password reset link and emails it to the user.
  * Looks up the user by ID, generates a JWT token with the user's ID and email,
  * constructs a URL with the token, and sends an email containing the link.
- * 
+ *
  * The link directs the user to a front-end password reset page.
- * 
+ *
  * Throws errors if the user is not found or if sending the email fails.
  */
 exports.createChangePasswordLink = async (userId) => {
@@ -39,8 +39,8 @@ exports.createChangePasswordLink = async (userId) => {
 };
 /**
  * @author Med Aziz Guennichi
- * Generates a JWT token for activating a user account. 
- * Signs a token with the user's email and ID, 
+ * Generates a JWT token for activating a user account.
+ * Signs a token with the user's email and ID,
  * using the JWT_ACCESS_KEY secret.
  * Sets the token to expire in 24 hours.
 */
@@ -65,4 +65,17 @@ exports.checkForTheRemainingUsers = async (enterpriseId) => {
   } catch (error) {
     throw new Error(error);
   }
+}
+
+exports.generateUniqueNumber = async () => {
+  let uniqueNumber
+  let isUnique = false
+  while (!isUnique) {
+    uniqueNumber = Math.floor(100000000 + Math.random() * 900000000) // Generate 9-digit number
+    const existingUser = await User.findOne({ uniqueNumber })
+    if (!existingUser) {
+      isUnique = true
+    }
+  }
+  return uniqueNumber
 }

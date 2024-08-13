@@ -1,35 +1,19 @@
 const path = require("path");
 const nodemailer = require("nodemailer");
 const User = require("../../models/User");
-const Subject = require("../../models/Subject");
 const { cacheHas, cacheUpdate } = require("../cacheController");
 const { userValidatorDefinedValues } = require("../../../utils/inputValidators");
 const generatePasswordHashed = require("../../../utils/generatePassword");
 const { v4: uuidv4 } = require("uuid");
-const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../../utils/fileUtils");
 const Facility = require("../../models/Facility");
 const Licence = require("../../models/Licence");
-const { checkForTheRemainingUsers, createChangePasswordLink } = require("./userHelper");
+const { checkForTheRemainingUsers, createChangePasswordLink, generateUniqueNumber } = require("./userHelper");
 const fs = require('fs');
 const xlsx = require('xlsx');
 const Parcours = require("../../../faculty/models/Parcours");
 const bwipjs = require('bwip-js');
 
-
-// Function to generate a unique 9-digit number
-async function generateUniqueNumber() {
-  let uniqueNumber;
-  let isUnique = false;
-  while (!isUnique) {
-    uniqueNumber = Math.floor(100000000 + Math.random() * 900000000); // Generate 9-digit number
-    const existingUser = await User.findOne({ uniqueNumber });
-    if (!existingUser) {
-      isUnique = true;
-    }
-  }
-  return uniqueNumber;
-}
 //-----------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 /**
  * Adds a new responsable user to the system.
@@ -431,7 +415,7 @@ exports.addOneUser = async (req, res) => {
         });
     }
 
-    const { hashedPassword, plainPassword } = await generatePasswordHashed(
+    const { plainPassword } = await generatePasswordHashed(
       8,
       50
     );
@@ -1026,7 +1010,7 @@ exports.createUsersFromExcel = async (req, res) => {
     }
 
     for (const userData of usersData) {
-      let { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city } = userData;
+      let { firstName, lastName, email, cin, gender, phoneNumber } = userData;
 
       // Validate required fields
       if (!firstName || !lastName || !email || !cin || !gender || !phoneNumber) {

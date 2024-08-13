@@ -76,7 +76,7 @@ const updateSupport = async (req, res) => {
         const support = await Support.findByIdAndUpdate(req.params.id, newData, { new: true });
        
         if (!support) {
-            return res.status(404).send({ message: "Support not found" })} ; 
+            return res.status(404).send({ message: "Support not found" })}
 
         res.status(200).json(support);
     } catch (err) {

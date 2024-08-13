@@ -86,7 +86,7 @@ const createFacture = async (req, res) => {
     }
     // Log the facture instance before saving
     const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ?  "000000000000000000000000" : enterpriseId}`, 'invoices', `${numeration}.pdf`);
-    const facturePdfPath = await facture.generatePDF(filePath, {isInsc: isInscription, type: req.query.type});
+    await facture.generatePDF(filePath, {isInsc: isInscription, type: req.query.type});
    const result = await facture.saveInDB(enterpriseId, req.user._id, {isInsc: isInscription, type: req.query.type});
     if (isInscription) invoicesConfig.numbering.inscriptionCounter += 1;
     else invoicesConfig.numbering.factureCounter += 1;

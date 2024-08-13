@@ -4,7 +4,6 @@ const { CenterFormationConfig } = require('../../global/models/ScholarityConfig.
 const Classe = require("../models/Classe.js");
 const xlsx = require('xlsx');
 const { comparerSansEspacesEtCases } = require("../../utils/nameCheck.js");
-;
 
 module.exports = {
   async createSubject(req, res) {

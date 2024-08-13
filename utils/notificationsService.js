@@ -9,7 +9,7 @@ const sendNotificationToUser = async(
     userImage
 ) => {
     try {
-        const resp = await axios.post(
+        await axios.post(
             "https://fcm.googleapis.com/fcm/send", {
                 notification: {
                     //random notification id

@@ -96,17 +96,6 @@ const userSchema = new Schema(
     cnssNumber: { type: String, maxlength: 30 },
     firstLogin: { type: Number, required: true, default: 0 },
     rib: { type: String, maxlength: 30 },
-    posts: [],
-    likes: [],
-    comments: [{ type: mongoose.Types.ObjectId, ref: "Comment" }],
-    invitations: [
-      {
-        sender: { type: mongoose.Types.ObjectId, ref: "User" },
-        receiver: { type: mongoose.Types.ObjectId, ref: "User" },
-        status: { type: String, enum: ["pending", "accepted", "rejected"] },
-      },
-    ],
-    friends: [{ type: mongoose.Types.ObjectId, ref: "User" }],
     classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseCenter" }], // in case that our user is an instructor he needs an array of the classes that he teach them...
     classe: { type: mongoose.Types.ObjectId, ref: "ClasseFaculty" }, // in case the user role is a student he need to belong to a class
     subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectType" }],

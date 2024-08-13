@@ -1,8 +1,5 @@
 const fs = require("fs")
 const path = require("path")
-const Enterprise = require("../models/Enterprise")
-const LessonTC = require("../../training-center/models/Lesson")
-const LessonFaculty = require("../../faculty/models/Lesson")
 const FileManager = require("../../utils/fileManager")
 
 /**

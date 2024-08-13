@@ -2,8 +2,9 @@ const mongoose = require("mongoose");
 
 const schema = new mongoose.Schema(
     {
-        version: { type: Number },
-        date: { type: Date },
+        major: { type: Number },
+        minor: { type: Number },
+        patch: { type: Number },
         changelog: { type: String },
     },
     { timestamps: true }

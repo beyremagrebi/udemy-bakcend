@@ -100,7 +100,7 @@ module.exports = {
     const { scholarityConfigId } = req.params;
     try {
       // Retrieve all salles with the specified facility ID
-      const salles = await Salle.find({ scholarityConfigId }).populate("bloc").populate("typeSalle");;
+      const salles = await Salle.find({ scholarityConfigId }).populate("bloc").populate("typeSalle");
 
       // Return the salles as a JSON response with a status code of 200
       res.status(200).json(salles);

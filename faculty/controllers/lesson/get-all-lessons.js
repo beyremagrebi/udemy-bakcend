@@ -1,4 +1,3 @@
-const mongoose = require("mongoose");
 const Lesson = require("../../models/Lesson.js");
 
 exports.getAllLessons = async (req, res) => {

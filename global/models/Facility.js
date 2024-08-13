@@ -38,7 +38,6 @@ const facilitySchema = new mongoose.Schema({
   enterpriseAdmin: { type: mongoose.Types.ObjectId, ref: "User" }, // refrence to the company-admin id
   serialNumber:{type: String,required: true,unique: true,minlength: 5,maxlength: 20},
   users: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  posts: [],
   addedBy: { type: mongoose.Types.ObjectId, ref: "User" }, // the id of the `commercial` that add this enterprise
   files: [{ type: String }],
   //---------------------------------------------------------------Start Resource Management

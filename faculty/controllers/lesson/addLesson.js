@@ -1,28 +1,6 @@
 const Lesson = require("../../models/Lesson.js");
 const {deleteFile} = require("../../../utils/fileUtils");
 
-//----------------------------------------------------POST /api/lesson/create-lesson
-/**
- * Adds new lesson.
- * @author fardi kamel
- * @param {Object} req - The request object.
- * @param {Object} res - The response object.
- */
-
-//
-function getMaterialTypeValue(studyMaterialType) {
-    switch (studyMaterialType) {
-        case 'StudyMaterialType.file':
-            return 1;
-        case 'StudyMaterialType.youtubeVideo':
-            return 2;
-        case 'StudyMaterialType.uploadedVideoUrl':
-            return 3;
-        default:
-            throw new Error('Invalid studyMaterialType');
-    }
-}
-
 exports.addLesson = async (req, res) => {
     try {
         const {title, description, studyMaterials, subjectId, meetCode} = req.body;

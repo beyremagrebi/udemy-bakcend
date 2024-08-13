@@ -1,7 +1,2 @@
-const AvailabilityEnum = [
-  "morning",
-  "afternoon",
-  null,
-]
-
-module.exports = AvailabilityEnum
+exports.MORNING = "morning"
+exports.AFTERNOON = "afternoon"
