@@ -21,3 +21,4 @@ files
 
 # Logging
 requests.log
+.DS_Store
