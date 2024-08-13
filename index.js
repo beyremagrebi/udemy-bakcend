@@ -1,12 +1,10 @@
 require("dotenv").config()
-const swaggerUi = require("swagger-ui-express")
 
 const express = require("express")
 const morgan = require("morgan")
 
 const routers = require("./routers")
 const mongoose = require("mongoose")
-const swaggerDocument = require("./swagger.json")
 const app = express()
 
 // Start the cron jobs
@@ -46,30 +44,17 @@ app.use("/common-currency", (req, res) => {
 app.use(routers.enterpriseRouter)
 app.use(routers.authRouter)
 app.use(routers.userRouter)
-app.use(routers.salleRouter)
-app.use(routers.derparmentRouter)
-app.use(routers.postRouter)
-app.use(routers.classeRouter)
-app.use(routers.subjectRouter)
 app.use(routers.chatRouter)
 app.use(routers.messageRouter)
-app.use(routers.specialityRouter)
-app.use(routers.levelRouter)
-app.use(routers.moduleRouter)
 app.use(routers.validatorRouter)
 app.use(routers.devisRouter)
 app.use(routers.invoicesConfigRouter)
 app.use(routers.invoicesRouter)
 app.use(routers.notifRouter)
 app.use(routers.facilityRouter)
-app.use(routers.domaineRouter)
-app.use(routers.semesterRouter)
 app.use(routers.licenceRouter)
-app.use(routers.planRouter)
-app.use(routers.periodRouter)
 app.use(routers.meetRouter)
 app.use(routers.scholarityConfigRouter)
-app.use(routers.studyMaterialRouter)
 app.use(routers.demandeDocumentRouter)
 app.use(routers.demandeEventRouter)
 app.use(routers.KpiCompanyRouter)
@@ -126,9 +111,6 @@ app.use("/training-company", routers.attendanceTrainingCenterRouter)
 app.use("/training-company", routers.quizTrainingCenterRouter)
 app.use("/training-company", routers.resultTrainingCenterRouter)
 app.use("/training-company/timetables", routers.timetableTrainingCenterRouter)
-
-//----------------- SWAGGER API DOCUMENTATION -----------------//
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument))
 
 const PORT = process.env.PORT
 

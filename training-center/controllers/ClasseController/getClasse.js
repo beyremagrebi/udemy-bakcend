@@ -53,7 +53,7 @@ module.exports = {
     },
     async  getStudentsByClasse(req, res) {
       const { id } = req.params; // Extracting class ID from request parameters
-      const user = req.user; // Extracting the user from the request object
+
       try {
           // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
           // Finding the class by its ID

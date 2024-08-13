@@ -73,11 +73,10 @@ while(!init());
  *
  * @param {*} req
  * @param {*} res
- * @param {*} next
  * this controller has a list of predefined types of validation
  * the validation process depend of the way we want our data be organized...
  */
-const inputValidation = async (req, res, next) => {
+const inputValidation = async (req, res) => {
   const { type, payload } = req.body;
 
   // guard
@@ -99,7 +98,6 @@ const inputValidation = async (req, res, next) => {
           });
       }
       return res.status(200).json({ message: "validation success" });
-      break;
     }
 
     case "USER_VALIDATION": {
@@ -111,7 +109,6 @@ const inputValidation = async (req, res, next) => {
         });
       }
       return res.status(200).json({ message: "validation success" });
-      break;
     }
 
     case "SUBJECT_CODE_VALIDATION": {
@@ -123,14 +120,12 @@ const inputValidation = async (req, res, next) => {
         });
       }
       return res.status(200).json({ message: "validation success" });
-      break;
     }
 
     default: {
       return res
         .status(400)
         .json({ message: `undefined validation type: ${type}` });
-      break;
     }
   }
 };
@@ -180,7 +175,6 @@ const cacheUpdate = async (type, payloads) => {
 
     default: {
       throw new Error(`undefined operation type: ${type}`);
-      break;
     }
   }
   const endLine = "-".repeat(20) + "cache-new-state" + "-".repeat(20);

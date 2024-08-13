@@ -1,10 +1,9 @@
-const mongoose = require("mongoose");
 const Lesson = require("../../models/Lesson.js");
 
 exports.updateLesson = async (req, res) => {
     try {
         const { lessonId } = req.params;
-        const { title, description, studyMaterials, topicsCount, subjectId, meetCode } = req.body;
+        const { title, description, subjectId, meetCode } = req.body;
         const support = [];
         if (req.files) {
             for (const file of req.files) {

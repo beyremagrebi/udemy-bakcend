@@ -3,10 +3,6 @@ const { UniversityScholarityConfig } = require('../../global/models/ScholarityCo
 const Formation = require('../models/Formation.js');
 const LevelAndFiliere = require('../models/Niveau.js');
 const SousPeriode = require('../models/SousPeriode.js');
-const { Types } = require('mongoose');
-
-
-
 
 module.exports = {
   async GenerateLevels(req, res) {

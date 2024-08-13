@@ -182,7 +182,7 @@ exports.getDemandesDocByUserIdAdminOuEditor = async (req, res) => {
           return null; // Return null for non-student users
         }
       })
-      .catch((err) => {
+      .catch(() => {
         return null;
       });
   });

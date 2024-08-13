@@ -6,23 +6,6 @@ const {
   changeStatusUser,
   updateUser,
   updateUserPassword,
-  acceptInvitation,
-  addCommentToUser,
-  addLike,
-  addPost,
-  addPostInFacility,
-  deleteComment,
-  deleteLike,
-  deletePostInUser,
-  getAllInvitationbyReceiver,
-  getAllIvitation,
-  getInvitationBySender,
-  getInvitationsByReceiver,
-  getUserFriends,
-  rejectInvitation,
-  removeFriend,
-  sendInvitation,
-  storeFCMToken,
   addOneUser,
   addResponsable,
   addStudentInSpeceficResponsable,
@@ -131,29 +114,6 @@ rm.put("/password/:id", updateUserPassword)
 rm.delete("/facilities/:facilityId/users/:userId", deleteUser) //changed
 
 rm.delete("/user/:userId", deletCommercial)
-
-//------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-ROUTES
-rm.post("/send-invitaion", sendInvitation)
-rm.post("/accept-invitation", acceptInvitation)
-rm.post("/reject-invitation", rejectInvitation)
-rm.get("/invitation/sender/:id", getAllIvitation) // id the sender && to show your all the invitation you send it
-rm.get("/invitation/receiver/:id", getInvitationsByReceiver)
-rm.post("/friends/remove", removeFriend)
-//------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-ROUTES
-
-rm.post("/fcm/store-token", storeFCMToken)
-//--------------------------------------------Social media routes
-rm.patch("/add-post/:userId", addPost)
-rm.patch("/delete-post/:postId", deletePostInUser)
-rm.patch("/add-like/:userId", addLike)
-rm.patch("/delete-like/:postId", deleteLike)
-rm.patch("/add-comment/:userId", addCommentToUser)
-rm.patch("/delete-comment/:commentId", deleteComment)
-rm.patch("/add-post-facility/:facilityId", addPostInFacility)
-// Assuming you are using Express.js
-rm.get("/sender-invitations/:senderId", getInvitationBySender)
-rm.get("/receiver-invitations/:receiverId", getAllInvitationbyReceiver)
-rm.get("/get-friends/:userId", getUserFriends)
 
 rm.get("/get-user-commercial", getUsersByRole)
 // ----------------------------------------------------------------------------------------------------Student routes

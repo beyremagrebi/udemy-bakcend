@@ -4,8 +4,6 @@ const path = require('path');
 const Invoice = require('./Invoice');
 const PDFDocument = require('pdfkit-table'); // https://www.npmjs.com/package/pdfkit-table
 const DevisModel = require('../../models/Devis');
-const { sendEmail } = require('../../../utils/email-sender');
-
 
 class Devis extends Invoice {
   
@@ -47,7 +45,7 @@ class Devis extends Invoice {
     const showReducCol = !!this.purshes.find((purshe) => purshe.discount > 0); // show column of reduction
 
     // set the font
-    if (!fontsPaths.hasOwnProperty(this.theme.font)) {
+    if (!Object.prototype.hasOwnProperty.call(fontsPaths, this.theme.font)) {
       throw new Error('Invalid font name ' + this.theme.font);
     }
   

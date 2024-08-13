@@ -12,7 +12,7 @@ const Chat = require("../models/Chat");
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.getAllMessages = async (req, res, next) => {
+exports.getAllMessages = async (req, res) => {
   try {
     //get the last message
     const lastMessage = await Message.findOne({
@@ -85,7 +85,7 @@ exports.getAllMessages = async (req, res, next) => {
  * @throws {Error} - If there's an error while creating the message.
  * @returns {object} - The created message object.
  */
-exports.sendMessage = async (req, res, next) => {
+exports.sendMessage = async (req, res) => {
   const { content, chatId } = req.body;
   // Check if content and chatId are valid.
   if (!content || !chatId) {
