@@ -149,7 +149,8 @@ const login = async (req, res) => {
     if (
       existingUser.role === "company-admin" ||
       existingUser.role === "admin" ||
-      existingUser.role === "editor"
+      existingUser.role === "editor" ||
+      existingUser.role === "utilisateur"
     ) {
       const licenceInfo = await Licence.findOne({
         enterpriseId: existingUser.enterprise,
@@ -220,7 +221,8 @@ const loginDesktopApp = async (req, res) => {
     if (
       existingUser.role === "company-admin" ||
       existingUser.role === "admin" ||
-      existingUser.role === "editor"
+      existingUser.role === "editor" ||
+      existingUser.role === "utilisateur"
     ) {
       const licenceInfo = await Licence.findOne({
         enterpriseId: existingUser.enterprise,
@@ -372,7 +374,8 @@ const refreshAccessToken = (req, res) => {
         if (
           existingUser.role === "company-admin" ||
           existingUser.role === "admin" ||
-          existingUser.role === "editor"
+          existingUser.role === "editor" ||
+          existingUser.role === "utilisateur"
         ) {
           const licence = await Licence.findOne({
             enterpriseId: existingUser.enterprise,
