@@ -100,6 +100,7 @@ app.use("/faculty/sessions", routers.sessionFacultyRouter)
 app.use("/faculty/plannings", routers.planningFacultyRouter)
 app.use("/faculty/lesson", routers.lessonFacultyRouter)
 app.use("/faculty/assignments", routers.assignmentFacultyRouter)
+app.use("/faculty", routers.examTypeRouter);
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 app.use("/training-company", routers.projeCentreFormationTrainingCenterRouter)

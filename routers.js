@@ -58,6 +58,7 @@ exports.sessionFacultyRouter = require("./faculty/routes/timetable/sessionRoutes
 exports.planningFacultyRouter = require("./faculty/routes/timetable/planningRoutes").getRouter()
 exports.lessonFacultyRouter = require("./faculty/routes/lessonRoutes.js").getRouter()
 exports.assignmentFacultyRouter = require("./faculty/routes/assignmentRoutes.js").getRouter()
+exports.examTypeRouter = require("./faculty/routes/examTypeRoutes.js").getRouter();
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 exports.projeCentreFormationTrainingCenterRouter = require("./training-center/routes/GestionDesProjet/ProjeCentreFormationRoutes.js").getRouter()
