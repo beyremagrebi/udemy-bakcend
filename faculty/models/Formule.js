@@ -5,6 +5,7 @@ const formuleSchema = new mongoose.Schema({
   title: { type: String },
   formuleFinal: { type: String },
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
+  subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectFaculty" }],
   formules: [
     {
       examType: { type: mongoose.Types.ObjectId, ref: "ExamTypeFaculty" },

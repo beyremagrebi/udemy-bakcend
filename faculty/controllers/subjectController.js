@@ -8,6 +8,7 @@ const SubjectType = require("../models/SubjectType");
 const _Module = require("../models/_Module");
 const Classe = require('../models/Classe');
 const {comparerSansEspacesEtCases} = require("../../utils/nameCheck");
+const Formule = require("../models/Formule");
 
 /**
  * Module handling operations related to subjects in a university scholarity system.
@@ -32,6 +33,7 @@ module.exports = {
             categorie,
             types,
             module,
+            formuleId
         } = req.body; // Extracting subjects from request body
         try {
             let scholarityConfigId;
@@ -54,6 +56,8 @@ module.exports = {
                 return res.status(400).json({
                     message: `Le code de la matière "${code}" existe dejà, merci de saisir un autre code !`,
                 });
+            const formule = await Formule.findById(formuleId);
+            if(!formule) return res.status(404).json({message:"Formule not found"});
             const _module = await _Module.findById(module);
             if (!_module)
                 return res.status(404).json({message: "Module not found"});
@@ -68,12 +72,14 @@ module.exports = {
                 module: _module._id,
                 icon: req.body.icon,
                 color: req.body.color,
+                formule:formule._id
             });
             _module.subjects.push(newSubject._id);
             _module.credit = _module.credit + credit;
             _module.coefficient = _module.coefficient + coefficient;
             await _module.save(); // Saving module changes
-
+            formule.subjects.push(newSubject._id);
+            await formule.save();
             for (const subejctType of types) {
                 const newSubjectType = new SubjectType({
                     type: subejctType.type,
