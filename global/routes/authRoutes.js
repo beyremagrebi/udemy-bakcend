@@ -11,6 +11,7 @@ const {
   sendSignInVerification,
   setPasswordAndLogin,
   loginDesktopApp,
+  deleteRefreshTokenForUser
 } = require("../controllers/authController.js");
 const {resetPasswordVerification: resetPasswordWithLink} = require("../controllers/user/updateUser.js");
 
@@ -39,5 +40,6 @@ rm.post("/send-sign-in-verification-otp", sendSignInVerification)
 
 rm.post("/set-password-and-login", setPasswordAndLogin)
 rm.put("/create-password/:activation_Token", resetPasswordWithLink)
+rm.delete("/delete-refresh-token", deleteRefreshTokenForUser)
 
 module.exports = rm
