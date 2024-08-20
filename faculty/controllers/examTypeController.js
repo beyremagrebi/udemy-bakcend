@@ -154,17 +154,14 @@ exports.deleteExamType = async(req,res) => {
 //   "FormuleFinal": "equation",
 //   "formule": [
 //       {
-//           "id": 1724073114262,
 //           "type": "examen",
 //           "pourcentage": "20"
 //       },
 //       {
-//           "id": 1724073143596,
 //           "type": "ds1",
 //           "pourcentage": "30"
 //       },
 //       {
-//           "id": 1724073149470,
 //           "type": "ds2",
 //           "pourcentage": "50"
 //       }

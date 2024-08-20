@@ -18,7 +18,7 @@ const UniversityScholarityConfig = ScholarityConfig.discriminator('faculty', new
   niveaux: [{ type: mongoose.Types.ObjectId, ref: 'LevelAndFiliere' }],
   parcours: [{ type: mongoose.Types.ObjectId, ref: 'Parcours' }],
   specialities: [{ type: mongoose.Types.ObjectId, ref: 'specialityFaculty' }],
-  troncs : [{ type: mongoose.Schema.Types.ObjectId, ref: 'troncFaculty' }],
+  troncs: [{ type: mongoose.Schema.Types.ObjectId, ref: 'troncFaculty' }],
   sousPeriodes: [{ type: mongoose.Types.ObjectId, ref: 'SousPeriode' }],
   periodes: [{ type: mongoose.Types.ObjectId, ref: "PeriodFaculty" }],
   modules: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
@@ -27,21 +27,21 @@ const UniversityScholarityConfig = ScholarityConfig.discriminator('faculty', new
   typeSalles: [{ type: mongoose.Types.ObjectId, ref: 'TypeSalleFaculty' }],
   blocs: [{ type: mongoose.Types.ObjectId, ref: 'BlocFaculty' }],
   salles: [{ type: mongoose.Types.ObjectId, ref: 'SalleFaculty' }],
-  attendances : [{ type: mongoose.Types.ObjectId, ref: "AttendanceFaculty" }],
-  projet : [{ type: mongoose.Types.ObjectId, ref: "GestionProjetFaculty" }],
-  examTypes:[{type:mongoose.Types.ObjectId, ref:"ExamType"}]
-  
+  attendances: [{ type: mongoose.Types.ObjectId, ref: "AttendanceFaculty" }],
+  projet: [{ type: mongoose.Types.ObjectId, ref: "GestionProjetFaculty" }],
+  examTypes: [{ type: mongoose.Types.ObjectId, ref: "ExamTypeFaculty" }],
+  formules: [{ type: mongoose.Types.ObjectId, ref: "FormuleFaculty" }]
 
 }));
 
 // Center of Formation Configuration Schema and Model
 const CenterFormationConfig = ScholarityConfig.discriminator('center', new Schema({
-   subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectCenter" }],
-   classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseCenter" }], 
-   attendances : [{ type: mongoose.Types.ObjectId, ref: "AttendanceCenter" }],
-   quizzes : [{ type: mongoose.Types.ObjectId, ref: "QuizCenter" }],
-   results : [{ type: mongoose.Types.ObjectId, ref: "ResultCenter" }],
-   projet : [{ type: mongoose.Types.ObjectId, ref: "GestionProjetCenterFormation" }],
+  subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectCenter" }],
+  classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseCenter" }],
+  attendances: [{ type: mongoose.Types.ObjectId, ref: "AttendanceCenter" }],
+  quizzes: [{ type: mongoose.Types.ObjectId, ref: "QuizCenter" }],
+  results: [{ type: mongoose.Types.ObjectId, ref: "ResultCenter" }],
+  projet: [{ type: mongoose.Types.ObjectId, ref: "GestionProjetCenterFormation" }],
 }));
 
 module.exports = {
