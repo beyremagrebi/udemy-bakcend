@@ -270,6 +270,8 @@ module.exports = {
               const newFormule = await Formule.findById(req.body.formule);
               newFormule.subjects.push(subject._id);
               await newFormule.save();
+              subject.formule = newFormule._id;
+              await subject.save();
             }
 
             // Update module if provided
