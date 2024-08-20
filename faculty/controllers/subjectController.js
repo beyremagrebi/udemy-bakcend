@@ -262,6 +262,16 @@ module.exports = {
             if (req.body.icon) subject.icon = req.body.icon;
             if (req.body.color) subject.color = req.body.color;
 
+            if(req.body.formule && req.body.formule !== subject.formule.toString()) {
+              const oldFormule = await Formule.findById(subject.formule);
+              if(!oldFormule) return res.status(404).json({message:"old formule not found"});
+              oldFormule.subjects.pull(subject._id);
+              await oldFormule.save();
+              const newFormule = await Formule.findById(req.body.formule);
+              newFormule.subjects.push(subject._id);
+              await newFormule.save();
+            }
+
             // Update module if provided
             if (req.body.module && req.body.module !== subject.module.toString()) {
                 const oldModule = await _Module.findById(subject.module);
@@ -438,7 +448,11 @@ module.exports = {
 
             // Find and delete all subject types related to the subject
             await SubjectType.deleteMany({subject: subject._id});
-
+            const formule = await Formule.findById(subject.formule);
+            if(formule) {
+              formule.subjects.pull(subject._id);
+              await formule.save();
+            }
             const _module = await _Module.findById(subject.module);
             if (_module) {
                 _module.subjects.pull(subject._id);
