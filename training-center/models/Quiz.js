@@ -19,6 +19,7 @@ const quizSchema = new Schema({
     title: { type: String, required: true },   // Title of the quiz
     instructor: { type: mongoose.Types.ObjectId, ref: "User", required: true }, // Instructor who created the quiz
     subject: { type: mongoose.Types.ObjectId, ref: 'SubjectCenter' }, // Subject the quiz belongs to
+/*     lesson: { type: mongoose.Types.ObjectId, ref: 'LessonTC' }, // Lesson the quiz belongs to */
     questions: [questionSchema],                    // Array of questions in the quiz
     scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" }, // Reference to ScholarityConfig
     totalAttempts: { type: Number, default: 0 },     // Total number of times the quiz has been attempted
