@@ -589,6 +589,19 @@ const deleteRefreshTokenForUser = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
+const changeFirstLoginUser = async(req,res) => {
+  const { email } = req.body;
+  try {
+    let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+    if (!existingUser) return res.status(404).json({ message: "User not found" });
+    existingUser.firstLogin = 0;
+    await existingUser.save();
+    res.status(200).json({ message: "Successs" });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
 
 module.exports = {
   login,
@@ -601,5 +614,6 @@ module.exports = {
   sendSignInVerification,
   setPasswordAndLogin,
   loginDesktopApp,
-  deleteRefreshTokenForUser
+  deleteRefreshTokenForUser,
+  changeFirstLoginUser
 };
