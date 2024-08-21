@@ -39,13 +39,15 @@ exports.createFormule = async (req, res) => {
 exports.getAllFormules = async (req, res) => {
   const { scholarityConfigId } = req.params;
   try {
-    const formules = await Formule.find({ scholarityConfigId });
+    const formules = await Formule.find({ scholarityConfigId }).populate("subjects");
     res.status(200).json(formules);
   } catch (error) {
     console.log(error);
     res.status(500).json({ messsage: "Internal Server Error" });
   }
 }
+
+
 
 exports.getOneFormule = async (req, res) => {
   const { formuleId } = req.params;
