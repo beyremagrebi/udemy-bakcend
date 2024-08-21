@@ -59,12 +59,11 @@ exports.getOneExamType = async (req, res) => {
 exports.getAllExamType = async (req, res) => {
   const { scholarityConfigId } = req.params;
   try {
-    const examTypes = await ExamType.find({ scholarityConfigId });
+    const examTypes = await ExamType.find({ scholarityConfigId }).populate('configFormules');
     // Return the domaines as a JSON response with a status code of 200
     res.status(200).json(examTypes);
   } catch (error) {
     console.log(error);
-
     // Return an error message as a JSON response with a status code of 500
     res.status(500).json({ message: 'Internal server error' });
   }
