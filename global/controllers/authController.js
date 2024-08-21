@@ -587,6 +587,4 @@ module.exports = {
   sendSignInVerification,
   setPasswordAndLogin,
   loginDesktopApp,
-  deleteRefreshTokenForUser,
-  changeFirstLoginUser
 };
