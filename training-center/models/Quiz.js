@@ -10,7 +10,8 @@ const optionSchema = new Schema({
 // Define the Question schema
 const questionSchema = new Schema({
     question: { type: String, required: true },       // The question text
-    options: [optionSchema],                          // Array of answer options
+    options: [optionSchema], 
+    isboolean : {type:Boolean}     ,                   // Array of answer options
     explanation: { type: String }                     // Explanation for the question
 }, { _id: false });
 
