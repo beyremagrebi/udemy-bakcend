@@ -41,7 +41,7 @@ const {
   getStudentsWithResponsableAndWithout,
   removeResponsableFromUser,
   updateStudentResponsable,
-
+  revokeUser
 } = require("../controllers/user")
 
 const { upload } = require("../../middlewares/multer.js")
@@ -157,5 +157,7 @@ rm.post(
   uploadMemory.single("file"),
   createUsersFromExcel,
 )
+
+rm.patch("/revoke-user", revokeUser);
 
 module.exports = rm
