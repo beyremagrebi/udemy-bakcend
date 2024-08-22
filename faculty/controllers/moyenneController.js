@@ -16,7 +16,9 @@ exports.createAndCalculMoyenne = async (req, res) => {
       if (!student) return res.status(404).json({ message: "User not found" });
       const oldMoyenne = await Moyenne.findOne({ studentId: student._id });
       if (oldMoyenne) {
-        await oldMoyenne.deleteOne();
+        if (oldMoyenne.subjectId.toString() === subject._id.toString()) {
+          await oldMoyenne.deleteOne();
+        }
       }
       let total = 0;
       let totalWeight = 0;
@@ -70,6 +72,16 @@ exports.getMoyenneById = async (req, res) => {
     const moyenne = await Moyenne.findById(id);
     if (!moyenne) return res.status(404).json({ message: "Moyenne not found" });
     res.status(200).json(moyenne);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+exports.getAllMoyenesBySubject = async (req, res) => {
+  const { subjectId } = req.params;
+  try {
+    const moyenes = await Moyenne.find({ subjectId });
+    res.status(200).json(moyenes);
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Internal Server Error" });
