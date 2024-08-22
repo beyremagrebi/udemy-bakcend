@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const moyeneSchema = new mongoose.Schema({
   subjectId: { type: mongoose.Types.ObjectId, ref: "SubjectFaculty" },
   notes: [{
+    _id:false,
     examType: { type: mongoose.Types.ObjectId, ref: "ExamTypeFaculty" },
     note: { type: Number },
   }], 
