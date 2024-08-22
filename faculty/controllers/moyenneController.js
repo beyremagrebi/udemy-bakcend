@@ -14,11 +14,9 @@ exports.createAndCalculMoyenne = async (req, res) => {
       }
       const student = await User.findById(moyenne.studentId);
       if (!student) return res.status(404).json({ message: "User not found" });
-      const oldMoyenne = await Moyenne.findOne({ studentId: student._id });
+      const oldMoyenne = await Moyenne.findOne({ studentId: student._id, subjectId:subject._id });
       if (oldMoyenne) {
-        if (oldMoyenne.subjectId.toString() === subject._id.toString()) {
           await oldMoyenne.deleteOne();
-        }
       }
       let total = 0;
       let totalWeight = 0;
