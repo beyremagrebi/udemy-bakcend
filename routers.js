@@ -61,6 +61,7 @@ exports.assignmentFacultyRouter = require("./faculty/routes/assignmentRoutes.js"
 exports.examTypeRouter = require("./faculty/routes/examTypeRoutes.js").getRouter();
 exports.formuleRoutes = require("./faculty/routes/formuleRoutes.js").getRouter();
 exports.moyenneRoutes = require("./faculty/routes/moyenneRoutes.js").getRouter();
+exports.releverDeNoteRoutes = require('./faculty/routes/releverDeNoteRoutes.js').getRouter();
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 exports.projeCentreFormationTrainingCenterRouter = require("./training-center/routes/GestionDesProjet/ProjeCentreFormationRoutes.js").getRouter()
