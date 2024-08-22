@@ -33,7 +33,8 @@ const login = async (req, res) => {
     }
 
       const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
-    if (userRefreshToken && process.env.PROFILE !== "DEV") {
+  
+    if (userRefreshToken && process.env.PROFILE !== "DEV" && sessionId !== existingUser.sessionId) {
       return res.status(400).json({ message: "Utilisateur déjà connecté" })
     }  
 
