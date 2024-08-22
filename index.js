@@ -102,6 +102,7 @@ app.use("/faculty/lesson", routers.lessonFacultyRouter)
 app.use("/faculty/assignments", routers.assignmentFacultyRouter)
 app.use("/faculty", routers.examTypeRouter);
 app.use("/faculty", routers.formuleRoutes);
+app.use("/faculty", routers.moyenneRoutes);
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 app.use("/training-company", routers.projeCentreFormationTrainingCenterRouter)
