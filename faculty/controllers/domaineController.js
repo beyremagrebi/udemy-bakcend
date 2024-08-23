@@ -174,11 +174,11 @@ module.exports = {
         return res.status(400).json({ message: `Le nom du domaine "${req.body.name}" existe dejà, merci de saisir un autre nom !` });
       }
       // update the name
-      domaine.name = req.body.name;
+      domaine.name = req.body.name || domaine.name
       await domaine.save();
 
       // Return the updated domain object
-      return res.status(200).json(domaine);
+      return res.status(200).json({ message: "domaine updated successfully", domaine});
     } catch (error) {
       console.log(error);
       res.status(500).json({ message: "Internal Server Error" });

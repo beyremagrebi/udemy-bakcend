@@ -1,0 +1,19 @@
+const mongoose = require("mongoose");
+
+const releverDeNoteSchema = new mongoose.Schema({
+  title: { type: String },
+  parcour: {
+    type: mongoose.Types.ObjectId, ref: "Parcours"
+  },
+  scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
+  periode: { type: mongoose.Types.ObjectId, ref: "PeriodFaculty" },
+  sousPeriode: { type: mongoose.Types.ObjectId, ref: "SousPeriode" },
+  moyenes: [
+    {
+      type: mongoose.Types.ObjectId, ref: "MoyeneFaculty"
+    }
+  ]
+});
+
+const ReleverDeNote = mongoose.model("ReleverDeNoteFaculty", releverDeNoteSchema, "releverDeNoteFaculties", { strict: false });
+module.exports = ReleverDeNote;

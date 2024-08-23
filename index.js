@@ -71,7 +71,7 @@ app.use("/file-manager", routers.fileManagerRouter)
 app.use("/", routers.supportRouter)
 app.use("/", routers.expensesRoutes)
 app.use("/", routers.chargeConfigRoutes)
-app.use("/",routers.salaryRoutes)
+app.use("/", routers.salaryRoutes)
 
 ///---------------- FACULTY ROUTES ----------------///
 app.use("/faculty", routers.domaineFacultyRouter)
@@ -101,6 +101,9 @@ app.use("/faculty/plannings", routers.planningFacultyRouter)
 app.use("/faculty/lesson", routers.lessonFacultyRouter)
 app.use("/faculty/assignments", routers.assignmentFacultyRouter)
 app.use("/faculty", routers.examTypeRouter);
+app.use("/faculty", routers.formuleRoutes);
+app.use("/faculty", routers.moyenneRoutes);
+app.use("/faculty", routers.releverDeNoteRoutes);
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 app.use("/training-company", routers.projeCentreFormationTrainingCenterRouter)

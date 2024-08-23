@@ -99,7 +99,7 @@ module.exports = {
       return res.status(500).json({ error: 'Erreur interne du serveur' });
     }
   },
-  // Add this method to your quizController
+
   async getQuizzesBySubject(req, res) {
     const { subject } = req.params;
     try {
