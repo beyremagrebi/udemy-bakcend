@@ -5,7 +5,7 @@ const FactureModel = require('../../models/Facture');
 const Inscription = require('../../models/Inscription');
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-facture-by-id/:id?type=<inscription|facture>&resType=<pdf|json>
-const getFactureById = async (req, res, next) => {
+const getFactureById = async (req, res) => {
   try {
     const id = req.params.id;
     const type = req.query.type === 'inscription' ? 'insc' : 'facture';
@@ -36,7 +36,7 @@ const getFactureById = async (req, res, next) => {
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-facture-by-enterprise-id/:id?type=<facture|insc|pre-insc>
-const getFacturesByEnterpriseId = async (req, res, next) => {
+const getFacturesByEnterpriseId = async (req, res) => {
   try {
     const id = req.params.id;
     const typeSet = new Set(['facture', 'pre-insc', 'insc']);
@@ -64,7 +64,7 @@ const getFacturesByEnterpriseId = async (req, res, next) => {
 };
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-factures-by-recipient-email?type=<facture|insc>&email=exemple@gmail.com
-const getFacturesByRecipientEmail = async (req, res, next) => {
+const getFacturesByRecipientEmail = async (req, res) => {
   try {
     const typeSet = new Set(['facture', 'insc']);
     const type = req.query.type;

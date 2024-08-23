@@ -1,49 +1,80 @@
 const Lesson = require("../../models/Lesson.js");
-const {deleteFile} = require("../../../utils/fileUtils");
+const SubjectType = require("../../models/SubjectType.js");
+const User = require("../../../global/models/User");
 
-//----------------------------------------------------POST /api/lesson/create-lesson
+const Classe = require("../../models/Classe.js");
+
+
 /**
- * Adds new lesson.
- * @author fardi kamel
- * @param {Object} req - The request object.
- * @param {Object} res - The response object.
+ * This method adds lessons to the system.
+ * @author kamel fardi
  */
+exports.createLesson = async (req, res) => {
+    const lesson = req.body
+    const { SubjectTypeId, instructorId, classeId } = req.body
+    const user = req.user
 
-//
-function getMaterialTypeValue(studyMaterialType) {
-    switch (studyMaterialType) {
-        case 'StudyMaterialType.file':
-            return 1;
-        case 'StudyMaterialType.youtubeVideo':
-            return 2;
-        case 'StudyMaterialType.uploadedVideoUrl':
-            return 3;
-        default:
-            throw new Error('Invalid studyMaterialType');
-    }
-}
-
-exports.addLesson = async (req, res) => {
     try {
-        const {title, description, studyMaterials, subjectId, meetCode} = req.body;
+        // Company admin can add classes !!
+        if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor" && user.role !== "instructor") {
 
-        const lesson = new Lesson({
-            title,
-            description,
-            studyMaterials: studyMaterials, // Assign the support array of ObjectIds to the studyMaterials field
-            subjectType: subjectId,
-            topicsCount: studyMaterials.length,
-            meetCode,
-        });
 
-        await lesson.save();
-
-        return res.status(200).json({message: "Lesson added successfully", lesson: lesson});
-    } catch (error) {
-        for (const file of req.files) {
-            deleteFile(file.path);
+            res.status(404).json({ error: "You are not allowed to make this action" })
         }
-        console.log(error);
-        return res.status(500).json({message: "Server error", error: error.message});
+
+        if (!lesson.title) {
+            // Ensuring class name is provided
+            return res.status(400).json({ error: "Title is required" })
+        }
+
+        // Retrieving existing lesson titles for the given subject,intructor and class
+        const existingLessonName = new Set((await Lesson.find({
+            SubjectTypeId,
+            instructorId,
+            classeId,
+        })).map((lsn) => lsn.title.toLowerCase()))
+
+        // Checking if the class name already exists for the given subjecttype,intructor and class
+        if (existingLessonName.has(lesson.title.toLowerCase()))
+            return res.status(400).json({ error: `The lesson title '${lesson.title}' has already been used. Please choose another one!` })
+
+        // Creating a new instance of Classe
+        const newLesson = new Lesson({
+            title: lesson.title,
+            description: lesson.description,
+            studyMaterials: lesson.studyMaterials,
+            SubjectTypeId: lesson.SubjectTypeId,
+            instructorId: lesson.instructorId,
+            classeId: lesson.classeId,
+            meetCode: lesson.meetCode,
+        })
+
+        // Retrieving the training company scholarity configuration
+        const subjectType = await SubjectType.findById(lesson.SubjectTypeId)
+        if (!subjectType)
+            return res.status(404).json({ error: "SubjectType not found" })
+
+        // Retrieving the training company scholarity configuration
+        const classe = await Classe.findById(lesson.classeId)
+        if (!classe) throw new CustomError("Classe not found", 404)
+        // Retrieving the instructor 
+        const instructor = await User.findById(lesson.instructorId)
+        if (!instructor)
+            return res.status(404).json({ error: "Instructor not found" })
+
+        // Inserting the lesson into the database
+        const savedLesson = await newLesson.save()
+
+
+        // Sending success response with saved classes data
+        res.status(201).json({ message: "lesson ajoutées avec succès", savedLesson })
+    } catch (error) {
+        console.error(error)
+        if (error instanceof CustomError) {
+            res.status(error.statusCode).json({ message: error.message })
+        } else {
+            res.status(500).json({ message: "Internal Server Error" })
+        }
     }
 };
+

@@ -8,7 +8,10 @@ const schema = new Schema({
   workingTime: [
     {
       day: { type: String, enum: DayEnum, required: true },
-      availability: { type: String, enum: AvailabilityEnum },
+      availability: {
+        type: String,
+        enum: [AvailabilityEnum.MORNING, AvailabilityEnum.AFTERNOON, null],
+      },
       isOff: { type: Boolean, default: false },
     },
   ],

@@ -82,7 +82,7 @@ const createDevis = async (req, res) => {
     });
 
     const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ?  "000000000000000000000000" : enterpriseId}`, 'invoices', `${numeration}.pdf`);
-    const devisPdfPath = await devis.generatePDF(filePath);
+    await devis.generatePDF(filePath);
 
     // save the 'devis' to the database
     const result = await devis.saveInDB(enterpriseId, req.user._id);

@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const LicenceModel = require('../../models/Licence');
 
-const getLicenceById = async (req, res, next) => {
+const getLicenceById = async (req, res) => {
   try {
 
     if (req.user.role !== 'super-admin' && req.user.role !== 'commercial') {
@@ -42,7 +42,7 @@ const getLicenceById = async (req, res, next) => {
   }
 };
 
-const getLicenceByEnterpriseId = async (req, res, next) => {
+const getLicenceByEnterpriseId = async (req, res) => {
   try {
 
     if (req.user.role !== 'super-admin' && req.user.role !== 'commercial') {

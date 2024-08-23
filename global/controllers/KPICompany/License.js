@@ -3,7 +3,6 @@ const Licence = require('../../models/Licence');  // Adjust the path according t
 exports.LicencePeriode = async (req, res) => {
     try {
         const user = req.user.enterpriseId;
-        const enterpriseId = req.enterpriseId;
 
         const licence = await Licence.findOne({ user })
             .populate({

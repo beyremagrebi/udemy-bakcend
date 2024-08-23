@@ -1,4 +1,6 @@
-const rm = new (require("../../../utils/RouteManager"))()
+const RouteManager = require("../../../utils/RouteManager")
+const rm = new RouteManager()
+
 const controller = require("../../controllers/timetable/timetableController")
 
 rm.get("/", controller.getAll)

@@ -73,7 +73,7 @@ exports.getSalaryById = async (req,res) => {
         }
         const salaryManagement = await SalaryManagement.findById(id) ;
          res.status(200).send(salaryManagement) 
-    } catch {
+    } catch (error) {
         console.error(error)
         res.status(500).json ({message : "Failed To retreive Salary"})
     }

@@ -1,10 +1,16 @@
 const { Schema, model } = require("mongoose")
-const { DayEnum } = require("./DayEnum")
+const DayEnum = require("./DayEnum")
 
 const schema = new Schema({
   startTime: { type: String, default: "08:00" },
   endTime: { type: String, default: "17:00" },
-  days: [DayEnum[0], DayEnum[1], DayEnum[2], DayEnum[3], DayEnum[4]],
+  days: [
+    DayEnum.MONDAY,
+    DayEnum.TUESDAY,
+    DayEnum.WEDNESDAY,
+    DayEnum.THURSDAY,
+    DayEnum.FRIDAY,
+  ],
   pauseList: {
     type: Array, default: [
       { start: "10:00", end: "10:05" },

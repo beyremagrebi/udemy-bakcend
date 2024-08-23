@@ -1,6 +1,5 @@
 const mongoose = require('mongoose');
 const User = require('../../models/User');  
-const Facility = require('../../models/Facility');
 
 exports.getUsersFromOwnedFacilities = async (req, res) => {
     try {

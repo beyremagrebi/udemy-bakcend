@@ -1,0 +1,172 @@
+const { UniversityScholarityConfig } = require("../../global/models/ScholarityConfig");
+const { comparerSansEspacesEtCases } = require("../../utils/nameCheck");
+const ExamType = require("../models/ExamType");
+
+exports.createExamType = async (req, res) => {
+  const examTypes = req.body;
+  try {
+    const user = req.user;
+    let scholarityConfigId;
+    if (user) {
+      if (!req.query.scholarityConfigId) {
+        return res.status(400).json({ message: 'scholarityConfigId is required' });
+      }
+      scholarityConfigId = req.query.scholarityConfigId;
+      if (!Array.isArray(examTypes) || examTypes.length === 0) {
+        return res.status(400).json({ message: 'Veuillez inserer au moins un type dexaman' });
+      }
+      const existingExamTypesNames = new Set(
+        (await ExamType.find({ scholarityConfigId })).map((exam) => exam.name.toUpperCase())
+      );
+      const otherExamTypesNames = (await ExamType.find({ scholarityConfigId })).map((exam) => exam.name);
+      const examTypesToInsert = [];
+      for (const examType of examTypes) {
+        const isDublicated = comparerSansEspacesEtCases(examType.name, otherExamTypesNames);
+        if (isDublicated) return res.status(400).json({ message: `Le nom du type "${examType.name}" existe dejà, merci de saisir un autre nom !` });
+        const newExamType = new ExamType({
+          name: examType.name,
+          scholarityConfigId,
+        });
+        examTypesToInsert.push(newExamType);
+        existingExamTypesNames.add(examType.name);
+      }
+      const savedExamTypes = await ExamType.insertMany(examTypesToInsert);
+      const config = await UniversityScholarityConfig.findById(req.query.scholarityConfigId);
+      config.examTypes.push(...savedExamTypes.map((ex) => ex._id));
+      await config.save();
+      return res.status(201).json({ message: "exam types ajoutés avec succès" })
+    } else {
+      return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
+    }
+  } catch (error) {
+    console.log(error);
+    res.status(500).json(error.message);
+  }
+}
+exports.getOneExamType = async (req, res) => {
+  const { examTypeId } = req.params;
+  try {
+    const examType = await ExamType.findById(examTypeId);
+    if (!examType) return res.status(404).json({ message: "Exam type not found" });
+    res.status(200).json(examType);
+  } catch (error) {
+    console.log(error);
+
+    // Return an error message as a JSON response with a status code of 500
+    res.status(500).json({ message: 'Internal server error' });
+  }
+}
+exports.getAllExamType = async (req, res) => {
+  const { scholarityConfigId } = req.params;
+  try {
+    const examTypes = await ExamType.find({ scholarityConfigId });
+    // Return the domaines as a JSON response with a status code of 200
+    res.status(200).json(examTypes);
+  } catch (error) {
+    console.log(error);
+
+    // Return an error message as a JSON response with a status code of 500
+    res.status(500).json({ message: 'Internal server error' });
+  }
+}
+exports.updateExamType = async (req, res) => {
+  const { id } = req.params;
+  try {
+    if (req.body.name === "") {
+      return res.status(400).json({ message: "Name is required" });
+    }
+    const examType = await ExamType.findById(id);
+    if (!examType) return res.status(404).json({ message: "Exam type not found" });
+
+    const config = await UniversityScholarityConfig.findById(examType.scholarityConfigId);
+    if (!config) return res.status(404).json({ message: "ScholarityConfig not found" });
+    const otherExamTypes = await ExamType.find({ scholarityConfigId: examType.scholarityConfigId });
+    const isDublicateExamTypesNames = comparerSansEspacesEtCases(req.body.name, otherExamTypes.map((ex) => {
+      if (ex._id.toString() !== id) {
+        return ex.name
+      }
+    }));
+    if (isDublicateExamTypesNames) return res.status(400).json({ message: `Le nom du type "${req.body.name}" existe dejà, merci de saisir un autre nom !` });
+    examType.name = req.body.name;
+    await examType.save();
+    return res.status(200).json(examType);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+
+exports.deleteExamType = async(req,res) => {
+  // Extracting the domaineId from request parameters
+  const { id } = req.params;
+
+  try {      // Finding the domaine by its ID
+    const examType = await ExamType.findById(id);
+
+    // If domaine is not found, return a 404 response
+    if (!examType) {
+      return res.status(404).json({ message: "examType not found" });
+    }
+
+    // Deleting the domaine
+    await examType.deleteOne();
+
+    // Finding the associated UniversityScholarityConfig by its ID
+    const config = await UniversityScholarityConfig.findById(examType.scholarityConfigId);
+
+    // If config is not found, return a 404 response
+    if (!config) {
+      return res.status(404).json({ message: "ScholarityConfig not found" });
+    }
+
+    // Removing the domaine from the config's list of domaines
+    config.examTypes.pull(examType._id);
+
+    // Saving the updated config
+    await config.save();
+
+    // Returning a 200 success response
+    res.status(200).json({ message: "Exam Type deleted successfully" });
+  } catch (error) {
+    // Logging the error
+    console.log(error);
+
+    // Returning a 500 internal server error response
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+// {
+//   "formation": "667466c127fbfab41f42a5b6",
+//   "title": "fdg",
+//   "FormuleFinal": "equation",
+//   "formule": [
+//       {
+//           "id": 1724073114262,
+//           "type": "examen",
+//           "pourcentage": "20"
+//       },
+//       {
+//           "id": 1724073143596,
+//           "type": "ds1",
+//           "pourcentage": "30"
+//       },
+//       {
+//           "id": 1724073149470,
+//           "type": "ds2",
+//           "pourcentage": "50"
+//       }
+//   ]
+// }

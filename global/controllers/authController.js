@@ -1,7 +1,6 @@
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
-const useragent = require('useragent');
 const bcrypt = require("bcryptjs");
 
 const User = require("../models/User.js");
@@ -10,7 +9,7 @@ const Token = require("../models/Token.js");
 const UserRefreshToken = require("../models/UserRefreshToken.js");
 const generateTokens = require("../../utils/generateTokens.js");
 const verifyRefreshToken = require("../../utils/verifyRefreshToken.js");
-const { sendEmail, sendMailToGolangServer } = require("../../utils/email-sender.js");
+const { sendMailToGolangServer } = require("../../utils/email-sender.js");
 const { passwordRegEx } = require("../../utils/regular-expressions.js");
 const Facility = require("../models/Facility.js");
 const Licence = require("../models/Licence.js");
@@ -150,7 +149,8 @@ const login = async (req, res) => {
     if (
       existingUser.role === "company-admin" ||
       existingUser.role === "admin" ||
-      existingUser.role === "editor"
+      existingUser.role === "editor" ||
+      existingUser.role === "utilisateur"
     ) {
       const licenceInfo = await Licence.findOne({
         enterpriseId: existingUser.enterprise,
@@ -221,7 +221,8 @@ const loginDesktopApp = async (req, res) => {
     if (
       existingUser.role === "company-admin" ||
       existingUser.role === "admin" ||
-      existingUser.role === "editor"
+      existingUser.role === "editor" ||
+      existingUser.role === "utilisateur"
     ) {
       const licenceInfo = await Licence.findOne({
         enterpriseId: existingUser.enterprise,
@@ -373,7 +374,8 @@ const refreshAccessToken = (req, res) => {
         if (
           existingUser.role === "company-admin" ||
           existingUser.role === "admin" ||
-          existingUser.role === "editor"
+          existingUser.role === "editor" ||
+          existingUser.role === "utilisateur"
         ) {
           const licence = await Licence.findOne({
             enterpriseId: existingUser.enterprise,

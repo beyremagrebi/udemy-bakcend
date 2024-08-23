@@ -8,20 +8,31 @@ const lessonSchema = mongoose.Schema({
   description: {
     type: String,
   },
-  studyMaterials: [{
-    type: String,
-  }],
-  subjectType: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "SubjectType",
-  },
-  topicsCount:{
-    type: Number
-
-  },
+  studyMaterials: [
+    {
+      displayName: { type: String },
+      fileName: { type: String },
+    },
+  ],
+  SubjectTypeId: { type: mongoose.Types.ObjectId, ref: "SubjectType" },
+  instructorId: { type: mongoose.Types.ObjectId, ref: "User" },
+  classeId: { type: mongoose.Types.ObjectId, ref: "ClasseFaculty" },
   meetCode: {
     type: String,
   },
-});
+  isLocked: {
+    type: Boolean,
+    default: true,
+  },
+},
+  { timestamps: true },
+);
 
-module.exports = mongoose.model("Lesson", lessonSchema);
+const Lesson = mongoose.model(
+  "LessonFac",
+  lessonSchema,
+  "LessonFacs",
+  { strict: false },
+)
+
+module.exports = Lesson
