@@ -57,7 +57,7 @@ exports.getReleverDeNoteByParcour = async (req, res) => {
   try {
     const releverDeNote = await ReleverDeNote.findOne({ parcour: parcourId }).populate({
       path: "parcour",
-      populate: [{ parh: "modules", populate: [{ path: "subjects" }] }]
+      populate: [{ path: "modules", populate: [{ path: "subjects" }] }]
     });
     if (!releverDeNote) return res.status(404).json({ message: "Relever De note not found" });
     res.status(200).json(releverDeNote);
