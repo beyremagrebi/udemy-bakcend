@@ -40,7 +40,10 @@ exports.getAllReleverDeNotes = async(req,res) => {
 exports.getOneReleverDeNote = async(req,res) => {
   const {id} = req.params;
   try {
-    const releverDeNote = await ReleverDeNote.findById(id);
+    const releverDeNote = await ReleverDeNote.findById(id).populate("periode sousPeriode").populate({
+      path: "parcour",
+      populate: [{ path: "niveau" }]
+    });;
     if(!releverDeNote) return res.status(404).json({message:"Relever de note not found"});
     res.status(200).json(releverDeNote);
   } catch (error) {
