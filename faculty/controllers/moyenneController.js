@@ -17,6 +17,11 @@ exports.createAndCalculMoyenne = async (req, res) => {
       if (!student) return res.status(404).json({ message: "User not found" });
       const oldMoyenne = await Moyenne.findOne({ studentId: student._id, subjectId:subject._id });
       if (oldMoyenne) {
+          const oldReleverDeNote = await ReleverDeNote.findById(oldMoyenne.releverDeNote);
+          if(oldReleverDeNote) {
+            oldReleverDeNote.moyenes.pull(oldMoyenne._id);
+            await oldReleverDeNote.save();
+          }
           await oldMoyenne.deleteOne();
       }
       let total = 0;
