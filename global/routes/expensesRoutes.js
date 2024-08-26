@@ -13,7 +13,7 @@ rm.post("/create-expense", createExpense)
 rm.put("/update-expense/:id", updateExpense)
 rm.delete("/delete-expense/:id", deleteExpense)
 rm.get("/get-expense/:id",getExpenseById)
-rm.put("/update-statut/:id", UpdateStatut)
+rm.put("/update-expense-statut/:id", UpdateStatut)
 
 
 module.exports = rm ;

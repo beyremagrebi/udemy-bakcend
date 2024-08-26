@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const salaryManagementSchema = new mongoose.Schema({
   type: {
     type: String,
-    enum: ["Permanent", "Vocataire"],
+    enum: ["Permanent", "Vacataire"],
   },
   name: {
     type: String,
@@ -13,18 +13,19 @@ const salaryManagementSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  salary: {
+  salaryBrute: {
     type: Number,
-    required: true,
   },
-  FraisSceance : {
+  periodWork:{
+    type: String,
+  },
+  fraisPeriod : {
     type : Number ,
   },
-
-  FraisAbsence : {
+  fraisAbsence : {
     type: Number,
   },
-  DateActivation  : {
+  dateActivationPayment  : {
     type: Number,
   },
 
