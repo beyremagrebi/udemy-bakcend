@@ -17,19 +17,19 @@ const checkOverduePayments = async () => {
         const currentDate = new Date();
         const endDate = purchase.endDate;
 
-        const currentDay = currentDate.toString().split("-");
+        const currentDay = currentDate.toString()?.split("-");
 
-        const yearsDifference = currentDate.getFullYear() - Number(endDate.split("/")[2])
+        const yearsDifference = currentDate.getFullYear() - Number(endDate?.split("/")[2])
         console.log("currentDate", currentDate, "currentYear:", currentDate.getFullYear())
-        console.log("endDate", endDate, "endYear:", Number(endDate.split("/")[2]))
+        console.log("endDate", endDate, "endYear:", Number(endDate?.split("/")[2]))
 
 
-        const monthsDifference = currentDate.getMonth() + 1 - Number(endDate.split("/")[1]);
+        const monthsDifference = currentDate.getMonth() + 1 - Number(endDate?.split("/")[1]);
         console.log("currentDate", currentDate, "currentMonth:", currentDate.getMonth() + 1)
-        console.log("enddatees", endDate, "endMonth:", Number(endDate.split("/")[1]))
-        const daysDifference = Number(currentDay[0].split(" ")[2]) - Number(endDate.split("/")[0]);
-        console.log("currentdate", currentDate, "currentday", Number(currentDay[0].split(" ")[2]))
-        console.log("enddatees", endDate, "endday", Number(endDate.split("/")[0]))
+        console.log("enddatees", endDate, "endMonth:", Number(endDate?.split("/")[1]))
+        const daysDifference = Number(currentDay[0]?.split(" ")[2]) - Number(endDate?.split("/")[0]);
+        console.log("currentdate", currentDate, "currentday", Number(currentDay[0]?.split(" ")[2]))
+        console.log("enddatees", endDate, "endday", Number(endDate?.split("/")[0]))
 
 
 
@@ -119,19 +119,19 @@ const getOverduePayments = async (req, res) => {
         const currentDate = new Date();
         const endDate = purchase.endDate;
 
-        const currentDay = currentDate.toString().split("-");
+        const currentDay = currentDate.toString()?.split("-");
 
-        const yearsDifference = currentDate.getFullYear() - Number(endDate.split("/")[2])
+        const yearsDifference = currentDate.getFullYear() - Number(endDate?.split("/")[2])
         console.log("currentDate", currentDate, "currentYear:", currentDate.getFullYear())
-        console.log("endDate", endDate, "endYear:", Number(endDate.split("/")[2]))
+        console.log("endDate", endDate, "endYear:", Number(endDate?.split("/")[2]))
 
 
-        const monthsDifference = currentDate.getMonth() + 1 - Number(endDate.split("/")[1]);
+        const monthsDifference = currentDate.getMonth() + 1 - Number(endDate?.split("/")[1]);
         console.log("currentDate", currentDate, "currentMonth:", currentDate.getMonth() + 1)
-        console.log("enddatees", endDate, "endMonth:", Number(endDate.split("/")[1]))
-        const daysDifference = Number(currentDay[0].split(" ")[2]) - Number(endDate.split("/")[0]);
-        console.log("currentdate", currentDate, "currentday", Number(currentDay[0].split(" ")[2]))
-        console.log("enddatees", endDate, "endday", Number(endDate.split("/")[0]))
+        console.log("enddatees", endDate, "endMonth:", Number(endDate?.split("/")[1]))
+        const daysDifference = Number(currentDay[0]?.split(" ")[2]) - Number(endDate?.split("/")[0]);
+        console.log("currentdate", currentDate, "currentday", Number(currentDay[0]?.split(" ")[2]))
+        console.log("enddatees", endDate, "endday", Number(endDate?.split("/")[0]))
 
 
 
