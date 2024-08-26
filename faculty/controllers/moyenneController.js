@@ -1,5 +1,6 @@
 const User = require("../../global/models/User");
 const Moyenne = require("../models/Moyene");
+const ReleverDeNote = require("../models/ReleverDeNote");
 const Subject = require("../models/Subject");
 
 exports.createAndCalculMoyenne = async (req, res) => {
@@ -20,7 +21,8 @@ exports.createAndCalculMoyenne = async (req, res) => {
       }
       let total = 0;
       let totalWeight = 0;
-
+      const releverDeNote = await ReleverDeNote.findById(moyenne.releverDeNote);
+      if(!releverDeNote) return res.status(404).json({message:"Relever de note not found"});
       for (const moyeneNote of moyenne.notes) {
         for (const formule of subject.formule.formules) {
           if (formule.examType.toString() === moyeneNote.examType.toString()) {
@@ -39,8 +41,11 @@ exports.createAndCalculMoyenne = async (req, res) => {
         studentId: student._id,
         notes: moyenne.notes,
         moyeneGenerale: moyenneResult,
+        releverDeNote:releverDeNote._id
       });
       moyenesToCreate.push(moyenneToInsert);
+      releverDeNote.moyenes.push(moyenneToInsert._id);
+      await releverDeNote.save();
     }
     const moyenneToSave = await Moyenne.insertMany(moyenesToCreate);
     res.status(200).json({

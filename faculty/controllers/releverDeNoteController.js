@@ -51,6 +51,18 @@ exports.getOneReleverDeNote = async(req,res) => {
     res.status(500).json({message:"Internal Server Error"});
   }
 }
+
+exports.getReleverDeNoteByParcour = async(req,res) => {
+  const {parcourId} = req.params;
+  try {
+    const releverDeNote = await ReleverDeNote.findOne({parcour:parcourId});
+    if(!releverDeNote) return res.status(404).json({message:"Relever De note not found"});
+    res.status(200).json(releverDeNote);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({message:"Internal Server Error"});
+  }
+}
 exports.updateReleverDeNote = async(req,res) => {
   const {id} = req.params;
   try {
