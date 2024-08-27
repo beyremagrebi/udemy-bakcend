@@ -6,7 +6,7 @@ const InvoicesConfig = require('../../models/InvoicesConfig');
 const createFacture = async (req, res) => {
   const isInscription = (req.query.type === 'insc') || (req.query.type === 'pre-insc');
   // const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, paymentDetails, footerTxt, generalDiscount, notes } = req.body;
-  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes,tds,stampDuty, quantite_type } = req.body;
+  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes,tds,stampDuty, quantite_type ,facilityId } = req.body;
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   let numeration;
@@ -72,7 +72,9 @@ const createFacture = async (req, res) => {
       allowedTVAs,
       stampDuty ,
       tds,
-      quantite_type
+      quantite_type,
+      facilityId
+      
     });
 
     if(!showNoneTvaMsg){
@@ -87,7 +89,7 @@ const createFacture = async (req, res) => {
     // Log the facture instance before saving
     const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ?  "000000000000000000000000" : enterpriseId}`, 'invoices', `${numeration}.pdf`);
     await facture.generatePDF(filePath, {isInsc: isInscription, type: req.query.type});
-   const result = await facture.saveInDB(enterpriseId, req.user._id, {isInsc: isInscription, type: req.query.type});
+   const result = await facture.saveInDB(enterpriseId,facilityId, req.user._id, {isInsc: isInscription, type: req.query.type});
     if (isInscription) invoicesConfig.numbering.inscriptionCounter += 1;
     else invoicesConfig.numbering.factureCounter += 1;
     await invoicesConfig.save();

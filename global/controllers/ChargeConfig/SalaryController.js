@@ -157,20 +157,9 @@ exports.updateStatus = async (req, res) => {
 
   exports.getUsers = async (req, res) => {
     try {
-      // if (!mongoose.Types.ObjectId.isValid(req.user._id)) {
-      //   return res.status(400).send({
-      //     message: "Id invalide",
-      //   });
-      // }
-  
+ 
       const {FacilityId} = req.params;
-      // const user = await User.findById(req.user._id);
-      // if (!user || !user.role) {
-      //   return res.status(404).json({
-      //     message: "Utilisateur non trouvé ou rôle non défini",
-      //   });
-      // }
-  
+    
       let userIds = [];
       if (req.user.role === "company-admin") {
         const companyAdminInfo = await User.findById(req.user._id).populate({
@@ -183,8 +172,7 @@ exports.updateStatus = async (req, res) => {
             userIds = facility.users;
           }
         });
-        // console.log()
-        // console.log("userIds",userIds)
+        
       } else if (req.user.role === "utilisateur" || req.user.role === "instructor") {
         const utilisateurInfo = await User.findById(req.user._id).populate({
           path: "facility",
@@ -210,7 +198,6 @@ exports.updateStatus = async (req, res) => {
       const ListeCollaborateurs = collaborateurs.map(
         (user) => `${user.firstName} ${user.lastName}`
       );
-      // console.log("ListeCollaborateurs", ListeCollaborateurs) ;
       const ListEnseignant = enseignants.map(
         (user) => `${user.firstName} ${user.lastName}`
       );

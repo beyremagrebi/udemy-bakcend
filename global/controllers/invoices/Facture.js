@@ -7,8 +7,8 @@ const Invoice = require('./Invoice');
 
 class Facture extends Invoice {
 
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type }) {
-    super({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type });
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type  }) {
+    super({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type  });
     this.doc = new PDFDocument({ margins: { top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true });
   }
 
@@ -34,7 +34,8 @@ class Facture extends Invoice {
       allowedTVAs: this.allowedTVAs,
       tds : this.tds ,
       stampDuty : this.stampDuty,
-      quantite_type: this.quantite_type
+      quantite_type: this.quantite_type 
+        
     });
     // Validate purshes details
     const { isValid, messages } = super.validatePurshesCalc();
@@ -461,7 +462,7 @@ addTotalCalculations(isInsc, type) {
  
 
 
-  async saveInDB(enterpriseId, createdBy, { isInsc, type }) {
+  async saveInDB(enterpriseId,facilityId, createdBy, { isInsc, type }) {
     const dbModel = isInsc ? Inscription : FactureModel;
     const facture = new dbModel({
       type,
@@ -485,7 +486,8 @@ addTotalCalculations(isInsc, type) {
       stampDuty:this.stampDuty,
       quantite_type: this.quantite_type,
       notes: this.notes,
-      enterpriseId
+      enterpriseId,
+      facilityId 
     });
   
 
