@@ -73,10 +73,10 @@ exports.getReleverDeNoteByUser = async (req, res) => {
     const releverDeNote = await ReleverDeNote.findOne({ parcour }).populate({
       path: "parcour",
       populate: [{ path: "modules", populate: [{ path: "subjects", populate: [{ path: "formule", populate: [{ path: "formules", populate: [{ path: "examType", }] }] }] }] }]
-    }).populate("moyenes");
+    }).populate("sousPeriode").populate({path:"moyenes",populate:[{path:"notes",populate:[{path:"examType"}]}]});
     if (!releverDeNote) return res.status(404).json({ message: "Relever De note not found" });
-    releverDeNote.moyenes.filter((moy) => moy.studentId.toString() === req.user._id.toString())
-    res.status(200).json(releverDeNote);
+    const notes =  releverDeNote.moyenes.filter((moy) => moy.studentId.toString() === req.user._id.toString())
+    res.status(200).json({releverDeNote,notes});
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Internal Server Error" });
