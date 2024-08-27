@@ -2,8 +2,8 @@ const rm = new (require("../../utils/RouteManager"))()
 
 const createFacture = require("../controllers/invoices/createFacture")
 const createDevis = require("../controllers/invoices/createDevis")
-const { getFactureById, getFacturesByEnterpriseId, getFacturesByRecipientEmail } = require("../controllers/invoices/getFacture")
-const { getDevisById, getDevisByEnterpriseId, getDevisByRecipientEmail } = require("../controllers/invoices/getDevis")
+const { getFactureById, getFacturesByEnterpriseId, getFacturesByRecipientEmail, getFacturesByFacility } = require("../controllers/invoices/getFacture")
+const { getDevisById, getDevisByEnterpriseId, getDevisByRecipientEmail, getDevisByFacilityId } = require("../controllers/invoices/getDevis")
 // const { preInscToInsc } = require("../controllers/invoices/preInscToInsc.js")
 const { marquerCommePayer, marquerCommeAnnuler } = require("../controllers/invoices/marquerFacture")
 // const { UpdateFacture } = require("../controllers/invoices/UpdateFacture.js")
@@ -49,6 +49,10 @@ rm.put("/marquer-devis-by-id-comme-signee/:id", marquerDevisCommeSignee)
 rm.put("/marquer-devis-by-id-comme-refusee/:id", marquerDevisCommeRefusee)
 
 rm.get("/getOverduePayments/:id",getOverduePayments) ; 
+
+rm.get("/getFacturesByFacility/:facility",getFacturesByFacility) ;
+
+rm.get("/getDevisByFacilityId/:facility",getDevisByFacilityId)
 
 
 module.exports = rm

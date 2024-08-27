@@ -1,10 +1,12 @@
 const rm = new (require("../../utils/RouteManager"))()
 
-const {createReleverDeNote,deleteReleverDeNote,getAllReleverDeNotes,getOneReleverDeNote,updateReleverDeNote} = require("../controllers/releverDeNoteController");
+const { createReleverDeNote, deleteReleverDeNote, getReleverDeNoteByUser, getReleverDeNoteByParcour, getAllReleverDeNotes, getOneReleverDeNote, updateReleverDeNote } = require("../controllers/releverDeNoteController");
 
 rm.post("/create-relever-de-note", createReleverDeNote);
-rm.get("/get-all-relever-de-note/:scholarityConfigId", getAllReleverDeNotes)
+rm.get("/get-all-relever-de-note/:scholarityConfigId", getAllReleverDeNotes);
 rm.get("/get-one-relever-de-note/:id", getOneReleverDeNote);
+rm.get("/get-relever-note-by-parcour/:parcourId", getReleverDeNoteByParcour);
+rm.get("/get-relever-by-user", getReleverDeNoteByUser);
 rm.patch("/update-relever-de-note/:id", updateReleverDeNote);
 rm.delete("/delete-relever-de-note/:id", deleteReleverDeNote);
 

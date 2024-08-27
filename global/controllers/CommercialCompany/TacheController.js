@@ -518,7 +518,7 @@ exports.getEmails = async (req, res) => {
           userIds=facility.users ;
         }
       })
-    } else if (user.role === "admin" || user.role === "editor") {
+    } else if (user.role === "utilisateur" ) {
       const adminEditorInfo = await User.findById(req.user._id).populate({
         path: "facility",
         select: "users"
@@ -532,7 +532,7 @@ exports.getEmails = async (req, res) => {
 
     const emailObjects = await User.find({ 
       _id: { $in: userIds }, 
-      role: { $in: ["admin", "editor"] } 
+      role: { $in: ["utilisateur"] } 
     }).select('email -_id');
   
     const emails = emailObjects.map(user => user.email);
@@ -543,14 +543,6 @@ exports.getEmails = async (req, res) => {
     }).select('email -_id');
   
     const emailCompanyAdmin = emailObjectComapnyAdmin.map(user => user.email);
-
-    if (!emails) {
-      return res.status(404).send({ message: "emails not found" });
-    }
-
-    if (!emailCompanyAdmin) {
-      return res.status(404).send({ message: "email company-admin not found" });
-    }
 
     res.status(200).send({emails , emailCompanyAdmin});
   } catch (error) {
