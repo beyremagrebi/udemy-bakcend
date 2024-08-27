@@ -10,7 +10,7 @@ const getFactureById = async (req, res) => {
     const id = req.params.id;
     const type = req.query.type === 'inscription' ? 'insc' : 'facture';
     const resType = req.query.resType === 'pdf' ? 'pdf' : 'json';
-
+    
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: "invalid facture id" });
     }
@@ -39,6 +39,7 @@ const getFactureById = async (req, res) => {
 const getFacturesByEnterpriseId = async (req, res) => {
   try {
     const id = req.params.id;
+    
     const typeSet = new Set(['facture', 'pre-insc', 'insc']);
     const type = req.query.type;
 
@@ -63,7 +64,40 @@ const getFacturesByEnterpriseId = async (req, res) => {
   }
 };
 
-//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-factures-by-recipient-email?type=<facture|insc>&email=exemple@gmail.com
+const getFacturesByFacility = async (req, res) => {
+  try {
+    const { facility } = req.params;
+    const { type } = req.query;
+
+    const typeSet = new Set(['facture', 'pre-insc', 'insc']);
+
+    // Validate the type query parameter
+    if (!typeSet.has(type)) {
+      return res.status(400).json({ message: `The type should be one of these values: ${Array.from(typeSet).join(', ')}` });
+    }
+
+    // Validate facility ID
+    if (!mongoose.isValidObjectId(facility)) {
+      return res.status(400).json({ message: "Invalid facility ID" });
+    }
+
+    let factures;
+
+    // Query based on the type
+    if (type === 'insc' || type === 'pre-insc') {
+      factures = await Inscription.find({ facilityId: facility, type: type });
+    } else {
+      factures = await FactureModel.find({ facilityId: facility });
+    }
+
+    return res.status(200).json(factures);
+
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+// ------------------------------------------------------------------------------------------------------------------------------GET /api/get-factures-by-recipient-email?type=<facture|insc>&email=exemple@gmail.com
 const getFacturesByRecipientEmail = async (req, res) => {
   try {
     const typeSet = new Set(['facture', 'insc']);
@@ -87,4 +121,4 @@ const getFacturesByRecipientEmail = async (req, res) => {
   }
 };
 
-module.exports = { getFactureById, getFacturesByEnterpriseId, getFacturesByRecipientEmail };
+module.exports = { getFactureById, getFacturesByEnterpriseId, getFacturesByRecipientEmail,getFacturesByFacility };

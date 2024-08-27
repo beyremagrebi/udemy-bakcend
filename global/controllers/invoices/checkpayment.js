@@ -124,7 +124,7 @@ const getOverduePayments = async (req, res) => {
         const yearsDifference = currentDate.getFullYear() - Number(endDate?.split("/")[2])
         console.log("currentDate", currentDate, "currentYear:", currentDate.getFullYear())
         console.log("endDate", endDate, "endYear:", Number(endDate?.split("/")[2]))
-
+9
 
         const monthsDifference = currentDate.getMonth() + 1 - Number(endDate?.split("/")[1]);
         console.log("currentDate", currentDate, "currentMonth:", currentDate.getMonth() + 1)

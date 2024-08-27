@@ -47,6 +47,23 @@ const getDevisByEnterpriseId = async (req, res) => {
     res.status(500).json({ message: `` });
   }
 };
+const getDevisByFacilityId = async (req, res) => {
+  try {
+    const {facility} = req.params;
+
+    if (!mongoose.isValidObjectId(facility)) {
+      return res.status(400).json({ message: "invalid FACILITY id" });
+    }
+
+    const devis = await DevisModel.find({ facilityId: facility });
+
+    return res.status(200).json(devis);
+
+  } catch (error) {
+    console.log(error.message);
+    res.status(500).json({ message: `` });
+  }
+};
 
 const getDevisByRecipientEmail = async (req, res) => {
   try {
@@ -62,4 +79,4 @@ const getDevisByRecipientEmail = async (req, res) => {
   }
 };
 
-module.exports = { getDevisById, getDevisByEnterpriseId, getDevisByRecipientEmail };
+module.exports = { getDevisById, getDevisByEnterpriseId, getDevisByRecipientEmail,getDevisByFacilityId};

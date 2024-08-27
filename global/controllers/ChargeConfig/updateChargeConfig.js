@@ -4,9 +4,11 @@ const { Types } = require("mongoose")
 exports.createChargeConfig = async (req, res) => {
   try {
     const data = req.body;
-
+    if (data.chargeType.length < 2) {
+      return res.status(404).send({ message: "chargetype doit contenir au moins 2 caractères" });
+    }
     const chargeConfig = new ChargeConfig(data);
-
+       
     const newChargeConfig = await chargeConfig.save();
 
     // Return the newly created ChargeConfig with a 200 status
