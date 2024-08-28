@@ -1,6 +1,5 @@
 const ChargeType = require("../../models/ChargeType");
-const { Types } = require("mongoose")
-
+const mongoose = require("mongoose");
 exports.createChargeType = async (req, res) => {
   try {
     const data = req.body;
@@ -11,7 +10,7 @@ exports.createChargeType = async (req, res) => {
        
     const newChargeType = await chargeType.save();
 
-    // Return the newly created ChargeType with a 200 status
+  
     res.status(200).send(newChargeType);
   } catch (error) {
     console.error(error);
@@ -21,11 +20,13 @@ exports.createChargeType = async (req, res) => {
 
 exports.getAllChargeTypes = async (req, res) => {
     try {
-      const chargeTypes = await ChargeType.find();
-  
-      if (!chargeTypes || chargeTypes.length === 0) {
-        return res.status(404).send({ message: "No charge configurations found" });
-      }
+      const {facilityId} = req.query ;
+      if (!facilityId || !mongoose.Types.ObjectId.isValid(facilityId)) {
+        return res.status(400).send({ message: "Invalid facilityId" });
+      }  
+      const chargeTypes = await ChargeType.find({facilityId : facilityId})  
+      
+    
   
       res.status(200).send(chargeTypes);
     } catch (error) {
@@ -38,7 +39,7 @@ exports.getAllChargeTypes = async (req, res) => {
     const { chargeTypeId } = req.params;
   
     try {
-      if (!Types.ObjectId.isValid(chargeTypeId)) {
+      if (!mongoose.Types.ObjectId.isValid(chargeTypeId)) {
         return res.status(400).send({ message: "Invalid ChargeType ID" });
       }
   
@@ -59,7 +60,7 @@ exports.getAllChargeTypes = async (req, res) => {
     const data = req.body;
   
     try {
-      if (!Types.ObjectId.isValid(chargeTypeId)) {
+      if (!mongoose.Types.ObjectId.isValid(chargeTypeId)) {
         return res.status(400).send({ message: "Invalid ChargeType ID" });
       }
   
@@ -79,7 +80,7 @@ exports.getAllChargeTypes = async (req, res) => {
     const { chargeTypeId } = req.params;
   
     try {
-      if (!Types.ObjectId.isValid(chargeTypeId)) {
+      if (!mongoose.Types.ObjectId.isValid(chargeTypeId)) {
         return res.status(400).send({ message: "Invalid ChargeType ID" });
       }
   
