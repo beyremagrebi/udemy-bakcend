@@ -70,7 +70,7 @@ app.use("/statistics", routers.statisticsRouter)
 app.use("/file-manager", routers.fileManagerRouter)
 app.use("/", routers.supportRouter)
 app.use("/", routers.expensesRoutes)
-app.use("/", routers.chargeConfigRoutes)
+app.use("/", routers.chargeTypeRoutes)
 app.use("/", routers.salaryRoutes)
 
 ///---------------- FACULTY ROUTES ----------------///
