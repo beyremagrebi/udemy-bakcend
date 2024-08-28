@@ -117,29 +117,68 @@ exports.calculeMoyenneGenerale = async (req, res) => {
     const studentId = req.user._id.toString();
     const notes = releverDeNote.moyenes.filter(moy => moy.studentId.toString() === studentId);
 
-    // Calculate the general average
+    // Calculate the general average and credits for each module
     let totalSum = 0;
     let totalCoefficient = 0;
+    const moduleCredits = [];
 
     for (const module of releverDeNote.parcour.modules) {
+      let moduleTotalCoefficient = 0;
+      let moduleSum = 0;
+
       for (const subject of module.subjects) {
         const subjectCoefficient = subject.coefficient;
         const subjectMoyenne = notes.find(note => note.subjectId.toString() === subject._id.toString());
-
         if (subjectMoyenne) {
-          totalSum += subjectMoyenne.moyeneGenerale * subjectCoefficient;
-          totalCoefficient += subjectCoefficient;;
+          moduleSum += subjectMoyenne.moyeneGenerale * subjectCoefficient;
+          moduleTotalCoefficient += subjectCoefficient;
         }
       }
+
+      // const moduleCredit = moduleTotalCoefficient;
+      moduleCredits.push({
+        moduleId: module._id,
+        moduleName: module.name, // Assuming module has a name field
+        credit: module.credit,
+        moduleAverage: moduleTotalCoefficient > 0 ? moduleSum / moduleTotalCoefficient : 0
+      });
+
+      totalSum += moduleSum;
+      totalCoefficient += moduleTotalCoefficient;
     }
-    // Divide the total weighted average by the number of subjects
+
+    // Calculate the general average
     const generalMoyenne = totalCoefficient > 0 ? totalSum / totalCoefficient : 0;
     let userMoyenneFound = false;
+    for (const modCred of moduleCredits) {
+      let moduleFound = false;
+    
+      for (const moy of releverDeNote.moyeneModuleGeneral) {
+        if (moy.moduleId.toString() === modCred.moduleId.toString()) {
+          console.log("hello world");
+          moy.userId = req.user._id;
+          moy.moyenneModule = modCred.moduleAverage;
+          moduleFound = true;
+          break; // Exit the loop once a match is found and updated
+        }
+      }
+    
+      if (!moduleFound) {
+        console.log("hello");
+        releverDeNote.moyeneModuleGeneral.push({
+          moduleId: modCred.moduleId,
+          userId: req.user._id,
+          moyenneModule: modCred.moduleAverage
+        });
+      }
+    }
+
 
     // Update or create the moyenneGenerale entry for the user
     releverDeNote.moyeneGenerale.forEach((moy) => {
       if (moy.userId.toString() === req.user._id.toString()) {
         moy.moyenne = generalMoyenne;
+
         userMoyenneFound = true;
       }
     });
@@ -148,7 +187,11 @@ exports.calculeMoyenneGenerale = async (req, res) => {
       // If the user's moyenneGenerale doesn't exist, create it
       releverDeNote.moyeneGenerale.push({
         userId: req.user._id,
-        moyenne: generalMoyenne
+        moyenne: generalMoyenne,
+        ...moduleCredits.map((mod) => {
+          moy.moyenneModule = mod.moduleAverage,
+            moy.moduleId = mod.moduleId
+        })
       });
     }
 
@@ -161,6 +204,7 @@ exports.calculeMoyenneGenerale = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
 
 
 exports.updateReleverDeNote = async (req, res) => {
