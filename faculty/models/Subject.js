@@ -13,7 +13,8 @@ const subjectSchema = new mongoose.Schema({
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
   types: [{ type: mongoose.Types.ObjectId, ref: "SubjectType" }],
   module: { type: mongoose.Types.ObjectId, ref: "Module" },
-  formule: { type: mongoose.Types.ObjectId, ref: "FormuleFaculty" }
+  formule: { type: mongoose.Types.ObjectId, ref: "FormuleFaculty" },
+  instructor: { type: mongoose.Types.ObjectId, ref: "User" },
 })
 
 const Subject = mongoose.model(

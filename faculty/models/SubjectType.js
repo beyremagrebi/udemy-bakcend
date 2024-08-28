@@ -13,6 +13,7 @@ const schema = mongoose.Schema({
   bloc: { type: mongoose.Types.ObjectId, ref: "BlocFaculty" },
   salles: [{ type: mongoose.Types.ObjectId, ref: "SalleFaculty" }],
   subject: { type: mongoose.Types.ObjectId, ref: "SubjectFaculty", required: true },
+  profs: [{ type: mongoose.Types.ObjectId, ref: "User" }],
 
   teaching: { type: mongoose.Types.ObjectId, ref: "Teaching", required: true },
 })
