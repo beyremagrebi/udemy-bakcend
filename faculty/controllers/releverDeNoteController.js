@@ -1,4 +1,5 @@
 const { UniversityScholarityConfig } = require("../../global/models/ScholarityConfig");
+const _Module = require("../models/_Module");
 const Moyenne = require("../models/Moyene");
 const ReleverDeNote = require("../models/ReleverDeNote");
 
@@ -131,9 +132,6 @@ exports.calculeMoyenneGenerale = async (req, res) => {
       for (const subject of module.subjects) {
         const subjectCoefficient = subject.coefficient;
         const subjectMoyenne = notes.find(note => note.subjectId.toString() === subject._id.toString());
-
-
-
         for (const moy of releverDeNote.moyenes) {
           if (moy.subjectId.toString() === subject._id.toString()) {
             console.log("hello")
@@ -172,6 +170,46 @@ exports.calculeMoyenneGenerale = async (req, res) => {
       totalSum += moduleSum;
       totalCoefficient += moduleTotalCoefficient;
     }
+    let credW = 0;
+let credZ = 0;
+
+for (const modCredit of moduleCredits) {
+  const _module = await _Module.findById(modCredit.moduleId).populate("subjects");
+  if (!_module) continue; // Use continue to skip to the next module if not found
+
+  for (const subject of _module.subjects) {
+    const moyenne = await Moyenne.findOne({ subjectId: subject._id });
+    if (!moyenne) continue; // Skip to the next subject if moyenne not found
+
+    const releverDeNote = await ReleverDeNote.findById(moyenne.releverDeNote);
+    if (!releverDeNote) continue; // Skip to the next subject if releverDeNote not found
+
+    const moyenesTOUpdate = releverDeNote.moyeneModuleGeneral.filter(
+      (moy) => moy.moduleId.toString() === _module._id.toString()
+    );
+
+    for (const mo of moyenesTOUpdate) {
+      if (mo.moduleId.toString() === _module._id.toString()) {
+        console.log("hello", subject.credit);
+        credW += subject.credit; // Accumulate subject credits
+        credZ += moyenne.creditAcquis; // Accumulate acquired credits
+
+        if (modCredit.moduleAverage >= _module.credit) {
+          mo.creditAcquis = credW; // Assign accumulated credits
+        } else {
+          mo.creditAcquis = credZ; // Assign acquired credits
+        }
+      }
+    }
+
+    await releverDeNote.save(); // Save updates after processing all subjects for the current module
+  }
+
+  // Reset credW and credZ for the next module
+  credW = 0;
+  credZ = 0;
+}
+
 
     // Calculate the general average
     const generalMoyenne = totalCoefficient > 0 ? totalSum / totalCoefficient : 0;
