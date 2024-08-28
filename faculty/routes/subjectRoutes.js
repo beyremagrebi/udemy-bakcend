@@ -2,6 +2,7 @@ const rm = new (require("../../utils/RouteManager"))()
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
 const {
+  getByClass,
   addSubject,
   updateSubject,
   deleteSubject,
@@ -15,6 +16,7 @@ const {
   getAllSubjectsPagination,
 } = require("../controllers/subjectController")
 
+rm.get("/by-class/:class", getByClass)
 rm.post("/create-subject", addSubject)
 rm.get("/all-subjects/:scholarityConfigId", getAllSubjects)
 rm.get("/subject-by-Instructor/:instructorId", getByInstructor)
