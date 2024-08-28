@@ -10,15 +10,15 @@ const releverDeNoteSchema = new mongoose.Schema({
   sousPeriode: { type: mongoose.Types.ObjectId, ref: "SousPeriode" },
   moyeneGenerale: [
     {
-      _id:false,
+      _id: false,
       userId: { type: mongoose.Types.ObjectId, ref: "User" },
       moyenne: { type: Number },
-     
+
     }
   ],
   moyeneModuleGeneral: [
     {
-      _id:false,
+      _id: false,
       moduleId: { type: mongoose.Types.ObjectId, ref: "Module" },
       userId: { type: mongoose.Types.ObjectId, ref: "User" },
       moyenneModule: { type: Number }

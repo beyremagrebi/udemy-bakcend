@@ -1,4 +1,5 @@
 const { UniversityScholarityConfig } = require("../../global/models/ScholarityConfig");
+const Moyenne = require("../models/Moyene");
 const ReleverDeNote = require("../models/ReleverDeNote");
 
 exports.createReleverDeNote = async (req, res) => {
@@ -121,6 +122,7 @@ exports.calculeMoyenneGenerale = async (req, res) => {
     let totalSum = 0;
     let totalCoefficient = 0;
     const moduleCredits = [];
+    const subjectsCredits = [];
 
     for (const module of releverDeNote.parcour.modules) {
       let moduleTotalCoefficient = 0;
@@ -129,18 +131,42 @@ exports.calculeMoyenneGenerale = async (req, res) => {
       for (const subject of module.subjects) {
         const subjectCoefficient = subject.coefficient;
         const subjectMoyenne = notes.find(note => note.subjectId.toString() === subject._id.toString());
+
+
+
+        for (const moy of releverDeNote.moyenes) {
+          if (moy.subjectId.toString() === subject._id.toString()) {
+            console.log("hello")
+            const moyenne = await Moyenne.findById(moy._id);
+            console.log("world", subjectMoyenne);
+            if (!moyenne) break;
+            if (subjectMoyenne.moyeneGenerale >= 10) {
+              moyenne.creditAcquis = subject.credit;
+              await moyenne.save();
+            } else {
+              moyenne.creditAcquis = 0;
+              await moyenne.save();
+            }
+          }
+        }
+
         if (subjectMoyenne) {
           moduleSum += subjectMoyenne.moyeneGenerale * subjectCoefficient;
           moduleTotalCoefficient += subjectCoefficient;
         }
+        subjectsCredits.push({
+          subjectId: subject._id,
+          subjectCredit: subject.credit,
+        })
       }
 
+      const final = moduleTotalCoefficient > 0 ? moduleSum / moduleTotalCoefficient : 0;
       // const moduleCredit = moduleTotalCoefficient;
       moduleCredits.push({
         moduleId: module._id,
         moduleName: module.name, // Assuming module has a name field
         credit: module.credit,
-        moduleAverage: moduleTotalCoefficient > 0 ? moduleSum / moduleTotalCoefficient : 0
+        moduleAverage: moduleTotalCoefficient > 0 ? moduleSum / moduleTotalCoefficient : 0,
       });
 
       totalSum += moduleSum;
@@ -149,22 +175,20 @@ exports.calculeMoyenneGenerale = async (req, res) => {
 
     // Calculate the general average
     const generalMoyenne = totalCoefficient > 0 ? totalSum / totalCoefficient : 0;
+
     let userMoyenneFound = false;
     for (const modCred of moduleCredits) {
       let moduleFound = false;
-    
       for (const moy of releverDeNote.moyeneModuleGeneral) {
         if (moy.moduleId.toString() === modCred.moduleId.toString()) {
-          console.log("hello world");
           moy.userId = req.user._id;
           moy.moyenneModule = modCred.moduleAverage;
           moduleFound = true;
           break; // Exit the loop once a match is found and updated
         }
       }
-    
+
       if (!moduleFound) {
-        console.log("hello");
         releverDeNote.moyeneModuleGeneral.push({
           moduleId: modCred.moduleId,
           userId: req.user._id,
@@ -178,7 +202,7 @@ exports.calculeMoyenneGenerale = async (req, res) => {
     releverDeNote.moyeneGenerale.forEach((moy) => {
       if (moy.userId.toString() === req.user._id.toString()) {
         moy.moyenne = generalMoyenne;
-
+        moy.credit = generalMoyenne >= 10
         userMoyenneFound = true;
       }
     });
@@ -188,10 +212,6 @@ exports.calculeMoyenneGenerale = async (req, res) => {
       releverDeNote.moyeneGenerale.push({
         userId: req.user._id,
         moyenne: generalMoyenne,
-        ...moduleCredits.map((mod) => {
-          moy.moyenneModule = mod.moduleAverage,
-            moy.moduleId = mod.moduleId
-        })
       });
     }
 

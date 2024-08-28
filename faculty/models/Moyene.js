@@ -7,6 +7,7 @@ const moyeneSchema = new mongoose.Schema({
     examType: { type: mongoose.Types.ObjectId, ref: "ExamTypeFaculty" },
     note: { type: Number },
   }],
+  creditAcquis: { type: Number },
   studentId: { type: mongoose.Types.ObjectId, ref: "User" },
   moyeneGenerale: { type: Number },
   releverDeNote: { type: mongoose.Types.ObjectId, ref: "ReleverDeNoteFaculty" }
