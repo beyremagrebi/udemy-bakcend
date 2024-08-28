@@ -26,7 +26,7 @@ const {
   getStudentsWithResponsableAndWithout,
   removeResponsableFromUser,
   updateStudentResponsable,
-
+  revokeUser
 } = require("../controllers/user")
 
 const { upload } = require("../../middlewares/multer.js")
@@ -134,5 +134,7 @@ rm.get("/facilities/:facilityId/users/:userId/check-student", checkStudentAssoci
 
 // DEBUG ROUTES ----------------------------------------------------------------
 rm.put("/update-role", controller.updateRole)
+
+rm.patch("/revoke-user", revokeUser);
 
 module.exports = rm

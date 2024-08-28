@@ -20,11 +20,8 @@ const { checkOverduePayments } = require("./invoices/checkpayment.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res) => {
-  // https://dev.to/cyberwolves/jwt-authentication-with-access-tokens-refresh-tokens-in-node-js-5aa9
-
   const { email, password, sessionId } = req.body;
 
-  try {
     let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }).populate("rule");
     if (!existingUser) {
       // email does not exist in the database
@@ -168,13 +165,6 @@ const login = async (req, res) => {
       isFirstLogin: !existingUser.accessToken,
       etat: existingUser.etat,
     });
-  } catch (error) {
-    console.log(error);
-    return res.status(500).json({
-      error: true,
-      message: "Erreur interne du serveur",
-    });
-  }
 };
 
 const loginDesktopApp = async (req, res) => {
@@ -654,5 +644,5 @@ module.exports = {
   checkIsFirstLogin,
   sendSignInVerification,
   setPasswordAndLogin,
-  loginDesktopApp
+  loginDesktopApp,
 };
