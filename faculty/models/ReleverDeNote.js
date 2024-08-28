@@ -8,6 +8,12 @@ const releverDeNoteSchema = new mongoose.Schema({
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
   periode: { type: mongoose.Types.ObjectId, ref: "PeriodFaculty" },
   sousPeriode: { type: mongoose.Types.ObjectId, ref: "SousPeriode" },
+  moyeneGenerale: [
+    {
+      userId: { type: mongoose.Types.ObjectId, ref: "User" },
+      moyenne: { type: Number },
+    }
+  ],
   moyenes: [
     {
       type: mongoose.Types.ObjectId, ref: "MoyeneFaculty"
