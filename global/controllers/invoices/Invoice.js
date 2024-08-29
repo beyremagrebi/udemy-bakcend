@@ -41,6 +41,7 @@ class Invoice {
         || typeof purshe.totalHT !== 'number'
         || typeof purshe.totalTTC !== 'number'
         ) {
+    
         messages.push('invalid input types');
         isValid = false;
         break;

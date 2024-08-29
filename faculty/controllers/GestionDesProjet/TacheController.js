@@ -446,7 +446,7 @@ exports.getEmails = async (req, res) => {
           userIds = facility.users;
         }
       });
-    } else if (user.role === "admin" || user.role === "editor") {
+    } else if (user.role ==="utilisateur") {
       const adminEditorInfo = await User.findById(req.user._id).populate({
         path: "facility",
         select: "users",
@@ -460,7 +460,7 @@ exports.getEmails = async (req, res) => {
 
     const emailObjectsAdminEditor = await User.find({
       _id: { $in: userIds },
-      role: { $in: ["admin", "editor"] },
+      role: { $in: ["utilisateur"] },
     }).select("email -_id");
 
     const emailObjectsCompanyAdmin = await User.find({
@@ -471,13 +471,6 @@ exports.getEmails = async (req, res) => {
     const emailsAdminEditor = emailObjectsAdminEditor.map((user) => user.email);
     const emailsCompanyAdmin = emailObjectsCompanyAdmin.map((user) => user.email);
 
-    if (!emailsAdminEditor.length) {
-      return res.status(404).send({ message: "Admin or Editor emails not found" });
-    }
-
-    if (!emailsCompanyAdmin.length) {
-      return res.status(404).send({ message: "Company admin emails not found" });
-    }
 
     const allEmails = [...emailsCompanyAdmin, ...emailsAdminEditor];
 
@@ -513,7 +506,7 @@ exports.getUsersAvatarsAdminEditor = async (req, res) => {
           userIds = facility.users;
         }
       });
-    } else if (user.role === "admin" || user.role === "editor") {
+    } else if (user.role === "utilisateur") {
       const adminEditorInfo = await User.findById(req.user._id).populate({
         path: "facility",
         select: "users",
@@ -527,7 +520,7 @@ exports.getUsersAvatarsAdminEditor = async (req, res) => {
 
     const usersAdminEditor = await User.find({
       _id: { $in: userIds },
-      role: { $in: ["admin", "editor"] },
+      role: { $in: ["utilisateur"] },
     });
 
     // Respond with the filtered users from all owned facilities

@@ -40,4 +40,5 @@ rm.post("/send-sign-in-verification-otp", sendSignInVerification)
 rm.post("/set-password-and-login", setPasswordAndLogin)
 rm.put("/create-password/:activation_Token", resetPasswordWithLink)
 
+
 module.exports = rm

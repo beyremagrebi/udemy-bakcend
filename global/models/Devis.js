@@ -75,7 +75,8 @@ const devisSchema = new mongoose.Schema({
   showSignBlock: { type: Boolean },
   notes: { type: String },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-  enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }
+  enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' },
+  facilityId : { type: mongoose.Types.ObjectId, ref: 'Facility' }
 }, { timestamps: true });
 
 

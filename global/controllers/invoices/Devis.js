@@ -205,7 +205,7 @@ class Devis extends Invoice {
     return filePath;
   }
 
-  async saveInDB(enterpriseId, createdBy) {
+  async saveInDB(enterpriseId,facilityId, createdBy) {
 
     const devis = new DevisModel({
       numeration: this.numeration,
@@ -227,7 +227,8 @@ class Devis extends Invoice {
       notes: this.notes,
       showSignBlock: this.showSignBlock,
       createdBy,
-      enterpriseId
+      enterpriseId,
+      facilityId
     });
 
     return await devis.save();

@@ -28,7 +28,7 @@ exports.statisticsRouter = require("./global/routes/statisticsRoutes").getRouter
 exports.fileManagerRouter = require("./global/routes/fileManagerRoutes").getRouter()
 exports.supportRouter = require("./global/routes/supportRoutes").getRouter()
 exports.expensesRoutes = require("./global/routes/expensesRoutes.js").getRouter()
-exports.chargeConfigRoutes = require("./global/routes/chargeConfigRoutes.js").getRouter()
+exports.chargeTypeRoutes = require("./global/routes/chargeTypeRoutes.js").getRouter()
 exports.salaryRoutes = require ("./global/routes/salaryRoutes.js").getRouter() 
 
 ///---------------- FACULTY ROUTES ----------------///

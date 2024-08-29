@@ -7,7 +7,7 @@ const InvoicesConfig = require('../../models/InvoicesConfig');
 
 const createDevis = async (req, res) => {
 
-  const { transmitter, recipient, etat, introTxt, currency, purshes, showNoneTvaMsg, conditions, footerTxt, generalDiscount, coordinates, notes } = req.body;
+  const { transmitter, recipient, etat, introTxt, currency, purshes, showNoneTvaMsg, conditions, footerTxt, generalDiscount, coordinates, notes,facilityId } = req.body;
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   let numeration;
@@ -78,14 +78,14 @@ const createDevis = async (req, res) => {
       coordinates,
       notes,
       showSignBlock,
-      allowedTVAs,
+      allowedTVAs
     });
 
     const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ?  "000000000000000000000000" : enterpriseId}`, 'invoices', `${numeration}.pdf`);
     await devis.generatePDF(filePath);
 
     // save the 'devis' to the database
-    const result = await devis.saveInDB(enterpriseId, req.user._id);
+    const result = await devis.saveInDB(enterpriseId,facilityId, req.user._id);
 
     // increment the counter of 'devis'
     invoicesConfig.numbering.devisCounter += 1;

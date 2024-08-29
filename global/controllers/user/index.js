@@ -29,7 +29,8 @@ const {
   updateUserPassword,
   resetPasswordVerification,
   removeResponsableFromUser,
-  updateStudentResponsable
+  updateStudentResponsable,
+  revokeUser
 } = require("./updateUser");
 
 module.exports = {

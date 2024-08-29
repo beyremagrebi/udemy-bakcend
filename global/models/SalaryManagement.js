@@ -3,30 +3,30 @@ const mongoose = require("mongoose");
 const salaryManagementSchema = new mongoose.Schema({
   type: {
     type: String,
-    enum: ["Permanent", "Vocataire"],
+    enum: ["Permanent", "Vacataire"],
   },
-  name: {
-    type: String,
-    required: true,
-  },
+  name: { type: mongoose.Types.ObjectId, ref: 'User' },
+  
   hireDate: {
     type: String,
     required: true,
   },
-  salary: {
+  salaryBrute: {
     type: Number,
-    required: true,
   },
-  FraisSceance : {
+  periodWork:{
+    type: String,
+  },
+  fraisPeriod : {
     type : Number ,
   },
+  fraisAbsence : {
+    type: Number,
+  },
+  dateActivationPayment  : {
+    type: Number,
+  },
 
-  FraisAbsence : {
-    type: Number,
-  },
-  DateActivation  : {
-    type: Number,
-  },
 
  
   status: {
@@ -36,11 +36,18 @@ const salaryManagementSchema = new mongoose.Schema({
     default: "Neutre"
     
   },
+
+  statusChanged: [
+    {
+      status: { type: String, enum: ["Neutre", "En cours", "Refuser"] },
+      date: { type: Date, default: Date.now },
+    },
+  ],
   facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' },
 
   
 
-}, { timestamps: true });
+}, { timestamps: true }); 
 
 const SalaryManagement = mongoose.model("salaryManagement", salaryManagementSchema);
 

@@ -644,5 +644,5 @@ module.exports = {
   checkIsFirstLogin,
   sendSignInVerification,
   setPasswordAndLogin,
-  loginDesktopApp
+  loginDesktopApp,
 };

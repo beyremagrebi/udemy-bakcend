@@ -17,6 +17,13 @@ const Formule = require("../models/Formule");
 
 module.exports = {
   /**
+   * @author Jamel Bouassida
+   */
+  async getByClass(req, res) {
+    return res.json(await Subject.find({ classe: req.params.classe }))
+  },
+
+  /**
    * Adds new subjects.
    * @author Ala Eddine Ben Rejab
    * @async
@@ -160,13 +167,10 @@ module.exports = {
   },
 
   async getByInstructor(req, res) {
-    const { instructorId } = req.params
-    try {
-      const subjects = await Subject.find({ instructors: instructorId }).populate("instructors")
-      res.status(200).json(subjects)
-    } catch (error) {
-      res.status(500).json({ message: "Internal server error" })
-    }
+    res.status(200).json(
+      await Subject.find({ instructors: req.params.instructorId })
+        .populate("instructors"),
+    )
   },
 
   async getAllSubjectsPagination(req, res) {
@@ -509,6 +513,7 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+
   async getSubjectTypesByClass(req, res) {
     try {
       const { classId } = req.params;

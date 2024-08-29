@@ -8,6 +8,7 @@ const { deleteFiles } = require("../../../utils/fileUtils");
 const jwt = require("jsonwebtoken")
 const fs = require('fs');
 const Parcours = require("../../../faculty/models/Parcours");
+const UserRefreshToken = require("../../models/UserRefreshToken");
 
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 /**
@@ -180,8 +181,8 @@ exports.updateUser = async (req, res) => {
       files["files"].forEach((file) => {
         user.files.push(file.filename);
         fs.copyFileSync(
-            path.join(process.env.UPLOADS_FOLDER, file.filename),
-            path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility ? user.facility.enterpriseId : user.enterprise}`, 'storage', file.filename)
+          path.join(process.env.UPLOADS_FOLDER, file.filename),
+          path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility ? user.facility.enterpriseId : user.enterprise}`, 'storage', file.filename)
         );
       });
       // Handle any additional operations related to the uploaded files
@@ -333,5 +334,23 @@ exports.removeResponsableFromUser = async (req, res) => {
     res.status(200).json({ message: "Student updated successfully" });
   } catch (error) {
     res.status(500).json({ message: "Internal Server error" })
+  }
+}
+
+exports.revokeUser = async (req, res) => {
+  const { email } = req.body;
+  try {
+    const user = await User.findOne({ email });
+    if (!user) return res.status(404).json({ message: "User not found" });
+    const userRefreshToken = await UserRefreshToken.findOne({ userId: user._id });
+    if (userRefreshToken) {
+      await userRefreshToken.deleteOne();
+    }
+    user.firstLogin = 0;
+    await user.save();
+    res.status(200).json({ message: "User Revoked successfully" });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
   }
 }
