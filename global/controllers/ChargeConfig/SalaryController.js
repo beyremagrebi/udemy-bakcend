@@ -39,9 +39,9 @@ exports.getAllSalary = async (req, res) => {
       // Populate the 'name' field with 'lastname' and 'firstname' from the User model
       const salaryManagement = await SalaryManagement.find({ facilityId: FacilityId }).populate('name', 'lastName firstName role');
       
-      if (salaryManagement.length === 0) {
-          return res.status(404).send({ message: "No salaries found for this facility" });
-      }
+      // if (salaryManagement.length === 0) {
+      //     return res.status(404).send({ message: "No salaries found for this facility" });
+      // }
       
       res.status(200).send(salaryManagement);
   } catch (error) {
@@ -58,7 +58,38 @@ exports.updateSalary = async (req,res) => {
          if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).send({message : "Invalid Salary ID"});
          }
-         const updatedSalary = await SalaryManagement.findByIdAndUpdate(id,data,{new : true}) ;
+         
+        // Initialize the update object
+        const updateObject = { $set: {}, $unset: {} };
+
+        // Add fields to $set if they exist in the data
+        if (data.name !== undefined) updateObject.$set.name = data.name;
+        if (data.type !== undefined) updateObject.$set.type = data.type;
+        if (data.hireDate !== undefined) updateObject.$set.hireDate = data.hireDate;
+        if (data.fraisAbsence !== undefined) updateObject.$set.fraisAbsence = data.fraisAbsence;
+        if (data.status !== undefined) updateObject.$set.status = data.status;
+
+        // Conditional set or unset for salaryBrute and dateActivationPayment based on type
+        if (data.type === 'Permanent') {
+            if (data.salaryBrute !== undefined) updateObject.$set.salaryBrute = data.salaryBrute;
+            if (data.dateActivationPayment !== undefined) updateObject.$set.dateActivationPayment = data.dateActivationPayment;
+            updateObject.$unset.periodWork = "";
+            updateObject.$unset.fraisPeriod = "";
+        } else if (data.type === 'Vacataire') {
+            if (data.periodWork !== undefined) updateObject.$set.periodWork = data.periodWork;
+            if (data.fraisPeriod !== undefined) updateObject.$set.fraisPeriod = data.fraisPeriod;
+            updateObject.$unset.salaryBrute = "";
+            updateObject.$unset.dateActivationPayment = "";
+        }
+
+        // Remove empty $set or $unset from the final query
+        if (Object.keys(updateObject.$set).length === 0) delete updateObject.$set;
+        if (Object.keys(updateObject.$unset).length === 0) delete updateObject.$unset;
+
+        // Perform the update
+        const updatedSalary = await SalaryManagement.findByIdAndUpdate(id, updateObject, { new: true });
+
+
          if (!updatedSalary) {
             return res.status(404).send({ message: "Salary not found" });
           }
@@ -107,31 +138,31 @@ exports.deleteSalary = async (req,res) => {
  
 }
 
-exports.updateChargeType = async (req, res) => {
-  const { chargeTypeId } = req.params;
+exports.updateStatus = async (req, res) => {
+  const { id } = req.params;
   const data = req.body;
 
   try {
-    if (!mongoose.Types.ObjectId.isValid(chargeTypeId)) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).send({ message: "Invalid ChargeType ID" });
     }
 
-    // Retrieve the existing ChargeType to compare status changes
-    const chargeType = await ChargeType.findById(chargeTypeId);
-    
-    if (!chargeType) {
-      return res.status(404).send({ message: "ChargeType not found" });
+    // // Retrieve the existing ChargeType to compare status changes
+    // const salary = await SalaryManagement.findById(id);
+
+
+    // // Check if the status is changing
+    // if (data.status && data.status !== salary.status) {
+    //   // Push the new status and change date to the statusChanged array
+    //   data.statusChanged = [...salary.statusChanged, { status: data.status, date: new Date() }];
+    // }
+
+    const updatedsalary = await SalaryManagement.findByIdAndUpdate(id, { status: data.status }, { new: true });
+
+    if (!updatedsalary) {
+      return res.status(404).send({ message: "Salary not found" });
     }
-
-    // Check if the status is changing
-    if (data.status && data.status !== chargeType.status) {
-      // Push the new status and change date to the statusChanged array
-      data.statusChanged = [...chargeType.statusChanged, { status: data.status, date: new Date() }];
-    }
-
-    const updatedChargeType = await ChargeType.findByIdAndUpdate(chargeTypeId, data, { new: true });
-
-    res.status(200).send(updatedChargeType);
+    res.status(200).send(updatedsalary);
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Failed to update charge configuration", error: error.message });
@@ -208,11 +239,22 @@ exports.updateChargeType = async (req, res) => {
       }).select("firstName lastName");
   
       const ListeCollaborateurs = collaborateurs.map(
-        (user) => `${user.firstName} ${user.lastName}`
+        (user) => {
+          return {
+            label: `${user.firstName} ${user.lastName}`, 
+            value: user._id
+          }
+        } 
       );
       const ListEnseignant = enseignants.map(
-        (user) => `${user.firstName} ${user.lastName}`
+        (user) => {
+          return {
+            label: `${user.firstName} ${user.lastName}`, 
+            value: user._id
+          }
+        } 
       );
+
       const Liste = [...ListeCollaborateurs, ...ListEnseignant];
   
       res.status(200).send({
