@@ -4,7 +4,7 @@ class SalaryConfigHelper {
       this.res = res;
       this.validations = {
         // type: "Type is required.",
-        name: "Name is required.",
+        // name: "Name is required.",
         hireDate: "hire Date is required.",
         // salaryBrute: "The Salary cannot be negative. Please enter a valid Salary.",
       };
