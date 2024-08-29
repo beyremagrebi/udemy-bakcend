@@ -28,22 +28,27 @@ exports.createSalary = async (req,res) => {
 
 
 
-exports.getAllSalary = async (req,res) => {
-    try {
+exports.getAllSalary = async (req, res) => {
+  try {
+      const { FacilityId } = req.params;
+
+      if (!FacilityId || !mongoose.Types.ObjectId.isValid(FacilityId)) {
+          return res.status(400).send({ message: "Invalid FacilityId" });
+      }
+
+      // Populate the 'name' field with 'lastname' and 'firstname' from the User model
+      const salaryManagement = await SalaryManagement.find({ facilityId: FacilityId }).populate('name', 'lastName firstName role');
       
-         const {FacilityId} = req.params ; 
-
-         if (!FacilityId || !mongoose.Types.ObjectId.isValid(FacilityId)) {
-            return res.status(400).send({ message: "Invalid FacilityId" });
-          }  
-          const salaryManagement = await SalaryManagement.find({facilityId : FacilityId})  ;
-                       
-          res.status(200).send(salaryManagement);
-
-} catch (error) {
-             console.error(error) ; 
-             res.status(500).json({ message : "Failed tro retrive Salaries",error : error.message}) ;
-} };
+      if (salaryManagement.length === 0) {
+          return res.status(404).send({ message: "No salaries found for this facility" });
+      }
+      
+      res.status(200).send(salaryManagement);
+  } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to retrieve Salaries", error: error.message });
+  }
+};
 
 
 exports.updateSalary = async (req,res) => {
@@ -65,21 +70,23 @@ exports.updateSalary = async (req,res) => {
     }
 }
 
-exports.getSalaryById = async (req,res) => {
-    const {id} = req.params ; 
-    try {
-        if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).send({message : "Invalid Salary ID"});
-        }
-        const salaryManagement = await SalaryManagement.findById(id) ;
-         res.status(200).send(salaryManagement) 
-    } catch (error) {
-        console.error(error)
-        res.status(500).json ({message : "Failed To retreive Salary"})
-    }
-
-}; 
-
+exports.getSalaryById = async (req, res) => {
+  const { id } = req.params;
+  try {
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+          return res.status(400).send({ message: "Invalid Salary ID" });
+      }
+      // Populate the 'name' field with 'lastname' and 'firstname' from the User model
+      const salaryManagement = await SalaryManagement.findById(id).populate('name', 'firstName lastName role');
+      if (!salaryManagement) {
+          return res.status(404).send({ message: "Salary not found" });
+      }
+      res.status(200).send(salaryManagement);
+  } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to retrieve Salary" });
+  }
+};
 exports.deleteSalary = async (req,res) => {
 
     const {id} = req.params ; 
@@ -100,31 +107,36 @@ exports.deleteSalary = async (req,res) => {
  
 }
 
-exports.updateStatus = async (req, res) => {
-    try {
-      const { id } = req.params;
-      const { status } = req.body;
-  
-      if (!["Neutre", "En cours", "Refuser"].includes(status)) {
-        return res.status(400).send({ message: "Invalid status value. Must be 'Neutral', 'In Progress', or 'Rejected'." });
-      }
-  
-      if (!mongoose.Types.ObjectId.isValid(id)) {
-        return res.status(400).send({ message: "Invalid Salary ID" });
-      }
-  
-      const updateSalary = await SalaryManagement.findByIdAndUpdate(id, { status }, { new: true });
-  
-      if (!updateSalary) {
-        return res.status(404).send({ message: "Salary not found" });
-      }
-  
-      res.status(200).send(updateSalary);
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ message: "Failed to update Salary status", error: error.message });
+exports.updateChargeType = async (req, res) => {
+  const { chargeTypeId } = req.params;
+  const data = req.body;
+
+  try {
+    if (!mongoose.Types.ObjectId.isValid(chargeTypeId)) {
+      return res.status(400).send({ message: "Invalid ChargeType ID" });
     }
-  };
+
+    // Retrieve the existing ChargeType to compare status changes
+    const chargeType = await ChargeType.findById(chargeTypeId);
+    
+    if (!chargeType) {
+      return res.status(404).send({ message: "ChargeType not found" });
+    }
+
+    // Check if the status is changing
+    if (data.status && data.status !== chargeType.status) {
+      // Push the new status and change date to the statusChanged array
+      data.statusChanged = [...chargeType.statusChanged, { status: data.status, date: new Date() }];
+    }
+
+    const updatedChargeType = await ChargeType.findByIdAndUpdate(chargeTypeId, data, { new: true });
+
+    res.status(200).send(updatedChargeType);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Failed to update charge configuration", error: error.message });
+  }
+};
 
 
   exports.getSalaries = async (req, res) => {
