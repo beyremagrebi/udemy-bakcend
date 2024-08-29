@@ -252,6 +252,11 @@ for (const modCredit of moduleCredits) {
         moyenne: generalMoyenne,
       });
     }
+    let crAq = 0;
+    for(const creditAq of releverDeNote.moyeneModuleGeneral) {
+      crAq += creditAq.creditAcquis;
+    }
+    releverDeNote.creditAcquisGeneral = crAq;
 
     // Save the updated ReleverDeNote document
     await releverDeNote.save();
