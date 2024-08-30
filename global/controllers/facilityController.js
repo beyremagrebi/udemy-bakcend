@@ -4,6 +4,9 @@ const Facility = require('../models/Facility');
 const User = require('../models/User');
 const InvoicesConfig = require('../models/InvoicesConfig');
 
+exports.getAll = async (req, res) => {
+    return res.json(await Facility.find())
+}
 
 exports.addFacility = async(req,res) =>{
     const {name,type} = req.body;
