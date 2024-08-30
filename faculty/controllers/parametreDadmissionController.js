@@ -11,6 +11,7 @@ exports.addParametreDadmission = async (req, res) => {
       if (!req.query.scholarityConfigId) {
         return res.status(400).json({ message: 'scholarityConfigId is required' });
       }
+      scholarityConfigId = req.query.scholarityConfigId;
       const otherParametreDadmissionNames = (await ParametreDadmission.find({ scholarityConfigId })).map((pm) => pm.name);
 
       const parametreDadmissionsToInsert = [];
@@ -31,7 +32,7 @@ exports.addParametreDadmission = async (req, res) => {
 
       const savedParametre = await ParametreDadmission.insertMany(parametreDadmissionsToInsert);
       const config = await UniversityScholarityConfig.findById(scholarityConfigId);
-      config.parametreDadmission.push(savedParametre.map(sp => sp._id));
+      config.parametreDadmission.push(...savedParametre.map(sp => sp._id));
       await config.save();
       res.status(201).json({ message: "Parametre Dadmission added successfully" });
     } else {

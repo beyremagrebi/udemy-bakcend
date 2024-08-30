@@ -8,5 +8,5 @@ const parametreDadmissionSchema = new mongoose.Schema({
   max: { type: Number },
 });
 
-const ParametreDadmission = mongoose.model("ParametreDadmission", parametreDadmissionSchema);
+const ParametreDadmission = mongoose.model("ParametreDadmission", parametreDadmissionSchema, "parametredadmissions", { strict: false });
 module.exports = ParametreDadmission;
