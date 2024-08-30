@@ -119,7 +119,6 @@ exports.calculeMoyenneGenerale = async (req, res) => {
 
     const studentId = req.user._id.toString();
     const notes = releverDeNote.moyenes.filter(moy => moy.studentId.toString() === studentId);
-
     // Calculate the general average and credits for each module
     let totalSum = 0;
     let totalCoefficient = 0;
@@ -135,9 +134,9 @@ exports.calculeMoyenneGenerale = async (req, res) => {
         const subjectMoyenne = notes.find(note => note.subjectId.toString() === subject._id.toString());
         for (const moy of releverDeNote.moyenes) {
           if (moy.subjectId.toString() === subject._id.toString()) {
-            console.log("hello")
+
             const moyenne = await Moyenne.findById(moy._id);
-            console.log("world", subjectMoyenne);
+
             if (!moyenne) break;
             if (subjectMoyenne.moyeneGenerale >= 10) {
               moyenne.creditAcquis = subject.credit;
@@ -191,7 +190,6 @@ exports.calculeMoyenneGenerale = async (req, res) => {
 
         for (const mo of moyenesTOUpdate) {
           if (mo.moduleId.toString() === _module._id.toString()) {
-            console.log("hello", subject.credit);
             credW += subject.credit; // Accumulate subject credits
             credZ += moyenne.creditAcquis; // Accumulate acquired credits
 
@@ -211,7 +209,7 @@ exports.calculeMoyenneGenerale = async (req, res) => {
       credZ = 0;
     }
 
-    const allParametreDadmission = await ParametreDadmission.find({ scholarityConfigId });
+    const allParametreDadmission = await ParametreDadmission.find({ scholarityConfigId:releverDeNote.scholarityConfigId });
 
     // Calculate the general average
     const generalMoyenne = totalCoefficient > 0 ? totalSum / totalCoefficient : 0;
