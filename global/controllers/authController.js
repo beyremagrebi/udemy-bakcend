@@ -34,7 +34,7 @@ const login = async (req, res) => {
 
       const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
   
-    if (userRefreshToken && process.env.PROFILE !== "DEV" && sessionId !== existingUser.sessionId) {
+    if (userRefreshToken && process.env.PROFILE !== "DEV" && sessionId !== existingUser.sessionId && !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )) {
       return res.status(400).json({ message: "Utilisateur déjà connecté" })
     }  
 
@@ -54,14 +54,16 @@ const login = async (req, res) => {
      if(
        existingUser.firstLogin > 0 &&
        !sessionId &&
-       process.env.PROFILE !== "DEV"
+       process.env.PROFILE !== "DEV" &&
+       !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )
      ) {
        return res.status(400).json({message:"You need to Open from the same web browser"})
     }
      if(
        existingUser.firstLogin > 0 &&
        sessionId !== existingUser.sessionId &&
-       process.env.PROFILE !== "DEV"
+       process.env.PROFILE !== "DEV" &&
+       !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )
      ) {
        return res.status(400).json({message:"You need to Open from the same web browser"})
      }
