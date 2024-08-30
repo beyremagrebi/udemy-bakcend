@@ -1,6 +1,7 @@
 const { UniversityScholarityConfig } = require("../../global/models/ScholarityConfig");
 const _Module = require("../models/_Module");
 const Moyenne = require("../models/Moyene");
+const ParametreDadmission = require("../models/ParametreDadmission");
 const ReleverDeNote = require("../models/ReleverDeNote");
 
 exports.createReleverDeNote = async (req, res) => {
@@ -171,48 +172,59 @@ exports.calculeMoyenneGenerale = async (req, res) => {
       totalCoefficient += moduleTotalCoefficient;
     }
     let credW = 0;
-let credZ = 0;
+    let credZ = 0;
 
-for (const modCredit of moduleCredits) {
-  const _module = await _Module.findById(modCredit.moduleId).populate("subjects");
-  if (!_module) continue; // Use continue to skip to the next module if not found
+    for (const modCredit of moduleCredits) {
+      const _module = await _Module.findById(modCredit.moduleId).populate("subjects");
+      if (!_module) continue; // Use continue to skip to the next module if not found
 
-  for (const subject of _module.subjects) {
-    const moyenne = await Moyenne.findOne({ subjectId: subject._id });
-    if (!moyenne) continue; // Skip to the next subject if moyenne not found
+      for (const subject of _module.subjects) {
+        const moyenne = await Moyenne.findOne({ subjectId: subject._id });
+        if (!moyenne) continue; // Skip to the next subject if moyenne not found
 
-    const releverDeNote = await ReleverDeNote.findById(moyenne.releverDeNote);
-    if (!releverDeNote) continue; // Skip to the next subject if releverDeNote not found
+        const releverDeNote = await ReleverDeNote.findById(moyenne.releverDeNote);
+        if (!releverDeNote) continue; // Skip to the next subject if releverDeNote not found
 
-    const moyenesTOUpdate = releverDeNote.moyeneModuleGeneral.filter(
-      (moy) => moy.moduleId.toString() === _module._id.toString()
-    );
+        const moyenesTOUpdate = releverDeNote.moyeneModuleGeneral.filter(
+          (moy) => moy.moduleId.toString() === _module._id.toString()
+        );
 
-    for (const mo of moyenesTOUpdate) {
-      if (mo.moduleId.toString() === _module._id.toString()) {
-        console.log("hello", subject.credit);
-        credW += subject.credit; // Accumulate subject credits
-        credZ += moyenne.creditAcquis; // Accumulate acquired credits
+        for (const mo of moyenesTOUpdate) {
+          if (mo.moduleId.toString() === _module._id.toString()) {
+            console.log("hello", subject.credit);
+            credW += subject.credit; // Accumulate subject credits
+            credZ += moyenne.creditAcquis; // Accumulate acquired credits
 
-        if (modCredit.moduleAverage >= _module.credit) {
-          mo.creditAcquis = credW; // Assign accumulated credits
-        } else {
-          mo.creditAcquis = credZ; // Assign acquired credits
+            if (modCredit.moduleAverage >= _module.credit) {
+              mo.creditAcquis = credW; // Assign accumulated credits
+            } else {
+              mo.creditAcquis = credZ; // Assign acquired credits
+            }
+          }
         }
+
+        await releverDeNote.save(); // Save updates after processing all subjects for the current module
       }
+
+      // Reset credW and credZ for the next module
+      credW = 0;
+      credZ = 0;
     }
 
-    await releverDeNote.save(); // Save updates after processing all subjects for the current module
-  }
-
-  // Reset credW and credZ for the next module
-  credW = 0;
-  credZ = 0;
-}
-
+    const allParametreDadmission = await ParametreDadmission.find({ scholarityConfigId });
 
     // Calculate the general average
     const generalMoyenne = totalCoefficient > 0 ? totalSum / totalCoefficient : 0;
+    let mention = "";
+    let admission = "";
+
+    for (const parametreDadmission of allParametreDadmission) {
+      if (parametreDadmission.type === "mention" && generalMoyenne <= parametreDadmission.max && generalMoyenne >= parametreDadmission.min) {
+        mention = parametreDadmission.name;
+      } else if (parametreDadmission.type === "admission" && generalMoyenne <= parametreDadmission.max && generalMoyenne >= parametreDadmission.min) {
+        admission = parametreDadmission.name;
+      }
+    }
 
     let userMoyenneFound = false;
     for (const modCred of moduleCredits) {
@@ -240,6 +252,8 @@ for (const modCredit of moduleCredits) {
     releverDeNote.moyeneGenerale.forEach((moy) => {
       if (moy.userId.toString() === req.user._id.toString()) {
         moy.moyenne = generalMoyenne;
+        moy.mention = mention;
+        moy.admission = admission;
         moy.credit = generalMoyenne >= 10
         userMoyenneFound = true;
       }
@@ -250,10 +264,12 @@ for (const modCredit of moduleCredits) {
       releverDeNote.moyeneGenerale.push({
         userId: req.user._id,
         moyenne: generalMoyenne,
+        admission: admission,
+        mention: mention
       });
     }
     let crAq = 0;
-    for(const creditAq of releverDeNote.moyeneModuleGeneral) {
+    for (const creditAq of releverDeNote.moyeneModuleGeneral) {
       crAq += creditAq.creditAcquis;
     }
     releverDeNote.creditAcquisGeneral = crAq;
