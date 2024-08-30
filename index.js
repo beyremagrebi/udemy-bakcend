@@ -104,6 +104,7 @@ app.use("/faculty", routers.examTypeRouter);
 app.use("/faculty", routers.formuleRoutes);
 app.use("/faculty", routers.moyenneRoutes);
 app.use("/faculty", routers.releverDeNoteRoutes);
+app.use("/faculty", routers.parametreDadmissionRoutes);
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 app.use("/training-company", routers.projeCentreFormationTrainingCenterRouter)

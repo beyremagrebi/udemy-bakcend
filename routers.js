@@ -29,7 +29,7 @@ exports.fileManagerRouter = require("./global/routes/fileManagerRoutes").getRout
 exports.supportRouter = require("./global/routes/supportRoutes").getRouter()
 exports.expensesRoutes = require("./global/routes/expensesRoutes.js").getRouter()
 exports.chargeTypeRoutes = require("./global/routes/chargeTypeRoutes.js").getRouter()
-exports.salaryRoutes = require ("./global/routes/salaryRoutes.js").getRouter() 
+exports.salaryRoutes = require("./global/routes/salaryRoutes.js").getRouter()
 
 ///---------------- FACULTY ROUTES ----------------///
 exports.domaineFacultyRouter = require("./faculty/routes/domaineRoutes.js").getRouter()
@@ -62,6 +62,7 @@ exports.examTypeRouter = require("./faculty/routes/examTypeRoutes.js").getRouter
 exports.formuleRoutes = require("./faculty/routes/formuleRoutes.js").getRouter();
 exports.moyenneRoutes = require("./faculty/routes/moyenneRoutes.js").getRouter();
 exports.releverDeNoteRoutes = require('./faculty/routes/releverDeNoteRoutes.js').getRouter();
+exports.parametreDadmissionRoutes = require("./faculty/routes/parametreDadmissionRoutes.js").getRouter();
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 exports.projeCentreFormationTrainingCenterRouter = require("./training-center/routes/GestionDesProjet/ProjeCentreFormationRoutes.js").getRouter()

@@ -14,7 +14,8 @@ const releverDeNoteSchema = new mongoose.Schema({
       _id: false,
       userId: { type: mongoose.Types.ObjectId, ref: "User" },
       moyenne: { type: Number },
-
+      admission: { type: String },
+      mention: { type: String },
     }
   ],
   moyeneModuleGeneral: [
