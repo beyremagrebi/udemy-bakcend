@@ -60,15 +60,18 @@ exports.getAllParametreDadmissionWithType = async (req, res) => {
   const { type } = req.query;
   try {
     const allParametreDadmission = await ParametreDadmission.find({ scholarityConfigId });
-    allParametreDadmission.filter((par) => {
-      return par.type === type;
-    })
-    res.status(200).json(allParametreDadmission);
+
+    // Correctly filtering the parameters based on the type
+    const filteredParametreDadmission = allParametreDadmission.filter((par) => par.type === type);
+
+    // Sending the filtered results in the response
+    res.status(200).json(filteredParametreDadmission);
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Internal Server Error" });
   }
-}
+};
+
 
 exports.getOneParametreDadmission = async (req, res) => {
   const { id } = req.params;
