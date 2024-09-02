@@ -10,7 +10,7 @@ const {
 
 const rm = new (require("../../utils/RouteManager"))()
 
-rm.get("/", getAll)
+rm.getWithoutAuth("/", getAll)
 rm.post("/addFacility", addFacility)
 rm.post("/addFacilities", addFacilities)
 rm.get("/getFacilities/:enterpriseId", getFacilities)
