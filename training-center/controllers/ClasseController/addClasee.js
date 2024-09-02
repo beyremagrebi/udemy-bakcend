@@ -22,7 +22,7 @@ module.exports = {
       if (!scholarityConfigId) return res.status(400).json({ message: "scholarityConfigId is required" })
 
       // Retrieving existing class names for the given scholarityConfigId
-      const existingClasseName = new Set((await Classe.find(scholarityConfigId)).map((cls) => cls.name.toLowerCase()))
+      const existingClasseName = new Set((await Classe.find({scholarityConfigId})).map((cls) => cls.name.toLowerCase()))
 
       // Checking if the class name is provided
 

@@ -4,11 +4,14 @@ const controller = require("../controllers/lessonController")
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js")
 
 rm.get("/", controller.getAllLessons)
-rm.get("/by-subject-type/:subjectType", controller.getLessonsBySubjectType)
+rm.get("/by-subject-type", controller.getLessonsBySubjectType)
 rm.get("/all-lessons-pagination", paginationMiddleware, controller.getAllLessonsPagination)
-rm.post("/", controller.createLesson)
-rm.patch("/:id", controller.updateLesson)
-rm.delete("/:id", controller.deleteLessonByID)
+rm.post("/create-lesson", controller.createLesson)
+rm.patch("/update-lesson/:id", controller.updateLesson)
+rm.patch("/lock-unlock-lesson/:id", controller.lockUnlockLesson)
+rm.delete("/delete-lesson/:id", controller.deleteLesson)
+rm.delete("/delete-files-from-lesson/:id", controller.deleteFilesOfLesson)
+rm.put('/update-study-material', controller.updateStudyMaterial)
 
 
 module.exports = rm
