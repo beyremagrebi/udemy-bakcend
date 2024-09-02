@@ -77,7 +77,7 @@ exports.getAllExpenses = async (req, res) => {
           return res.status(400).send({ message: "Invalid FacilityId" });
         }
     
-      const expenses = await Expense.find({ facilityId : FacilityId});
+      const expenses = await Expense.find({ facilityId : FacilityId}).populate('chargeType', 'title');
   
    
   
@@ -118,7 +118,7 @@ exports.getExpenseById = async (req, res) => {
     }
 
 
-    const expense = await Expense.findById(id);
+    const expense = await Expense.findById(id).populate('chargeType', 'title');
 
     res.status(200).send(expense);
   } catch (error) {

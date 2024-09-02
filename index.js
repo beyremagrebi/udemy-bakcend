@@ -99,12 +99,13 @@ app.use("/faculty/teachings", routers.teachingFacultyRouter)
 app.use("/faculty/timetables", routers.timetableFacultyRouter)
 app.use("/faculty/sessions", routers.sessionFacultyRouter)
 app.use("/faculty/plannings", routers.planningFacultyRouter)
-app.use("/faculty/lesson", routers.lessonFacultyRouter)
+app.use("/faculty", routers.lessonFacultyRouter)
 app.use("/faculty/assignments", routers.assignmentFacultyRouter)
-app.use("/faculty", routers.examTypeRouter)
-app.use("/faculty", routers.formuleRoutes)
-app.use("/faculty", routers.moyenneRoutes)
-app.use("/faculty", routers.releverDeNoteRoutes)
+app.use("/faculty", routers.examTypeRouter);
+app.use("/faculty", routers.formuleRoutes);
+app.use("/faculty", routers.moyenneRoutes);
+app.use("/faculty", routers.releverDeNoteRoutes);
+app.use("/faculty", routers.parametreDadmissionRoutes);
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 app.use("/training-company", routers.projeCentreFormationTrainingCenterRouter)

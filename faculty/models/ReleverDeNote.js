@@ -8,12 +8,14 @@ const releverDeNoteSchema = new mongoose.Schema({
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
   periode: { type: mongoose.Types.ObjectId, ref: "PeriodFaculty" },
   sousPeriode: { type: mongoose.Types.ObjectId, ref: "SousPeriode" },
+  creditAcquisGeneral: { type: Number },
   moyeneGenerale: [
     {
       _id: false,
       userId: { type: mongoose.Types.ObjectId, ref: "User" },
       moyenne: { type: Number },
-
+      admission: { type: String },
+      mention: { type: String },
     }
   ],
   moyeneModuleGeneral: [
@@ -21,7 +23,8 @@ const releverDeNoteSchema = new mongoose.Schema({
       _id: false,
       moduleId: { type: mongoose.Types.ObjectId, ref: "Module" },
       userId: { type: mongoose.Types.ObjectId, ref: "User" },
-      moyenneModule: { type: Number }
+      moyenneModule: { type: Number },
+      creditAcquis: { type: Number }
     }
   ],
   moyenes: [

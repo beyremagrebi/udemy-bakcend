@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 exports.createChargeType = async (req, res) => {
   try {
     const data = req.body;
-    if (data.title.length < 2) {
+    if (data.title?.length < 2) {
       return res.status(404).send({ message: "title doit contenir au moins 2 caractères" });
     }
     const chargeType = new ChargeType(data);

@@ -6,6 +6,7 @@ const User = require("../../global/models/User")
 const Classe = require("../models/Classe.js")
 
 const { deleteFile } = require("../../utils/fileUtils")
+const Subject = require("../models/Subject.js")
 
 exports.getAllLessons = async (req, res) => {
   return res.status(200).json(await Lesson.find())
@@ -29,131 +30,310 @@ exports.getAllLessonsPagination = async (req, res) => {
 }
 
 exports.getLessonsBySubjectType = async (req, res) => {
-  return res.status(200).json(await Lesson.find({ subjectType: req.params.subjectType }))
-}
+  try {
+    const { subjectType } = req.query;
+
+    if (!subjectType) {
+      return res.status(400).json({ error: "SubjectType query parameter is required" });
+    }
+
+    // Retrieve all SubjectType documents matching the provided type
+    const subjectTypes = await SubjectType.find({ type: subjectType });
+    if (subjectTypes.length === 0) {
+      return res.status(404).json({ error: `No SubjectTypes found for type '${subjectType}'` });
+    }
+
+    // Extract SubjectType IDs
+    const subjectTypeIds = subjectTypes.map(subjectTypeDoc => subjectTypeDoc._id);
+
+    // Retrieve lessons that have a SubjectTypeId in the list of subjectTypeIds
+    const lessons = await Lesson.find({ SubjectTypeId: { $in: subjectTypeIds } });
+
+    if (lessons.length === 0) {
+      return res.status(404).json({ error: `No lessons found for SubjectType '${subjectType}'` });
+    }
+
+    res.status(200).json(lessons);
+  } catch (error) {
+    console.error("Error fetching lessons by SubjectType:", error);
+    res.status(500).json({ error: "An error occurred while fetching lessons by SubjectType." });
+  }
+};
+
 
 
 exports.createLesson = async (req, res) => {
-  const lesson = req.body
-  const { SubjectTypeId, instructorId, classeId } = req.body
-  const user = req.user
+    const { subjectId, classeId } = req.body;
+    const lesson = req.body
+    const { subjectType } = req.query;
+    const user = req.user;
+  try {
+    
+    if (
+      user.role !== "admin" &&
+      user.role !== "company-admin" &&
+      user.role !== "editor" &&
+      user.role !== "instructor"
+    ) {
+      return res.status(403).json({ error: "You are not allowed to perform this action" });
+    }
 
-  // Company admin can add classes !!
-  if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor" && user.role !== "instructor") {
+    if (!lesson.title) {
+      return res.status(400).json({ error: "Title is required" });
+    }
 
+    // Validate and retrieve the Subject document
+    if (!mongoose.Types.ObjectId.isValid(subjectId)) {
+      return res.status(400).json({ error: "Invalid subjectId" });
+    }
+    const subject = await Subject.findById(subjectId);
+    if (!subject) {
+      return res.status(400).json({ error: "Subject not found" });
+    }
 
-    res.status(404).json({ error: "You are not allowed to make this action" })
+    // Extract SubjectTypeId from Subject and validate it
+    const { types: [subjectTypeId] } = subject;
+    if (!subjectTypeId || !mongoose.Types.ObjectId.isValid(subjectTypeId)) {
+      return res.status(400).json({ error: "Invalid SubjectTypeId" });
+    }
+
+    // Validate and retrieve the SubjectType document
+    const subjectTypeDoc = await SubjectType.findById(subjectTypeId);
+    if (!subjectTypeDoc) {
+      return res.status(400).json({ error: "SubjectType not found" });
+    }
+
+    // Check if the SubjectType matches the query parameter
+    if (subjectType && subjectTypeDoc.type.toLowerCase() !== subjectType.toLowerCase()) {
+      return res.status(400).json({ error: `The SubjectType is not '${subjectType}'. Lesson creation is not allowed.` });
+    }
+
+    // Validate and retrieve the class
+    if (!mongoose.Types.ObjectId.isValid(classeId)) {
+      return res.status(400).json({ error: "Invalid ClassId" });
+    }
+    const classe = await Classe.findById(classeId);
+    if (!classe) {
+      return res.status(400).json({ error: "Class not found" });
+    }
+
+    // Check if the lesson title already exists for this subject and class
+    const existingLessonTitles = new Set(
+      (await Lesson.find({ subjectId, classeId })).map((lsn) => lsn.title.toLowerCase())
+    );
+    if (existingLessonTitles.has(lesson.title.toLowerCase())) {
+      return res.status(400).json({
+        error: `The lesson title '${lesson.title}' has already been used. Please choose another one!`,
+      });
+    }
+
+    // Create a new lesson
+    const newLesson = new Lesson({
+      title: lesson.title,
+      description: lesson.description,
+      studyMaterials: lesson.studyMaterials,
+      SubjectTypeId: subjectTypeId,
+      instructorId: user._id,
+      classeId,
+      meetCode: lesson.meetCode,
+      isLocked: lesson.isLocked, 
+    });
+
+    // Save the lesson to the database
+    const savedLesson = await newLesson.save();
+
+    res.status(201).json({ message: "Lesson added successfully", savedLesson });
+  } catch (error) {
+   // Deleting the lesson support files
+   for (const studyMaterial of lesson.studyMaterials) {
+    if (studyMaterial.fileName) deleteFile(studyMaterial.fileName)
   }
-
-  if (!lesson.title) {
-    // Ensuring class name is provided
-    return res.status(400).json({ error: "Title is required" })
+  if (error instanceof CustomError) {
+    res.status(error.statusCode).json({ message: error.message })
+  } else {
+    res.status(500).json({ message: "Internal Server Error" })
   }
-
-  // Retrieving existing lesson titles for the given subject,intructor and class
-  const existingLessonName = new Set((await Lesson.find({
-    SubjectTypeId,
-    instructorId,
-    classeId,
-  })).map((lsn) => lsn.title.toLowerCase()))
-
-  // Checking if the class name already exists for the given subjecttype,intructor and class
-  if (existingLessonName.has(lesson.title.toLowerCase()))
-    return res.status(400).json({ error: `The lesson title '${lesson.title}' has already been used. Please choose another one!` })
-
-  // Creating a new instance of Classe
-  const newLesson = new Lesson({
-    title: lesson.title,
-    description: lesson.description,
-    studyMaterials: lesson.studyMaterials,
-    SubjectTypeId: lesson.SubjectTypeId,
-    instructorId: lesson.instructorId,
-    classeId: lesson.classeId,
-    meetCode: lesson.meetCode,
-  })
-
-  // Retrieving the training company scholarity configuration
-  const subjectType = await SubjectType.findById(lesson.SubjectTypeId)
-  if (!subjectType) {
-    return res.status(400).json({ error: "SubjectType not found" })
   }
+};
 
-  // Retrieving the training company scholarity configuration
-  const classe = await Classe.findById(lesson.classeId)
-  if (!classe) {
-    return res.status(400).json({ error: "Class not found" })
-  }
-
-  // Retrieving the instructor
-  const instructor = await User.findById(lesson.instructorId)
-  if (!instructor) {
-    return res.status(400).json({ error: "Instructor not found" })
-  }
-
-  // Inserting the lesson into the database
-  const savedLesson = await newLesson.save()
-
-
-  // Sending success response with saved classes data
-  res.status(201).json({ message: "lesson ajoutées avec succès", savedLesson })
-}
 
 exports.updateLesson = async (req, res) => {
   const { id } = req.params
   const user = req.user
   const lesson = req.body
-  const query = {}
 
-  query.SubjectTypeId = lesson.SubjectTypeId
-  query.instructorId = lesson.instructorId
-  query.classeId = lesson.classeId
+  try {
+    // Ensuring the user is an admin
+    // if (user.role !== 'admin') throw new CustomError("You are not allowed to make this action", 400);
+    if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") throw new CustomError("You are not allowed to make this action", 444)  // Ensuring the user is an admin
 
-  // Ensuring the user is an admin
-  // if (user.role !== 'admin') throw new CustomError("You are not allowed to make this action", 400);
-  if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") return res.status(444).json({ message: "You are not allowed to make this action" })  // Ensuring the user is an admin
+    //find lesson by id
+    const lessonToUpdate = await Lesson.findById(id)
+    if (!lessonToUpdate) throw new CustomError("Lesson not found", 404)
 
+    if (!lesson.title) throw new CustomError("Title is required", 400)// Ensuring class name is provided
+    const oldLesson = await Lesson.findById(id)
+    if (!oldLesson) throw new CustomError("Lesson not found", 404)
+    else if (oldLesson.title !== lesson.title) {
 
-  //find lesson by id
-  const lessonToUpdate = await Lesson.findById(id)
-  if (!lessonToUpdate) return res.status(404).json({ message: "Lesson not found" })
+      // Retrieving existing lesson titles for the given subject,intructor and class
+      const existingLessonName = new Set((await Lesson.find())
+        .map((lsn) => lsn.title.toLowerCase()))
 
+      if (existingLessonName.has(lesson.title.toLowerCase())) {
+        return res.status(400).json({
+          message: `The lesson title '${lesson.title}' has already been used.Please choose another one!`,
+        })
+      }
+    }
 
-  if (!lesson.title) return res.status(400).json({ message: "Title is required" }) // Ensuring class name is provided
+    // Updating the lesson with the provided data
+    const updatedLesson = await Lesson.findByIdAndUpdate(id, {
+      title: req.body.title,
+      description: req.body.description,
+      studyMaterials: req.body.studyMaterials,
+      meetCode: req.body.meetCode,
+    }, { new: true })
 
-  if (lessonToUpdate.title !== lesson.title) {
-
-    // Retrieving existing lesson titles for the given subject,intructor and class
-    const existingLessonName = new Set((await Lesson.find())
-      .map((lsn) => lsn.title.toLowerCase()))
-
-    if (existingLessonName.has(lesson.title.toLowerCase())) {
-      return res.status(400).json({
-        message: `The lesson title '${lesson.title}' has already been used.Please choose another one!`,
-      })
+    // Sending the updated lesson as a JSON response
+    return res.status(200).json({ message: "Lesson updated successfully", updatedLesson })
+  } catch (error) {
+    if (error instanceof CustomError) {
+      res.status(error.statusCode).json({ message: error.message })
+    } else {
+      console.error(error) // Log unexpected errors for debugging
+      res.status(500).json({ message: "Internal Server Error" })
     }
   }
-
-  // Updating the lesson with the provided data
-  const updatedLesson = await Lesson.findByIdAndUpdate(id, lesson, { new: true })
-
-  // Sending the updated lesson as a JSON response
-  return res.status(200).json({ message: "Lesson updated successfully", updatedLesson })
 }
 
-exports.deleteLessonByID = async (req, res) => {
+exports.updateStudyMaterial = async (req, res) => {
+  const { lessonId, studyMaterial } = req.body
+
+  try {
+    // Find lesson by ID and update the specific studyMaterial item
+    const lessonToUpdate = await Lesson.findOneAndUpdate(
+      {
+        _id: lessonId,
+        "studyMaterials._id": studyMaterial._id,
+      },
+      {
+        $set: {
+          "studyMaterials.$.displayName": studyMaterial.displayName,
+        },
+      },
+      { new: true }, // To return the updated document
+    )
+
+    if (!lessonToUpdate) {
+      return res.status(404).json({ message: "Lesson or studyMaterial not found" })
+    }
+
+    res.json({ lesson: lessonToUpdate })
+  } catch (error) {
+    console.error("Error updating study material:", error)
+    res.status(500).json({ message: "Internal Server Error" })
+  }
+}
+
+exports.deleteLesson = async (req, res) => {
   const { id } = req.params
+  const user = req.user
 
-  if (!mongoose.isValidObjectId(id) || !(await Lesson)) {
-    return res.status(400).json({ message: "invalid lesson id" })
+  try {
+    // Ensuring the user is an admin
+    if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
+
+    //find lesson by id
+    const lessonToDelete = await Lesson.findById(id)
+    if (!lessonToDelete) {
+      return res.status(404).json({ message: "Lesson not found" })
+    }
+
+    // Deleting the lesson support files
+    for (const file of lessonToDelete.studyMaterials) {
+      if (file.fileName) {
+        deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file.fileName}`)
+      }
+    }
+
+    // Deleting the lesson from the database
+    await Lesson.findByIdAndDelete(id)
+
+    // Sending success response
+    res.status(200).json({ message: "Lesson deleted successfully" })
+  } catch (error) {
+    console.log(error) // Logging any errors that occur
+    res.status(500).json({ message: "Internal Server Error" }) // Sending a generic internal server error response
   }
+}
 
-  const lesson = await Lesson.findByIdAndDelete(id)
+exports.deleteFilesOfLesson = async (req, res) => {
+  const { id } = req.params
+  const { filesToDelete } = req.query
 
-  if (!lesson) return res.status(404).json({ message: "lesson not found" })
-
-  for (const file of lesson.studyMaterials) {
-    deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file.fileName}`)
+  console.log(filesToDelete)
+  if (!Array.isArray(filesToDelete)) {
+    return res.status(400).json({ message: "filesToDelete should be an array" })
   }
+  try {
+    // Ensuring the user is an admin
+    // if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
 
-  return res.status(200).json({ message: "lesson deleted successfully" })
+    //find lesson by id
+    const lessonToUpdate = await Lesson.findById(id)
+
+    if (!lessonToUpdate) {
+      return res.status(404).json({ message: "Lesson not found" })
+    }
+
+    // Deleting the files
+    for (const fileName of filesToDelete) {
+      const studyMaterial = lessonToUpdate.studyMaterials.filter(
+        (e) => e._doc.fileName === fileName,
+      )
+
+      if (studyMaterial && studyMaterial[0] && studyMaterial[0]._id) {
+        // Remove the study material from the lesson
+        lessonToUpdate.studyMaterials.pull(studyMaterial[0]._id)
+
+        deleteFile(
+          await FileManager.getEnterprisePath(req.user) +
+          `/lesson/${fileName}`,
+        )
+      } else {
+        return res.status(200).json({ message: "File not found" })
+      }
+    }
+
+    // save the lesson
+    const savedLesson = await lessonToUpdate.save()
+
+    // Sending success response
+    res.status(200).json({ message: "file deleted successfully", savedLesson })
+  } catch (error) {
+    console.log(error) // Logging any errors that occur
+    res.status(500).json({ message: "Internal Server Error" }) // Sending a generic internal server error response
+  }
+}
+
+exports.lockUnlockLesson = async (req, res) => {
+  const { id } = req.params
+  try {
+    // Attempt to find the lesson by its ID
+    const lesson = await Lesson.findById(id)
+    // If the lesson doesn't exist, return a 404 error
+    if (!lesson) {
+      return res.status(404).json({ message: "Lesson not found" })
+    }
+    // Toggle the lock status of the lesson
+    lesson.isLocked = !lesson.isLocked
+    // Save the updated lesson
+    const updatedLesson = await lesson.save()
+    // Respond with a success message and the updated lesson
+    res.status(200).json({ message: "Lesson updated successfully", updatedLesson })
+  } catch (error) {
+    // Respond with a 500 status code and an appropriate error message
+    res.status(500).json({ message: "Internal Server Error" })
+  }
 }
