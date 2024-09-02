@@ -4,6 +4,7 @@ const Lesson = require("../models/Lesson.js")
 const SubjectType = require("../models/SubjectType.js")
 const User = require("../../global/models/User")
 const Classe = require("../models/Classe.js")
+const FileManager = require("../../utils/fileManager")
 
 const { deleteFile } = require("../../utils/fileUtils")
 const Subject = require("../models/Subject.js")
