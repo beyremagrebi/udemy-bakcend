@@ -35,6 +35,7 @@ const { createUsersFromExcel } = require("../controllers/user/addUser.js")
 const { checkInstructorAssociation, checkStudentAssociation } = require("../controllers/user/deleteUser.js")
 const { getAllUsersByRolePagination, getResponsableByTypePagination, getStudentsWithResponsableAndWithoutPagination } = require("../controllers/user/getAllUsers.js")
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
+const { updateFcmTokenOfUser } = require("../controllers/user/updateFcmToken.js")
 
 
 //----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
@@ -136,5 +137,9 @@ rm.get("/facilities/:facilityId/users/:userId/check-student", checkStudentAssoci
 rm.put("/update-role", controller.updateRole)
 
 rm.patch("/revoke-user", revokeUser);
+
+
+// FCM UPDATES FOR NOTIFICATION 
+rm.patch("/update-fcm-token/:userId",updateFcmTokenOfUser)
 
 module.exports = rm

@@ -27,6 +27,7 @@
     "date-fns": "^3.6.0",
     "dotenv": "^16.0.3",
     "express": "5.0.0-beta.3",
+    "firebase-admin": "^12.4.0",
     "fluent-ffmpeg": "^2.1.2",
     "formidable": "^3.5.1",
     "functions-have-names": "^1.2.3",
