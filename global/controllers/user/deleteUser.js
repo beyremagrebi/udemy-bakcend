@@ -57,42 +57,66 @@ const checkInstructorAssociation = async (req, res) => {
 };
 
 const checkStudentAssociation = async (req, res) => {
-  const userId = req.params.userId;
-  const { facilityId } = req.params;
+  const { userId, facilityId } = req.params;
 
   try {
+    // Find the facility by ID
     const facility = await Facility.findById(facilityId);
     if (!facility) {
       return res.status(404).json({ message: "Facility not found" });
     }
 
+    // Find the user by ID
     const user = await User.findById(userId);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    if (user.role === "student"&& facility.type === "centreDeFormation") {
-      const classesWithStudent = await ClasseCenter.find({
-        students: userId
+    if (user.role === "student" && facility.type === "centreDeFormation") {
+      // Check for student association in ClasseCenter
+      const classesWithStudentCenter = await ClasseCenter.find({
+        students: userId,
       });
 
-      if (classesWithStudent.length > 0) {
+      if (classesWithStudentCenter.length > 0) {
         return res.status(200).json({
           success: false,
-          message: "The student is enrolled in classes. Do you want to proceed with deletion?",
-          classes: classesWithStudent
+          message:
+            "The student is enrolled in classes at the training center. Do you want to proceed with deletion?",
+          classes: classesWithStudentCenter,
         });
       }
     }
 
+    if (user.role === "student" && facility.type === "faculty") {
+      // Check for student association in ClasseFaculty
+      const classesWithStudentFaculty = await ClasseFaculty.find({
+        students: userId,
+      });
+
+      if (classesWithStudentFaculty.length > 0) {
+        return res.status(200).json({
+          success: false,
+          message:
+            "The student is enrolled in faculty classes. Do you want to proceed with deletion?",
+          classes: classesWithStudentFaculty,
+        });
+      }
+    }
+
+    // If no associations found in both cases
     return res.status(200).json({
       success: true,
-      message: "No associations found. You can proceed with deletion."
+      message: "No associations found. You can proceed with deletion.",
     });
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error.message });
+    res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
   }
 };
+
 
 
 
