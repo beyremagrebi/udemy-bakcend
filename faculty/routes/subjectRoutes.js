@@ -12,8 +12,8 @@ const {
   getSubjectTypesByInstructor,
   getSubjectTypesByClassAndInstructor,
   getSubjectTypesByClass,
-  getSubjectsTypesByClassByRole,
   getAllSubjectsPagination,
+  getSubjectsByClassByRole,
 } = require("../controllers/subjectController")
 
 rm.get("/by-class/:class", getByClass)
@@ -29,7 +29,7 @@ rm.get("/subject-types-by-class-and-instructor/:classId/:instructorId", getSubje
 rm.get("/all-subjects-pagination/:scholarityConfigId", paginationMiddleware, getAllSubjectsPagination)
 
 // Route for getting subjects by class and user role
-rm.get("/subjects-types-by-class-and-role/:classId/:userId", getSubjectsTypesByClassByRole)
+rm.get("/subjects-by-class-and-role/:classId/:userId", getSubjectsByClassByRole)
 
 
 module.exports = rm

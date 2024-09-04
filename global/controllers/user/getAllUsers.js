@@ -539,9 +539,7 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
           },
           { 
             path: "classes",
-            populate: [
-              { path: "periode" }   
-            ]
+           
           },
         ]
       }
