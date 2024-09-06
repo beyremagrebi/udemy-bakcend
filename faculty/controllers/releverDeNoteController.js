@@ -106,10 +106,18 @@ exports.calculeMoyenneGenerale = async (req, res) => {
                 ]
               }
             ]
+          },
+          {
+            path: "niveau",
+            populate: [
+              { path: "filiere" }
+            ]
           }
         ]
+
       })
       .populate("sousPeriode")
+      .populate("periode")
       .populate({
         path: "moyenes",
         populate: [{ path: "notes", populate: [{ path: "examType" }] }]
