@@ -15,7 +15,7 @@ const schema = mongoose.Schema({
   subject: { type: mongoose.Types.ObjectId, ref: "SubjectFaculty", required: true },
   profs: [{ type: mongoose.Types.ObjectId, ref: "User" }],
 
-  teaching: { type: mongoose.Types.ObjectId, ref: "Teaching", required: true },
+  teaching: { type: mongoose.Types.ObjectId, ref: "Teaching" },
 })
 
 const SubjectType = mongoose.model("SubjectType", schema, "subjectTypes", { strict: false })
