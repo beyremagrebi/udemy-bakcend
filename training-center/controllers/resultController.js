@@ -1,5 +1,6 @@
 const Result = require('../models/Result');
 const Quiz = require('../models/Quiz');
+const Lesson = require('../models/Lesson');
 
 const submitQuizResult = async (req, res) => {
     try {
@@ -15,9 +16,12 @@ const submitQuizResult = async (req, res) => {
             return res.status(404).json({ message: 'Quiz non trouvé' });
         }
 
+        const lesson = await Lesson.findOne({ quizzes: quizId });
+        if (!lesson) {
+            return res.status(404).json({ message: 'Leçon non trouvée' });
+        }
 
         const previousResults = await Result.find({ student: studentId, quiz: quizId });
-        
 
         // Calculate the score
         let score = 0;
@@ -45,7 +49,7 @@ const submitQuizResult = async (req, res) => {
         const studentSuccessRate = (score / totalQuestions) * 100;
 
         // Determine pass/fail status
-        const achieved = studentSuccessRate >= quiz.successRate ? 'Réussi' : 'Échoué'; 
+        const achieved = studentSuccessRate >= quiz.successRate ? 'Réussi' : 'Échoué';
 
         // Calculate actual time taken by the student
         const totalTimeInSeconds = quiz.totalTimeTaken * 60; // Convert totalTimeTaken from minutes to seconds
@@ -63,11 +67,31 @@ const submitQuizResult = async (req, res) => {
             timeTaken: actualTimeTaken,
             subject: quiz.subject,
             result,
-            attempts:  previousResults.length + 1,
+            attempts: previousResults.length + 1,
             achieved,
         });
 
         await newResult.save();
+
+        // Fetch all quizzes in the lesson
+        const allResults = await Result.find({ student: studentId, quiz: { $in: lesson.quizzes } });
+
+        // Check if all quizzes have been passed
+        const quizzesPassed = await Promise.all(
+            lesson.quizzes.map(async quizId => {
+                const quizResult = await Result.findOne({ student: studentId, quiz: quizId });
+                return quizResult && quizResult.achieved === 'Réussi';
+            })
+        ).then(results => results.every(passed => passed));
+
+        // If all quizzes are passed, unlock the next lesson
+        if (quizzesPassed) {
+            const nextLesson = await Lesson.findOne({ _id: { $gt: lesson._id }, isLocked: true }).sort({ _id: 1 });
+            if (nextLesson) {
+                nextLesson.isLocked = false;
+                await nextLesson.save();
+            }
+        }
 
         // Prepare response based on whether time limit was exceeded
         let responseMessage = 'Résultat du quiz soumis avec succès';
@@ -80,10 +104,13 @@ const submitQuizResult = async (req, res) => {
             result: newResult
         });
     } catch (error) {
-        console.error(error);
+        console.error('Error submitting quiz result:', error);
         return res.status(500).json({ error: 'Erreur interne du serveur' });
     }
 };
+
+
+
 
 const startQuiz = async  (req, res) => {
     try {

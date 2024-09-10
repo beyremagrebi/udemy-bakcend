@@ -17,8 +17,22 @@ class CustomError extends Error {
  * @author Jamel Bouassida
  */
 exports.getBySubject = async (req, res) => {
-  return res.json(await Lesson.find({ subject: req.params.subject }))
-}
+  try {
+    const { subjectId } = req.params;
+
+    // Find lessons by subjectId
+    const lessons = await Lesson.find({ subjectId });
+
+    if (!lessons || lessons.length === 0) {
+      return res.status(404).json({ message: 'No lessons found for this subject.' });
+    }
+
+    return res.status(200).json(lessons);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Server error' });
+  }
+};
 
 /**
  * This method retrieves all lessons in the system.
@@ -84,6 +98,9 @@ exports.getAllLessons = async (req, res) => {
       .populate({
         path: "classeId",
         model: "ClasseCenter",
+      })
+      .populate({
+        path: 'quizzes', 
       })
 
     // Sending the retrieved lessons as a JSON response

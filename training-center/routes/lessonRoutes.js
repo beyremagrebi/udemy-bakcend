@@ -2,7 +2,7 @@ const rm = new (require("../../utils/RouteManager"))()
 
 const controller = require("../controllers/lessonController.js")
 
-rm.get("/by-subject/:subject", controller.getBySubject)
+rm.get("/by-subject/:subjectId", controller.getBySubject);
 rm.post("/create-lesson", controller.createLesson)
 rm.get("/get-all-lessons", controller.getAllLessons)
 rm.get("/get-lesson/:id", controller.getOneLesson)
