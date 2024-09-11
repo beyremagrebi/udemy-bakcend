@@ -32,7 +32,9 @@ const UniversityScholarityConfig = ScholarityConfig.discriminator('faculty', new
   examTypes: [{ type: mongoose.Types.ObjectId, ref: "ExamTypeFaculty" }],
   formules: [{ type: mongoose.Types.ObjectId, ref: "FormuleFaculty" }],
   releverDeNotes: [{ type: mongoose.Types.ObjectId, ref: "ReleverDeNoteFaculty" }],
-  parametreDadmission: [{ type: mongoose.Types.ObjectId, ref: "ParametreDadmission" }]
+  parametreDadmission: [{ type: mongoose.Types.ObjectId, ref: "ParametreDadmission" }],
+  quizzes: [{ type: mongoose.Types.ObjectId, ref: "QuizFaculty" }],
+  results: [{ type: mongoose.Types.ObjectId, ref: "ResultFaculty" }],
 
 }));
 

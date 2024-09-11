@@ -4,6 +4,7 @@ const Lesson = require("../models/Lesson.js")
 const SubjectType = require("../models/SubjectType.js")
 const User = require("../../global/models/User")
 const Classe = require("../models/Classe.js")
+const FileManager = require("../../utils/fileManager")
 
 const { deleteFile } = require("../../utils/fileUtils")
 const Subject = require("../models/Subject.js")
@@ -39,9 +40,7 @@ exports.getLessonsBySubjectType = async (req, res) => {
 
     // Retrieve all SubjectType documents matching the provided type
     const subjectTypes = await SubjectType.find({ type: subjectType });
-    if (subjectTypes.length === 0) {
-      return res.status(404).json({ error: `No SubjectTypes found for type '${subjectType}'` });
-    }
+  
 
     // Extract SubjectType IDs
     const subjectTypeIds = subjectTypes.map(subjectTypeDoc => subjectTypeDoc._id);
@@ -49,9 +48,6 @@ exports.getLessonsBySubjectType = async (req, res) => {
     // Retrieve lessons that have a SubjectTypeId in the list of subjectTypeIds
     const lessons = await Lesson.find({ SubjectTypeId: { $in: subjectTypeIds } });
 
-    if (lessons.length === 0) {
-      return res.status(404).json({ error: `No lessons found for SubjectType '${subjectType}'` });
-    }
 
     res.status(200).json(lessons);
   } catch (error) {
@@ -63,12 +59,12 @@ exports.getLessonsBySubjectType = async (req, res) => {
 
 
 exports.createLesson = async (req, res) => {
-    const { subjectId, classeId } = req.body;
-    const lesson = req.body
-    const { subjectType } = req.query;
-    const user = req.user;
+  const { subjectId, classeId } = req.body;
+  const lesson = req.body;
+  const { subjectType } = req.query;
+  const user = req.user;
+  
   try {
-    
     if (
       user.role !== "admin" &&
       user.role !== "company-admin" &&
@@ -91,21 +87,24 @@ exports.createLesson = async (req, res) => {
       return res.status(400).json({ error: "Subject not found" });
     }
 
-    // Extract SubjectTypeId from Subject and validate it
-    const { types: [subjectTypeId] } = subject;
-    if (!subjectTypeId || !mongoose.Types.ObjectId.isValid(subjectTypeId)) {
-      return res.status(400).json({ error: "Invalid SubjectTypeId" });
+    // Validate and retrieve the SubjectType documents
+    const subjectTypeDocs = await SubjectType.find({
+      _id: { $in: subject.types }
+    });
+
+    if (!subjectTypeDocs || subjectTypeDocs.length === 0) {
+      return res.status(400).json({ error: "SubjectTypes not found" });
     }
 
-    // Validate and retrieve the SubjectType document
-    const subjectTypeDoc = await SubjectType.findById(subjectTypeId);
-    if (!subjectTypeDoc) {
-      return res.status(400).json({ error: "SubjectType not found" });
-    }
+    // Check if any of the SubjectTypes matches the query parameter
+    const matchingType = subjectTypeDocs.find(typeDoc => 
+      typeDoc.type.toLowerCase() === subjectType.toLowerCase()
+    );
 
-    // Check if the SubjectType matches the query parameter
-    if (subjectType && subjectTypeDoc.type.toLowerCase() !== subjectType.toLowerCase()) {
-      return res.status(400).json({ error: `The SubjectType is not '${subjectType}'. Lesson creation is not allowed.` });
+    if (!matchingType) {
+      return res.status(400).json({ 
+        error: `The SubjectType is not '${subjectType}'. Lesson creation is not allowed.` 
+      });
     }
 
     // Validate and retrieve the class
@@ -132,7 +131,7 @@ exports.createLesson = async (req, res) => {
       title: lesson.title,
       description: lesson.description,
       studyMaterials: lesson.studyMaterials,
-      SubjectTypeId: subjectTypeId,
+      SubjectTypeId: matchingType._id, // use the matched type
       instructorId: user._id,
       classeId,
       meetCode: lesson.meetCode,
@@ -144,17 +143,18 @@ exports.createLesson = async (req, res) => {
 
     res.status(201).json({ message: "Lesson added successfully", savedLesson });
   } catch (error) {
-   // Deleting the lesson support files
-   for (const studyMaterial of lesson.studyMaterials) {
-    if (studyMaterial.fileName) deleteFile(studyMaterial.fileName)
-  }
-  if (error instanceof CustomError) {
-    res.status(error.statusCode).json({ message: error.message })
-  } else {
-    res.status(500).json({ message: "Internal Server Error" })
-  }
+    // Deleting the lesson support files
+    for (const studyMaterial of lesson.studyMaterials) {
+      if (studyMaterial.fileName) deleteFile(studyMaterial.fileName);
+    }
+    if (error instanceof CustomError) {
+      res.status(error.statusCode).json({ message: error.message });
+    } else {
+      res.status(500).json({ message: "Internal Server Error" });
+    }
   }
 };
+
 
 
 exports.updateLesson = async (req, res) => {
