@@ -1,10 +1,12 @@
 const rm = new (require("../../utils/RouteManager"))()
 
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js")
 const controller = require("../controllers/lessonController.js")
 
 rm.get("/by-subject/:subject", controller.getBySubject)
 rm.post("/create-lesson", controller.createLesson)
 rm.get("/get-all-lessons", controller.getAllLessons)
+rm.get("/get-all-lessons-pagination",paginationMiddleware, controller.getAllLessonsPagination)
 rm.get("/get-lesson/:id", controller.getOneLesson)
 rm.patch("/update-lesson/:id", controller.updateLesson)
 rm.patch("/lock-unlock-lesson/:id", controller.lockUnlockLesson)

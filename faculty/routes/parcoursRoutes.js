@@ -13,6 +13,7 @@ const {
   getSousPeriodByParcours,
   getClassesByParcour,
   getAllParcoursPagination,
+  GetAllParcoursByFiltragePagination,
 } = require("../controllers/parcoursController")
 
 rm.post("/create-parcours", CreateParcours)
@@ -26,5 +27,6 @@ rm.patch("/update-parcour/:id", updateParcour)
 rm.delete("/delete-parcours/:id", deleteParcour)
 rm.get("/get-classes-by-parcours/:parcoursId", getClassesByParcour)
 rm.get("/all-parcours-pagination/:scholarityConfigId", paginationMiddleware, getAllParcoursPagination)
+rm.get("/get-parcours-by-filtrage-pagination/:scholarityConfigId",paginationMiddleware, GetAllParcoursByFiltragePagination)
 
 module.exports = rm
