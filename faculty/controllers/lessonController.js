@@ -56,7 +56,38 @@ exports.getLessonsBySubjectType = async (req, res) => {
   }
 };
 
+exports.getLessonsBySubjectTypePagination = async (req, res) => {
+  try {
+    const { subjectType } = req.query;
+    const { page, limit } = req.pagination;
 
+    if (!subjectType) {
+      return res.status(400).json({ error: "SubjectType query parameter is required" });
+    }
+
+    // Retrieve all SubjectType documents matching the provided type
+    const subjectTypes = await SubjectType.find({ type: subjectType });
+  
+
+    // Extract SubjectType IDs
+    const subjectTypeIds = subjectTypes.map(subjectTypeDoc => subjectTypeDoc._id);
+
+    // Retrieve lessons that have a SubjectTypeId in the list of subjectTypeIds
+    const lessons = await Lesson.find({ SubjectTypeId: { $in: subjectTypeIds } }) 
+    .skip((page - 1) * limit)
+    .limit(limit);;
+    const totalLessons = await Lesson.countDocuments({ SubjectTypeId: { $in: subjectTypeIds } });
+
+    res.status(200).json({
+      data: lessons,
+      totalPages: Math.ceil(totalLessons / limit),
+      currentPage: page,
+    });
+  } catch (error) {
+    console.error("Error fetching lessons by SubjectType:", error);
+    res.status(500).json({ error: "An error occurred while fetching lessons by SubjectType." });
+  }
+};
 
 exports.createLesson = async (req, res) => {
   const { subjectId, classeId } = req.body;

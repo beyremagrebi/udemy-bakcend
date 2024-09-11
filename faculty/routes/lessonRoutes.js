@@ -5,6 +5,7 @@ const paginationMiddleware = require("../../middlewares/paginationMiddleware.js"
 
 rm.get("/", controller.getAllLessons)
 rm.get("/by-subject-type", controller.getLessonsBySubjectType)
+rm.get("/by-subject-type-pagination",paginationMiddleware, controller.getLessonsBySubjectTypePagination)
 rm.get("/all-lessons-pagination", paginationMiddleware, controller.getAllLessonsPagination)
 rm.post("/create-lesson", controller.createLesson)
 rm.patch("/update-lesson/:id", controller.updateLesson)

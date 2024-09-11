@@ -10,6 +10,7 @@ const {
   getClassesByRole,
   getStudentsWithoutClasse,
   getStudentsWithoutClassePagination,
+  getClassesByRolePagination,
 } = require("../controllers/ClasseController/getClasse")
 const { updateClasse, updateStudentInClasse } = require("../controllers/ClasseController/updateClasse")
 const { deleteClasse } = require("../controllers/ClasseController/deleteClasse")
@@ -36,6 +37,7 @@ rm.get("/get-students/:facilityId/class/:classeId", getUsersByClasseId)
 
 // Define the route for getting classes by user role
 rm.get("/classes/byRole/:scholarityConfigId", getClassesByRole)
+rm.get("/classes/byRole-pagination/:scholarityConfigId",paginationMiddleware, getClassesByRolePagination)
 
 // Define the route for getting students without a class by facilityId
 rm.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse)

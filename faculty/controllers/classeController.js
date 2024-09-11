@@ -158,11 +158,20 @@ module.exports = {
     },
     async getAllClassesPagination(req, res) {
         const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
-        const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
+        const { page, limit } = req.pagination; // Destructure page and limit from req.pagination (with default values)
+        const { search } = req.query; // Extract name from query parameters for search
       
         try {
-          // Finding all classes associated with the provided scholarityConfigId and populating related fields with pagination
-          const classes = await Classe.find({ scholarityConfigId })
+          // Build the search criteria based on provided parameters
+          const searchCriteria = { scholarityConfigId };
+      
+          // If name is provided, add a case-insensitive regex search for class name
+          if (search) {
+            searchCriteria.name = { $regex: search, $options: 'i' }; // Case-insensitive search
+          }
+      
+          // Finding all classes based on search criteria with pagination
+          const classes = await Classe.find(searchCriteria)
             .populate({
               path: 'parcour',
               populate: [
@@ -188,8 +197,9 @@ module.exports = {
             .limit(limit);
       
           // Get total count for pagination info
-          const totalClasses = await Classe.countDocuments({ scholarityConfigId });
+          const totalClasses = await Classe.countDocuments(searchCriteria);
       
+          // Sending the paginated response with total pages and current page info
           res.status(200).json({
             data: classes,
             totalPages: Math.ceil(totalClasses / limit),
@@ -199,7 +209,8 @@ module.exports = {
           console.error(error); // Logging any errors that occur
           res.status(500).json({ message: 'Internal Server Error' }); // Sending a generic internal server error response
         }
-      },
+      }
+,      
 
     // This method retrieves information about a specific class based on its ID.
     async getOneClasse(req, res) {

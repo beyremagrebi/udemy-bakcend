@@ -164,10 +164,35 @@ async getAllFiliere(req, res) {
 },
 async getAllFilierePagination(req, res) {
   const { scholarityConfigId } = req.params;
-  const { page, limit } = req.pagination; 
+  const { page = 1, limit = 10 } = req.pagination;
+  const { search } = req.query;
 
   try {
-    const filieres = await Filiere.find({ scholarityConfigId })
+    // Create a filter object
+    let filter = { scholarityConfigId };
+
+    let departementIds = [];
+
+    // If there is a search term, perform a lookup for departements
+    if (search) {
+      // Search for departements by name
+      const departements = await Departement.find({ name: { $regex: search, $options: 'i' } });
+
+      // Extract IDs from the matched departements
+      departementIds = departements.map(departement => departement._id);
+
+      // Update filter to search for filieres with matching departement IDs
+      filter = {
+        ...filter,
+        $or: [
+          { name: { $regex: search, $options: 'i' } },
+          { departement: { $in: departementIds } }
+        ]
+      };
+    }
+
+    // Fetch the filtered and paginated filieres
+    const filieres = await Filiere.find(filter)
       .populate('departement formation')
       .populate({
         path: 'niveaux',
@@ -176,8 +201,8 @@ async getAllFilierePagination(req, res) {
       .skip((page - 1) * limit)
       .limit(limit);
 
-    // Get total count for pagination info
-    const totalFilieres = await Filiere.countDocuments({ scholarityConfigId });
+    // Get the total count of filtered filieres
+    const totalFilieres = await Filiere.countDocuments(filter);
 
     res.status(200).json({
       data: filieres,
@@ -188,7 +213,10 @@ async getAllFilierePagination(req, res) {
     console.log(error);
     res.status(500).json({ message: 'Internal server error' });
   }
-},
+}
+
+,
+
   async getOneFiliere(req, res) {
     const { filiereId } = req.params;
     try {
