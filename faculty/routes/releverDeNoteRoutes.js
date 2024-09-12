@@ -1,9 +1,11 @@
 const rm = new (require("../../utils/RouteManager"))()
 
-const { createReleverDeNote, deleteReleverDeNote,calculeMoyenneGenerale, getReleverDeNoteByUser, getReleverDeNoteByParcour, getAllReleverDeNotes, getOneReleverDeNote, updateReleverDeNote } = require("../controllers/releverDeNoteController");
+const paginationMiddleware = require("../../middlewares/paginationMiddleware");
+const { createReleverDeNote, deleteReleverDeNote,calculeMoyenneGenerale, getReleverDeNoteByUser, getReleverDeNoteByParcour, getAllReleverDeNotes, getOneReleverDeNote, updateReleverDeNote, getAllReleverDeNotesPagination } = require("../controllers/releverDeNoteController");
 
 rm.post("/create-relever-de-note", createReleverDeNote);
 rm.get("/get-all-relever-de-note/:scholarityConfigId", getAllReleverDeNotes);
+rm.get("/get-all-relever-de-note-pagination/:scholarityConfigId",paginationMiddleware, getAllReleverDeNotesPagination);
 rm.get("/get-one-relever-de-note/:id", getOneReleverDeNote);
 rm.get("/get-relever-note-by-parcour/:parcourId", getReleverDeNoteByParcour);
 rm.get("/get-relever-by-user", getReleverDeNoteByUser);

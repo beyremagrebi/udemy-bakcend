@@ -33,7 +33,7 @@ const { upload } = require("../../middlewares/multer.js")
 const { uploadMemory } = require("../../middlewares/multer-memory.js")
 const { createUsersFromExcel } = require("../controllers/user/addUser.js")
 const { checkInstructorAssociation, checkStudentAssociation } = require("../controllers/user/deleteUser.js")
-const { getAllUsersByRolePagination, getResponsableByTypePagination, getStudentsWithResponsableAndWithoutPagination } = require("../controllers/user/getAllUsers.js")
+const { getAllUsersByRolePagination, getResponsableByTypePagination, getStudentsWithResponsableAndWithoutPagination, getUsersByRolePagination } = require("../controllers/user/getAllUsers.js")
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 const { updateFcmTokenOfUser } = require("../controllers/user/updateFcmToken.js")
 
@@ -117,6 +117,7 @@ rm.delete("/facilities/:facilityId/users/:userId", deleteUser) //changed
 rm.delete("/user/:userId", deletCommercial)
 
 rm.get("/get-user-commercial", getUsersByRole)
+rm.get("/get-user-commercial-pagination",paginationMiddleware, getUsersByRolePagination)
 // ----------------------------------------------------------------------------------------------------Student routes
 rm.get("/get-students-by-responsable-id/:responsableId", getStudentsByResponsableId)
 rm.patch("/change-student-responsable/:student", updateStudentResponsable)
