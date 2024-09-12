@@ -2,7 +2,7 @@ const rm = new (require("../../utils/RouteManager"))()
 
 const createFacture = require("../controllers/invoices/createFacture")
 const createDevis = require("../controllers/invoices/createDevis")
-const { getFactureById, getFacturesByEnterpriseId, getFacturesByRecipientEmail, getFacturesByFacility } = require("../controllers/invoices/getFacture")
+const { getFactureById, getFacturesByEnterpriseId, getFacturesByRecipientEmail, getFacturesByFacility, getFacturesByFacilityPagination } = require("../controllers/invoices/getFacture")
 const { getDevisById, getDevisByEnterpriseId, getDevisByRecipientEmail, getDevisByFacilityId } = require("../controllers/invoices/getDevis")
 // const { preInscToInsc } = require("../controllers/invoices/preInscToInsc.js")
 const { marquerCommePayer, marquerCommeAnnuler } = require("../controllers/invoices/marquerFacture")
@@ -10,6 +10,7 @@ const { marquerCommePayer, marquerCommeAnnuler } = require("../controllers/invoi
 const { marquerDevisCommeSignee, marquerDevisCommeRefusee } = require("../controllers/invoices/marquerDevis")
 const updateFacture = require("../controllers/invoices/updateFacture")
 const { getOverduePayments } = require("../controllers/invoices/checkpayment")
+const paginationMiddleware = require("../../middlewares/paginationMiddleware")
 
 // POST /api/create-facture?type=<facture|insc|pre-insc>
 rm.post("/create-facture", createFacture)
@@ -23,7 +24,7 @@ rm.post("/create-devis", createDevis)
 rm.put("/update-facture-by-id/:id", updateFacture)
 
 // GET /api/get-facture-by-enterprise-id/:id?type=<facture|insc|pre-insc>
-rm.get("/get-facture-by-enterprise-id/:id", getFacturesByEnterpriseId)
+rm.get("/get-facture-by-enterprise-id-pagination/:id",paginationMiddleware, getFacturesByEnterpriseId)
 
 // GET /api/pre-inscription-to-inscription/:id
 // rm.post("/pre-inscription-to-inscription/:id", preInscToInsc)
@@ -51,8 +52,9 @@ rm.put("/marquer-devis-by-id-comme-refusee/:id", marquerDevisCommeRefusee)
 rm.get("/getOverduePayments/:id",getOverduePayments) ; 
 
 rm.get("/getFacturesByFacility/:facility",getFacturesByFacility) ;
+rm.get("/getFacturesByFacility-pagination/:facility",paginationMiddleware,  getFacturesByFacilityPagination) ;
 
-rm.get("/getDevisByFacilityId/:facility",getDevisByFacilityId)
+rm.get("/getDevisByFacilityId/:facility",paginationMiddleware,getDevisByFacilityId)
 
 
 module.exports = rm

@@ -49,7 +49,34 @@ exports.getAllSalary = async (req, res) => {
       res.status(500).json({ message: "Failed to retrieve Salaries", error: error.message });
   }
 };
+exports.getAllSalaryPagination = async (req, res) => {
+  try {
+      const { FacilityId } = req.params;
+      const { page, limit } = req.pagination; 
+      if (!FacilityId || !mongoose.Types.ObjectId.isValid(FacilityId)) {
+          return res.status(400).send({ message: "Invalid FacilityId" });
+      }
 
+      // Populate the 'name' field with 'lastname' and 'firstname' from the User model
+      const salaryManagement = await SalaryManagement.find({ facilityId: FacilityId }).populate('name', 'lastName firstName role')
+      .skip((page - 1) * limit)
+      .limit(limit);
+      
+      // if (salaryManagement.length === 0) {
+      //     return res.status(404).send({ message: "No salaries found for this facility" });
+      // }
+      const totalSalary = await SalaryManagement.countDocuments({ facilityId: FacilityId });
+
+      res.status(200).send({
+        data: salaryManagement,
+        totalPages: Math.ceil(totalSalary / limit),
+        currentPage: page,
+      });
+  } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to retrieve Salaries", error: error.message });
+  }
+};
 
 exports.updateSalary = async (req,res) => {
     const {id} = req.params ; 

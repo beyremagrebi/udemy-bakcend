@@ -7,6 +7,8 @@ const {
   deleteEnterpriseById,
 } = require("../controllers/enterprise")
 const { upload } = require("../../middlewares/multer.js")
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js")
+const getAllEntreprisesPagination = require("../controllers/enterprise/getAllEntreprisesPagination.js")
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
@@ -22,6 +24,7 @@ rm.post("/add-enterprise",
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprises
 rm.get("/get-enterprises", getAllEnterprises)
+rm.get("/get-enterprises-pagination",paginationMiddleware, getAllEntreprisesPagination)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise/:id
 rm.get("/get-enterprise/:id", getEnterpriseById)
