@@ -11,7 +11,7 @@ const { upload } = require("../../middlewares/multer.js")
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 rm.post("/add-enterprise",
-  upload.fields([{ name: "company.logo", maxCount: 1 }, {
+  upload.fields([{ name: "company.logo", maxCount: 1 }, { name: "facility.logo", maxCount: 15 }, {
     name: "company.files",
     maxCount: 15,
   }, { name: "companyAdmin.image", maxCount: 1 }, { name: "companyAdmin.files", maxCount: 15 }]),
@@ -29,7 +29,7 @@ rm.get("/get-enterprise/:id", getEnterpriseById)
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
 rm.patch(
   "/update-enterprise/:id",
-  upload.fields([{ name: "company.logo", maxCount: 1 }, { name: "company.files", maxCount: 15 }]),
+  upload.fields([{ name: "company.logo", maxCount: 1 }, { name: "company.files", maxCount: 15 }, { name: "facility.logo", maxCount: 15 }]),
   updateEnterpriseById,
 )
 
