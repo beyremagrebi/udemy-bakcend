@@ -1,9 +1,11 @@
 const rm = new (require("../../utils/RouteManager"))()
 
-const { createSalary, getAllSalary, deleteSalary, getSalaryById, updateSalary, updateStatus, getUsers } = require ("../controllers/ChargeConfig/SalaryController")
+const paginationMiddleware = require("../../middlewares/paginationMiddleware")
+const { createSalary, getAllSalary, deleteSalary, getSalaryById, updateSalary, updateStatus, getUsers, getAllSalaryPagination } = require ("../controllers/ChargeConfig/SalaryController")
 
 
 rm.get("/get-all-salary/:FacilityId",getAllSalary)
+rm.get("/get-all-salary-pagination/:FacilityId",paginationMiddleware, getAllSalaryPagination)
 rm.post("/create-salary",createSalary)
 rm.put("/update-salary/:id",updateSalary)
 rm.delete("/delete-salary/:id",deleteSalary)

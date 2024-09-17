@@ -35,6 +35,28 @@ exports.getAllChargeTypes = async (req, res) => {
     }
   };
   
+  exports.getAllChargeTypesPagination = async (req, res) => {
+    try {
+      const {facilityId} = req.query ;
+      const { page, limit } = req.pagination;
+      if (!facilityId || !mongoose.Types.ObjectId.isValid(facilityId)) {
+        return res.status(400).send({ message: "Invalid facilityId" });
+      }  
+      const chargeTypes = await ChargeType.find({facilityId : facilityId})
+      .skip((page - 1) * limit)
+      .limit(limit);  
+      const totalchargeTypes = await ChargeType.countDocuments({facilityId : facilityId})
+      res.status(200).send({
+        data: chargeTypes,
+        totalPages: Math.ceil(totalchargeTypes / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to retrieve charge configurations", error: error.message });
+    }
+  };
+  
   exports.getChargeTypeById = async (req, res) => {
     const { chargeTypeId } = req.params;
   

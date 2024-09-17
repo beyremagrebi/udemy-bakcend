@@ -175,5 +175,64 @@ module.exports = {
     } catch (error) {
       res.status(500).json({ message: 'Internal Server Error', error: error.message });
     }
+  },
+  async getAttendanceByClassePagination(req, res) {
+    const { classId,scholarityConfigId } = req.params;
+    const userId = req.user._id;
+    const { page, limit } = req.pagination;
+    try {
+      const user = await User.findById(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      let attendances;
+      let totalAttendances;
+
+      if (user.role === 'instructor') {
+        attendances = await Attendance.find({ classeId: classId, instructor: user._id,scholarityConfigId })
+          .populate('instructor')
+          .populate('classeId')
+          .populate('subjectId')
+          .populate('students.student')
+          .skip((page - 1) * limit)
+          .limit(limit);;
+          totalAttendances = await Attendance.countDocuments({ classeId: classId, instructor: user._id,scholarityConfigId });
+      } else if (user.role === 'student') {
+        attendances = await Attendance.find({ classeId: classId, 'students.student': user._id,scholarityConfigId })
+          .populate('instructor')
+          .populate('classeId')
+          .populate('subjectId')
+          .populate('students.student')
+          .skip((page - 1) * limit)
+          .limit(limit);;
+          totalAttendances = await Attendance.countDocuments({ classeId: classId, 'students.student': user._id,scholarityConfigId  });
+        // Filter the students array to only include the specific student
+          attendances = attendances.map(attendance => {
+          attendance.students = attendance.students.filter(s => s.student._id.equals(user._id));
+          return attendance;
+        });
+      } else {
+        // If the user's role is neither instructor nor student, return all attendances for the class
+        attendances = await Attendance.find({ classeId: classId,scholarityConfigId })
+          .populate('instructor')
+          .populate('classeId')
+          .populate('subjectId')
+          .populate('students.student')
+          .skip((page - 1) * limit)
+          .limit(limit);
+
+      totalAttendances = await Attendance.countDocuments({ classeId: classId,scholarityConfigId});
+    
+      }
+
+      res.status(200).json({
+        data: attendances,
+        totalPages: Math.ceil(totalAttendances / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+    }
   }
 };

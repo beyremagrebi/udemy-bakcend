@@ -5,6 +5,8 @@ const Classe = require("../models/Classe");
 const Parcours = require("../models/Parcours");
 const Periode = require("../models/Periode");
 const Teaching = require("../models/Teaching");
+const Filiere = require("../models/Filiere");
+const LevelAndFiliere = require("../models/Niveau");
 
 module.exports = {
     /**
@@ -156,51 +158,77 @@ module.exports = {
             res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
         }
     },
-    async getAllClassesPagination(req, res) {
-        const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
-        const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
-      
-        try {
-          // Finding all classes associated with the provided scholarityConfigId and populating related fields with pagination
-          const classes = await Classe.find({ scholarityConfigId })
-            .populate({
-              path: 'parcour',
-              populate: [
-                { path: 'niveau' },
-                {
-                  path: 'speciality',
-                  populate: [{ path: 'departement' }],
-                },
-              ],
-            })
-            .populate({
-              path: 'teachings',
-              populate: [
-                { path: 'instructor' },
-                {
-                  path: 'subjectType',
-                  populate: { path: 'subject' },
-                },
-              ],
-            })
-            .populate('periode students instructors')
-            .skip((page - 1) * limit)
-            .limit(limit);
-      
-          // Get total count for pagination info
-          const totalClasses = await Classe.countDocuments({ scholarityConfigId });
-      
-          res.status(200).json({
-            data: classes,
-            totalPages: Math.ceil(totalClasses / limit),
-            currentPage: page,
-          });
-        } catch (error) {
-          console.error(error); // Logging any errors that occur
-          res.status(500).json({ message: 'Internal Server Error' }); // Sending a generic internal server error response
-        }
-      },
-
+        async getAllClassesPagination(req, res) {
+            const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
+            const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
+            const { search, filiereId } = req.query; // Extract search, niveau, and filiereId from query parameters
+        
+            try {
+                // Build the search criteria based on provided parameters
+                const searchCriteria = { scholarityConfigId };
+                const searchQueries = [];
+        
+                // Search by class name (Nom Classe)
+                if (search) {
+                    searchQueries.push({ name: { $regex: search, $options: 'i' } }); // Case-insensitive search for class name
+                }
+        
+                // Search by Parcours name
+                if (search) {
+                    const matchingParcours = await Parcours.find({
+                        name: { $regex: search, $options: 'i' } // Case-insensitive search on Parcours name
+                    }).select('_id');
+        
+                    if (matchingParcours.length > 0) {
+                        const parcoursIds = matchingParcours.map(parcour => parcour._id);
+                        searchQueries.push({ parcour: { $in: parcoursIds } }); // Search classes with matching Parcours IDs
+                    }
+                }
+                // Combine all search criteria using $or for a flexible search
+                if (searchQueries.length > 0) {
+                    searchCriteria.$or = searchQueries;
+                }
+        
+                // Find classes based on search criteria with pagination
+                const classes = await Classe.find(searchCriteria)
+                    .populate({
+                        path: 'parcour',
+                        populate: [
+                            { path: 'niveau' },
+                            {
+                                path: 'speciality',
+                                populate: [{ path: 'departement' }],
+                            },
+                        ],
+                    })
+                    .populate({
+                        path: 'teachings',
+                        populate: [
+                            { path: 'instructor' },
+                            {
+                                path: 'subjectType',
+                                populate: { path: 'subject' },
+                            },
+                        ],
+                    })
+                    .populate('periode students instructors')
+                    .skip((page - 1) * limit)
+                    .limit(limit);
+        
+                // Get total count for pagination info
+                const totalClasses = await Classe.countDocuments(searchCriteria);
+        
+                // Send paginated response with total pages and current page info
+                res.status(200).json({
+                    data: classes || [], // Default to an empty array if no classes are found
+                    totalPages: Math.ceil(totalClasses / limit),
+                    currentPage: page,
+                });
+            } catch (error) {
+                console.error(error); // Log any errors
+                res.status(500).json({ message: 'Internal Server Error' }); // Generic internal server error response
+            }
+        },      
     // This method retrieves information about a specific class based on its ID.
     async getOneClasse(req, res) {
         const {id} = req.params; // Extracting class ID from request parameters

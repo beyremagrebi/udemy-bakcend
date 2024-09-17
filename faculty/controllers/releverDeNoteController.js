@@ -39,7 +39,24 @@ exports.getAllReleverDeNotes = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
-
+exports.getAllReleverDeNotesPagination = async (req, res) => {
+  const { scholarityConfigId } = req.params;
+  const {page,limit}=req.pagination;
+  try {
+    const releverDeNotes = await ReleverDeNote.find({ scholarityConfigId }).populate("parcour periode sousPeriode")
+    .skip((page - 1) * limit)
+    .limit(limit);
+    const totalReleves = await ReleverDeNote.countDocuments({ scholarityConfigId });
+    res.status(200).json({
+      data:releverDeNotes,
+      totalPages: Math.ceil(totalReleves / limit),
+      currentPage: page,
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
 exports.getOneReleverDeNote = async (req, res) => {
   const { id } = req.params;
   try {

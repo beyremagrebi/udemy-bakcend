@@ -110,7 +110,47 @@ exports.getAllLessons = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" }) // Sending a generic internal server error response
   }
 }
+exports.getAllLessonsPagination = async (req, res) => {
+  const { subjectId, classeId } = req.query // Extracting query parametersÍ
+  const { page, limit } = req.pagination;
 
+  const query = {}
+
+  try {
+    if (subjectId) {
+      query.subjectId = subjectId
+    }
+
+    if (classeId) {
+      query.classeId = classeId
+    }
+    // Finding all lessons associated with the provided scholarityConfigId and populating related fields
+    const lessons = await Lesson.find(query)
+      .populate({
+        path: "subjectId",
+        model: "SubjectCenter",
+      })
+      .populate({
+        path: "instructorId",
+        model: "User",
+      })
+      .populate({
+        path: "classeId",
+        model: "ClasseCenter",
+      }).skip((page - 1) * limit)
+      .limit(limit);
+  const toatalLessons = await Lesson.countDocuments(query);
+    // Sending the retrieved lessons as a JSON response
+    res.status(200).json({
+      data: lessons,
+      totalPages: Math.ceil(toatalLessons / limit),
+      currentPage: page,
+    })
+  } catch (error) {
+    console.log(error) // Logging any errors that occur
+    res.status(500).json({ message: "Internal Server Error" }) // Sending a generic internal server error response
+  }
+}
 /**
  * This method adds lessons to the system.
  * @author kamel fardi

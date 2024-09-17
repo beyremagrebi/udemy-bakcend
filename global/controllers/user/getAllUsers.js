@@ -179,6 +179,27 @@ exports.getUsersByRole = async (req, res) => {
     res.status(500).json(error.message);
   }
 };
+exports.getUsersByRolePagination = async (req, res) => {
+  // Extract role from query parameters
+  const role = req.query.role;
+  const { page, limit } = req.pagination;
+  try {
+    // Find users with the given role
+    const users = await User.find({ role: role })
+    .skip((page - 1) * limit)
+    .limit(limit);
+    // Respond with the matching users
+    const totalUsers = await User.countDocuments({  role: role });
+    res.status(200).json({
+      data: users,
+      totalPages: Math.ceil(totalUsers / limit),
+      currentPage: page,
+    });
+  } catch (error) {
+    // Respond with error message if there was an issue
+    res.status(500).json(error.message);
+  }
+};
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
 /**
  * Get users.etat === enAttente by role
