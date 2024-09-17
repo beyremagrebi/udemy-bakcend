@@ -381,13 +381,13 @@ exports.addOneUser = async (req, res) => {
       facilityId = userLogged.facility;
     }
 
-    // Check for duplicate email
-    if (cacheHas(email.toLowerCase())) {
-      deleteFiles(filesPaths);
-      const response = { message: "dublicate inputs" };
-      if (cacheHas(email.toLowerCase())) response["email"] = email;
-      return res.status(400).json(response);
-    }
+    // // Check for duplicate email
+    // if (cacheHas(email.toLowerCase())) {
+    //   deleteFiles(filesPaths);
+    //   const response = { message: "dublicate inputs" };
+    //   if (cacheHas(email.toLowerCase())) response["email"] = email;
+    //   return res.status(400).json(response);
+    // }
     const isUserValid = userValidatorDefinedValues(
       undefined,
       firstName,
@@ -400,7 +400,14 @@ exports.addOneUser = async (req, res) => {
     }
 
     // Check for valid enterprise ID
-    const facility = await Facility.findById(facilityId);
+    const facility = await Facility.findById(facilityId).populate("users");
+    console.log("facility", facility)
+    if (!facility) return res.status(404).json({ message: "Facility not found" })
+    for (const use of facility.users) {
+      if (use.email.toLowerCase() === email.toLowerCase()) {
+        return res.status(400).json({ message: "This email is exist" });
+      }
+    }
     if (role !== "commercial" && !facility) {
       deleteFiles(filesPaths);
       return res.status(404).json({ message: "Facility not found" });
@@ -484,27 +491,27 @@ exports.addOneUser = async (req, res) => {
 
     const savedUser = await User.create(newUser);
 
-      // Generate barcode for user ID after the user has been saved
-      let barcodeBase64;
-      try {
-        const barcodeBuffer = await bwipjs.toBuffer({
-          bcid: 'code128',
-          text: savedUser.uniqueNumber.toString(),
-          scale: 3,
-          height: 8,
-          includetext: false,
-          textxalign: 'center',
-        });
-        barcodeBase64 = `data:image/png;base64,${barcodeBuffer.toString('base64')}`;
-      } catch (error) {
-        console.error('Barcode generation error:', error);
-        deleteFiles(filesPaths);
-        return res.status(500).json({ message: "Error generating barcode" });
-      }
-  
-      // Update user with barcode
-      savedUser.barcode = barcodeBase64;
-      await savedUser.save();
+    // Generate barcode for user ID after the user has been saved
+    let barcodeBase64;
+    try {
+      const barcodeBuffer = await bwipjs.toBuffer({
+        bcid: 'code128',
+        text: savedUser.uniqueNumber.toString(),
+        scale: 3,
+        height: 8,
+        includetext: false,
+        textxalign: 'center',
+      });
+      barcodeBase64 = `data:image/png;base64,${barcodeBuffer.toString('base64')}`;
+    } catch (error) {
+      console.error('Barcode generation error:', error);
+      deleteFiles(filesPaths);
+      return res.status(500).json({ message: "Error generating barcode" });
+    }
+
+    // Update user with barcode
+    savedUser.barcode = barcodeBase64;
+    await savedUser.save();
 
     // cache sync...
     cacheUpdate("ADD", [{ key: savedUser.email.toLowerCase() }]);
@@ -1110,7 +1117,7 @@ exports.createUsersFromExcel = async (req, res) => {
 
         cacheUpdate("ADD", [{ key: savedUser.email.toLowerCase() }]);
         await createChangePasswordLink(savedUser._id);
-        
+
         createdUsers.push(savedUser);
       } catch (error) {
         console.error('Error creating user:', error.message);

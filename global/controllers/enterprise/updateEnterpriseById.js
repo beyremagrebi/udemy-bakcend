@@ -84,7 +84,7 @@ module.exports = async (req, res) => {
               facilityExist.secondaryPhone = facility.facilitySecondaryPhone;
               facilityExist.siteWeb = facility.facilitySiteWeb;
               if (files && files["facility.logo"] && files["facility.logo"][index]) {
-                if(facilityExist.logoUrl) {
+                if (facilityExist.logoUrl) {
                   deleteFiles([path.join(process.env.UPLOADS_FOLDER, facilityExist.logoUrl)]);
                   deleteFiles([path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", facilityExist.logoUrl)]);
                 }
@@ -96,7 +96,7 @@ module.exports = async (req, res) => {
               await facilityExist.save();
             }
           } else {
-            
+
             const newFacility = new Facility({
               name: facility.facilityName,
               type: facility.facilityType,
@@ -115,7 +115,7 @@ module.exports = async (req, res) => {
             });
 
             const facilityResult = await newFacility.save();
-            const sourceFilePath = files["facility.logo"][index].path;
+            const sourceFilePath = files["facility.logo"]?.[index]?.path;
             const destinationFilePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", facilityResult.logoUrl);
             fs.copyFileSync(sourceFilePath, destinationFilePath);
             facilities.push(facilityResult);

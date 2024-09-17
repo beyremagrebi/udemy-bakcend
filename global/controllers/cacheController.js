@@ -111,6 +111,24 @@ const inputValidation = async (req, res) => {
       }
       return res.status(200).json({ message: "validation success" });
     }
+    case "USER_VALIDATION_WITH_FACILITY": {
+      const { email, facilityId } = payload;
+      try {
+        const facility = await Facility.findById(facilityId).populate("users");
+        if (!facility) return res.status(404).json({ message: "Facility not found" });
+        for (const use of facility.users) {
+          if (use.email.toLowerCase() === email.toLowerCase()) {
+            return res.status(400).json({ message: "This email is already in use" });
+          }
+        }
+        return res.status(200).json({ message: "validation success" });
+      } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+          message: "An error occurred while validating the user",
+        });
+      }
+    }
 
     case "FACILITY_VALIDATION": {
       try {

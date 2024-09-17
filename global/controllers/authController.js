@@ -18,153 +18,209 @@ const Rules = require("../models/Rules.js");
 const { checkOverduePayments } = require("./invoices/checkpayment.js");
 
 
-//------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
-const login = async (req, res) => {
-  const { email, password, sessionId } = req.body;
-
-    let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }).populate("rule");
-    if (!existingUser) {
-      // email does not exist in the database
+const checkUserForTheFacilities = async (req, res) => {
+  const { email, password } = req.body;
+  try {
+    const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+    if (!users.length === 0) return res.status(401).json({
+      message: "les informations d'identification invalides"
+    });
+    let isValidPassword = false;
+    for (const user of users) {
+      const isValid = await bcrypt.compare(password, user["password"]);
+      if (isValid) {
+        isValidPassword = true;
+        continue;
+      }
+    }
+    if (!isValidPassword) {
       return res.status(401).json({
         message: "les informations d'identification invalides",
       });
     }
 
-    const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
-    if (
-      userRefreshToken &&
-      process.env.ENABLE_UNIQUE_SESSION === "true"
-    ) {
-      return res.status(400).json({ message: "Utilisateur déjà connecté" })
-    }
+    const facilities = await Facility.find().populate("users");
+    const filteredFacilities = facilities.filter((facility) => {
+      return facility.users.some((use) => use.email.toLowerCase() === email.toLowerCase());
+    });
+    res.status(200).json({
+      facilities: filteredFacilities
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching facilities', error });
+  }
+};
 
-    // guard: the user stat (active or not)
-    if (existingUser.etat === "desactive") {
-      return res.status(400).json({
-        message: "votre compte est désactivé",
+//------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
+const login = async (req, res) => {
+  const { email, password, sessionId, facilityId } = req.body;
+  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }).populate("rule");
+  const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+
+  if (!existingUser) {
+    // email does not exist in the database
+    return res.status(401).json({
+      message: "les informations d'identification invalides",
+    });
+  }
+
+  const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
+  if (
+    userRefreshToken &&
+    process.env.ENABLE_UNIQUE_SESSION === "true"
+  ) {
+    return res.status(400).json({ message: "Utilisateur déjà connecté" })
+  }
+
+  // guard: the user stat (active or not)
+  if (existingUser.etat === "desactive") {
+    return res.status(400).json({
+      message: "votre compte est désactivé",
+    });
+  }
+  if (users.length > 1) {
+    let isValidPassword = false;
+    for (const user of users) {
+      const isValid = await bcrypt.compare(password, user["password"]);
+      if (isValid) {
+        isValidPassword = true;
+        continue;
+      }
+    }
+    if (!isValidPassword) {
+      return res.status(401).json({
+        message: "les informations d'identification invalides",
       });
     }
-
+  } else {
     // verify password with bcrypt...
     if (!(await bcrypt.compare(password, existingUser["password"]))) {
       return res.status(401).json({
         message: "les informations d'identification invalides",
       });
     }
-    if (
-      existingUser.firstLogin > 0 &&
-      !sessionId &&
-      process.env.ENABLE_UNIQUE_SESSION === "true"
-    ) {
-      return res.status(400).json({ message: "You need to Open from the same web browser" })
-    }
-    if (
-      existingUser.firstLogin > 0 &&
-      sessionId !== existingUser.sessionId &&
-      process.env.ENABLE_UNIQUE_SESSION === "true"
-    ) {
-      return res.status(400).json({ message: "You need to Open from the same web browser" })
-    }
-    if (existingUser.firstLogin === 0) {
-      existingUser.sessionId = uuidv4();
-      await existingUser.save();
-    }
+  }
+
+  if (
+    existingUser.firstLogin > 0 &&
+    !sessionId &&
+    process.env.ENABLE_UNIQUE_SESSION === "true"
+  ) {
+    return res.status(400).json({ message: "You need to Open from the same web browser" })
+  }
+  if (
+    existingUser.firstLogin > 0 &&
+    sessionId !== existingUser.sessionId &&
+    process.env.ENABLE_UNIQUE_SESSION === "true"
+  ) {
+    return res.status(400).json({ message: "You need to Open from the same web browser" })
+  }
+  if (existingUser.firstLogin === 0) {
+    existingUser.sessionId = uuidv4();
+    await existingUser.save();
+  }
 
 
-    if (existingUser.firstLogin === 0 && existingUser.etat === "active") {
-      existingUser.firstLogin = 1;
-      await existingUser.save();
-    }
-    if (existingUser.firstLogin === 0 && existingUser.etat === "enAttente") {
-      existingUser.etat = "active";
-      existingUser.firstLogin = 1;
+  if (existingUser.firstLogin === 0 && existingUser.etat === "active") {
+    existingUser.firstLogin = 1;
+    await existingUser.save();
+  }
+  if (existingUser.firstLogin === 0 && existingUser.etat === "enAttente") {
+    existingUser.etat = "active";
+    existingUser.firstLogin = 1;
 
-      await existingUser.save();
-    } else if (
-      existingUser.firstLogin > 0 &&
-      existingUser.etat === "desactive"
-    ) {
-      return res.status(403).json({ message: "votre compte est désactivé" });
-    }
+    await existingUser.save();
+  } else if (
+    existingUser.firstLogin > 0 &&
+    existingUser.etat === "desactive"
+  ) {
+    return res.status(403).json({ message: "votre compte est désactivé" });
+  }
 
-    if (existingUser.role === "student" || existingUser.role === "responsable") {
-      const response = await checkOverduePayments();
-      if (!response.success && response.overduePurchases.length > 0) {
-        const overdueUser = response.overduePurchases.find(tranche => tranche.email === existingUser.email);
+  if (existingUser.role === "student" || existingUser.role === "responsable") {
+    const response = await checkOverduePayments();
+    if (!response.success && response.overduePurchases.length > 0) {
+      const overdueUser = response.overduePurchases.find(tranche => tranche.email === existingUser.email);
 
-        if (overdueUser) {
-          existingUser.etat = "desactive";
-          await existingUser.save();
+      if (overdueUser) {
+        existingUser.etat = "desactive";
+        await existingUser.save();
 
-          if (existingUser.role === "responsable") {
-            existingUser._doc.purchases = response.overduePurchases;
-            const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std)));
-            for (const student of students) {
-              student.etat = "desactive";
-              await student.save();
-            }
+        if (existingUser.role === "responsable") {
+          existingUser._doc.purchases = response.overduePurchases;
+          const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std)));
+          for (const student of students) {
+            student.etat = "desactive";
+            await student.save();
           }
-
-          return res.status(400).json({ message: "Merci de contacter l'administration pour régulariser votre paiement.Votre compte est désactivé en raison du non-paiement de votre inscription." });
         }
 
+        return res.status(400).json({ message: "Merci de contacter l'administration pour régulariser votre paiement.Votre compte est désactivé en raison du non-paiement de votre inscription." });
+      }
 
-      } else if (response.success && response.successPurchases.length > 0) {
-        const overdueUser = response.successPurchases.find(tranche => tranche.email === existingUser.email);
 
-        if (overdueUser) {
-          existingUser._doc.purchases = response.successPurchases;
-        }
+    } else if (response.success && response.successPurchases.length > 0) {
+      const overdueUser = response.successPurchases.find(tranche => tranche.email === existingUser.email);
+
+      if (overdueUser) {
+        existingUser._doc.purchases = response.successPurchases;
       }
     }
+  }
 
-    if (existingUser.role === "utilisateur") {
-      const rule = await Rules.findOne({ user: existingUser._id });
-      existingUser._doc.rule = rule;
-    }
-    const facilityInfo = await Facility.findById(existingUser.facility, {
-      name: true,
-      type: true,
-      enterpriseId: true,
-      scholarityConfigId: true,
+  if (existingUser.role === "utilisateur") {
+    const rule = await Rules.findOne({ user: existingUser._id });
+    existingUser._doc.rule = rule;
+  }
+  if (facilityId !== null && facilityId !== undefined && facilityId !== "") {
+    const facility = await Facility.findById(facilityId);
+    if (!facility) return res.status(404).json({ message: "Facility not found" });
+    existingUser.facility = facility._id;
+    await existingUser.save();
+  }
+  const facilityInfo = await Facility.findById(existingUser.facility, {
+    name: true,
+    type: true,
+    enterpriseId: true,
+    scholarityConfigId: true,
+  });
+  existingUser._doc.facilityInfo = facilityInfo;
+  const enterpriseInfo = existingUser.role !== "commercial" || existingUser.role !== "super-admin" &&
+    (await Enterprise.findById(existingUser.enterprise || (facilityInfo && facilityInfo.enterpriseId),
+      { name: true, logoUrl: true, type: true, invoicesConfigId: true }
+    ));
+
+
+  existingUser._doc.enterpriseInfo = enterpriseInfo;
+
+  //find the user.ownedFacilities and add it to the user object
+  const ownedFacilities = await Facility.find(
+    { _id: { $in: existingUser.ownedFacilities } },
+    { name: true, type: true, scholarityConfigId: true }
+  );
+  existingUser._doc.ownedFacilities = ownedFacilities;
+  if (
+    existingUser.role === "company-admin" ||
+    existingUser.role === "admin" ||
+    existingUser.role === "editor" ||
+    existingUser.role === "utilisateur"
+  ) {
+    const licenceInfo = await Licence.findOne({
+      enterpriseId: existingUser.enterprise,
     });
-    existingUser._doc.facilityInfo = facilityInfo;
-    const enterpriseInfo = existingUser.role !== "commercial" || existingUser.role !== "super-admin" &&
-      (await Enterprise.findById(existingUser.enterprise || (facilityInfo && facilityInfo.enterpriseId),
-        { name: true, logoUrl: true, type: true, invoicesConfigId: true }
-      ));
+    existingUser._doc.licenceInfo = licenceInfo;
+  }
+
+  const { accessToken, refreshToken } = await generateTokens(existingUser);
 
 
-    existingUser._doc.enterpriseInfo = enterpriseInfo;
-
-    //find the user.ownedFacilities and add it to the user object
-    const ownedFacilities = await Facility.find(
-      { _id: { $in: existingUser.ownedFacilities } },
-      { name: true, type: true, scholarityConfigId: true }
-    );
-    existingUser._doc.ownedFacilities = ownedFacilities;
-    if (
-      existingUser.role === "company-admin" ||
-      existingUser.role === "admin" ||
-      existingUser.role === "editor" ||
-      existingUser.role === "utilisateur"
-    ) {
-      const licenceInfo = await Licence.findOne({
-        enterpriseId: existingUser.enterprise,
-      });
-      existingUser._doc.licenceInfo = licenceInfo;
-    }
-
-    const { accessToken, refreshToken } = await generateTokens(existingUser);
-
-
-    res.status(200).json({
-      accessToken,
-      refreshToken,
-      message: "user logged in successfully",
-      isFirstLogin: !existingUser.accessToken,
-      etat: existingUser.etat,
-    });
+  res.status(200).json({
+    accessToken,
+    refreshToken,
+    message: "user logged in successfully",
+    isFirstLogin: !existingUser.accessToken,
+    etat: existingUser.etat,
+  });
 };
 
 const loginDesktopApp = async (req, res) => {
@@ -312,11 +368,11 @@ const refreshAccessToken = (req, res) => {
           const response = await checkOverduePayments();
           if (!response.success && response.overduePurchases.length > 0) {
             const overdueUser = response.overduePurchases.find(tranche => tranche.email === existingUser.email);
-    
+
             if (overdueUser) {
               existingUser.etat = "desactive";
               await existingUser.save();
-    
+
               if (existingUser.role === "responsable") {
                 existingUser._doc.purchases = response.overduePurchases;
                 const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std)));
@@ -325,14 +381,14 @@ const refreshAccessToken = (req, res) => {
                   await student.save();
                 }
               }
-    
+
               return res.status(400).json({ message: "Merci de contacter l'administration pour régulariser votre paiement." });
             }
-    
-    
+
+
           } else if (response.success && response.successPurchases.length > 0) {
             const overdueUser = response.successPurchases.find(tranche => tranche.email === existingUser.email);
-    
+
             if (overdueUser) {
               existingUser._doc.purchases = response.successPurchases;
             }
@@ -645,4 +701,5 @@ module.exports = {
   sendSignInVerification,
   setPasswordAndLogin,
   loginDesktopApp,
+  checkUserForTheFacilities
 };
