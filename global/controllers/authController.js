@@ -21,34 +21,42 @@ const { checkOverduePayments } = require("./invoices/checkpayment.js");
 const checkUserForTheFacilities = async (req, res) => {
   const { email, password } = req.body;
   try {
-    const user = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
-    if (!user) return res.status(401).json({
+    const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+    if (!users.length === 0) return res.status(401).json({
       message: "les informations d'identification invalides"
     });
-    if (!(await bcrypt.compare(password, user["password"]))) {
+    let isValidPassword = false;
+    for (const user of users) {
+      const isValid = await bcrypt.compare(password, user["password"]);
+      if (isValid) {
+        isValidPassword = true;
+        continue;
+      }
+    }
+    if (!isValidPassword) {
       return res.status(401).json({
         message: "les informations d'identification invalides",
       });
     }
+
     const facilities = await Facility.find().populate("users");
     const filteredFacilities = facilities.filter((facility) => {
-      return facility.users.some((use) => use.email.toLowerCase() === user.email.toLowerCase());
+      return facility.users.some((use) => use.email.toLowerCase() === email.toLowerCase());
     });
-    console.log(filteredFacilities);
     res.status(200).json({
-      facilities:filteredFacilities, user
+      facilities: filteredFacilities
     });
   } catch (error) {
     res.status(500).json({ message: 'Error fetching facilities', error });
   }
 };
 
-
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res) => {
   const { email, password, sessionId, facilityId } = req.body;
-  console.log(facilityId);
   let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }).populate("rule");
+  const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+
   if (!existingUser) {
     // email does not exist in the database
     return res.status(401).json({
@@ -70,13 +78,29 @@ const login = async (req, res) => {
       message: "votre compte est désactivé",
     });
   }
-
-  // verify password with bcrypt...
-  if (!(await bcrypt.compare(password, existingUser["password"]))) {
-    return res.status(401).json({
-      message: "les informations d'identification invalides",
-    });
+  if (users.length > 1) {
+    let isValidPassword = false;
+    for (const user of users) {
+      const isValid = await bcrypt.compare(password, user["password"]);
+      if (isValid) {
+        isValidPassword = true;
+        continue;
+      }
+    }
+    if (!isValidPassword) {
+      return res.status(401).json({
+        message: "les informations d'identification invalides",
+      });
+    }
+  } else {
+    // verify password with bcrypt...
+    if (!(await bcrypt.compare(password, existingUser["password"]))) {
+      return res.status(401).json({
+        message: "les informations d'identification invalides",
+      });
+    }
   }
+
   if (
     existingUser.firstLogin > 0 &&
     !sessionId &&
