@@ -165,7 +165,7 @@ async getAllFiliere(req, res) {
 async getAllFilierePagination(req, res) {
   const { scholarityConfigId } = req.params;
   const { page = 1, limit = 10 } = req.pagination;
-  const { search } = req.query;
+  const { search, departement, nbreNiveau } = req.query;
 
   try {
     // Create a filter object
@@ -173,40 +173,41 @@ async getAllFilierePagination(req, res) {
 
     let departementIds = [];
 
-    // If there is a search term, perform a lookup for departements
+    // If there is a search term, perform a lookup for filiere names
     if (search) {
-      // Search for departements by name
-      const departements = await Departement.find({ name: { $regex: search, $options: 'i' } });
-
-      // Extract IDs from the matched departements
-      departementIds = departements.map(departement => departement._id);
-
-      // Update filter to search for filieres with matching departement IDs
-      filter = {
-        ...filter,
-        $or: [
-          { name: { $regex: search, $options: 'i' } },
-          { departement: { $in: departementIds } }
-        ]
-      };
+      filter.name = { $regex: search, $options: 'i' }; // Search by filiere name
     }
 
-    // Fetch the filtered and paginated filieres
+    // If a departement is specified, find the corresponding departement IDs
+    if (departement) {
+      const departements = await Departement.find({ name: { $regex: departement, $options: 'i' } });
+      departementIds = departements.map(dep => dep._id);
+
+      // Add departement filter
+      filter.departement = { $in: departementIds };
+    }
+
+    // Fetch the filtered filieres with populated niveaux (for nbreNiveau calculation)
     const filieres = await Filiere.find(filter)
       .populate('departement formation')
       .populate({
         path: 'niveaux',
         populate: [{ path: 'parcours', populate: [{ path: 'classes' }] }]
-      })
-      .skip((page - 1) * limit)
-      .limit(limit);
+      });
 
-    // Get the total count of filtered filieres
-    const totalFilieres = await Filiere.countDocuments(filter);
+    // Filter by nbreNiveau (if provided)
+    let filteredFilieres = filieres;
+    if (nbreNiveau) {
+      filteredFilieres = filieres.filter(filiere => filiere.niveaux?.length == nbreNiveau);
+    }
 
+    // Paginate the filtered filieres
+    const paginatedFilieres = filteredFilieres.slice((page - 1) * limit, page * limit);
+
+    // Send response with pagination details
     res.status(200).json({
-      data: filieres,
-      totalPages: Math.ceil(totalFilieres / limit),
+      data: paginatedFilieres,
+      totalPages: Math.ceil(filteredFilieres.length / limit),
       currentPage: page,
     });
   } catch (error) {
@@ -214,6 +215,8 @@ async getAllFilierePagination(req, res) {
     res.status(500).json({ message: 'Internal server error' });
   }
 }
+
+
 
 ,
 
