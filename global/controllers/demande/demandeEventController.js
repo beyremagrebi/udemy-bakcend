@@ -165,6 +165,61 @@ exports.getEventsByConnection = async (req, res) => {
   }
 
 };
+exports.getEventsByConnectionPagination = async (req, res) => {
+  try {
+    const facilityId = req.params.facilityId;
+    const userId = req.params.userId;
+    const {type ,selectedCategorie } = req.query; 
+    const { page, limit } = req.pagination; 
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).send({ message: "Id invalide" });
+    }
+
+    const user = await User.findById(userId).select("role");
+    if (!user || !user.role) {
+      return res.status(404).json({ message: "Utilisateur non trouvé ou rôle non défini" });
+    }
+
+    let populateOptions = user.role === "company-admin" 
+        ? { path: "ownedFacilities", select: "users" } 
+        : { path: "facility", select: "users" };
+
+    const userConnectedInfo = await User.findById({ _id: userId }).populate(populateOptions);
+    let userIds = user.role === "company-admin" 
+        ? userConnectedInfo.ownedFacilities.find(f => f._id == facilityId).users 
+        : userConnectedInfo.facility.users;
+
+    const currentDate = new Date().toISOString(); // Convert current date to ISO format (UTC)
+
+    // Determine query based on event type
+    let query = { creerPar: { $in: userIds } , evaluation: "Valider"};
+    if (type === "past") {
+      query.dateDebut = { $lt: currentDate }; // Compare dates in UTC
+    } else if (type === "upcoming") {
+      query.dateDebut = { $gt: currentDate }; // Compare dates in UTC
+    }
+// Add category filter if selectedCategorie is provided
+if (selectedCategorie) {
+  query.categorie = selectedCategorie;
+}
+    const events = await DemandeEvent.find(query)
+      .sort({ dateDebut: -1 })
+      .skip((page - 1) * limit)
+      .limit(parseInt(limit));
+
+
+    const totalEvents = await DemandeEvent.countDocuments(query);
+    res.status(200).json({
+      data: events,
+      totalPages: Math.ceil(totalEvents / limit),
+      currentPage: parseInt(page),
+    });
+  } catch (err) {
+    res.status(500).send(err);
+  }
+};
+
 
 exports.getEventById = async (req, res) => {
   try{
