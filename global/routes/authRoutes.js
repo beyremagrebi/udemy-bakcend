@@ -11,12 +11,14 @@ const {
   sendSignInVerification,
   setPasswordAndLogin,
   loginDesktopApp,
+  checkUserForTheFacilities
 } = require("../controllers/authController.js");
-const {resetPasswordVerification: resetPasswordWithLink} = require("../controllers/user/updateUser.js");
+const { resetPasswordVerification: resetPasswordWithLink } = require("../controllers/user/updateUser.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 rm.post("/login", login)
 rm.post("/login-desktop-app", loginDesktopApp)
+rm.post("/check-user-facilities", checkUserForTheFacilities);
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/logout
 rm.delete("/logout", logout)
