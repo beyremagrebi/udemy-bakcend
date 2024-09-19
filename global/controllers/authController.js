@@ -26,10 +26,12 @@ const checkUserForTheFacilities = async (req, res) => {
       message: "les informations d'identification invalides"
     });
     let isValidPassword = false;
+    let userRole = "";
     for (const user of users) {
       const isValid = await bcrypt.compare(password, user["password"]);
       if (isValid) {
         isValidPassword = true;
+        userRole = user.role;
         continue;
       }
     }
@@ -44,7 +46,7 @@ const checkUserForTheFacilities = async (req, res) => {
       return facility.users.some((use) => use.email.toLowerCase() === email.toLowerCase());
     });
     res.status(200).json({
-      facilities: filteredFacilities
+      facilities: filteredFacilities, userRole
     });
   } catch (error) {
     res.status(500).json({ message: 'Error fetching facilities', error });
