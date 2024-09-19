@@ -100,7 +100,7 @@ module.exports = {
       filter.domaine = domaine;
     }
     if (departement) {
-      filter._id = departement;
+      filter.name = { $regex: departement, $options: 'i' }; 
     }
   
     try {
