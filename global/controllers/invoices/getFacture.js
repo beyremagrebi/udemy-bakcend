@@ -35,75 +35,7 @@ const getFactureById = async (req, res) => {
   }
 };
 
-//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-facture-by-enterprise-id/:id?type=<facture|insc|pre-insc>
-const getFacturesByEnterpriseId = async (req, res) => {
-  try {
-    const id = req.params.id;
-    const typeSet = new Set(['facture', 'pre-insc', 'insc']);
-    const type = req.query.type;
-    const { typeValue, } = req.query; // Capture pagination and filter params
-    const { page, limit } = req.pagination;
-    
-    if (!typeSet.has(type)) {
-      return res.status(400).json({ message: `The type should be one of these values: ${Array.from(typeSet).join(', ')}` });
-    }
 
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({ message: "Invalid enterprise ID" });
-    }
-
-    // Helper function to get status filter based on typeValue
-    const getStatusFilter = (typeValue) => {
-      if (typeValue === 'A payée') {
-        return 'unpaid'; // Filter for unpaid
-      } else if (typeValue === 'Payée') {
-        return 'paid'; // Filter for paid
-      } else if (typeValue === 'En cours') {
-        return { $nin: ['unpaid', 'paid'] }; 
-      }
-      return null;
-    };
-
-    const statusFilter = getStatusFilter(typeValue); // Get the status filter
-
-    // Initialize query based on type
-    let query = { enterpriseId: id };
-    if (statusFilter) {
-      query['purshes.statusPayment'] = statusFilter; // Apply status filter if it exists
-    }
-
-    let factures, totalFactures;
-
-    if (type === 'insc' || type === 'pre-insc') {
-      query.type = type; // Add type to query for inscriptions
-
-      // Fetch and paginate Inscription model
-      factures = await Inscription.find(query)
-        .skip((page - 1) * limit)
-        .limit(limit);
-      totalFactures = await Inscription.countDocuments(query); // Count total documents
-
-    } else {
-      // Fetch and paginate FactureModel
-      factures = await FactureModel.find(query)
-        .skip((page - 1) * limit)
-        .limit(limit);
-      totalFactures = await FactureModel.countDocuments(query); // Count total documents
-    }
-
-    // Return paginated response
-    return res.status(200).json({
-      data: factures,
-      totalPages: Math.ceil(totalFactures / limit),
-      currentPage: page,
-      totalFactures
-    });
-
-  } catch (error) {
-    console.log(error.message);
-    return res.status(500).json({ message: "Server error" });
-  }
-};
 
 
 
@@ -212,7 +144,75 @@ const getFacturesByFacilityPagination = async (req, res) => {
     return res.status(500).json({ message: "Server error" });
   }
 };
+//------------------------------------------------------------------------------------------------------------------------------------GET /api/get-facture-by-enterprise-id/:id?type=<facture|insc|pre-insc>
+const getFacturesByEnterpriseId = async (req, res) => {
+  try {
+    const id = req.params.id;
+    const typeSet = new Set(['facture', 'pre-insc', 'insc']);
+    const type = req.query.type;
+    const { typeValue, } = req.query; // Capture pagination and filter params
+    const { page, limit } = req.pagination;
+    
+    if (!typeSet.has(type)) {
+      return res.status(400).json({ message: `The type should be one of these values: ${Array.from(typeSet).join(', ')}` });
+    }
 
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: "Invalid enterprise ID" });
+    }
+
+    // Helper function to get status filter based on typeValue
+    const getStatusFilter = (typeValue) => {
+      if (typeValue === 'A payée') {
+        return 'unpaid'; // Filter for unpaid
+      } else if (typeValue === 'Payée') {
+        return 'paid'; // Filter for paid
+      } else if (typeValue === 'En cours') {
+        return { $nin: ['unpaid', 'paid'] }; 
+      }
+      return null;
+    };
+
+    const statusFilter = getStatusFilter(typeValue); // Get the status filter
+
+    // Initialize query based on type
+    let query = { enterpriseId: id };
+    if (statusFilter) {
+      query['purshes.statusPayment'] = statusFilter; // Apply status filter if it exists
+    }
+
+    let factures, totalFactures;
+
+    if (type === 'insc' || type === 'pre-insc') {
+      query.type = type; // Add type to query for inscriptions
+
+      // Fetch and paginate Inscription model
+      factures = await Inscription.find(query)
+        .skip((page - 1) * limit)
+        .limit(limit);
+      totalFactures = await Inscription.countDocuments(query); // Count total documents
+
+    } else {
+      // Fetch and paginate FactureModel
+      factures = await FactureModel.find(query)
+        .skip((page - 1) * limit)
+        .limit(limit);
+      totalFactures = await FactureModel.countDocuments(query); // Count total documents
+    }
+
+    // Return paginated response
+    return res.status(200).json({
+      data: factures,
+      totalPages: Math.ceil(totalFactures / limit),
+      currentPage: page,
+      totalFactures
+    });
+
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
 // ------------------------------------------------------------------------------------------------------------------------------GET /api/get-factures-by-recipient-email?type=<facture|insc>&email=exemple@gmail.com
 const getFacturesByRecipientEmail = async (req, res) => {
   try {
