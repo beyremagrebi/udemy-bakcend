@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const { Schema } = mongoose;
 
 const resultSchema = new Schema({
+    // TODO Check
     student: { type: mongoose.Types.ObjectId, ref: "User", required: true },       // Reference to the User (student)
     quiz: { type: mongoose.Types.ObjectId, ref: "QuizFaculty", required: true },    // Reference to the Quiz
     score: { type: Number, required: true },                                       // Number of correct answers

@@ -15,7 +15,7 @@ const schema = new Schema({
   subjectType: { type: Types.ObjectId, ref: "SubjectType" },
   instructor: { type: Types.ObjectId, ref: "User" },
   room: { type: Types.ObjectId, ref: "SalleFaculty" },
-  class: { type: Types.ObjectId, ref: "ClasseFaculty" },
+  class: { type: Types.ObjectId, ref: "ClasseFaculty" }, // TODO Remove
 })
 
 schema.post("insertMany", async function(docs, next) {

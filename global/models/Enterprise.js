@@ -23,7 +23,6 @@ const enterpriseSchema = new Schema({
       "faculty",
       "centreDeFormation",
     ],
-    required: true
   }],
   siteWeb: { type: String },
   paymentDate: { type: String }, // datePaiement
