@@ -1,5 +1,7 @@
 const Classe = require('../../training-center/models/Classe')
-const Notification = require('../models/Notification')
+const { getAdmin } = require('../../utils/notifications/initalize_firebase')
+const Notification = require('../models/Notification');
+const User = require('../models/User');
 
 exports.createNotification = async (req, res) => {
 
@@ -97,3 +99,107 @@ exports.updateNotification = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
+
+
+exports.pushNotificationToAllUsers = async (req,res) => {
+  try {
+    const admin = getAdmin();
+    const data = req.body;
+    const { channelId} = req.query;
+
+    
+const users = await User.find({}, { fcmToken: 1, _id: 0 });
+
+const fcmTokens = users
+  .map(user => user.fcmToken)
+  .filter(token => typeof token === 'string' && token.trim().length > 0);
+
+
+    if (fcmTokens.length === 0) {
+      console.log('No FCM tokens found');
+      return res.status(400).send({
+        message :"No FCM tokens found"
+      })
+    }
+
+    const message = {
+      notification: {
+        title: data.title,
+        body: data.body,
+       
+      },
+      android:{
+        notification: {
+         channelId:channelId
+        },
+        
+      },
+      tokens: fcmTokens,
+    };
+
+    try {
+      const response = await admin.messaging().sendMulticast(message);
+      return res.status(200).send({
+        message:`${response.successCount} messages were sent successfully`
+      })
+    } catch (error) {
+      console.error('Error sending message:', error);
+    }
+
+  } catch (e) {
+    console.error('Error fetching FCM tokens:', e);
+  }
+}
+
+
+exports.pushNotificationToOneUser = async (req, res) => {
+  try {
+    const admin = getAdmin();
+    const data = req.body;
+    const {channelId, fcmToken } = req.query;
+
+    if (!fcmToken || typeof fcmToken !== 'string' || fcmToken.trim().length === 0) {
+      return res.status(400).send({
+        message: "Invalid or missing FCM token"
+      });
+    }
+
+    const message = {
+      notification: {
+        title: data.title,
+        body: data.body,
+      },
+      android:{
+        notification: {
+         channelId:channelId
+        },
+      },
+      token: fcmToken,
+    };
+
+    try {
+      const response = await admin.messaging().send(message);
+      return res.status(200).send({
+        message: `Notification sent successfully with message ID: ${response}`
+      });
+    } catch (error) {
+      console.error('Error sending message:', error);
+      return res.status(500).send({
+        message: "Failed to send notification",
+        error: error.message,
+      });
+    }
+
+  } catch (e) {
+    console.error('Error in pushNotificationToOneUser:', e);
+    return res.status(500).send({
+      message: "An unexpected error occurred",
+      error: e.message,
+    });
+  }
+};
+
+
+
+
+

@@ -7,12 +7,36 @@ const Invoice = require('./Invoice');
 
 class Facture extends Invoice {
 
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs }) {
-    super({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs });
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type  }) {
+    super({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type  });
     this.doc = new PDFDocument({ margins: { top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true });
   }
 
   async generatePDF(filePath, { isInsc, type }) {
+    console.log('Input data:', {
+      
+      purshes: this.purshes,
+      numeration: this.numeration,
+      createdAt: this.createdAt,
+      image: this.image,
+      transmitter: this.transmitter,
+      recipient: this.recipient,
+      introTxt: this.introTxt,
+      currency: this.currency,
+      conditions: this.conditions,
+      rib: this.rib,
+      footerTxt: this.footerTxt,
+      theme: this.theme,
+      showNoneTvaMsg: this.showNoneTvaMsg,
+      generalDiscount: this.generalDiscount,
+      noneTvaTxt: this.noneTvaTxt,
+      notes: this.notes,
+      allowedTVAs: this.allowedTVAs,
+      tds : this.tds ,
+      stampDuty : this.stampDuty,
+      quantite_type: this.quantite_type 
+        
+    });
     // Validate purshes details
     const { isValid, messages } = super.validatePurshesCalc();
     if (!isValid) {
@@ -36,6 +60,10 @@ class Facture extends Invoice {
     // Set the font
     this.setFont(fontsPaths);
 
+
+    if (!this.theme || !this.theme.font || !this.theme.color) {
+      throw new Error('Theme is not properly defined.');
+    }
     // Add title and creation date
     this.addTitleAndDate(title);
 
@@ -49,10 +77,10 @@ class Facture extends Invoice {
     // Configure table and add purchase details
     const showReducCol = !!this.purshes.find((purshe) => purshe.discount > 0);
     this.applayTVA = !this.showNoneTvaMsg && !!this.purshes.find(purshe => (purshe.tva || 0) > 0);
-    await this.addPurchaseTable(showReducCol);
+    await this.addPurchaseTable(showReducCol,type);
 
     // Add total calculations 
-    this.addTotalCalculations();
+    this.addTotalCalculations(isInsc, type);
     // Add RIB and conditions
     this.addRIBAndConditions();
 
@@ -77,7 +105,6 @@ class Facture extends Invoice {
 
 
    
-
     return filePath;
   }
   addAnnexePage() {
@@ -109,7 +136,6 @@ class Facture extends Invoice {
             this.doc.moveDown();
             this.doc.fillColor('#000000').fontSize(12).text(`Tranche n°${i + 1} ${'-'.repeat(40)}`, 25, this.doc.y, { width: 265 });
             this.doc.moveDown();
-
             // Display start date for the first tranche
             if (i === 0 && purshes.startDate) {
                 this.doc.fillColor("#344767").text(paymentDetailMap.startDate, 25, this.doc.y, { width: 265, continued: true });
@@ -208,7 +234,7 @@ class Facture extends Invoice {
   }
 
   setFont(fontsPaths) {
-    if (!fontsPaths.hasOwnProperty(this.theme.font)) {
+    if (!Object.prototype.hasOwnProperty.call(fontsPaths, this.theme.font)) {
       throw new Error('Invalid font name ' + this.theme.font);
     }
     this.doc.fillColor(this.theme.color).font(fontsPaths[this.theme.font]);
@@ -222,43 +248,45 @@ class Facture extends Invoice {
 
   addTransmitterDetails() {
     this.doc.moveDown();
-    this.doc.fillColor(this.theme.color).text('Émetteur');
     this.doc.moveDown();
-    this.doc.fontSize(10).fillColor('#757575').text('Société :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.name);
-    if (this.transmitter.contact) {
-      this.doc.fillColor('#757575').text('Votre contact :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.contact);}
-    this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.address);
     this.doc.moveDown();
-    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.country);
-    this.doc.fillColor('#757575').text('Adresse email :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.email);
-  }
 
-  addRecipientDetails() {
+    this.doc.fillColor(this.theme.color).fontSize(14).text('Émetteur', 25, 105);
+    this.doc.moveDown();
+    this.doc.fontSize(10).fillColor('#757575').text('Société :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.name || '-');
+    if (this.transmitter.contact) {
+        this.doc.fillColor('#757575').text('Votre contact :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.contact || '-');
+    }
+    this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.address || '-');
+    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.country || '-');
+    this.doc.fillColor('#757575').text('Adresse email :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.email || '-');
+}
+
+addRecipientDetails() {
     this.doc.moveDown();
     this.doc.fillColor(this.theme.color).fontSize(14).text('Destinataire', 297.64, 105);
     this.doc.moveDown();
-    this.doc.fontSize(10).fillColor('#757575').text('Nom :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.name);
-    this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address);    
-    this.doc.moveDown();
-    this.doc.fillColor('#757575').text('MatriculeFiscal  :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal);
-    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.country);
-    this.doc.fillColor('#757575').text(`Numéro d'entreprise :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.enterpriseNumber);
-    this.doc.fillColor('#757575').text(`Numéro de TVA :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.tvaNumber);
-    this.doc.fillColor('#757575').text(`Numéro de téléphone :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.phone);
-    this.doc.fillColor('#757575').text(`Adresse email :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.email);
-  }
+    this.doc.fontSize(10).fillColor('#757575').text('Nom :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.name || '-');
+    this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address || '-');
+    this.doc.fillColor('#757575').text('MatriculeFiscal  :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal || '-');
+    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.country || '-');
+    this.doc.fillColor('#757575').text(`Numéro d'entreprise :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.enterpriseNumber || '-');
+    this.doc.fillColor('#757575').text(`Numéro de TVA :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.tvaNumber || '-');
+    this.doc.fillColor('#757575').text(`Numéro de téléphone :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.phone || '-');
+    this.doc.fillColor('#757575').text(`Adresse email :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.email || '-');
+}
   addIntroTextAndImage() {
   
     this.doc.text(this.introTxt, 25);
     this.doc.moveDown();
-   
     this.doc.image(this.image.path, (595.28 - 25 - 75), 25, { fit: [75, 75] });
   }
+
  
-  async addPurchaseTable(showReducCol) {
+  async addPurchaseTable(showReducCol,type) {
     const totalWidth = 650 - 25;
-    const headers = this.prepareTableHeaders(totalWidth, showReducCol);
-    const rows = this.prepareTableRows(showReducCol);
+    const headers = this.prepareTableHeaders(totalWidth, showReducCol,type);
+    const rows = this.prepareTableRows(showReducCol,type);
 
     const table = {
         title: { label: 'Détail', color: this.theme.color },
@@ -276,56 +304,104 @@ class Facture extends Invoice {
 }
 
 
-  prepareTableHeaders(totalWidth, showReducCol) {
-    const headers = [
-      { label: 'Type', width: totalWidth * 0.14, headerColor: this.theme.color },
-      { label: 'Description', width: totalWidth * 0.28, headerColor: this.theme.color },
-      { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color },
-    ];
-    if (this.applayTVA) {
-      headers.push({ label: 'TVA', width: totalWidth * 0.06, headerColor: this.theme.color });
-    }
-    if (showReducCol) {
-      headers.push({ label: 'Réduction', width: totalWidth * 0.14, headerColor: this.theme.color });
-    }
-    headers.push({ label: 'Total HT', width: totalWidth * 0.14, headerColor: this.theme.color });
-      
-    return headers;
-
+prepareTableHeaders(totalWidth, showReducCol, type) {
+  const headers = [];
+  const hasInscriptionType = this.purshes.some(purchase => purchase.type === 'Inscription');
+  
+  
+  headers.push(
+    { label: hasInscriptionType ? 'Tranche' : 'Type', width: totalWidth * 0.12, headerColor: this.theme.color }
     
-  }
+  );
 
-  prepareTableRows(showReducCol) {
-    return this.purshes.map(purshe => {
-      const row = [purshe.type, purshe.description, `(${Number(purshe.unitPriceHT)} DT)`];
-      if (this.applayTVA) {
-        row.push(`(${purshe.tva} %)`);
-      }
-      if (showReducCol) {
-        row.push(`(${purshe.discount} %)`);
-      }
-      row.push(`(${purshe.totalHT.toFixed(3)} ${this.currency})`);
-      return row;
-    });
-  }
-  addTotalCalculations() {
-    const detailedCalc = this.calculateTotal();
-    const leftMargin = 360; // Adjust this as per your page layout
-    const textWidth = 500; // Adjust as necessary to ensure no overflow
+  if (hasInscriptionType && type != "insc") {
+    const quantiteSecondPart = this.quantite_type.split(' ')[1] || '';
   
-    detailedCalc.forEach(({ title, value }) => {
-        // Set text at left margin for left alignment
-        this.doc.fillColor(this.theme.color)
-            .fontSize(13)
-            .text(`${title} ------ `, leftMargin, this.doc.y, { width: textWidth, align: 'left', continued: true })
-            .fillColor('#424242')
-            .text(value, { align: 'left', continued: false });
-  
-       
-        this.doc.moveDown();
-        //to fix condition Margin left (fadetdtny)  
+    headers.push({
+      label: `quantité(${quantiteSecondPart})`,width: totalWidth * 0.14,headerColor: this.theme.color
     });
+  } 
+   if  (type != "insc") {
+    headers.push(
+      { label: 'Description', width: totalWidth * 0.17, headerColor: this.theme.color },
+      { label: 'Prix unitaire HT', width: totalWidth * 0.14, headerColor: this.theme.color }
+    );
+  
+   } else {
+   headers.push(
+    { label: 'Description', width: totalWidth * 0.24, headerColor: this.theme.color },
+    { label: 'Prix unitaire HT', width: totalWidth * 0.20, headerColor: this.theme.color }
+  );
+}   
+
+  if (type !== "insc") {
+    headers.push({ label: 'TVA', width: totalWidth * 0.07, headerColor: this.theme.color });
+}
+  if (showReducCol) {
+    headers.push({ label: 'Réduction', width: totalWidth * 0.14, headerColor: this.theme.color });
   }
+     if (type !=="insc") { 
+  headers.push({ label: 'Total HT', width: totalWidth * 0.17, headerColor: this.theme.color });
+     } else {
+      headers.push({ label: 'Total ', width: totalWidth * 0.22, headerColor: this.theme.color });
+
+     }
+ 
+  return headers;
+}
+prepareTableRows(showReducCol, type) {
+  const hasInscriptionType = this.purshes.some(purchase => purchase.type === 'Inscription');0
+  let trancheCounter = 0
+
+  return this.purshes.map(purshe => {
+    let row = [];
+
+    if (hasInscriptionType && purshe.type === 'Inscription') {
+      trancheCounter++;
+      row.push(`${trancheCounter}`);
+    } else {
+      row.push(purshe.type);
+    }
+
+    if (hasInscriptionType && type !=="insc") {
+      row.push(this.quantite_type);
+    }
+
+    row.push(purshe.description, `(${Number(purshe.unitPriceHT)} DT)`);
+
+    if (type !== "insc") {
+      row.push(`(${purshe.tva} %)`);
+    }
+    
+    if (showReducCol) {
+      row.push(`(${purshe.discount} %)`);
+    }
+    
+    row.push(`(${purshe.totalHT.toFixed(3)} ${this.currency})`);
+
+
+    return row;
+  });
+}
+
+addTotalCalculations(isInsc, type) {
+  const detailedCalc = this.calculateTotal(isInsc, type);
+  const leftMargin = 360; // Adjust this as per your page layout
+  const textWidth = 500; // Adjust as necessary to ensure no overflow
+
+  // Log the detailed calculations to verify correctness
+
+  detailedCalc.forEach(({ title, value }) => {
+    // Set text at left margin for left alignment
+    this.doc.fillColor(this.theme.color)
+      .fontSize(13)
+      .text(` ${title} ------ `, leftMargin, this.doc.y, { width: textWidth, align: 'left', continued: true })
+      .fillColor('#424242')
+      .text(value, { align: 'left', continued: false });
+
+    this.doc.moveDown();
+  });
+}
   
   
 
@@ -344,7 +420,7 @@ class Facture extends Invoice {
 
     this.doc.text((ribExisting ? `BIC: ${this.rib.bic}` : ''), 297.64);
     // this.doc.text((this.conditions.paymentMethod ? `Mode de règlement:  ${this.conditions.paymentMethod}` : ''), 25, undefined, { lineBreak: false, width: 265 });
-    this.doc.text(`Modalité de paiement:  ${this.conditions.modalityPayment}`, 25, undefined, { lineBreak: false, width: 265 });
+    this.doc.text(`Modalité de paiement:  ${this.conditions.modalityPayments}`, 25, undefined, { lineBreak: false, width: 265 });
     this.doc.text((ribExisting ? `Titulaire: ${this.rib.titulaire}` : ''), 297.64);
 
   }
@@ -386,12 +462,13 @@ class Facture extends Invoice {
  
 
 
-  async saveInDB(enterpriseId, createdBy, { isInsc, type }) {
+  async saveInDB(enterpriseId,facilityId, createdBy, { isInsc, type }) {
     const dbModel = isInsc ? Inscription : FactureModel;
     const facture = new dbModel({
       type,
       numeration: this.numeration,
       purshes: this.purshes,
+      theme: this.theme,
       currency: this.currency,
       transmitter: this.transmitter,
       recipient: this.recipient,
@@ -399,17 +476,20 @@ class Facture extends Invoice {
       imageUrl: this.image.name,
       showNoneTvaMsg: this.showNoneTvaMsg,
       generalDiscount: this.generalDiscount,
-      total: this.calculateTotal(),
+      total: this.calculateTotal(isInsc, type),
       rib: this.rib,
       conditions: this.conditions,
       footerTxt: this.footerTxt,
       noneTvaTxt: this.noneTvaTxt,
       createdBy,
-
+      tds:this.tds,
+      stampDuty:this.stampDuty,
+      quantite_type: this.quantite_type,
       notes: this.notes,
-      enterpriseId
+      enterpriseId,
+      facilityId 
     });
-    
+  
 
     return await facture.save();
   }

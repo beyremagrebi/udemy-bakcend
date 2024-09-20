@@ -66,27 +66,58 @@ module.exports = async (req, res) => {
 
     const facilities = JSON.parse(req.body.facilities || "[]");
     const companyAdmin = await User.findById(enterprise.enterpriseAdmin);
-
     if (facilities.length > 0) {
       await Promise.all(
-        facilities.map(async (facility) => {
+        facilities.map(async (facility, index) => {
           if (facility._id) {
             const facilityExist = await Facility.findById(facility._id);
             if (facilityExist) {
               facilityExist.name = facility.facilityName;
               facilityExist.type = facility.facilityType;
-              facilityExist.serialNumber = facility.serialNumber;
+              facilityExist.serialNumber = facility.facilitySerialNumber;
+              facilityExist.email = facility.facilityEmail;
+              facilityExist.city = facility.facilityCity;
+              facilityExist.country = facility.facilityCountry;
+              facilityExist.phone = facility.facilityPhone;
+              facilityExist.physiqualAddress = facility.facilityPhysiqualAddress;
+              facilityExist.postCode = facility.facilityPostCode;
+              facilityExist.secondaryPhone = facility.facilitySecondaryPhone;
+              facilityExist.siteWeb = facility.facilitySiteWeb;
+              if (files && files["facility.logo"] && files["facility.logo"][index]) {
+                if (facilityExist.logoUrl) {
+                  deleteFiles([path.join(process.env.UPLOADS_FOLDER, facilityExist.logoUrl)]);
+                  deleteFiles([path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", facilityExist.logoUrl)]);
+                }
+                facilityExist.logoUrl = files["facility.logo"][index].filename;
+                const sourceFilePath = files["facility.logo"][index].path;
+                const destinationFilePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", facilityExist.logoUrl);
+                fs.copyFileSync(sourceFilePath, destinationFilePath);
+              }
               await facilityExist.save();
             }
           } else {
+
             const newFacility = new Facility({
               name: facility.facilityName,
               type: facility.facilityType,
-              serialNumber: facility.serialNumber,
+              serialNumber: facility.facilitySerialNumber,
               enterpriseId: enterprise._id,
               users: [enterprise.enterpriseAdmin],
+              email: facility.facilityEmail,
+              city: facility.facilityCity,
+              country: facility.facilityCountry,
+              logoUrl: files && files['facility.logo'] && files['facility.logo'][index].filename,
+              phone: facility.facilityPhone,
+              physiqualAddress: facility.facilityPhysiqualAddress,
+              postCode: facility.facilityPostCode,
+              secondaryPhone: facility.facilitySecondaryPhone,
+              siteWeb: facility.facilitySiteWeb
             });
+
             const facilityResult = await newFacility.save();
+            const sourceFilePath = files["facility.logo"]?.[index]?.path;
+            const destinationFilePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", facilityResult.logoUrl);
+            fs.copyFileSync(sourceFilePath, destinationFilePath);
             facilities.push(facilityResult);
             if (facilityResult.type === "faculty") {
               const scholarityConfig = new ScholarityConfigModels.UniversityScholarityConfig({
@@ -172,7 +203,9 @@ module.exports = async (req, res) => {
     const updatedFields = {
       ...company,
     };
+
     const logoUrlToDelete = updatedFields.logoUrlToDelete;
+
     if (logoUrlToDelete) {
       deleteFiles(path.join(process.env.UPLOADS_FOLDER, logoUrlToDelete));
       deleteFiles("files", `enterprise-${enterprise._id}`, "images", logoUrlToDelete);
@@ -181,9 +214,23 @@ module.exports = async (req, res) => {
       await enterprise.save();
     }
     if (files && files["company.logo"]) {
+      // deleteFiles([path.join(process.env.UPLOADS_FOLDER, enterprise.logoUrl)]);
+      // deleteFiles([path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", enterprise.logoUrl)]);
+      // updatedFields.logoUrl = files["company.logo"][0].filename;
+
+      // Delete old logo files from both locations
       deleteFiles([path.join(process.env.UPLOADS_FOLDER, enterprise.logoUrl)]);
       deleteFiles([path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", enterprise.logoUrl)]);
+
+      // Copy new logo file to both locations
       updatedFields.logoUrl = files["company.logo"][0].filename;
+      const sourceFilePath = files["company.logo"][0].path;
+      const destinationFilePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", updatedFields.logoUrl);
+      fs.copyFileSync(sourceFilePath, destinationFilePath);
+
+      // Update enterprise with new logoUrl
+      enterprise.logoUrl = updatedFields.logoUrl;
+      await enterprise.save();
     }
 
     if (files && files["company.files"]) {
@@ -208,6 +255,7 @@ module.exports = async (req, res) => {
 
     res.status(200).json({ message: "enterprise updated successfully", updatedEnterprise });
   } catch (error) {
+    console.log(error);
     if (error.code === 11000) {
       deleteFiles(newFiles);
       return res.status(400).json({ message: `Ce numéro de série : ${error.keyValue.serialNumber} de l'etablissement est déja utilise` });

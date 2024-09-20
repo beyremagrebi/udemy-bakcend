@@ -1,7 +1,6 @@
 const mongoose = require("mongoose");
 const { v4: uuidv4 } = require('uuid');
 const Salle = require('./Salle.js');
-const Bloc = require("./Bloc.js");
 
 const typeSalleSchema = new mongoose.Schema({
   name: { type: String, required: true },

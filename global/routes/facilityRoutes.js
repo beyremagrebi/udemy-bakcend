@@ -1,4 +1,5 @@
 const {
+  getAll,
   addFacility,
   getFacilities,
   deleteFacility,
@@ -9,6 +10,7 @@ const {
 
 const rm = new (require("../../utils/RouteManager"))()
 
+rm.getWithoutAuth("/getAllFacilities", getAll)
 rm.post("/addFacility", addFacility)
 rm.post("/addFacilities", addFacilities)
 rm.get("/getFacilities/:enterpriseId", getFacilities)
@@ -17,5 +19,3 @@ rm.patch("/updateFacility/:facilityId", updateFacility)
 rm.delete("/deleteFacility/:facilityId", deleteFacility)
 
 module.exports = rm
-
-

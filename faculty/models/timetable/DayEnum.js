@@ -1,10 +1,7 @@
-const DayEnum = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday"
-];
-module.exports = DayEnum;
+exports.MONDAY = "Monday"
+exports.TUESDAY = "Tuesday"
+exports.WEDNESDAY = "Wednesday"
+exports.THURSDAY = "Thursday"
+exports.FRIDAY = "Friday"
+exports.SATURDAY = "Saturday"
+exports.SUNDAY = "Sunday"

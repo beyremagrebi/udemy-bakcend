@@ -1,6 +1,5 @@
 const { calculeGainCompanyadminYearly, calculeGainCompanyadminMonthly, calculeChargesYearly, calculeChargesMonthly } = require("../../../utils/function");
 
-const express = require('express');
 const Financier = require('../../models/Financier');
 const Facture = require('../../models/Facture');
 

@@ -1,19 +1,19 @@
 const path = require("path");
 const nodemailer = require("nodemailer");
 const User = require("../../models/User");
-const Subject = require("../../models/Subject");
 const { cacheHas, cacheUpdate } = require("../cacheController");
 const { userValidatorDefinedValues } = require("../../../utils/inputValidators");
 const generatePasswordHashed = require("../../../utils/generatePassword");
 const { v4: uuidv4 } = require("uuid");
-const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../../utils/fileUtils");
 const Facility = require("../../models/Facility");
 const Licence = require("../../models/Licence");
-const { checkForTheRemainingUsers, createChangePasswordLink } = require("./userHelper");
+const { checkForTheRemainingUsers, createChangePasswordLink, generateUniqueNumber } = require("./userHelper");
 const fs = require('fs');
 const xlsx = require('xlsx');
 const Parcours = require("../../../faculty/models/Parcours");
+const bwipjs = require('bwip-js');
+
 //-----------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 /**
  * Adds a new responsable user to the system.
@@ -381,13 +381,13 @@ exports.addOneUser = async (req, res) => {
       facilityId = userLogged.facility;
     }
 
-    // Check for duplicate email
-    if (cacheHas(email.toLowerCase())) {
-      deleteFiles(filesPaths);
-      const response = { message: "dublicate inputs" };
-      if (cacheHas(email.toLowerCase())) response["email"] = email;
-      return res.status(400).json(response);
-    }
+    // // Check for duplicate email
+    // if (cacheHas(email.toLowerCase())) {
+    //   deleteFiles(filesPaths);
+    //   const response = { message: "dublicate inputs" };
+    //   if (cacheHas(email.toLowerCase())) response["email"] = email;
+    //   return res.status(400).json(response);
+    // }
     const isUserValid = userValidatorDefinedValues(
       undefined,
       firstName,
@@ -400,7 +400,14 @@ exports.addOneUser = async (req, res) => {
     }
 
     // Check for valid enterprise ID
-    const facility = await Facility.findById(facilityId);
+    const facility = await Facility.findById(facilityId).populate("users");
+    console.log("facility", facility)
+    if (!facility) return res.status(404).json({ message: "Facility not found" })
+    for (const use of facility.users) {
+      if (use.email.toLowerCase() === email.toLowerCase()) {
+        return res.status(400).json({ message: "This email is exist" });
+      }
+    }
     if (role !== "commercial" && !facility) {
       deleteFiles(filesPaths);
       return res.status(404).json({ message: "Facility not found" });
@@ -415,7 +422,7 @@ exports.addOneUser = async (req, res) => {
         });
     }
 
-    const { hashedPassword, plainPassword } = await generatePasswordHashed(
+    const { plainPassword } = await generatePasswordHashed(
       8,
       50
     );
@@ -454,7 +461,7 @@ exports.addOneUser = async (req, res) => {
     if (role === "student" && !cin) {
       return res.status(400).json({ message: "CIN est obligatoire" });
     }
-
+    const uniqueNumber = await generateUniqueNumber();
     // Create a new user
     const newUser = {
       ...req.body,
@@ -473,7 +480,7 @@ exports.addOneUser = async (req, res) => {
         files && files["files"] && files["files"].map((file) => file.filename),
       subjects: subjects,
       role,
-
+      uniqueNumber: uniqueNumber,
       codeResponsable: req.body.codeResponsableb ? "" : code,
       ...(role === "student"
         ? { responsableType: "B2C", parcour: parcour, cin: cin }
@@ -483,6 +490,29 @@ exports.addOneUser = async (req, res) => {
     };
 
     const savedUser = await User.create(newUser);
+
+    // Generate barcode for user ID after the user has been saved
+    let barcodeBase64;
+    try {
+      const barcodeBuffer = await bwipjs.toBuffer({
+        bcid: 'code128',
+        text: savedUser.uniqueNumber.toString(),
+        scale: 3,
+        height: 8,
+        includetext: false,
+        textxalign: 'center',
+      });
+      barcodeBase64 = `data:image/png;base64,${barcodeBuffer.toString('base64')}`;
+    } catch (error) {
+      console.error('Barcode generation error:', error);
+      deleteFiles(filesPaths);
+      return res.status(500).json({ message: "Error generating barcode" });
+    }
+
+    // Update user with barcode
+    savedUser.barcode = barcodeBase64;
+    await savedUser.save();
+
     // cache sync...
     cacheUpdate("ADD", [{ key: savedUser.email.toLowerCase() }]);
     await createChangePasswordLink(savedUser._id);
@@ -987,7 +1017,7 @@ exports.createUsersFromExcel = async (req, res) => {
     }
 
     for (const userData of usersData) {
-      let { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city } = userData;
+      let { firstName, lastName, email, cin, gender, phoneNumber } = userData;
 
       // Validate required fields
       if (!firstName || !lastName || !email || !cin || !gender || !phoneNumber) {
@@ -1087,7 +1117,7 @@ exports.createUsersFromExcel = async (req, res) => {
 
         cacheUpdate("ADD", [{ key: savedUser.email.toLowerCase() }]);
         await createChangePasswordLink(savedUser._id);
-        
+
         createdUsers.push(savedUser);
       } catch (error) {
         console.error('Error creating user:', error.message);

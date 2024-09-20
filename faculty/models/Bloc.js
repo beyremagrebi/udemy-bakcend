@@ -1,8 +1,6 @@
 const mongoose = require("mongoose");
 const { v4: uuidv4 } = require('uuid');
 const Salle = require('./Salle.js');
-const TypeSalle = require('./TypeSalle.js');
-
 
 const blocSchema = new mongoose.Schema({
     name: { type: String, required: true },
@@ -11,6 +9,7 @@ const blocSchema = new mongoose.Schema({
     scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
 
 });
+
 blocSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
     try {
         const bloc = this;

@@ -1,6 +1,7 @@
 const rm = new (require("../../utils/RouteManager"))()
 
 const { upload } = require("../../middlewares/multer")
+const paginationMiddleware = require("../../middlewares/paginationMiddleware")
 
 const {
   getAllEvents,
@@ -11,12 +12,14 @@ const {
   updateEvaluation,
   deleteEvent,
   getEventsByConnection,
+  getEventsByConnectionPagination,
 } = require("../controllers/demande/demandeEventController")
 
 
 rm.get("/get-all-events", getAllEvents)
 
 rm.get("/get-events/:userId/:facilityId", getEventsByConnection)
+rm.get("/get-events-pagination/:userId/:facilityId",paginationMiddleware, getEventsByConnectionPagination)
 
 
 rm.get("/get-event/:id", getEventById)

@@ -1,23 +1,18 @@
 const rm = new (require("../../utils/RouteManager"))()
 
-const { addLesson } = require("../controllers/lesson/addLesson.js")
-const { getAllLessons, getLessonsBySubjectType, getAllLessonsPagination } = require("../controllers/lesson/get-all-lessons.js")
-const { deleteLessonByID, deleteFileByFilename } = require("../controllers/lesson/deleteLesson.js")
-const { updateLesson } = require("../controllers/lesson/updateLesson.js")
-const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
+const controller = require("../controllers/lessonController")
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js")
 
-// a route with subject param to add a lesson
-rm.post("/create-lesson", addLesson)
-// a route with lessonID param to update a lesson
-rm.patch("/update-lesson/:lessonId", updateLesson)
-// a route with subject param to get all lessons
-rm.get("/get-all-lessons", getAllLessons)
-// a route with lesson param to delete a lesson
-rm.delete("/delete-lesson/:lessonId", deleteLessonByID)
-// a route with filename param to delete a file
-rm.delete("/delete-file", deleteFileByFilename)
+rm.get("/", controller.getAllLessons)
+rm.get("/by-subject-type", controller.getLessonsBySubjectType)
+rm.get("/by-subject-type-pagination",paginationMiddleware, controller.getLessonsBySubjectTypePagination)
+rm.get("/all-lessons-pagination", paginationMiddleware, controller.getAllLessonsPagination)
+rm.post("/create-lesson", controller.createLesson)
+rm.patch("/update-lesson/:id", controller.updateLesson)
+rm.patch("/lock-unlock-lesson/:id", controller.lockUnlockLesson)
+rm.delete("/delete-lesson/:id", controller.deleteLesson)
+rm.delete("/delete-files-from-lesson/:id", controller.deleteFilesOfLesson)
+rm.put('/update-study-material', controller.updateStudyMaterial)
 
-rm.get("/get-all-lessons-by-subjectId/:subjectType", getLessonsBySubjectType)
-rm.get("/all-lessons-pagination", paginationMiddleware, getAllLessonsPagination); // Route with pagination
 
 module.exports = rm

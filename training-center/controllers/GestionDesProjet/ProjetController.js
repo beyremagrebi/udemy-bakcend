@@ -75,6 +75,47 @@ exports.getTasksByProjectID = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+exports.getTasksByProjectPaginationID = async (req, res) => {
+  try {
+    const { projectID } = req.params;
+    const { page, limit } = req.pagination; // Default to page 1 and limit of 10 if not provided
+
+    // Find the project
+    const project = await Projet.findById(projectID);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    // Extract the total number of tasks (tachesId)
+    const totalTasks = project.tachesId.length;
+
+    // Calculate pagination parameters
+    const startIndex = (page - 1) * limit;
+    const endIndex = page * limit;
+
+    // Fetch the paginated tasks using populate with skip and limit
+    const paginatedTasks = await Projet.findById(projectID)
+      .populate({
+        path: "tachesId",
+        options: {
+          skip: startIndex,
+          limit: parseInt(limit),
+        },
+      });
+
+    // Extract the paginated tasks
+    const tasks = paginatedTasks.tachesId;
+
+    // Return the paginated tasks along with pagination metadata
+    res.status(200).json({
+      data: tasks,
+      totalPages: Math.ceil(totalTasks / limit),
+      currentPage: page,
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
 
 exports.updateProject = async (req, res)=>{
     try{
@@ -166,7 +207,37 @@ exports.getProjects = async (req, res) => {
       });
     }
   }
+  exports.getProjectsPagination = async (req, res) => {
+    try {
+      const { scholarityConfigId } = req.params;
+      const { page, limit } = req.pagination;
+
+      if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
+        return res.status(400).send({ message: "Invalid scholarityConfigId" });
+      }
   
+      const projects = await Projet.find({ scholarityConfigId : scholarityConfigId})
+      .skip((page - 1) * limit)
+      .limit(limit);;
+  
+      if (!projects) {
+        return res.status(404).send({
+          message: "Projects not found",
+        });
+      }
+     const  totalprojects = await Projet.countDocuments({ scholarityConfigId : scholarityConfigId});
+
+      res.status(200).send({
+        data: projects,
+        totalPages: Math.ceil(totalprojects / limit),
+        currentPage: page,
+      });
+    } catch(err) {
+      res.status(500).send({
+        message: err.message
+      });
+    }
+  }
 exports.getProject = async (req, res)=>{
   try{
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {

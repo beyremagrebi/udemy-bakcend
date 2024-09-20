@@ -15,13 +15,13 @@ const facilitySchema = new mongoose.Schema({
       "centreDeFormation",
     ],
   },
-  phone: { type: String},
+  phone: { type: String },
+  email: { type: String },
   secondaryPhone: { type: String },
   description: { type: String, maxlength: 251 },
   physiqualAddress: { type: String },
   logoUrl: {
-    type: String,
-    default: "default-enterprise-icon.jpg",
+    type: String
   },
   siteWeb: { type: String },
   paymentDate: { type: String }, // datePaiement
@@ -36,23 +36,22 @@ const facilitySchema = new mongoose.Schema({
   // classes:[{type:mongoose.Types.ObjectId,ref:"Classe"}],
   comment: { type: String },
   enterpriseAdmin: { type: mongoose.Types.ObjectId, ref: "User" }, // refrence to the company-admin id
-  serialNumber:{type: String,required: true,unique: true,minlength: 5,maxlength: 20},
+  serialNumber: { type: String,  },
   users: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  posts: [],
   addedBy: { type: mongoose.Types.ObjectId, ref: "User" }, // the id of the `commercial` that add this enterprise
   files: [{ type: String }],
   //---------------------------------------------------------------Start Resource Management
-  
+
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: 'ScholarityConfig' },
 
-   //--------------------------------------------------------------End Resource Management
+  //--------------------------------------------------------------End Resource Management
   invoicesConfigId: { type: mongoose.Types.ObjectId, ref: 'InvoicesConfig' }, // to delete
   factureIds: [{ type: mongoose.Types.ObjectId, ref: 'Facture' }],
   inscriptionIds: [{ type: mongoose.Types.ObjectId, ref: 'Inscription' }],
-  devisIds: [{ type: mongoose.Types.ObjectId, ref: 'Devis'}],
-  enterpriseId:{type:mongoose.Types.ObjectId, ref:"Enterprise"}
+  devisIds: [{ type: mongoose.Types.ObjectId, ref: 'Devis' }],
+  enterpriseId: { type: mongoose.Types.ObjectId, ref: "Enterprise" }
 });
 
-const Facility = mongoose.model("Facility",facilitySchema,"facilities", { strict: false });
+const Facility = mongoose.model("Facility", facilitySchema, "facilities", { strict: false });
 
 module.exports = Facility;

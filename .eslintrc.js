@@ -24,7 +24,4 @@ module.exports = {
     "ecmaVersion": "latest"
   },
   "plugins": ["jest"], // Add Jest plugin
-  "rules": {
-    "no-console": "warn"
-  }
 }

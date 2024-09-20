@@ -1,91 +1,76 @@
-const {MessageResponse, SingleResponse} = require("../../utils/response");
+const { SuccessResponse, ErrorResponse } = require("../../utils/response")
 
 class BaseController {
-    constructor(Model, populate = "", hasImage = false) {
-        this.Model = Model;
-        this.populate = populate;
-        this.hasImage = hasImage;
+  constructor(Model, populate = "", hasImage = false) {
+    this.Model = Model
+    this.populate = populate
+    this.hasImage = hasImage
+  }
+
+  getAll = async (req, res) => {
+    const query = this.Model.find().sort({ createdAt: -1 })
+
+    if (this.populate !== "") query.populate(this.populate)
+
+    return res.json(new SuccessResponse(await query.exec()))
+  }
+
+  getById = async (req, res) => {
+    const query = this.Model.findById(req.params.id)
+
+    if (this.populate !== "") query.populate(this.populate)
+
+    return res.json(new SuccessResponse(await query.exec()))
+  }
+
+  create = async (req, res) => {
+    const model = req.body
+
+    if (this.hasImage && req.file) {
+      model.imageFilename = req.file.filename
     }
 
-    baseController(handler) {
-        return async (req, res) => {
-            try {
-                return res.status(200).json(await handler(req));
-            } catch (error) {
-                return this.handleError(res, error);
-            }
-        };
+    return res.json(new SuccessResponse(await new this.Model(model).save()))
+  }
+
+  update = async (req, res) => {
+    const model = req.body
+
+    const existingModel = await this.Model.findById(model._id)
+
+    if (this.hasImage && req.file) {
+      model.imageFilename = req.file.filename
     }
 
-    handleError(res, error) {
-        console.log(error);
-        return res.status(400).json(new MessageResponse(error.message));
-    }
-
-    getAll = this.baseController(async () => {
-        const query = this.Model.find().sort({createdAt: -1});
-
-        if (this.populate !== "") query.populate(this.populate);
-
-        return new SingleResponse(await query.exec());
+    existingModel.updateOne(model).then(async () => {
+      // TODO Delete photo if (oldPhoto)
+      return res.json(new SuccessResponse(await this.Model.findById(model._id)))
     })
+  }
 
-    getById = this.baseController(async (req) => {
-        const query = this.Model.findById(req.query._id);
-
-        if (this.populate !== "") query.populate(this.populate);
-
-        return new SingleResponse(await query.exec());
-    })
-
-    create = this.baseController(async (req) => {
-        const model = req.body;
-
-        if (this.hasImage && req.file) {
-            model.imageFilename = req.file.filename
+  delete = async (req, res) => {
+    await this.Model.findByIdAndDelete(req.params.id).then(async result => {
+      if (result) {
+        if (this.hasImage) {
+          if (result.imageFilename) {
+            // TODO Delete photo
+          }
         }
 
-        return new SingleResponse(await new this.Model(model).save());
+        return res.json(new SuccessResponse("Success"))
+      } else {
+        return res.status(400).json(
+          new ErrorResponse("Element not found"),
+        )
+      }
     })
+  }
 
-    update = this.baseController(async (req) => {
-        const model = req.body;
-
-        const existingModel = await this.Model.findById(model._id)
-        let oldPhoto
-
-        if (this.hasImage && req.file) {
-            model.imageFilename = req.file.filename
-            oldPhoto = existingModel.imageFilename
-        }
-
-        existingModel.updateOne(model).then(async _ => {
-            // TODO Delete photo if (oldPhoto)
-            return new SingleResponse(await this.Model.findById(model._id));
-        })
-    });
-
-    delete = this.baseController(async (req) => {
-        await this.Model.findByIdAndDelete(req.query._id).then(async result => {
-            if (result) {
-                if (this.hasImage) {
-                    if (result.imageFilename) {
-                        // TODO Delete photo
-                    }
-                }
-
-                return new MessageResponse("Success")
-            } else {
-                throw new MessageResponse("Element not found");
-            }
-        })
-    });
-
-    deleteAll = this.baseController(async () => {
-        await this.Model.deleteMany({}).then(async result => {
-            return new MessageResponse("Success")
-        })
-    });
+  deleteAll = async (req, res) => {
+    await this.Model.deleteMany({}).then(() => {
+      return res.json(new SuccessResponse("Success"))
+    })
+  }
 }
 
-module.exports = BaseController;
+module.exports = BaseController

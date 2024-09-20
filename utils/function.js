@@ -10,9 +10,6 @@ exports.calculeGainCompanyadminYearly = async (userId) => {
             throw new Error("Invalid user ID");
         }
         
-        // Get the current year
-        const currentYear = moment().year();
-
         // Define the start and end dates for the current year
         const currentYearStart = moment().startOf('year');
         const currentYearEnd = moment().endOf('year');
@@ -59,10 +56,6 @@ exports.calculeGainCompanyadminMonthly = async (userId) => {
         if (!mongoose.Types.ObjectId.isValid(userId)) {
             throw new Error("Invalid user ID");
         }
-
-        // Get the current month and year
-        const currentMonth = moment().month();
-        const currentYear = moment().year();
 
         // Define the start and end dates for the current month
         const currentMonthStart = moment().startOf('month');
@@ -114,9 +107,6 @@ exports.calculeChargesYearly = async (userId) => {
             throw new Error("Invalid user ID");
         }
 
-        // Get the current year
-        const currentYear = moment().year();
-
         // Define the start and end dates for the current year
         const currentYearStart = moment().startOf('year');
         const currentYearEnd = moment().endOf('year');
@@ -159,10 +149,6 @@ exports.calculeChargesMonthly = async (userId) => {
         if (!mongoose.Types.ObjectId.isValid(userId)) {
             throw new Error("Invalid user ID");
         }
-
-        // Get the current month and year
-        const currentMonth = moment().month() + 1; // months are zero-based
-        const currentYear = moment().year();
 
         // Define the start and end dates for the current month
         const currentMonthStart = moment().startOf('month');

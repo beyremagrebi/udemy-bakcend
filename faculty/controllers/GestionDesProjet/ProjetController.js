@@ -34,24 +34,26 @@ exports.createProject = async (req, res) => {
 
         if (!collaborateursEmail) {
             projet.collaborateursEmail = [];
-        } else if (typeof collaborateursEmail === "string") {
+          } else if (typeof collaborateursEmail === "string") {
             projet.collaborateursEmail = collaborateursEmail.split(",");
-        }
-
-        const savedProjet = await projet.save();
-
-        // Update the UniversityScholarityConfig to include the newly created project
-        const config = await UniversityScholarityConfig.findById(scholarityConfigId);
-        if (!config) {
+          }
+          
+          
+          // Update the UniversityScholarityConfig to include the newly created project
+          const config = await UniversityScholarityConfig.findById(scholarityConfigId);
+          if (!config) {
             return res.status(404).send({ message: "UniversityScholarityConfig not found" });
-        }
-
+          }
+          
+          const savedProjet = await projet.save();
         config.projet.push(savedProjet._id);
         await config.save();
 
         if (!savedProjet) {
             return res.status(400).send({ message: "Project not added" });
         }
+        
+
 
         res.status(200).send(savedProjet);
     } catch(err) {
@@ -73,6 +75,47 @@ exports.getTasksByProjectID = async (req, res) => {
     const tasks = project.tachesId;
     // Return the tasks
     res.status(200).json(tasks);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+exports.getTasksByProjectPaginationID = async (req, res) => {
+  try {
+    const { projectID } = req.params;
+    const { page , limit } = req.query; // Pagination from query parameters
+
+    // Find the project
+    const project = await Projet.findById(projectID);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    // Extract the total number of tasks (tachesId)
+    const totalTasks = project.tachesId.length;
+
+    // Calculate pagination parameters
+    const startIndex = (page - 1) * limit;
+    const endIndex = page * limit;
+
+    // Fetch the paginated tasks using populate with skip and limit
+    const paginatedTasks = await Projet.findById(projectID)
+      .populate({
+        path: "tachesId",
+        options: {
+          skip: startIndex,
+          limit: parseInt(limit),
+        },
+      });
+
+    // Extract the paginated tasks
+    const tasks = paginatedTasks.tachesId;
+
+    // Return the paginated tasks along with pagination metadata
+    res.status(200).json({
+      data: tasks,
+      totalPages: Math.ceil(totalTasks / limit),
+      currentPage: page,
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -169,7 +212,36 @@ exports.getProjects = async (req, res) => {
       });
     }
   }
+  exports.getProjectsPagination = async (req, res) => {
+    try {
+      const { scholarityConfigId } = req.params;
+      const { page, limit } = req.pagination;
+
+      if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
+        return res.status(400).send({ message: "Invalid scholarityConfigId" });
+      }
   
+      const projects = await Projet.find({ scholarityConfigId : scholarityConfigId})
+      .skip((page - 1) * limit)
+      .limit(limit);
+      if (!projects) {
+        return res.status(404).send({
+          message: "Projects not found",
+        });
+      }
+      const totalProjects = await Projet.countDocuments({ scholarityConfigId : scholarityConfigId});
+
+      res.status(200).send({
+        data: projects,
+        totalPages: Math.ceil(totalProjects / limit),
+        currentPage: page,
+      });
+    } catch(err) {
+      res.status(500).send({
+        message: err.message
+      });
+    }
+  }
 exports.getProject = async (req, res)=>{
   try{
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
@@ -187,7 +259,7 @@ exports.getProject = async (req, res)=>{
     res.status(200).send(project);
   }catch(err){
     res.status(500).send({
-        message: err.message
+      message: err.message
     })
   }
 }

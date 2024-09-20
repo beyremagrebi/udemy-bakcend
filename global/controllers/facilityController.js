@@ -4,6 +4,9 @@ const Facility = require('../models/Facility');
 const User = require('../models/User');
 const InvoicesConfig = require('../models/InvoicesConfig');
 
+exports.getAll = async (req, res) => {
+    return res.json(await Facility.find())
+}
 
 exports.addFacility = async(req,res) =>{
     const {name,type} = req.body;
@@ -62,7 +65,8 @@ exports.addFacilities = async(req,res) =>{
             user.ownedFacilities.push(facility._id);
             await user.save();
         }
-        const savedFacilities = await Facility.insertMany(facilitiesCreated);
+
+        await Facility.insertMany(facilitiesCreated);
         res.status(201).json({message:"Facilities are created successfully"});
     } catch (error) {
         console.log(error);

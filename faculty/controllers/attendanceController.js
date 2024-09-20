@@ -162,7 +162,8 @@ module.exports = {async createAttendance(req, res) {
   },
 
   async getAttendanceByClasse(req, res) {
-    const { classId, userId } = req.params;
+    const { classId,scholarityConfigId } = req.params;
+    const userId = req.user._id;
 
     try {
       const user = await User.findById(userId);
@@ -173,7 +174,7 @@ module.exports = {async createAttendance(req, res) {
       let attendances;
 
       if (user.role === 'instructor') {
-        attendances = await Attendance.find({ classeId: classId, instructor: user._id })
+        attendances = await Attendance.find({ classeId: classId, instructor: user._id ,scholarityConfigId})
           .populate('instructor')
           .populate('classeId')
           .populate({
@@ -183,7 +184,7 @@ module.exports = {async createAttendance(req, res) {
           .populate('students.student');
           
       } else if (user.role === 'student') {
-        attendances = await Attendance.find({ classeId: classId, 'students.student': user._id })
+        attendances = await Attendance.find({ classeId: classId, 'students.student': user._id,scholarityConfigId })
           .populate('instructor')
           .populate('classeId')
           .populate({
@@ -202,7 +203,7 @@ module.exports = {async createAttendance(req, res) {
         const responsibleFor = user.responsableFor || [];
         
         // Find attendance records for the class and filter them based on the responsable's list of students
-        attendances = await Attendance.find({ classeId: classId })
+        attendances = await Attendance.find({ classeId: classId,scholarityConfigId })
           .populate('instructor')
           .populate('classeId')
           .populate({
@@ -221,7 +222,7 @@ module.exports = {async createAttendance(req, res) {
         attendances = attendances.filter(attendance => attendance.students.length > 0);
       }  else {
         // If the user's role is neither instructor nor student, return all attendances for the class
-        attendances = await Attendance.find({ classeId: classId })
+        attendances = await Attendance.find({ classeId: classId ,scholarityConfigId})
           .populate('instructor')
           .populate('classeId')
           .populate({
@@ -238,8 +239,10 @@ module.exports = {async createAttendance(req, res) {
   },
 
   async getAttendanceByClassePagination(req, res) {
-    const { classId, userId } = req.params;
+    const { classId ,scholarityConfigId} = req.params;
     const { page, limit } = req.pagination;
+
+    const userId = req.user._id;
 
     try {
       const user = await User.findById(userId);
@@ -251,7 +254,7 @@ module.exports = {async createAttendance(req, res) {
       let totalAttendances;
 
       if (user.role === 'instructor') {
-        attendances = await Attendance.find({ classeId: classId, instructor: user._id })
+        attendances = await Attendance.find({ classeId: classId, instructor: user._id ,scholarityConfigId})
           .populate('instructor')
           .populate('classeId')
           .populate('subjectId')
@@ -259,10 +262,10 @@ module.exports = {async createAttendance(req, res) {
           .skip((page - 1) * limit)
           .limit(limit);
 
-        totalAttendances = await Attendance.countDocuments({ classeId: classId, instructor: user._id });
+        totalAttendances = await Attendance.countDocuments({ classeId: classId, instructor: user._id,scholarityConfigId });
 
       } else if (user.role === 'student') {
-        attendances = await Attendance.find({ classeId: classId, 'students.student': user._id })
+        attendances = await Attendance.find({ classeId: classId, 'students.student': user._id,scholarityConfigId })
           .populate('instructor')
           .populate('classeId')
           .populate('subjectId')
@@ -270,7 +273,7 @@ module.exports = {async createAttendance(req, res) {
           .skip((page - 1) * limit)
           .limit(limit);
 
-        totalAttendances = await Attendance.countDocuments({ classeId: classId, 'students.student': user._id });
+        totalAttendances = await Attendance.countDocuments({ classeId: classId, 'students.student': user._id,scholarityConfigId });
 
         // Filter the students array to only include the specific student
         attendances = attendances.map(attendance => {
@@ -279,7 +282,7 @@ module.exports = {async createAttendance(req, res) {
         });
       } else {
         // If the user's role is neither instructor nor student, return all attendances for the class
-        attendances = await Attendance.find({ classeId: classId })
+        attendances = await Attendance.find({ classeId: classId ,scholarityConfigId})
           .populate('instructor')
           .populate('classeId')
           .populate('subjectId')
@@ -287,7 +290,7 @@ module.exports = {async createAttendance(req, res) {
           .skip((page - 1) * limit)
           .limit(limit);
 
-        totalAttendances = await Attendance.countDocuments({ classeId: classId });
+        totalAttendances = await Attendance.countDocuments({ classeId: classId,scholarityConfigId });
       }
 
       res.status(200).json({

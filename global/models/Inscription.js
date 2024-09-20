@@ -3,43 +3,79 @@ const Schema = mongoose.Schema;
 
 const inscriptionSchema = new Schema({
   type: { type: String, enum: ['pre-insc', 'insc'], required: true },
-  numeration: String,
+  numeration:{
+    type: String
+  },
+
   purshes: [
     {
       _id: false,
       type: { type: String },
       description: { type: String },
       unitPriceHT: { type: Number },
-      quantity: { type: Number },
+      quantity: { type: Number , default : 1},
       tva: { type: Number },
       discount: { type: Number },
       totalHT: { type: Number },
       totalTTC: { type: Number },
+      startDate: { type: String},
+      endDate: { type: String},
+
+   
+      typePayment: { type: String, required: true , default : 'Espèce'},
+      statusPayment: { 
+         type: String,
+         enum: ["unpaid", "paid"],
+         default:'unpaid'
+      },
+      datePayment: {type : String},
+      transactionNumber: {type :String},              
+      chequeNumber: { type: String},
+      dateChequeRecu: { type: String},
+      versable : {type : String ,
+        enum: ["Versable", "Non versable"],
+                   
+      },
+      chequeGarantie:{ 
+        type: Boolean,
+     
+      },
+      noteCheque: { type: String},
     }
   ],
-  currency: String,
+  currency:{
+    type: String
+  },
   transmitter: {
-    name: String,
-    contact: String,
-    address: String,
-    country: String,
-    email: String
+    name: {type:String},
+    matriculeFiscal : {type:String},
+    contact: {type:String},
+    address: {type:String},
+    country: {type:String},
+    email: {type:String}
   },
+
   recipient: {
-    id: { type: mongoose.Types.ObjectId, ref: 'User' }, // the student id
-    name: String,
-    address: String,
-    country: String,
-    phone: String,
-    webSite: String,
-    email: String,
-    tvaNumber: String,
-    activityCode: String,
-    enterpriseNumber: String
+    id: { type: mongoose.Types.ObjectId, ref: 'User', default: null }, // implement-me in the controller... reference to the user
+    name: {type:String},
+    
+    address: {type:String},
+    matriculeFiscal : {type:String},
+    country: {type:String},
+    phone: {type:String},
+    email: {type:String},
+    tvaNumber: {type:String},
+    enterpriseNumber: {type:String}
   },
-  introTxt: String,
-  imageUrl: String,
-  showNoneTvaMsg: Boolean,
+
+  introTxt: {type:String},
+  imageUrl: {type:String},
+  theme: {
+    font: { type: String },
+    color: { type: String }
+  },
+  showNoneTvaMsg: {type:Boolean},
+
   generalDiscount: { type: Number, default: 0 },
   total: [
     {
@@ -53,35 +89,17 @@ const inscriptionSchema = new Schema({
     bic: String,
     titulaire: String
   },
+
   conditions: {
-    paymentTerm: String,
-    paymentMethod: String,
-    lateInterest: String,
-    closingTxt: String
+    paymentTerm: {type:String},
+    modalityPayment:{type:String , default :"sans facilité",enum: ["sans facilité", "avec facilité"],},
+    lateInterest: {type:String},
+    closingTxt: {type:String},
   },
-  paymentDetails: [
-    // payment can be through multiple slices so each payment slice can have different payment method (espèces, chèque-garantie, chèque-versable virement bancaire)
-    // “1 a N blocs de modalité de paiement...”
-    {
-      _id: false,
-      type: { type: String, required: true },
-      status: { type: String, default: 'unpaid' }, // unpaid or paid
-      amount: Number,
-      date: Date,
-      transactionNumber: String, // in case: paymentMethod === 'Virement bancaire'
-      attachedFile: String, // url of an attached file
-
-
-      // in case: paymentMethod === 'Chèque'
-      chequeNumber: { type: String, required: false },
-      percentage: { type: Number, required: false },
-      startDate: { type: Date, required: false },
-      endDate: { type: Date, required: false }
-    }
-  ],
-  footerTxt: String,
-  noneTvaTxt: String,
-
+  
+  footerTxt: {type : String},
+  noneTvaTxt: {type :String},
+  
   notes: { type: String },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' },

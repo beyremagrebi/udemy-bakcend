@@ -11,8 +11,6 @@ exports.verifyToken = async (req, res, next) => {
       next()
     })
   } else {
-    if (process.env.PROFILE === "DEV") return next()
-
     return res.status(401).json("You are not authenticated!")
   }
 }

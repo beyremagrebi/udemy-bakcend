@@ -53,7 +53,7 @@ module.exports = {
     },
     async  getStudentsByClasse(req, res) {
       const { id } = req.params; // Extracting class ID from request parameters
-      const user = req.user; // Extracting the user from the request object
+
       try {
           // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
           // Finding the class by its ID
@@ -140,7 +140,8 @@ module.exports = {
     },   
    
     async getClassesByRole(req, res) {
-      const { userId, scholarityConfigId } = req.params; 
+      const userId = req.user._id;
+      const {scholarityConfigId } = req.params; 
       try {
         const user = await User.findById(userId);
         if (!user) {
@@ -195,6 +196,100 @@ module.exports = {
         res.status(500).json({ message: "Internal Server Error" });
       }
     },
+    async getClassesByRolePagination(req, res) {
+      const userId = req.user._id;
+      const { scholarityConfigId } = req.params;
+      const { page, limit} = req.pagination; // Default values for pagination
+      const { search } = req.query; // Extract search from query parameters for search
+    
+      try {
+        const user = await User.findById(userId);
+        if (!user) {
+          return res.status(404).json({ message: 'User not found' });
+        }
+    
+        // Build the search criteria based on the role, scholarityConfigId, and optional search
+        let searchCriteria = { scholarityConfigId };
+        
+        // If search is provided, add a case-insensitive regex search for class search
+        if (search) {
+          searchCriteria.name = { $regex: search, $options: 'i' }; // Case-insensitive search
+        }
+    
+        let classes;
+        if (user.role === 'instructor') {
+          // Finding all classes associated with the provided instructor ID and scholarityConfigId
+          classes = await Classe.find({ 
+            ...searchCriteria, 
+            'subjects_instructors.instructor': userId 
+          })
+          .populate({
+            path: 'subjects_instructors.subject',
+            model: 'SubjectCenter'
+          })
+          .populate({
+            path: 'subjects_instructors.instructor',
+            model: 'User'
+          })
+          .populate({
+            path: 'students',
+            model: 'User'
+          })
+          .skip((page - 1) * limit)
+          .limit(limit);
+        } else if (user.role === 'student') {
+          // Finding all classes where the provided student ID is in the 'students' array and scholarityConfigId
+          classes = await Classe.find({ 
+            ...searchCriteria, 
+            students: userId 
+          })
+          .populate({
+            path: 'subjects_instructors.subject',
+            model: 'SubjectCenter'
+          })
+          .populate({
+            path: 'subjects_instructors.instructor',
+            model: 'User'
+          })
+          .populate({
+            path: 'students',
+            model: 'User'
+          })
+          .skip((page - 1) * limit)
+          .limit(limit);
+        } else {
+          // Fetch all classes with scholarityConfigId
+          classes = await Classe.find(searchCriteria)
+          .populate({
+            path: 'subjects_instructors.subject',
+            model: 'SubjectCenter'
+          })
+          .populate({
+            path: 'subjects_instructors.instructor',
+            model: 'User'
+          })
+          .populate({
+            path: 'students',
+            model: 'User'
+          })
+          .skip((page - 1) * limit)
+          .limit(limit);
+        }
+    
+        const totalClasses = await Classe.countDocuments(searchCriteria);
+    
+        // Sending the retrieved classes with pagination details
+        res.status(200).json({
+          data: classes,
+          totalPages: Math.ceil(totalClasses / limit),
+          currentPage: page,
+        });
+      } catch (error) {
+        console.log(error); // Logging any errors that occur
+        res.status(500).json({ message: "Internal Server Error" });
+      }
+    }
+,    
     async  getStudentsWithoutClasse(req, res) {
       const facilityId = req.params.facilityId;
       const role = "student";
@@ -218,12 +313,49 @@ module.exports = {
         console.error(error);
         res.status(500).json({ message: "Internal server error", error: error.message });
       }
-    }
-    
-    
-    
+    },
+    async getStudentsWithoutClassePagination(req, res) {
+    const facilityId = req.params.facilityId;
+    const role = "student";
+    const { page, limit } = req.pagination;
+    const search = req.query.search ? req.query.search.toLowerCase() : '';
 
-    
+    try {
+      // Find facility and populate users
+      const facility = await Facility.findById(facilityId).populate("users");
+
+      if (!facility) {
+        return res.status(404).json({ message: "Facility not found" });
+      }
+
+      // Get all students in the facility
+      const students = facility.users.filter(user => user.role === role);
+
+      // Apply search filter
+      const filteredStudents = students.filter(student =>
+        student.firstName.toLowerCase().includes(search) ||
+        student.lastName.toLowerCase().includes(search) ||
+        student.phoneNumber.toLowerCase().includes(search)
+      );
+
+      // Filter out students who have classes associated
+      const studentsWithoutClasse = filteredStudents.filter(student => !student.classes || student.classes.length === 0);
+
+      // Pagination logic
+      const startIndex = (page - 1) * limit;
+      const endIndex = page * limit;
+      const paginatedStudents = studentsWithoutClasse.slice(startIndex, endIndex);
+
+      res.status(200).json({
+        data: paginatedStudents,
+        totalPages: Math.ceil(studentsWithoutClasse.length / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Internal server error", error: error.message });
+    }
+  }
     
     
   }

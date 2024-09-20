@@ -6,6 +6,7 @@ const Speciality = require("../models/Speciality.js");
 const Tronc = require("../models/Tronc.js");
 const LevelAndFiliere = require("../models/Niveau.js");
 const { comparerSansEspacesEtCases } = require("../../utils/nameCheck.js");
+const Filiere = require("../models/Filiere.js");
 
 module.exports = {
 
@@ -198,6 +199,177 @@ module.exports = {
     }
   },
   
+   async GetAllParcoursByFiltragePagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit, niveau, parcours } = req.query; // Default values for pagination
+
+    try {
+        // Build the filter object
+        let filter = { scholarityConfigId };
+        if (niveau) filter.niveau = niveau; // Filter by niveau
+        if (parcours) filter.name = { $regex: new RegExp(parcours, 'i') }; // Filter by parcous name
+
+        // Fetching filtered Parcours with pagination
+        let parcoursData = await Parcours.find(filter)
+            .populate({
+                path: "speciality",
+                populate: [
+                    {
+                        path: "sousPeriodes",
+                        populate: [{ path: "modules" }],
+                    },
+                ],
+            })
+            .populate({
+                path: "tronc",
+                populate: [
+                    {
+                        path: "sousPeriodes",
+                        populate: [{ path: "modules" }],
+                    },
+                ],
+            })
+            .populate({
+                path: "modules",
+                populate: [{ path: "sousPeriode" }],
+            })
+            .populate("niveau");
+
+        // Grouping Parcours by the dynamic part of their name
+        const parcoursByDynamicPart = {};
+        parcoursData.forEach((p) => {
+            const dynamicPart = p.name.substring(4); // Assuming "Tronc commun" has 4 characters
+            if (!parcoursByDynamicPart[dynamicPart]) {
+                parcoursByDynamicPart[dynamicPart] = [];
+            }
+            parcoursByDynamicPart[dynamicPart].push(p);
+        });
+
+        // Convert grouped data to an array and apply pagination
+        const groupedParcours = Object.entries(parcoursByDynamicPart).map(
+            ([dynamicPart, parcours]) => ({
+                name: dynamicPart,
+                parcours: parcours.map((p) => ({ ...p.toObject() })),
+            })
+        );
+
+        // Calculate start and end indices for pagination
+        const startIndex = (page - 1) * limit;
+        const endIndex = page * limit;
+
+        // Slice the groupedParcours array based on pagination
+        const paginatedParcours = groupedParcours.slice(startIndex, endIndex);
+
+        // Fetch total count of Parcours
+        const totalParcours = groupedParcours.length;
+
+        // Return paginated response
+        res.status(200).json({
+            data: paginatedParcours,
+            totalPages: Math.ceil(totalParcours / limit),
+            currentPage: page,
+        });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ message: "Internal Server Error" });
+    }
+} 
+   /* async GetAllParcoursByFiltragePagination(req, res) {
+      const { scholarityConfigId } = req.params;
+      const { filiere, page = 1, limit = 10 } = req.query; // Add 'filiere' filter from the query
+  
+      try {
+          // Build the filter object
+          let filter = { scholarityConfigId };
+  
+          if (filiere) {
+            const filiereData = await Filiere.findById(filiere).populate("niveaux");
+            if (filiereData && filiereData.niveaux.length > 0) {
+                const niveauxIds = filiereData.niveaux.map(niveau => niveau._id);
+                console.log("Niveau IDs for filtering:", niveauxIds);  // Add this for debugging
+                filter["niveau"] = { $in: niveauxIds }; // Filter Parcours by Niveaux IDs
+            } else {
+                return res.status(200).json({
+                    data: [],
+                    totalPages: 0,
+                    currentPage: page,
+                });
+            }
+        }
+  
+          // Fetching filtered Parcours with pagination
+          let parcoursData = await Parcours.find(filter)
+              .populate({
+                  path: "niveau",
+                  populate: {
+                      path: "filiere", // Populate Filiere within Niveau
+                  }
+              })
+              .populate({
+                  path: "speciality",
+                  populate: [
+                      {
+                          path: "sousPeriodes",
+                          populate: [{ path: "modules" }],
+                      },
+                  ],
+              })
+              .populate({
+                  path: "tronc",
+                  populate: [
+                      {
+                          path: "sousPeriodes",
+                          populate: [{ path: "modules" }],
+                      },
+                  ],
+              })
+              .populate({
+                  path: "modules",
+                  populate: [{ path: "sousPeriode" }],
+              });
+              console.log("Fetched Parcours Data:",filter, parcoursData);
+          // Grouping Parcours by the dynamic part of their name
+          const parcoursByDynamicPart = {};
+          parcoursData.forEach((p) => {
+              const dynamicPart = p.name.substring(4); // Assuming "Tronc commun" has 4 characters
+              if (!parcoursByDynamicPart[dynamicPart]) {
+                  parcoursByDynamicPart[dynamicPart] = [];
+              }
+              parcoursByDynamicPart[dynamicPart].push(p);
+          });
+  
+          // Convert grouped data to an array and apply pagination
+          const groupedParcours = Object.entries(parcoursByDynamicPart).map(
+              ([dynamicPart, parcours]) => ({
+                  name: dynamicPart,
+                  parcours: parcours.map((p) => ({ ...p.toObject() })),
+              })
+          );
+  
+          // Calculate start and end indices for pagination
+          const startIndex = (page - 1) * limit;
+          const endIndex = page * limit;
+  
+          // Slice the groupedParcours array based on pagination
+          const paginatedParcours = groupedParcours.slice(startIndex, endIndex);
+  
+          // Fetch total count of Parcours
+          const totalParcours = groupedParcours.length;
+  
+          // Return paginated response
+          res.status(200).json({
+              data: paginatedParcours,
+              totalPages: Math.ceil(totalParcours / limit),
+              currentPage: page,
+          });
+      } catch (error) {
+          console.log(error);
+          res.status(500).json({ message: "Internal Server Error" });
+      }
+  }*/
+  
+  
+,
   async GetAllParcoursByFiltrage(req, res) {
     const { scholarityConfigId } = req.params;
     try {
@@ -253,7 +425,6 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
-
   async getOneParcours(req, res) {
     const { parcoursId } = req.params;
     try {

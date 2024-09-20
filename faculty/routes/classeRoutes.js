@@ -24,7 +24,7 @@ rm.patch("/update-student-in-classe/:id", updateStudentInClasse)
 rm.delete("/delete-classe/:id", deleteClasse)
 rm.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse)
 rm.get("/get-students/:facilityId/class/:classeId", getUsersByClasseId)
-rm.get("/get-classes-by-role/:userId/:scholarityConfigId", getClassesByRole)
-rm.get("/all-classes-pagination/:scholarityConfigId", paginationMiddleware, getAllClassesPagination); // Route with pagination
+rm.get("/get-classes-by-role/:scholarityConfigId", getClassesByRole)
+rm.get("/all-classes-pagination/:scholarityConfigId", paginationMiddleware, getAllClassesPagination); 
 
 module.exports = rm

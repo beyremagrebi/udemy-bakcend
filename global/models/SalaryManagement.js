@@ -1,0 +1,54 @@
+const mongoose = require("mongoose");
+
+const salaryManagementSchema = new mongoose.Schema({
+  type: {
+    type: String,
+    enum: ["Permanent", "Vacataire"],
+  },
+  name: { type: mongoose.Types.ObjectId, ref: 'User' },
+  
+  hireDate: {
+    type: String,
+    required: true,
+  },
+  salaryBrute: {
+    type: Number,
+  },
+  periodWork:{
+    type: String,
+  },
+  fraisPeriod : {
+    type : Number ,
+  },
+  fraisAbsence : {
+    type: Number,
+  },
+  dateActivationPayment  : {
+    type: Number,
+  },
+
+
+ 
+  status: {
+    type: String,
+    enum: ["Neutre", "En cours", "Refuser"],
+
+    default: "Neutre"
+    
+  },
+
+  statusChanged: [
+    {
+      status: { type: String, enum: ["Neutre", "En cours", "Refuser"] },
+      date: { type: Date, default: Date.now },
+    },
+  ],
+  facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' },
+
+  
+
+}, { timestamps: true }); 
+
+const SalaryManagement = mongoose.model("salaryManagement", salaryManagementSchema);
+
+module.exports = SalaryManagement;

@@ -128,7 +128,7 @@ exports.getDemandesDocByUserIdAdminOuEditor = async (req, res) => {
             }]
           }
       };
-    } else if (user.role === "admin" || user.role === "editor") {
+    } else if (user.role === "admin" || user.role === "utilisateur") {
       populateOptions = {
           path: "facility",
           select: "users scholarityConfigId",
@@ -165,7 +165,7 @@ exports.getDemandesDocByUserIdAdminOuEditor = async (req, res) => {
       }
 
       // userIds = userConnectedInfo.ownedFacilities[0].users;
-    }else if(user.role === "editor" || user.role === "admin"){
+    }else if(user.role === "utilisateur" || user.role === "admin"){
       if (userConnectedInfo.facility) {
         userIds = userConnectedInfo.facility.users;
       }
@@ -182,7 +182,7 @@ exports.getDemandesDocByUserIdAdminOuEditor = async (req, res) => {
           return null; // Return null for non-student users
         }
       })
-      .catch((err) => {
+      .catch(() => {
         return null;
       });
   });
