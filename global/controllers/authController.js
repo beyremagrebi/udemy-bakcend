@@ -59,6 +59,7 @@ const login = async (req, res) => {
   let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }).populate("rule");
   const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
   
+
   if (facilityId !== null && facilityId !== undefined && facilityId !== "") {
     const facility = await Facility.findById(facilityId).populate("users");
     if(!facility) return res.status(404).json({message: "Facility not found"});
@@ -71,6 +72,11 @@ const login = async (req, res) => {
       message: "les informations d'identification invalides",
     });
   }
+
+    if (userRefreshToken && process.env.PROFILE !== "DEV" && sessionId !== existingUser.sessionId && !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )) {
+      return res.status(400).json({ message: "Utilisateur déjà connecté" })
+    }  
+
 
   const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
   if (
@@ -107,7 +113,29 @@ const login = async (req, res) => {
         message: "les informations d'identification invalides",
       });
     }
+
   }
+     if(
+       existingUser.firstLogin > 0 &&
+       !sessionId &&
+       process.env.PROFILE !== "DEV" &&
+       !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )
+     ) {
+       return res.status(400).json({message:"You need to Open from the same web browser"})
+    }
+     if(
+       existingUser.firstLogin > 0 &&
+       sessionId !== existingUser.sessionId &&
+       process.env.PROFILE !== "DEV" &&
+       !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )
+     ) {
+       return res.status(400).json({message:"You need to Open from the same web browser"})
+     }
+    if (existingUser.firstLogin === 0) {
+      existingUser.sessionId = uuidv4();
+      await existingUser.save();
+    }
+ 
 
   if (
     existingUser.firstLogin > 0 &&
