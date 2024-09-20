@@ -15,6 +15,7 @@ const {
   getSubjectsByClasseAndStudent,
   getSubjectsByClassByRole,
   createSubjectsFromExcel,
+  shareSubject,
 } = require("../controllers/subjectController")
 
 rm.post("/create-subject", createSubject)
@@ -32,5 +33,6 @@ rm.put("/add-blocked-students-to-subject/:subjectId/:classeId", addBlockedStuden
 rm.get("/subjects-by-class-and-role/:classId/:userId", getSubjectsByClassByRole)
 
 rm.post("/upload-subjects", uploadMemory.single("file"), createSubjectsFromExcel)
+rm.post('/subjects/:subjectId/share', shareSubject);
 
 module.exports = rm

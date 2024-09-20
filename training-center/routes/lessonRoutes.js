@@ -17,7 +17,7 @@ rm.patch("/lock-unlock-lesson/:id", controller.lockUnlockLesson)
 // Defining the routes for deleting lesson by id
 rm.delete("/delete-lesson/:id", controller.deleteLesson)
 // Defining the routes 
-router.delete("/delete-files-from-lesson/:id",verifyToken, controller.deleteFilesOfLesson)
-router.put('/update-study-material', verifyToken,controller.updateStudyMaterial)
+rm.delete("/delete-files-from-lesson/:id", controller.deleteFilesOfLesson)
+rm.put('/update-study-material', controller.updateStudyMaterial)
 
 module.exports = rm

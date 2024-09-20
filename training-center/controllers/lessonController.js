@@ -4,6 +4,7 @@ const Classe = require("../models/Classe.js")
 
 const { deleteFile } = require("../../utils/fileUtils.js")
 const FileManager = require("../../utils/fileManager")
+const SharedSubject = require("../models/SharedSubject.js")
 
 class CustomError extends Error {
   constructor(message, statusCode) {
@@ -18,70 +19,75 @@ class CustomError extends Error {
  * @author kamel fardi
  */
 exports.createLesson = async (req, res) => {
-  const lesson = req.body
-  const { subjectId, instructorId, classeId } = req.body
-  const user = req.user
+  const lesson = req.body;
+  const { subjectId, sharedSubjectId, instructorId, classeId } = lesson;
+  const user = req.user;
 
   try {
-    // Company admin can add classes !!
-    if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor" && user.role !== "instructor") {
-      // Ensuring the user is an admin
-      throw new CustomError("You are not allowed to make this action", 444)
+    if (!['admin', 'company-admin', 'editor', 'instructor'].includes(user.role)) {
+      throw new CustomError("You are not allowed to make this action", 444);
     }
 
     if (!lesson.title) {
-      // Ensuring class name is provided
-      throw new CustomError("Title is required", 400)
+      throw new CustomError("Title is required", 400);
     }
 
-    // Retrieving existing lesson titles for the given subject,intructor and class
-    const existingLessonName = new Set((await Lesson.find({
-      subjectId,
-      instructorId,
-      classeId,
-    })).map((lsn) => lsn.title.toLowerCase()))
+    // Check if the lesson title is already used for the given subject/instructor/class
+    const existingLessonName = new Set(
+      (await Lesson.find({
+        $or: [{ subjectId }, { sharedSubjectId }],
+        instructorId,
+        classeId,
+      })).map((lsn) => lsn.title.toLowerCase())
+    );
 
-    // Checking if the class name already exists for the given subject,intructor and class
-    if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400)
+    if (existingLessonName.has(lesson.title.toLowerCase())) {
+      throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
+    }
 
-    // Creating a new instance of Classe
+    // Create the new lesson instance
     const newLesson = new Lesson({
       title: lesson.title,
       description: lesson.description,
       studyMaterials: lesson.studyMaterials,
-      subjectId: lesson.subjectId,
-      instructorId: lesson.instructorId,
-      classeId: lesson.classeId,
+      subjectId: subjectId || null, // Either subjectId or sharedSubjectId will be used
+      sharedSubjectId: sharedSubjectId || null,
+      instructorId,
+      classeId,
       meetCode: lesson.meetCode,
-    })
+    });
 
-    // Retrieving the training company scholarity configuration
-    const subject = await Subject.findById(lesson.subjectId)
-    if (!subject) throw new CustomError("Subject not found", 404)
-
-    // Retrieving the training company scholarity configuration
-    const classe = await Classe.findById(lesson.classeId)
-    if (!classe) throw new CustomError("Classe not found", 404)
-    // Inserting the lesson into the database
-    const savedLesson = await newLesson.save()
-
-
-    // Sending success response with saved classes data
-    res.status(201).json({ message: "lesson ajoutées avec succès", savedLesson })
-  } catch (error) {
-    console.error(error)
-
-    // Deleting the lesson support files
-    for (const studyMaterial of lesson.studyMaterials) {
-      if (studyMaterial.fileName) deleteFile(studyMaterial.fileName)
+    // Check if the relevant subject exists
+    if (subjectId) {
+      const subject = await Subject.findById(subjectId);
+      if (!subject) throw new CustomError("Subject not found", 404);  
+       const classe = await Classe.findById(classeId);
+      if (!classe) throw new CustomError("Classe not found", 404);
+    } else if (sharedSubjectId) {
+      const sharedSubject = await SharedSubject.findById(sharedSubjectId);
+      if (!sharedSubject) throw new CustomError("Shared subject not found", 404);
     }
+
+    // Save the new lesson
+    const savedLesson = await newLesson.save();
+
+    res.status(201).json({ message: "Lesson added successfully", savedLesson });
+  } catch (error) {
+    console.error(error);
+
+    // Clean up uploaded files in case of error
+    for (const studyMaterial of lesson.studyMaterials) {
+      if (studyMaterial.fileName) deleteFile(studyMaterial.fileName);
+    }
+
     if (error instanceof CustomError) {
-      res.status(error.statusCode).json({ message: error.message })
+      res.status(error.statusCode).json({ message: error.message });
     } else {
-      res.status(500).json({ message: "Internal Server Error" })
+      res.status(500).json({ message: "Internal Server Error" });
     }
   }
-},
+};
+
 
   /**
    * This method retrieves all lessons in the system.
@@ -122,13 +128,20 @@ exports.createLesson = async (req, res) => {
    * @author kamel fardi
    */
   exports.getAllLessons = async (req, res) => {
-    const { subjectId, classeId } = req.query // Extracting query parametersÍ
+    const { subjectId,sharedSubjectId, classeId,instructorId } = req.query // Extracting query parametersÍ
 
     const query = {}
 
     try {
       if (subjectId) {
         query.subjectId = subjectId
+      }
+      if (sharedSubjectId) {
+        query.sharedSubjectId = sharedSubjectId
+      }
+
+      if (instructorId) {
+        query.instructorId = instructorId
       }
 
       if (classeId) {
@@ -139,6 +152,10 @@ exports.createLesson = async (req, res) => {
         .populate({
           path: "subjectId",
           model: "SubjectCenter",
+        })
+        .populate({
+          path: "sharedSubjectId",
+          model: "SharedSubject",
         })
         .populate({
           path: "instructorId",
