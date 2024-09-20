@@ -72,13 +72,14 @@ const login = async (req, res) => {
       message: "les informations d'identification invalides",
     });
   }
-
+   const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
+  
     if (userRefreshToken && process.env.PROFILE !== "DEV" && sessionId !== existingUser.sessionId && !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )) {
       return res.status(400).json({ message: "Utilisateur déjà connecté" })
     }  
 
 
-  const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
+ 
   if (
     userRefreshToken &&
     process.env.ENABLE_UNIQUE_SESSION === "true"
