@@ -74,15 +74,19 @@ const login = async (req, res) => {
   }
    const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
   
-    if (userRefreshToken && process.env.PROFILE !== "DEV" && sessionId !== existingUser.sessionId && !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )) {
+    if (
+      process.env.ENABLE_UNIQUE_SESSION === "true" &&
+      userRefreshToken &&
+      sessionId !== existingUser.sessionId &&
+      !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )) {
       return res.status(400).json({ message: "Utilisateur déjà connecté" })
     }  
 
 
  
   if (
-    userRefreshToken &&
-    process.env.ENABLE_UNIQUE_SESSION === "true"
+    process.env.ENABLE_UNIQUE_SESSION === "true" &&
+    userRefreshToken
   ) {
     return res.status(400).json({ message: "Utilisateur déjà connecté" })
   }
@@ -117,17 +121,17 @@ const login = async (req, res) => {
 
   }
      if(
+       process.env.ENABLE_UNIQUE_SESSION === "true" &&
        existingUser.firstLogin > 0 &&
        !sessionId &&
-       process.env.PROFILE !== "DEV" &&
        !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )
      ) {
        return res.status(400).json({message:"You need to Open from the same web browser"})
     }
      if(
+       process.env.ENABLE_UNIQUE_SESSION === "true" &&
        existingUser.firstLogin > 0 &&
        sessionId !== existingUser.sessionId &&
-       process.env.PROFILE !== "DEV" &&
        !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )
      ) {
        return res.status(400).json({message:"You need to Open from the same web browser"})
@@ -137,18 +141,17 @@ const login = async (req, res) => {
       await existingUser.save();
     }
  
-
   if (
+    process.env.ENABLE_UNIQUE_SESSION === "true" &&
     existingUser.firstLogin > 0 &&
-    !sessionId &&
-    process.env.ENABLE_UNIQUE_SESSION === "true"
+    !sessionId
   ) {
     return res.status(400).json({ message: "You need to Open from the same web browser" })
   }
   if (
+    process.env.ENABLE_UNIQUE_SESSION === "true" &&
     existingUser.firstLogin > 0 &&
-    sessionId !== existingUser.sessionId &&
-    process.env.ENABLE_UNIQUE_SESSION === "true"
+    sessionId !== existingUser.sessionId
   ) {
     return res.status(400).json({ message: "You need to Open from the same web browser" })
   }
