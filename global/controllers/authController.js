@@ -26,12 +26,12 @@ const checkUserForTheFacilities = async (req, res) => {
       message: "les informations d'identification invalides"
     });
     let isValidPassword = false;
-    let userRole = "";
+    let userFind = {};
     for (const user of users) {
       const isValid = await bcrypt.compare(password, user["password"]);
       if (isValid) {
         isValidPassword = true;
-        userRole = user.role;
+        userFind = user;
         continue;
       }
     }
@@ -46,7 +46,7 @@ const checkUserForTheFacilities = async (req, res) => {
       return facility.users.some((use) => use.email.toLowerCase() === email.toLowerCase());
     });
     res.status(200).json({
-      facilities: filteredFacilities, userRole
+      facilities: filteredFacilities, user: userFind
     });
   } catch (error) {
     res.status(500).json({ message: 'Error fetching facilities', error });
@@ -58,7 +58,13 @@ const login = async (req, res) => {
   const { email, password, sessionId, facilityId } = req.body;
   let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }).populate("rule");
   const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
-
+  
+  if (facilityId !== null && facilityId !== undefined && facilityId !== "") {
+    const facility = await Facility.findById(facilityId).populate("users");
+    if(!facility) return res.status(404).json({message: "Facility not found"});
+    existingUser = facility.users.find(user => user.email === email);
+    if(!existingUser) return res.status(404).json({message: "User not found in this facility"});
+  }
   if (!existingUser) {
     // email does not exist in the database
     return res.status(401).json({
@@ -224,6 +230,51 @@ const login = async (req, res) => {
     etat: existingUser.etat,
   });
 };
+
+const customLoginForUsersWithSameEmail = async(req,res) => {
+  const {facilityId,user} = req.body;
+  try {
+    const facility = await Facility.findById(facilityId).populate("users");
+    if(!facility) return res.status(404).json({message:"Facility not found"});
+
+
+    const userExist = await User.findById(user._id);
+    if(!userExist) return res.status(404).json({message: "user not found"});
+    const userRefreshToken = await UserRefreshToken.findOne({userId: userExist['_id']});
+    if(!userRefreshToken) return res.status(400).json({message: "You need to Open from the web browser"});
+    if(userExist.etat === "desactive") return res.status(400).json({message: "user desactivated"});
+    const facilityInfo = await Facility.findById(userExist.facility, {name: true, type: true, enterpriseId: true, scholarityConfigId: true});
+    userExist._doc.facilityInfo = facilityInfo;
+    const enterpriseInfo = existingUser.role !== "commercial" || existingUser.role !== "super-admin" &&
+      (await Enterprise.findById(existingUser.enterprise || (facilityInfo && facilityInfo.enterpriseId),
+        { name: true, logoUrl: true, type: true, invoicesConfigId: true }
+      ));
+      userExist._doc.enterpriseInfo = enterpriseInfo;
+
+      if (
+        existingUser.role === "company-admin" ||
+        existingUser.role === "admin" ||
+        existingUser.role === "editor" ||
+        existingUser.role === "utilisateur"
+      ) {
+        const licenceInfo = await Licence.findOne({
+          enterpriseId: existingUser.enterprise,
+        });
+        existingUser._doc.licenceInfo = licenceInfo;
+      }
+      const { accessToken, refreshToken } = await generateTokens(existingUser);
+      res.status(200).json({
+        accessToken,
+        refreshToken,
+        message: "user logged in successfully",
+        isFirstLogin: !existingUser.accessToken,
+        etat: existingUser.etat,
+      });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({message: "Error logging in user", error});
+  }
+}
 
 const loginDesktopApp = async (req, res) => {
   const { email } = req.body;
@@ -703,5 +754,6 @@ module.exports = {
   sendSignInVerification,
   setPasswordAndLogin,
   loginDesktopApp,
-  checkUserForTheFacilities
+  checkUserForTheFacilities,
+  customLoginForUsersWithSameEmail
 };
