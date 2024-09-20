@@ -86,6 +86,35 @@ module.exports = {
     }
   },
 
+  async  getAllFormationPagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination; // Get pagination parameters from request
+  
+    try {
+      const formations = await Formation.find({ scholarityConfigId })
+        .populate({
+          path: 'filieres',
+          populate: [
+            { path: 'niveaux' }
+          ]
+        })
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalFormations = await Formation.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: formations,
+        totalPages: Math.ceil(totalFormations / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  },
+
   async getOneFormation(req, res) {
     try {
       const { formationId } = req.params;

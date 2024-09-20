@@ -1,42 +1,44 @@
-const express = require("express");
-const router = express.Router();
+const rm = new (require("../../utils/RouteManager"))(false)
 
 const {
-    login,
-    logout,
-    resetPasswordRequest,
-    resetPasswordVerification,
-    refreshAccessToken,
-    resetPassByAdmin,
-    checkIsFirstLogin,
-    sendSignInVerification,
-    setPasswordAndLogin,
-    loginDesktopApp
-} = require('../controllers/authController.js');
+  login,
+  logout,
+  resetPasswordRequest,
+  resetPasswordVerification,
+  refreshAccessToken,
+  resetPassByAdmin,
+  checkIsFirstLogin,
+  sendSignInVerification,
+  setPasswordAndLogin,
+  loginDesktopApp,
+} = require("../controllers/authController.js");
+const {resetPasswordVerification: resetPasswordWithLink} = require("../controllers/user/updateUser.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
-router.post('/login', login);
-router.post('/login-desktop-app', loginDesktopApp);
+rm.post("/login", login)
+rm.post("/login-desktop-app", loginDesktopApp)
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/logout
-router.delete('/logout', logout);
+rm.delete("/logout", logout)
 
 //------------------------------------------------------------------------------------------------------------------------------------------GET /api/refresh-token
-router.get('/refresh-token', refreshAccessToken);
+rm.get("/refresh-token", refreshAccessToken)
 
 //------------------------------------------------------------------------------------------------------------------------------------------PATCH /api/reset-password-by-admin
-router.patch('/reset-password-by-admin/:userId', resetPassByAdmin);
+rm.patch("/reset-password-by-admin/:userId", resetPassByAdmin)
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password
-router.post('/reset-password', resetPasswordRequest);
+rm.post("/reset-password", resetPasswordRequest)
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password/:userId/:token
-router.post('/reset-password/:userId/:token', resetPasswordVerification);
+rm.post("/reset-password/:userId/:token", resetPasswordVerification)
 
-router.post('/check-is-first-login', checkIsFirstLogin);
+rm.post("/check-is-first-login", checkIsFirstLogin)
 
-router.post('/send-sign-in-verification-otp', sendSignInVerification);
+rm.post("/send-sign-in-verification-otp", sendSignInVerification)
 
-router.post('/set-password-and-login', setPasswordAndLogin);
+rm.post("/set-password-and-login", setPasswordAndLogin)
+rm.put("/create-password/:activation_Token", resetPasswordWithLink)
 
-module.exports = router;
+
+module.exports = rm

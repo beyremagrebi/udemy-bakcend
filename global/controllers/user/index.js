@@ -48,13 +48,15 @@ const {
   updateUserPassword,
   resetPasswordVerification,
   removeResponsableFromUser,
-  updateStudentResponsable
+  updateStudentResponsable,
+  revokeUser
 } = require("./updateUser");
 
 module.exports = {
   changeStatusUser,
   updateUser,
   updateUserPassword,
+  revokeUser,
   acceptInvitation,
   addCommentToUser,
   addLike,

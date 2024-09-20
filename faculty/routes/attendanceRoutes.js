@@ -1,14 +1,26 @@
-const router = require('express').Router();
+const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
-const { createAttendance, getAllAttendances, getAttendance, updateAttendance, deleteAttendance, getStudentsByAttendance, getAttendanceByClasse } = require('../controllers/attendanceController');
-const verifyToken = require('../../middlewares/guardAuth');
+const {
+  createAttendance,
+  getAllAttendances,
+  getAttendance,
+  updateAttendance,
+  deleteAttendance,
+  getStudentsByAttendance,
+  getAttendanceByClasse,
+  getAllAttendancesPagination,
+  getAttendanceByClassePagination,
+} = require("../controllers/attendanceController")
 
-router.post("/create-attendance", verifyToken, createAttendance);
-router.get("/all-attendances/:scholarityConfigId", verifyToken, getAllAttendances);
-router.get("/get-one-attendance/:attendanceId", verifyToken, getAttendance);
-router.put("/update-attendance/:attendanceId", verifyToken, updateAttendance);
-router.delete("/delete-attendance/:attendanceId", verifyToken, deleteAttendance);
-router.get('/students-by-attendance/:attendanceId', verifyToken, getStudentsByAttendance);
-router.get('/attendance-by-class/:classId/:userId', verifyToken, getAttendanceByClasse);
+rm.post("/create-attendance", createAttendance)
+rm.get("/all-attendances/:scholarityConfigId", getAllAttendances)
+rm.get("/get-one-attendance/:attendanceId", getAttendance)
+rm.put("/update-attendance/:attendanceId", updateAttendance)
+rm.delete("/delete-attendance/:attendanceId", deleteAttendance)
+rm.get("/students-by-attendance/:attendanceId", getStudentsByAttendance)
+rm.get("/attendance-by-class/:classId/:userId", getAttendanceByClasse)
+rm.get("/attendance-by-classe-pagination/:classId/:userId", paginationMiddleware, getAttendanceByClassePagination);
+rm.get("/all-attendances-pagination/:scholarityConfigId", paginationMiddleware, getAllAttendancesPagination); // Route with pagination
 
-module.exports = router;
+module.exports = rm

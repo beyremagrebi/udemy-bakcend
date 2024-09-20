@@ -156,6 +156,50 @@ module.exports = {
             res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
         }
     },
+    async getAllClassesPagination(req, res) {
+        const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
+        const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
+      
+        try {
+          // Finding all classes associated with the provided scholarityConfigId and populating related fields with pagination
+          const classes = await Classe.find({ scholarityConfigId })
+            .populate({
+              path: 'parcour',
+              populate: [
+                { path: 'niveau' },
+                {
+                  path: 'speciality',
+                  populate: [{ path: 'departement' }],
+                },
+              ],
+            })
+            .populate({
+              path: 'teachings',
+              populate: [
+                { path: 'instructor' },
+                {
+                  path: 'subjectType',
+                  populate: { path: 'subject' },
+                },
+              ],
+            })
+            .populate('periode students instructors')
+            .skip((page - 1) * limit)
+            .limit(limit);
+      
+          // Get total count for pagination info
+          const totalClasses = await Classe.countDocuments({ scholarityConfigId });
+      
+          res.status(200).json({
+            data: classes,
+            totalPages: Math.ceil(totalClasses / limit),
+            currentPage: page,
+          });
+        } catch (error) {
+          console.error(error); // Logging any errors that occur
+          res.status(500).json({ message: 'Internal Server Error' }); // Sending a generic internal server error response
+        }
+      },
 
     // This method retrieves information about a specific class based on its ID.
     async getOneClasse(req, res) {
@@ -382,7 +426,15 @@ module.exports = {
         const {id} = req.params; // Extracting class ID from request parameters
         try {
             // Finding the class by its ID
-            const classe = await Classe.findById(id).populate('students');
+            const classe = await Classe.findById(id).populate([
+                {
+                  path: "students",
+                  populate: [
+                    { path: "classe" },
+                    { path: "classes" }
+                  ]
+                }
+              ]);
             if (!classe) return res.status(404).json({message: "Classe non trouvée"});
 
             // Extracting students from the class
@@ -506,7 +558,8 @@ module.exports = {
     },
 
     async getClassesByRole(req, res) {
-        const {userId} = req.params;
+        const userId = req.user._id;
+        const {scholarityConfigId } = req.params; 
         try {
             // Find the user by ID to determine their role
             const user = await User.findById(userId);
@@ -517,20 +570,20 @@ module.exports = {
             let classes = [];
             if (user.role === 'student') {
                 // If the user is a student, find the class associated with the student
-                classes = await Classe.findOne({students: userId}).populate({
+                classes = await Classe.findOne({students: userId, scholarityConfigId }).populate({
                     path: "parcour",
                     populate: [{path: "niveau"}, {path: "speciality", populate: [{path: "departement"}]}]
                 }).populate('periode students instructors');
 
             } else if (user.role === 'instructor') {
                 // If the user is an instructor, find the classes associated with the instructor
-                classes = await Classe.find({instructors: userId}).populate({
+                classes = await Classe.find({instructors: userId, scholarityConfigId }).populate({
                     path: "parcour",
                     populate: [{path: "niveau"}, {path: "speciality", populate: [{path: "departement"}]}]
                 }).populate('periode students instructors');
             } else {
                 // If the user has an invalid role, return all classes
-                classes = await Classe.find().populate({
+                classes = await Classe.find({ scholarityConfigId }).populate({
                     path: "parcour",
                     populate: [{path: "niveau"}, {path: "speciality", populate: [{path: "departement"}]}]
                 }).populate('periode students instructors');

@@ -10,7 +10,7 @@ const Token = require("../models/Token.js");
 const UserRefreshToken = require("../models/UserRefreshToken.js");
 const generateTokens = require("../../utils/generateTokens.js");
 const verifyRefreshToken = require("../../utils/verifyRefreshToken.js");
-const { sendEmail } = require("../../utils/email-sender.js");
+const { sendEmail, sendMailToGolangServer } = require("../../utils/email-sender.js");
 const { passwordRegEx } = require("../../utils/regular-expressions.js");
 const Facility = require("../models/Facility.js");
 const Licence = require("../models/Licence.js");
@@ -21,7 +21,7 @@ const { v4: uuidv4 } = require("uuid");
 const login = async (req, res) => {
   // https://dev.to/cyberwolves/jwt-authentication-with-access-tokens-refresh-tokens-in-node-js-5aa9
 
-  const { email, password,sessionId } = req.body;
+  const { email, password, sessionId } = req.body;
 
   try {
     let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
@@ -32,10 +32,11 @@ const login = async (req, res) => {
       });
     }
 
-    /* const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
-    if (userRefreshToken) {
+      const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
+  
+    if (userRefreshToken && process.env.PROFILE !== "DEV" && sessionId !== existingUser.sessionId && !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )) {
       return res.status(400).json({ message: "Utilisateur déjà connecté" })
-    } */
+    }  
 
     // guard: the user stat (active or not)
     if (existingUser.etat === "desactive") {
@@ -50,17 +51,28 @@ const login = async (req, res) => {
         message: "les informations d'identification invalides",
       });
     }
-    // if(existingUser.firstLogin > 0 && !sessionId) {
-    //   return res.status(400).json({message:"You need to Open from the same web browser"})
-    // }
-    // if(existingUser.firstLogin > 0 && sessionId !== existingUser.sessionId) {
-    //   return res.status(400).json({message:"You need to Open from the same web browser"})
-    // }
-    if(existingUser.firstLogin === 0){
+     if(
+       existingUser.firstLogin > 0 &&
+       !sessionId &&
+       process.env.PROFILE !== "DEV" &&
+       !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )
+     ) {
+       return res.status(400).json({message:"You need to Open from the same web browser"})
+    }
+     if(
+       existingUser.firstLogin > 0 &&
+       sessionId !== existingUser.sessionId &&
+       process.env.PROFILE !== "DEV" &&
+       !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )
+     ) {
+       return res.status(400).json({message:"You need to Open from the same web browser"})
+     }
+    if (existingUser.firstLogin === 0) {
       existingUser.sessionId = uuidv4();
       await existingUser.save();
     }
-    
+ 
+
     if(existingUser.firstLogin === 0 && existingUser.etat === "active") {
       existingUser.firstLogin = 1;
       await existingUser.save();
@@ -76,7 +88,7 @@ const login = async (req, res) => {
     ) {
       return res.status(403).json({ message: "votre compte est désactivé" });
     }
-  
+
     // if(existingUser.role === "super-admin" || existingUser.role === "commercial"){
     //   const {accessToken, refreshToken} = await generateTokens(existingUser);
     //   return res.status(200).json({
@@ -118,9 +130,9 @@ const login = async (req, res) => {
       });
       existingUser._doc.licenceInfo = licenceInfo;
     }
-    
+
     const { accessToken, refreshToken } = await generateTokens(existingUser);
-    
+
 
     res.status(200).json({
       accessToken,
@@ -138,10 +150,10 @@ const login = async (req, res) => {
   }
 };
 
-const loginDesktopApp = async(req,res) => {
-  const {email} = req.body;
+const loginDesktopApp = async (req, res) => {
+  const { email } = req.body;
   try {
-    const existingUser = await User.findOne({email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') }});
+    const existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
     if (!existingUser) {
       return res.status(401).json({
         message: "les informations d'identification invalides",
@@ -219,11 +231,11 @@ const logout = async (req, res) => {
   try {
     const tokenDecoded = jwt.decode(refreshToken);
     const tokenId = tokenDecoded._id;
-    if (!(await UserRefreshToken.findOne({userId:tokenId}))) {
+    if (!(await UserRefreshToken.findOne({ userId: tokenId }))) {
       return res.status(400).json({ message: "user already logged out" });
     }
 
-    await UserRefreshToken.findOneAndDelete({userId:tokenId});
+    await UserRefreshToken.findOneAndDelete({ userId: tokenId });
 
     return res.status(200).json({ message: "logged out sucessfully" });
   } catch (error) {
@@ -392,16 +404,23 @@ const resetPasswordRequest = async (req, res) => {
 
     // email sending...
     const link = `${process.env.FRONT_BASE_URL}reset-password/${token.userId}/${token.token}`;
-    const emailConfigs = {
-      service: "Gmail",
-      user: process.env.EMAIL_ADDRESS,
-      pass: process.env.EMAIL_PASS,
-      from: process.env.EMAIL_ADDRESS,
-      to: email,
-      subject: "link to change your square account password",
-      html: `<h3> flow this link for reseting your password: <a href="${link}"> ${link} </a> </h3>`,
-    };
-    await sendEmail(emailConfigs);
+    await sendMailToGolangServer({
+      to: user.email,
+      subject: "link to change your studiffy account password",
+      user,
+      url: link,
+      mailType: "forget-password",
+    })
+    // const emailConfigs = {
+    //   service: "Gmail",
+    //   user: process.env.EMAIL_ADDRESS,
+    //   pass: process.env.EMAIL_PASS,
+    //   from: process.env.EMAIL_ADDRESS,
+    //   to: email,
+    //   subject: "link to change your square account password",
+    //   html: `<h3> flow this link for reseting your password: <a href="${link}"> ${link} </a> </h3>`,
+    // };
+    // await sendEmail(emailConfigs);
 
     res.status(200).json({
       message: "password reset link sent to your email account",
@@ -513,7 +532,10 @@ const sendSignInVerification = async (req, res) => {
 
     await sendEmail(emailOptions);
 
-    return res.status(200).json(otp);
+    return res.status(200).json({
+        data: otp,
+        message: "Email sent successfully",
+    });
   } catch (error) {
     console.log(error);
     return res.status(500).json({
@@ -567,5 +589,5 @@ module.exports = {
   checkIsFirstLogin,
   sendSignInVerification,
   setPasswordAndLogin,
-  loginDesktopApp
+  loginDesktopApp,
 };

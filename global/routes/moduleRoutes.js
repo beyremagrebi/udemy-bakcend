@@ -1,32 +1,41 @@
-const express = require('express');
-const router = express.Router();
+const rm = new (require("../../utils/RouteManager"))()
 
-const { getAllModules, updateModuleById,updateModuleSemester, deleteModuleById,getOneModule,getModulesWithPagination,updateModuleLevel,checkModuleReferences,deleteModuleReferences } = require("../controllers/resource-management/module/index");
-const verifyToken = require("../../middlewares/guardAuth.js");
-const { createModules } = require('../controllers/resource-management/module/addModule');
+const {
+  getAllModules,
+  updateModuleById,
+  updateModuleSemester,
+  deleteModuleById,
+  getOneModule,
+  getModulesWithPagination,
+  updateModuleLevel,
+  checkModuleReferences,
+  deleteModuleReferences,
+} = require("../controllers/resource-management/module/index")
+
+const { createModules } = require("../controllers/resource-management/module/addModule")
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-modules
-router.post('/add-modules',verifyToken, createModules);
+rm.post("/add-modules", createModules)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-module/:enterpriseId
-router.get("/get-facility-module/:facilityId", getAllModules);
+rm.get("/get-facility-module/:facilityId", getAllModules)
 // --------------------------------------------------------------------------
 
-router.get("/get-modules-with-pagination/:facilityId", getModulesWithPagination);
+rm.get("/get-modules-with-pagination/:facilityId", getModulesWithPagination)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-module/:moduleId
-router.get("/get-module/:code",verifyToken, getOneModule)
+rm.get("/get-module/:code", getOneModule)
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-module/:moduleId
-router.patch("/update-module/:code",verifyToken, updateModuleById);
+rm.patch("/update-module/:code", updateModuleById)
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-module/:moduleId
-router.delete("/delete-module/:code",verifyToken, deleteModuleById);
+rm.delete("/delete-module/:code", deleteModuleById)
 
-router.patch("/update-module-level/:code",verifyToken,updateModuleLevel);
+rm.patch("/update-module-level/:code", updateModuleLevel)
 
-router.patch("/update-module-semester/:code",verifyToken,updateModuleSemester);
+rm.patch("/update-module-semester/:code", updateModuleSemester)
 
-router.post("/check-module-references/:code",verifyToken,checkModuleReferences);
+rm.post("/check-module-references/:code", checkModuleReferences)
 
-router.patch("/delete-module-references/:code",verifyToken,deleteModuleReferences);
+rm.patch("/delete-module-references/:code", deleteModuleReferences)
 
-module.exports = router;
+module.exports = rm

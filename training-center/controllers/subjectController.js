@@ -9,43 +9,48 @@ const { comparerSansEspacesEtCases } = require("../../utils/nameCheck.js");
 module.exports = {
   async createSubject(req, res) {
     const { name, instructors } = req.body;
+    const scholarityConfigId = req.query.scholarityConfigId;
+  
+    if (!scholarityConfigId) {
+      return res.status(400).json({ message: 'scholarityConfigId is required' });
+    }
+  
     try {
       const user = req.user;
-      let scholarityConfigId;
-
-      if (user) {
-        if (!req.query.scholarityConfigId) {
-          return res.status(400).json({ message: 'scholarityConfigId is required' });
-        }
-        scholarityConfigId = req.query.scholarityConfigId;
-
-        if (!name) {
-          return res.status(400).json({ message: 'Name is required' });
-        }
-
-        // Check if the subject name already exists
-        const existingSubject = await Subject.findOne({ name, scholarityConfigId });
-        if (existingSubject) {
-          return res.status(400).json({ message: `Le nom de la matière"${name}" existe déjà, merci de saisir un autre nom !` });
-        }
-
-        const newSubject = new Subject({
-          name,
-          instructors,
-          scholarityConfigId
-        });
-
-        const savedSubject = await newSubject.save();
-        const config = await CenterFormationConfig.findById(req.query.scholarityConfigId);
-        config.subjects.push(savedSubject._id);
-        await config.save();
-
-        return res.status(200).json({ message: 'Matière ajoutée avec succès', savedSubject });
-      } else {
-        return res.status(400).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
+  
+      if (!user) {
+        return res.status(403).json({ message: 'Vous n\'êtes pas autorisé à effectuer cette action' });
       }
+  
+      if (!name) {
+        return res.status(400).json({ message: 'Name is required' });
+      }
+  
+      // Check if the subject name already exists
+      const existingSubject = await Subject.findOne({ name });
+      if (existingSubject) {
+        return res.status(400).json({ message: `Le nom de la matière "${name}" existe déjà, merci de saisir un autre nom !` });
+      }
+  
+      const newSubject = new Subject({
+        name,
+        instructors,
+        scholarityConfigId,
+      });
+  
+      const savedSubject = await newSubject.save();
+  
+      const config = await CenterFormationConfig.findById(scholarityConfigId);
+      if (!config) {
+        return res.status(404).json({ message: 'Scholarly configuration not found' });
+      }
+  
+      config.subjects.push(savedSubject._id);
+      await config.save();
+  
+      return res.status(200).json({ message: 'Matière ajoutée avec succès', savedSubject });
     } catch (error) {
-      res.status(500).json(error.message);
+      res.status(500).json({ message: error.message });
     }
   },
 
@@ -148,13 +153,12 @@ module.exports = {
     }
   },
 
- async getSubjectsByClasseAndStudent (req, res)  {
+  async getSubjectsByClasseAndStudent(req, res) {
     const { classId, userId } = req.params;
   
     try {
       const classe = await Classe.findById(classId).populate({
         path: 'subjects_instructors.subject',
-        populate: { path: 'blockedStudents' }
       });
   
       if (!classe) {
@@ -163,12 +167,12 @@ module.exports = {
   
       // Filter subjects where the user is not listed as a blocked student
       const subjects = classe.subjects_instructors
-        .map(item => item.subject)
-        .filter(subject => !subject.blockedStudents.some(student => student.equals(userId)));
+        .filter(item => !item.blockedStudents.some(student => student.equals(userId)))
+        .map(item => item.subject);
   
       res.status(200).json(subjects);
     } catch (error) {
-      res.status(500).json({ message: 'Internal server error' });
+      res.status(500).json({ message: 'Internal server error', error: error.message });
     }
   },
 
@@ -200,38 +204,46 @@ module.exports = {
   },
  
   async addBlockedStudentsToSubject(req, res) {
-    const { subjectId } = req.params;
+    const { classeId, subjectId } = req.params;
     const { blockedStudentIds } = req.body;
 
     try {
-      const subject = await Subject.findById(subjectId);
-      if (!subject) {
-        return res.status(404).json({ message: "Subject not found" });
+      const classe = await Classe.findById(classeId);
+      if (!classe) {
+        return res.status(404).json({ message: "Class not found" });
       }
 
-      subject.blockedStudents = blockedStudentIds;
-      await subject.save();
+      const subjectInstructor = classe.subjects_instructors.find(si => si.subject.toString() === subjectId);
+      if (!subjectInstructor) {
+        return res.status(404).json({ message: "Subject not found in the specified class" });
+      }
 
-      return res.status(200).json({ message: "Blocked students updated successfully", subject });
+      subjectInstructor.blockedStudents = blockedStudentIds;
+      await classe.save();
+
+      return res.status(200).json({ message: "Blocked students updated successfully", classe });
     } catch (error) {
       return res.status(500).json({ message: "Could not update blocked students: " + error.message });
     }
   },
+
+
   async getSubjectsByClassByRole(req, res) {
     const { classId, userId } = req.params;
-
+  
     try {
       const user = await User.findById(userId);
       if (!user) {
         return res.status(404).json({ message: 'User not found' });
       }
+  
       const classe = await Classe.findById(classId)
-      .populate('subjects_instructors.subject')
-      .populate('subjects_instructors.instructor'); 
+        .populate('subjects_instructors.subject')
+        .populate('subjects_instructors.instructor');
       if (!classe) {
         return res.status(404).json({ message: 'Classe non trouvée' });
       }
-
+  
       let subjects;
       if (user.role === 'instructor') {
         subjects = classe.subjects_instructors
@@ -239,62 +251,26 @@ module.exports = {
           .map(item => ({
             subject: item.subject,
             instructor: item.instructor 
-        }));
-
+          }));
       } else if (user.role === 'student') {
         subjects = classe.subjects_instructors
-        .filter(item => !item.subject.blockedStudents.some(student => student.equals(userId)))
-        .map(item => ({
+          .filter(item => !item.blockedStudents.some(student => student.equals(userId)))
+          .map(item => ({
             subject: item.subject,
             instructor: item.instructor
-        }));
+          }));
       } else {
         subjects = classe.subjects_instructors.map(item => ({
           subject: item.subject,
           instructor: item.instructor
-      }));
-      console.log(subjects)
+        }));
       }
-
+  
       res.status(200).json(subjects);
     } catch (error) {
       res.status(500).json({ message: 'Internal server error', error: error.message });
     }
   },
-  
- /*  async getSubjectsByClassByRole(req, res) {
-    const { classId, userId } = req.params;
-
-    try {
-      const user = await User.findById(userId);
-      if (!user) {
-        return res.status(404).json({ message: 'User not found' });
-      }
-
-      const classe = await Classe.findById(classId).populate('subjects_instructors.subject');
-      if (!classe) {
-        return res.status(404).json({ message: 'Classe non trouvée' });
-      }
-
-      let subjects;
-      if (user.role === 'instructor') {
-        subjects = classe.subjects_instructors
-          .filter(item => String(item.instructor) === userId)
-          .map(item => item.subject);
-      } else if (user.role === 'student') {
-        subjects = classe.subjects_instructors
-          .map(item => item.subject)
-          .filter(subject => !subject.blockedStudents.some(student => student.equals(userId)));
-      } else {
-        subjects = classe.subjects_instructors.map(item => item.subject);
-      }
-
-      res.status(200).json(subjects);
-    } catch (error) {
-      res.status(500).json({ message: 'Internal server error', error: error.message });
-    }
-  }, */
-
 
   async createSubjectsFromExcel(req, res) {
     try {

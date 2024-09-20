@@ -1,11 +1,21 @@
-const { addPeriode, deletePeriod, getAllPeriodes, getOnePeriode, updatePeriod } = require("../controllers/periodController");
-const verifyToken = require("../../middlewares/guardAuth");
-const routes = require("express").Router();
+const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
-routes.post("/create-periode", verifyToken, addPeriode);
-routes.get("/all-periodes/:scholarityConfigId", verifyToken, getAllPeriodes);
-routes.get("/one-periode/:id", verifyToken, getOnePeriode);
-routes.patch("/update-periode/:id", verifyToken, updatePeriod);
-routes.delete("/delete-periode/:id", verifyToken, deletePeriod);
+const {
+  addPeriode,
+  deletePeriod,
+  getAllPeriodes,
+  getOnePeriode,
+  updatePeriod,
+  getAllPeriodesPagination,
+} = require("../controllers/periodController")
 
-module.exports = routes;
+rm.post("/create-periode", addPeriode)
+rm.get("/all-periodes/:scholarityConfigId", getAllPeriodes)
+rm.get("/one-periode/:id", getOnePeriode)
+rm.patch("/update-periode/:id", updatePeriod)
+rm.delete("/delete-periode/:id", deletePeriod)
+rm.get("/all-periodes-pagination/:scholarityConfigId", paginationMiddleware, getAllPeriodesPagination); 
+
+
+module.exports = rm

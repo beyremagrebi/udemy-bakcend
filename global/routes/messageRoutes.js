@@ -1,21 +1,20 @@
+const rm = new (require("../../utils/RouteManager"))()
+
 const {
-    getAllMessages,
-    sendMessage,
-    sendMessagesToClasse,
-    sendMessageToUsers,
-} = require("../controllers/messageController");
-const verifyToken = require("../../middlewares/guardAuth.js");
+  getAllMessages,
+  sendMessage,
+  sendMessagesToClasse,
+  sendMessageToUsers,
+} = require("../controllers/messageController")
 
+// GET /api/message/:chatId
+rm.get("/message/:chatId", getAllMessages)
 
-const route = require("express").Router();
-//------------------------------------------------------------------------------------------------------------------------------------GET /api/message/:chatId
-route.get("/message/:chatId", verifyToken, getAllMessages);
-//------------------------------------------------------------------------------------------------------------------------------------POST /api/message
-route.post("/message", verifyToken, sendMessage);
+// POST /api/message
+rm.post("/message", sendMessage)
 
-route.post("/send-message-to-classe", verifyToken, sendMessagesToClasse);
+rm.post("/send-message-to-classe", sendMessagesToClasse)
 
-route.post("/send-message-to-users", verifyToken, sendMessageToUsers);
+rm.post("/send-message-to-users", sendMessageToUsers)
 
-
-module.exports = route;
+module.exports = rm

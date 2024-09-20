@@ -1,5 +1,4 @@
 const User = require("../../models/User");
-const catchAsyncError = require("../../../middlewares/catchAsyncError");
 const { default: mongoose } = require("mongoose");
 const Facility = require("../../models/Facility");
 const Classe = require('../../models/Classe')
@@ -13,7 +12,7 @@ const Classe = require('../../models/Classe')
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.getAllUsers = catchAsyncError(async (req, res) => {
+exports.getAllUsers = async (req, res) => {
   // Extract the enterpriseId from the request parameters
   const facilityId = req.params.facilityId;
   try {
@@ -33,7 +32,8 @@ exports.getAllUsers = catchAsyncError(async (req, res) => {
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
-});
+};
+
 //--------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-users-by-role/:enterpriseId?role=
 /**
  * Get all users by role
@@ -44,7 +44,7 @@ exports.getAllUsers = catchAsyncError(async (req, res) => {
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.getAllUsersByRole = catchAsyncError(async (req, res) => {
+exports.getAllUsersByRole = async (req, res) => {
   // Extract the enterpriseId from the request parameters
   const facilityId = req.params.facilityId;
   // Create a regular expression from the query parameter 'role' to match user roles case-insensitively
@@ -77,7 +77,8 @@ exports.getAllUsersByRole = catchAsyncError(async (req, res) => {
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
-});
+};
+
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/:enterpriseId
 /**
  * Get users.etat === active || desactive by role
@@ -89,7 +90,7 @@ exports.getAllUsersByRole = catchAsyncError(async (req, res) => {
  * @throws {Error}  Handles any error occurred during execution.
  */
 
-exports.getUserByRole = catchAsyncError(async (req, res) => {
+exports.getUserByRole = async (req, res) => {
   // Extract the enterpriseId from the request parameters
   const facilityId = req.params.facilityId;
   // Convert the query parameter 'role' to lowercase
@@ -125,7 +126,7 @@ exports.getUserByRole = catchAsyncError(async (req, res) => {
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
-});
+};
 
 /**
  * Get users by role
@@ -157,7 +158,7 @@ exports.getUsersByRole = async (req, res) => {
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.getUserByRoleStatus = catchAsyncError(async (req, res) => {
+exports.getUserByRoleStatus = async (req, res) => {
   // get the users have status enAttente
 
   const facilityId = req.params.facilityId;
@@ -191,7 +192,7 @@ exports.getUserByRoleStatus = catchAsyncError(async (req, res) => {
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
-});
+};
 
 //----------------------------------------------------------------------------------------------------------------------------------GET /api/get-responsable-by-type/:enterpriseId
 /**
@@ -247,7 +248,7 @@ exports.getResponsableByType = async (req, res) => {
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.getUsers = catchAsyncError(async (req, res) => {
+exports.getUsers = async (req, res) => {
   // Extract the page and size from the request parameters
   const page = parseInt(req.query.page);
   const size = parseInt(req.query.size);
@@ -271,7 +272,7 @@ exports.getUsers = catchAsyncError(async (req, res) => {
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
-});
+};
 
 exports.getStudentsWithoutClasse = async (req, res) => {
   // get the users have status enAttente
@@ -388,9 +389,11 @@ exports.getStudentsWithResponsableAndWithout = async (req, res) => {
     const facility = await Facility.findById(facilityId).populate([
       {
         path: "users",
-        populate: {
-          path: "responsable"
-        }
+        populate: [
+          { path: "responsable" },
+          { path: "classe" },
+          { path: "classes" }
+        ]
       }
     ]);
 
@@ -399,7 +402,7 @@ exports.getStudentsWithResponsableAndWithout = async (req, res) => {
     }
 
     // Filter users to only students
-    const students = facility.users.filter(user => user.role === "student");
+    const students = facility.users.filter(user => user.role === "student")
 
     // Filter students without responsable
     const studentsWithoutResponsable = students.filter(

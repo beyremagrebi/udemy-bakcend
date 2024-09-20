@@ -16,7 +16,7 @@ const getFactureById = async (req, res, next) => {
     }
 
     let dbModel = type === 'insc' ? Inscription : FactureModel;
-
+     //dbModel
     const facture = await dbModel.findById(id);
 
     if (!facture) {
@@ -31,7 +31,7 @@ const getFactureById = async (req, res, next) => {
       const facturePdf = path.join(process.env.UPLOADS_FOLDER, `enterprise-${facture.enterpriseId}`, 'invoices', `${facture.numeration}.pdf`);
       return res.status(200).sendFile(facturePdf);
     }
-
+         
   } catch (error) {
     console.log(error.message);
   }
@@ -47,6 +47,7 @@ const getFacturesByEnterpriseId = async (req, res, next) => {
     if (!typeSet.has(type)) {
       return res.status(400).json({ message: `the type should be one of those values ${Array.from(typeSet).join(', ')}`});
     }
+    console.log("typeset",typeSet)
 
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: "invalid enterprise id" });
@@ -58,7 +59,7 @@ const getFacturesByEnterpriseId = async (req, res, next) => {
     } else {
       factures = await FactureModel.find({ enterpriseId: id });
     }
-
+    console.log("typeset",factures)
     return res.status(200).json(factures);
 
   } catch (error) {

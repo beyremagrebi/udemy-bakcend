@@ -1,13 +1,20 @@
-const router = require('express').Router();
-const { createTypeSalle, getAllTypeSalle, getOneTypeSalle, updateTypeSalle, deleteTypeSalle } = require("../controllers/typeSalleController");
+const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
-const verifyToken = require('../../middlewares/guardAuth');
+const {
+  createTypeSalle,
+  getAllTypeSalle,
+  getOneTypeSalle,
+  updateTypeSalle,
+  deleteTypeSalle,
+  getAllTypeSallePagination,
+} = require("../controllers/typeSalleController")
 
+rm.post("/create-type-salle", createTypeSalle)
+rm.get("/all-type-salles/:scholarityConfigId", getAllTypeSalle)
+rm.get("/all-type-salles-pagination/:scholarityConfigId", paginationMiddleware, getAllTypeSallePagination); 
+rm.get("/get-one-type-salle/:type-salleId", getOneTypeSalle)
+rm.put("/update-type-salle/:id", updateTypeSalle)
+rm.delete("/delete-type-salle/:id", deleteTypeSalle)
 
-router.post("/create-type-salle", verifyToken, createTypeSalle);
-router.get("/all-type-salles/:scholarityConfigId", verifyToken, getAllTypeSalle);
-router.get("/get-one-type-salle/:type-salleId", verifyToken, getOneTypeSalle);
-router.put("/update-type-salle/:id", verifyToken, updateTypeSalle);
-router.delete("/delete-type-salle/:id", verifyToken, deleteTypeSalle);
-
-module.exports = router;
+module.exports = rm

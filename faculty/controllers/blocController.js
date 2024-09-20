@@ -84,6 +84,31 @@ module.exports = {
     }
   },
 
+  async getAllBlocPagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
+  
+    try {
+      // Query blocs with pagination and populate salles
+      const blocs = await Bloc.find({ scholarityConfigId })
+        .populate('salles')
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalBlocs = await Bloc.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: blocs,
+        totalPages: Math.ceil(totalBlocs / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.error(error); // Log error to console
+      res.status(500).json({ message: "Internal Server Error" }); 
+    }
+  },
+
   async updateBloc(req, res) {
     const { id } = req.params;
 

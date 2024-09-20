@@ -162,6 +162,42 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  async  getAllParcoursPagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination; 
+  
+    try {
+      const parcours = await Parcours.find({ scholarityConfigId })
+        .populate({
+          path: 'speciality',
+          populate: [{ path: 'sousPeriodes', populate: [{ path: 'modules' }] }],
+        })
+        .populate({
+          path: 'tronc',
+          populate: [{ path: 'sousPeriodes', populate: [{ path: 'modules' }] }],
+        })
+        .populate({
+          path: 'modules',
+          populate: [{ path: 'sousPeriode' }],
+        })
+        .populate('niveau')
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalParcours = await Parcours.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: parcours,
+        totalPages: Math.ceil(totalParcours / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: 'Internal Server Error' });
+    }
+  },
+  
   async GetAllParcoursByFiltrage(req, res) {
     const { scholarityConfigId } = req.params;
     try {
@@ -467,7 +503,24 @@ module.exports = {
         console.log(error);
         res.status(500).json({ message: "Internal Server Error" });
     }
-}
+},
+  async getClassesByParcour(req, res) {
+    const { parcoursId } = req.params;
+    try {
+      // Find the parcours by ID and populate the classes
+      const parcours = await Parcours.findById(parcoursId).populate('classes');
 
+      // If parcours is not found, return a 404 response
+      if (!parcours) {
+        return res.status(404).json({ message: "Parcours not found" });
+      }
+
+      // Return the classes associated with the parcours
+      res.status(200).json(parcours.classes);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  }
 
 };

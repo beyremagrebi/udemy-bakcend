@@ -556,6 +556,7 @@ exports.addOneUser = async (req, res) => {
     res.status(201).json({ data: savedUser });
   } catch (error) {
     deleteFiles(filesPaths);
+    console.log(error);
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
@@ -1084,6 +1085,9 @@ exports.createUsersFromExcel = async (req, res) => {
           await licence.save();
         }
 
+        cacheUpdate("ADD", [{ key: savedUser.email.toLowerCase() }]);
+        await createChangePasswordLink(savedUser._id);
+        
         createdUsers.push(savedUser);
       } catch (error) {
         console.error('Error creating user:', error.message);

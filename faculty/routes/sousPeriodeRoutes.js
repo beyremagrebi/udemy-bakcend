@@ -1,12 +1,21 @@
-const router = require('express').Router();
-const { CreateSousPeriode, getAllSousPeriodes, getOneSousPeriode, deleteSousPeriode, updateSousPeriode } = require("../controllers/sousPeriodeController");
+const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
-const verifyToken = require('../../middlewares/guardAuth');
+const {
+  CreateSousPeriode,
+  getAllSousPeriodes,
+  getOneSousPeriode,
+  deleteSousPeriode,
+  updateSousPeriode,
+  getAllSousPeriodesPagination,
+} = require("../controllers/sousPeriodeController")
+
+rm.post("/create-sp", CreateSousPeriode)
+rm.get("/all-sp/:scholarityConfigId", getAllSousPeriodes)
+rm.get("/get-one-sp/:sousPeriodeId", getOneSousPeriode)
+rm.patch("/update-sp/:id", updateSousPeriode)
+rm.delete("/delete-sp/:id", deleteSousPeriode)
+rm.get("/all-sp-pagination/:scholarityConfigId", paginationMiddleware, getAllSousPeriodesPagination); 
 
 
-router.post("/create-sp", verifyToken, CreateSousPeriode);
-router.get("/all-sp/:scholarityConfigId", verifyToken, getAllSousPeriodes);
-router.get("/get-one-sp/:sousPeriodeId", verifyToken, getOneSousPeriode);
-router.patch("/update-sp/:id", verifyToken, updateSousPeriode);
-router.delete("/delete-sp/:id", verifyToken, deleteSousPeriode);
-module.exports = router;
+module.exports = rm

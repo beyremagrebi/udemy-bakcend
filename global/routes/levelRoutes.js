@@ -1,35 +1,42 @@
-const express = require('express');
-const router = express.Router();
+const rm = new (require("../../utils/RouteManager"))()
 
-const { getAllLevels, updateLevelById, deleteLevelById,getOneLevel,getLevelsWithPagination,getSpecialitiesLevels,checkLevelReferences,deleteLevelReferences,updateLevelSpeciality } = require('../controllers/resource-management/level/index');
-const verifyToken = require("../../middlewares/guardAuth.js");
-const { addLevel } = require('../controllers/resource-management/level/addLevel');
+const {
+  getAllLevels,
+  updateLevelById,
+  deleteLevelById,
+  getOneLevel,
+  getLevelsWithPagination,
+  getSpecialitiesLevels,
+  checkLevelReferences,
+  deleteLevelReferences,
+  updateLevelSpeciality,
+} = require("../controllers/resource-management/level/index")
+
+const { addLevel } = require("../controllers/resource-management/level/addLevel")
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-levels
-// router.post('/add-levels/:speciality',verifyToken, addLevels);
 
-// new
-router.post("/add-level",verifyToken,addLevel);
+rm.post("/add-level", addLevel)
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise-levels/:enterpriseId
-router.get("/get-facility-levels/:facilityId",verifyToken, getAllLevels);
+rm.get("/get-facility-levels/:facilityId", getAllLevels)
 
 // -------------------------------------------------------------------------------
-router.get("/get-levels-with-pagination/:facilityId",verifyToken, getLevelsWithPagination);
+rm.get("/get-levels-with-pagination/:facilityId", getLevelsWithPagination)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-level/:levelId
-router.get("/get-level/:code", getOneLevel);
+rm.get("/get-level/:code", getOneLevel)
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/update-level/:levelId
-router.patch("/update-level/:code",verifyToken, updateLevelById);
+rm.patch("/update-level/:code", updateLevelById)
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/delete-level/:levelId
-router.delete("/delete-level/:code",verifyToken, deleteLevelById);
+rm.delete("/delete-level/:code", deleteLevelById)
 
-router.get("/get-speciality-levels/:speciality",getSpecialitiesLevels);
+rm.get("/get-speciality-levels/:speciality", getSpecialitiesLevels)
 
-router.post("/check-level-references/:code",checkLevelReferences);
+rm.post("/check-level-references/:code", checkLevelReferences)
 
-router.patch("/delete-level-references/:code",deleteLevelReferences);
+rm.patch("/delete-level-references/:code", deleteLevelReferences)
 
-router.patch("/update-level-speciality/:code",updateLevelSpeciality)
+rm.patch("/update-level-speciality/:code", updateLevelSpeciality)
 
-module.exports = router;
+module.exports = rm

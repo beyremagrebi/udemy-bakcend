@@ -1,19 +1,29 @@
-const router = require("express").Router();
-const { createSemester, getAllSemestresByPeriod, deleteSemester, getAllSemesters, getOneSemester, updateSemester, getAllSemestresByLevel, updateSemesterPeriod, checkSemesterReference, deleteSemesterReference } = require("../controllers/resource-management/semester/index");
-const verifyToken = require("../../middlewares/guardAuth");
+const rm = new (require("../../utils/RouteManager"))()
 
+const {
+  createSemester,
+  getAllSemestresByPeriod,
+  deleteSemester,
+  getAllSemesters,
+  getOneSemester,
+  updateSemester,
+  getAllSemestresByLevel,
+  updateSemesterPeriod,
+  checkSemesterReference,
+  deleteSemesterReference,
+} = require("../controllers/resource-management/semester/index")
 
-router.post("/create-semester", verifyToken, createSemester);
-router.get("/all-semesters/:facilityId", verifyToken, getAllSemesters);
-router.get("/one-semester/:code", verifyToken, getOneSemester);
-router.get("/all-semesters-by-level/:levelCode", getAllSemestresByLevel);
-router.get("/all-semester-by-period/:periodCode", verifyToken, getAllSemestresByPeriod);
+rm.post("/create-semester", createSemester)
+rm.get("/all-semesters/:facilityId", getAllSemesters)
+rm.get("/one-semester/:code", getOneSemester)
+rm.get("/all-semesters-by-level/:levelCode", getAllSemestresByLevel)
+rm.get("/all-semester-by-period/:periodCode", getAllSemestresByPeriod)
 
-router.patch("/update-semester/:code", verifyToken, updateSemester);
-router.patch("/update-semester-period/:code", verifyToken, updateSemesterPeriod);
-router.delete("/delete-semester/:code", verifyToken, deleteSemester);
+rm.patch("/update-semester/:code", updateSemester)
+rm.patch("/update-semester-period/:code", updateSemesterPeriod)
+rm.delete("/delete-semester/:code", deleteSemester)
 
-router.patch("/delete-semester-references/:code", deleteSemesterReference);
-router.post("/check-semester-references/:code", checkSemesterReference);
+rm.patch("/delete-semester-references/:code", deleteSemesterReference)
+rm.post("/check-semester-references/:code", checkSemesterReference)
 
-module.exports = router;
+module.exports = rm

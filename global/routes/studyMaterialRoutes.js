@@ -1,18 +1,16 @@
-const express = require('express');
-const router = express.Router();
+const rm = new (require("../../utils/RouteManager"))()
 
 
-const verifyToken = require("../../middlewares/guardAuth");
-const { addStudyMaterial,getAll} = require('../controllers/resource-management/StudyMaterial/addStudyMaterial');
-const { upload } = require("../../utils/multer");
+const { addStudyMaterial, getAll } = require("../controllers/resource-management/StudyMaterial/addStudyMaterial")
+const { upload } = require("../../middlewares/multer")
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-levels
 
 
-  router.get("/Studymaterials", verifyToken, getAll);
-    // .get("/my", verifyToken, getMy)
-    router.post("/AddStudymaterial", upload.array("support"), verifyToken, addStudyMaterial);
-    // .patch("/:id", upload.single("file"), verifyToken, update)
-    // .delete("/:id", verifyToken, remove)
+rm.get("/Studymaterials", getAll)
+// .get("/my", getMy)
+rm.post("/AddStudymaterial", upload.array("support"), addStudyMaterial)
+// .patch("/:id", upload.single("file"), update)
+// .delete("/:id", remove)
 
-module.exports = router;
+module.exports = rm

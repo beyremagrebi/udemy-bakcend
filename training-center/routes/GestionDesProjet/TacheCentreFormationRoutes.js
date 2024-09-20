@@ -1,15 +1,24 @@
-var express = require("express");
-var router = express.Router();
-const verifyToken = require('../../../middlewares/guardAuth');
-const { createTache, deleteTask, getTask, updateTask, getComments, commentTask, getEmails, getAllTasksByProjectID } = require("../../../training-center/controllers/GestionDesProjet/TacheController");
-const { upload } = require("../../../utils/multer");
+const rm = new (require("../../../utils/RouteManager"))()
 
-router.post("/create-tache-center-formation/:projectId", verifyToken, upload.array("fichiers"), createTache);
-router.get("/get-tachesByprojectID-center-formation/:projectId", verifyToken,getAllTasksByProjectID);
-router.delete("/delete-tache-center-formation/:id", verifyToken, deleteTask);
-router.get("/get-tache-center-formation/:id", verifyToken ,getTask);
-router.put("/update-tache-center-formation/:id", verifyToken, upload.array("fichiers"), updateTask);
-router.get("/get-comments-by-tache-center-formation/:id", getComments);
-router.post("/comment-tache-center-formation/:id", commentTask);
-router.get("/get-emails-center-formation/:facilityId", verifyToken, getEmails);
-module.exports = router;
+const {
+  createTache,
+  deleteTask,
+  getTask,
+  updateTask,
+  getComments,
+  commentTask,
+  getEmails,
+  getAllTasksByProjectID,
+} = require("../../../training-center/controllers/GestionDesProjet/TacheController")
+const { upload } = require("../../../middlewares/multer")
+
+rm.post("/create-tache-center-formation/:projectId", upload.array("fichiers"), createTache)
+rm.get("/get-tachesByprojectID-center-formation/:projectId", getAllTasksByProjectID)
+rm.delete("/delete-tache-center-formation/:id", deleteTask)
+rm.get("/get-tache-center-formation/:id", getTask)
+rm.put("/update-tache-center-formation/:id", upload.array("fichiers"), updateTask)
+rm.get("/get-comments-by-tache-center-formation/:id", getComments)
+rm.post("/comment-tache-center-formation/:id", commentTask)
+rm.get("/get-emails-center-formation/:facilityId", getEmails)
+
+module.exports = rm

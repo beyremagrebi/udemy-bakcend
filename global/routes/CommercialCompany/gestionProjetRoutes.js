@@ -1,12 +1,19 @@
-var express = require("express");
-var router = express.Router();
-const verifyToken = require('../../../middlewares/guardAuth');
-const { createProject, getProjects, deleteProject, getProject, updateProject, getTasksByProjectID} = require("../../controllers/CommercialCompany/gestionProjet");
+const rm = new (require("../../../utils/RouteManager"))()
 
-router.post("/create-project", verifyToken, createProject);
-router.get("/get-projects", verifyToken,getProjects);
-router.get("/get-tache-ByProjet/:projectID", verifyToken ,getTasksByProjectID);
-router.delete("/delete-project/:id", verifyToken, deleteProject);
-router.get("/get-project/:id", verifyToken ,getProject);
-router.put("/update-project/:id", verifyToken, updateProject);
-module.exports = router;
+const {
+  createProject,
+  getProjects,
+  deleteProject,
+  getProject,
+  updateProject,
+  getTasksByProjectID,
+} = require("../../controllers/CommercialCompany/gestionProjet")
+
+rm.post("/create-project", createProject)
+rm.get("/get-projects", getProjects)
+rm.get("/get-tache-ByProjet/:projectID", getTasksByProjectID)
+rm.delete("/delete-project/:id", deleteProject)
+rm.get("/get-project/:id", getProject)
+rm.put("/update-project/:id", updateProject)
+
+module.exports = rm

@@ -1,13 +1,23 @@
-const router = require('express').Router();
-const {CreateTroncs,updateTronc,deleteTronc,getAllTroncs,getOneTronc,getTroncsByDepartement } = require("../controllers/troncController");
+const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
-const verifyToken = require('../../middlewares/guardAuth');
+const {
+  CreateTroncs,
+  updateTronc,
+  deleteTronc,
+  getAllTroncs,
+  getOneTronc,
+  getTroncsByDepartement,
+  getAllTroncsPagination,
+} = require("../controllers/troncController")
+
+rm.post("/create-tronc", CreateTroncs)
+rm.get("/all-troncs/:scholarityConfigId", getAllTroncs)
+rm.get("/get-one-tronc/:troncId", getOneTronc)
+rm.get("/get-troncs-by-departement/:departementId", getTroncsByDepartement)
+rm.patch("/update-tronc/:id", updateTronc)
+rm.delete("/delete-tronc/:id", deleteTronc)
+rm.get("/all-troncs-pagination/:scholarityConfigId", paginationMiddleware, getAllTroncsPagination); // Route with pagination
 
 
-router.post("/create-tronc", verifyToken, CreateTroncs);
-router.get("/all-troncs/:scholarityConfigId", verifyToken, getAllTroncs);
-router.get("/get-one-tronc/:troncId", verifyToken, getOneTronc);
-router.get("/get-troncs-by-departement/:departementId", verifyToken, getTroncsByDepartement);
-router.patch("/update-tronc/:id", verifyToken, updateTronc);
-router.delete("/delete-tronc/:id", verifyToken, deleteTronc);
-module.exports = router;
+module.exports = rm

@@ -1,3 +1,6 @@
+const rm = new (require("../../utils/RouteManager"))()
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
+
 const {
   addSubject,
   updateSubject,
@@ -8,22 +11,21 @@ const {
   getSubjectTypesByClassAndInstructor,
   getSubjectTypesByClass,
   getSubjectsTypesByClassByRole,
-} = require("../controllers/subjectController");
-const verifyToken = require("../../middlewares/guardAuth");
-const router = require("express").Router();
+  getAllSubjectsPagination,
+} = require("../controllers/subjectController")
 
-router.post("/create-subject", verifyToken, addSubject);
-router.get("/all-subjects/:scholarityConfigId", verifyToken, getAllSubjects);
-router.get("/one-subject/:id", verifyToken, getOneSubject);
-router.patch("/update-subject/:id", verifyToken, updateSubject);
-router.delete("/delete-subject/:id", verifyToken, deleteSubject);
-router.get("/subject-types/:instructorId", verifyToken, getSubjectTypesByInstructor);
-router.get("/subject-types-by-class/:classId", verifyToken,getSubjectTypesByClass);
-router.get('/subject-types-by-class-and-instructor/:classId/:instructorId', getSubjectTypesByClassAndInstructor);
+rm.post("/create-subject", addSubject)
+rm.get("/all-subjects/:scholarityConfigId", getAllSubjects)
+rm.get("/one-subject/:id", getOneSubject)
+rm.patch("/update-subject/:id", updateSubject)
+rm.delete("/delete-subject/:id", deleteSubject)
+rm.get("/subject-types/:instructorId", getSubjectTypesByInstructor)
+rm.get("/subject-types-by-class/:classId", getSubjectTypesByClass)
+rm.get("/subject-types-by-class-and-instructor/:classId/:instructorId", getSubjectTypesByClassAndInstructor)
+rm.get("/all-subjects-pagination/:scholarityConfigId", paginationMiddleware, getAllSubjectsPagination)
 
 // Route for getting subjects by class and user role
-router.get('/subjects-types-by-class-and-role/:classId/:userId', verifyToken, getSubjectsTypesByClassByRole);
+rm.get("/subjects-types-by-class-and-role/:classId/:userId", getSubjectsTypesByClassByRole)
 
 
-
-module.exports = router;
+module.exports = rm

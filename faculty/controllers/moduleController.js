@@ -107,6 +107,33 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  async  getAllModulesPagination(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
+  
+    try {
+      const modules = await _Module.find({ scholarityConfigId })
+        .populate('sousPeriode subjects')
+        .populate({
+          path: 'parcour',
+          populate: [{ path: 'niveau' }],
+        })
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      // Get total count for pagination info
+      const totalModules = await _Module.countDocuments({ scholarityConfigId });
+  
+      res.status(200).json({
+        data: modules,
+        totalPages: Math.ceil(totalModules / limit),
+        currentPage: page,
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: 'Internal Server Error' });
+    }
+  },
 
   /**
    * Get one module by ID
