@@ -15,6 +15,7 @@ const lessonSchema = mongoose.Schema({
       },
     ],
     subjectId: { type: mongoose.Types.ObjectId, ref: "SubjectCenter" },
+    sharedSubjectId: { type: mongoose.Types.ObjectId, ref: "SharedSubject" },
     instructorId: { type: mongoose.Types.ObjectId, ref: "User" },
     classeId: { type: mongoose.Types.ObjectId, ref: "ClasseCenter" },
     meetCode: {

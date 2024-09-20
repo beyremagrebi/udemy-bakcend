@@ -35,6 +35,7 @@ const UniversityScholarityConfig = ScholarityConfig.discriminator('faculty', new
 // Center of Formation Configuration Schema and Model
 const CenterFormationConfig = ScholarityConfig.discriminator('center', new Schema({
    subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectCenter" }],
+   sharedSubjects: [{ type: mongoose.Types.ObjectId, ref: "SharedSubject" }],
    classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseCenter" }], 
    attendances : [{ type: mongoose.Types.ObjectId, ref: "AttendanceCenter" }],
    quizzes : [{ type: mongoose.Types.ObjectId, ref: "QuizCenter" }],
