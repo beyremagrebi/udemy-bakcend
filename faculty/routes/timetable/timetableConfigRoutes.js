@@ -1,0 +1,12 @@
+const RouteManager = require("../../../utils/RouteManager")
+const rm = new RouteManager()
+
+const controller = require("../../controllers/timetable/timetableConfigController")
+
+rm.get("/", controller.getAll)
+rm.post("/", controller.create)
+rm.patch("/", controller.update)
+rm.delete("/", controller.delete)
+rm.delete("/all", controller.deleteAll)
+
+module.exports = rm

@@ -26,6 +26,6 @@ schema.post("save", async (doc) => {
   })
 })
 
-const Planning = model("Planning", schema, "plannings")
+const InstructorPlanning = model("InstructorPlanning", schema, "plannings")
 
-module.exports = Planning
+module.exports = InstructorPlanning

@@ -1,5 +1,5 @@
 const BaseController = require("../baseController")
-const InstructorPlanning = require("../../models/timetable/Planning")
+const InstructorPlanning = require("../../models/timetable/InstructorPlanning")
 const { SuccessResponse, ErrorResponse } = require("../../../utils/response")
 const User = require("../../../global/models/User")
 

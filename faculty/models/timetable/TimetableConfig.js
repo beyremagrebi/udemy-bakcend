@@ -1,15 +1,19 @@
 const { Schema, model } = require("mongoose")
 const DayEnum = require("./DayEnum")
+const AvailabilityEnum = require("./AvailabilityEnum")
 
 const schema = new Schema({
   startTime: { type: String, default: "08:00" },
   endTime: { type: String, default: "17:00" },
-  days: [
-    DayEnum.MONDAY,
-    DayEnum.TUESDAY,
-    DayEnum.WEDNESDAY,
-    DayEnum.THURSDAY,
-    DayEnum.FRIDAY,
+  workingDays: [
+    {
+      day: { type: String, enum: DayEnum, required: true },
+      availability: {
+        type: String,
+        enum: [AvailabilityEnum.MORNING, AvailabilityEnum.AFTERNOON, null],
+      },
+      isOff: { type: Boolean, default: false },
+    },
   ],
   pauseList: {
     type: Array, default: [

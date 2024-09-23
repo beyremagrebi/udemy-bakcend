@@ -1,16 +1,18 @@
 const { SuccessResponse, ErrorResponse } = require("../../utils/response")
 
 class BaseController {
-  constructor(Model, populate = "", hasImage = false) {
+  constructor(Model, options) {
     this.Model = Model
-    this.populate = populate
-    this.hasImage = hasImage
+    this.options = options
+    /// OPTIONS ///
+    // populate : string - indicate tge fields to populate
+    // hasImage : boolean - indicate if the model has an image or not
   }
 
   getAll = async (req, res) => {
     const query = this.Model.find().sort({ createdAt: -1 })
 
-    if (this.populate !== "") query.populate(this.populate)
+    if (this.options.populate !== "") query.populate(this.options.populate)
 
     return res.json(new SuccessResponse(await query.exec()))
   }
@@ -18,7 +20,7 @@ class BaseController {
   getById = async (req, res) => {
     const query = this.Model.findById(req.params.id)
 
-    if (this.populate !== "") query.populate(this.populate)
+    if (this.options.populate !== "") query.populate(this.options.populate)
 
     return res.json(new SuccessResponse(await query.exec()))
   }
@@ -26,7 +28,7 @@ class BaseController {
   create = async (req, res) => {
     const model = req.body
 
-    if (this.hasImage && req.file) {
+    if (this.options.hasImage && req.file) {
       model.imageFilename = req.file.filename
     }
 
@@ -38,7 +40,7 @@ class BaseController {
 
     const existingModel = await this.Model.findById(model._id)
 
-    if (this.hasImage && req.file) {
+    if (this.options.hasImage && req.file) {
       model.imageFilename = req.file.filename
     }
 
@@ -51,7 +53,7 @@ class BaseController {
   delete = async (req, res) => {
     await this.Model.findByIdAndDelete(req.params.id).then(async result => {
       if (result) {
-        if (this.hasImage) {
+        if (this.options.hasImage) {
           if (result.imageFilename) {
             // TODO Delete photo
           }
