@@ -1,6 +1,7 @@
 const { default: mongoose } = require("mongoose");
 const DemandeEvent = require("../../models/DemandeEvent");
 const User = require("../../models/User");
+const moment = require("moment");
 
 exports.addEvent = async (req, res) => {
   try {
@@ -93,7 +94,7 @@ catch(err) {
 exports.getEventsByConnection = async (req, res) => {
   try {
 
-    const facilityId = req.params.facilityId ;
+    const facilityId = req.params.facilityId;
 
     const userId = req.params.userId;
 
@@ -118,7 +119,7 @@ exports.getEventsByConnection = async (req, res) => {
           path: "ownedFacilities",
           select: "users",
       };
-    } else if (user.role === "utilisateur" || user.role === "editor" || user.role === "student") {
+    } else if (user.role === "utilisateur" || user.role === "student") {
       populateOptions = {
           path: "facility",
           select: "users",
@@ -146,7 +147,7 @@ exports.getEventsByConnection = async (req, res) => {
 
       })
 
-    }else if(user.role === "editor" || user.role === "utilisateur" || user.role === "student"){
+    }else if(user.role === "utilisateur" || user.role === "student"){
       userIds = userConnectedInfo.facility.users;
     }
 
@@ -160,6 +161,64 @@ exports.getEventsByConnection = async (req, res) => {
     }
 
     res.status(200).json({eventsByPersonneConnecter});
+  } catch (err) {
+    res.status(500).send(err);
+  }
+
+};
+
+exports.getStudentsNameByConnection = async (req, res) => {
+  try {
+
+    const facilityId = req.params.facilityId;
+
+    if (!mongoose.Types.ObjectId.isValid(req.user._id)) {
+      return res.status(400).send({
+        message: "Id invalide",
+      });
+    }
+
+    const user = await User.findById(req.user._id).select("role");
+
+    if (!user || !user.role) {
+      return res.status(404).json({
+        message: "Utilisateur non trouvé ou rôle non défini",
+      });
+    }
+
+    let userIds = [];
+
+    if (user.role === "company-admin") {
+      const companyAdminInfo = await User.findById(req.user._id).populate({
+        path: "ownedFacilities",
+        select: "users",
+      });
+      companyAdminInfo.ownedFacilities.forEach((facility) => {
+        if (facility._id == facilityId) {
+          userIds = facility.users;
+        }
+      });
+    } else if (user.role ==="utilisateur" || user.role === "student") {
+      const adminOrStudentInfo = await User.findById(req.user._id).populate({
+        path: "facility",
+        select: "users",
+      });
+      userIds = adminOrStudentInfo.facility.users;
+    } else {
+      return res.status(403).json({
+        message: "Accès non autorisé pour ce rôle",
+      });
+    }
+
+    const namesObjectStudent = await User.find({
+      _id: { $in: userIds },
+      role: { $in: ["student"] },
+    }).select("firstName lastName -_id");
+
+    const nameStudents = namesObjectStudent.map((user) => user.firstName + " " + user.lastName);
+
+
+    res.status(200).json(nameStudents);
   } catch (err) {
     res.status(500).send(err);
   }
@@ -190,23 +249,44 @@ exports.getEventsByConnectionPagination = async (req, res) => {
         ? userConnectedInfo.ownedFacilities.find(f => f._id == facilityId).users 
         : userConnectedInfo.facility.users;
 
-    const currentDate = new Date().toISOString(); // Convert current date to ISO format (UTC)
+        const currentDate = moment(); // Current date and time
 
-    // Determine query based on event type
-    let query = { creerPar: { $in: userIds } , evaluation: "Valider"};
-    if (type === "past") {
-      query.dateDebut = { $lt: currentDate }; // Compare dates in UTC
-    } else if (type === "upcoming") {
-      query.dateDebut = { $gt: currentDate }; // Compare dates in UTC
-    }
-// Add category filter if selectedCategorie is provided
-if (selectedCategorie) {
-  query.categorie = selectedCategorie;
-}
-    const events = await DemandeEvent.find(query)
-      .sort({ dateDebut: -1 })
-      .skip((page - 1) * limit)
-      .limit(parseInt(limit));
+        console.log("Current Date:", currentDate.toISOString()); // Debugging
+    
+        let query = { creerPar: { $in: userIds }, evaluation: "Valider" };
+    
+        if (type === "past") {
+          query.$or = [
+            { 
+              dateDebut: { $lt: currentDate.format('YYYY-MM-DD') }  // Any date before today
+            },
+            { 
+              dateDebut: currentDate.format('YYYY-MM-DD'),  // Today, but check the time
+              heureDebut: { $lt: currentDate.format('HH:mm') } 
+            }
+          ];
+        } else if (type === "upcoming") {
+          query.$or = [
+            { 
+              dateDebut: { $gt: currentDate.format('YYYY-MM-DD') }  // Any date after today
+            },
+            { 
+              dateDebut: currentDate.format('YYYY-MM-DD'),  // Today, but check the time
+              heureDebut: { $gte: currentDate.format('HH:mm') }
+            }
+          ];
+        }
+    
+        if (selectedCategorie) {
+          query.categorie = selectedCategorie;
+        }
+    
+        console.log("Query:", query); // Debugging
+    
+        const events = await DemandeEvent.find(query)
+          .sort({ dateDebut: -1, heureDebut: -1 })
+          .skip((page - 1) * limit)
+          .limit(parseInt(limit));
 
 
     const totalEvents = await DemandeEvent.countDocuments(query);
