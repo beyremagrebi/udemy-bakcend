@@ -6,6 +6,8 @@ const morgan = require("morgan")
 const { routers } = require("./routers")
 const mongoose = require("mongoose")
 const app = express()
+const path = require('path');
+const fs = require('fs');
 
 // Start the cron jobs
 //cronJobs.scheduleCron()
@@ -118,6 +120,26 @@ app.use("/training-company", routers.trainingCenter.attendance)
 app.use("/training-company", routers.trainingCenter.quiz)
 app.use("/training-company", routers.trainingCenter.result)
 app.use("/training-company/timetables", routers.trainingCenter.timetable)
+
+
+// -------- download Multer 
+// Route to download file
+app.get('/download/:filename', (req, res) => {
+  const filename = req.params.filename;
+  const filepath = path.join(__dirname, 'uploads', filename);
+
+  // Check if file exists
+  if (fs.existsSync(filepath)) {
+    res.download(filepath, filename, (err) => {
+      if (err) {
+        console.log('File download failed:', err);
+        return res.status(500).send('error')
+      }
+    });
+  } else {
+    res.status(404).send('File not found');
+  }
+});
 
 const PORT = process.env.PORT
 
