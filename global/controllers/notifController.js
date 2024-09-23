@@ -154,28 +154,30 @@ const fcmTokens = users
 
 exports.pushNotificationToOneUser = async (req, res) => {
   try {
-    const admin = getAdmin();
+    const admin = await getAdmin();
     const data = req.body;
-    const {channelId, fcmToken } = req.query;
+    const {channelId, fcmToken  } = req.query;
 
     if (!fcmToken || typeof fcmToken !== 'string' || fcmToken.trim().length === 0) {
-      return res.status(400).send({
-        message: "Invalid or missing FCM token"
+      return res.status(200).send({
+        message: "The user appears to be offline and cannot receive notifications at this time."
       });
     }
+    
 
     const message = {
-      notification: {
+      data:{
         title: data.title,
         body: data.body,
-      },
-      android:{
-        notification: {
-         channelId:channelId
-        },
+        channelId:channelId,
+        chatId:data.chatId
+
       },
       token: fcmToken,
-    };
+    }; 
+
+    
+    
 
     try {
       const response = await admin.messaging().send(message);
