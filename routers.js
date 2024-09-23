@@ -1,5 +1,5 @@
-///---------------- GLOBAL ROUTES ----------------///
 exports.routers = {
+  ///---------------- GLOBAL ROUTES ----------------///
   debug: require("./global/routes/debugRoutes").getRouter(),
   enterprise: require("./global/routes/enterpriseRoutes.js").getRouter(),
   auth: require("./global/routes/authRoutes.js").getRouter(),
