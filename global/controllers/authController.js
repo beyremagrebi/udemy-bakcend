@@ -82,7 +82,7 @@ const login = async (req, res) => {
       return res.status(400).json({ message: "Utilisateur déjà connecté" })
     }  
 
-
+    
  
   if (
     process.env.ENABLE_UNIQUE_SESSION === "true" &&
@@ -250,7 +250,7 @@ const login = async (req, res) => {
     });
     existingUser._doc.licenceInfo = licenceInfo;
   }
-
+  delete existingUser.barcode;
   const { accessToken, refreshToken } = await generateTokens(existingUser);
 
 

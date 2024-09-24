@@ -7,8 +7,8 @@ const Invoice = require('./Invoice');
 
 class Facture extends Invoice {
 
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type  }) {
-    super({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type  });
+  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type,facilityId  }) {
+    super({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type,facilityId  });
     this.doc = new PDFDocument({ margins: { top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true });
   }
 
@@ -35,6 +35,7 @@ class Facture extends Invoice {
       tds : this.tds ,
       stampDuty : this.stampDuty,
       quantite_type: this.quantite_type 
+      
         
     });
     // Validate purshes details

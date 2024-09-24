@@ -94,7 +94,7 @@ const getDevisByFacilityId = async (req, res) => {
     } else if (etat === 'Refusés') {
       query['etat'] = 'Refusé'; // Field name for refused status
     } else if (etat === 'Tous') {
-      query['etat'] = { $in: ['Signé', 'Refusé'] }; // Fetch both signed and refused
+      query['etat'] = { $in: ['Signé', 'Refusé',""] }; // Fetch both signed and refused
     }
 
     // Pagination logic

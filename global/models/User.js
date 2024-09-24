@@ -120,7 +120,7 @@ const userSchema = new Schema(
     rule:{type:mongoose.Types.ObjectId, ref:"Rule"},
     barcode: { type: String }, // Field for storing Base64 encoded barcode
     uniqueNumber: { type: Number, unique: true },
-
+    
   },
   { timestamps: true }
 );
