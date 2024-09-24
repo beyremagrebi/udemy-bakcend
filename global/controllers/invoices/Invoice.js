@@ -28,6 +28,7 @@ class Invoice {
     this.allowedTVAs = new Set(allowedTVAs);
     this.etat = etat;
  
+ 
   }
   validatePurshesCalc() {
     let isValid = true;

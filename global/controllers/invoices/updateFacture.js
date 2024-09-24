@@ -12,6 +12,8 @@ const updateFacture = async (req, res) => {
   const isInscription = (req.query.type === 'insc') || (req.query.type === 'pre-insc');
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
+  // const facilityId = req.user.facilityId
+  console.log("req?user",req.user)
 
   console.log(req.query.type, ": req.query.type")
 
@@ -38,6 +40,7 @@ const updateFacture = async (req, res) => {
       await invoicesConfig.save();
     }
     const factureModel = await ModelInvoice.findById(id);
+    console.log("factureModel",factureModel)
     if (!factureModel) {
       return res.status(404).json({ message: 'Facture not found' });
     }
@@ -61,34 +64,36 @@ const updateFacture = async (req, res) => {
 
     // Create a new Facture instance
     const facture = new Facture({
-      numeration:factureModel.numeration , 
-      etat:factureModel.etat , 
-      purshes:req.body.purshes , 
-      theme:factureModel.theme,
-      currency:factureModel.currency,
+      numeration: factureModel.numeration,
+      etat: factureModel.etat,
+      purshes: req.body.purshes,
+      theme: factureModel.theme,
+      currency: factureModel.currency,
       createdAt: factureModel.createdAt,
-      transmitter:factureModel.transmitter,
-      recipient:factureModel.recipient,
-      introTxt:factureModel.introTxt,
-      image:image,
-      showNoneTvaMsg:factureModel.showNoneTvaMsg,
-      generalDiscount:factureModel.generalDiscount,
-      rib:factureModel.rib,
-      conditions:factureModel.conditions,
-      total:factureModel.total,
-      footerTxt:factureModel.footerTxt,
-      noneTvaTxt:noneTvaTxt,
-      notes:factureModel.notes,
-      allowedTVAs:allowedTVAs,
-      tds:factureModel.tds,
+      transmitter: factureModel.transmitter,
+      recipient: factureModel.recipient,
+      introTxt: factureModel.introTxt,
+      image: image,
+      showNoneTvaMsg: factureModel.showNoneTvaMsg,
+      generalDiscount: factureModel.generalDiscount,
+      rib: factureModel.rib,
+      conditions: factureModel.conditions,
+      total: factureModel.total,
+      footerTxt: factureModel.footerTxt,
+      noneTvaTxt: noneTvaTxt,
+      notes: factureModel.notes,
+      allowedTVAs: allowedTVAs,
+      tds: factureModel.tds,
       stampDuty: factureModel.stampDuty,
-      quantite_type: factureModel.quantite_type
+      quantite_type: factureModel.quantite_type,
+      facilityId : factureModel.facilityId
     });
-
+    let facilityId = factureModel.facilityId
+    
     // Ensure the generatePDF method exists
-    if (typeof facture.generatePDF !== 'function') {
-      throw new Error('generatePDF method is not defined on Facture instance');
-    }
+    // if (typeof facture.generatePDF !== 'function') {
+    //   throw new Error('generatePDF method is not defined on Facture instance');
+    // }
 
     // Validate facture ID
     if (!mongoose.isValidObjectId(id)) {
@@ -118,10 +123,11 @@ const updateFacture = async (req, res) => {
       `${factureModel.numeration}.pdf`
     );
     console.log("new pdf file path ,",newPdfFilePath) ;
+   
     await facture.generatePDF(newPdfFilePath, { isInsc: req.query.type === 'inscription', type: req.query.type === "inscription" ? "insc" : "facture" });
-   await factureModel.deleteOne() ;  
-
-   const result = await facture.saveInDB(enterpriseId, req.user._id, {isInsc: req.query.type === "inscription", type: req.query.type === "inscription" ? "insc" : "facture"});
+    await factureModel.deleteOne() ; 
+    console.log("facility", facilityId)
+   const result = await facture.saveInDB(enterpriseId,facilityId, req.user._id, {isInsc: req.query.type === "inscription", type: req.query.type === "inscription" ? "insc" : "facture"});
    if (isInscription) invoicesConfig.numbering.inscriptionCounter += 1;
    else invoicesConfig.numbering.factureCounter += 1;
 
