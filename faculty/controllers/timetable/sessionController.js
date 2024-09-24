@@ -1,5 +1,5 @@
 const Session = require("../../models/timetable/Session")
-const TimetableHelper = require("../../utils/timetableHelper")
+const TimetableHelper = require("../../helpers/TimetableHelper")
 
 exports.getAll = function(req, res) {
   Session.find({})

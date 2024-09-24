@@ -14,5 +14,4 @@ rm.delete("/delete-lesson/:id", controller.deleteLesson)
 rm.delete("/delete-files-from-lesson/:id", controller.deleteFilesOfLesson)
 rm.put('/update-study-material', controller.updateStudyMaterial)
 
-
 module.exports = rm
