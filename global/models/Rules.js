@@ -21,13 +21,11 @@ const createPermissionSchema = (permissions) => {
 const ruleSchema = new mongoose.Schema({
   user: { type: mongoose.Types.ObjectId, ref: "User" },
   gestionProjet: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
-  finance: createPermissionSchema(['read']),
   gestionCharge: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   devis: createPermissionSchema(['read', 'create']),
   facture: createPermissionSchema(['read', 'create', 'update']),
   inscription: createPermissionSchema(['read', 'create', 'update', 'delete']),
   parametre: createPermissionSchema(['read']),
-  utilisateur: createPermissionSchema(['read']),
   collaborateur: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   instructor: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   responsable: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
