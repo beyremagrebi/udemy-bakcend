@@ -56,7 +56,7 @@ const checkUserForTheFacilities = async (req, res) => {
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res) => {
   const { email, password, sessionId, facilityId } = req.body;
-  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }).populate("rule");
+  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }, { barcode: false }).populate("rule")
   const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
 
 
@@ -250,7 +250,6 @@ const login = async (req, res) => {
     });
     existingUser._doc.licenceInfo = licenceInfo;
   }
-  delete existingUser.barcode;
   const { accessToken, refreshToken } = await generateTokens(existingUser);
 
 
