@@ -80,6 +80,7 @@ exports.routers = {
     quiz: require("./training-center/routes/quizRoutes.js").getRouter(),
     result: require("./training-center/routes/resultRoutes.js").getRouter(),
     timetable: require("./training-center/routes/timetable/timetableRoutes.js").getRouter(),
+    session: require("./training-center/routes/timetable/sessionRoutes.js").getRouter(),
   },
 }
 

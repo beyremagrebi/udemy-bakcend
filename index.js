@@ -120,6 +120,7 @@ app.use("/training-company", routers.trainingCenter.attendance)
 app.use("/training-company", routers.trainingCenter.quiz)
 app.use("/training-company", routers.trainingCenter.result)
 app.use("/training-company/timetables", routers.trainingCenter.timetable)
+app.use("/training-company/sessions", routers.trainingCenter.session)
 
 
 // -------- download Multer 

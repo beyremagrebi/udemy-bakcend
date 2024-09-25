@@ -132,6 +132,7 @@ const eventSchema = new mongoose.Schema(
         ref: "User",
       },
     ],
+    facilityId : { type: mongoose.Types.ObjectId, ref: 'Facility' }
   },
   { timestamps: true }
 );

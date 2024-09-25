@@ -116,8 +116,10 @@ module.exports = async (req, res) => {
 
             const facilityResult = await newFacility.save();
             const sourceFilePath = files["facility.logo"]?.[index]?.path;
-            const destinationFilePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", facilityResult.logoUrl);
-            fs.copyFileSync(sourceFilePath, destinationFilePath);
+            if (facilityResult.logoUrl) {
+              const destinationFilePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterprise._id}`, "images", facilityResult.logoUrl);
+              fs.copyFileSync(sourceFilePath, destinationFilePath);
+            }
             facilities.push(facilityResult);
             if (facilityResult.type === "faculty") {
               const scholarityConfig = new ScholarityConfigModels.UniversityScholarityConfig({

@@ -1,17 +1,15 @@
 const { Schema, model } = require("mongoose")
-const DayEnum = require("./DayEnum")
-const AvailabilityEnum = require("./AvailabilityEnum")
+const DayEnum = require("../../../enums/DayEnum")
 
 const schema = new Schema({
-  startTime: { type: String, default: "08:00" },
-  endTime: { type: String, default: "17:00" },
+  name: { type: String, required: true },
+  startTime: { type: String, required: true },
+  endTime: { type: String, required: true },
   workingDays: [
     {
       day: { type: String, enum: DayEnum, required: true },
-      availability: {
-        type: String,
-        enum: [AvailabilityEnum.MORNING, AvailabilityEnum.AFTERNOON, null],
-      },
+      startTime: { type: String },
+      endTime: { type: String },
       isOff: { type: Boolean, default: false },
     },
   ],
@@ -26,6 +24,6 @@ const schema = new Schema({
   sessionDurationInMin: { type: Number, default: 60 },
 })
 
-const TimetableConfig = model("TimetableConfig", schema)
+const TimetableConfig = model("TimetableConfigFaculty", schema, "f-timetable-configs")
 
 module.exports = TimetableConfig

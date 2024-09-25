@@ -1,4 +1,4 @@
-const BaseController = require("./baseController");
+const BaseController = require("../../utils/baseController");
 const SubjectType = require("../models/SubjectType")
 
 class SubjectTypeController extends BaseController {

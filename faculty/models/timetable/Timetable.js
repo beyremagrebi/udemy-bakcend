@@ -2,14 +2,14 @@ const { Schema, model, Types } = require("mongoose")
 
 const schema = new Schema({
   // References
-  timetableConfig: { type: Types.ObjectId, ref: "TimetableConfig" },
+  config: { type: Types.ObjectId, ref: "TimetableConfigFaculty" },
   class: { type: Types.ObjectId, ref: "ClasseFaculty" },
-  sessions: [{ type: Types.ObjectId, ref: "Session" }],
+  sessions: [{ type: Types.ObjectId, ref: "SessionFaculty" }],
 })
 
 schema.pre("deleteOne", { document: true, query: false }, async function(next) {
   try {
-    const sessionModel = model("Session")
+    const sessionModel = model("SessionFaculty")
     await sessionModel.deleteMany({ _id: { $in: this.sessions.map(id => new Types.ObjectId(id)) } })
     next()
   } catch (error) {
@@ -20,7 +20,7 @@ schema.pre("deleteOne", { document: true, query: false }, async function(next) {
 
 schema.pre("deleteMany", { document: false, query: true }, async function(next) {
   try {
-    const sessionModel = model("Session")
+    const sessionModel = model("SessionFaculty")
     const timetable = await this.model.find(this.getFilter())
     await sessionModel.deleteMany({ _id: { $in: timetable.map(({ sessions }) => sessions).flat().map(id => new Types.ObjectId(id)) } })
     next()
@@ -30,6 +30,6 @@ schema.pre("deleteMany", { document: false, query: true }, async function(next) 
   }
 })
 
-const Timetable = model("Timetable", schema)
+const Timetable = model("TimetableFaculty", schema, "f-timetables")
 
 module.exports = Timetable
