@@ -1,12 +1,11 @@
-const timetableHelper = require("../../utils/timetableHelper")
-
 const Timetable = require("../../models/timetable/Timetable")
 const Session = require("../../models/timetable/Session")
 const Classe = require("../../models/Classe")
 const Salle = require("../../models/Salle")
 const TimetableConfig = require("../../models/timetable/TimetableConfig")
 
-const DayEnum = require("../../models/timetable/DayEnum")
+const { ErrorResponse } = require("../../../utils/response")
+const TimetableGenerator = require("../../helpers/TimetableGenerator")
 
 exports.getAll = function(req, res) {
   Timetable.find({}).populate("class")
@@ -72,11 +71,16 @@ exports.deleteAll = function(req, res) {
 
 exports.affectSessionsAutomatically = async function(req, res) {
   try {
+    const { timetableConfigId } = req.body
+
+    const timetableConfig = await TimetableConfig.findById(timetableConfigId)
+
+    if (!timetableConfig) return res.status(400).json(new ErrorResponse("Timetable config not found"))
+
     // TODO REMOVE
     await Timetable.deleteMany({})
     // TODO REMOVE
     await Session.deleteMany({})
-
 
     let classList = await Classe.find({})
 
@@ -84,24 +88,7 @@ exports.affectSessionsAutomatically = async function(req, res) {
 
     for (const classModel of classList) {
       const timetable = new Timetable({
-        timetableConfig: new TimetableConfig({
-          startTime: "08:00",
-          endTime: "17:00",
-          days: [
-            DayEnum.MONDAY,
-            DayEnum.TUESDAY,
-            DayEnum.WEDNESDAY,
-            DayEnum.THURSDAY,
-            DayEnum.FRIDAY,
-          ],
-          pauseList: [
-            { start: "10:00", end: "10:05" },
-            { start: "11:35", end: "12:15" },
-            { start: "13:45", end: "13:50" },
-            { start: "15:20", end: "15:25" },
-          ],
-          sessionDurationInMin: 90,
-        }),
+        config: timetableConfig,
         class: classModel,
         sessions: [],
       })
@@ -111,7 +98,7 @@ exports.affectSessionsAutomatically = async function(req, res) {
 
     await Timetable.insertMany(timetableArray, {})
 
-    let result = timetableHelper.generateSessions(
+    let timetableGenerator = new TimetableGenerator(
       await Timetable.find({}).populate({
         path: "class",
         populate: {
@@ -129,7 +116,10 @@ exports.affectSessionsAutomatically = async function(req, res) {
         },
       }),
       await Salle.find({}),
+      timetableConfig,
     )
+
+    let result = timetableGenerator.generateSessions()
 
     if (result.success) {
       result.message = "Timetables created successfully"

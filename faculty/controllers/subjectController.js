@@ -20,7 +20,7 @@ module.exports = {
    * @author Jamel Bouassida
    */
   async getByClass(req, res) {
-    return res.json(await Subject.find({ classe: req.params.classe }))
+    return res.json(await Subject.find({ classe: req.params.classe }).populate('types'))
   },
 
   /**

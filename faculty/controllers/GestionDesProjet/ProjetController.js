@@ -191,27 +191,40 @@ exports.deleteProject = async (req, res)=>{
 }
 
 exports.getProjects = async (req, res) => {
-    try {
-      const { scholarityConfigId } = req.params;
-  
-      if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
-        return res.status(400).send({ message: "Invalid scholarityConfigId" });
-      }
-  
-      const projects = await Projet.find({ scholarityConfigId : scholarityConfigId});
-  
-      if (!projects) {
-        return res.status(404).send({
-          message: "Projects not found",
-        });
-      }
-      res.status(200).send(projects);
-    } catch(err) {
-      res.status(500).send({
-        message: err.message
+  try {
+    const { scholarityConfigId } = req.params;
+    const { email } = req.user; // Extracting user email from req.user
+
+    // Validate scholarityConfigId
+    if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
+      return res.status(400).send({ message: "Invalid scholarityConfigId" });
+    }
+
+    // Query to find projects that match the scholarityConfigId and the user's email
+    const projects = await Projet.find({
+      scholarityConfigId: scholarityConfigId,
+      $or: [
+        { responsable: email },
+        { collaborateursEmail: email }
+      ]
+    });
+
+    // Check if projects were found
+    if (!projects || projects.length === 0) {
+      return res.status(404).send({
+        message: "No projects found for this user in the specified facility",
       });
     }
+
+    // Return the found projects
+    res.status(200).send(projects);
+  } catch (err) {
+    res.status(500).send({
+      message: err.message
+    });
   }
+};
+
   exports.getProjectsPagination = async (req, res) => {
     try {
       const { scholarityConfigId } = req.params;
@@ -244,6 +257,7 @@ exports.getProjects = async (req, res) => {
   }
 exports.getProject = async (req, res)=>{
   try{
+    const {user} = req.user ; 
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).send({
         message: "Id invalide",
