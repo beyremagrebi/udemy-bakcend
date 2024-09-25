@@ -31,6 +31,7 @@ const ruleSchema = new mongoose.Schema({
   responsableB2B: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   responsableB2C: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   students: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
+  demande:createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   events: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   plansDeEtude: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   subjects: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
