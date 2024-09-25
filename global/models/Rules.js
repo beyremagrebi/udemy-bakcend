@@ -33,7 +33,9 @@ const ruleSchema = new mongoose.Schema({
   students: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   events: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   plansDeEtude: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
+  subjects: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   classe: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
+  classeDetails: createPermissionSchema(['read']),
 });
 
 const Rules = mongoose.model("Rule", ruleSchema, "rules", { strict: false });
