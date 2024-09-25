@@ -250,8 +250,6 @@ exports.getEventsByConnectionPagination = async (req, res) => {
         : userConnectedInfo.facility.users;
 
         const currentDate = moment(); // Current date and time
-
-        console.log("Current Date:", currentDate.toISOString()); // Debugging
     
         let query = { creerPar: { $in: userIds }, evaluation: "Valider" };
     
@@ -280,8 +278,6 @@ exports.getEventsByConnectionPagination = async (req, res) => {
         if (selectedCategorie) {
           query.categorie = selectedCategorie;
         }
-    
-        console.log("Query:", query); // Debugging
     
         const events = await DemandeEvent.find(query)
           .sort({ dateDebut: -1, heureDebut: -1 })
