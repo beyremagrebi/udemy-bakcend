@@ -357,6 +357,8 @@ module.exports = {
       const classe = await Classe.findById(classId)
         .populate('subjects_instructors.subject')
         .populate('subjects_instructors.instructor');
+
+        console.log(classe)
       if (!classe) {
         return res.status(404).json({ message: 'Classe non trouvée' });
       }

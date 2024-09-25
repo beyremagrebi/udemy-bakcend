@@ -39,8 +39,8 @@ exports.getLessonsBySubjectType = async (req, res) => {
     }
 
     // Retrieve all SubjectType documents matching the provided type
-    const subjectTypes = await SubjectType.find({ type: subjectType });
-  
+    const subjectTypes = await SubjectType.find({ subject: subjectType });
+
 
     // Extract SubjectType IDs
     const subjectTypeIds = subjectTypes.map(subjectTypeDoc => subjectTypeDoc._id);
@@ -186,7 +186,12 @@ exports.createLesson = async (req, res) => {
   }
 };
 
-
+class CustomError extends Error {
+  constructor(message, statusCode) {
+    super(message)
+    this.statusCode = statusCode
+  }
+}
 
 exports.updateLesson = async (req, res) => {
   const { id } = req.params
@@ -366,5 +371,44 @@ exports.lockUnlockLesson = async (req, res) => {
   } catch (error) {
     // Respond with a 500 status code and an appropriate error message
     res.status(500).json({ message: "Internal Server Error" })
+  }
+}
+
+
+exports.getBySubject = async (req, res) => {
+  try {
+    const { subjectId } = req.params;
+
+    // Find lessons by subjectId
+    const lessons = await Lesson.find({ subjectId });
+
+    return res.status(200).json(lessons);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Server error' });
+  }
+};
+
+exports.getOneLessonFaculty =async (req,res)=>{
+  try{
+    const {id} = req.params;
+
+    const lesson =await Lesson.findById(id)      
+    .populate({
+      path: "SubjectTypeId",
+      model: "SubjectType",
+    })
+    .populate({
+      path: "instructorId",
+      model: "User",
+    })
+    .populate({
+      path: "classeId",
+      model: "ClasseFaculty",
+    })
+    res.status(200).send(lesson);
+  }
+  catch(err){
+    res.status(500).send('internal server error')
   }
 }

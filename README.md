@@ -11,9 +11,7 @@ The Node.js Backend of Studiffy Project.
 ## Rules :
 - Every API should have a Postman Collection.
 - Every API should have an author and usage description.
-- Any push with changes in the schema should have a migration file (MongoDB Shell request).
+- Any push with changes in the schema should have a migration file (MongoDB Shell Script).
 
 ## API Documentation :
-- [Global Apis](https://documenter.getpostman.com/view)
-- [Faculty](https://documenter.getpostman.com/view)
-- [Training-Center](https://documenter.getpostman.com/view)
+- [Insomnia Apis Link](https://app.insomnia.rest/app/dashboard/organizations/org_a7fda531-bb51-4748-95c7-cf9b9871d295)
