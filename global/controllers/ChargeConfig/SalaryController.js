@@ -90,7 +90,12 @@ exports.updateSalary = async (req,res) => {
         const updateObject = { $set: {}, $unset: {} };
 
         // Add fields to $set if they exist in the data
-        if (data.name !== undefined) updateObject.$set.name = data.name;
+        if (data.name !== undefined){
+            // Initialize name as an empty object if it doesn't exist
+            updateObject.$set.name = updateObject.$set.name || {};
+          updateObject.$set.name._id = mongoose.Types.ObjectId(data.name?._id);
+          updateObject.$set.name.fullName = data.name?.fullName;
+        } 
         if (data.type !== undefined) updateObject.$set.type = data.type;
         if (data.hireDate !== undefined) updateObject.$set.hireDate = data.hireDate;
         if (data.fraisAbsence !== undefined) updateObject.$set.fraisAbsence = data.fraisAbsence;
