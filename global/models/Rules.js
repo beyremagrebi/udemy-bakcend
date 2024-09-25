@@ -22,7 +22,7 @@ const ruleSchema = new mongoose.Schema({
   user: { type: mongoose.Types.ObjectId, ref: "User" },
   gestionProjet: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   gestionCharge: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
-  devis: createPermissionSchema(['read', 'create']),
+  devis: createPermissionSchema(['read', 'create','update']),
   facture: createPermissionSchema(['read', 'create', 'update']),
   inscription: createPermissionSchema(['read', 'create', 'update', 'delete']),
   parametre: createPermissionSchema(['read']),
@@ -36,6 +36,8 @@ const ruleSchema = new mongoose.Schema({
   subjects: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   classe: createPermissionSchema(['read', 'create', 'update', 'delete', 'import', 'export']),
   classeDetails: createPermissionSchema(['read']),
+  planification: createPermissionSchema(['read', 'create', 'update', 'delete', 'export']),
+  releveDeNote: createPermissionSchema(['read', 'create', 'update', 'delete', 'export']),
 });
 
 const Rules = mongoose.model("Rule", ruleSchema, "rules", { strict: false });
