@@ -401,7 +401,6 @@ exports.addOneUser = async (req, res) => {
 
     // Check for valid enterprise ID
     const facility = await Facility.findById(facilityId).populate("users");
-    console.log("facility", facility)
     if (!facility) return res.status(404).json({ message: "Facility not found" })
     for (const use of facility.users) {
       if (use.email.toLowerCase() === email.toLowerCase()) {
