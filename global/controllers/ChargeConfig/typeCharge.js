@@ -1,4 +1,5 @@
 const ChargeType = require("../../models/ChargeType");
+const Expense = require ("../../models/expense")
 const mongoose = require("mongoose");
 exports.createChargeType = async (req, res) => {
   try {
@@ -98,6 +99,29 @@ exports.getAllChargeTypes = async (req, res) => {
       res.status(500).json({ message: "Failed to update charge configuration", error: error.message });
     }
   };
+
+  exports.getChargeTypeExistOrNot = async (req, res) => {
+    const { chargeTypeId } = req.params;
+  
+    try {
+      if (!mongoose.Types.ObjectId.isValid(chargeTypeId)) {
+        return res.status(400).send({ message: "Invalid ChargeType ID" });
+      }
+  
+      const getExpensesTypeCharge = await Expense.find({ chargeType: chargeTypeId }).select('chargeType -_id');
+
+      if (getExpensesTypeCharge?.length === 0) {
+        res.status(200).json({ result: true});
+      }else{
+        res.status(200).json({ result: false});
+      }
+  
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to delete charge configuration", error: error.message });
+    }
+  };
+
   exports.deleteChargeType = async (req, res) => {
     const { chargeTypeId } = req.params;
   
