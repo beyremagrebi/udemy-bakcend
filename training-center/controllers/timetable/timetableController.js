@@ -14,7 +14,7 @@ class TimetableController extends BaseController {
   }
 
   getByClass = async (req, res) => {
-    const query = this.Model.findById({ class: req.query.class })
+    const query = this.Model.find({ class: req.query.class })
 
     if (this.options.populate !== "") query.populate(this.options.populate)
 
