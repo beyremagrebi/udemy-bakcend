@@ -7,6 +7,7 @@ class TimetableGenerator {
   pauseList
   workingDays
   sessionDurationInMin
+  timePlanning
 
   // ATTRIBUTES
   consoleDebug = true
@@ -23,12 +24,13 @@ class TimetableGenerator {
     sessionIsSuccessive: 0,
   }
 
-  constructor(timetables, rooms, timetableConfig) {
+  constructor(timetables, rooms, timetableConfig, timePlanning) {
     this.timetables = timetables
     this.rooms = rooms
     this.pauseList = timetableConfig.pauseList
     this.workingDays = timetableConfig.workingDays
     this.sessionDurationInMin = timetableConfig.sessionDurationInMin
+    this.timePlanning = timePlanning
   }
 
   generateSessions() {
@@ -48,8 +50,8 @@ class TimetableGenerator {
           instructor: teaching.instructor,
           subjectType: teaching.subjectType,
           subject: teaching.subjectType.subject,
-          availableTime: teaching.instructor.planning != null ?
-            teaching.instructor.planning.workingTime :
+          workingDays: teaching.instructor.planning != null ?
+            teaching.instructor.planning.workingDays :
             null,
           didAssignSubjectPerDay: false,
           hasSuccessiveSessions: teaching.subjectType.hasSuccessiveSessions,
@@ -62,13 +64,13 @@ class TimetableGenerator {
       // Shuffle the remaining sessions
       this.remainingSessions[remainingSession].sort(() => Math.random() - 0.5)
 
-      // Put the sessions with start workingTime defined first
+      // Put the sessions with start workingDays defined first
       this.remainingSessions[remainingSession].sort((a, b) => {
-        if (a.availableTime && b.availableTime) {
-          if (a.availableTime.start && !b.availableTime.start) {
+        if (a.workingDays && b.workingDays) {
+          if (a.workingDays.start && !b.workingDays.start) {
             return -1
           }
-          if (!a.availableTime.start && b.availableTime.start) {
+          if (!a.workingDays.start && b.workingDays.start) {
             return 1
           }
         }
@@ -285,16 +287,19 @@ class TimetableGenerator {
     }
 
     // Check if the instructor is available
-    if (sessionToAssign.availableTime) {
+    if (sessionToAssign.workingDays) {
       let dayIsAvailable = false
       let timeIsAvailable = false
 
-      for (let workingTime of sessionToAssign.availableTime) {
-        if (workingTime.day === day && !workingTime.isOff) {
+      for (let workingDay of sessionToAssign.workingDays) {
+        if (workingDay.day === day && (workingDay.morning || workingDay.afternoon)) {
           dayIsAvailable = true
 
-          if (workingTime.start && workingTime.end) {
-            if (startTime >= workingTime.start && endTime <= workingTime.end) {
+          const workingStartTime = workingDay.morning ? this.timePlanning.morning?.startTime : this.timePlanning.afternoon?.startTime
+          const workingEndTime = workingDay.afternoon ? this.timePlanning.afternoon?.endTime : this.timePlanning.morning?.endTime
+
+          if (workingStartTime && workingEndTime) {
+            if (startTime >= workingStartTime && endTime <= workingEndTime) {
               timeIsAvailable = true
               break
             }
@@ -386,10 +391,16 @@ class TimetableGenerator {
   calculateDayTimeSlots(workingDay) {
     let times = []
 
-    if (workingDay.startTime == null || workingDay.endTime == null) return times
+    if (!workingDay.morning && !workingDay.afternoon) {
+      return times // If both morning and afternoon are undefined/null, return times
+    }
 
-    let startTime = this.parseTime(workingDay.startTime)
-    const endTime = this.parseTime(workingDay.endTime)
+    const workingStartTime = workingDay.morning ? this.timePlanning.morning?.startTime : this.timePlanning.afternoon?.startTime
+    const workingEndTime = workingDay.afternoon ? this.timePlanning.afternoon?.endTime : this.timePlanning.morning?.endTime
+
+    // Ensure valid times are parsed
+    let startTime = this.parseTime(workingStartTime)
+    const endTime = this.parseTime(workingEndTime)
 
     while (startTime + this.sessionDurationInMin <= endTime) {
       let sessionEndTime = startTime + this.sessionDurationInMin

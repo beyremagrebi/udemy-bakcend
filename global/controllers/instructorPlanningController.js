@@ -1,9 +1,9 @@
-const BaseController = require("../../../utils/baseController")
-const InstructorPlanning = require("../../../global/models/InstructorPlanning")
-const { SuccessResponse, ErrorResponse } = require("../../../utils/response")
-const User = require("../../../global/models/User")
+const BaseController = require("../../utils/baseController")
+const InstructorPlanning = require("../models/InstructorPlanning")
+const { SuccessResponse, ErrorResponse } = require("../../utils/response")
+const User = require("../models/User")
 
-class PlanningController extends BaseController {
+class InstructorPlanningController extends BaseController {
   constructor() {
     super(InstructorPlanning, "")
   }
@@ -24,7 +24,7 @@ class PlanningController extends BaseController {
     })
 
     if (existing) {
-      existing.workingTime = body.workingTime
+      existing.workingDays = body.workingDays
       existing.sessionsPerWeek = body.sessionsPerWeek
 
       return res.json(
@@ -54,4 +54,4 @@ class PlanningController extends BaseController {
   }
 }
 
-module.exports = new PlanningController()
+module.exports = new InstructorPlanningController()
