@@ -83,7 +83,8 @@ const schema = new Schema({
   },
   conditions: {
     paymentTerm: { type: String },
-    modalityPayment: { type: String, default: "sans facilité", enum: ["sans facilité", "avec facilité"] },
+    modalityPayment:{type:String , default :"sans facilité",enum: ["sans facilité", "avec facilité"],},
+
     lateInterest: { type: String },
     closingTxt: { type: String },
   },
