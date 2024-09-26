@@ -1097,10 +1097,11 @@ exports.createUsersFromExcel = async (req, res) => {
           comment,
           country,
           city,
-          parcour: parcourId && parcourId
+          parcour: parcourId && parcourId,
         };
 
         const savedUser = await User.create(newUser);
+
 
         // Update facility with the new user's ID if the role is not "commercial"
         if (savedUser.role !== "commercial") {
@@ -1116,7 +1117,9 @@ exports.createUsersFromExcel = async (req, res) => {
           licence.remainingUser -= 1;
           await licence.save();
         }
-
+        if (parcourId) {
+          await Parcours.findByIdAndUpdate({ _id: parcourId }, { $push: { users: savedUser._id } }, { new: true });
+        }
         cacheUpdate("ADD", [{ key: savedUser.email.toLowerCase() }]);
         await createChangePasswordLink(savedUser._id);
 
@@ -1126,7 +1129,6 @@ exports.createUsersFromExcel = async (req, res) => {
         return res.status(500).json({ message: 'Erreur interne du serveur' });
       }
     }
-
     res.status(200).json({ message: 'Utilisateurs créés avec succès', createdUsers });
   } catch (error) {
     console.error(error);
