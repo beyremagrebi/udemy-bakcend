@@ -257,11 +257,19 @@ class Facture extends Invoice {
     this.doc.fontSize(10).fillColor('#757575').text('Société :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.name || '-');
     if (this.transmitter.contact) {
         this.doc.fillColor('#757575').text('Votre contact :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.contact || '-');
-    }
+    } 
+    
     this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.address || '-');
     this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.country || '-');
-    this.doc.fillColor('#757575').text('Adresse email :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.email || '-');
-}
+    if (this.transmitter.email.length > 30) {
+      this.doc.fillColor('#757575').text('Adresse email :',{ lineBreak: true } )
+             .fillColor('#424242').text(this.transmitter.email, { lineBreak: true });
+             
+  } else {
+      this.doc.fillColor('#757575').text('Adresse email :', { continued: true, lineGap: 2 })
+             .fillColor('#424242').text(this.transmitter.email || '-');
+  }
+  }
 
 addRecipientDetails() {
     this.doc.moveDown();
@@ -421,7 +429,7 @@ addTotalCalculations(isInsc, type) {
 
     this.doc.text((ribExisting ? `BIC: ${this.rib.bic}` : ''), 297.64);
     // this.doc.text((this.conditions.paymentMethod ? `Mode de règlement:  ${this.conditions.paymentMethod}` : ''), 25, undefined, { lineBreak: false, width: 265 });
-    this.doc.text(`Modalité de paiement:  ${this.conditions.modalityPayments}`, 25, undefined, { lineBreak: false, width: 265 });
+    this.doc.text(`Modalité de paiement:  ${this.conditions.modalityPayment}`, 25, undefined, { lineBreak: false, width: 265 });
     this.doc.text((ribExisting ? `Titulaire: ${this.rib.titulaire}` : ''), 297.64);
 
   }

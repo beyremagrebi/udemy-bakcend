@@ -67,8 +67,14 @@ class Devis extends Invoice {
     }
     this.doc.fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.address || '-');
     this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.country || '-');
-    this.doc.fillColor('#757575').text('Adresse email :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.email || '-');
-
+    if (this.transmitter.email.length > 30) {
+      this.doc.fillColor('#757575').text('Adresse email :',{ lineBreak: true } )
+             .fillColor('#424242').text(this.transmitter.email, { lineBreak: true });
+             
+  } else {
+      this.doc.fillColor('#757575').text('Adresse email :', { continued: true, lineGap: 2 })
+             .fillColor('#424242').text(this.transmitter.email || '-');
+  }
 
     this.doc.moveDown();
     this.doc.fillColor(this.theme.color).fontSize(14).text('Destinataire', 297.64, 105);
