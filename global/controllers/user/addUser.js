@@ -977,6 +977,8 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
 exports.createUsersFromExcel = async (req, res) => {
   try {
     const file = req.file;
+    const role = req.query.role;
+    const parcourId = req.query.parcourId;
 
     if (!file) {
       return res.status(400).json({ message: 'Le fichier est requis' });
@@ -1085,8 +1087,8 @@ exports.createUsersFromExcel = async (req, res) => {
           plainPassword,
           subjects: subjects ? subjects.split(',').map(subject => subject.trim()) : [],
           birthday,
-          role: "student",
-          responsableType: "B2C",
+          role: role || "student",
+          responsableType: role === "student" && "B2C",
           cin,
           phoneNumber,
           codeResponsable: "",
@@ -1094,7 +1096,8 @@ exports.createUsersFromExcel = async (req, res) => {
           zipCode,
           comment,
           country,
-          city
+          city,
+          parcour: parcourId && parcourId
         };
 
         const savedUser = await User.create(newUser);
@@ -1130,3 +1133,31 @@ exports.createUsersFromExcel = async (req, res) => {
     res.status(500).json({ message: 'Erreur interne du serveur' });
   }
 };
+
+exports.updateStudentsResponsable = async (req, res) => {
+  try {
+    const students = req.body;
+    for (let i = 0; i < students.length; i++) {
+      const student = students[i];
+      const { studentId, responsableId } = student;
+      if (responsableId !== undefined && responsableId !== "" && responsableId !== null) {
+        const user = await User.findById(studentId);
+        if (!user) {
+          return res.status(404).json({ message: "User not found" });
+        }
+        const responsable = await User.findById(responsableId);
+        if (!responsable) {
+          return res.status(404).json({ message: "Responsable not found" });
+        }
+        user.responsable = responsableId;
+        await user.save();
+        await responsable.updateOne({ $push: { responsableFor: user._id } });
+      }
+    }
+    res.status(200).json({ message: "Responsable updated successfully" });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Could not update responsable: " + error.message });
+  }
+}

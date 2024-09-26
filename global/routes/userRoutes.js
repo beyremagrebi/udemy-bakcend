@@ -24,7 +24,8 @@ const {
   getStudentsWithResponsableAndWithout,
   removeResponsableFromUser,
   updateStudentResponsable,
-  revokeUser
+  revokeUser,
+  updateStudentsResponsable
 } = require("../controllers/user")
 
 const { upload } = require("../../middlewares/multer.js")
@@ -85,7 +86,7 @@ rm.get("/get-user-by-role/enAttente/:facilityId", getUserByRoleStatus)//changed
 
 //----------------------------------------------------------------------------------------------------------------------------------GET /api/get-responsable-by-type/:enterpriseId
 rm.get("/get-responsable-by-type/:facilityId", getResponsableByType)//changed
-rm.get("/get-responsable-by-type-pagination/:facilityId", paginationMiddleware,getResponsableByTypePagination);
+rm.get("/get-responsable-by-type-pagination/:facilityId", paginationMiddleware, getResponsableByTypePagination);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
 rm.get("/facility/:facilityId/users", getUsers)// changed
@@ -115,7 +116,7 @@ rm.delete("/facilities/:facilityId/users/:userId", deleteUser) //changed
 rm.delete("/user/:userId", deletCommercial)
 
 rm.get("/get-user-commercial", getUsersByRole)
-rm.get("/get-user-commercial-pagination",paginationMiddleware, getUsersByRolePagination)
+rm.get("/get-user-commercial-pagination", paginationMiddleware, getUsersByRolePagination)
 // ----------------------------------------------------------------------------------------------------Student routes
 rm.get("/get-students-by-responsable-id/:responsableId", getStudentsByResponsableId)
 rm.patch("/change-student-responsable/:student", updateStudentResponsable)
@@ -134,6 +135,7 @@ rm.get("/facilities/:facilityId/users/:userId/check-student", checkStudentAssoci
 rm.patch("/revoke-user", revokeUser);
 
 // FCM UPDATES FOR NOTIFICATION 
-rm.patch("/update-fcm-token/:userId",updateFcmTokenOfUser)
+rm.patch("/update-fcm-token/:userId", updateFcmTokenOfUser)
+rm.patch("/update-student-responsable", updateStudentsResponsable);
 
 module.exports = rm
