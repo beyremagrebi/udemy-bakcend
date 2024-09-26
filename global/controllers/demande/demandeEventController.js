@@ -213,12 +213,13 @@ exports.getStudentsNameByConnection = async (req, res) => {
     const namesObjectStudent = await User.find({
       _id: { $in: userIds },
       role: { $in: ["student"] },
-    }).select("firstName lastName -_id");
+    }).select("firstName lastName");
+    console.log(namesObjectStudent, ": namesObje")
 
-    const nameStudents = namesObjectStudent.map((user) => user.firstName + " " + user.lastName);
+    // const nameStudents = namesObjectStudent.map((user) => user.firstName + " " + user.lastName);
 
 
-    res.status(200).json(nameStudents);
+    res.status(200).json(namesObjectStudent);
   } catch (err) {
     res.status(500).send(err);
   }
