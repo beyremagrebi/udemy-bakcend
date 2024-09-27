@@ -1137,29 +1137,36 @@ exports.createUsersFromExcel = async (req, res) => {
 };
 
 exports.updateStudentsResponsable = async (req, res) => {
-  try {
-    const students = req.body;
-    for (let i = 0; i < students.length; i++) {
-      const student = students[i];
-      const { studentId, responsableId } = student;
-      if (responsableId !== undefined && responsableId !== "" && responsableId !== null) {
-        const user = await User.findById(studentId);
-        if (!user) {
-          return res.status(404).json({ message: "User not found" });
-        }
-        const responsable = await User.findById(responsableId);
-        if (!responsable) {
-          return res.status(404).json({ message: "Responsable not found" });
-        }
-        user.responsable = responsableId;
-        await user.save();
-        await responsable.updateOne({ $push: { responsableFor: user._id } });
-      }
-    }
-    res.status(200).json({ message: "Responsable updated successfully" });
+  const students = req.body;
+  const updatedStudents = [];
 
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: "Could not update responsable: " + error.message });
+  for (const student of students) {
+    const { studentId, responsableId } = student;
+
+    if (responsableId === undefined || responsableId === "" || responsableId === null) {
+      continue;
+    }
+
+    try {
+      const user = await User.findById(studentId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const responsable = await User.findById(responsableId);
+      if (!responsable) {
+        return res.status(404).json({ message: "Responsable not found" });
+      }
+
+      user.responsable = responsableId;
+      await user.save();
+      await responsable.updateOne({ $push: { responsableFor: user._id } });
+
+      updatedStudents.push(user);
+    } catch (error) {
+      return res.status(500).json({ message: "Could not update responsable: " + error.message });
+    }
   }
+
+  res.status(200).json({ message: "Responsable updated successfully", updatedStudents });
 }
