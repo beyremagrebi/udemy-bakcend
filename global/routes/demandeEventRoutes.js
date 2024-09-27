@@ -19,8 +19,8 @@ const {
 
 rm.get("/get-all-events", getAllEvents)
 
-rm.get("/get-events/:userId/:facilityId", getEventsByConnection)
-rm.get("/get-events-pagination/:userId/:facilityId",paginationMiddleware, getEventsByConnectionPagination)
+rm.get("/get-events/:facilityId", getEventsByConnection)
+rm.get("/get-events-pagination/:facilityId",paginationMiddleware, getEventsByConnectionPagination)
 
 rm.get("/get-names-students/:facilityId", getStudentsNameByConnection)
 

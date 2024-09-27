@@ -979,6 +979,7 @@ exports.createUsersFromExcel = async (req, res) => {
     const file = req.file;
     const role = req.query.role;
     const parcourId = req.query.parcourId;
+    const responsableType = req.query.responsableType;
 
     if (!file) {
       return res.status(400).json({ message: 'Le fichier est requis' });
@@ -1009,6 +1010,9 @@ exports.createUsersFromExcel = async (req, res) => {
     } else {
       facilityId = userLogged.facility;
     }
+    const facility = await Facility.findById(facilityId).populate("users");
+    if (!facility) return res.status(404).json({ message: "Facility not found" })
+
 
     const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise });
     if (licence && licence.remainingUser === 0) {
@@ -1019,6 +1023,12 @@ exports.createUsersFromExcel = async (req, res) => {
 
     for (const userData of usersData) {
       let { firstName, lastName, email, cin, gender, phoneNumber } = userData;
+
+      for (const use of facility.users) {
+        if (use.email.toLowerCase() === email.toLowerCase()) {
+          return res.status(400).json({ message: `L'email ${email} existe déjà` });
+        }
+      }
 
       // Validate required fields
       if (!firstName || !lastName || !email || !cin || !gender || !phoneNumber) {
@@ -1045,13 +1055,6 @@ exports.createUsersFromExcel = async (req, res) => {
       if (String(phoneNumber).length < 8 || String(phoneNumber).length > 16) {
         return res.status(400).json({ message: 'Le numéro de téléphone doit contenir entre 8 et 16 caractères' });
       }
-
-      // Check if email already exists
-      const existingUser = await User.findOne({ email: email.toLowerCase() });
-      if (existingUser) {
-        return res.status(400).json({ message: `L'email ${email} existe déjà` });
-      }
-
       // Validate user data
       const isUserValid = userValidatorDefinedValues(
         undefined,
@@ -1067,7 +1070,7 @@ exports.createUsersFromExcel = async (req, res) => {
 
     for (const userData of usersData) {
       try {
-        let { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city } = userData;
+        let { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city, companyName, serialNumber } = userData;
 
         const { plainPassword } = await generatePasswordHashed(8, 50);
 
@@ -1088,7 +1091,7 @@ exports.createUsersFromExcel = async (req, res) => {
           subjects: subjects ? subjects.split(',').map(subject => subject.trim()) : [],
           birthday,
           role: role || "student",
-          responsableType: role === "student" && "B2C",
+          responsableType: role === "student" ? "B2C" : responsableType,
           cin,
           phoneNumber,
           codeResponsable: "",
@@ -1098,6 +1101,8 @@ exports.createUsersFromExcel = async (req, res) => {
           country,
           city,
           parcour: parcourId && parcourId,
+          coporationName: companyName && companyName,
+          coporationSerialNumber: serialNumber && serialNumber
         };
 
         const savedUser = await User.create(newUser);

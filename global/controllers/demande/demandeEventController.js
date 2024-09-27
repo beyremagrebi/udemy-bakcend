@@ -96,15 +96,15 @@ exports.getEventsByConnection = async (req, res) => {
 
     const facilityId = req.params.facilityId;
 
-    const userId = req.params.userId;
+    // const userId = req.params.userId;
 
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
+    if (!mongoose.Types.ObjectId.isValid(req.user._id)) {
       return res.status(400).send({
         message: "Id invalide",
       });
     }
 
-    const user = await User.findById(userId).select("role");
+    const user = await User.findById(req.user._id).select("role -_id");
 
     if (!user || !user.role) {
       return res.status(404).json({
@@ -130,8 +130,7 @@ exports.getEventsByConnection = async (req, res) => {
         select: "users",
       }
     }
-
-    const userConnectedInfo = await User.findById({ _id : userId }).populate(populateOptions);
+    const userConnectedInfo = await User.findById(req.user._id).populate(populateOptions);
 
     let userIds = [];
 
@@ -146,13 +145,12 @@ exports.getEventsByConnection = async (req, res) => {
               }
 
       })
-
     }else if(user.role === "utilisateur" || user.role === "student"){
       userIds = userConnectedInfo.facility.users;
     }
 
-  // Find demandesDocument documents where the userId matches any of the user IDs
-    const eventsByPersonneConnecter = await DemandeEvent.find({ creerPar: { $in: userIds } });
+    // Find demandesDocument documents where the userId matches any of the user IDs
+    const eventsByPersonneConnecter = await DemandeEvent.find({ creerPar: { $in: userIds }, facilityId : facilityId });
     
     if (!eventsByPersonneConnecter) {
       return res.status(404).json({
@@ -214,7 +212,6 @@ exports.getStudentsNameByConnection = async (req, res) => {
       _id: { $in: userIds },
       role: { $in: ["student"] },
     }).select("firstName lastName");
-    console.log(namesObjectStudent, ": namesObje")
 
     // const nameStudents = namesObjectStudent.map((user) => user.firstName + " " + user.lastName);
 
@@ -228,15 +225,14 @@ exports.getStudentsNameByConnection = async (req, res) => {
 exports.getEventsByConnectionPagination = async (req, res) => {
   try {
     const facilityId = req.params.facilityId;
-    const userId = req.params.userId;
     const {type ,selectedCategorie } = req.query; 
     const { page, limit } = req.pagination; 
 
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
+    if (!mongoose.Types.ObjectId.isValid(req.user._id)) {
       return res.status(400).send({ message: "Id invalide" });
     }
 
-    const user = await User.findById(userId).select("role");
+    const user = await User.findById(req.user._id).select("role");
     if (!user || !user.role) {
       return res.status(404).json({ message: "Utilisateur non trouvé ou rôle non défini" });
     }
@@ -245,14 +241,14 @@ exports.getEventsByConnectionPagination = async (req, res) => {
         ? { path: "ownedFacilities", select: "users" } 
         : { path: "facility", select: "users" };
 
-    const userConnectedInfo = await User.findById({ _id: userId }).populate(populateOptions);
+    const userConnectedInfo = await User.findById( req.user._id ).populate(populateOptions);
     let userIds = user.role === "company-admin" 
         ? userConnectedInfo.ownedFacilities.find(f => f._id == facilityId).users 
         : userConnectedInfo.facility.users;
 
         const currentDate = moment(); // Current date and time
     
-        let query = { creerPar: { $in: userIds }, evaluation: "Valider" };
+        let query = { creerPar: { $in: userIds }, facilityId : facilityId, evaluation: "Valider" };
     
         if (type === "past") {
           query.$or = [
