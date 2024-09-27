@@ -73,6 +73,8 @@ const devisSchema = new mongoose.Schema({
     userLatitude: { type: String }, // the latitude of the commercial when he created the devis (used to display the location on a map)
   },
   showSignBlock: { type: Boolean },
+  tds : {type : Number} ,
+  stampDuty : {type : Number } ,
   notes: { type: String },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' },
