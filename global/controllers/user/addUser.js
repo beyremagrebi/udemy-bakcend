@@ -979,6 +979,7 @@ exports.createUsersFromExcel = async (req, res) => {
     const file = req.file;
     const role = req.query.role;
     const parcourId = req.query.parcourId;
+    const responsableType = req.query.responsableType;
 
     if (!file) {
       return res.status(400).json({ message: 'Le fichier est requis' });
@@ -1088,7 +1089,7 @@ exports.createUsersFromExcel = async (req, res) => {
           subjects: subjects ? subjects.split(',').map(subject => subject.trim()) : [],
           birthday,
           role: role || "student",
-          responsableType: role === "student" && "B2C",
+          responsableType: role === "student" ? "B2C" : responsableType,
           cin,
           phoneNumber,
           codeResponsable: "",
