@@ -977,6 +977,8 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
 exports.createUsersFromExcel = async (req, res) => {
   try {
     const file = req.file;
+    const role = req.query.role;
+    const parcourId = req.query.parcourId;
 
     if (!file) {
       return res.status(400).json({ message: 'Le fichier est requis' });
@@ -1085,8 +1087,8 @@ exports.createUsersFromExcel = async (req, res) => {
           plainPassword,
           subjects: subjects ? subjects.split(',').map(subject => subject.trim()) : [],
           birthday,
-          role: "student",
-          responsableType: "B2C",
+          role: role || "student",
+          responsableType: role === "student" && "B2C",
           cin,
           phoneNumber,
           codeResponsable: "",
@@ -1094,10 +1096,12 @@ exports.createUsersFromExcel = async (req, res) => {
           zipCode,
           comment,
           country,
-          city
+          city,
+          parcour: parcourId && parcourId,
         };
 
         const savedUser = await User.create(newUser);
+
 
         // Update facility with the new user's ID if the role is not "commercial"
         if (savedUser.role !== "commercial") {
@@ -1113,7 +1117,9 @@ exports.createUsersFromExcel = async (req, res) => {
           licence.remainingUser -= 1;
           await licence.save();
         }
-
+        if (parcourId) {
+          await Parcours.findByIdAndUpdate({ _id: parcourId }, { $push: { users: savedUser._id } }, { new: true });
+        }
         cacheUpdate("ADD", [{ key: savedUser.email.toLowerCase() }]);
         await createChangePasswordLink(savedUser._id);
 
@@ -1123,10 +1129,44 @@ exports.createUsersFromExcel = async (req, res) => {
         return res.status(500).json({ message: 'Erreur interne du serveur' });
       }
     }
-
     res.status(200).json({ message: 'Utilisateurs créés avec succès', createdUsers });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Erreur interne du serveur' });
   }
 };
+
+exports.updateStudentsResponsable = async (req, res) => {
+  const students = req.body;
+  const updatedStudents = [];
+
+  for (const student of students) {
+    const { studentId, responsableId } = student;
+
+    if (responsableId === undefined || responsableId === "" || responsableId === null) {
+      continue;
+    }
+
+    try {
+      const user = await User.findById(studentId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const responsable = await User.findById(responsableId);
+      if (!responsable) {
+        return res.status(404).json({ message: "Responsable not found" });
+      }
+
+      user.responsable = responsableId;
+      await user.save();
+      await responsable.updateOne({ $push: { responsableFor: user._id } });
+
+      updatedStudents.push(user);
+    } catch (error) {
+      return res.status(500).json({ message: "Could not update responsable: " + error.message });
+    }
+  }
+
+  res.status(200).json({ message: "Responsable updated successfully", updatedStudents });
+}
