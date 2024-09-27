@@ -1010,6 +1010,9 @@ exports.createUsersFromExcel = async (req, res) => {
     } else {
       facilityId = userLogged.facility;
     }
+    const facility = await Facility.findById(facilityId).populate("users");
+    if (!facility) return res.status(404).json({ message: "Facility not found" })
+
 
     const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise });
     if (licence && licence.remainingUser === 0) {
@@ -1020,6 +1023,12 @@ exports.createUsersFromExcel = async (req, res) => {
 
     for (const userData of usersData) {
       let { firstName, lastName, email, cin, gender, phoneNumber } = userData;
+
+      for (const use of facility.users) {
+        if (use.email.toLowerCase() === email.toLowerCase()) {
+          return res.status(400).json({ message: "This email is exist" });
+        }
+      }
 
       // Validate required fields
       if (!firstName || !lastName || !email || !cin || !gender || !phoneNumber) {
