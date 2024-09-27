@@ -394,7 +394,7 @@ prepareTableRows(showReducCol, type) {
 }
 
 addTotalCalculations(isInsc, type) {
-  const detailedCalc = this.calculateTotal(isInsc, type);
+  const detailedCalc = this.calculateTotal({isInsc, type});
   const leftMargin = 360; // Adjust this as per your page layout
   const textWidth = 500; // Adjust as necessary to ensure no overflow
 
@@ -485,7 +485,7 @@ addTotalCalculations(isInsc, type) {
       imageUrl: this.image.name,
       showNoneTvaMsg: this.showNoneTvaMsg,
       generalDiscount: this.generalDiscount,
-      total: this.calculateTotal(isInsc, type),
+      total: this.calculateTotal({isInsc, type}),
       rib: this.rib,
       conditions: this.conditions,
       footerTxt: this.footerTxt,
