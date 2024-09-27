@@ -1068,7 +1068,7 @@ exports.createUsersFromExcel = async (req, res) => {
 
     for (const userData of usersData) {
       try {
-        let { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city } = userData;
+        let { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city, companyName, serialNumber } = userData;
 
         const { plainPassword } = await generatePasswordHashed(8, 50);
 
@@ -1099,6 +1099,8 @@ exports.createUsersFromExcel = async (req, res) => {
           country,
           city,
           parcour: parcourId && parcourId,
+          coporationName: companyName && companyName,
+          coporationSerialNumber: serialNumber && serialNumber
         };
 
         const savedUser = await User.create(newUser);
