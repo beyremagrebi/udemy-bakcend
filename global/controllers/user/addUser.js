@@ -1026,7 +1026,7 @@ exports.createUsersFromExcel = async (req, res) => {
 
       for (const use of facility.users) {
         if (use.email.toLowerCase() === email.toLowerCase()) {
-          return res.status(400).json({ message: "This email is exist" });
+          return res.status(400).json({ message: `L'email ${email} existe déjà` });
         }
       }
 
@@ -1055,13 +1055,6 @@ exports.createUsersFromExcel = async (req, res) => {
       if (String(phoneNumber).length < 8 || String(phoneNumber).length > 16) {
         return res.status(400).json({ message: 'Le numéro de téléphone doit contenir entre 8 et 16 caractères' });
       }
-
-      // Check if email already exists
-      const existingUser = await User.findOne({ email: email.toLowerCase() });
-      if (existingUser) {
-        return res.status(400).json({ message: `L'email ${email} existe déjà` });
-      }
-
       // Validate user data
       const isUserValid = userValidatorDefinedValues(
         undefined,
