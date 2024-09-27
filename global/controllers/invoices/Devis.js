@@ -63,7 +63,7 @@ class Devis extends Invoice {
     this.doc.moveDown();
     // this.doc.fontSize(10).fillColor('#757575').text('Société :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.name || '-');
    
-    this.doc.fontSize(10).fillColor('#757575').text('M.F : ',{continued: true,lineGap: 2}).fillColor('#424242').text(this.transmitter.matriculeFiscal || '-');
+    this.doc.fontSize(10).fillColor('#757575').text('Matricule Fiscal : ',{continued: true,lineGap: 2}).fillColor('#424242').text(this.transmitter.matriculeFiscal || '-');
     if (this.transmitter.contact) {
       this.doc.fontSize(10).fillColor('#757575').text('Télephone :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.contact || '-');
   }
@@ -82,7 +82,7 @@ class Devis extends Invoice {
     this.doc.fillColor(this.theme.color).fontSize(14).text(`A ${this.recipient.name || '-'}`, 297.64, 105);
     this.doc.moveDown();
     // this.doc.fontSize(10).fillColor('#757575').text('Nom :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.name || '-');
-    this.doc.fontSize(10).fillColor('#757575').text('M.F : ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal || '-');
+    this.doc.fontSize(10).fillColor('#757575').text('Matricule Fiscal  : ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.matriculeFiscal || '-');
     this.doc.fontSize(10).fillColor('#757575').text(`Téléphone :  `, { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.phone || '-');
     this.doc.fontSize(10).fillColor('#757575').text('Adresse :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address || '-');
     this.doc.fontSize(10).fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.country || '-');
@@ -98,7 +98,7 @@ class Devis extends Invoice {
     this.applayTVA = !this.showNoneTvaMsg && (!!this.purshes.find(purshe => (purshe.tva > 0)));
     
     //----------------------------------------------------------------------------------------------------- table configuration part
-    const totalWidth = 700 - 25 ;
+    const totalWidth = 600 - 25 ;
     // header row
     const headers = [
       { label: 'Quantité', width: totalWidth*0.10, headerColor: this.theme.color },
@@ -150,22 +150,28 @@ class Devis extends Invoice {
 
     
 
-      const detailedCalc = this.calculateTotal({summary:"devis"});
-    const leftMargin = 360; // Adjust this as per your page layout
-    const textWidth = 300; // Adjust as necessary to ensure no overflow
-  
-    detailedCalc.forEach(({ title, value }) => {
-        // Set text at left margin for left alignment
-        this.doc.fillColor(this.theme.color)
-            .fontSize(10)
-            .text(`${title} ------ `, leftMargin, this.doc.y, { width: textWidth, align: 'left', continued: true })
-            .fillColor('#424242')
-            .text(value, { align: 'left', continued: false });
-  
-       
-        this.doc.moveDown();
-        //to fix condition Margin left (fadetdtny)  
-    });
+    const detailedCalc = this.calculateTotal({summary: "devis"});
+const leftMargin = 360; // Adjust this as per your page layout
+const textWidth = 300; // Adjust as necessary to ensure no overflow
+
+detailedCalc.forEach(({ title, value }) => {
+    // Adding padding to the title and separator
+    const separator = ' ------ '; // Added extra spaces on both sides of the separator
+
+    // Adjusting the text rendering with proper spacing
+    this.doc.fillColor(this.theme.color)
+        .fontSize(10)
+        .text(`${title}${separator}`, leftMargin, this.doc.y, { 
+            width: textWidth, 
+            align: 'left', 
+            continued: true // Keep the text on the same line
+        })
+        .fillColor('#424242')
+        .text(value, { align: 'left', continued: false });
+
+    // Move down for the next line
+    this.doc.moveDown();
+});
   
   
     this.doc.moveDown();
