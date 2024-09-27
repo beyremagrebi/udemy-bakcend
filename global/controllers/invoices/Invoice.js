@@ -147,7 +147,7 @@ calculateTotal({isInsc, type, summary}) {
   let generalTotalHT = this.purshes.reduce((sum, { totalHT }) => sum + totalHT, 0);
   let finalTotalHT = generalTotalHT;
 
-  if ((isInsc && type === "insc") || !summary)  {
+  if ((isInsc && type === "insc") )  {
     detailedCalc.push({ title: 'Total', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });
     if (this.generalDiscount > 0) {
       const totalDiscount = (this.generalDiscount / 100) * generalTotalHT;
