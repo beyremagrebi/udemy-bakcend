@@ -37,7 +37,7 @@ exports.getAllSalary = async (req, res) => {
       }
 
       // Populate the 'name' field with 'lastname' and 'firstname' from the User model
-      const salaryManagement = await SalaryManagement.find({ facilityId: FacilityId }).populate('name', 'lastName firstName role');
+      const salaryManagement = await SalaryManagement.find({ facilityId: FacilityId }).populate('name._id', 'firstName lastName role');
       
       // if (salaryManagement.length === 0) {
       //     return res.status(404).send({ message: "No salaries found for this facility" });
@@ -58,13 +58,14 @@ exports.getAllSalaryPagination = async (req, res) => {
       }
 
       // Populate the 'name' field with 'lastname' and 'firstname' from the User model
-      const salaryManagement = await SalaryManagement.find({ facilityId: FacilityId }).populate('name', 'lastName firstName role')
+      const salaryManagement = await SalaryManagement.find({ facilityId: FacilityId }).populate({
+        path: 'nameId',
+        select: 'firstName lastName',
+      })
       .skip((page - 1) * limit)
       .limit(limit);
-      
-      // if (salaryManagement.length === 0) {
-      //     return res.status(404).send({ message: "No salaries found for this facility" });
-      // }
+
+
       const totalSalary = await SalaryManagement.countDocuments({ facilityId: FacilityId });
 
       res.status(200).send({
@@ -90,12 +91,8 @@ exports.updateSalary = async (req,res) => {
         const updateObject = { $set: {}, $unset: {} };
 
         // Add fields to $set if they exist in the data
-        if (data.name !== undefined){
-            // Initialize name as an empty object if it doesn't exist
-            updateObject.$set.name = updateObject.$set.name || {};
-          updateObject.$set.name._id = new mongoose.Types.ObjectId(data.name?._id);
-          updateObject.$set.name.fullName = data.name?.fullName;
-        } 
+        if (data.name !== undefined) updateObject.$set.name = data.name;
+        if (data.nameId !== undefined) updateObject.$set.nameId = new mongoose.Types.ObjectId(data.nameId);
         if (data.type !== undefined) updateObject.$set.type = data.type;
         if (data.hireDate !== undefined) updateObject.$set.hireDate = data.hireDate;
         if (data.fraisAbsence !== undefined) updateObject.$set.fraisAbsence = data.fraisAbsence;
@@ -139,8 +136,14 @@ exports.getSalaryById = async (req, res) => {
       if (!mongoose.Types.ObjectId.isValid(id)) {
           return res.status(400).send({ message: "Invalid Salary ID" });
       }
-      // Populate the 'name' field with 'lastname' and 'firstname' from the User model
-      const salaryManagement = await SalaryManagement.findById(id).populate('name', 'firstName lastName role');
+      // Populate the 'nameId' field with 'lastname' and 'firstname' from the User model
+      const salaryManagement = await SalaryManagement.findById(id).populate({
+        path: 'nameId',
+        select: 'firstName lastName',
+      });
+
+      console.log(salaryManagement,": salaryManagement")
+
       if (!salaryManagement) {
           return res.status(404).send({ message: "Salary not found" });
       }
@@ -150,6 +153,7 @@ exports.getSalaryById = async (req, res) => {
       res.status(500).json({ message: "Failed to retrieve Salary" });
   }
 };
+
 exports.deleteSalary = async (req,res) => {
 
     const {id} = req.params ; 
