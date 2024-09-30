@@ -6,7 +6,7 @@ rm.post("/create-demande", demandeDocumentController.createDemandeDoc)
 rm.get("/get-demandes", demandeDocumentController.getDemandesDoc)
 rm.get("/get-demande/:id", demandeDocumentController.getDemandeDoc)
 rm.get(
-  "/get-demandes-by-userId/:userId/:facilityId",
+  "/get-demandes-by-userId/:facilityId",
   demandeDocumentController.getDemandesDocByUserIdAdminOuEditor,
 )
 rm.get(
