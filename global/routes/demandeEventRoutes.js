@@ -14,6 +14,7 @@ const {
   getEventsByConnection,
   getStudentsNameByConnection,
   getEventsByConnectionPagination,
+  getEventAddedOrNot
 } = require("../controllers/demande/demandeEventController")
 
 
@@ -21,6 +22,9 @@ rm.get("/get-all-events", getAllEvents)
 
 rm.get("/get-events/:facilityId", getEventsByConnection)
 rm.get("/get-events-pagination/:facilityId",paginationMiddleware, getEventsByConnectionPagination)
+
+rm.get("/event-added-or-not/:demandeId", getEventAddedOrNot)
+
 
 rm.get("/get-names-students/:facilityId", getStudentsNameByConnection)
 

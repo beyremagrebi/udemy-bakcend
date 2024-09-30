@@ -1,5 +1,7 @@
 const { default: mongoose } = require("mongoose");
 const DemandeEvent = require("../../models/DemandeEvent");
+const DemandeDoc = require("../../models/DemandeDocument");
+
 const User = require("../../models/User");
 const moment = require("moment");
 
@@ -90,6 +92,22 @@ catch(err) {
   res.status(500).send(err);
 }
 }
+
+exports.getEventAddedOrNot = async (req, res) => {
+  try{
+
+    const {demandeId} = req.params;
+
+    const demandeById = await DemandeDoc.findById(demandeId);
+    
+    const event = await DemandeEvent.find({ creerPar: demandeById.userId, descriptionDemande: demandeById.description }).countDocuments();
+  
+    res.status(200).send({ result : event});
+  }
+  catch(err) {
+    res.status(500).send(err);
+  }
+  }
 
 exports.getEventsByConnection = async (req, res) => {
   try {
