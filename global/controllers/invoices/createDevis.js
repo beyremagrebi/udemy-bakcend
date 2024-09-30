@@ -7,7 +7,7 @@ const InvoicesConfig = require('../../models/InvoicesConfig');
 
 const createDevis = async (req, res) => {
 
-  const { transmitter, recipient, etat, introTxt, currency, purshes, showNoneTvaMsg, conditions, footerTxt, generalDiscount, coordinates, notes,facilityId } = req.body;
+  const { transmitter, recipient, etat, introTxt, currency, purshes, showNoneTvaMsg, conditions, footerTxt, generalDiscount, coordinates,tds,stampDuty, notes,facilityId } = req.body;
   const language = 'FR'; // FR or EN
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   let numeration;
@@ -78,7 +78,9 @@ const createDevis = async (req, res) => {
       coordinates,
       notes,
       showSignBlock,
-      allowedTVAs
+      allowedTVAs,
+      stampDuty ,
+      tds
     });
 
     const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ?  "000000000000000000000000" : enterpriseId}`, 'invoices', `${numeration}.pdf`);

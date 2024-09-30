@@ -128,14 +128,14 @@ class Invoice {
 //             totalDiscount = (this.generalDiscount / 100) * total;
 //             detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%)`, value: `${totalDiscount.toFixed(2)} ${this.currency}` });
 //             finalTotal = total - totalDiscount;
-//             detailedCalc.push({ title: `Total final`, value: `${finalTotal.toFixed(2)} ${this.currency}` });
+//             detailedCalc.push({ title: `Sous-Total`, value: `${finalTotal.toFixed(2)} ${this.currency}` });
 //         }
 //     }
 //     // console.log(detailedCalc, ": detailedCalc for in")
 //     return detailedCalc;
 // }
 
-calculateTotal(isInsc, type) {
+calculateTotal({isInsc, type, summary}) {
   const detailedCalc = [];
   
   // Check for valid purshes array
@@ -147,21 +147,21 @@ calculateTotal(isInsc, type) {
   let generalTotalHT = this.purshes.reduce((sum, { totalHT }) => sum + totalHT, 0);
   let finalTotalHT = generalTotalHT;
 
-  if (isInsc && type === "insc" )  {
+  if ((isInsc && type === "insc") )  {
     detailedCalc.push({ title: 'Total', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });
     if (this.generalDiscount > 0) {
       const totalDiscount = (this.generalDiscount / 100) * generalTotalHT;
       finalTotalHT -= totalDiscount;
-      detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%)`, value: `${totalDiscount.toFixed(2)} ${this.currency}` });
-      detailedCalc.push({ title: 'Total Final', value: `${finalTotalHT.toFixed(2)} ${this.currency}` });
+      detailedCalc.push({ title: `Remise(${this.generalDiscount}%)`, value: `${totalDiscount.toFixed(2)} ${this.currency}` });
+      detailedCalc.push({ title: 'Sous-Total Moins Les Remise', value: `${finalTotalHT.toFixed(2)} ${this.currency}` });
     }
   } else  if (type !=="insc"){
-    detailedCalc.push({ title: 'Total HT', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });
+    detailedCalc.push({ title: 'Sous-Total', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });
     if (this.generalDiscount > 0) {
       const totalDiscount = (this.generalDiscount / 100) * generalTotalHT;
       finalTotalHT -= totalDiscount;
-      detailedCalc.push({ title: `Remise générale (${this.generalDiscount}%)`, value: `${totalDiscount.toFixed(2)} ${this.currency}` });
-      detailedCalc.push({ title: 'Total HT final', value: `${finalTotalHT.toFixed(2)} ${this.currency}` });
+      detailedCalc.push({ title: `Remise  (${this.generalDiscount}%)`, value: `${totalDiscount.toFixed(2)} ${this.currency}` });
+      detailedCalc.push({ title: 'Sous-Total final', value: `${finalTotalHT.toFixed(2)} ${this.currency}` });
     }
 
 
@@ -191,7 +191,7 @@ calculateTotal(isInsc, type) {
   const SansretenueAlaSource = finalTotalHT + totalTVA + stampDuty;
   const tds = this.tds || 0;
   if (this.purshes.some(purshe => purshe.tva > 0 ) && (tds > 0)) {
-    detailedCalc.push({ title: 'TOTAL TVA', value: `${SansretenueAlaSource.toFixed(2)} ${this.currency}` });
+    detailedCalc.push({ title: 'Taxe Total', value: `${SansretenueAlaSource.toFixed(2)} ${this.currency}` });
   }
 
   // Apply Retenu à la Source
@@ -203,7 +203,7 @@ calculateTotal(isInsc, type) {
 
   // Final Total TTC
   const generalTotalTTC = SansretenueAlaSource - retenuALaSource;
-  detailedCalc.push({ title: 'Total TTC', value: `${generalTotalTTC.toFixed(2)} ${this.currency}` });
+  detailedCalc.push({ title: 'Solde Total', value: `${generalTotalTTC.toFixed(2)} ${this.currency}` });
 
 }
   return detailedCalc;
@@ -215,7 +215,7 @@ calculateTotal(isInsc, type) {
         service: "Gmail",
         user: process.env.EMAIL_ADDRESS,
         pass: process.env.EMAIL_PASS,
-        from: process.env.EMAIL_ADDRESS,
+        from: process.env.EMAIL_ADDRESS, 
         to: email,
         subject: `${fileType}: ${this.numeration}`,
         html: `<h3> Ci joint, vous trouverez votre ${fileType} demandé </h3>`,

@@ -65,7 +65,6 @@ exports.getAllSalaryPagination = async (req, res) => {
       .skip((page - 1) * limit)
       .limit(limit);
 
-
       const totalSalary = await SalaryManagement.countDocuments({ facilityId: FacilityId });
 
       res.status(200).send({
@@ -92,7 +91,12 @@ exports.updateSalary = async (req,res) => {
 
         // Add fields to $set if they exist in the data
         if (data.name !== undefined) updateObject.$set.name = data.name;
-        if (data.nameId !== undefined) updateObject.$set.nameId = new mongoose.Types.ObjectId(data.nameId);
+        if (data.nameId !== undefined) {
+          if (!mongoose.Types.ObjectId.isValid(data.nameId)) {
+              return res.status(400).send({ message: "Invalid nameId" });
+          }
+          updateObject.$set.nameId = new mongoose.Types.ObjectId(data.nameId);
+        }
         if (data.type !== undefined) updateObject.$set.type = data.type;
         if (data.hireDate !== undefined) updateObject.$set.hireDate = data.hireDate;
         if (data.fraisAbsence !== undefined) updateObject.$set.fraisAbsence = data.fraisAbsence;
@@ -114,10 +118,8 @@ exports.updateSalary = async (req,res) => {
         // Remove empty $set or $unset from the final query
         if (Object.keys(updateObject.$set).length === 0) delete updateObject.$set;
         if (Object.keys(updateObject.$unset).length === 0) delete updateObject.$unset;
-
         // Perform the update
         const updatedSalary = await SalaryManagement.findByIdAndUpdate(id, updateObject, { new: true });
-
 
          if (!updatedSalary) {
             return res.status(404).send({ message: "Salary not found" });
@@ -137,12 +139,8 @@ exports.getSalaryById = async (req, res) => {
           return res.status(400).send({ message: "Invalid Salary ID" });
       }
       // Populate the 'nameId' field with 'lastname' and 'firstname' from the User model
-      const salaryManagement = await SalaryManagement.findById(id).populate({
-        path: 'nameId',
-        select: 'firstName lastName',
-      });
+      const salaryManagement = await SalaryManagement.findById(id)
 
-      console.log(salaryManagement,": salaryManagement")
 
       if (!salaryManagement) {
           return res.status(404).send({ message: "Salary not found" });
@@ -217,7 +215,6 @@ exports.updateStatus = async (req, res) => {
       if (!facility) {
         return res.status(404).json({ message: "Facility not found" });
       }
-      console.log(facility) ;
       const data = facility.users.filter((user) => {
         if (!user.role) {
           return false;

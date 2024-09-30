@@ -19,7 +19,7 @@ const { checkOverduePayments } = require("./invoices/checkpayment.js");
 
 
 const checkUserForTheFacilities = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password, type } = req.body;
   try {
     const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
     if (!users.length === 0) return res.status(401).json({
@@ -27,15 +27,17 @@ const checkUserForTheFacilities = async (req, res) => {
     });
     let isValidPassword = false;
     let userFind = {};
-    for (const user of users) {
-      const isValid = await bcrypt.compare(password, user["password"]);
-      if (isValid) {
-        isValidPassword = true;
-        userFind = user;
-        continue;
+    if (type !== "forget") {
+      for (const user of users) {
+        const isValid = await bcrypt.compare(password, user["password"]);
+        if (isValid) {
+          isValidPassword = true;
+          userFind = user;
+          continue;
+        }
       }
     }
-    if (!isValidPassword) {
+    if (!isValidPassword && type !== "forget") {
       return res.status(401).json({
         message: "les informations d'identification invalides",
       });
@@ -49,6 +51,7 @@ const checkUserForTheFacilities = async (req, res) => {
       facilities: filteredFacilities, user: userFind
     });
   } catch (error) {
+    console.log(error);
     res.status(500).json({ message: 'Error fetching facilities', error });
   }
 };
@@ -579,8 +582,15 @@ const resetPassByAdmin = async (req, res) => {
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password
 const resetPasswordRequest = async (req, res) => {
   try {
-    const { email } = req.body;
-    const user = await User.findOne({ email });
+    const { email, facilityId } = req.body;
+    let user = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+    console.log("facility", facilityId);
+    if (facilityId !== null && facilityId !== undefined && facilityId !== "") {
+      const facility = await Facility.findById(facilityId).populate("users");
+      if (!facility) return res.status(404).json({ message: "Facility not found" });
+      user = facility.users.find(user => user.email === email);
+      if (!user) return res.status(404).json({ message: "User not found in this facility" });
+    }
     if (!user) {
       return res
         .status(400)
@@ -615,7 +625,7 @@ const resetPasswordRequest = async (req, res) => {
     //   html: `<h3> flow this link for reseting your password: <a href="${link}"> ${link} </a> </h3>`,
     // };
     // await sendEmail(emailConfigs);
-
+    console.log(link);
     res.status(200).json({
       message: "password reset link sent to your email account",
     });
