@@ -82,7 +82,6 @@ exports.createTache = async (req, res) => {
     const data = req.body;
     const user = await User.findById(req.user._id);
     const { projectId } = req.params;
-     console.log(projectId)
     if (!user || !user.role) {
       return res.status(404).json({
         message: "Utilisateur non trouvé ou rôle non défini",
@@ -140,7 +139,6 @@ exports.createTache = async (req, res) => {
     } else if (typeof data.rappel === "string") {
       Taches.rappel = data.rappel.split(",");
     }
-     console.log(Taches)
     const savedTask = await Taches.save();
     if (!savedTask) {
       return res.status(400).send({ message: "Task not added" });
@@ -168,7 +166,6 @@ exports.createTache = async (req, res) => {
 
     res.status(200).send(savedTask);
   } catch (err) {
-    console.log(err);
     res.status(500).send(err.message);
   }
 };
@@ -381,7 +378,6 @@ exports.updateTask = async (req, res) => {
       Tache: updatedTask,
     });
   } catch (err) {
-    console.log(err);
     res.status(500).json({ message: "Internal server error", error: err.message });
   }
 };
