@@ -33,7 +33,7 @@ exports.getAllLessonsPagination = async (req, res) => {
 /**
  * @author Jamel Bouassida
  */
-exports.getBySubjectTypeAndClass = async (req, res) => {
+exports.getLessonsBySubjectTypeAndClass = async (req, res) => {
   const { subjectTypeId, classId } = req.query
   return res.json(await Lesson.find({ SubjectTypeId: subjectTypeId, classeId: classId }))
 }
@@ -189,6 +189,7 @@ exports.createLesson = async (req, res) => {
     if (error instanceof CustomError) {
       res.status(error.statusCode).json({ message: error.message });
     } else {
+      console.log(error)
       res.status(500).json({ message: "Internal Server Error" });
     }
   }
