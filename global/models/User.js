@@ -40,8 +40,8 @@ const userSchema = new Schema(
         "super-admin", // 1
         "commercial", // 1..N
         "company-admin", // 1
-        "admin", // 1..N
-        "editor", // 1..N
+        "admin", // 1..N // TODO Remove
+        "editor", // 1..N // TODO Remove
         "instructor", // 1..N
         "student", // 1..N
         "responsable", // 1..N (responsable for a group of student) (b2b or b2c)
