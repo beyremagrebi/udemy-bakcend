@@ -114,6 +114,14 @@ const inputValidation = async (req, res) => {
     case "USER_VALIDATION_WITH_FACILITY": {
       const { email, facilityId } = payload;
       try {
+        const otherUsers = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+        if (otherUsers.length > 0) {
+          for (const us of otherUsers) {
+            if (["super-admin", "commercial", "company-admin"].includes(us.role)) {
+              return res.status(400).json({ message: "You don't allowed to use this email" });
+            }
+          }
+        }
         const facility = await Facility.findById(facilityId).populate("users");
         if (!facility) return res.status(404).json({ message: "Facility not found" });
         for (const use of facility.users) {

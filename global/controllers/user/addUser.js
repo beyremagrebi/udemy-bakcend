@@ -398,12 +398,21 @@ exports.addOneUser = async (req, res) => {
       deleteFiles(filesPaths);
       return res.status(400).json({ message: "Invalid inputs" });
     }
-
+    const otherUsers = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+    if (otherUsers.length > 0) {
+     for(const us of otherUsers) {
+       if(["super-admin", "commercial", "company-admin"].includes(us.role)) {
+         deleteFiles(filesPaths);
+         return res.status(400).json({ message: "You don't allowed to use this email" });
+       }
+     }
+    }
     // Check for valid enterprise ID
     const facility = await Facility.findById(facilityId).populate("users");
     if (!facility) return res.status(404).json({ message: "Facility not found" })
     for (const use of facility.users) {
       if (use.email.toLowerCase() === email.toLowerCase()) {
+        deleteFiles(filesPaths);
         return res.status(400).json({ message: "This email is exist" });
       }
     }
