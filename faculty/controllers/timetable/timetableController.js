@@ -6,6 +6,7 @@ const TimetableConfig = require("../../models/timetable/TimetableConfig")
 
 const { ErrorResponse } = require("../../../utils/response")
 const TimetableGenerator = require("../../helpers/TimetableGenerator")
+const TimePlanning = require("../../../global/models/TimePlanning")
 
 exports.getAll = function(req, res) {
   Timetable.find({}).populate("class")
@@ -71,11 +72,15 @@ exports.deleteAll = function(req, res) {
 
 exports.affectSessionsAutomatically = async function(req, res) {
   try {
-    const { timetableConfigId } = req.body
+    const { facilityId, timetableConfigId } = req.body
 
     const timetableConfig = await TimetableConfig.findById(timetableConfigId)
 
     if (!timetableConfig) return res.status(400).json(new ErrorResponse("Timetable config not found"))
+
+    const timePlanning = await TimePlanning.findOne({ facility: facilityId })
+
+    if (!timePlanning) return res.status(400).json(new ErrorResponse("Time planning not set or facility is not found"))
 
     // TODO REMOVE
     await Timetable.deleteMany({})
@@ -98,25 +103,30 @@ exports.affectSessionsAutomatically = async function(req, res) {
 
     await Timetable.insertMany(timetableArray, {})
 
+    const timetableList = await Timetable.find({}).populate({
+      path: "class",
+      populate: {
+        path: "teachings",
+        populate: [
+          {
+            path: "subjectType",
+            populate: { path: "subject" },
+          },
+          {
+            path: "instructor",
+            populate: { path: "planning" },
+          },
+        ],
+      },
+    })
+
+    const salleList = await Salle.find({})
+
     let timetableGenerator = new TimetableGenerator(
-      await Timetable.find({}).populate({
-        path: "class",
-        populate: {
-          path: "teachings",
-          populate: [
-            {
-              path: "subjectType",
-              populate: { path: "subject" },
-            },
-            {
-              path: "instructor",
-              populate: { path: "planning" },
-            },
-          ],
-        },
-      }),
-      await Salle.find({}),
+      timetableList,
+      salleList,
       timetableConfig,
+      timePlanning,
     )
 
     let result = timetableGenerator.generateSessions()

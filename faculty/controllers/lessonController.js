@@ -30,6 +30,14 @@ exports.getAllLessonsPagination = async (req, res) => {
   })
 }
 
+/**
+ * @author Jamel Bouassida
+ */
+exports.getBySubjectTypeAndClass = async (req, res) => {
+  const { subjectTypeId, classId } = req.query
+  return res.json(await Lesson.find({ SubjectTypeId: subjectTypeId, classeId: classId }))
+}
+
 exports.getLessonsBySubjectType = async (req, res) => {
   try {
     const { subjectType } = req.query;
@@ -67,13 +75,13 @@ exports.getLessonsBySubjectTypePagination = async (req, res) => {
 
     // Retrieve all SubjectType documents matching the provided type
     const subjectTypes = await SubjectType.find({ type: subjectType });
-  
+
 
     // Extract SubjectType IDs
     const subjectTypeIds = subjectTypes.map(subjectTypeDoc => subjectTypeDoc._id);
 
     // Retrieve lessons that have a SubjectTypeId in the list of subjectTypeIds
-    const lessons = await Lesson.find({ SubjectTypeId: { $in: subjectTypeIds } }) 
+    const lessons = await Lesson.find({ SubjectTypeId: { $in: subjectTypeIds } })
     .skip((page - 1) * limit)
     .limit(limit);;
     const totalLessons = await Lesson.countDocuments({ SubjectTypeId: { $in: subjectTypeIds } });
@@ -94,7 +102,7 @@ exports.createLesson = async (req, res) => {
   const lesson = req.body;
   const { subjectType } = req.query;
   const user = req.user;
-  
+
   try {
     if (
       user.role !== "admin" &&
@@ -128,13 +136,13 @@ exports.createLesson = async (req, res) => {
     }
 
     // Check if any of the SubjectTypes matches the query parameter
-    const matchingType = subjectTypeDocs.find(typeDoc => 
+    const matchingType = subjectTypeDocs.find(typeDoc =>
       typeDoc.type.toLowerCase() === subjectType.toLowerCase()
     );
 
     if (!matchingType) {
-      return res.status(400).json({ 
-        error: `The SubjectType is not '${subjectType}'. Lesson creation is not allowed.` 
+      return res.status(400).json({
+        error: `The SubjectType is not '${subjectType}'. Lesson creation is not allowed.`
       });
     }
 
@@ -166,7 +174,7 @@ exports.createLesson = async (req, res) => {
       instructorId: user._id,
       classeId,
       meetCode: lesson.meetCode,
-      isLocked: lesson.isLocked, 
+      isLocked: lesson.isLocked,
     });
 
     // Save the lesson to the database
@@ -393,7 +401,7 @@ exports.getOneLessonFaculty =async (req,res)=>{
   try{
     const {id} = req.params;
 
-    const lesson =await Lesson.findById(id)      
+    const lesson =await Lesson.findById(id)
     .populate({
       path: "SubjectTypeId",
       model: "SubjectType",

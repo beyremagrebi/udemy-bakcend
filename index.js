@@ -75,6 +75,8 @@ app.use("/", routers.support)
 app.use("/", routers.expenses)
 app.use("/", routers.chargeType)
 app.use("/", routers.salary)
+app.use("/instructor-plannings", routers.instructorPlanning)
+app.use("/time-plannings", routers.timePlanning)
 
 ///---------------- FACULTY ROUTES ----------------///
 app.use("/faculty", routers.faculty.domaine)
@@ -101,7 +103,6 @@ app.use("/faculty/teachings", routers.faculty.teaching)
 app.use("/faculty/timetables", routers.faculty.timetable)
 app.use("/faculty/timetable-configs", routers.faculty.timetableConfig)
 app.use("/faculty/sessions", routers.faculty.session)
-app.use("/faculty/plannings", routers.faculty.planning)
 app.use("/faculty", routers.faculty.lesson)
 app.use("/faculty/assignments", routers.faculty.assignment)
 app.use("/faculty", routers.faculty.examType)
@@ -123,7 +124,7 @@ app.use("/training-company/timetables", routers.trainingCenter.timetable)
 app.use("/training-company/sessions", routers.trainingCenter.session)
 
 
-// -------- download Multer 
+// -------- download Multer
 // Route to download file
 app.get('/download/:filename', (req, res) => {
   const filename = req.params.filename;

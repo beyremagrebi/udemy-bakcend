@@ -22,7 +22,7 @@ class BaseController {
   }
 
   getById = async (req, res) => {
-    const query = this.Model.findById(req.params.id)
+    const query = this.Model.findById(req.query._id)
 
     if (this.options.populate !== "") query.populate(this.options.populate)
 
@@ -66,7 +66,7 @@ class BaseController {
   update = async (req, res) => {
     const body = req.body
 
-    const existingModel = await this.Model.findById(req.params.id)
+    const existingModel = await this.Model.findById(req.query._id ?? body._id)
 
     if (!existingModel) {
       return res.status(400).json(new ErrorResponse("Element not found"))
@@ -86,7 +86,7 @@ class BaseController {
   }
 
   delete = async (req, res) => {
-    await this.Model.findByIdAndDelete(req.params.id).then(async result => {
+    await this.Model.findByIdAndDelete(req.query._id).then(async result => {
       if (result) {
         return res.json(new SuccessResponse("Success"))
       } else {
