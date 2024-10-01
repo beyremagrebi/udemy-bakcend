@@ -196,10 +196,18 @@ calculateTotal({isInsc, type, summary}) {
 
   // Apply Retenu à la Source  && SansretenueAlaSource > 1000
   let retenuALaSource = 0;
-  if (this.purshes.some(purshe => purshe.tva > 0) && (tds > 0 )) {
+    if (this.purshes.type==="Inscription" && type !=="insc" ) {
+  if (this.purshes.some(purshe => purshe.tva > 0) && (tds > 0 && SansretenueAlaSource > 1000 )) {
     retenuALaSource = SansretenueAlaSource * (tds / 100);
     detailedCalc.push({ title: `RS (${tds}%)`, value: `${retenuALaSource.toFixed(2)} ${this.currency}` });
+  } else {
+    if (this.purshes.some(purshe => purshe.tva > 0) && (tds > 0 )) {
+      retenuALaSource = SansretenueAlaSource * (tds / 100);
+      detailedCalc.push({ title: `RS (${tds}%)`, value: `${retenuALaSource.toFixed(2)} ${this.currency}` });
+    }
+
   }
+}
 
   // Final Total TTC
   const generalTotalTTC = SansretenueAlaSource - retenuALaSource;
