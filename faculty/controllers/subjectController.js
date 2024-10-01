@@ -9,6 +9,7 @@ const _Module = require("../models/_Module");
 const Classe = require('../models/Classe');
 const { comparerSansEspacesEtCases } = require("../../utils/nameCheck");
 const Formule = require("../models/Formule");
+const Teaching = require("../models/Teaching");
 
 /**
  * Module handling operations related to subjects in a university scholarity system.
@@ -332,6 +333,7 @@ module.exports = {
 
           // Delete the subject type from the database
           await SubjectType.deleteOne({ _id: existingSubjectType._id });
+          await Teaching.deleteMany({ subjectType: existingSubjectType._id });
 
           // Update professors to remove the deleted SubjectType
           for (const professorId of existingSubjectType.profs) {
