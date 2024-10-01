@@ -25,7 +25,6 @@ exports.routers = {
   settings: require("./global/routes/settingsRoutes").getRouter(),
   rules: require("./global/routes/rulesRoutes.js").getRouter(),
   files: require("./global/routes/filesRoutes.js").getRouter(),
-  userDocument: require("./global/routes/userDocumentRoutes").getRouter(),
   statistics: require("./global/routes/statisticsRoutes").getRouter(),
   fileManager: require("./global/routes/fileManagerRoutes").getRouter(),
   support: require("./global/routes/supportRoutes").getRouter(),
