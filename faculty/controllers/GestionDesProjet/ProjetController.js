@@ -12,13 +12,15 @@ exports.createProject = async (req, res) => {
         if (!scholarityConfigId) {
             return res.status(400).json({ message: 'scholarityConfigId is required' });
         }
-        
+        const nbCollaborateurs = collaborateursEmail?.length;
+
         // Create a new instance of Projet using the Projet model
         const projet = new Projet({
           nom,
           description,
           responsable,
           collaborateursEmail,
+          nbCollaborateurs,
           scholarityConfigId
 
         }
@@ -148,6 +150,8 @@ exports.updateProject = async (req, res)=>{
         if (typeof newData.tachesId === "string") {
           newData.tachesId = newData.tachesId.split(",");
         }
+
+        newData.nbCollaborateurs = newData.collaborateursEmail?.length
 
 
         // Update the task
