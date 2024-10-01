@@ -67,10 +67,6 @@ module.exports = {
                         instructor: teaching.instructor,
                         subjectType: teaching.subjectType,
                     });
-                    const schema = new mongoose.Schema({
-                        subjectType: {type: mongoose.Schema.Types.ObjectId, ref: 'SubjectType', required: true},
-                        instructor: {type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true},
-                    });
 
                     // Saving the new teaching instance
                     await newTeaching.save();

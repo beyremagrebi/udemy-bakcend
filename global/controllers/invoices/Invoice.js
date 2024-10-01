@@ -194,9 +194,9 @@ calculateTotal({isInsc, type, summary}) {
     detailedCalc.push({ title: 'Taxe Total', value: `${SansretenueAlaSource.toFixed(2)} ${this.currency}` });
   }
 
-  // Apply Retenu à la Source
+  // Apply Retenu à la Source  && SansretenueAlaSource > 1000
   let retenuALaSource = 0;
-  if (this.purshes.some(purshe => purshe.tva > 0) && (tds > 0 && SansretenueAlaSource > 1000)) {
+  if (this.purshes.some(purshe => purshe.tva > 0) && (tds > 0 )) {
     retenuALaSource = SansretenueAlaSource * (tds / 100);
     detailedCalc.push({ title: `RS (${tds}%)`, value: `${retenuALaSource.toFixed(2)} ${this.currency}` });
   }
