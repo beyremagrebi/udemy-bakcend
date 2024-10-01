@@ -67,6 +67,10 @@ module.exports = {
                         instructor: teaching.instructor,
                         subjectType: teaching.subjectType,
                     });
+                    const schema = new mongoose.Schema({
+                        subjectType: {type: mongoose.Schema.Types.ObjectId, ref: 'SubjectType', required: true},
+                        instructor: {type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true},
+                    });
 
                     // Saving the new teaching instance
                     await newTeaching.save();
@@ -354,7 +358,7 @@ module.exports = {
             res.status(200).json(classe);
         } catch (error) {
             console.log(error); // Logging any errors that occur
-            res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
+            res.status(500).json({message: error.message}); // Sending a generic internal server error response
         }
     },
     /**
