@@ -621,5 +621,113 @@ module.exports = {
             console.log(error); // Logging any errors that occur
             res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
         }
+    },
+
+async getClassesByRolePagination (req, res)  {
+    const userId = req.user._id;
+    const { scholarityConfigId } = req.params;
+    const { page , limit  } = req.pagination ; 
+    const { search } = req.query;
+
+    try {
+    
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+    
+        let searchCriteria = { scholarityConfigId };
+
+        if (search) {
+            searchCriteria = {
+                ...searchCriteria,
+                name: { $regex: search, $options: 'i' }, 
+            };
+        }
+
+        // Pagination calculation
+        const skip = (page - 1) * limit;
+
+        let classes = [];
+        let totalClasses;
+
+        if (user.role === 'student') {
+            classes = await Classe.find({ students: userId, ...searchCriteria })
+                .populate({
+                    path: "parcour",
+                    populate: [
+                        { path: "niveau" },
+                        { path: "speciality", populate: [{ path: "departement" }] }
+                    ]
+                })
+                .populate('periode students instructors')
+                .skip(skip)
+                .limit(limit);
+
+            totalClasses = await Classe.countDocuments({ students: userId, ...searchCriteria });
+
+        } else if (user.role === 'instructor') {
+            classes = await Classe.find({ instructors: userId, ...searchCriteria })
+                .populate({
+                    path: "parcour",
+                    populate: [
+                        { path: "niveau" },
+                        { path: "speciality", populate: [{ path: "departement" }] }
+                    ]
+                })
+                .populate('periode students instructors')
+                .skip(skip)
+                .limit(limit);
+
+            totalClasses = await Classe.countDocuments({ instructors: userId, ...searchCriteria });
+
+        } else if (user.role === 'responsable') {
+            // If the user is responsible for certain students, find all classes of those students
+            const responsibleFor = user.responsableFor || [];
+            classes = await Classe.find({ students: { $in: responsibleFor }, ...searchCriteria })
+                .populate({
+                    path: "parcour",
+                    populate: [
+                        { path: "niveau" },
+                        { path: "speciality", populate: [{ path: "departement" }] }
+                    ]
+                })
+                .populate('periode students instructors')
+                .skip(skip)
+                .limit(limit);
+
+            totalClasses = await Classe.countDocuments({ students: { $in: responsibleFor }, ...searchCriteria });
+
+        } else if (user.role === 'company-admin' || user.role === 'utilisateur') {
+            classes = await Classe.find(searchCriteria)
+                .populate({
+                    path: "parcour",
+                    populate: [
+                        { path: "niveau" },
+                        { path: "speciality", populate: [{ path: "departement" }] }
+                    ]
+                })
+                .populate('periode students instructors')
+                .skip(skip)
+                .limit(limit);
+
+            totalClasses = await Classe.countDocuments(searchCriteria);
+
+        } else {
+            return res.status(403).json({ message: "Access Denied" });
+        }
+
+        res.status(200).json({
+            data: classes,
+            totalPages: Math.ceil(totalClasses / limit),
+            currentPage: page,
+        });
+
+    } catch (error) {
+        console.error(error); 
+        res.status(500).json({ message: "Internal Server Error" });
     }
 }
+};
+
