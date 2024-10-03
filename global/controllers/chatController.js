@@ -74,7 +74,7 @@ exports.fetchChats = async (req, res) => {
   // Finds all chats where user is present.
   try {
     Chat.find({ users: { $elemMatch: { $eq: req.user._id } } }) // todo req.user._id
-      .populate("users", "firstName lastName imageUrl") // Populates the users array without password field.
+      .populate("users", "firstName lastName imageUrl gender") // Populates the users array without password field.
       .populate("groupAdmin", "-password") // Populates the groupAdmin object without password field.
       .populate("latestMessage") // Populates the latestMessage object.
       .sort({ updatedAt: -1 }) // Sorts the chats in descending order of updatedAt field.
