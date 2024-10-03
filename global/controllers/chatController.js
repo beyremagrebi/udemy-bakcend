@@ -1,6 +1,6 @@
 const Chat = require("../models/Chat");
 const User = require("../models/User");
-const Classe = require("../models/Classe");
+const ClassFaculty = require("../../faculty/models/Classe")
 
 // -------------------------------------------------------------------------------------------------------------------------------------- POST /api/create-chat
 /**
@@ -112,7 +112,7 @@ exports.createGroupChat = async (req, res) => {
 
   try {
     // Find the class by its ID
-    const classe = await Classe.findById(classId);
+    const classe = await ClassFaculty.findById(classId);
     if (!classe) {
       return res.status(404).json({ error: "Class not found" });
     }

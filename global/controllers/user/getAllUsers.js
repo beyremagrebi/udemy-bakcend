@@ -1,7 +1,8 @@
 const User = require("../../models/User");
 const { default: mongoose } = require("mongoose");
 const Facility = require("../../models/Facility");
-const Classe = require('../../models/Classe')
+const ClassFaculty = require("../../../faculty/models/Classe")
+
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 /**
  * get All users in a specefic enterprise
@@ -434,7 +435,7 @@ exports.getUsersByClasseId = async (req, res) => {
     const facility = await Facility.findById(facilityId).populate(
       "users"
     );
-    const classe = await Classe.findById(classeId);
+    const classe = await ClassFaculty.findById(classeId);
     if (!classe) {
       return res.status(404).json({ message: "Classe not found" })
     }
