@@ -3,7 +3,6 @@ const {
   addResponsable,
   addStudentInSpeceficResponsable,
   addOneStudentInSpecificResponsable,
-  updateStudentsResponsable
 } = require("./addUser");
 const {
   deletCommercial,
@@ -59,5 +58,5 @@ module.exports = {
   addOneStudentInSpecificResponsable,
   getStudentsWithResponsableAndWithout,
   removeResponsableFromUser,
-  updateStudentsResponsable,
+  updateStudentResponsable
 };
