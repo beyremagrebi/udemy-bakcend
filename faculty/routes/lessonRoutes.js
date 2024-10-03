@@ -8,7 +8,7 @@ rm.get("/by-subject/:subjectId", controller.getBySubject);
 rm.get("/by-subject-type", controller.getLessonsBySubjectType)
 rm.get("/by-subject-type-and-class", controller.getLessonsBySubjectTypeAndClass)
 rm.get("/one-lesson/:id", controller.getOneLessonFaculty)
-rm.get("/by-subject-type-pagination",paginationMiddleware, controller.getLessonsBySubjectTypePagination)
+rm.get("/by-subject-type-pagination/:id",paginationMiddleware, controller.getLessonsBySubjectTypePagination)
 rm.get("/all-lessons-pagination", paginationMiddleware, controller.getAllLessonsPagination)
 rm.post("/create-lesson", controller.createLesson)
 rm.patch("/update-lesson/:id", controller.updateLesson)
