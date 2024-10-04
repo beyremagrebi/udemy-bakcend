@@ -117,6 +117,7 @@ app.use("/training-company", routers.attendanceTrainingCenterRouter)
 app.use("/training-company", routers.quizTrainingCenterRouter)
 app.use("/training-company", routers.resultTrainingCenterRouter)
 app.use("/training-company/timetables", routers.timetableTrainingCenterRouter)
+app.use("/training-company", routers.sharedSubjectRouter)
 
 const PORT = process.env.PORT
 
