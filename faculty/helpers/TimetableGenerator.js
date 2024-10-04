@@ -24,13 +24,16 @@ class TimetableGenerator {
     sessionIsSuccessive: 0,
   }
 
-  constructor(timetables, rooms, timetableConfig, timePlanning) {
+  constructor(timetables, rooms, timetableConfig) {
     this.timetables = timetables
     this.rooms = rooms
     this.pauseList = timetableConfig.pauseList
     this.workingDays = timetableConfig.workingDays
     this.sessionDurationInMin = timetableConfig.sessionDurationInMin
-    this.timePlanning = timePlanning
+    this.timePlanning = {
+      morning: timetableConfig.morning,
+      afternoon: timetableConfig.afternoon,
+    }
   }
 
   generateSessions() {
@@ -295,11 +298,18 @@ class TimetableGenerator {
         if (workingDay.day === day && (workingDay.morning || workingDay.afternoon)) {
           dayIsAvailable = true
 
-          const workingStartTime = workingDay.morning ? this.timePlanning.morning?.startTime : this.timePlanning.afternoon?.startTime
-          const workingEndTime = workingDay.afternoon ? this.timePlanning.afternoon?.endTime : this.timePlanning.morning?.endTime
+          // Determine the start and end times for the working day
+          const workingStartTimeStr = workingDay.morning ? this.timePlanning.morning?.startTime : this.timePlanning.afternoon?.startTime
+          const workingEndTimeStr = workingDay.afternoon ? this.timePlanning.afternoon?.endTime : this.timePlanning.morning?.endTime
 
-          if (workingStartTime && workingEndTime) {
-            if (startTime >= workingStartTime && endTime <= workingEndTime) {
+          if (workingStartTimeStr && workingEndTimeStr) {
+            // Convert the time strings to minutes for comparison
+            const workingStartTime = this.parseTime(workingStartTimeStr)
+            const workingEndTime = this.parseTime(workingEndTimeStr)
+            const startTimeInMinutes = this.parseTime(startTime)
+            const endTimeInMinutes = this.parseTime(endTime)
+
+            if (startTimeInMinutes >= workingStartTime && endTimeInMinutes <= workingEndTime) {
               timeIsAvailable = true
               break
             }

@@ -44,6 +44,7 @@ const createFacture = async (req, res) => {
     console.log(recipient," : recipient");
     const facture = new Facture({
       numeration,
+      status,
       purshes,
       theme,
       currency,

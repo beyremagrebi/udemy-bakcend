@@ -3,6 +3,14 @@ const DayEnum = require("../../../enums/DayEnum")
 
 const schema = new Schema({
   name: { type: String, required: true },
+  morning: {
+    startTime: { type: String, required: true },
+    endTime: { type: String, required: true },
+  },
+  afternoon: {
+    startTime: { type: String, required: true },
+    endTime: { type: String, required: true },
+  },
   workingDays: [
     {
       day: { type: String, enum: DayEnum, required: true },

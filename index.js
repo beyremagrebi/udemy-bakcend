@@ -75,7 +75,6 @@ app.use("/", routers.expenses)
 app.use("/", routers.chargeType)
 app.use("/", routers.salary)
 app.use("/instructor-plannings", routers.instructorPlanning)
-app.use("/time-plannings", routers.timePlanning)
 
 ///---------------- FACULTY ROUTES ----------------///
 app.use("/faculty", routers.faculty.domaine)
@@ -121,7 +120,7 @@ app.use("/training-company", routers.trainingCenter.quiz)
 app.use("/training-company", routers.trainingCenter.result)
 app.use("/training-company/timetables", routers.trainingCenter.timetable)
 app.use("/training-company/sessions", routers.trainingCenter.session)
-
+app.use("/training-company", routers.trainingCenter.sharedSubject)
 
 // -------- download Multer
 // Route to download file

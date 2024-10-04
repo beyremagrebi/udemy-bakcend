@@ -7,6 +7,7 @@ const {
   updateTask,
   getComments,
   commentTask,
+  deleteComment,
   getEmails,
   getAllTasksByProjectID,
 } = require("../../../training-center/controllers/GestionDesProjet/TacheController")
@@ -20,5 +21,5 @@ rm.put("/update-tache-center-formation/:id", upload.array("fichiers"), updateTas
 rm.get("/get-comments-by-tache-center-formation/:id", getComments)
 rm.post("/comment-tache-center-formation/:id", commentTask)
 rm.get("/get-emails-center-formation/:facilityId", getEmails)
-
+rm.put("/delete-comment-center-formation",deleteComment)
 module.exports = rm

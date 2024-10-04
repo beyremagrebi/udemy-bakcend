@@ -2,6 +2,9 @@ const mongoose = require("mongoose")
 const Schema = mongoose.Schema
 const schema = new Schema({
   numeration: { type: String },
+  status: {
+    type: String,
+  },
   purshes: [
     {
       _id: false,

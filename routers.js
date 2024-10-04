@@ -32,7 +32,6 @@ exports.routers = {
   chargeType: require("./global/routes/chargeTypeRoutes.js").getRouter(),
   salary: require("./global/routes/salaryRoutes.js").getRouter(),
   instructorPlanning: require("./global/routes/instructorPlanningRoutes").getRouter(),
-  timePlanning: require("./global/routes/timePlanningRoutes.js").getRouter(),
 
   ///---------------- FACULTY ROUTERS ----------------///
   faculty: {
@@ -81,15 +80,6 @@ exports.routers = {
     result: require("./training-center/routes/resultRoutes.js").getRouter(),
     timetable: require("./training-center/routes/timetable/timetableRoutes.js").getRouter(),
     session: require("./training-center/routes/timetable/sessionRoutes.js").getRouter(),
+    sharedSubject: require("./training-center/routes/timetable/sessionRoutes.js").getRouter(),
   },
 }
-
-
-
-
-
-
-
-
-
-

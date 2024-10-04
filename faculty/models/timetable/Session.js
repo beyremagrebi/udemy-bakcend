@@ -9,13 +9,13 @@ const schema = new Schema({
   isPerFortnight: { type: Boolean, default: false },
   week: { type: String, enum: ["A", "B", null] },
   color: { type: String, enum: ["success", "info", "warning", "danger"] },
-
   timetable: { type: Types.ObjectId, ref: "TimetableFaculty" },
   subject: { type: Types.ObjectId, ref: "SubjectFaculty" },
   subjectType: { type: Types.ObjectId, ref: "SubjectType" },
   instructor: { type: Types.ObjectId, ref: "User" },
   room: { type: Types.ObjectId, ref: "SalleFaculty" },
-  class: { type: Types.ObjectId, ref: "ClasseFaculty" }, // TODO Remove
+  // TODO Remove
+  class: { type: Types.ObjectId, ref: "ClasseFaculty" },
 })
 
 schema.post("insertMany", async function(docs, next) {

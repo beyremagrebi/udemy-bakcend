@@ -86,11 +86,11 @@ const getFacturesByFacilityPagination = async (req, res) => {
     // Common filtering logic based on typeValue
     const getStatusFilter = (typeValue) => {
       if (typeValue === 'A payée') {
-        return 'unpaid'; // Filter for unpaid purchases
+        return 'A payée'; // Filter for unpaid purchases
       } else if (typeValue === 'Payée') {
-        return 'paid'; // Filter for paid purchases
+        return 'Payée'; // Filter for paid purchases
       } else if (typeValue === 'En cours') {
-        return { $nin: ['unpaid', 'paid'] }; 
+        return "En cours"; 
       }
       return null;
     };
@@ -103,7 +103,7 @@ const getFacturesByFacilityPagination = async (req, res) => {
       let query = { facilityId: facility, type };
 
       if (statusFilter) {
-        query['purshes.statusPayment'] = statusFilter; // Apply status filter
+        query['status'] = statusFilter; // Apply status filter
       }
 
       // Fetch from Inscription model with pagination and filtering
@@ -119,7 +119,7 @@ const getFacturesByFacilityPagination = async (req, res) => {
       let query = { facilityId: facility };
 
       if (statusFilter) {
-        query['purshes.statusPayment'] = statusFilter; // Apply status filter
+        query['status'] = statusFilter; // Apply status filter
       }
 
       // Fetch from FactureModel with pagination and filtering
@@ -164,21 +164,22 @@ const getFacturesByEnterpriseId = async (req, res) => {
     // Helper function to get status filter based on typeValue
     const getStatusFilter = (typeValue) => {
       if (typeValue === 'A payée') {
-        return 'unpaid'; // Filter for unpaid
+        return 'A payée'; // Filter for unpaid purchases
       } else if (typeValue === 'Payée') {
-        return 'paid'; // Filter for paid
+        return 'Payée'; // Filter for paid purchases
       } else if (typeValue === 'En cours') {
-        return { $nin: ['unpaid', 'paid'] }; 
+        return "En cours"; 
       }
       return null;
     };
+
 
     const statusFilter = getStatusFilter(typeValue); // Get the status filter
 
     // Initialize query based on type
     let query = { enterpriseId: id };
     if (statusFilter) {
-      query['purshes.statusPayment'] = statusFilter; // Apply status filter if it exists
+      query['status'] = statusFilter; // Apply status filter if it exists
     }
 
     let factures, totalFactures;

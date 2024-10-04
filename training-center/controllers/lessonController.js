@@ -4,6 +4,7 @@ const Classe = require("../models/Classe.js")
 
 const { deleteFile } = require("../../utils/fileUtils.js")
 const FileManager = require("../../utils/fileManager")
+const SharedSubject = require("../models/SharedSubject.js")
 
 class CustomError extends Error {
   constructor(message, statusCode) {
@@ -100,9 +101,7 @@ exports.getAllLessons = async (req, res) => {
         path: "classeId",
         model: "ClasseCenter",
       })
-      .populate({
-        path: "quizzes",
-      })
+      .populate({ path: "quizzes" })
 
     // Sending the retrieved lessons as a JSON response
     res.status(200).json(lessons)
@@ -140,6 +139,7 @@ exports.getAllLessonsPagination = async (req, res) => {
         model: "ClasseCenter",
       }).skip((page - 1) * limit)
       .limit(limit)
+
     const toatalLessons = await Lesson.countDocuments(query)
     // Sending the retrieved lessons as a JSON response
     res.status(200).json({
@@ -158,55 +158,61 @@ exports.getAllLessonsPagination = async (req, res) => {
  */
 exports.createLesson = async (req, res) => {
   const lesson = req.body
-  const { subjectId, instructorId, classeId } = req.body
+  const { subjectId, instructorId, classeId, sharedSubjectId } = req.body
 
   try {
     if (!lesson.title) {
-      // Ensuring class name is provided
       throw new CustomError("Title is required", 400)
     }
 
-    // Retrieving existing lesson titles for the given subject,intructor and class
-    const existingLessonName = new Set((await Lesson.find({
-      subjectId,
-      instructorId,
-      classeId,
-    })).map((lsn) => lsn.title.toLowerCase()))
+    // Check if the lesson title is already used for the given subject/instructor/class
+    const existingLessonName = new Set(
+      (await Lesson.find({
+        $or: [{ subjectId }, { sharedSubjectId }],
+        instructorId,
+        classeId,
+      })).map((lsn) => lsn.title.toLowerCase()),
+    )
 
-    // Checking if the class name already exists for the given subject,intructor and class
-    if (existingLessonName.has(lesson.title.toLowerCase())) throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400)
+    if (existingLessonName.has(lesson.title.toLowerCase())) {
+      throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400)
+    }
 
-    // Creating a new instance of Classe
+    // Create the new lesson instance
     const newLesson = new Lesson({
       title: lesson.title,
       description: lesson.description,
       studyMaterials: lesson.studyMaterials,
-      subjectId: lesson.subjectId,
-      instructorId: lesson.instructorId,
-      classeId: lesson.classeId,
+      subjectId: subjectId || null, // Either subjectId or sharedSubjectId will be used
+      sharedSubjectId: sharedSubjectId || null,
+      instructorId,
+      classeId,
       meetCode: lesson.meetCode,
     })
 
-    // Retrieving the training company scholarity configuration
-    const subject = await Subject.findById(lesson.subjectId)
-    if (!subject) throw new CustomError("Subject not found", 404)
+    // Check if the relevant subject exists
+    if (subjectId) {
+      const subject = await Subject.findById(subjectId)
+      if (!subject) throw new CustomError("Subject not found", 404)
+      const classe = await Classe.findById(classeId)
+      if (!classe) throw new CustomError("Classe not found", 404)
+    } else if (sharedSubjectId) {
+      const sharedSubject = await SharedSubject.findById(sharedSubjectId)
+      if (!sharedSubject) throw new CustomError("Shared subject not found", 404)
+    }
 
-    // Retrieving the training company scholarity configuration
-    const classe = await Classe.findById(lesson.classeId)
-    if (!classe) throw new CustomError("Classe not found", 404)
-    // Inserting the lesson into the database
+    // Save the new lesson
     const savedLesson = await newLesson.save()
 
-
-    // Sending success response with saved classes data
-    res.status(201).json({ message: "lesson ajoutées avec succès", savedLesson })
+    res.status(201).json({ message: "Lesson added successfully", savedLesson })
   } catch (error) {
     console.error(error)
 
-    // Deleting the lesson support files
+    // Clean up uploaded files in case of error
     for (const studyMaterial of lesson.studyMaterials) {
       if (studyMaterial.fileName) deleteFile(studyMaterial.fileName)
     }
+
     if (error instanceof CustomError) {
       res.status(error.statusCode).json({ message: error.message })
     } else {
@@ -217,7 +223,6 @@ exports.createLesson = async (req, res) => {
 
 exports.updateLesson = async (req, res) => {
   const { id } = req.params
-  const user = req.user
   const lesson = req.body
 
   try {
@@ -238,28 +243,124 @@ exports.updateLesson = async (req, res) => {
         return res.status(400).json({
           message: `The lesson title '${lesson.title}' has already been used.Please choose another one!`,
         })
+          .populate({
+            path: "instructorId",
+            model: "User",
+          })
+          .populate({
+            path: "classeId",
+            model: "ClasseCenter",
+          })
       }
     }
-
-    // Updating the lesson with the provided data
-    const updatedLesson = await Lesson.findByIdAndUpdate(id, {
-      title: req.body.title,
-      description: req.body.description,
-      studyMaterials: req.body.studyMaterials,
-      meetCode: req.body.meetCode,
-    }, { new: true })
-
-    // Sending the updated lesson as a JSON response
-    return res.status(200).json({ message: "Lesson updated successfully", updatedLesson })
+    // Sending the retrieved lessons as a JSON response
+    res.status(200).json(lesson)
   } catch (error) {
-    if (error instanceof CustomError) {
-      res.status(error.statusCode).json({ message: error.message })
-    } else {
-      console.error(error) // Log unexpected errors for debugging
-      res.status(500).json({ message: "Internal Server Error" })
+    console.log(error) // Logging any errors that occur
+    res.status(500).json({ message: "Internal Server Error" }) // Sending a generic internal server error response
+  }
+},
+
+  /**
+   * This method retrieves all lessons in the system.
+   * @author kamel fardi
+   */
+  exports.getAllLessons = async (req, res) => {
+    const { subjectId, sharedSubjectId, classeId, instructorId } = req.query // Extracting query parametersÍ
+
+    const query = {}
+
+    try {
+      if (subjectId) {
+        query.subjectId = subjectId
+      }
+      if (sharedSubjectId) {
+        query.sharedSubjectId = sharedSubjectId
+      }
+
+      if (instructorId) {
+        query.instructorId = instructorId
+      }
+
+      if (classeId) {
+        query.classeId = classeId
+      }
+      // Finding all lessons associated with the provided scholarityConfigId and populating related fields
+      const lessons = await Lesson.find(query)
+        .populate({
+          path: "subjectId",
+          model: "SubjectCenter",
+        })
+        .populate({
+          path: "sharedSubjectId",
+          model: "SharedSubject",
+        })
+        .populate({
+          path: "instructorId",
+          model: "User",
+        })
+        .populate({
+          path: "classeId",
+          model: "ClasseCenter",
+        })
+
+      // Sending the retrieved lessons as a JSON response
+      res.status(200).json(lessons)
+    } catch (error) {
+      console.log(error) // Logging any errors that occur
+      res.status(500).json({ message: "Internal Server Error" }) // Sending a generic internal server error response
+    }
+  },
+
+  exports.updateLesson = async (req, res) => {
+    const { id } = req.params
+    const user = req.user
+    const lesson = req.body
+
+    try {
+      // Ensuring the user is an admin
+      // if (user.role !== 'admin') throw new CustomError("You are not allowed to make this action", 400);
+      if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") throw new CustomError("You are not allowed to make this action", 444)  // Ensuring the user is an admin
+
+      //find lesson by id
+      const lessonToUpdate = await Lesson.findById(id)
+      if (!lessonToUpdate) throw new CustomError("Lesson not found", 404)
+
+      if (!lesson.title) throw new CustomError("Title is required", 400)// Ensuring class name is provided
+      const oldLesson = await Lesson.findById(id)
+      if (!oldLesson) throw new CustomError("Lesson not found", 404)
+      else if (oldLesson.title !== lesson.title) {
+
+        // Retrieving existing lesson titles for the given subject,intructor and class
+        const existingLessonName = new Set((await Lesson.find())
+          .map((lsn) => lsn.title.toLowerCase()))
+
+        if (existingLessonName.has(lesson.title.toLowerCase())) {
+          return res.status(400).json({
+            message: `The lesson title '${lesson.title}' has already been used.Please choose another one!`,
+          })
+        }
+      }
+
+      // Updating the lesson with the provided data
+      const updatedLesson = await Lesson.findByIdAndUpdate(id, {
+        title: req.body.title,
+        description: req.body.description,
+        studyMaterials: req.body.studyMaterials,
+        meetCode: req.body.meetCode,
+      }, { new: true })
+
+      // Sending the updated lesson as a JSON response
+      return res.status(200).json({ message: "Lesson updated successfully", updatedLesson })
+    } catch (error) {
+      if (error instanceof CustomError) {
+        res.status(error.statusCode).json({ message: error.message })
+      } else {
+        console.error(error) // Log unexpected errors for debugging
+        res.status(500).json({ message: "Internal Server Error" })
+      }
     }
   }
-}
 
 exports.updateStudyMaterial = async (req, res) => {
   const { lessonId, studyMaterial } = req.body
@@ -292,7 +393,6 @@ exports.updateStudyMaterial = async (req, res) => {
 
 exports.deleteLesson = async (req, res) => {
   const { id } = req.params
-  const user = req.user
 
   try {
     // find lesson by id
