@@ -2,7 +2,6 @@ const mongoose = require("mongoose")
 
 const Lesson = require("../models/Lesson.js")
 const SubjectType = require("../models/SubjectType.js")
-const User = require("../../global/models/User")
 const Classe = require("../models/Classe.js")
 const FileManager = require("../../utils/fileManager")
 
@@ -84,7 +83,7 @@ exports.getLessonsBySubjectTypePagination = async (req, res) => {
     // Retrieve lessons that have a SubjectTypeId in the list of subjectTypeIds
     const lessons = await Lesson.find({ SubjectTypeId: { $in: subjectTypeIds } , classeId:id  })
     .skip((page - 1) * limit)
-    .limit(limit);;
+    .limit(limit);
     const totalLessons = await Lesson.countDocuments({ SubjectTypeId: { $in: subjectTypeIds } });
 
     res.status(200).json({
