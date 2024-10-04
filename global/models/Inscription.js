@@ -6,7 +6,9 @@ const inscriptionSchema = new Schema({
   numeration:{
     type: String
   },
-
+  status: {
+    type: String,
+  },
   purshes: [
     {
       _id: false,

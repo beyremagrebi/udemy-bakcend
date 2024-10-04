@@ -7,14 +7,14 @@ const Invoice = require('./Invoice');
 
 class Facture extends Invoice {
 
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type,facilityId  }) {
-    super({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type,facilityId  });
+  constructor({ numeration, status, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type,facilityId  }) {
+    super({ numeration, status, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs,tds,stampDuty, quantite_type,facilityId  });
     this.doc = new PDFDocument({ margins: { top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true });
   }
 
   async generatePDF(filePath, { isInsc, type }) {
     console.log('Input data:', {
-      
+      status: this.status,
       purshes: this.purshes,
       numeration: this.numeration,
       createdAt: this.createdAt,
@@ -499,6 +499,7 @@ addTotalCalculations(isInsc, type) {
     const dbModel = isInsc ? Inscription : FactureModel;
     const facture = new dbModel({
       type,
+      status: this.status,
       numeration: this.numeration,
       purshes: this.purshes,
       theme: this.theme,
