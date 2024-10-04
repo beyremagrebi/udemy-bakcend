@@ -75,3 +75,4 @@ exports.attendanceTrainingCenterRouter = require("./training-center/routes/atten
 exports.quizTrainingCenterRouter = require("./training-center/routes/quizRoutes.js").getRouter()
 exports.resultTrainingCenterRouter = require("./training-center/routes/resultRoutes.js").getRouter()
 exports.timetableTrainingCenterRouter = require("./training-center/routes/timetable/timetableRoutes.js").getRouter()
+exports.sharedSubjectRouter = require("./training-center/routes/sharedSubject.js").getRouter()
