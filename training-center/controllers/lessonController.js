@@ -101,7 +101,7 @@ exports.getAllLessons = async (req, res) => {
         path: "classeId",
         model: "ClasseCenter",
       })
-      .populate({path: "quizzes"})
+      .populate({ path: "quizzes" })
 
     // Sending the retrieved lessons as a JSON response
     res.status(200).json(lessons)
@@ -138,9 +138,9 @@ exports.getAllLessonsPagination = async (req, res) => {
         path: "classeId",
         model: "ClasseCenter",
       }).skip((page - 1) * limit)
-      .limit(limit);
+      .limit(limit)
 
-    const toatalLessons = await Lesson.countDocuments(query);
+    const toatalLessons = await Lesson.countDocuments(query)
     // Sending the retrieved lessons as a JSON response
     res.status(200).json({
       data: lessons,
@@ -158,11 +158,11 @@ exports.getAllLessonsPagination = async (req, res) => {
  */
 exports.createLesson = async (req, res) => {
   const lesson = req.body
-  const { subjectId, instructorId, classeId } = req.body
+  const { subjectId, instructorId, classeId, sharedSubjectId } = req.body
 
   try {
     if (!lesson.title) {
-      throw new CustomError("Title is required", 400);
+      throw new CustomError("Title is required", 400)
     }
 
     // Check if the lesson title is already used for the given subject/instructor/class
@@ -171,11 +171,11 @@ exports.createLesson = async (req, res) => {
         $or: [{ subjectId }, { sharedSubjectId }],
         instructorId,
         classeId,
-      })).map((lsn) => lsn.title.toLowerCase())
-    );
+      })).map((lsn) => lsn.title.toLowerCase()),
+    )
 
     if (existingLessonName.has(lesson.title.toLowerCase())) {
-      throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400);
+      throw new CustomError(`The lesson title '${lesson.title}' has already been used. Please choose another one!`, 400)
     }
 
     // Create the new lesson instance
@@ -188,42 +188,41 @@ exports.createLesson = async (req, res) => {
       instructorId,
       classeId,
       meetCode: lesson.meetCode,
-    });
+    })
 
     // Check if the relevant subject exists
     if (subjectId) {
-      const subject = await Subject.findById(subjectId);
-      if (!subject) throw new CustomError("Subject not found", 404);
-      const classe = await Classe.findById(classeId);
-      if (!classe) throw new CustomError("Classe not found", 404);
+      const subject = await Subject.findById(subjectId)
+      if (!subject) throw new CustomError("Subject not found", 404)
+      const classe = await Classe.findById(classeId)
+      if (!classe) throw new CustomError("Classe not found", 404)
     } else if (sharedSubjectId) {
-      const sharedSubject = await SharedSubject.findById(sharedSubjectId);
-      if (!sharedSubject) throw new CustomError("Shared subject not found", 404);
+      const sharedSubject = await SharedSubject.findById(sharedSubjectId)
+      if (!sharedSubject) throw new CustomError("Shared subject not found", 404)
     }
 
     // Save the new lesson
-    const savedLesson = await newLesson.save();
+    const savedLesson = await newLesson.save()
 
-    res.status(201).json({ message: "Lesson added successfully", savedLesson });
+    res.status(201).json({ message: "Lesson added successfully", savedLesson })
   } catch (error) {
-    console.error(error);
+    console.error(error)
 
     // Clean up uploaded files in case of error
     for (const studyMaterial of lesson.studyMaterials) {
-      if (studyMaterial.fileName) deleteFile(studyMaterial.fileName);
+      if (studyMaterial.fileName) deleteFile(studyMaterial.fileName)
     }
 
     if (error instanceof CustomError) {
-      res.status(error.statusCode).json({ message: error.message });
+      res.status(error.statusCode).json({ message: error.message })
     } else {
-      res.status(500).json({ message: "Internal Server Error" });
+      res.status(500).json({ message: "Internal Server Error" })
     }
   }
 }
 
 exports.updateLesson = async (req, res) => {
   const { id } = req.params
-  const user = req.user
   const lesson = req.body
 
   try {
@@ -361,26 +360,7 @@ exports.updateLesson = async (req, res) => {
         res.status(500).json({ message: "Internal Server Error" })
       }
     }
-
-    // Updating the lesson with the provided data
-    const updatedLesson = await Lesson.findByIdAndUpdate(id, {
-      title: req.body.title,
-      description: req.body.description,
-      studyMaterials: req.body.studyMaterials,
-      meetCode: req.body.meetCode,
-    }, { new: true })
-
-    // Sending the updated lesson as a JSON response
-    return res.status(200).json({ message: "Lesson updated successfully", updatedLesson })
-  } catch (error) {
-    if (error instanceof CustomError) {
-      res.status(error.statusCode).json({ message: error.message })
-    } else {
-      console.error(error) // Log unexpected errors for debugging
-      res.status(500).json({ message: "Internal Server Error" })
-    }
   }
-}
 
 exports.updateStudyMaterial = async (req, res) => {
   const { lessonId, studyMaterial } = req.body
@@ -413,7 +393,6 @@ exports.updateStudyMaterial = async (req, res) => {
 
 exports.deleteLesson = async (req, res) => {
   const { id } = req.params
-  const user = req.user
 
   try {
     // find lesson by id
