@@ -40,8 +40,8 @@ const userSchema = new Schema(
         "super-admin", // 1
         "commercial", // 1..N
         "company-admin", // 1
-        "admin", // 1..N
-        "editor", // 1..N
+        "admin", // 1..N // TODO Remove
+        "editor", // 1..N // TODO Remove
         "instructor", // 1..N
         "student", // 1..N
         "responsable", // 1..N (responsable for a group of student) (b2b or b2c)
@@ -100,7 +100,7 @@ const userSchema = new Schema(
     classe: { type: mongoose.Types.ObjectId, ref: "ClasseFaculty" }, // in case the user role is a student he need to belong to a class
     subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectType" }],
     parcour: { type: mongoose.Types.ObjectId, ref: "Parcours" },
-    planning: {type:mongoose.Types.ObjectId, ref:"Planning"},
+    planning: {type:mongoose.Types.ObjectId, ref:"InstructorPlanning"},
 
     //-----------------------------------------------------------------------commercial-special-fields
     addedEnterprises: [{ type: mongoose.Types.ObjectId, ref: "Enterprise" }], // list of enterprises added by this `commercial`
@@ -120,7 +120,7 @@ const userSchema = new Schema(
     rule:{type:mongoose.Types.ObjectId, ref:"Rule"},
     barcode: { type: String }, // Field for storing Base64 encoded barcode
     uniqueNumber: { type: Number, unique: true },
-
+    
   },
   { timestamps: true }
 );

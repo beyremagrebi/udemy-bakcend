@@ -5,7 +5,11 @@ const salaryManagementSchema = new mongoose.Schema({
     type: String,
     enum: ["Permanent", "Vacataire"],
   },
-  name: { type: mongoose.Types.ObjectId, ref: 'User' },
+  name: {type: String, required: true},
+  nameId: {
+    type: mongoose.Types.ObjectId, 
+    ref: 'User'
+  },
   
   hireDate: {
     type: String,

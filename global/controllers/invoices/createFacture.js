@@ -82,7 +82,7 @@ const createFacture = async (req, res) => {
         facture.stampDuty = undefined
       }
 
-      if(purshes.reduce((sum, { totalTTC }) => sum + totalTTC, 0) <= 1000){
+      if(purshes.reduce((sum, { totalTTC }) => sum + totalTTC, 0) ===0){
         facture.tds = undefined
       }
     }

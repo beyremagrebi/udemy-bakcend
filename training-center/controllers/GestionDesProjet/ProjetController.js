@@ -11,14 +11,15 @@ exports.createProject = async (req, res) => {
             return res.status(400).json({ message: 'scholarityConfigId is required' });
         }
         
+        const nbCollaborateurs = collaborateursEmail?.length;
         // Create a new instance of Projet using the Projet model
         const projet = new Projet({
           nom,
           description,
           responsable,
           collaborateursEmail,
+          nbCollaborateurs,
           scholarityConfigId
-
         }
           
         );
@@ -145,6 +146,7 @@ exports.updateProject = async (req, res)=>{
           newData.tachesId = newData.tachesId.split(",");
         }
 
+        newData.nbCollaborateurs = newData.collaborateursEmail?.length
 
         // Update the task
         const updatedProject = await Projet.findByIdAndUpdate(req.params.id, newData, { new: true });
@@ -186,27 +188,35 @@ exports.deleteProject = async (req, res)=>{
 }
 
 exports.getProjects = async (req, res) => {
-    try {
-      const { scholarityConfigId } = req.params;
-  
-      if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
-        return res.status(400).send({ message: "Invalid scholarityConfigId" });
-      }
-  
-      const projects = await Projet.find({ scholarityConfigId : scholarityConfigId});
-  
-      if (!projects) {
-        return res.status(404).send({
-          message: "Projects not found",
-        });
-      }
-      res.status(200).send(projects);
-    } catch(err) {
-      res.status(500).send({
-        message: err.message
-      });
+  try {
+    const { scholarityConfigId } = req.params;
+    const { email } = req.user; // Extracting user email from req.user
+      console.log("req.user",req.user)
+    
+    // Validate scholarityConfigId
+    if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
+      return res.status(400).send({ message: "Invalid scholarityConfigId" });
     }
+
+    // Query to find projects that match the scholarityConfigId and the user's email
+    const projects = await Projet.find({
+      scholarityConfigId: scholarityConfigId,
+      $or: [
+        { responsable: email },
+        { collaborateursEmail: email }
+      ]
+    });
+
+  
+
+    // Return the found projects
+    res.status(200).send(projects);
+  } catch (err) {
+    res.status(500).send({
+      message: err.message
+    });
   }
+};
   exports.getProjectsPagination = async (req, res) => {
     try {
       const { scholarityConfigId } = req.params;
@@ -218,7 +228,7 @@ exports.getProjects = async (req, res) => {
   
       const projects = await Projet.find({ scholarityConfigId : scholarityConfigId})
       .skip((page - 1) * limit)
-      .limit(limit);;
+      .limit(limit);
   
       if (!projects) {
         return res.status(404).send({

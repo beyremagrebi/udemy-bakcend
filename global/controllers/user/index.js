@@ -2,7 +2,7 @@ const {
   addOneUser,
   addResponsable,
   addStudentInSpeceficResponsable,
-  addOneStudentInSpecificResponsable
+  addOneStudentInSpecificResponsable,
 } = require("./addUser");
 const {
   deletCommercial,

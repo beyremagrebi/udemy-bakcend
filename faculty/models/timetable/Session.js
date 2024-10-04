@@ -1,5 +1,5 @@
 const { Schema, model, Types } = require("mongoose")
-const DayEnum = require("./DayEnum")
+const DayEnum = require("../../../enums/DayEnum")
 const Timetable = require("./Timetable")
 
 const schema = new Schema({
@@ -10,12 +10,12 @@ const schema = new Schema({
   week: { type: String, enum: ["A", "B", null] },
   color: { type: String, enum: ["success", "info", "warning", "danger"] },
 
-  timetable: { type: Types.ObjectId, ref: "Timetable" },
+  timetable: { type: Types.ObjectId, ref: "TimetableFaculty" },
   subject: { type: Types.ObjectId, ref: "SubjectFaculty" },
   subjectType: { type: Types.ObjectId, ref: "SubjectType" },
   instructor: { type: Types.ObjectId, ref: "User" },
   room: { type: Types.ObjectId, ref: "SalleFaculty" },
-  class: { type: Types.ObjectId, ref: "ClasseFaculty" },
+  class: { type: Types.ObjectId, ref: "ClasseFaculty" }, // TODO Remove
 })
 
 schema.post("insertMany", async function(docs, next) {
@@ -51,6 +51,6 @@ schema.post("insertMany", async function(docs, next) {
     next(error)
   }
 })
-const Session = model("Session", schema)
+const Session = model("SessionFaculty", schema, "f-sessions")
 
 module.exports = Session

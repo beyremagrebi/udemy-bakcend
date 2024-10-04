@@ -11,6 +11,7 @@ const { marquerDevisCommeSignee, marquerDevisCommeRefusee } = require("../contro
 const updateFacture = require("../controllers/invoices/updateFacture")
 const { getOverduePayments } = require("../controllers/invoices/checkpayment")
 const paginationMiddleware = require("../../middlewares/paginationMiddleware")
+const { deleleteInscription } = require("../controllers/invoices/deleteFacture")
 
 // POST /api/create-facture?type=<facture|insc|pre-insc>
 rm.post("/create-facture", createFacture)
@@ -56,5 +57,5 @@ rm.get("/getFacturesByFacility-pagination/:facility",paginationMiddleware,  getF
 
 rm.get("/getDevisByFacilityId/:facility",paginationMiddleware,getDevisByFacilityId)
 
-
+rm.delete("/delete-Facture/:id",deleleteInscription)
 module.exports = rm

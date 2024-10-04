@@ -14,26 +14,30 @@ class CustomError extends Error {
 }
 
 /**
- * This method adds lessons to the system.
+ * @author Jamel Bouassida
+ */
+exports.getBySubjectAndClass = async (req, res) => {
+  const { subjectId, classId } = req.query
+  return res.json(await Lesson.find({ subjectId: subjectId, classeId: classId }))
+}
+
+/**
  * @author Jamel Bouassida
  */
 exports.getBySubject = async (req, res) => {
   try {
-    const { subjectId } = req.params;
+    const { subjectId } = req.params
 
     // Find lessons by subjectId
-    const lessons = await Lesson.find({ subjectId });
+    const lessons = await Lesson.find({ subjectId })
 
-    if (!lessons || lessons.length === 0) {
-      return res.status(404).json({ message: 'No lessons found for this subject.' });
-    }
 
-    return res.status(200).json(lessons);
+    return res.status(200).json(lessons)
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ message: 'Server error' });
+    console.error(error)
+    return res.status(500).json({ message: "Server error" })
   }
-};
+}
 
 /**
  * This method retrieves all lessons in the system.
@@ -43,9 +47,6 @@ exports.getOneLesson = async (req, res) => {
   const { id } = req.params
 
   try {
-    // Ensuring the user is an admin
-    // if (user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
-
     //find lesson by id
     const lesson = await Lesson.findById(id)
       .populate({
@@ -100,9 +101,7 @@ exports.getAllLessons = async (req, res) => {
         path: "classeId",
         model: "ClasseCenter",
       })
-      .populate({
-        path: 'quizzes',
-      })
+      .populate({path: "quizzes"})
 
     // Sending the retrieved lessons as a JSON response
     res.status(200).json(lessons)
@@ -113,7 +112,7 @@ exports.getAllLessons = async (req, res) => {
 }
 exports.getAllLessonsPagination = async (req, res) => {
   const { subjectId, classeId } = req.query // Extracting query parametersÍ
-  const { page, limit } = req.pagination;
+  const { page, limit } = req.pagination
 
   const query = {}
 
@@ -140,6 +139,7 @@ exports.getAllLessonsPagination = async (req, res) => {
         model: "ClasseCenter",
       }).skip((page - 1) * limit)
       .limit(limit);
+
     const toatalLessons = await Lesson.countDocuments(query);
     // Sending the retrieved lessons as a JSON response
     res.status(200).json({
@@ -157,15 +157,10 @@ exports.getAllLessonsPagination = async (req, res) => {
  * @author kamel fardi
  */
 exports.createLesson = async (req, res) => {
-  const lesson = req.body;
-  const { subjectId, sharedSubjectId, instructorId, classeId } = lesson;
-  const user = req.user;
+  const lesson = req.body
+  const { subjectId, instructorId, classeId } = req.body
 
   try {
-    if (!['admin', 'company-admin', 'editor', 'instructor'].includes(user.role)) {
-      throw new CustomError("You are not allowed to make this action", 444);
-    }
-
     if (!lesson.title) {
       throw new CustomError("Title is required", 400);
     }
@@ -232,10 +227,6 @@ exports.updateLesson = async (req, res) => {
   const lesson = req.body
 
   try {
-    // Ensuring the user is an admin
-    // if (user.role !== 'admin') throw new CustomError("You are not allowed to make this action", 400);
-    if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") throw new CustomError("You are not allowed to make this action", 444)  // Ensuring the user is an admin
-
     //find lesson by id
     const lessonToUpdate = await Lesson.findById(id)
     if (!lessonToUpdate) throw new CustomError("Lesson not found", 404)
@@ -425,10 +416,7 @@ exports.deleteLesson = async (req, res) => {
   const user = req.user
 
   try {
-    // Ensuring the user is an admin
-    if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
-
-    //find lesson by id
+    // find lesson by id
     const lessonToDelete = await Lesson.findById(id)
     if (!lessonToDelete) {
       return res.status(404).json({ message: "Lesson not found" })
@@ -461,9 +449,6 @@ exports.deleteFilesOfLesson = async (req, res) => {
     return res.status(400).json({ message: "filesToDelete should be an array" })
   }
   try {
-    // Ensuring the user is an admin
-    // if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
-
     //find lesson by id
     const lessonToUpdate = await Lesson.findById(id)
 

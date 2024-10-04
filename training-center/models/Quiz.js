@@ -19,7 +19,7 @@ const questionSchema = new Schema({
 const quizSchema = new Schema({
     title: { type: String, required: true },   // Title of the quiz
     instructor: { type: mongoose.Types.ObjectId, ref: "User", required: true }, // Instructor who created the quiz
-    subject: { type: mongoose.Types.ObjectId, ref: 'SubjectCenter' }, // Subject the quiz belongs to
+    subject: { type: mongoose.Types.ObjectId, ref: 'SubjectCenter' }, // Subject the quiz belongs to // TODO REMOVE
     lesson: { type: mongoose.Types.ObjectId, ref: 'LessonTC' }, // Lesson the quiz belongs to */
     questions: [questionSchema],                    // Array of questions in the quiz
     scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" }, // Reference to ScholarityConfig

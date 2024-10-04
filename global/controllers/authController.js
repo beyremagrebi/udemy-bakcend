@@ -19,7 +19,7 @@ const { checkOverduePayments } = require("./invoices/checkpayment.js");
 
 
 const checkUserForTheFacilities = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password, type } = req.body;
   try {
     const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
     if (!users.length === 0) return res.status(401).json({
@@ -27,15 +27,17 @@ const checkUserForTheFacilities = async (req, res) => {
     });
     let isValidPassword = false;
     let userFind = {};
-    for (const user of users) {
-      const isValid = await bcrypt.compare(password, user["password"]);
-      if (isValid) {
-        isValidPassword = true;
-        userFind = user;
-        continue;
+    if (type !== "forget") {
+      for (const user of users) {
+        const isValid = await bcrypt.compare(password, user["password"]);
+        if (isValid) {
+          isValidPassword = true;
+          userFind = user;
+          continue;
+        }
       }
     }
-    if (!isValidPassword) {
+    if (!isValidPassword && type !== "forget") {
       return res.status(401).json({
         message: "les informations d'identification invalides",
       });
@@ -49,6 +51,7 @@ const checkUserForTheFacilities = async (req, res) => {
       facilities: filteredFacilities, user: userFind
     });
   } catch (error) {
+    console.log(error);
     res.status(500).json({ message: 'Error fetching facilities', error });
   }
 };
@@ -56,15 +59,15 @@ const checkUserForTheFacilities = async (req, res) => {
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res) => {
   const { email, password, sessionId, facilityId } = req.body;
-  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }).populate("rule");
+  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }, { barcode: false }).populate("rule")
   const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
-  
+
 
   if (facilityId !== null && facilityId !== undefined && facilityId !== "") {
     const facility = await Facility.findById(facilityId).populate("users");
-    if(!facility) return res.status(404).json({message: "Facility not found"});
+    if (!facility) return res.status(404).json({ message: "Facility not found" });
     existingUser = facility.users.find(user => user.email === email);
-    if(!existingUser) return res.status(404).json({message: "User not found in this facility"});
+    if (!existingUser) return res.status(404).json({ message: "User not found in this facility" });
   }
   if (!existingUser) {
     // email does not exist in the database
@@ -72,16 +75,21 @@ const login = async (req, res) => {
       message: "les informations d'identification invalides",
     });
   }
-
-    if (userRefreshToken && process.env.PROFILE !== "DEV" && sessionId !== existingUser.sessionId && !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )) {
-      return res.status(400).json({ message: "Utilisateur déjà connecté" })
-    }  
-
-
   const userRefreshToken = await UserRefreshToken.findOne({ userId: existingUser['_id'] });
+
   if (
+    process.env.ENABLE_UNIQUE_SESSION === "true" &&
     userRefreshToken &&
-    process.env.ENABLE_UNIQUE_SESSION === "true"
+    sessionId !== existingUser.sessionId &&
+    !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin")) {
+    return res.status(400).json({ message: "Utilisateur déjà connecté" })
+  }
+
+
+
+  if (
+    process.env.ENABLE_UNIQUE_SESSION === "true" &&
+    userRefreshToken
   ) {
     return res.status(400).json({ message: "Utilisateur déjà connecté" })
   }
@@ -115,39 +123,38 @@ const login = async (req, res) => {
     }
 
   }
-     if(
-       existingUser.firstLogin > 0 &&
-       !sessionId &&
-       process.env.PROFILE !== "DEV" &&
-       !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )
-     ) {
-       return res.status(400).json({message:"You need to Open from the same web browser"})
-    }
-     if(
-       existingUser.firstLogin > 0 &&
-       sessionId !== existingUser.sessionId &&
-       process.env.PROFILE !== "DEV" &&
-       !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin" )
-     ) {
-       return res.status(400).json({message:"You need to Open from the same web browser"})
-     }
-    if (existingUser.firstLogin === 0) {
-      existingUser.sessionId = uuidv4();
-      await existingUser.save();
-    }
- 
-
   if (
+    process.env.ENABLE_UNIQUE_SESSION === "true" &&
     existingUser.firstLogin > 0 &&
     !sessionId &&
-    process.env.ENABLE_UNIQUE_SESSION === "true"
+    !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin")
   ) {
     return res.status(400).json({ message: "You need to Open from the same web browser" })
   }
   if (
+    process.env.ENABLE_UNIQUE_SESSION === "true" &&
     existingUser.firstLogin > 0 &&
     sessionId !== existingUser.sessionId &&
-    process.env.ENABLE_UNIQUE_SESSION === "true"
+    !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin")
+  ) {
+    return res.status(400).json({ message: "You need to Open from the same web browser" })
+  }
+  if (existingUser.firstLogin === 0) {
+    existingUser.sessionId = uuidv4();
+    await existingUser.save();
+  }
+
+  if (
+    process.env.ENABLE_UNIQUE_SESSION === "true" &&
+    existingUser.firstLogin > 0 &&
+    !sessionId
+  ) {
+    return res.status(400).json({ message: "You need to Open from the same web browser" })
+  }
+  if (
+    process.env.ENABLE_UNIQUE_SESSION === "true" &&
+    existingUser.firstLogin > 0 &&
+    sessionId !== existingUser.sessionId
   ) {
     return res.status(400).json({ message: "You need to Open from the same web browser" })
   }
@@ -246,7 +253,6 @@ const login = async (req, res) => {
     });
     existingUser._doc.licenceInfo = licenceInfo;
   }
-
   const { accessToken, refreshToken } = await generateTokens(existingUser);
 
 
@@ -259,48 +265,48 @@ const login = async (req, res) => {
   });
 };
 
-const customLoginForUsersWithSameEmail = async(req,res) => {
-  const {facilityId,user} = req.body;
+const customLoginForUsersWithSameEmail = async (req, res) => {
+  const { facilityId, user } = req.body;
   try {
     const facility = await Facility.findById(facilityId).populate("users");
-    if(!facility) return res.status(404).json({message:"Facility not found"});
+    if (!facility) return res.status(404).json({ message: "Facility not found" });
 
 
     const userExist = await User.findById(user._id);
-    if(!userExist) return res.status(404).json({message: "user not found"});
-    const userRefreshToken = await UserRefreshToken.findOne({userId: userExist['_id']});
-    if(!userRefreshToken) return res.status(400).json({message: "You need to Open from the web browser"});
-    if(userExist.etat === "desactive") return res.status(400).json({message: "user desactivated"});
-    const facilityInfo = await Facility.findById(userExist.facility, {name: true, type: true, enterpriseId: true, scholarityConfigId: true});
+    if (!userExist) return res.status(404).json({ message: "user not found" });
+    const userRefreshToken = await UserRefreshToken.findOne({ userId: userExist['_id'] });
+    if (!userRefreshToken) return res.status(400).json({ message: "You need to Open from the web browser" });
+    if (userExist.etat === "desactive") return res.status(400).json({ message: "user desactivated" });
+    const facilityInfo = await Facility.findById(userExist.facility, { name: true, type: true, enterpriseId: true, scholarityConfigId: true });
     userExist._doc.facilityInfo = facilityInfo;
     const enterpriseInfo = existingUser.role !== "commercial" || existingUser.role !== "super-admin" &&
       (await Enterprise.findById(existingUser.enterprise || (facilityInfo && facilityInfo.enterpriseId),
         { name: true, logoUrl: true, type: true, invoicesConfigId: true }
       ));
-      userExist._doc.enterpriseInfo = enterpriseInfo;
+    userExist._doc.enterpriseInfo = enterpriseInfo;
 
-      if (
-        existingUser.role === "company-admin" ||
-        existingUser.role === "admin" ||
-        existingUser.role === "editor" ||
-        existingUser.role === "utilisateur"
-      ) {
-        const licenceInfo = await Licence.findOne({
-          enterpriseId: existingUser.enterprise,
-        });
-        existingUser._doc.licenceInfo = licenceInfo;
-      }
-      const { accessToken, refreshToken } = await generateTokens(existingUser);
-      res.status(200).json({
-        accessToken,
-        refreshToken,
-        message: "user logged in successfully",
-        isFirstLogin: !existingUser.accessToken,
-        etat: existingUser.etat,
+    if (
+      existingUser.role === "company-admin" ||
+      existingUser.role === "admin" ||
+      existingUser.role === "editor" ||
+      existingUser.role === "utilisateur"
+    ) {
+      const licenceInfo = await Licence.findOne({
+        enterpriseId: existingUser.enterprise,
       });
+      existingUser._doc.licenceInfo = licenceInfo;
+    }
+    const { accessToken, refreshToken } = await generateTokens(existingUser);
+    res.status(200).json({
+      accessToken,
+      refreshToken,
+      message: "user logged in successfully",
+      isFirstLogin: !existingUser.accessToken,
+      etat: existingUser.etat,
+    });
   } catch (error) {
     console.log(error);
-    res.status(500).json({message: "Error logging in user", error});
+    res.status(500).json({ message: "Error logging in user", error });
   }
 }
 
@@ -405,9 +411,7 @@ const logout = async (req, res) => {
 const refreshAccessToken = (req, res) => {
   // get a new access token endpoint
   try {
-    const refreshToken =
-      req.headers["authorization"] &&
-      req.headers["authorization"].split(" ")[1];
+    const refreshToken = req.body.refreshToken;
     if (!refreshToken) {
       return res.status(401).json({
         message: "you are unauthenticated",
@@ -419,6 +423,7 @@ const refreshAccessToken = (req, res) => {
         // we should response with a new access token that have the up to dated user information retrived from the database...
         const existingUser = await User.findById(payload._id, {
           password: false,
+          barcode: false,
           __v: false,
         }).populate("rule");
         if (!existingUser) {
@@ -577,8 +582,15 @@ const resetPassByAdmin = async (req, res) => {
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/reset-password
 const resetPasswordRequest = async (req, res) => {
   try {
-    const { email } = req.body;
-    const user = await User.findOne({ email });
+    const { email, facilityId } = req.body;
+    let user = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+    console.log("facility", facilityId);
+    if (facilityId !== null && facilityId !== undefined && facilityId !== "") {
+      const facility = await Facility.findById(facilityId).populate("users");
+      if (!facility) return res.status(404).json({ message: "Facility not found" });
+      user = facility.users.find(user => user.email === email);
+      if (!user) return res.status(404).json({ message: "User not found in this facility" });
+    }
     if (!user) {
       return res
         .status(400)
@@ -613,7 +625,7 @@ const resetPasswordRequest = async (req, res) => {
     //   html: `<h3> flow this link for reseting your password: <a href="${link}"> ${link} </a> </h3>`,
     // };
     // await sendEmail(emailConfigs);
-
+    console.log(link);
     res.status(200).json({
       message: "password reset link sent to your email account",
     });

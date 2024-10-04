@@ -310,7 +310,6 @@ exports.updateTask = async (req, res) => {
       Tache: updatedTask,
     });
   } catch (err) {
-    console.log(err)
     res.status(500).json({ message: "Internal server error", error: err.message });
   }
 };

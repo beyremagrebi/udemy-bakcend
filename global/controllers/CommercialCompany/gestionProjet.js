@@ -59,7 +59,6 @@ exports.getTasksByProjectID = async (req, res) => {
 exports.updateProject = async (req, res)=>{
     try{
       const newData = req.body;
-      console.log(newData);
 
         if(!mongoose.Types.ObjectId.isValid(req.params.id)){
             return res.status(400).send({

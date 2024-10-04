@@ -35,7 +35,8 @@ const DemandeDocumentSchema = new mongoose.Schema(
       type: String,
     },
     userId: { type: mongoose.Types.ObjectId, ref: "User" },
-    isEventAdded : { type: Boolean, default : false }
+    isEventAdded : { type: Boolean, default : false },
+    facilityId : { type: mongoose.Types.ObjectId, ref: 'Facility' }
   },
   { timestamps: true }
 );

@@ -217,6 +217,7 @@ module.exports = {
         }
     
         let classes;
+        let totalClasses;
         if (user.role === 'instructor') {
           // Finding all classes associated with the provided instructor ID and scholarityConfigId
           classes = await Classe.find({ 
@@ -237,6 +238,10 @@ module.exports = {
           })
           .skip((page - 1) * limit)
           .limit(limit);
+          totalClasses = await Classe.countDocuments({ 
+            ...searchCriteria, 
+            'subjects_instructors.instructor': userId 
+          });
         } else if (user.role === 'student') {
           // Finding all classes where the provided student ID is in the 'students' array and scholarityConfigId
           classes = await Classe.find({ 
@@ -257,6 +262,10 @@ module.exports = {
           })
           .skip((page - 1) * limit)
           .limit(limit);
+          totalClasses = await Classe.countDocuments({ 
+            ...searchCriteria, 
+            students: userId 
+          });
         } else {
           // Fetch all classes with scholarityConfigId
           classes = await Classe.find(searchCriteria)
@@ -274,10 +283,9 @@ module.exports = {
           })
           .skip((page - 1) * limit)
           .limit(limit);
+          totalClasses = await Classe.countDocuments(searchCriteria);
         }
-    
-        const totalClasses = await Classe.countDocuments(searchCriteria);
-    
+   
         // Sending the retrieved classes with pagination details
         res.status(200).json({
           data: classes,

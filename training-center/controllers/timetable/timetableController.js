@@ -1,23 +1,25 @@
-exports.getAll = function(req, res) {
-  res.json()
+const BaseController = require("../../../utils/baseController")
+const Timetable = require("../../models/timetable/Timetable")
+const { SuccessResponse } = require("../../../utils/response")
+
+class TimetableController extends BaseController {
+  constructor() {
+    super(
+      Timetable,
+      {
+        populate: "class",
+        hasImage: false,
+      },
+    )
+  }
+
+  getByClass = async (req, res) => {
+    const query = this.Model.find({ class: req.query.class })
+
+    if (this.options.populate !== "") query.populate(this.options.populate)
+
+    return res.json(new SuccessResponse(await query.exec()))
+  }
 }
 
-exports.getByClass = function(req, res) {
-  res.json()
-}
-
-exports.create = function async(req, res) {
-  res.json()
-}
-
-exports.update = function(req, res) {
-  res.json()
-}
-
-exports.delete = function(req, res) {
-  res.json()
-}
-
-exports.deleteAll = function(req, res) {
-  res.json()
-}
+module.exports = new TimetableController()

@@ -3,9 +3,11 @@ require("dotenv").config()
 const express = require("express")
 const morgan = require("morgan")
 
-const routers = require("./routers")
+const { routers } = require("./routers")
 const mongoose = require("mongoose")
 const app = express()
+const path = require('path');
+const fs = require('fs');
 
 // Start the cron jobs
 //cronJobs.scheduleCron()
@@ -41,83 +43,104 @@ app.use("/common-currency", (req, res) => {
 })
 
 ///---------------- GLOBAL ROUTES ----------------///
-if (process.env.DEBUG_MODE === 'true') app.use('/debug', routers.debugRouter)
-app.use(routers.enterpriseRouter)
-app.use(routers.authRouter)
-app.use(routers.userRouter)
-app.use(routers.chatRouter)
-app.use(routers.messageRouter)
-app.use(routers.validatorRouter)
-app.use(routers.devisRouter)
-app.use(routers.invoicesConfigRouter)
-app.use(routers.invoicesRouter)
-app.use(routers.notifRouter)
-app.use(routers.facilityRouter)
-app.use(routers.licenceRouter)
-app.use(routers.meetRouter)
-app.use(routers.scholarityConfigRouter)
-app.use(routers.demandeDocumentRouter)
-app.use(routers.demandeEventRouter)
-app.use(routers.KpiCompanyRouter)
-app.use(routers.financierRouter)
-app.use(routers.kpiRouter)
-app.use(routers.tacheRouter)
-app.use(routers.gestionProjetRouter)
-app.use(routers.settingsRouter)
-app.use(routers.rulesRouter)
-app.use("/", routers.filesRouter)
-app.use("/documents", routers.userDocumentRouter)
-app.use("/statistics", routers.statisticsRouter)
-app.use("/file-manager", routers.fileManagerRouter)
-app.use("/", routers.supportRouter)
-app.use("/", routers.expensesRoutes)
-app.use("/", routers.chargeTypeRoutes)
-app.use("/", routers.salaryRoutes)
+if (process.env.DEBUG_MODE === "true") app.use("/debug", routers.debug)
+app.use(routers.enterprise)
+app.use(routers.auth)
+app.use(routers.user)
+app.use(routers.chat)
+app.use(routers.message)
+app.use(routers.validator)
+app.use(routers.devis)
+app.use(routers.invoicesConfig)
+app.use(routers.invoices)
+app.use(routers.notif)
+app.use(routers.facility)
+app.use(routers.licence)
+app.use(routers.meet)
+app.use(routers.scholarityConfig)
+app.use(routers.demandeDocument)
+app.use(routers.demandeEvent)
+app.use(routers.KpiCompany)
+app.use(routers.financier)
+app.use(routers.kpi)
+app.use(routers.tache)
+app.use(routers.gestionProjet)
+app.use(routers.settings)
+app.use(routers.rules)
+app.use("/", routers.files)
+app.use("/statistics", routers.statistics)
+app.use("/file-manager", routers.fileManager)
+app.use("/", routers.support)
+app.use("/", routers.expenses)
+app.use("/", routers.chargeType)
+app.use("/", routers.salary)
+app.use("/instructor-plannings", routers.instructorPlanning)
+app.use("/time-plannings", routers.timePlanning)
 
 ///---------------- FACULTY ROUTES ----------------///
-app.use("/faculty", routers.domaineFacultyRouter)
-app.use("/faculty", routers.formationFacultyRouter)
-app.use("/faculty", routers.filiereFacultyRouter)
-app.use("/faculty", routers.parcoursFacultyRouter)
-app.use("/faculty", routers.niveauFacultyRouter)
-app.use("/faculty", routers.specialityFacultyRouter)
-app.use("/faculty", routers.troncFacultyRouter)
-app.use("/faculty", routers.departementFacultyRouter)
-app.use("/faculty", routers.sousPeriodeFacultyRouter)
-app.use("/faculty", routers.moduleFacultyRouter)
-app.use("/faculty", routers.subjectFacultyRouter)
-app.use("/faculty", routers.periodeFacultyRouter)
-app.use("/faculty", routers.classeFacultyRouter)
-app.use("/faculty", routers.typeSalleFacultyRouter)
-app.use("/faculty", routers.blocFacultyRouter)
-app.use("/faculty", routers.salleFacultyRouter)
-app.use("/faculty", routers.attendanceFacultyRouter)
-app.use("/faculty", routers.projetFacultyFacultyRouter)
-app.use("/faculty", routers.tacheFacultyFacultyRouter)
-app.use("/faculty/subject-types", routers.subjectTypeFacultyRouter)
-app.use("/faculty/teachings", routers.teachingFacultyRouter)
-app.use("/faculty/timetables", routers.timetableFacultyRouter)
-app.use("/faculty/sessions", routers.sessionFacultyRouter)
-app.use("/faculty/plannings", routers.planningFacultyRouter)
-app.use("/faculty", routers.lessonFacultyRouter)
-app.use("/faculty/assignments", routers.assignmentFacultyRouter)
-app.use("/faculty", routers.examTypeRouter);
-app.use("/faculty", routers.formuleRoutes);
-app.use("/faculty", routers.moyenneRoutes);
-app.use("/faculty", routers.releverDeNoteRoutes);
-app.use("/faculty", routers.parametreDadmissionRoutes);
+app.use("/faculty", routers.faculty.domaine)
+app.use("/faculty", routers.faculty.formation)
+app.use("/faculty", routers.faculty.filiere)
+app.use("/faculty", routers.faculty.parcours)
+app.use("/faculty", routers.faculty.niveau)
+app.use("/faculty", routers.faculty.speciality)
+app.use("/faculty", routers.faculty.tronc)
+app.use("/faculty", routers.faculty.departement)
+app.use("/faculty", routers.faculty.sousPeriode)
+app.use("/faculty", routers.faculty.module)
+app.use("/faculty", routers.faculty.subject)
+app.use("/faculty", routers.faculty.periode)
+app.use("/faculty", routers.faculty.classe)
+app.use("/faculty", routers.faculty.typeSalle)
+app.use("/faculty", routers.faculty.bloc)
+app.use("/faculty", routers.faculty.salle)
+app.use("/faculty", routers.faculty.attendance)
+app.use("/faculty", routers.faculty.projet)
+app.use("/faculty", routers.faculty.tache)
+app.use("/faculty/subject-types", routers.faculty.subjectType)
+app.use("/faculty/teachings", routers.faculty.teaching)
+app.use("/faculty/timetables", routers.faculty.timetable)
+app.use("/faculty/timetable-configs", routers.faculty.timetableConfig)
+app.use("/faculty/sessions", routers.faculty.session)
+app.use("/faculty", routers.faculty.lesson)
+app.use("/faculty/assignments", routers.faculty.assignment)
+app.use("/faculty", routers.faculty.examType)
+app.use("/faculty", routers.faculty.formule)
+app.use("/faculty", routers.faculty.moyenne)
+app.use("/faculty", routers.faculty.releverDeNote)
+app.use("/faculty", routers.faculty.parametreDadmission)
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
-app.use("/training-company", routers.projeCentreFormationTrainingCenterRouter)
-app.use("/training-company", routers.tacheCentreFormationTrainingCenterRouter)
-app.use("/training-company", routers.subjectTrainingCenterRouter)
-app.use("/training-company", routers.classeTrainingCenterRouter)
-app.use("/training-company", routers.lessonTrainingCenterRouter)
-app.use("/training-company", routers.attendanceTrainingCenterRouter)
-app.use("/training-company", routers.quizTrainingCenterRouter)
-app.use("/training-company", routers.resultTrainingCenterRouter)
-app.use("/training-company/timetables", routers.timetableTrainingCenterRouter)
-app.use("/training-company", routers.sharedSubjectRouter)
+app.use("/training-company", routers.trainingCenter.projet)
+app.use("/training-company", routers.trainingCenter.tache)
+app.use("/training-company", routers.trainingCenter.subject)
+app.use("/training-company", routers.trainingCenter.classe)
+app.use("/training-company", routers.trainingCenter.lesson)
+app.use("/training-company", routers.trainingCenter.attendance)
+app.use("/training-company", routers.trainingCenter.quiz)
+app.use("/training-company", routers.trainingCenter.result)
+app.use("/training-company/timetables", routers.trainingCenter.timetable)
+app.use("/training-company/sessions", routers.trainingCenter.session)
+app.use("/training-company", routers.trainingCenter.sharedSubject)
+
+// -------- download Multer
+// Route to download file
+app.get('/download/:filename', (req, res) => {
+  const filename = req.params.filename;
+  const filepath = path.join(__dirname, 'uploads', filename);
+
+  // Check if file exists
+  if (fs.existsSync(filepath)) {
+    res.download(filepath, filename, (err) => {
+      if (err) {
+        console.log('File download failed:', err);
+        return res.status(500).send('error')
+      }
+    });
+  } else {
+    res.status(404).send('File not found');
+  }
+});
 
 const PORT = process.env.PORT
 
