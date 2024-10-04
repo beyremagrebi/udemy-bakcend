@@ -1,4 +1,6 @@
 const Meet = require("../models/Meet");
+const Notification = require("../models/Notification");
+const User = require("../models/User");
 
 exports.createMeet = async (req, res) => {
   try {
@@ -13,6 +15,43 @@ exports.createMeet = async (req, res) => {
   } catch (error) {
     res.status(400).json({ error: error.message });
     console.log(error);
+  }
+}
+
+exports.createMeetWithUsers = async (req, res) => {
+  try {
+    const { name, users } = req.body;
+    const existingMeetName = await Meet.findOne({ name: { $regex: new RegExp('^' + name.toLowerCase() + '$', 'i') } });
+    if (existingMeetName) {
+      return res.status(400).json({ error: "Meet name already exists" });
+    }
+    for (const user of users) {
+      const existingUser = await User.findById(user._id);
+      if (!existingUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+    }
+    const meet = new Meet({ name: name.toLowerCase(), users });
+    await meet.save();
+    const notificationsToCreated = [];
+
+    for (const user of meet.users) {
+      const newNotif = new Notification({
+        userId: user,
+        fromUser: req.user._id,
+        title: req.user.firstName + req.user.lastName,
+        body: `a envoyé une conférence.`,
+        screen: `/video/${name}`,
+        image: req.user.imageUrl,
+        type: "meet",
+      })
+      notificationsToCreated.push(newNotif)
+    }
+    await Notification.insertMany(notificationsToCreated);
+    res.status(201).json({ message: "Meet created with users successfully" });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
   }
 }
 exports.getMeetById = async (req, res) => {
