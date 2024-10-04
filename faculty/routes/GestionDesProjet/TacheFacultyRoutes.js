@@ -9,6 +9,7 @@ const {
   updateTask,
   getComments,
   commentTask,
+  deleteComment,
   getEmails,
   getAllTasksByProjectID,
   getUsersAvatarsAdminEditor,
@@ -24,5 +25,6 @@ rm.get("/get-comments-by-tache-faculty/:id", getComments)
 rm.post("/comment-tache-faculty/:id", commentTask)
 rm.get("/get-emails-faculty/:facilityId", getEmails)
 rm.get("/get-users-admin-editor/:facilityId", getUsersAvatarsAdminEditor)
+rm.put("/delete-comment-faculty",deleteComment)
 
 module.exports = rm

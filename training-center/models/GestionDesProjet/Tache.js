@@ -1,5 +1,11 @@
 const mongoose = require("mongoose");
 
+const commentSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+  commentaire: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now },
+});
+
 const taskSchema = new mongoose.Schema(
   {
     nom: { type: String, required: true },
@@ -36,13 +42,7 @@ const taskSchema = new mongoose.Schema(
     },
 
     commentaires: [
-      {
-        type: Object,
-        utilisateur: { type: String },
-        avatar: { type: String },
-        commentaire: { type: String, required: true },
-        createdAt: { type: Date, default: Date.now },
-      },
+      commentSchema
     ],
     createdAt: { type: Date, default: Date.now },
 

@@ -8,6 +8,22 @@ const createFacture = async (req, res) => {
   // const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, paymentDetails, footerTxt, generalDiscount, notes } = req.body;
   const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes,tds,stampDuty, quantite_type ,facilityId } = req.body;
   const language = 'FR'; // FR or EN
+
+  const allPaid = purshes.every(purshe => purshe.statusPayment === "paid");
+  const allUnpaid = purshes.every(purshe => purshe.statusPayment === "unpaid");
+
+  let status;
+  if(allPaid){
+    status = "Payée";
+  }else if(allUnpaid){
+    status = "A payée";
+  }else if(!allPaid && !allUnpaid){
+    status = "En cours"
+  }
+
+  console.log(status,": status")
+
+
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   let numeration;
   try {
@@ -49,8 +65,9 @@ const createFacture = async (req, res) => {
       }
 
     
-      const facture = new Facture({
-        numeration,
+    const facture = new Facture({
+      numeration,
+      status,
       purshes,
       theme,
       currency,
@@ -90,7 +107,8 @@ const createFacture = async (req, res) => {
     const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ?  "000000000000000000000000" : enterpriseId}`, 'invoices', `${numeration}.pdf`);
     await facture.generatePDF(filePath, {isInsc: isInscription, type: req.query.type});
    const result = await facture.saveInDB(enterpriseId,facilityId, req.user._id, {isInsc: isInscription, type: req.query.type});
-    if (isInscription) invoicesConfig.numbering.inscriptionCounter += 1;
+   console.log(result, ": result") 
+   if (isInscription) invoicesConfig.numbering.inscriptionCounter += 1;
     else invoicesConfig.numbering.factureCounter += 1;
     await invoicesConfig.save();
     res.status(200).json(result);

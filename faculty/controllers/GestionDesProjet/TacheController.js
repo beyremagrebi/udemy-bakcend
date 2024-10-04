@@ -351,7 +351,11 @@ exports.getComments = async (req, res) => {
     const TacheId = req.params.id;
 
     // Retrieve the task from the database
-    const tache = await Tache.findById({ _id: TacheId });
+    const tache = await Tache.findById({ _id: TacheId }).populate({
+      path: "commentaires.userId",
+      select: "firstName lastName imageUrl"
+    })
+
     if (!tache) {
       return res.status(404).json({ message: "Task not found" });
     }
@@ -369,6 +373,8 @@ exports.commentTask = async (req, res) => {
     const TacheId = req.params.id;
 
     const newComment = req.body.comment; // Assuming the request body contains a single comment object
+
+    newComment.userId = new mongoose.Types.ObjectId(req.user._id);
 
     // Retrieve the task from the database
     const tache = await Tache.findById({ _id: TacheId });
@@ -397,6 +403,33 @@ exports.commentTask = async (req, res) => {
         res.status(500).json({ message: "Internal server error" });
       }
     };
+
+exports.deleteComment = async (req, res) => {
+  try {
+    const {TacheId, commentId} = req.query;
+
+    // Find the tache by ID and remove the comment by its ID
+    const updatedTache = await Tache.findByIdAndUpdate(
+      TacheId,
+      {
+        $pull: { commentaires: { _id: commentId } }, // Pull the comment with the specific ID
+      },
+      { new: true } // Return the updated document
+    );
+
+    if (!updatedTache) {
+      return res.status(404).json({ message: "Tache not found" });
+    }
+
+    res.status(200).json({
+      message: "Comment deleted successfully",
+      updatedTache,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
 
 exports.getTask = async (req, res) => {
   try {
