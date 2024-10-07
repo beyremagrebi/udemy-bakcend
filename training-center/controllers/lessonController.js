@@ -421,11 +421,9 @@ exports.deleteLesson = async (req, res) => {
 
 exports.deleteFilesOfLesson = async (req, res) => {
   const { id } = req.params
-  const { filesToDelete } = req.query
-
-  console.log(filesToDelete)
+  let { filesToDelete } = req.query
   if (!Array.isArray(filesToDelete)) {
-    return res.status(400).json({ message: "filesToDelete should be an array" })
+    filesToDelete = [filesToDelete];
   }
   try {
     //find lesson by id

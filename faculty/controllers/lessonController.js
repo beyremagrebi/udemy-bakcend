@@ -12,6 +12,10 @@ exports.getAllLessons = async (req, res) => {
   return res.status(200).json(await Lesson.find())
 }
 
+exports.getAllLessonsBySharedSubjectId = async (req, res) => {
+  const { sharedSubjectId } = req.query;
+  return res.status(200).json(await Lesson.find({ sharedSubjectId }).populate("sharedSubjectId instructorId classeId"));
+}
 exports.getAllLessonsPagination = async (req, res) => {
   const { page, limit } = req.pagination
 
@@ -66,7 +70,7 @@ exports.getLessonsBySubjectType = async (req, res) => {
 exports.getLessonsBySubjectTypePagination = async (req, res) => {
   try {
     const { subjectType } = req.query;
-    const {id} = req.params ; 
+    const { id } = req.params;
     const { page, limit } = req.pagination;
 
     if (!subjectType) {
@@ -81,9 +85,9 @@ exports.getLessonsBySubjectTypePagination = async (req, res) => {
     const subjectTypeIds = subjectTypes.map(subjectTypeDoc => subjectTypeDoc._id);
 
     // Retrieve lessons that have a SubjectTypeId in the list of subjectTypeIds
-    const lessons = await Lesson.find({ SubjectTypeId: { $in: subjectTypeIds } , classeId:id  })
-    .skip((page - 1) * limit)
-    .limit(limit);
+    const lessons = await Lesson.find({ SubjectTypeId: { $in: subjectTypeIds }, classeId: id })
+      .skip((page - 1) * limit)
+      .limit(limit);
     const totalLessons = await Lesson.countDocuments({ SubjectTypeId: { $in: subjectTypeIds } });
 
     res.status(200).json({
@@ -98,11 +102,11 @@ exports.getLessonsBySubjectTypePagination = async (req, res) => {
 };
 
 exports.createLesson = async (req, res) => {
-  const { subjectId, classeId } = req.body;
+  const { subjectId, classeId, sharedSubjectId } = req.body;
   const lesson = req.body;
   const { subjectType } = req.query;
   const user = req.user;
-
+  console.log(subjectId);
   try {
     if (
       user.role !== "admin" &&
@@ -116,52 +120,60 @@ exports.createLesson = async (req, res) => {
     if (!lesson.title) {
       return res.status(400).json({ error: "Title is required" });
     }
+    let matchingType;
+    if (subjectId) {
+      // Validate and retrieve the Subject document
+      if (!mongoose.Types.ObjectId.isValid(subjectId)) {
+        return res.status(400).json({ error: "Invalid subjectId" });
+      }
 
-    // Validate and retrieve the Subject document
-    if (!mongoose.Types.ObjectId.isValid(subjectId)) {
-      return res.status(400).json({ error: "Invalid subjectId" });
-    }
-    const subject = await Subject.findById(subjectId);
-    if (!subject) {
-      return res.status(400).json({ error: "Subject not found" });
-    }
+      const subject = await Subject.findById(subjectId);
+      if (!subject) {
+        return res.status(400).json({ error: "Subject not found" });
+      }
 
-    // Validate and retrieve the SubjectType documents
-    const subjectTypeDocs = await SubjectType.find({
-      _id: { $in: subject.types }
-    });
-
-    if (!subjectTypeDocs || subjectTypeDocs.length === 0) {
-      return res.status(400).json({ error: "SubjectTypes not found" });
-    }
-
-    // Check if any of the SubjectTypes matches the query parameter
-    const matchingType = subjectTypeDocs.find(typeDoc =>
-      typeDoc.type.toLowerCase() === subjectType.toLowerCase()
-    );
-
-    if (!matchingType) {
-      return res.status(400).json({
-        error: `The SubjectType is not '${subjectType}'. Lesson creation is not allowed.`
+      // Validate and retrieve the SubjectType documents
+      const subjectTypeDocs = await SubjectType.find({
+        _id: { $in: subject.types }
       });
+
+      if (!subjectTypeDocs || subjectTypeDocs.length === 0) {
+        return res.status(400).json({ error: "SubjectTypes not found" });
+      }
+
+      // Check if any of the SubjectTypes matches the query parameter
+      matchingType = subjectTypeDocs.find(typeDoc =>
+        typeDoc.type.toLowerCase() === subjectType.toLowerCase()
+      );
+
+      if (!matchingType) {
+        return res.status(400).json({
+          error: `The SubjectType is not '${subjectType}'. Lesson creation is not allowed.`
+        });
+      }
     }
 
-    // Validate and retrieve the class
-    if (!mongoose.Types.ObjectId.isValid(classeId)) {
-      return res.status(400).json({ error: "Invalid ClassId" });
+    if (subjectId) {
+      // Validate and retrieve the class
+      if (!mongoose.Types.ObjectId.isValid(classeId)) {
+        return res.status(400).json({ error: "Invalid ClassId" });
+      }
+      const classe = await Classe.findById(classeId);
+      if (!classe) {
+        return res.status(400).json({ error: "Class not found" });
+      }
     }
-    const classe = await Classe.findById(classeId);
-    if (!classe) {
-      return res.status(400).json({ error: "Class not found" });
-    }
+
 
     // Check if the lesson title already exists for this subject and class
     const existingLessonTitles = new Set(
-      (await Lesson.find({ subjectId, classeId })).map((lsn) => lsn.title.toLowerCase())
+      (await Lesson.find({
+        $or: [{ subjectId }, { sharedSubjectId }],
+      })).map((lsn) => lsn.title.toLowerCase())
     );
     if (existingLessonTitles.has(lesson.title.toLowerCase())) {
       return res.status(400).json({
-        error: `The lesson title '${lesson.title}' has already been used. Please choose another one!`,
+        message: `The lesson title '${lesson.title}' has already been used. Please choose another one!`,
       });
     }
 
@@ -170,11 +182,12 @@ exports.createLesson = async (req, res) => {
       title: lesson.title,
       description: lesson.description,
       studyMaterials: lesson.studyMaterials,
-      SubjectTypeId: matchingType._id, // use the matched type
+      SubjectTypeId: subjectId && matchingType && matchingType._id, // use the matched type
       instructorId: user._id,
       classeId,
       meetCode: lesson.meetCode,
       isLocked: lesson.isLocked,
+      sharedSubjectId,
     });
 
     // Save the lesson to the database
@@ -315,11 +328,10 @@ exports.deleteLesson = async (req, res) => {
 
 exports.deleteFilesOfLesson = async (req, res) => {
   const { id } = req.params
-  const { filesToDelete } = req.query
+  let { filesToDelete } = req.query
 
-  console.log(filesToDelete)
   if (!Array.isArray(filesToDelete)) {
-    return res.status(400).json({ message: "filesToDelete should be an array" })
+    filesToDelete = [filesToDelete];
   }
   try {
     // Ensuring the user is an admin
@@ -398,26 +410,26 @@ exports.getBySubject = async (req, res) => {
   }
 };
 
-exports.getOneLessonFaculty =async (req,res)=>{
-  try{
-    const {id} = req.params;
+exports.getOneLessonFaculty = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-    const lesson =await Lesson.findById(id)
-    .populate({
-      path: "SubjectTypeId",
-      model: "SubjectType",
-    })
-    .populate({
-      path: "instructorId",
-      model: "User",
-    })
-    .populate({
-      path: "classeId",
-      model: "ClasseFaculty",
-    })
+    const lesson = await Lesson.findById(id)
+      .populate({
+        path: "SubjectTypeId",
+        model: "SubjectType",
+      })
+      .populate({
+        path: "instructorId",
+        model: "User",
+      })
+      .populate({
+        path: "classeId",
+        model: "ClasseFaculty",
+      })
     res.status(200).send(lesson);
   }
-  catch(err){
+  catch (err) {
     res.status(500).send('internal server error')
   }
 }
