@@ -650,8 +650,18 @@ async getClassesByRolePagination (req, res)  {
 
             totalClasses = await Classe.countDocuments({ students: userId, ...searchCriteria });
 
-        } else if (user.role === 'instructor') {
-            classes = await Classe.find({ instructors: userId, ...searchCriteria })
+        } else    if (user.role === 'instructor') {
+            const teachingRecords = await Teaching.find({ instructor: userId }).select('_id');
+            const teachingIds = teachingRecords.map(record => record._id);
+
+     
+            classes = await Classe.find({
+                $or: [
+                    { instructors: userId },  // Classes where user is an instructor
+                    { teachings: { $in: teachingIds } }  // Classes where user is linked in the teachings array
+                ],
+                ...searchCriteria
+            })
                 .populate({
                     path: "parcour",
                     populate: [
@@ -700,7 +710,8 @@ async getClassesByRolePagination (req, res)  {
         } else {
             return res.status(403).json({ message: "Access Denied" });
         }
-
+   console.log("user",user.id)
+   console.log("classes",classes)
         res.status(200).json({
             data: classes,
             totalPages: Math.ceil(totalClasses / limit),
