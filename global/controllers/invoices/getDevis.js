@@ -48,8 +48,8 @@ const getDevisByEnterpriseId = async (req, res) => {
       query['etat'] = 'Signé'; // Field name for signed status
     } else if (etat === 'Refusés') {
       query['etat'] = 'Refusé'; // Field name for refused status
-    } else if (etat === 'Tous') {
-      query['etat'] = { $in: ['Signé', 'Refusé',""] }; // Fetch both signed and refused
+    } else if (etat === 'Neutre') {
+      query['etat'] = 'Neutre'; // Field name for Neutre status
     }
 
     // Pagination logic
@@ -93,8 +93,8 @@ const getDevisByFacilityId = async (req, res) => {
       query['etat'] = 'Signé'; // Field name for signed status
     } else if (etat === 'Refusés') {
       query['etat'] = 'Refusé'; // Field name for refused status
-    } else if (etat === 'Tous') {
-      query['etat'] = { $in: ['Signé', 'Refusé',""] }; // Fetch both signed and refused
+    } else if (etat === 'Neutre') {
+      query['etat'] = 'Neutre'; // Fetch both signed and refused
     }
 
     // Pagination logic

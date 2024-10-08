@@ -43,5 +43,3 @@ exports.deleleteInscription = async (req, res) => {
     res.status(500).json({ message: 'An error occurred while deleting the inscription' });
   }
 };
-
-
