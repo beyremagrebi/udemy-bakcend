@@ -66,6 +66,7 @@ exports.routers = {
     moyenne: require("./faculty/routes/moyenneRoutes.js").getRouter(),
     releverDeNote: require("./faculty/routes/releverDeNoteRoutes.js").getRouter(),
     parametreDadmission: require("./faculty/routes/parametreDadmissionRoutes.js").getRouter(),
+    sharedSubject: require("./faculty/routes/sharedSubjectRoutes.js").getRouter(),
   },
 
   ///---------------- TRAINING-CENTER ROUTES ----------------///
@@ -80,6 +81,6 @@ exports.routers = {
     result: require("./training-center/routes/resultRoutes.js").getRouter(),
     timetable: require("./training-center/routes/timetable/timetableRoutes.js").getRouter(),
     session: require("./training-center/routes/timetable/sessionRoutes.js").getRouter(),
-    sharedSubject: require("./training-center/routes/timetable/sessionRoutes.js").getRouter(),
+    sharedSubject: require("./training-center/routes/sharedSubject.js").getRouter(),
   },
 }

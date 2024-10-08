@@ -35,6 +35,7 @@ const UniversityScholarityConfig = ScholarityConfig.discriminator('faculty', new
   parametreDadmission: [{ type: mongoose.Types.ObjectId, ref: "ParametreDadmission" }],
   quizzes: [{ type: mongoose.Types.ObjectId, ref: "QuizFaculty" }],
   results: [{ type: mongoose.Types.ObjectId, ref: "ResultFaculty" }],
+  sharedSubjects: [{ type: mongoose.Types.ObjectId, ref: "SharedSubjectFaculty" }],
 
 }));
 
