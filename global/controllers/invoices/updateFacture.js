@@ -39,7 +39,21 @@ const updateFacture = async (req, res) => {
       invoicesConfig.numbering.counterYear = currentYear;
       await invoicesConfig.save();
     }
+    const push = req.body.purshes ;
     const factureModel = await ModelInvoice.findById(id);
+    const allPaid = push.every(purshe => purshe.statusPayment === "paid");
+    const allUnpaid = push.every(purshe => purshe.statusPayment === "unpaid");
+  
+    let statuss;
+    if(allPaid){
+      statuss = "Payée";
+    }else if(allUnpaid){
+      statuss = "A payée";
+    }else if(!allPaid && !allUnpaid){
+      statuss = "En cours"
+    }
+  
+    
     console.log("factureModel",factureModel)
     if (!factureModel) {
       return res.status(404).json({ message: 'Facture not found' });
@@ -61,11 +75,13 @@ const updateFacture = async (req, res) => {
     const noneTvaTxt = invoicesConfig.general[language === 'FR' ? 'noneTvaFRText' : 'noneTvaENText'];
     // const theme = { ...invoicesConfig.theme };
     const allowedTVAs = invoicesConfig.tva.map(({ value }) => value);
-
+        
     // Create a new Facture instance
     const facture = new Facture({
+     
       numeration: factureModel.numeration,
       etat: factureModel.etat,
+      status : statuss,
       purshes: req.body.purshes,
       theme: factureModel.theme,
       currency: factureModel.currency,
@@ -96,6 +112,7 @@ const updateFacture = async (req, res) => {
     // }
 
     // Validate facture ID
+    console.log("newfacture",facture)
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: 'Invalid facture id' });
     }
