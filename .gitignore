@@ -24,3 +24,7 @@ files
 # Logging
 requests.log
 .DS_Store
+
+.dockerignore
+sonar-scanner
+.scannerwork
