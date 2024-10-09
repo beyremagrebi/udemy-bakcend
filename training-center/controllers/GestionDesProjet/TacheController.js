@@ -1,5 +1,6 @@
-const nodemailer = require("nodemailer");
+// const nodemailer = require("nodemailer");
 const cron = require("node-cron");
+const Mailer = require("../../../utils/mailer");
 
 const moment = require("moment");
 const { default: mongoose } = require("mongoose");
@@ -7,34 +8,34 @@ const Tache = require("../../../training-center/models/GestionDesProjet/Tache")
 const User = require ("../../../global/models/User")
 const Projet = require("../../../training-center/models/GestionDesProjet/Projet");
 // Create a nodemailer transporter to send emails.
-const transporter = nodemailer.createTransport({
-  host: "smtp.proservices-training-company.com",
-  port: 25,
-  auth: {
-    user: "mohamed.chaouech@proservices-training-company.com",
-    pass: "Proservices@123",
-  },
-  secure: false,
-  tls: {
-    // Disable strict hostname checks
-    rejectUnauthorized: false,
-  },
-});
+// const transporter = nodemailer.createTransport({
+//   host: "smtp.proservices-training-company.com",
+//   port: 25,
+//   auth: {
+//     user: "mohamed.chaouech@proservices-training-company.com",
+//     pass: "Proservices@123",
+//   },
+//   secure: false,
+//   tls: {
+//     // Disable strict hostname checks
+//     rejectUnauthorized: false,
+//   },
+// });
 
 // Function to send email reminders
-async function sendEmail(subject, text, to) {
-  try {
-    let info = await transporter.sendMail({
-      from: "devis@proservices-training-company.com",
-      to: to,
-      subject: subject,
-      text: text,
-    });
-    console.log("Email sent: " + info.response);
-  } catch (error) {
-    console.error("Error sending email:", error);
-  }
-}
+// async function sendEmail(subject, text, to) {
+//   try {
+//     let info = await transporter.sendMail({
+//       from: "devis@proservices-training-company.com",
+//       to: to,
+//       subject: subject,
+//       text: text,
+//     });
+//     console.log("Email sent: " + info.response);
+//   } catch (error) {
+//     console.error("Error sending email:", error);
+//   }
+// }
 
 // Function to retrieve tasks and send reminders
 async function processTasks() {
@@ -50,13 +51,47 @@ async function processTasks() {
           if (
             Math.abs(formattedDate.getTime() - new Date().getTime()) <= 1000
           ) {
-            for (let observateur of Tache.observateurs) {
-              await sendEmail(
-                "Rappel Tâche",
-                `Rappel pour la tâche de nom: ${Tache.nom}`,
-                observateur
-              );
+            // for (let observateur of Tache.observateurs) {
+            //   await sendEmail(
+            //     "Rappel Tâche",
+            //     `Rappel pour la tâche de nom: ${Tache.nom}`,
+            //     observateur
+            //   );
+            // }
+            for(let observateur of Tache.observateurs){
+              Mailer.sendMail(
+                observateur,
+              `[${Tache.tacheNum}] Tâche : Rappel de tâche ${Tache.nom} `,
+                {
+                  ticketTag: Tache.tacheNum,
+                  title: Tache.nom,
+                  priority: Tache.priorite,
+                  limitDate: Tache.dateLimite,
+                  responsable: Tache.responsable,
+                  oldStatus: Tache.statut,
+                  newStatus: Tache.statut,
+                  updateDate: Tache.updatedAt,
+                  description: Tache.description,
+                  FullName: Tache.responsable,
+                },
+              )
             }
+            Mailer.sendMail(
+              Tache.responsable,
+            `[${Tache.tacheNum}] Tâche : Rappel de tâche ${Tache.nom} `,
+              {
+                ticketTag: Tache.tacheNum,
+                title: Tache.nom,
+                priority: Tache.priorite,
+                limitDate: Tache.dateLimite,
+                responsable: Tache.responsable,
+                oldStatus: Tache.statut,
+                newStatus: Tache.statut,
+                updateDate: Tache.updatedAt,
+                description: Tache.description,
+                FullName: "",
+              },
+            )
           }
         }
       }
@@ -83,6 +118,21 @@ exports.createTache = async (req, res) => {
         message: "Utilisateur non trouvé ou rôle non défini",
       });
     }
+
+    const prefix = "#";
+
+    const lastTiquet = await Tache.findOne({ projectId })
+      .sort({ tacheNum: -1 })
+      .exec();
+
+    let counter = 1;
+    if (lastTiquet && lastTiquet.tacheNum) {
+      const lastCounter = parseInt(lastTiquet.tacheNum.slice(-5)); // Get the last 5 digits
+      counter = lastCounter + 1;
+    }
+
+    const tacheNumero = `${prefix}${counter.toString().padStart(5, "0")}`;
+    data.tacheNum = tacheNumero;
 
     let arrayObservateur = new Set(data.observateurs ? data.observateurs.split(",") : []);
 
@@ -153,13 +203,55 @@ exports.createTache = async (req, res) => {
       return res.status(404).send({ message: 'Project not found' });
     }
 
-    Taches.observateurs.forEach((observateur) => {
-      sendEmail(
-        "Nouvelle Tâche Ajoutée",
-        `Une nouvelle tâche avec le nom : '${Taches.nom}' a été ajoutée par ${req.user.firstName} ${req.user.lastName}.`,
-        observateur
-      );
-    });
+    // Taches.observateurs.forEach((observateur) => {
+    //   sendEmail(
+    //     "Nouvelle Tâche Ajoutée",
+    //     `Une nouvelle tâche avec le nom : '${Taches.nom}' a été ajoutée par ${req.user.firstName} ${req.user.lastName}.`,
+    //     observateur
+    //   );
+    // });
+
+       // Sending emails
+       const emailPromises = [];
+       for (let observateur of savedTask.observateurs) {
+         emailPromises.push(
+           Mailer.sendMail(observateur, 
+             `[${savedTask.tacheNum}] Tâche : ${savedTask.nom} a été Créé`,
+             {
+               ticketTag: savedTask.tacheNum,
+               title: savedTask.nom,
+               priority: savedTask.priorite,
+               limitDate: savedTask.dateLimite,
+               responsable: savedTask.responsable,
+               oldStatus: req.body.statut,
+               newStatus: savedTask.statut,
+               updateDate: savedTask.updatedAt,
+               description: savedTask.description,
+               FullName: `${req.user.firstName} ${req.user.lastName}`,
+             })
+         );
+       }
+   
+       // Also send to the responsible person
+       emailPromises.push(
+         Mailer.sendMail(savedTask.responsable, 
+           `[${savedTask.tacheNum}] Tâche : ${savedTask.nom} a été Créé`,
+           {
+             ticketTag: savedTask.tacheNum,
+             title: savedTask.nom,
+             priority: savedTask.priorite,
+             limitDate: savedTask.dateLimite,
+             responsable: savedTask.responsable,
+             oldStatus: req.body.statut,
+             newStatus: savedTask.statut,
+             updateDate: savedTask.updatedAt,
+             description: savedTask.description,
+             FullName: `${req.user.firstName} ${req.user.lastName}`,
+           })
+       );
+   
+       // Wait for all email sends to complete
+       await Promise.all(emailPromises);
 
     res.status(200).send(savedTask);
   } catch (err) {
@@ -305,14 +397,50 @@ exports.updateTask = async (req, res) => {
       });
     }
 
-    // Send email notifications
-    updatedTask.observateurs.forEach((observateur) => {
-      sendEmail(
-        "Tâche Modifiée",
-        `La tâche portant le nom : '${updatedTask.nom}' a été modifiée par ${req.user.firstName} ${req.user.lastName}.`,
-        observateur
-      );
-    });
+    // // Send email notifications
+    // updatedTask.observateurs.forEach((observateur) => {
+    //   sendEmail(
+    //     "Tâche Modifiée",
+    //     `La tâche portant le nom : '${updatedTask.nom}' a été modifiée par ${req.user.firstName} ${req.user.lastName}.`,
+    //     observateur
+    //   );
+    // });
+
+    for(let observateur of updatedTask.observateurs){
+      Mailer.sendMail(
+        observateur,
+      `[${updatedTask.tacheNum}] Tâche : ${updatedTask.nom} a été Modifiée  `,
+        {
+          ticketTag: updatedTask.tacheNum,
+          title: updatedTask.nom,
+          priority: updatedTask.priorite,
+          limitDate: updatedTask.dateLimite,
+          responsable: updatedTask.responsable,
+          oldStatus: req.body.statut,
+          newStatus: updatedTask.statut,
+          updateDate: updatedTask.updatedAt,
+          description: updatedTask.description,
+          FullName: req?.user?.firstName + " " + req?.user?.lastName,
+        },
+      )
+    }
+
+    Mailer.sendMail(
+      updatedTask.responsable,
+    `[${updatedTask.tacheNum}] Tâche : ${updatedTask.nom} a été Modifiée  `,
+      {
+        ticketTag: updatedTask.tacheNum,
+        title: updatedTask.nom,
+        priority: updatedTask.priorite,
+        limitDate: updatedTask.dateLimite,
+        responsable: updatedTask.responsable,
+        oldStatus: req.body.statut,
+        newStatus: updatedTask.statut,
+        updateDate: updatedTask.updatedAt,
+        description: updatedTask.description,
+        FullName: req?.user?.firstName + " " + req?.user?.lastName,
+      },
+    )
 
     res.status(200).json({
       message: "Task updated successfully!",
@@ -324,6 +452,86 @@ exports.updateTask = async (req, res) => {
   }
 };
 
+exports.updateStatutTask = async (req, res) => {
+  try {
+    const { statut } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).send({
+        message: "Id invalide",
+      });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user || !user.role) {
+      return res.status(404).json({
+        message: "Utilisateur non trouvé ou rôle non défini",
+      });
+    }
+
+    const oldStatut =  await Tache.findById(req.params.id);
+    // Update the task
+    const updateStatutTask = await Tache.findByIdAndUpdate(req.params.id, { statut : statut }, { new: true });
+
+    if (!updateStatutTask) {
+      return res.status(404).send({
+        message: "Statut task not updated",
+      });
+    }
+   
+    // // Send email notifications
+    // updatedTask.observateurs.forEach((observateur) => {
+    //   sendEmail(
+    //     "Tâche Modifiée",
+    //     `La tâche portant le nom : '${updatedTask.nom}' a été modifiée par ${req.user.firstName} ${req.user.lastName}.`,
+    //     observateur
+    //   );
+    // });
+
+    for(let observateur of updateStatutTask.observateurs){
+      Mailer.sendMail(
+        observateur,
+      `[${updateStatutTask.tacheNum}] Tâche : ${updateStatutTask.nom} Statut a éte Modifier  `,
+        {
+          ticketTag: updateStatutTask.tacheNum,
+          title: updateStatutTask.nom,
+          priority: updateStatutTask.priorite,
+          limitDate: updateStatutTask.dateLimite,
+          responsable: updateStatutTask.responsable,
+          oldStatus: oldStatut.statut,
+          newStatus: updateStatutTask.statut,
+          updateDate: updateStatutTask.updatedAt,
+          description: updateStatutTask.description,
+          FullName: updateStatutTask.responsable,
+        },
+      )
+    }
+
+    Mailer.sendMail(
+      updateStatutTask.responsable,
+    `[${updateStatutTask.tacheNum}] Tâche : ${updateStatutTask.nom} Statut a éte Modifier  `,
+      {
+        ticketTag: updateStatutTask.tacheNum,
+        title: updateStatutTask.nom,
+        priority: updateStatutTask.priorite,
+        limitDate: updateStatutTask.dateLimite,
+        responsable: updateStatutTask.responsable,
+        oldStatus:  oldStatut.statut,
+        newStatus: updateStatutTask.statut,
+        updateDate: updateStatutTask.updatedAt,
+        description: updateStatutTask.description,
+        FullName: updateStatutTask.responsable,
+      },
+    )
+
+    res.status(200).json({
+      message: "Task statut updated successfully!",
+      Tache: updateStatutTask,
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Internal server error", error: err.message });
+  }
+};
 
 exports.deleteTask = async (req, res) => {
   try {
@@ -341,14 +549,50 @@ exports.deleteTask = async (req, res) => {
       });
     }
 
-    // Send email notifications to relevant users
-    deletedTask.observateurs.forEach((observateur) => {
-      sendEmail(
-        "Tâche Supprimée",
-        `La tâche nommée '${deletedTask.nom}' a été supprimée par ${req.user.firstName} ${req.user.lastName}.`,
-        observateur
-      );
-    });
+    // // Send email notifications to relevant users
+    // deletedTask.observateurs.forEach((observateur) => {
+    //   sendEmail(
+    //     "Tâche Supprimée",
+    //     `La tâche nommée '${deletedTask.nom}' a été supprimée par ${req.user.firstName} ${req.user.lastName}.`,
+    //     observateur
+    //   );
+    // });
+
+    for(let observateur of deletedTask.observateurs){
+      Mailer.sendMail(
+        observateur,
+      `[${deletedTask.tacheNum}] Tâche : ${deletedTask.nom} a été Supprimé  `,
+        {
+          ticketTag: deletedTask.tacheNum,
+          title: deletedTask.nom,
+          priority: deletedTask.priorite,
+          limitDate: deletedTask.dateLimite,
+          responsable: deletedTask.responsable,
+          oldStatus: deletedTask.statut,
+          newStatus: deletedTask.statut,
+          updateDate: deletedTask.updatedAt,
+          description: deletedTask.description,
+          FullName: req?.user?.firstName + " " + req?.user?.lastName,
+        },
+      )
+    }
+
+    Mailer.sendMail(
+      deletedTask.responsable,
+    `[${deletedTask.tacheNum}] Tâche : ${deletedTask.nom} a été Supprimé  `,
+      {
+        ticketTag: deletedTask.tacheNum,
+        title: deletedTask.nom,
+        priority: deletedTask.priorite,
+        limitDate: deletedTask.dateLimite,
+        responsable: deletedTask.responsable,
+        oldStatus: deletedTask.statut,
+        newStatus: deletedTask.statut,
+        updateDate: deletedTask.updatedAt,
+        description: deletedTask.description,
+        FullName: req?.user?.firstName + " " + req?.user?.lastName,
+      },
+    )
 
     res.status(200).send("task deleted ");
   } catch (error) {
