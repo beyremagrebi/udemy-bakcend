@@ -8,6 +8,7 @@ const commentSchema = new mongoose.Schema({
 
 const taskSchema = new mongoose.Schema(
   {
+    tacheNum : {type:String , require : true},
     nom: { type: String, required: true },
     description: { type: String, required: true },
     observateurs: [
@@ -21,11 +22,11 @@ const taskSchema = new mongoose.Schema(
     //   Admin et Editor 
     },
 
-    evaluation: {
-      type: String,
-      enum: ["Aucune", "Positive", "Négative"],
-      default: "Aucune",
-    },
+    // evaluation: {
+    //   type: String,
+    //   enum: ["Aucune", "Positive", "Négative"],
+    //   default: "Aucune",
+    // },
     fichiers: [{ type: String }],
     dateLimite: { type: String, required: true, trim: true },
     rappel: [{ type: String }],
