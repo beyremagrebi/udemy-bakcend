@@ -3,6 +3,7 @@ const path = require('path');
 const Devis = require('./Devis');
 const Enterprise = require('../../models/Enterprise');
 const InvoicesConfig = require('../../models/InvoicesConfig');
+const Facility = require('../../models/Facility');
 
 
 const createDevis = async (req, res) => {
@@ -14,6 +15,7 @@ const createDevis = async (req, res) => {
   try {
 
     const enterprise = await Enterprise.findById(enterpriseId);
+    const facilityInfo = await Facility.findById(facilityId);
     const invoicesConfig = await InvoicesConfig.findById(req.user.role === "super-admin" || req.user.role === "commercial" ? "668d00bd2a377245f9f56646"  : enterprise.invoicesConfigId);
 
     // important check
@@ -46,8 +48,8 @@ const createDevis = async (req, res) => {
     }
   :
     image = {
-      path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl),
-      name: enterprise.logoUrl
+      path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', facilityInfo.logoUrl),
+      name: facilityInfo.logoUrl
     }
 
 
@@ -80,7 +82,9 @@ const createDevis = async (req, res) => {
       showSignBlock,
       allowedTVAs,
       stampDuty ,
-      tds
+      tds,
+      facilityId,
+      facilityInfo
     });
 
     const filePath = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ?  "000000000000000000000000" : enterpriseId}`, 'invoices', `${numeration}.pdf`);

@@ -164,7 +164,7 @@ async getAllFiliere(req, res) {
 },
 async getAllFilierePagination(req, res) {
   const { scholarityConfigId } = req.params;
-  const { page = 1, limit = 10 } = req.pagination;
+  const { page , limit  } = req.pagination;
   const { search, departement, nbreNiveau } = req.query;
 
   try {
@@ -201,13 +201,28 @@ async getAllFilierePagination(req, res) {
       filteredFilieres = filieres.filter(filiere => filiere.niveaux?.length == nbreNiveau);
     }
 
+    // Calculate the total number of filtered filieres
+    const totalFilieres = filteredFilieres.length;
+
+    // Calculate the total number of pages
+    const totalPages = Math.ceil(totalFilieres / limit);
+
+    // If the requested page exceeds the total pages, return an empty array
+    if (page > totalPages) {
+      return res.status(200).json({
+        data: [],
+        totalPages,
+        currentPage: page,
+      });
+    }
+
     // Paginate the filtered filieres
     const paginatedFilieres = filteredFilieres.slice((page - 1) * limit, page * limit);
 
     // Send response with pagination details
     res.status(200).json({
       data: paginatedFilieres,
-      totalPages: Math.ceil(filteredFilieres.length / limit),
+      totalPages,
       currentPage: page,
     });
   } catch (error) {
