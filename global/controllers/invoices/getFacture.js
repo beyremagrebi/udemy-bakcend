@@ -17,7 +17,7 @@ const getFactureById = async (req, res) => {
 
     let dbModel = type === 'insc' ? Inscription : FactureModel;
      //dbModel
-    const facture = await dbModel.findById(id);
+    const facture = await dbModel.findById(id).populate("facilityId");
     if (!facture) {
       return res.status(400).json({ message: `there is no document with the given id ${id}`});
     }
