@@ -1,13 +1,20 @@
-FROM node:18.17-alpine 
-# Add a work directory
+# Use a specific version of Node.js to ensure consistency
+FROM node:18.17-alpine AS build
+
+# Set the working directory
 WORKDIR /home/app
-# Cache and Install dependencies
-COPY package.json .
-RUN npm install --force
-# Copy app files
+
+# Copy only package.json and package-lock.json (if available) first to leverage caching
+COPY package*.json ./
+
+# Install only production dependencies
+RUN npm ci --only=production
+
+# Copy the rest of the application files
 COPY . .
-#RUN cat /home/app/env.txt > /home/app/.env 
-# Expose port
+
+# Expose the port the app runs on
 EXPOSE 4001
+
 # Start the app
-CMD [ "npm", "start" ]
+CMD ["npm", "start"]

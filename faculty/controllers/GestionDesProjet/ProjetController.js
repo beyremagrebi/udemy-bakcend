@@ -84,7 +84,11 @@ exports.getTasksByProjectID = async (req, res) => {
 exports.getTasksByProjectPaginationID = async (req, res) => {
   try {
     const { projectID } = req.params;
-    const { page , limit } = req.query; // Pagination from query parameters
+    const { page , limit  } = req.query; // Default values for page and limit
+
+    // Convert page and limit to integers
+    const pageNumber = parseInt(page, 10);
+    const limitNumber = parseInt(limit, 10);
 
     // Find the project
     const project = await Projet.findById(projectID);
@@ -92,20 +96,21 @@ exports.getTasksByProjectPaginationID = async (req, res) => {
       return res.status(404).json({ message: "Project not found" });
     }
 
-    // Extract the total number of tasks (tachesId)
-    const totalTasks = project.tachesId.length;
-
     // Calculate pagination parameters
-    const startIndex = (page - 1) * limit;
-    const endIndex = page * limit;
+    const startIndex = (pageNumber - 1) * limitNumber;
 
-    // Fetch the paginated tasks using populate with skip and limit
+    // Fetch the total count of tasks
+    const totalTasksCount = await Projet.findById(projectID)
+      .populate('tachesId')
+      .then(project => project.tachesId.length);
+
+    // Fetch the paginated tasks
     const paginatedTasks = await Projet.findById(projectID)
       .populate({
         path: "tachesId",
         options: {
           skip: startIndex,
-          limit: parseInt(limit),
+          limit: limitNumber,
         },
       });
 
@@ -115,13 +120,14 @@ exports.getTasksByProjectPaginationID = async (req, res) => {
     // Return the paginated tasks along with pagination metadata
     res.status(200).json({
       data: tasks,
-      totalPages: Math.ceil(totalTasks / limit),
-      currentPage: page,
+      totalPages: Math.ceil(totalTasksCount / limitNumber),
+      currentPage: pageNumber,
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
+
 
 exports.updateProject = async (req, res)=>{
     try{
