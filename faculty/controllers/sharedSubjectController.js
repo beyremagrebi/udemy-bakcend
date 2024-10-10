@@ -49,7 +49,7 @@ exports.createSharedSubject = async (req, res) => {
         scholarityConfigId,
         sharedWithClasses: sharedWithClasses || [],
         isPaid: isPaid || false, // Default to free if not specified
-        price: isPaid ? price || 0 : 0, // Set price only if the subject is paid
+        price: isPaid ? price || 1 : 1, // Set price only if the subject is paid
     });
 
     try {
@@ -222,15 +222,10 @@ exports.updateSharedSubject = async (req, res) => {
  */
 exports.deleteSharedSubject = async (req, res) => {
     const { id } = req.params;
-
-    // Start a new session
-    const session = await mongoose.startSession();
-
     try {
-        // Use a transaction to delete the shared subject and update the scholarity configuration
-        await session.withTransaction(async () => {
+       
             // Find and delete the shared subject
-            const sharedSubject = await SharedSubject.findByIdAndDelete(id, { session });
+            const sharedSubject = await SharedSubject.findByIdAndDelete(id);
 
             if (!sharedSubject) {
                 throw new Error('Shared subject not found');
@@ -239,10 +234,8 @@ exports.deleteSharedSubject = async (req, res) => {
             // Update the scholarity configuration by removing the shared subject from the shared subjects array
             await UniversityScholarityConfig.updateOne(
                 { _id: sharedSubject.scholarityConfigId },
-                { $pull: { sharedSubjects: sharedSubject._id } },
-                { session }
+                { $pull: { sharedSubjects: sharedSubject._id } }
             );
-        });
 
         // Return a success response
         res.status(200).json({ message: 'Shared subject deleted successfully' });
@@ -254,10 +247,8 @@ exports.deleteSharedSubject = async (req, res) => {
 
         // Handle other errors
         res.status(500).json({ message: error?.message || 'Internal server error' });
-    } finally {
-        // End the session
-        await session.endSession();
-    }
+      }
+   
 };
 
 /**

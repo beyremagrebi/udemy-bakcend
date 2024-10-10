@@ -2,6 +2,7 @@ const path = require('path');
 const Facture = require('./Facture.js');
 const Enterprise = require('../../models/Enterprise');
 const InvoicesConfig = require('../../models/InvoicesConfig');
+const Facility = require('../../models/Facility.js');
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/create-facture?type=<facture|insc|pre-insc>
 const createFacture = async (req, res) => {
   const isInscription = (req.query.type === 'insc') || (req.query.type === 'pre-insc');
@@ -28,6 +29,7 @@ const createFacture = async (req, res) => {
   let numeration;
   try {
     const enterprise = await Enterprise.findById(enterpriseId);
+    const facilityInfo = await Facility.findById(facilityId);
     const invoicesConfig = await InvoicesConfig.findById(req.user.role === "super-admin" || req.user.role === "commercial" ? "668d00bd2a377245f9f56646"  : enterprise.invoicesConfigId);
     // important: check if the current year is greater than the year of the counters
     const currentYear = new Date().getFullYear();
@@ -53,8 +55,8 @@ const createFacture = async (req, res) => {
       }
     :
       image = {
-        path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl),
-        name: enterprise.logoUrl
+        path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', facilityInfo.logoUrl),
+        name: facilityInfo.logoUrl
       }
     )
       const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
@@ -90,7 +92,8 @@ const createFacture = async (req, res) => {
       stampDuty ,
       tds,
       quantite_type,
-      facilityId
+      facilityId,
+      facilityInfo
       
     });
 

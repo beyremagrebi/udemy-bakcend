@@ -37,7 +37,7 @@ module.exports = {
         scholarityConfigId,
         sharedWithClasses: sharedWithClasses || [],
         isPaid: isPaid || false, // Default to free if not specified
-        price: isPaid ? price || 0 : 0, // Set price only if the subject is paid
+        price: isPaid ? price || 1 : 1, // Set price only if the subject is paid
       });
 
       const savedSharedSubject = await newSharedSubject.save();

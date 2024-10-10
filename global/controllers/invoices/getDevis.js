@@ -11,7 +11,7 @@ const getDevisById = async (req, res) => {
       return res.status(400).json({ message: "invalid devis id" });
     }
 
-    const devis = await DevisModel.findById(id);
+    const devis = await DevisModel.findById(id).populate("facilityId");
 
     if (!devis) {
       return res.status(400).json({ message: `Il n'y a pas de devis avec l'identifiant donné: ${id}`});
