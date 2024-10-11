@@ -110,6 +110,7 @@ app.use("/faculty", routers.faculty.releverDeNote)
 app.use("/faculty", routers.faculty.parametreDadmission)
 app.use("/faculty", routers.faculty.sharedSubject);
 
+
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 app.use("/training-company", routers.trainingCenter.projet)
 app.use("/training-company", routers.trainingCenter.tache)
