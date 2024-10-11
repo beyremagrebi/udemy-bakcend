@@ -93,11 +93,11 @@ exports.generateTimetable = async (req, res) => {
 exports.generateTablefromBloc = async (req, res) => {
   try {
     const { facility} = req.body;
-    const { blocId } = req.params ;  // Include blocId in the request body
+    const { blocId } = req.params ; 
     console.log("facility", facility);
-    console.log("blocId", blocId); // Log the requested Bloc ID
+    console.log("blocId", blocId); 
 
-    // Fetch sessions and populate necessary fields
+
     const sessions = await Session.find()
       .populate({
         path: 'room', 
@@ -115,12 +115,12 @@ exports.generateTablefromBloc = async (req, res) => {
       const salle = session.room;
       const bloc = salle.bloc;
 
-      // Ensure we have a bloc to work with
+      
       if (!bloc) continue;
 
       const currentBlocId = bloc._id.toString();
 
-      // If blocId is provided, filter sessions by the requested bloc
+      
       if (blocId && currentBlocId !== blocId) continue; 
 
       const salleId = salle._id.toString();
@@ -145,16 +145,16 @@ exports.generateTablefromBloc = async (req, res) => {
         };
       }
 
-      // Add session details to the appropriate salle in the bloc
+      
       timetable[currentBlocId].salles[salleId].sessions.push({
         sessionId,
         sessionName: session.name || 'Unknown Session', 
         className: session.class ? session.class.name : 'Unknown Class',
-        classId, // Include class ID
+        classId, 
         instructorName: session.instructor ? `${session.instructor.firstName} ${session.instructor.lastName}` : 'Unknown Instructor',
-        instructorId, // Include instructor ID
+        instructorId, 
         subjectName: session.subject ? session.subject.name : 'Unknown Subject',
-        subjectId, // Include subject ID
+        subjectId,
         startTime: session.startTime,
         endTime: session.endTime,
         day: session.day
@@ -182,12 +182,12 @@ exports.generateTablefromBloc = async (req, res) => {
     exports.generateSeassionFromSalleAndblocs = async (req, res) => {
         try {
           const { facility } = req.body;
-          const { blocId, salleId } = req.params;  // Include blocId and salleId in the request parameters
+          const { blocId, salleId } = req.params;  
           console.log("facility", facility);
-          console.log("blocId", blocId); // Log the requested Bloc ID
-          console.log("salleId", salleId); // Log the requested Salle ID
+          console.log("blocId", blocId); 
+          console.log("salleId", salleId); 
       
-          // Fetch sessions and populate necessary fields
+          
           const sessions = await Session.find()
             .populate({
               path: 'room', 
@@ -205,13 +205,13 @@ exports.generateTablefromBloc = async (req, res) => {
             const salle = session.room;
             const bloc = salle.bloc;
       
-            // Ensure we have a bloc and salle to work with
+            
             if (!bloc || !salle) continue;
       
             const currentBlocId = bloc._id.toString();
             const currentSalleId = salle._id.toString();
-      
-            // If blocId and salleId are provided, filter sessions by both
+            
+            
             if (blocId && currentBlocId !== blocId) continue; 
             if (salleId && currentSalleId !== salleId) continue; 
       
@@ -220,23 +220,23 @@ exports.generateTablefromBloc = async (req, res) => {
             const instructorId = session.instructor ? session.instructor._id.toString() : null; 
             const classId = session.class ? session.class._id.toString() : null; 
       
-            // Add session details to the filtered sessions array
+            
             filteredSessions.push({
               sessionId,
               sessionName: session.name || 'Unknown Session', 
               className: session.class ? session.class.name : 'Unknown Class',
-              classId, // Include class ID
+              classId, 
               instructorName: session.instructor ? `${session.instructor.firstName} ${session.instructor.lastName}` : 'Unknown Instructor',
-              instructorId, // Include instructor ID
+              instructorId, 
               subjectName: session.subject ? session.subject.name : 'Unknown Subject',
-              subjectId, // Include subject ID
+              subjectId, 
               startTime: session.startTime,
               endTime: session.endTime,
               day: session.day
             });
           }
       
-          // Return only the filtered sessions
+          
           console.log(filteredSessions);
           
           return res.status(200).json(filteredSessions);

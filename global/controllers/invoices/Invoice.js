@@ -181,8 +181,10 @@ calculateTotal({isInsc, type, summary}) {
     for (const [tva, value] of Object.entries(tvaMap).sort(([a], [b]) => a - b)) {
       detailedCalc.push({ title: `TVA(${tva}%)`, value: `${value.toFixed(2)} ${this.currency}` });
     }
-    detailedCalc.push({ title: 'Taxe Total', value: `${totalTVA.toFixed(2)} ${this.currency}` });
+    const GeneralTotal = finalTotalHT + totalTVA
+    detailedCalc.push({ title: 'Taxe Total TVA', value: `${GeneralTotal.toFixed(2)} ${this.currency}` });
   }
+
 
   // Calculate Droit de Timbre
   const stampDuty = this.stampDuty || 0;
@@ -193,7 +195,7 @@ calculateTotal({isInsc, type, summary}) {
   const SansretenueAlaSource = finalTotalHT + totalTVA + stampDuty;
   const tds = this.tds || 0;
   if (this.purshes.some(purshe => purshe.tva > 0 ) && (tds > 0)) {
-    detailedCalc.push({ title: 'Montant TTC', value: `${SansretenueAlaSource.toFixed(2)} ${this.currency}` });
+    detailedCalc.push({ title: 'Total TVA', value: `${SansretenueAlaSource.toFixed(2)} ${this.currency}` });
   }
    
   // Apply Retenu à la Source  && SansretenueAlaSource > 1000
