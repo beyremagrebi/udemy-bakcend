@@ -144,7 +144,7 @@ calculateTotal({isInsc, type, summary}) {
   if (!Array.isArray(this.purshes)) {
     throw new TypeError('purshes should be an array');
   }
-
+   console.log(isInsc , type)
   // Calculate Total HT
   let generalTotalHT = this.purshes.reduce((sum, { totalHT }) => sum + totalHT, 0);
   let finalTotalHT = generalTotalHT;
@@ -181,7 +181,7 @@ calculateTotal({isInsc, type, summary}) {
     for (const [tva, value] of Object.entries(tvaMap).sort(([a], [b]) => a - b)) {
       detailedCalc.push({ title: `TVA(${tva}%)`, value: `${value.toFixed(2)} ${this.currency}` });
     }
-    detailedCalc.push({ title: 'TVA Total', value: `${totalTVA.toFixed(2)} ${this.currency}` });
+    detailedCalc.push({ title: 'Taxe Total', value: `${totalTVA.toFixed(2)} ${this.currency}` });
   }
 
   // Calculate Droit de Timbre
@@ -189,23 +189,27 @@ calculateTotal({isInsc, type, summary}) {
   if (this.purshes.some(purshe => purshe.tva > 0) && stampDuty > 0) {
     detailedCalc.push({ title: 'DT', value: `${stampDuty.toFixed(2)} ${this.currency}` });
   }
-
+    console.log("res",this.tds)
   const SansretenueAlaSource = finalTotalHT + totalTVA + stampDuty;
   const tds = this.tds || 0;
   if (this.purshes.some(purshe => purshe.tva > 0 ) && (tds > 0)) {
-    detailedCalc.push({ title: 'Taxe Total', value: `${SansretenueAlaSource.toFixed(2)} ${this.currency}` });
+    detailedCalc.push({ title: 'Montant TTC', value: `${SansretenueAlaSource.toFixed(2)} ${this.currency}` });
   }
-
+   
   // Apply Retenu à la Source  && SansretenueAlaSource > 1000
-  let retenuALaSource = 0;
-    if (this.purshes.type==="Inscription" && type !=="insc" ) {
+  let retenuALaSource = this.tds;
+    if (this.purshes.type !=="Inscription" && type !=="insc" ) {
   if (this.purshes.some(purshe => purshe.tva > 0) && (tds > 0 && SansretenueAlaSource > 1000 )) {
     retenuALaSource = SansretenueAlaSource * (tds / 100);
     detailedCalc.push({ title: `RS (${tds}%)`, value: `${retenuALaSource.toFixed(2)} ${this.currency}` });
+    console.log("retenuALaSource",retenuALaSource)
+
   } else {
     if (this.purshes.some(purshe => purshe.tva > 0) && (tds > 0 )) {
       retenuALaSource = SansretenueAlaSource * (tds / 100);
       detailedCalc.push({ title: `RS (${tds}%)`, value: `${retenuALaSource.toFixed(2)} ${this.currency}` });
+      console.log("retenuALaSource",retenuALaSource)
+
     }
 
   }
@@ -213,7 +217,7 @@ calculateTotal({isInsc, type, summary}) {
 
   // Final Total TTC
   const generalTotalTTC = SansretenueAlaSource - retenuALaSource;
-  detailedCalc.push({ title: 'Solde Total', value: `${generalTotalTTC.toFixed(2)} ${this.currency}` });
+  detailedCalc.push({ title: 'Solde TTC', value: `${generalTotalTTC.toFixed(2)} ${this.currency}` });
 
 }
   return detailedCalc;

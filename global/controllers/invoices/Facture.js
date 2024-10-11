@@ -465,7 +465,7 @@ class Facture extends Invoice {
     const spacingLine = 0.5;   // Adjust this value to control line spacing (1 = default)
 
     // Log the detailed calculations to verify correctness
-
+    console.log("detailedCalc",detailedCalc)
     detailedCalc.forEach(({ title, value }) => {
       const currentY = this.doc.y; // Get current vertical position
       // Set text at left margin for left alignment
@@ -589,6 +589,7 @@ class Facture extends Invoice {
       facilityId,
       facilityInfo: this.facilityInfo
     });
+    console.log("factureeeee ",facture)
 
 
     return await facture.save();
