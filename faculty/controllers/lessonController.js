@@ -33,9 +33,21 @@ exports.getAllLessonsPagination = async (req, res) => {
  * @author Jamel Bouassida
  */
 exports.getLessonsBySubjectTypeAndClass = async (req, res) => {
-  const { subjectTypeId, classId } = req.query
-  return res.json(await Lesson.find({ SubjectTypeId: subjectTypeId, classeId: classId }))
-}
+  const { subjectTypeId, classId } = req.query;
+
+  try {
+    const lessons = await Lesson.find({
+      SubjectTypeId: subjectTypeId,
+      classeId: classId,
+    })
+      .populate('SubjectTypeId', 'type') // Populate the 'name' field from SubjectType
+      .populate('classeId', 'name'); // Populate the 'name' field from ClasseFaculty
+    console.log(lessons);
+    return res.json(lessons);
+  } catch (error) {
+    return res.status(500).json({ error: 'An error occurred while fetching lessons.' });
+  }
+};
 
 exports.getLessonsBySubjectType = async (req, res) => {
   try {
@@ -66,7 +78,7 @@ exports.getLessonsBySubjectType = async (req, res) => {
 exports.getLessonsBySubjectTypePagination = async (req, res) => {
   try {
     const { subjectType } = req.query;
-    const {id} = req.params ; 
+    const { id } = req.params;
     const { page, limit } = req.pagination;
 
     if (!subjectType) {
@@ -81,9 +93,9 @@ exports.getLessonsBySubjectTypePagination = async (req, res) => {
     const subjectTypeIds = subjectTypes.map(subjectTypeDoc => subjectTypeDoc._id);
 
     // Retrieve lessons that have a SubjectTypeId in the list of subjectTypeIds
-    const lessons = await Lesson.find({ SubjectTypeId: { $in: subjectTypeIds } , classeId:id  })
-    .skip((page - 1) * limit)
-    .limit(limit);
+    const lessons = await Lesson.find({ SubjectTypeId: { $in: subjectTypeIds }, classeId: id })
+      .skip((page - 1) * limit)
+      .limit(limit);
     const totalLessons = await Lesson.countDocuments({ SubjectTypeId: { $in: subjectTypeIds } });
 
     res.status(200).json({
@@ -104,14 +116,14 @@ exports.createLesson = async (req, res) => {
   const user = req.user;
 
   try {
-    if (
-      user.role !== "admin" &&
-      user.role !== "company-admin" &&
-      user.role !== "editor" &&
-      user.role !== "instructor"
-    ) {
-      return res.status(403).json({ error: "You are not allowed to perform this action" });
-    }
+    // if (
+    //   user.role !== "admin" &&
+    //   user.role !== "company-admin" &&
+    //   user.role !== "editor" &&
+    //   user.role !== "instructor"
+    // ) {
+    //   return res.status(403).json({ error: "You are not allowed to perform this action" });
+    // }
 
     if (!lesson.title) {
       return res.status(400).json({ error: "Title is required" });
@@ -210,7 +222,7 @@ exports.updateLesson = async (req, res) => {
   try {
     // Ensuring the user is an admin
     // if (user.role !== 'admin') throw new CustomError("You are not allowed to make this action", 400);
-    if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") throw new CustomError("You are not allowed to make this action", 444)  // Ensuring the user is an admin
+    // if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor" && user.role !== "instructor") throw new CustomError("You are not allowed to make this action", 444)  // Ensuring the user is an admin
 
     //find lesson by id
     const lessonToUpdate = await Lesson.findById(id)
@@ -287,7 +299,7 @@ exports.deleteLesson = async (req, res) => {
 
   try {
     // Ensuring the user is an admin
-    if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
+    // if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
 
     //find lesson by id
     const lessonToDelete = await Lesson.findById(id)
@@ -398,26 +410,26 @@ exports.getBySubject = async (req, res) => {
   }
 };
 
-exports.getOneLessonFaculty =async (req,res)=>{
-  try{
-    const {id} = req.params;
+exports.getOneLessonFaculty = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-    const lesson =await Lesson.findById(id)
-    .populate({
-      path: "SubjectTypeId",
-      model: "SubjectType",
-    })
-    .populate({
-      path: "instructorId",
-      model: "User",
-    })
-    .populate({
-      path: "classeId",
-      model: "ClasseFaculty",
-    })
+    const lesson = await Lesson.findById(id)
+      .populate({
+        path: "SubjectTypeId",
+        model: "SubjectType",
+      })
+      .populate({
+        path: "instructorId",
+        model: "User",
+      })
+      .populate({
+        path: "classeId",
+        model: "ClasseFaculty",
+      })
     res.status(200).send(lesson);
   }
-  catch(err){
+  catch (err) {
     res.status(500).send('internal server error')
   }
 }
