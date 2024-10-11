@@ -28,7 +28,7 @@ const marquerCommePayer = async (req, res)=>{
             }
         })
 
-        const updatedFacture = await dbModel.findByIdAndUpdate(id, { purshes: facture.purshes }, { new: true });
+        const updatedFacture = await dbModel.findByIdAndUpdate(id, { purshes: facture.purshes, status: "Payée" }, { new: true });
         res.status(200).json(updatedFacture);
   
     } catch (error) {
@@ -59,7 +59,7 @@ const marquerCommeAnnuler = async (req, res)=>{
             }
         })
 
-        const updatedFacture = await dbModel.findByIdAndUpdate(id, { purshes: facture.purshes }, { new: true });
+        const updatedFacture = await dbModel.findByIdAndUpdate(id, { purshes: facture.purshes, status: "A payée" }, { new: true });
         res.status(200).json(updatedFacture);
   
     } catch (error) {
