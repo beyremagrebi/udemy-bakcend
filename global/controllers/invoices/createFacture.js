@@ -111,6 +111,7 @@ const createFacture = async (req, res) => {
     await facture.generatePDF(filePath, {isInsc: isInscription, type: req.query.type});
    const result = await facture.saveInDB(enterpriseId,facilityId, req.user._id, {isInsc: isInscription, type: req.query.type});
    console.log(result, ": result") 
+
    if (isInscription) invoicesConfig.numbering.inscriptionCounter += 1;
     else invoicesConfig.numbering.factureCounter += 1;
     await invoicesConfig.save();
