@@ -223,7 +223,7 @@ exports.updateLesson = async (req, res) => {
   try {
     // Ensuring the user is an admin
     // if (user.role !== 'admin') throw new CustomError("You are not allowed to make this action", 400);
-    if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") throw new CustomError("You are not allowed to make this action", 444)  // Ensuring the user is an admin
+    if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "utilisateur" && user.role !== "instructor") throw new CustomError("You are not allowed to make this action", 444)  // Ensuring the user is an admin
 
     //find lesson by id
     const lessonToUpdate = await Lesson.findById(id)
