@@ -26,7 +26,7 @@ exports.createMeetWithUsers = async (req, res) => {
       return res.status(400).json({ error: "Meet name already exists" });
     }
     for (const user of users) {
-      const existingUser = await User.findById(user._id);
+      const existingUser = await User.findById(user);
       if (!existingUser) {
         return res.status(404).json({ error: "User not found" });
       }
