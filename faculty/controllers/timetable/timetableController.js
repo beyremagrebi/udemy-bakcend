@@ -71,18 +71,32 @@ exports.deleteAll = function(req, res) {
 
 exports.affectSessionsAutomatically = async function(req, res) {
   try {
-    const { timetableConfigId } = req.body
+    const { timetableConfigId, parcourId } = req.body
 
     const timetableConfig = await TimetableConfig.findById(timetableConfigId)
 
     if (!timetableConfig) return res.status(400).json(new ErrorResponse("Timetable config not found"))
 
-    // TODO REMOVE
-    await Timetable.deleteMany({})
-    // TODO REMOVE
-    await Session.deleteMany({})
+    // Find classes based on parcourId
+    let classList = await Classe.find({ parcour: parcourId })
 
-    let classList = await Classe.find({})
+    if (!classList) return res.status(400).json(new ErrorResponse("Parcour not found"))
+    if (classList.length === 0) return res.status(400).json(new ErrorResponse("Parcour has no classes"))
+
+    // Extract class IDs from classList
+    let classIds = classList.map(c => c._id)
+
+    // Find timetables associated with the classes
+    let oldTimetableList = await Timetable.find({})
+
+    // Extract timetable IDs from oldTimetableList
+    let timetableIds = oldTimetableList.map(t => t._id)
+
+    // Delete all timetables associated with the classes
+    await Timetable.deleteMany({ class: { $in: classIds } })
+
+    // Delete all sessions associated with the timetables
+    await Session.deleteMany({ timetable: { $in: timetableIds } })
 
     let timetableArray = []
 
