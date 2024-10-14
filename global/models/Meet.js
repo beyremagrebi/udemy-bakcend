@@ -5,7 +5,7 @@ const meetSchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  users:[
+  users: [
     {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -15,10 +15,10 @@ const meetSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "Instructor",
   },
-  classeId: {
+  classes: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: "ClasseCenter",
-  },
+  }],
 });
 
 const Meet = mongoose.model("Meet", meetSchema);
