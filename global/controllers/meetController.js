@@ -99,3 +99,29 @@ exports.deleteMeet = async (req, res) => {
     console.log(error);
   }
 }
+
+exports.getUsersByUserRole = async (req, res) => {
+  const user = req.user;
+  const facility = req.query.facility;
+
+  if (!facility) {
+    return res.status(400).json({ message: 'facility is required' });
+  }
+
+  try {
+    const query = { facility };
+    if (user.role === "company-admin") {
+      query.$or = [{ role: "utilisateur" }, { role: "instructor" }];
+    } else if (user.role === "utilisateur") {
+      query.$or = [{ role: "instructor" }, { role: "student", _id: { $ne: user._id } }];
+    } else if (user.role === "instructor") {
+      query.role = "student";
+    }
+
+    const users = await User.find(query);
+    res.status(200).json(users);
+  } catch (error) {
+    console.log(error);
+    res.status(400).json({ error: error.message });
+  }
+}
