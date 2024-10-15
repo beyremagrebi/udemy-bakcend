@@ -4,12 +4,12 @@ const User = require("../models/User");
 
 exports.createMeet = async (req, res) => {
   try {
-    const { name, instructorId, classeId } = req.body;
+    const { name, instructorId, classes } = req.body;
     const existingMeetName = await Meet.findOne({ name: { $regex: new RegExp('^' + name.toLowerCase() + '$', 'i') } });
     if (existingMeetName) {
       return res.status(400).json({ error: "Meet name already exists" });
     }
-    const meet = new Meet({ name: name.toLowerCase(), instructorId, classeId });
+    const meet = new Meet({ name: name.toLowerCase(), instructorId, classes: classes || [] });
     await meet.save();
     res.status(201).json(meet);
   } catch (error) {
@@ -26,7 +26,7 @@ exports.createMeetWithUsers = async (req, res) => {
       return res.status(400).json({ error: "Meet name already exists" });
     }
     for (const user of users) {
-      const existingUser = await User.findById(user._id);
+      const existingUser = await User.findById(user);
       if (!existingUser) {
         return res.status(404).json({ error: "User not found" });
       }

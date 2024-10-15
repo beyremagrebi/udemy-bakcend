@@ -18,6 +18,7 @@ module.exports = {
      */
     async addClasse(req, res) {
         const classes = req.body; // Extracting classes data from the request body
+        
         try {
             let scholarityConfigId;
             // Checking if scholarityConfigId is provided in the query parameters
@@ -270,10 +271,13 @@ module.exports = {
      */
     async updateClasse(req, res) {
         const {id} = req.params; // Extracting class ID from request parameters
+        console.log(id, ": id")
         try {
             // Finding the class by its ID
             const classe = await Classe.findById(id);
             if (!classe) return res.status(404).json({message: "Classe not found"}); // Handling if the class is not found
+
+            console.log(classe, ": classe")
 
             // Checking if the name is provided and not empty
             if (req.body.name && req.body.name === "") return res.status(400).json({message: "Name is required"});
@@ -337,15 +341,28 @@ module.exports = {
 
             // Updating periode if provided and different from the current periode
             if (req.body.periode && req.body.periode !== classe.periode) {
+                console.log("hiii")
                 const oldPeriode = await Periode.findById(classe.periode);
-                oldPeriode && oldPeriode.classes.pull(classe._id);
+                // Remove the class ID from the old period if it exists
+                if (oldPeriode) {
+                    oldPeriode.classes.pull(classe._id);
+                    await oldPeriode.save(); // Save only if there was a change
+                }
+                // oldPeriode && oldPeriode.classes.pull(classe._id);
+
                 const newPeriode = await Periode.findById(req.body.periode);
+                console.log(newPeriode,": newPeriode");
                 if (!newPeriode) return res.status(404).json({message: "New periode not found"});
-                newPeriode.classes.push(classe._id);
-                await newPeriode.save();
+                // Add the class ID to the new period only if it doesn't already exist
+                if(!newPeriode.classes.includes(classe._id)){
+                    newPeriode.classes.push(classe._id);
+                    await newPeriode.save();
+                }
+
+                // Update the class with the new period ID
                 classe.periode = newPeriode._id;
-                await oldPeriode.save();
             }
+
 
             // Saving the updated class
             await classe.save();
@@ -568,6 +585,47 @@ module.exports = {
         }
     },
 
+    async getStudentsByClasseId(req, res) {
+        // get the users have status enAttente
+
+        const facilityId = req.params.facilityId;
+        const classeId = req.params.classeId;
+        const role = "student";
+
+        try {
+            // Use the Enterprise model to find an enterprise by ID and populate its user data
+            const facility = await Facility.findById(facilityId).populate({
+                path: "users",
+            });
+            const classe = await Classe.findById(classeId);
+            if (!classe) {
+                return res.status(404).json({message: "Classe not found"})
+            }
+            if (!facility || !facility.users) {
+                return res.status(404).json({message: "Facility or users not found"});
+            }
+            if(facility.users.length ==0){
+              return res.send();
+            }
+
+            const studentsInClasse = facility.users.filter(user => {
+                return user.role === role && user.classe && user.classe.toString() === classe._id.toString();
+              });
+          
+              const studentsNotInClasse = facility.users.filter(user => {
+                return user.role === role && (!user.classe || !user.classe.toString() === classe._id.toString());
+              });
+
+              res.status(200).json({ studentInSpecificClasse: studentsInClasse, studentsWithoutClasse: studentsNotInClasse });
+            
+        } catch (error) {
+            console.log(error);
+            res
+                .status(500)
+                .json({message: "Internal server error", error: error.message});
+        }
+    },
+
     async getClassesByRole(req, res) {
         const userId = req.user._id;
         const {scholarityConfigId } = req.params; 
@@ -710,8 +768,8 @@ async getClassesByRolePagination (req, res)  {
         } else {
             return res.status(403).json({ message: "Access Denied" });
         }
-   console.log("user",user.id)
-   console.log("classes",classes)
+//    console.log("user",user.id)
+//    console.log("classes",classes)
         res.status(200).json({
             data: classes,
             totalPages: Math.ceil(totalClasses / limit),
