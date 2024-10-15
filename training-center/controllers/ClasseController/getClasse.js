@@ -54,6 +54,7 @@ module.exports = {
     async  getStudentsByClasse(req, res) {
       const { id } = req.params; // Extracting class ID from request parameters
 
+      console.log(id,": id")
       try {
           // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
           // Finding the class by its ID
@@ -131,6 +132,7 @@ module.exports = {
         const studentsNotInClasse = facility.users.filter(user => {
           return user.role === role && (!user.classes || !user.classes.some(c => c.toString() === classe._id.toString()));
         });
+
     
         res.status(200).json({ studentInSpecificClasse: studentsInClasse, studentsWithoutClasse: studentsNotInClasse });
       } catch (error) {
