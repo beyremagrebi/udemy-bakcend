@@ -202,21 +202,31 @@ exports.deleteProject = async (req, res)=>{
 exports.getProjects = async (req, res) => {
   try {
     const { scholarityConfigId } = req.params;
-    const { email } = req.user; // Extracting user email from req.user
+    const { email, role } = req.user; // Extracting user email from req.user
 
     // Validate scholarityConfigId
     if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
       return res.status(400).send({ message: "Invalid scholarityConfigId" });
     }
 
-    // Query to find projects that match the scholarityConfigId and the user's email
-    const projects = await Projet.find({
-      scholarityConfigId: scholarityConfigId,
-      $or: [
-        { responsable: email },
-        { collaborateursEmail: email }
-      ]
-    });
+
+    let projects;
+
+    // Check if the user is a company-admin
+    if (role === "company-admin") {
+      // Get all projects based on the scholarityConfigId
+      projects = await Projet.find({ scholarityConfigId: scholarityConfigId });
+    } else {
+      // Query to find projects that match the scholarityConfigId and the user's email
+      projects = await Projet.find({
+        scholarityConfigId: scholarityConfigId,
+        $or: [
+          { responsable: email },
+          { collaborateursEmail: { $in: [email] } } // Check if email is in the array
+        ]
+      });
+    }
+    
 
     // Check if projects were found
     if (!projects || projects.length === 0) {
