@@ -126,11 +126,13 @@ exports.createLesson = async (req, res) => {
       if (!mongoose.Types.ObjectId.isValid(subjectId)) {
         return res.status(400).json({ error: "Invalid subjectId" });
       }
-
+      
       const subject = await Subject.findById(subjectId);
       if (!subject) {
         return res.status(400).json({ error: "Subject not found" });
       }
+
+      
 
       // Validate and retrieve the SubjectType documents
       const subjectTypeDocs = await SubjectType.find({
@@ -151,6 +153,17 @@ exports.createLesson = async (req, res) => {
           error: `The SubjectType is not '${subjectType}'. Lesson creation is not allowed.`
         });
       }
+      // Check if the lesson title already exists for this subject and class
+    const existingLessonTitles = new Set(
+      (await Lesson.find({
+        SubjectTypeId:matchingType._id,
+      })).map((lsn) => lsn.title.toLowerCase())
+    );
+    if (existingLessonTitles.has(lesson.title.toLowerCase())) {
+      return res.status(400).json({
+        message: `The lesson title '${lesson.title}' has already been used. Please choose another one!`,
+      });
+    }
     }
 
     if (subjectId) {
@@ -163,19 +176,20 @@ exports.createLesson = async (req, res) => {
         return res.status(400).json({ error: "Class not found" });
       }
     }
-
-
-    // Check if the lesson title already exists for this subject and class
-    const existingLessonTitles = new Set(
-      (await Lesson.find({
-        $or: [{ subjectId }, { sharedSubjectId }],
-      })).map((lsn) => lsn.title.toLowerCase())
-    );
-    if (existingLessonTitles.has(lesson.title.toLowerCase())) {
-      return res.status(400).json({
-        message: `The lesson title '${lesson.title}' has already been used. Please choose another one!`,
-      });
+    if(sharedSubjectId) {
+      const existingLessonTitles = new Set(
+        (await Lesson.find({
+          sharedSubjectId,
+        })).map((lsn) => lsn.title.toLowerCase())
+      );
+      if (existingLessonTitles.has(lesson.title.toLowerCase())) {
+        return res.status(400).json({
+          message: `The lesson title '${lesson.title}' has already been used. Please choose another one!`,
+        });
+      }
     }
+
+    
 
     // Create a new lesson
     const newLesson = new Lesson({
