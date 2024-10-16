@@ -113,7 +113,7 @@ exports.getUsersByUserRole = async (req, res) => {
     if (user.role === "company-admin") {
       query.$or = [{ role: "utilisateur" }, { role: "instructor" }];
     } else if (user.role === "utilisateur") {
-      query.$or = [{ role: "instructor" }, { role: "student", _id: { $ne: user._id } }];
+      query.$or = [{ role: "instructor" }, {role : "utilisateur", _id: { $ne: user._id }}, { role: "student" }];
     } else if (user.role === "instructor") {
       query.role = "student";
     }
