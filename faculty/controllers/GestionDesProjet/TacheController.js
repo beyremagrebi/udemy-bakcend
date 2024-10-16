@@ -795,7 +795,7 @@ exports.getUsersAvatarsAdminEditor = async (req, res) => {
 
     const usersAdminEditor = await User.find({
       _id: { $in: userIds },
-      role: { $in: ["utilisateur"] },
+      role: { $in: ["utilisateur", "company-admin"] },
     });
 
     // Respond with the filtered users from all owned facilities
