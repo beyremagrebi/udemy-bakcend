@@ -9,8 +9,8 @@ const schema = new Schema({
     endTime: { type: String, required: true },
   },
   afternoon: {
-    startTime: { type: String, required: true },
-    endTime: { type: String, required: true },
+    startTime: { type: String },
+    endTime: { type: String },
   },
   workingDays: [
     {

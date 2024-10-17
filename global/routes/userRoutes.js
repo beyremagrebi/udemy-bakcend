@@ -146,5 +146,6 @@ rm.patch("/update-fcm-token/:userId", updateFcmTokenOfUser)
 rm.patch("/update-student-responsable", updateStudentsResponsable)
 
 rm.post("/swap-account", controller.swapAccount)
+rm.get("/users/by-id", controller.getById)
 
 module.exports = rm
