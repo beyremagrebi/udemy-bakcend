@@ -64,9 +64,11 @@ class BaseController {
   }
 
   update = async (req, res) => {
-    const body = req.body
+    let body = req.body
 
-    const existingModel = await this.Model.findById(req.query._id ?? body._id)
+    if (body._id == null) body._id = req.query._id
+
+    const existingModel = await this.Model.findById(body._id)
 
     if (!existingModel) {
       return res.status(400).json(new ErrorResponse("Element not found"))
