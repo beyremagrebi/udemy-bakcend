@@ -34,13 +34,8 @@ const { upload } = require("../../middlewares/multer.js")
 const { uploadMemory } = require("../../middlewares/multer-memory.js")
 const { createUsersFromExcel } = require("../controllers/user/addUser.js")
 const { checkInstructorAssociation, checkStudentAssociation } = require("../controllers/user/deleteUser.js")
-const {
-  getAllUsersByRolePagination,
-  getResponsableByTypePagination,
-  getStudentsWithResponsableAndWithoutPagination,
-  getUsersByRolePagination,
-} = require("../controllers/user/getAllUsers.js")
-const paginationMiddleware = require("../../middlewares/paginationMiddleware.js")
+
+
 
 const { getAllUsersByRolePagination, getResponsableByTypePagination, getStudentsWithResponsableAndWithoutPagination, getUsersByRolePagination, getRoleByUser } = require("../controllers/user/getAllUsers.js")
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
