@@ -41,6 +41,9 @@ const {
   getUsersByRolePagination,
 } = require("../controllers/user/getAllUsers.js")
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js")
+
+const { getAllUsersByRolePagination, getResponsableByTypePagination, getStudentsWithResponsableAndWithoutPagination, getUsersByRolePagination, getRoleByUser } = require("../controllers/user/getAllUsers.js")
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 const { updateFcmTokenOfUser } = require("../controllers/user/updateFcmToken.js")
 
 
@@ -147,5 +150,8 @@ rm.patch("/update-student-responsable", updateStudentsResponsable)
 
 rm.post("/swap-account", controller.swapAccount)
 rm.get("/users/by-id", controller.getById)
+
+rm.patch("/update-student-responsable", updateStudentsResponsable);
+rm.get("/getRoleByUser/id",getRoleByUser)
 
 module.exports = rm

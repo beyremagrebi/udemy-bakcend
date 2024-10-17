@@ -180,6 +180,19 @@ exports.getUsersByRole = async (req, res) => {
     res.status(500).json(error.message);
   }
 };
+exports.getRoleByUser = async (req, res) => {
+  const { id } = req.params; 
+  try {
+
+    const user = await User.findById(id);
+
+
+    res.status(200).json({ role: user.role });
+  } catch (error) {
+
+    res.status(500).json({ message: error.message });
+  }
+};
 exports.getUsersByRolePagination = async (req, res) => {
   // Extract role from query parameters
   const role = req.query.role;
@@ -280,7 +293,7 @@ exports.getResponsableByType = async (req, res) => {
         return false;
       }
     });
-
+console.log(data)
     // If the user search is successful, send a 200 response with a JSON body containing the found users
     res.status(200).json(data);
   } catch (error) {
