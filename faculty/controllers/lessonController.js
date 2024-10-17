@@ -37,9 +37,21 @@ exports.getAllLessonsPagination = async (req, res) => {
  * @author Jamel Bouassida
  */
 exports.getLessonsBySubjectTypeAndClass = async (req, res) => {
-  const { subjectTypeId, classId } = req.query
-  return res.json(await Lesson.find({ SubjectTypeId: subjectTypeId, classeId: classId }))
-}
+  const { subjectTypeId, classId } = req.query;
+
+  try {
+    const lessons = await Lesson.find({
+      SubjectTypeId: subjectTypeId,
+      classeId: classId,
+    })
+      .populate('SubjectTypeId', 'type') // Populate the 'name' field from SubjectType
+      .populate('classeId', 'name'); // Populate the 'name' field from ClasseFaculty
+    console.log(lessons);
+    return res.json(lessons);
+  } catch (error) {
+    return res.status(500).json({ error: 'An error occurred while fetching lessons.' });
+  }
+};
 
 exports.getLessonsBySubjectType = async (req, res) => {
   try {
@@ -108,14 +120,14 @@ exports.createLesson = async (req, res) => {
   const user = req.user;
   console.log(subjectId);
   try {
-    if (
-      user.role !== "admin" &&
-      user.role !== "company-admin" &&
-      user.role !== "editor" &&
-      user.role !== "instructor"
-    ) {
-      return res.status(403).json({ error: "You are not allowed to perform this action" });
-    }
+    // if (
+    //   user.role !== "admin" &&
+    //   user.role !== "company-admin" &&
+    //   user.role !== "editor" &&
+    //   user.role !== "instructor"
+    // ) {
+    //   return res.status(403).json({ error: "You are not allowed to perform this action" });
+    // }
 
     if (!lesson.title) {
       return res.status(400).json({ error: "Title is required" });
@@ -126,11 +138,13 @@ exports.createLesson = async (req, res) => {
       if (!mongoose.Types.ObjectId.isValid(subjectId)) {
         return res.status(400).json({ error: "Invalid subjectId" });
       }
-
+      
       const subject = await Subject.findById(subjectId);
       if (!subject) {
         return res.status(400).json({ error: "Subject not found" });
       }
+
+      
 
       // Validate and retrieve the SubjectType documents
       const subjectTypeDocs = await SubjectType.find({
@@ -151,6 +165,17 @@ exports.createLesson = async (req, res) => {
           error: `The SubjectType is not '${subjectType}'. Lesson creation is not allowed.`
         });
       }
+      // Check if the lesson title already exists for this subject and class
+    const existingLessonTitles = new Set(
+      (await Lesson.find({
+        SubjectTypeId:matchingType._id,
+      })).map((lsn) => lsn.title.toLowerCase())
+    );
+    if (existingLessonTitles.has(lesson.title.toLowerCase())) {
+      return res.status(400).json({
+        message: `The lesson title '${lesson.title}' has already been used. Please choose another one!`,
+      });
+    }
     }
 
     if (subjectId) {
@@ -163,19 +188,20 @@ exports.createLesson = async (req, res) => {
         return res.status(400).json({ error: "Class not found" });
       }
     }
-
-
-    // Check if the lesson title already exists for this subject and class
-    const existingLessonTitles = new Set(
-      (await Lesson.find({
-        $or: [{ subjectId }, { sharedSubjectId }],
-      })).map((lsn) => lsn.title.toLowerCase())
-    );
-    if (existingLessonTitles.has(lesson.title.toLowerCase())) {
-      return res.status(400).json({
-        message: `The lesson title '${lesson.title}' has already been used. Please choose another one!`,
-      });
+    if(sharedSubjectId) {
+      const existingLessonTitles = new Set(
+        (await Lesson.find({
+          sharedSubjectId,
+        })).map((lsn) => lsn.title.toLowerCase())
+      );
+      if (existingLessonTitles.has(lesson.title.toLowerCase())) {
+        return res.status(400).json({
+          message: `The lesson title '${lesson.title}' has already been used. Please choose another one!`,
+        });
+      }
     }
+
+    
 
     // Create a new lesson
     const newLesson = new Lesson({
@@ -300,7 +326,7 @@ exports.deleteLesson = async (req, res) => {
 
   try {
     // Ensuring the user is an admin
-    if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
+    // if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
 
     //find lesson by id
     const lessonToDelete = await Lesson.findById(id)

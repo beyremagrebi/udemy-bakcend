@@ -6,6 +6,12 @@ class TimetableConfigController extends BaseController {
     super(
       TimetableConfig,
       {
+        preSave: async function(body) {
+          const existing = await TimetableConfig.find({ name: body.name })
+          if (existing.length !== 0) return "This name already exist"
+
+          return null
+        },
         populate: "",
         hasImage: false,
       },
