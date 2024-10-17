@@ -8,7 +8,7 @@ class TimetableConfigController extends BaseController {
       {
         preSave: async function(body) {
           const existing = await TimetableConfig.find({ name: body.name })
-          if (existing.length !== 0) return "This name already exist"
+          if (existing.length !== 0) return "Ce nom existe déja"
 
           return null
         },
