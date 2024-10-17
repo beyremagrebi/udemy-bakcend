@@ -5,8 +5,9 @@ const checkOverduePayments = async () => {
   try {
     // Fetch invoices of type 'Inscription'
     const inscription = await Inscription.find().populate("recipient");
+    const b2cinscription = await Inscription.find().populate("studentfacture")
     const factures = await Facture.find().populate("recipient");
-    const arrayOFTwo = [...inscription, ...factures];
+    const arrayOFTwo = [...inscription, ...factures, ...b2cinscription];
   
 
     let overduePurchases = [];
@@ -44,9 +45,22 @@ const checkOverduePayments = async () => {
 
         }
 
-       
+        if ((purchase.statusPayment === "unpaid" || purchase.statusPayment === "en cours") &&
+        isOverdue && facture.recipient.role === "responsable"&& facture.recipient.responsableType==="B2C") {
+          
+              overduePurchases.push({
+                factureId: facture._id,
+                numeration: facture.numeration,
+                statusPayment: purchase.statusPayment,
+                endDate: purchase.endDate,
+                recipientName: facture.studentfacture.name,
+                recipientId: facture.studentfacture.id,
+                email: facture.studentfacture.email,
+                isOverdue
+        })
+      }
 
-        if (
+        else if  (
           (purchase.statusPayment === "unpaid" || purchase.statusPayment === "en cours") &&
           isOverdue
         ) {
@@ -79,6 +93,7 @@ const checkOverduePayments = async () => {
       });
     });
 
+
     if (overduePurchases.length > 0) {
       return {
         success: false,
@@ -102,9 +117,11 @@ const checkOverduePayments = async () => {
 const getOverduePayments = async (req, res) => {
   try {
     const {id} = req.params;
+    let idchange;
     const inscriptions = await Inscription.find({ "recipient.id": id  }).populate("recipient");
     const factures = await Facture.find({"recipient.id": id }).populate("recipient");
-    const arrayOFTwo = [...inscriptions, ...factures];
+    
+    const arrayOFTwo = [...inscriptions, ...factures] ;
 
     let overduePurchases = [];
     let successPurchases = [];
@@ -139,11 +156,26 @@ const getOverduePayments = async (req, res) => {
           }
 
         }
-
-        if (
+          
+        if  ((purchase.statusPayment === "unpaid" || purchase.statusPayment === "en cours") &&
+        isOverdue && facture.recipient.role === "responsable" && facture.recipient.responsableType==="B2C") {
+          idchange = facture.studentfacture.id
+              overduePurchases.push({
+                factureId: facture._id,
+                numeration: facture.numeration,
+                statusPayment: purchase.statusPayment,
+                endDate: purchase.endDate,
+                recipientName: facture.studentfacture.name,
+                recipientId: facture.studentfacture.id,
+                email: facture.studentfacture.email,
+                isOverdue
+        })
+      }
+        else if  (
           (purchase.statusPayment === "unpaid" || purchase.statusPayment === "en cours") &&
           isOverdue
         ) {
+          idchange = facture.recipient.id;
           overduePurchases.push({
             factureId: facture._id,
             numeration: facture.numeration,
@@ -156,7 +188,31 @@ const getOverduePayments = async (req, res) => {
 
           });
         } else {
+
+
+          if (facture.type ==="insc" && facture.recipient.role === "responsable" && facture.recipient.responsableType==="B2C"){
+         
+              idchange=facture.studentfacture.id
+          
+       
+            successPurchases.push({
+              factureId: facture._id,
+              numeration: facture.numeration,
+              statusPayment: purchase.statusPayment,
+              endDate: purchase.endDate,
+              recipientName: facture.studentfacture.firstName,
+              recipientLastName:facture.studentfacture.lastName,
+              recipientId: facture.studentfacture.id ,
+              email: facture.studentfacture.email,
+              daysDifference,
+              monthsDifference,
+              yearsDifference,
+              isOverdue,
+          });
+        } else {
+          idchange=facture.recipient.id
           successPurchases.push({
+          
             factureId: facture._id,
             numeration: facture.numeration,
             statusPayment: purchase.statusPayment,
@@ -170,12 +226,19 @@ const getOverduePayments = async (req, res) => {
             isOverdue,
           });
         }
+      }
       });
     });
+    console.log("overduepurchases",overduePurchases.length === 0)
+    console.log(overduePurchases)
+    let user ;
+    console.log(idchange)
 
+    if (overduePurchases.length === 0 ) {
 
-    if (overduePurchases.length === 0) {
-      const user = await User.findById(id);
+       user = await User.findById(idchange);
+    }
+    console.log(user)
       if (user && user.etat === "desactive") {
         user.etat = "active";
         await user.save();
@@ -183,7 +246,7 @@ const getOverduePayments = async (req, res) => {
       } else {
         res.status(200).json({ status: true, message: "User status is already active or user not found" });
       }
-    }
+    
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

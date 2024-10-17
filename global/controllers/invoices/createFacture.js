@@ -7,7 +7,7 @@ const Facility = require('../../models/Facility.js');
 const createFacture = async (req, res) => {
   const isInscription = (req.query.type === 'insc') || (req.query.type === 'pre-insc');
   // const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, paymentDetails, footerTxt, generalDiscount, notes } = req.body;
-  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes,tds,stampDuty, quantite_type ,facilityId } = req.body;
+  const { transmitter, recipient, introTxt, currency, purshes, showNoneTvaMsg, rib, conditions, total, footerTxt, generalDiscount, notes,tds,stampDuty, quantite_type ,studentfacture,facilityId } = req.body;
   const language = 'FR'; // FR or EN
 
   const allPaid = purshes.every(purshe => purshe.statusPayment === "paid");
@@ -92,6 +92,7 @@ const createFacture = async (req, res) => {
       stampDuty ,
       tds,
       quantite_type,
+      studentfacture,
       facilityId,
       facilityInfo
       

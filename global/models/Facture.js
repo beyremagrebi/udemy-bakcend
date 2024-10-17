@@ -48,15 +48,17 @@ const schema = new Schema({
     email: { type: String },
   },
   recipient: {
-    id: { type: mongoose.Types.ObjectId, ref: "User" }, // implement-me in the controller... reference to the user
-    name: { type: String },
-    address: { type: String },
-    matriculeFiscal: { type: String },
-    country: { type: String },
-    phone: { type: String },
-    email: { type: String },
-    tvaNumber: { type: String },
-    enterpriseNumber: { type: String },
+    id: { type: mongoose.Types.ObjectId, ref: 'User', default: null }, // implement-me in the controller... reference to the user
+    role:{type:String},
+    name: {type:String},
+    responsableType:{type:String},
+    address: {type:String},
+    matriculeFiscal : {type:String},
+    country: {type:String},
+    phone: {type:String},
+    email: {type:String},
+    tvaNumber: {type:String},
+    enterpriseNumber: {type:String}
   },
   introTxt: { type: String },
   imageUrl: { type: String },

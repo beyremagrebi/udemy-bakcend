@@ -59,8 +59,9 @@ const inscriptionSchema = new Schema({
 
   recipient: {
     id: { type: mongoose.Types.ObjectId, ref: 'User', default: null }, // implement-me in the controller... reference to the user
+    role:{type:String},
     name: {type:String},
-    
+    responsableType:{type:String},
     address: {type:String},
     matriculeFiscal : {type:String},
     country: {type:String},
@@ -105,7 +106,13 @@ const inscriptionSchema = new Schema({
   notes: { type: String },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' },
-  enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' }
+  enterpriseId: { type: mongoose.Types.ObjectId, ref: 'Enterprise' },
+  studentfacture : {
+    id: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // implement-me in the controller... reference to the user
+    firstName: {type:String},
+    lastName:{type:String},
+    email:{type:String}
+  },
 }, { timestamps: true });
 
 module.exports = mongoose.model("Inscription", inscriptionSchema, "inscriptions", { strict: false });
