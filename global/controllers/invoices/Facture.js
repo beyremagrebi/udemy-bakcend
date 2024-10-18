@@ -7,8 +7,8 @@ const Invoice = require('./Invoice');
 
 class Facture extends Invoice {
 
-  constructor({ facilityInfo, numeration, status, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs, tds, stampDuty, quantite_type, facilityId }) {
-    super({ facilityInfo, numeration, status, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs, tds, stampDuty, quantite_type, facilityId });
+  constructor({ facilityInfo, numeration, status, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount,studentfacture, noneTvaTxt, notes, allowedTVAs, tds, stampDuty, quantite_type, facilityId }) {
+    super({ facilityInfo, numeration, status, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, notes, allowedTVAs, tds, stampDuty,studentfacture, quantite_type, facilityId });
     this.doc = new PDFDocument({ margins: { top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true });
   }
 
@@ -35,6 +35,7 @@ class Facture extends Invoice {
       tds: this.tds,
       stampDuty: this.stampDuty,
       quantite_type: this.quantite_type,
+      studentfacture:this.studentfacture,
       facilityInfo: this.facilityInfo
 
     });
@@ -585,6 +586,7 @@ class Facture extends Invoice {
       stampDuty: this.stampDuty,
       quantite_type: this.quantite_type,
       notes: this.notes,
+      studentfacture:this.studentfacture,
       enterpriseId,
       facilityId,
       facilityInfo: this.facilityInfo

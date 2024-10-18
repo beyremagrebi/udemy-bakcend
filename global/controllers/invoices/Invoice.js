@@ -1,6 +1,6 @@
 const { sendEmail } = require('../../../utils/email-sender');
 class Invoice {
-  constructor({facilityInfo, numeration, status, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs, etat, stampDuty, tds, quantite_type }) {
+  constructor({facilityInfo, numeration, status, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs, etat, stampDuty, tds,studentfacture, quantite_type }) {
     this.facilityInfo = facilityInfo;
     this.numeration = numeration;
     this.status = status;
@@ -27,6 +27,7 @@ class Invoice {
     this.tds =tds ;
     this.quantite_type = quantite_type;
     this.noneTvaTxt = noneTvaTxt;
+    this.studentfacture = studentfacture ;
     this.allowedTVAs = new Set(allowedTVAs);
     this.etat = etat;
  

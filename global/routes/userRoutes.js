@@ -34,13 +34,11 @@ const { upload } = require("../../middlewares/multer.js")
 const { uploadMemory } = require("../../middlewares/multer-memory.js")
 const { createUsersFromExcel } = require("../controllers/user/addUser.js")
 const { checkInstructorAssociation, checkStudentAssociation } = require("../controllers/user/deleteUser.js")
-const {
-  getAllUsersByRolePagination,
-  getResponsableByTypePagination,
-  getStudentsWithResponsableAndWithoutPagination,
-  getUsersByRolePagination,
-} = require("../controllers/user/getAllUsers.js")
-const paginationMiddleware = require("../../middlewares/paginationMiddleware.js")
+
+
+
+const { getAllUsersByRolePagination, getResponsableByTypePagination, getStudentsWithResponsableAndWithoutPagination, getUsersByRolePagination, getRoleByUser } = require("../controllers/user/getAllUsers.js")
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 const { updateFcmTokenOfUser } = require("../controllers/user/updateFcmToken.js")
 
 
@@ -146,5 +144,9 @@ rm.patch("/update-fcm-token/:userId", updateFcmTokenOfUser)
 rm.patch("/update-student-responsable", updateStudentsResponsable)
 
 rm.post("/swap-account", controller.swapAccount)
+rm.get("/users/by-id", controller.getById)
+
+rm.patch("/update-student-responsable", updateStudentsResponsable);
+rm.get("/getRoleByUser/id",getRoleByUser)
 
 module.exports = rm

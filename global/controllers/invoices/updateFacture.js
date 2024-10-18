@@ -6,11 +6,15 @@ const InscriptionModel = require('../../models/Inscription'); // Ensure correct 
 const Facture = require('./Facture'); // Ensure this is the correct path to your Facture class
 const InvoicesConfig = require('../../models/InvoicesConfig');
 const Enterprise = require('../../models/Enterprise');
+const Facility = require ('../../models/Facility')
 
 const updateFacture = async (req, res) => {
   console.log(req.body) ;
   const isInscription = (req.query.type === 'insc') || (req.query.type === 'pre-insc');
   const language = 'FR'; // FR or EN
+
+
+
   const enterpriseId = req.user.enterprise || req.user.enterpriseId;
   // const facilityId = req.user.facilityId
   console.log("req?user",req.user)
@@ -21,7 +25,8 @@ const updateFacture = async (req, res) => {
     const { id } = req.params;
 
     const ModelInvoice = req.query.type === "inscription" ? InscriptionModel : FactureModel
-
+  
+    
     console.log(ModelInvoice, ": ModelInvoice")
     // Fetch enterprise and invoice config
     const enterprise = await Enterprise.findById(enterpriseId);
@@ -41,6 +46,10 @@ const updateFacture = async (req, res) => {
     }
     const push = req.body.purshes ;
     const factureModel = await ModelInvoice.findById(id);
+    let facilityId = factureModel.facilityId
+    const facilityInfo = await Facility.findById(factureModel.facilityId);
+    console.log("facilityId",facilityId)
+    console.log(facilityInfo,"facilityInfo")
     const allPaid = push.every(purshe => purshe.statusPayment === "paid");
     const allUnpaid = push.every(purshe => purshe.statusPayment === "unpaid");
   
@@ -66,10 +75,11 @@ const updateFacture = async (req, res) => {
         name: "proservice_training_company_logo.jpeg"
       }
     :
-      image = {
-        path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', enterprise.logoUrl),
-        name: enterprise.logoUrl
-      }
+    image = {
+      path: path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', facilityInfo.logoUrl),
+      name: facilityInfo.logoUrl
+    }
+    
     
     // Handle noneTvaTxt
     const noneTvaTxt = invoicesConfig.general[language === 'FR' ? 'noneTvaFRText' : 'noneTvaENText'];
@@ -101,10 +111,11 @@ const updateFacture = async (req, res) => {
       allowedTVAs: allowedTVAs,
       tds: factureModel.tds,
       stampDuty: factureModel.stampDuty,
+      studentfacture:factureModel?.studentfacture,
       quantite_type: factureModel.quantite_type,
       facilityId : factureModel.facilityId
     });
-    let facilityId = factureModel.facilityId
+   
     
     // Ensure the generatePDF method exists
     // if (typeof facture.generatePDF !== 'function') {

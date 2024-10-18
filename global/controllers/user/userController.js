@@ -1,5 +1,6 @@
 const User = require("../../models/User")
 const generateTokens = require("../../../utils/generateTokens")
+const { SuccessResponse } = require("../../../utils/response")
 
 exports.swapAccount = async (req, res) => {
   const { responsibleId, accountEmail } = req.body
@@ -15,4 +16,8 @@ exports.swapAccount = async (req, res) => {
   if (!existingUser) return res.status(401).json({ message: "Email does not exist" })
 
   return res.json(await generateTokens(existingUser))
+}
+
+exports.getById = async (req, res) => {
+  return res.json(new SuccessResponse(await User.findById(req.query._id)))
 }
