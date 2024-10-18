@@ -42,7 +42,7 @@ rm.get("/get-devis-by-recipient-email", getDevisByRecipientEmail)
 // GET /api/get-devis-by-enterprise-id/:id
 rm.get("/get-devis-by-enterprise-id/:id", getDevisByEnterpriseId)
 
-rm.put("/marquer-facture-comme-payer-by-id/:id", marquerCommePayer)
+rm.put("/marquer-facture-comme-payer-by-id/:id",marquerCommePayer)
 
 rm.put("/marquer-facture-comme-paiement-annuler-by-id/:id", marquerCommeAnnuler)
 

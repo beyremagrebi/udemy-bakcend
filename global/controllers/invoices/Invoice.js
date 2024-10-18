@@ -156,7 +156,7 @@ calculateTotal({isInsc, type, summary}) {
       const totalDiscount = (this.generalDiscount / 100) * generalTotalHT;
       finalTotalHT -= totalDiscount;
       detailedCalc.push({ title: `Remise(${this.generalDiscount}%)`, value: `${totalDiscount.toFixed(2)} ${this.currency}` });
-      detailedCalc.push({ title: 'Sous-Total Moins Les Remise', value: `${finalTotalHT.toFixed(2)} ${this.currency}` });
+      detailedCalc.push({ title: 'Total après Remise', value: `${finalTotalHT.toFixed(2)} ${this.currency}` });
     }
   } else  if (type !=="insc"){
     detailedCalc.push({ title: 'Sous-Total', value: `${generalTotalHT.toFixed(2)} ${this.currency}` });

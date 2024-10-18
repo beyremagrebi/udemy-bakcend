@@ -191,7 +191,7 @@ const login = async (req, res) => {
 
         if (existingUser.role === "responsable") {
           existingUser._doc.purchases = response.overduePurchases;
-          const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std)));
+          const students = await Promise.all(...existingUser.responsableFor.map(std => User.findById(std)));
           for (const student of students) {
             student.etat = "desactive";
             await student.save();
