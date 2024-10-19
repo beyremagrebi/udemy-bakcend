@@ -257,7 +257,10 @@ module.exports = {async createAttendance(req, res) {
         attendances = await Attendance.find({ classeId: classId, instructor: user._id ,scholarityConfigId})
           .populate('instructor')
           .populate('classeId')
-          .populate('subjectId')
+          .populate({
+            path: 'subjectId',
+            populate: { path: 'subject' } 
+          })
           .populate('students.student')
           .skip((page - 1) * limit)
           .limit(limit);
@@ -268,7 +271,10 @@ module.exports = {async createAttendance(req, res) {
         attendances = await Attendance.find({ classeId: classId, 'students.student': user._id,scholarityConfigId })
           .populate('instructor')
           .populate('classeId')
-          .populate('subjectId')
+          .populate({
+            path: 'subjectId',
+            populate: { path: 'subject' } 
+          })
           .populate('students.student')
           .skip((page - 1) * limit)
           .limit(limit);
@@ -285,7 +291,10 @@ module.exports = {async createAttendance(req, res) {
         attendances = await Attendance.find({ classeId: classId ,scholarityConfigId})
           .populate('instructor')
           .populate('classeId')
-          .populate('subjectId')
+          .populate({
+            path: 'subjectId',
+            populate: { path: 'subject' } 
+          })
           .populate('students.student')
           .skip((page - 1) * limit)
           .limit(limit);
