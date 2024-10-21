@@ -39,6 +39,7 @@ const { getAllUsersByRolePagination, getResponsableByTypePagination, getStudents
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 const { updateFcmTokenOfUser } = require("../controllers/user/updateFcmToken.js")
 
+const controller = require("../controllers/user/userController")
 
 //----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
 rm.post(
