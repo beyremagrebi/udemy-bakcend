@@ -133,6 +133,7 @@ exports.affectSessionsAutomatically = async function(req, res) {
     }
 
     await Session.insertMany(result.data, {})
+    console.log("result",result.data)
 
     delete result.data
 
