@@ -67,6 +67,7 @@ exports.routers = {
     releverDeNote: require("./faculty/routes/releverDeNoteRoutes.js").getRouter(),
     parametreDadmission: require("./faculty/routes/parametreDadmissionRoutes.js").getRouter(),
     sharedSubject: require("./faculty/routes/sharedSubjectRoutes.js").getRouter(),
+    Pointage: require("./faculty/routes/timetable/pointageRoutes.js").getRouter()
   },
 
   ///---------------- TRAINING-CENTER ROUTES ----------------///

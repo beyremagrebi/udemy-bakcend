@@ -18,7 +18,7 @@ exports.initializeAttendanceForDay = async (req, res) => {
       if (!bloc || !instructor) continue; 
 
       const existingAttendance = await Attendance.findOne({
-        date: date, // Ensure the date is correct
+        date: date, 
         session: session._id,
         instructor: instructor._id,
         bloc: bloc._id,

@@ -9,12 +9,12 @@ const attendanceSchema = new Schema({
   },
   instructor: {
     type: Schema.Types.ObjectId,
-    ref: 'Instructor', // Assuming you have an Instructor model
+    ref: 'Instructor', 
     required: true
   },
   session: {
     type: Schema.Types.ObjectId,
-    ref: 'Session', // Referencing the session from the timetable
+    ref: 'Session', 
     required: true
   },
   bloc: {
@@ -29,9 +29,10 @@ const attendanceSchema = new Schema({
   },
   status: {
     type: String,
-    enum: ['Present', 'Absent', 'Neutre'], // Three possible values for attendance
-    default: 'Neutre' // Default to Neutre until the attendance is updated
+    enum: ['Present', 'Absent', 'Neutre'], 
+    default: 'Neutre' 
   }
+  
 });
 
 module.exports = mongoose.model('Attendance', attendanceSchema);
