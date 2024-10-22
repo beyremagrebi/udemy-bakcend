@@ -43,21 +43,21 @@ class TimetableGenerator {
       for (let teaching of timetable?.class?.teachings ?? []) {
 
         // Get the total number of sessions for the subject
-        let totalSessions = teaching.subjectType.numberOfSessions
+        let totalSessions = teaching.subjectType?.numberOfSessions
 
         this.totalSessionsToAssign += totalSessions
 
         this.remainingSessions[timetable._id].push({
           remainingNumberOfSessions: totalSessions,
           isPerFortnight: totalSessions % 1 !== 0,
-          instructor: teaching.instructor,
+          instructor: teaching?.instructor,
           subjectType: teaching.subjectType,
-          subject: teaching.subjectType.subject,
-          workingDays: teaching.instructor.planning != null ?
-            teaching.instructor.planning.workingDays :
+          subject: teaching.subjectType?.subject,
+          workingDays: teaching?.instructor?.planning != null ?
+            teaching?.instructor?.planning.workingDays :
             null,
           didAssignSubjectPerDay: false,
-          hasSuccessiveSessions: teaching.subjectType.hasSuccessiveSessions,
+          hasSuccessiveSessions: teaching?.subjectType?.hasSuccessiveSessions,
         })
       }
     }
@@ -85,7 +85,7 @@ class TimetableGenerator {
     for (let workingDay of this.workingDays) {
       const dayTimeSlotList = this.calculateDayTimeSlots(workingDay)
 
-      if (this.consoleDebug) console.log("- Day " + workingDay.day + " -- Available time slots : " + dayTimeSlotList.length)
+      if (this.consoleDebug) console.log("- Day " + workingDay?.day + " -- Available time slots : " + dayTimeSlotList.length)
 
       // Reset didAssignSubjectPerDay for all remainingSessions
       for (let remainingSession in this.remainingSessions) {
@@ -96,7 +96,7 @@ class TimetableGenerator {
 
       // Session slots loop (Generally 4 slots per day)
       for (let dayTimeSlot of dayTimeSlotList) {
-        this.generateSession(workingDay.day, dayTimeSlot, dayTimeSlotList)
+        this.generateSession(workingDay?.day, dayTimeSlot, dayTimeSlotList)
       }
     }
 
@@ -142,11 +142,11 @@ class TimetableGenerator {
         )
 
         // Add the errors to the total errors count
-        this.errors.instructorNotAvailableDay += result.errors.instructorNotAvailableDay
-        this.errors.instructorNotAvailableTime += result.errors.instructorNotAvailableTime
+        this.errors.instructorNotAvailableDay += result.errors?.instructorNotAvailableDay
+        this.errors.instructorNotAvailableTime += result.errors?.instructorNotAvailableTime
         this.errors.noRoomsAvailable += result.errors.noRoomsAvailable
         this.errors.sessionAlreadyAssigned += result.errors.sessionAlreadyAssigned
-        this.errors.instructorAlreadyAssigned += result.errors.instructorAlreadyAssigned
+        this.errors.instructorAlreadyAssigned += result.errors?.instructorAlreadyAssigned
         this.errors.sessionIsSuccessive += result.errors.sessionIsSuccessive
 
         if (result.errorCount === 0) {
@@ -158,9 +158,9 @@ class TimetableGenerator {
             day: day,
             class: timetable.class,
             room: selectedRoom,
-            subject: sessionToAssign.subject,
+            subject: sessionToAssign?.subject,
             subjectType: sessionToAssign.subjectType,
-            instructor: sessionToAssign.instructor,
+            instructor: sessionToAssign?.instructor,
             startTime: dayTimeSlot.start,
             endTime: dayTimeSlot.end,
             timetable: timetable._id,
@@ -181,16 +181,16 @@ class TimetableGenerator {
           }
 
           sessionToAssign.didAssignSubjectPerDay = true
-          assignedInstructors.push(sessionToAssign.instructor)
+          assignedInstructors.push(sessionToAssign?.instructor)
           remainingRooms = remainingRooms.filter(r => r !== selectedRoom)
           /* --- Finished updating the remaining sessions parameters --- */
 
           // If the session has
-          if (sessionToAssign.hasSuccessiveSessions) {
+          if (sessionToAssign?.hasSuccessiveSessions) {
             sessionToAssign.didAssignSubjectPerDay = false
 
             const successiveSession = this.remainingSessions[timetable._id].filter(
-              s => s.hasSuccessiveSessions && s !== sessionToAssign,
+              s => s?.hasSuccessiveSessions && s !== sessionToAssign,
             )[0]
 
             if (successiveSession && successiveSession.remainingNumberOfSessions > 0) {
@@ -198,9 +198,9 @@ class TimetableGenerator {
                 day: day,
                 class: timetable.class,
                 room: selectedRoom,
-                subject: successiveSession.subject,
-                subjectType: successiveSession.subjectType,
-                instructor: successiveSession.instructor,
+                subject: successiveSession?.subject,
+                subjectType: successiveSession?.subjectType,
+                instructor: successiveSession?.instructor,
                 startTime: dayTimeSlot.start,
                 endTime: dayTimeSlot.end,
                 timetable: timetable._id,
@@ -236,9 +236,9 @@ class TimetableGenerator {
                 day: day,
                 class: timetable.class,
                 room: selectedRoom,
-                subject: perFortnightSession.subject,
+                subject: perFortnightSession?.subject,
                 subjectType: perFortnightSession.subjectType,
-                instructor: perFortnightSession.instructor,
+                instructor: perFortnightSession?.instructor,
                 startTime: dayTimeSlot.start,
                 endTime: dayTimeSlot.end,
                 timetable: timetable._id,
@@ -298,7 +298,7 @@ class TimetableGenerator {
       let timeIsAvailable = false
 
       for (let workingDay of sessionToAssign.workingDays) {
-        if (workingDay.day === day && (workingDay.morning || workingDay.afternoon)) {
+        if (workingDay?.day === day && (workingDay.morning || workingDay.afternoon)) {
           dayIsAvailable = true
 
           // Determine the start and end times for the working day
@@ -336,12 +336,12 @@ class TimetableGenerator {
     }
 
     // Check if the instructor is not already assigned to a session at the same time
-    if (assignedInstructors.indexOf(sessionToAssign.instructor) !== -1) {
+    if (assignedInstructors.indexOf(sessionToAssign?.instructor) !== -1) {
       isInstructorAlreadyAssigned = true
     }
 
     // Successive sessions should not be assigned if it's the last session of the day
-    if (sessionToAssign.hasSuccessiveSessions && sessionToAssign.remainingNumberOfSessions > 1) {
+    if (sessionToAssign?.hasSuccessiveSessions && sessionToAssign.remainingNumberOfSessions > 1) {
       const lastSessionTime = sessionTimesList[sessionTimesList.length - 1].end
       isSessionSuccessiveAndInEnd = endTime === lastSessionTime
     }
@@ -355,7 +355,7 @@ class TimetableGenerator {
     if (isInstructorNotAvailableDay) {
       errorMessages.push(
         "Instructor " +
-        sessionToAssign.instructor.lastName +
+        sessionToAssign?.instructor?.lastName +
         " not available on " + day,
       )
     }
@@ -363,7 +363,7 @@ class TimetableGenerator {
     if (isInstructorNotAvailableTime) {
       errorMessages.push(
         "Instructor " +
-        sessionToAssign.instructor.lastName +
+        sessionToAssign?.instructor?.lastName +
         " not available at " + startTime,
       )
     }
@@ -371,7 +371,7 @@ class TimetableGenerator {
     if (isSessionAlreadyAssigned) {
       errorMessages.push(
         "Session already assigned in the current day - Subject: " +
-        sessionToAssign.subject.name,
+        sessionToAssign?.subject?.name,
       )
     }
 
@@ -476,10 +476,10 @@ class TimetableGenerator {
         session.isPerFortnight ?
           "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx[PF]xx Not affected :" :
           "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx Not affected :",
-      "|day|" + session.day + "| -",
-      "|subj|" + session.subject.name + "| -",
-      "|type|" + session.subjectType.type + "| -",
-      "|instr|" + session.instructor.lastName + "| -",
+      "|day|" + session?.day + "| -",
+      "|subj|" + session?.subject?.name + "| -",
+      "|type|" + session?.subjectType?.type + "| -",
+      "|instr|" + session?.instructor?.lastName + "| -",
       "|room|" + session.room?.name + "|",
     )
   }
