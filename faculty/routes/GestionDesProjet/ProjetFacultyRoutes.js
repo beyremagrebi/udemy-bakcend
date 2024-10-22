@@ -21,7 +21,6 @@ rm.get("/get-tache-ByProjet-faculty-pagination/:projectID",paginationMiddleware,
 rm.delete("/delete-project-faculty/:id", deleteProject)
 rm.get("/get-project-faculty/:id", getProject)
 rm.put("/update-project-faculty/:id", updateProject)
-rm.get("/emploidetemps", generateTimetable)
-rm.get("/emploifrombloc/:blocId",generateTablefromBloc)
+
 
 module.exports = rm

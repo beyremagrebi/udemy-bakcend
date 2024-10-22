@@ -2,16 +2,6 @@ const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
 const attendanceSchema = new Schema({
-  date: {
-    type: Date,
-    required: true,
-    default: Date.now
-  },
-  instructor: {
-    type: Schema.Types.ObjectId,
-    ref: 'Instructor', 
-    required: true
-  },
   session: {
     type: Schema.Types.ObjectId,
     ref: 'Session', 
@@ -27,11 +17,20 @@ const attendanceSchema = new Schema({
     ref: 'Salle',
     required: true
   },
-  status: {
-    type: String,
-    enum: ['Present', 'Absent', 'Neutre'], 
-    default: 'Neutre' 
-  }
+  status: [
+    {
+      presence: {
+        type: String,
+        enum: ['Present', 'Absent', 'Neutre'], 
+        default: 'Neutre' 
+      },
+      exactTime: {
+        type: Date, 
+        required: true, 
+        default: Date.now 
+      }
+    }
+  ]
   
 });
 
