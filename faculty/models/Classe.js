@@ -7,6 +7,7 @@ const classeSchema = new mongoose.Schema({
   periode: { type: mongoose.Types.ObjectId, ref: "PeriodFaculty" },
   students: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   scholarityConfigId: {
+    
     type: mongoose.Types.ObjectId,
     ref: "ScholarityConfig",
   },

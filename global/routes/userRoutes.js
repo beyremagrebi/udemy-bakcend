@@ -25,10 +25,8 @@ const {
   removeResponsableFromUser,
   updateStudentResponsable,
   revokeUser,
-  updateStudentsResponsable,
+  updateStudentsResponsable
 } = require("../controllers/user")
-
-const controller = require("../controllers/user/userController")
 
 const { upload } = require("../../middlewares/multer.js")
 const { uploadMemory } = require("../../middlewares/multer-memory.js")
@@ -41,6 +39,7 @@ const { getAllUsersByRolePagination, getResponsableByTypePagination, getStudents
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 const { updateFcmTokenOfUser } = require("../controllers/user/updateFcmToken.js")
 
+const controller = require("../controllers/user/userController")
 
 //----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
 rm.post(
@@ -85,13 +84,13 @@ rm.get("/get-user-by-role/:facilityId", getUserByRole)// changed
 //----------------------------------------------------------------------------------------------------------
 rm.get("/get-all-users-by-role/:facilityId", getAllUsersByRole)// changed
 
-rm.get("/users-by-role-pagination/:facilityId", paginationMiddleware, getAllUsersByRolePagination)
+rm.get("/users-by-role-pagination/:facilityId", paginationMiddleware, getAllUsersByRolePagination);
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
 rm.get("/get-user-by-role/enAttente/:facilityId", getUserByRoleStatus)//changed
 
 //----------------------------------------------------------------------------------------------------------------------------------GET /api/get-responsable-by-type/:enterpriseId
 rm.get("/get-responsable-by-type/:facilityId", getResponsableByType)//changed
-rm.get("/get-responsable-by-type-pagination/:facilityId", paginationMiddleware, getResponsableByTypePagination)
+rm.get("/get-responsable-by-type-pagination/:facilityId", paginationMiddleware, getResponsableByTypePagination);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
 rm.get("/facility/:facilityId/users", getUsers)// changed
@@ -127,7 +126,7 @@ rm.get("/get-students-by-responsable-id/:responsableId", getStudentsByResponsabl
 rm.patch("/change-student-responsable/:student", updateStudentResponsable)
 rm.patch("/remove-responsable-from-student/:student", removeResponsableFromUser)
 rm.get("/get-all-students-with-and-without-responsable/:facilityId", getStudentsWithResponsableAndWithout)
-rm.get("/students-with-responsable-without/:facilityId", paginationMiddleware, getStudentsWithResponsableAndWithoutPagination)
+rm.get("/students-with-responsable-without/:facilityId", paginationMiddleware, getStudentsWithResponsableAndWithoutPagination);
 
 rm.post(
   "/create-users-from-excel",
@@ -137,7 +136,7 @@ rm.post(
 rm.get("/facilities/:facilityId/users/:userId/check-instructor", checkInstructorAssociation)
 rm.get("/facilities/:facilityId/users/:userId/check-student", checkStudentAssociation)
 
-rm.patch("/revoke-user", revokeUser)
+rm.patch("/revoke-user", revokeUser);
 
 // FCM UPDATES FOR NOTIFICATION 
 rm.patch("/update-fcm-token/:userId", updateFcmTokenOfUser)
