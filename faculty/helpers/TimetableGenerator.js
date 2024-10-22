@@ -40,7 +40,7 @@ class TimetableGenerator {
     for (let timetable of this.timetables) {
       this.remainingSessions[timetable._id] = []
 
-      for (let teaching of timetable.class.teachings) {
+      for (let teaching of timetable?.class?.teachings ?? []) {
 
         // Get the total number of sessions for the subject
         let totalSessions = teaching.subjectType.numberOfSessions
@@ -166,6 +166,7 @@ class TimetableGenerator {
             timetable: timetable._id,
             isPerFortnight: sessionToAssign.isPerFortnight,
             week: sessionToAssign.isPerFortnight ? "A" : null,
+            color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
           }
 
           if (this.consoleDebug) this.logSession(session, true)
@@ -205,6 +206,7 @@ class TimetableGenerator {
                 timetable: timetable._id,
                 isPerFortnight: sessionToAssign.isPerFortnight,
                 week: null,
+                color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
               }
 
               this.generatedSessions.push(successiveSessionToAssign)
@@ -242,6 +244,7 @@ class TimetableGenerator {
                 timetable: timetable._id,
                 isPerFortnight: sessionToAssign.isPerFortnight,
                 week: "B",
+                color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
               }
 
               this.generatedSessions.push(perFortnightSessionToAssign)
