@@ -14,7 +14,7 @@ schema.pre("deleteOne", { document: true, query: false }, async function(next) {
 
     // delete related classe
     const classModel = model("ClasseFaculty")
-    await classModel.deleteOne({ _id: this.class })
+    await classModel.findByIdAndDelete(this.class)
 
     next()
   } catch (error) {
@@ -31,11 +31,8 @@ schema.pre("deleteMany", { document: false, query: true }, async function(next) 
 
     // delete related classe
     const classModel = model("ClasseFaculty")
-    await classModel.deleteMany({
-      _id: {
-        $in: timetable.map(({ class: classe }) => classe).map(id => new Types.ObjectId(id)),
-      },
-    })
+    await classModel.find({ _id: { $in: timetable.map(({ class: classValue }) => classValue) } }).deleteMany()
+
 
     next()
   } catch (error) {
