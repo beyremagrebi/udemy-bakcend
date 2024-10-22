@@ -310,7 +310,57 @@ module.exports = {async createAttendance(req, res) {
     } catch (error) {
       res.status(500).json({ message: 'Internal Server Error', error: error.message });
     }
+  },
+  async getStudentsAbsence(req, res) {
+    const { classeId, subjectId } = req.params; 
+    try {
+      // Fetch attendance records filtered by classeId and subjectId
+      const attendanceRecords = await Attendance.find({ 
+        classeId: classeId,
+        subjectId: subjectId 
+      }).populate('students.student', 'firstName lastName');
+  
+      const studentSummary = {};
+  
+      // Loop through each attendance record
+      attendanceRecords.forEach(record => {
+        // Loop through each student in the attendance record
+        record.students.forEach(student => {
+          const studentId = student.student._id.toString();
+  
+          // Initialize student summary if it doesn't exist
+          if (!studentSummary[studentId]) {
+            studentSummary[studentId] = {
+              fullName: `${student.student.firstName} ${student.student.lastName}`,
+              presenceCount: 0,
+              absenceCount: 0,
+              subjectName: record.subjectId, // You may want to fetch the subject name if needed
+            };
+          }
+  
+          // Update presence or absence count
+          if (student.presence === "present") {
+            studentSummary[studentId].presenceCount += 1;
+          } else if (student.presence === "absent") {
+            studentSummary[studentId].absenceCount += 1;
+          }
+        });
+      });
+  
+      // Convert the summary object to an array for response
+      const summaryArray = Object.values(studentSummary);
+  
+      // Send the response with student attendance summary
+      return res.status(200).json(summaryArray);
+    } catch (error) {
+      console.error('Error fetching student attendance summary:', error);
+      return res.status(500).json({
+        message: 'Error fetching student attendance summary',
+        error: error.message,
+      });
+    }
   }
   
   
 };
+
