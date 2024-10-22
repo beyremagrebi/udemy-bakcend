@@ -30,7 +30,13 @@ exports.getById = function(req, res) {
 }
 
 exports.getByTimetable = function(req, res) {
-  Session.find({ timetable: req.query.timetable }).populate("subject subjectType instructor class room timetable")
+  Session.find({ timetable: req.query.timetable }).populate("subject subjectType instructor class room")
+  .populate({
+    path: 'timetable',
+    populate: {
+      path: 'config',
+    }
+  })
   .populate({
     path: 'subjectType',
     populate: {
