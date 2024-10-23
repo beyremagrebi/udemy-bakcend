@@ -146,9 +146,7 @@ exports.affectSessionsAutomatically = async function(req, res) {
         session: session._id,
         bloc: session.room.bloc,
         salle: session.room,
-        status: {
-          presence: "Neutre",
-        },
+        status: [],
       })
       await attendance.save()
     }
