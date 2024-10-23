@@ -11,7 +11,7 @@ const salaryManagementSchema = new mongoose.Schema({
     ref: 'User'
   },
   
-  hireDate: {
+  hireDate: { // from hire date to current date
     type: String,
     required: true,
   },
