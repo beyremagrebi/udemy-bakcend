@@ -27,7 +27,7 @@ exports.createAttendance = async (req, res) => {
 exports.updateAttendance = async (req, res) => {
   try {
     const { attendanceId } = req.params;
-    const { presence } = req.body; 
+    const { status } = req.body; 
 
 
     const attendance = await Attendance.findById(attendanceId);
@@ -40,7 +40,7 @@ exports.updateAttendance = async (req, res) => {
 
 
     const newStatus = {
-      presence: presence || 'Neutre', 
+      presence: status.presence, 
       exactTime: Date.now() 
     };
 
@@ -60,6 +60,43 @@ exports.updateAttendance = async (req, res) => {
     });
   }
 };
+exports.updateAttendance = async (req, res) => {
+  try {
+    const { attendanceId } = req.params;
+    const { status } = req.body; 
+
+
+    const attendance = await Attendance.findById(attendanceId);
+
+    if (!attendance) {
+      return res.status(404).json({
+        message: 'Attendance record not found'
+      });
+    }
+
+
+    const newStatus = {
+      presence: status.presence, 
+      exactTime: Date.now() 
+    };
+
+    attendance.status.push(newStatus);
+
+    await attendance.save();
+
+    return res.status(200).json({
+      message: 'Attendance updated successfully',
+      attendance
+    });
+  } catch (error) {
+    console.error('Error updating attendance:', error);
+    return res.status(500).json({
+      message: 'Error updating attendance',
+      error: error.message
+    });
+  }
+};
+
 
 
 exports.updateInstructorAttendance = async (req, res) => {
