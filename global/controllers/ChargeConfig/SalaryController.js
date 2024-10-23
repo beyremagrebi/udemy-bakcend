@@ -4,6 +4,7 @@ const SalaryManagement = require ("../../models/SalaryManagement")
 const SalaryConfigHelper = require ("../ChargeConfig/helper/SalaryConfigHelper")
 const Facility = require ("../../models/Facility")
 const User = require ("../../models/User")
+const moment = require('moment');
 exports.createSalary = async (req,res) => {
     try {  
 
@@ -300,6 +301,47 @@ exports.updateStatus = async (req, res) => {
         listEnseignant: ListEnseignant,
       });
     } catch (error) {
-      res.status(500).send(error);
+      res.status(500).send(error.message);
+    }
+  };
+  exports.getUserSalaryDetails = async (req, res) => {
+    try {
+      const { id } = req.params;
+      const salary = await SalaryManagement.findById(id);
+      
+      if (!salary) {
+        return res.status(404).json({ message: "Salary not found" });
+      }
+      
+      const hireDate = moment(salary.hireDate);
+      const currentDate = moment();
+      
+      const months = [];
+      let monthCursor = hireDate.clone();
+      
+      while (monthCursor.isBefore(currentDate, 'month') || monthCursor.isSame(currentDate, 'month')) {
+        const daysInMonth = monthCursor.daysInMonth();
+        const daysArray = [];
+        
+        for (let day = 1; day <= daysInMonth; day++) {
+          daysArray.push(monthCursor.clone().date(day).format('YYYY-MM-DD'));
+        }
+        
+        months.push({
+          month: monthCursor.format('YYYY-MM'),
+          days: daysArray
+        });
+        
+        monthCursor.add(1, 'month');
+      }
+      
+      res.status(200).json({
+        salary,
+        months
+      });
+      
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
     }
   };
