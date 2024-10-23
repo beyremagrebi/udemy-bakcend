@@ -21,16 +21,23 @@ const attendanceSchema = new Schema({
     {
       presence: {
         type: String,
-        enum: ['Present', 'Absent', 'Neutre'], 
+        enum: ['Present', 'Absent','Absent Justifié','Neutre'], 
         default: 'Neutre' 
       },
       exactTime: {
         type: Date, 
         required: true, 
         default: Date.now 
-      }
+      },
+      validate :  {
+        type: String,
+        enum: ['valide', 'Non valide',""], 
+        default: "" 
+      },
     }
-  ]
+    
+  ],
+  
   
 });
 
