@@ -18,18 +18,24 @@ const salaryManagementSchema = new mongoose.Schema({
   salaryBrute: {
     type: Number,
   },
-  periodWork:{
-    type: String,
+  // periodWork:{
+  //   type: String,
+  // },
+  seanceNumber:{
+    type: Number,
   },
-  fraisPeriod : {
+  // fraisPeriod : {
+  //   type : Number ,
+  // },
+  fraisTotal : {
     type : Number ,
   },
   fraisAbsence : {
     type: Number,
   },
-  dateActivationPayment  : {
-    type: Number,
-  },
+  // dateActivationPayment  : {
+  //   type: Number,
+  // },
 
 
  
