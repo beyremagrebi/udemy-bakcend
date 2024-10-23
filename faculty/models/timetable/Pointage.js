@@ -22,8 +22,8 @@ const pointageSchema = new Schema(
      },
     validation: {
       type: String,
-      enum : ['Valide','Non valide'],
-      default: 'Neutre',
+      enum : ['Valide','Non valide', ''],
+      default: '',
     }
  
   },
