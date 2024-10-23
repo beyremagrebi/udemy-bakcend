@@ -19,7 +19,7 @@ exports.getAll = function(req, res) {
 }
 
 exports.getByClass = function(req, res) {
-  Timetable.find({ class: req.query.class })
+  Timetable.find({ class: req.query.class, validUntil: { $gte: new Date() } }).populate("class")
     .populate("class")
     .then(function(timetable) {
       res.json(timetable)
@@ -72,7 +72,7 @@ exports.deleteAll = function(req, res) {
 
 exports.affectSessionsAutomatically = async function(req, res) {
   try {
-    const { timetableConfigId } = req.body
+    const { timetableConfigId, validUntil } = req.body
 
     const timetableConfig = await TimetableConfig.findById(timetableConfigId)
 
@@ -92,6 +92,7 @@ exports.affectSessionsAutomatically = async function(req, res) {
         config: timetableConfig,
         class: classModel,
         sessions: [],
+        validUntil,
       })
 
       timetableArray.push(timetable)
