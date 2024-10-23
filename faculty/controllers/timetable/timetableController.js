@@ -3,6 +3,7 @@ const Session = require("../../models/timetable/Session")
 const Classe = require("../../models/Classe")
 const Salle = require("../../models/Salle")
 const TimetableConfig = require("../../models/timetable/TimetableConfig")
+const AttendanceInstructor = require("../../models/timetable/AttendanceInstructor")
 
 const { ErrorResponse } = require("../../../utils/response")
 const TimetableGenerator = require("../../helpers/TimetableGenerator")
@@ -133,8 +134,22 @@ exports.affectSessionsAutomatically = async function(req, res) {
       // return res.status(500).json(result);
     }
 
-    await Session.insertMany(result.data, {})
-    console.log("result",result.data)
+
+    const sessionList = await Session.insertMany(result.data, {})
+    console.log("result", result.data)
+
+    // Create a new attendance for each session
+    for (const session of sessionList) {
+      const attendance = new AttendanceInstructor({
+        session: session._id,
+        bloc: session.room.bloc,
+        salle: session.room,
+        status: {
+          presence: "Neutre",
+        },
+      })
+      await attendance.save()
+    }
 
     delete result.data
 

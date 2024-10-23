@@ -1,36 +1,17 @@
 const { Schema, model, Types } = require("mongoose")
 
 const schema = new Schema({
-  // References
-  config: { type: Types.ObjectId, ref: "TimetableConfigFaculty" },
-  class: { type: Types.ObjectId, ref: "ClasseFaculty" },
-  sessions: [{ type: Types.ObjectId, ref: "SessionFaculty" }],
-})
+    // Add an attribute to say if timetable is active or not (date)
+    validUntil: { type: Date, required: true },
 
-schema.pre("deleteOne", { document: true, query: false }, async function(next) {
-  try {
-    const sessionModel = model("SessionFaculty")
-    await sessionModel.deleteMany({ _id: { $in: this.sessions.map(id => new Types.ObjectId(id)) } })
+    // References
+    config: { type: Types.ObjectId, ref: "TimetableConfigFaculty" },
+    class: { type: Types.ObjectId, ref: "ClasseFaculty" },
+    sessions: [{ type: Types.ObjectId, ref: "SessionFaculty" }],
+  },
+  { timestamps: true },
+)
 
-    next()
-  } catch (error) {
-    console.error(error)
-    next(error)
-  }
-})
-
-schema.pre("deleteMany", { document: false, query: true }, async function(next) {
-  try {
-    const sessionModel = model("SessionFaculty")
-    const timetable = await this.model.find(this.getFilter())
-    await sessionModel.deleteMany({ _id: { $in: timetable.map(({ sessions }) => sessions).flat().map(id => new Types.ObjectId(id)) } })
-
-    next()
-  } catch (error) {
-    console.error(error)
-    next(error)
-  }
-})
 
 const Timetable = model("TimetableFaculty", schema, "f-timetables")
 
