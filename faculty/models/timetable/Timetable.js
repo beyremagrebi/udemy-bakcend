@@ -12,10 +12,6 @@ schema.pre("deleteOne", { document: true, query: false }, async function(next) {
     const sessionModel = model("SessionFaculty")
     await sessionModel.deleteMany({ _id: { $in: this.sessions.map(id => new Types.ObjectId(id)) } })
 
-    // delete related classe
-    const classModel = model("ClasseFaculty")
-    await classModel.findByIdAndDelete(this.class)
-
     next()
   } catch (error) {
     console.error(error)
@@ -28,11 +24,6 @@ schema.pre("deleteMany", { document: false, query: true }, async function(next) 
     const sessionModel = model("SessionFaculty")
     const timetable = await this.model.find(this.getFilter())
     await sessionModel.deleteMany({ _id: { $in: timetable.map(({ sessions }) => sessions).flat().map(id => new Types.ObjectId(id)) } })
-
-    // delete related classe
-    const classModel = model("ClasseFaculty")
-    await classModel.find({ _id: { $in: timetable.map(({ class: classValue }) => classValue) } }).deleteMany()
-
 
     next()
   } catch (error) {

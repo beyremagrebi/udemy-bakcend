@@ -17,6 +17,21 @@ const classeSchema = new mongoose.Schema({
   avaibility: [{ type: mongoose.Types.ObjectId, ref: "SessionFaculty" }],
 });
 
+// Delete the related timetables
+classeSchema.pre("deleteOne", { document: true, query: false }, async function (
+  next
+) {
+  try {
+    const timetableModel = mongoose.model("TimetableFaculty");
+    await timetableModel.deleteMany({ class: this._id });
+
+    next();
+  } catch (error) {
+    console.error(error);
+    next(error);
+  }
+});
+
 const Classe = mongoose.model(
   "ClasseFaculty",
   classeSchema,
