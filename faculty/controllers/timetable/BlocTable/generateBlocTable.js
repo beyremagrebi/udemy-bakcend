@@ -256,7 +256,7 @@ exports.generateTimetable = async (req, res) => {
         try {
           const { date, startTimeRange, endTimeRange } = req.query;
           const { blocId } = req.params;
-      
+          console.log(date, startTimeRange, endTimeRange)
      
           const inputDate = moment(date, 'DD/MM/YYYY');
           const dayOfWeek = inputDate.format('dddd'); 
