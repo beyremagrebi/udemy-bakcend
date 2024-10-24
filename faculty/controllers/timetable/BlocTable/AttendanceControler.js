@@ -160,3 +160,47 @@ exports.getAllAttendancebyBloc = async (req, res) => {
       });
   }
 };
+
+exports.updateAttendanceSpecificStatus = async (req, res) => {
+  try {
+    const { attendanceId, statusId } = req.params; 
+    const { presence, validate } = req.body; 
+
+    // Find the attendance record by its ID
+    const attendance = await Attendance.findById(attendanceId);
+
+    if (!attendance) {
+      return res.status(404).json({
+        message: 'Attendance record not found'
+      });
+    }
+
+    // Find the specific status by statusId
+    const status = attendance.status.id(statusId);
+    
+    if (!status) {
+      return res.status(404).json({
+        message: 'Status not found'
+      });
+    }
+
+    if (presence) status.presence = presence;
+    if (validate) status.validate = validate;
+
+    status.exactTime = Date.now(); 
+
+  
+    await attendance.save();
+
+    return res.status(200).json({
+      message: 'Attendance status updated successfully',
+      attendance
+    });
+  } catch (error) {
+    console.error('Error updating attendance:', error);
+    return res.status(500).json({
+      message: 'Error updating attendance',
+      error: error.message
+    });
+  }
+};

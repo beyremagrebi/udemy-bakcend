@@ -1,5 +1,5 @@
 const rm = new (require("../../../utils/RouteManager"))()
-const { createAttendance, updateAttendance, getAllAttendancebyBloc } = require("../../controllers/timetable/BlocTable/AttendanceControler")
+const { createAttendance, updateAttendance, getAllAttendancebyBloc, updateAttendanceSpecificStatus } = require("../../controllers/timetable/BlocTable/AttendanceControler")
 const { generateTablefromBloc, generateTimetable } = require("../../controllers/timetable/BlocTable/generateBlocTable")
 const { createPointage,
     updatePointage, 
@@ -15,6 +15,7 @@ rm.post('/attendance',createAttendance);
 
 rm.put('/attendance/:attendanceId',updateAttendance);
 rm.get('/getAllAttendance/:blocId',getAllAttendancebyBloc)
+rm.put('/updateAttendanceSpecificStatus/:attendanceId/:statusId',updateAttendanceSpecificStatus)
 
 
 
