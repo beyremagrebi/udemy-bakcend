@@ -25,13 +25,13 @@ const attendanceSchema = new Schema({
         default: 'Neutre' 
       },
       exactTime: {
-        type: Date, 
+        type: String, 
         required: true, 
-        default: Date.now 
+        // default: Date.now 
       },
       validate :  {
         type: String,
-        enum: ['valide', 'Non valide',""], 
+        enum: ['Valide', 'Non valide',""], 
         default: "" 
       },
     }
