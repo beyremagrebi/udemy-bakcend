@@ -138,16 +138,15 @@ exports.affectSessionsAutomatically = async function(req, res) {
 
     const sessionList = await Session.insertMany(result.data, {})
     console.log("result", result.data)
-
-    // Create a new attendance for each session
+          
+          
+          // validuntil : 15/01/2025 ---- timestamps : 23/10/2024 
     for (const session of sessionList) {
       const attendance = new AttendanceInstructor({
         session: session._id,
         bloc: session.room.bloc,
         salle: session.room,
-        status: {
-          presence: "Neutre",
-        },
+        status: [],
       })
       await attendance.save()
     }

@@ -1,5 +1,7 @@
 const Attendance = require ("../../../models/timetable/AttendanceInstructor")
 const AttendanceEtudiant = require ("../../../models/Attendance")
+const moment = require('moment');
+const Seassion = require ("../../../models/timetable/Session")
 exports.createAttendance = async (req, res) => {
   try {
     const { data } = req.body;
@@ -27,7 +29,7 @@ exports.createAttendance = async (req, res) => {
 exports.updateAttendance = async (req, res) => {
   try {
     const { attendanceId } = req.params;
-    const { presence } = req.body; 
+    const { status } = req.body; 
 
 
     const attendance = await Attendance.findById(attendanceId);
@@ -40,7 +42,7 @@ exports.updateAttendance = async (req, res) => {
 
 
     const newStatus = {
-      presence: presence || 'Neutre', 
+      presence: status.presence, 
       exactTime: Date.now() 
     };
 
@@ -61,54 +63,144 @@ exports.updateAttendance = async (req, res) => {
   }
 };
 
+exports.updateValidate = async (req, res) => {
+  const { attendanceId, statusIndex } = req.params; 
+  const { validate } = req.body;
 
-exports.updateInstructorAttendance = async (req, res) => {
   try {
-    const { instructorId, classeId, startDate, endDate } = req.body;
+      const result = await Attendance.findOneAndUpdate(
+          { _id: attendanceId },
+          { $set: { [`status.${statusIndex}.validate`]: validate } }, 
+          { new: true, runValidators: true } 
+      );
 
  
-    const studentAttendance = await AttendanceFaculty.findOne({
-      classeId: classeId,
-      startDate: startDate,
-      endDate: endDate,
-      "students.presence": "present",  
-    });
+      return res.status(200).json({ success: true, message: 'Validation status updated successfully', data: result });
+  } catch (error) {
+      return res.status(500).json({ success: false, message: 'Error updating validation status', error });
+  }
+};
 
-  
-    if (studentAttendance) {
-     
-      const instructorAttendance = await AttendanceInstructor.findOne({
-        instructor: instructorId,
-        classeId: classeId,
-        startDate: startDate,
-        endDate: endDate,
+
+exports.getAllAttendancebyBloc = async (req, res) => {
+  try {
+      const { date, startTimeRange, endTimeRange } = req.query; // Get date and time range from query params
+      const { blocId } = req.params; // Get blocId from route parameters
+
+      // Parse the input date and times
+      const inputDate = moment(date, 'DD/MM/YYYY').startOf('day');
+      const startTimeFilter = moment(startTimeRange, 'HH:mm');
+      const endTimeFilter = moment(endTimeRange, 'HH:mm');
+
+      // Find attendance records and populate related fields
+      const attendances = await Attendance.find({ bloc: blocId ,
+             
+       })
+          .populate({
+              path: 'session', // Populate the session field
+              populate: [
+                  { path: 'subject' },
+                  { path: 'instructor' },
+                  { path: 'class' }
+              ]
+          })
+          .populate('bloc')
+          .populate('salle');
+
+      console.log("attendances:", attendances);
+
+      // Determine the day of the week for the input date
+      const inputDayOfWeek = inputDate.format('dddd'); // Get day name (e.g., 'Monday', 'Tuesday', etc.)
+
+      // Filter attendances by exact times and ensure session exists
+      const filteredAttendances = attendances.filter(attendance => {
+          const session = attendance.session;
+          if (!session) return false; // Skip if session is null
+
+          const sessionStartTime = moment(session.startTime, 'HH:mm');
+          const sessionEndTime = moment(session.endTime, 'HH:mm');
+
+          // Check if start time and end time match exactly and if the day matches
+          const isStartTimeEqual = sessionStartTime.isSame(startTimeFilter, 'minute');
+          const isEndTimeEqual = sessionEndTime.isSame(endTimeFilter, 'minute');
+          const isDayEqual = session.day === inputDayOfWeek; // Assuming `session.day` is stored as a string like 'Wednesday'
+
+          return isStartTimeEqual && isEndTimeEqual && isDayEqual;
       });
+      
+      // Map final attendance results
+      const finalAttendance = filteredAttendances.map(attendance => ({
+          attendanceId: attendance._id,
+          sessionId: attendance.session?._id || null, // Use optional chaining to safely access session properties
+          blocName: attendance.bloc?.name || 'Unknown Bloc',
+          salleName: attendance.salle?.name || 'Unknown Salle',
+          status: attendance.status.filter((statu) => {
+            console.log(moment(date,'DD/MM/YYYY').format("DD/MM/YYYY"),"statut",moment(statu.exactTime, 'DD/MM/YYYY').format("DD/MM/YYYY"));
+            if(moment(date,'DD/MM/YYYY').format("DD/MM/YYYY") === moment(statu.exactTime, 'DD/MM/YYYY').format("DD/MM/YYYY")) return true;
+          }),
+          sessionDetails: attendance.session ? {
+              startTime: attendance.session.startTime,
+              endTime: attendance.session.endTime,
+              day: attendance.session.day,
+              subjectName: attendance.session.subject?.name || 'Unknown Subject',
+              instructorName: attendance.session.instructor
+                  ? `${attendance.session.instructor.firstName} ${attendance.session.instructor.lastName}`
+                  : 'Unknown Instructor',
+              className: attendance.session.class?.name || 'Unknown Class'
+          } : null
+      }));
 
-      if (!instructorAttendance) {
-        return res.status(404).json({ message: "Instructor attendance record not found" });
-      }
-
-      instructorAttendance.status.push({
-        presence: "Present",
-        exactTime: Date.now(),
+      console.log("finalAttendance", finalAttendance);
+      return res.status(200).json(finalAttendance); // Return the filtered results
+  } catch (error) {
+      console.error('Error fetching attendances:', error);
+      return res.status(500).json({
+          message: 'Error fetching attendances',
+          error: error.message
       });
+  }
+};
 
-      await instructorAttendance.save();
+exports.updateAttendanceSpecificStatus = async (req, res) => {
+  try {
+    const { attendanceId, statusId } = req.params; 
+    const { presence, validate } = req.body; 
 
-      return res.status(200).json({
-        message: "Instructor marked as present based on student attendance",
-        instructorAttendance,
-      });
-    } else {
-      return res.status(200).json({
-        message: "No student marked present, instructor remains unmarked",
+    // Find the attendance record by its ID
+    const attendance = await Attendance.findById(attendanceId);
+
+    if (!attendance) {
+      return res.status(404).json({
+        message: 'Attendance record not found'
       });
     }
+
+    // Find the specific status by statusId
+    const status = attendance.status.id(statusId);
+    
+    if (!status) {
+      return res.status(404).json({
+        message: 'Status not found'
+      });
+    }
+
+    if (presence) status.presence = presence;
+    if (validate) status.validate = validate;
+
+    status.exactTime = Date.now(); 
+
+  
+    await attendance.save();
+
+    return res.status(200).json({
+      message: 'Attendance status updated successfully',
+      attendance
+    });
   } catch (error) {
-    console.error("Error updating instructor attendance:", error);
+    console.error('Error updating attendance:', error);
     return res.status(500).json({
-      message: "Error updating instructor attendance",
-      error: error.message,
+      message: 'Error updating attendance',
+      error: error.message
     });
   }
 };

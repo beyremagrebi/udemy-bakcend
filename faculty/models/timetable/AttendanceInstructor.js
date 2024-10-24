@@ -4,33 +4,40 @@ const Schema = mongoose.Schema;
 const attendanceSchema = new Schema({
   session: {
     type: Schema.Types.ObjectId,
-    ref: 'Session', 
+    ref: 'SessionFaculty', 
     required: true
   },
   bloc: {
     type: Schema.Types.ObjectId,
-    ref: 'Bloc',
+    ref: 'BlocFaculty',
     required: true
   },
   salle: {
     type: Schema.Types.ObjectId,
-    ref: 'Salle',
+    ref: 'SalleFaculty',
     required: true
   },
   status: [
     {
       presence: {
         type: String,
-        enum: ['Present', 'Absent', 'Neutre'], 
+        enum: ['Present', 'Absent','Absent Justifié','Neutre'], 
         default: 'Neutre' 
       },
       exactTime: {
         type: Date, 
         required: true, 
         default: Date.now 
-      }
+      },
+      validate :  {
+        type: String,
+        enum: ['valide', 'Non valide',""], 
+        default: "" 
+      },
     }
-  ]
+    
+  ],
+  
   
 });
 
