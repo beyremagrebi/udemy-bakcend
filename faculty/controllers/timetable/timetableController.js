@@ -9,7 +9,7 @@ const { ErrorResponse } = require("../../../utils/response")
 const TimetableGenerator = require("../../helpers/TimetableGenerator")
 
 exports.getAll = function(req, res) {
-  Timetable.find({}).populate("class")
+  Timetable.find({}).populate("class config")
     .then(function(timetable) {
       res.json(timetable)
     })
@@ -19,7 +19,7 @@ exports.getAll = function(req, res) {
 }
 
 exports.getByClass = function(req, res) {
-  Timetable.find({ class: req.query.class, validUntil: { $gte: new Date() } }).populate("class")
+  Timetable.find({ class: req.query.class, validUntil: { $gte: new Date() } }).populate("class config")
     .populate("class")
     .then(function(timetable) {
       res.json(timetable)
