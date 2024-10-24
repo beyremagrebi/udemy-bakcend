@@ -405,6 +405,8 @@ module.exports = {
 
       // Loop through each attendance record
       attendanceRecords.forEach((record) => {
+
+
         // Loop through each student in the attendance record
         record.students.forEach((student) => {
           const studentId = student.student._id.toString()
@@ -416,7 +418,8 @@ module.exports = {
               fullName: `${student.student.firstName} ${student.student.lastName}`,
               presenceCount: 0,
               absenceCount: 0,
-              subjectId: record.subjectId, // You may want to fetch the subject name if needed
+              subjectId: record.subjectId,
+              elimination: student.elimination,
             }
           }
 
