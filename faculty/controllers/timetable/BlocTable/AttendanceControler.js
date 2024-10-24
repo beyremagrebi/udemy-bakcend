@@ -31,7 +31,6 @@ exports.updateAttendance = async (req, res) => {
     const { attendanceId } = req.params;
     const { status } = req.body; 
 
-
     const attendance = await Attendance.findById(attendanceId);
 
     if (!attendance) {
@@ -43,7 +42,7 @@ exports.updateAttendance = async (req, res) => {
 
     const newStatus = {
       presence: status.presence, 
-      exactTime: Date.now() 
+      exactTime: status.exactTime
     };
 
     attendance.status.push(newStatus);
@@ -107,7 +106,7 @@ exports.getAllAttendancebyBloc = async (req, res) => {
           .populate('bloc')
           .populate('salle');
 
-      console.log("attendances:", attendances);
+      // console.log("attendances:", attendances);
 
       // Determine the day of the week for the input date
       const inputDayOfWeek = inputDate.format('dddd'); // Get day name (e.g., 'Monday', 'Tuesday', etc.)
@@ -125,7 +124,7 @@ exports.getAllAttendancebyBloc = async (req, res) => {
           const isEndTimeEqual = sessionEndTime.isSame(endTimeFilter, 'minute');
           const isDayEqual = session.day === inputDayOfWeek; // Assuming `session.day` is stored as a string like 'Wednesday'
 
-          return isStartTimeEqual && isEndTimeEqual && isDayEqual;
+          return (isStartTimeEqual || isEndTimeEqual) && isDayEqual;
       });
       
       // Map final attendance results
@@ -164,7 +163,7 @@ exports.getAllAttendancebyBloc = async (req, res) => {
 exports.updateAttendanceSpecificStatus = async (req, res) => {
   try {
     const { attendanceId, statusId } = req.params; 
-    const { presence, validate } = req.body; 
+    const { presence, validate, exactTime } = req.body; 
 
     // Find the attendance record by its ID
     const attendance = await Attendance.findById(attendanceId);
@@ -177,6 +176,8 @@ exports.updateAttendanceSpecificStatus = async (req, res) => {
 
     // Find the specific status by statusId
     const status = attendance.status.id(statusId);
+
+    // const status = attendance.status.find(s => s._id.toString() === statusId);
     
     if (!status) {
       return res.status(404).json({
@@ -187,7 +188,7 @@ exports.updateAttendanceSpecificStatus = async (req, res) => {
     if (presence) status.presence = presence;
     if (validate) status.validate = validate;
 
-    status.exactTime = Date.now(); 
+    status.exactTime = exactTime; 
 
   
     await attendance.save();
