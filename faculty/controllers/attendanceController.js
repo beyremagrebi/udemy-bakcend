@@ -1,17 +1,23 @@
-const Attendance = require("../models/Attendance");
-const { UniversityScholarityConfig } = require('../../global/models/ScholarityConfig');
-const User = require("../../global/models/User");
-module.exports = {async createAttendance(req, res) {
-    const { classeId, subjectId, sessionDate, startDate, endDate, students } = req.body;
+const Attendance = require("../models/Attendance")
+const {
+  UniversityScholarityConfig,
+} = require("../../global/models/ScholarityConfig")
+const User = require("../../global/models/User")
+module.exports = {
+  async createAttendance(req, res) {
+    const { classeId, subjectId, sessionDate, startDate, endDate, students } =
+      req.body
     try {
-      const user = req.user;
+      const user = req.user
       if (!user) {
-        return res.status(400).json({ message: 'Unauthorized action' });
+        return res.status(400).json({ message: "Unauthorized action" })
       }
 
-      const scholarityConfigId = req.query.scholarityConfigId;
+      const scholarityConfigId = req.query.scholarityConfigId
       if (!scholarityConfigId) {
-        return res.status(400).json({ message: 'scholarityConfigId is required' });
+        return res
+          .status(400)
+          .json({ message: "scholarityConfigId is required" })
       }
 
       const attendance = new Attendance({
@@ -23,344 +29,468 @@ module.exports = {async createAttendance(req, res) {
         endDate,
         students,
         scholarityConfigId,
-      });
+      })
 
-      const savedAttendance = await attendance.save();
-      const config = await UniversityScholarityConfig.findById(scholarityConfigId);
-      config.attendances.push(savedAttendance._id);
-      await config.save();
+      const savedAttendance = await attendance.save()
+      const config = await UniversityScholarityConfig.findById(
+        scholarityConfigId
+      )
+      config.attendances.push(savedAttendance._id)
+      await config.save()
 
-      return res.status(200).json({ message: 'Attendance recorded successfully', savedAttendance });
+      return res
+        .status(200)
+        .json({ message: "Attendance recorded successfully", savedAttendance })
     } catch (error) {
-      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+      res
+        .status(500)
+        .json({ message: "Internal Server Error", error: error.message })
     }
   },
 
   async getAttendance(req, res) {
-    const { attendanceId } = req.params;
+    const { attendanceId } = req.params
     try {
       const attendance = await Attendance.findById(attendanceId)
-        .populate('instructor')
-        .populate('classeId')
+        .populate("instructor")
+        .populate("classeId")
         .populate({
-          path: 'subjectId',
-          populate: { path: 'subject' } 
+          path: "subjectId",
+          populate: { path: "subject" },
         })
-        .populate('students.student');
+        .populate("students.student")
       if (!attendance) {
-        return res.status(404).json({ message: 'Attendance record not found' });
+        return res.status(404).json({ message: "Attendance record not found" })
       }
-      res.status(200).json(attendance);
+      res.status(200).json(attendance)
     } catch (error) {
-      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+      res
+        .status(500)
+        .json({ message: "Internal Server Error", error: error.message })
     }
   },
 
   async getAllAttendances(req, res) {
-    const { scholarityConfigId } = req.params;
+    const { scholarityConfigId } = req.params
     try {
       const attendances = await Attendance.find({ scholarityConfigId })
-        .populate('instructor')
-        .populate('classeId')
+        .populate("instructor")
+        .populate("classeId")
         .populate({
-          path: 'subjectId',
-          populate: { path: 'subject' } 
+          path: "subjectId",
+          populate: { path: "subject" },
         })
-        .populate('students.student');
-      res.status(200).json(attendances);
+        .populate("students.student")
+      res.status(200).json(attendances)
     } catch (error) {
-      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+      res
+        .status(500)
+        .json({ message: "Internal Server Error", error: error.message })
     }
   },
   async getAllAttendancesPagination(req, res) {
-    const { scholarityConfigId } = req.params;
-    const { page, limit } = req.pagination; 
-  
+    const { scholarityConfigId } = req.params
+    const { page, limit } = req.pagination
+
     try {
       const attendances = await Attendance.find({ scholarityConfigId })
-        .populate('instructor')
-        .populate('classeId')
+        .populate("instructor")
+        .populate("classeId")
         .populate({
-          path: 'subjectId',
-          populate: { path: 'subject' },
+          path: "subjectId",
+          populate: { path: "subject" },
         })
-        .populate('students.student')
+        .populate("students.student")
         .skip((page - 1) * limit)
-        .limit(limit);
-  
+        .limit(limit)
+
       // Get total count for pagination info
-      const totalAttendances = await Attendance.countDocuments({ scholarityConfigId });
-  
+      const totalAttendances = await Attendance.countDocuments({
+        scholarityConfigId,
+      })
+
       res.status(200).json({
         data: attendances,
         totalPages: Math.ceil(totalAttendances / limit),
         currentPage: page,
-      });
+      })
     } catch (error) {
-      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+      res
+        .status(500)
+        .json({ message: "Internal Server Error", error: error.message })
     }
   },
 
   async updateAttendance(req, res) {
-    const { attendanceId } = req.params;
-    const { classeId, subjectId, sessionDate, startDate, endDate, students } = req.body;
+    const { attendanceId } = req.params
+    const { classeId, subjectId, sessionDate, startDate, endDate, students } =
+      req.body
     try {
-      const attendance = await Attendance.findById(attendanceId);
+      const attendance = await Attendance.findById(attendanceId)
       if (!attendance) {
-        return res.status(404).json({ message: 'Attendance record not found' });
+        return res.status(404).json({ message: "Attendance record not found" })
       }
 
-      attendance.classeId = classeId || attendance.classeId;
-      attendance.subjectId = subjectId || attendance.subjectId;
-      attendance.sessionDate = sessionDate || attendance.sessionDate;
-      attendance.startDate = startDate || attendance.startDate;
-      attendance.endDate = endDate || attendance.endDate;
-      attendance.students = students || attendance.students;
+      attendance.classeId = classeId || attendance.classeId
+      attendance.subjectId = subjectId || attendance.subjectId
+      attendance.sessionDate = sessionDate || attendance.sessionDate
+      attendance.startDate = startDate || attendance.startDate
+      attendance.endDate = endDate || attendance.endDate
+      attendance.students = students || attendance.students
 
-      const updatedAttendance = await attendance.save();
-      res.status(200).json({ message: 'Attendance updated successfully', updatedAttendance });
+      const updatedAttendance = await attendance.save()
+      res
+        .status(200)
+        .json({ message: "Attendance updated successfully", updatedAttendance })
     } catch (error) {
-      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+      res
+        .status(500)
+        .json({ message: "Internal Server Error", error: error.message })
     }
   },
 
   async deleteAttendance(req, res) {
-    const { attendanceId } = req.params;
+    const { attendanceId } = req.params
     try {
-      const attendance = await Attendance.findById(attendanceId);
+      const attendance = await Attendance.findById(attendanceId)
       if (!attendance) {
-        return res.status(404).json({ message: 'Attendance record not found' });
+        return res.status(404).json({ message: "Attendance record not found" })
       }
 
-      await attendance.deleteOne();
+      await attendance.deleteOne()
 
-      const config = await UniversityScholarityConfig.findById(attendance.scholarityConfigId);
+      const config = await UniversityScholarityConfig.findById(
+        attendance.scholarityConfigId
+      )
       if (!config) {
-        return res.status(404).json({ message: 'ScholarityConfig not found' });
+        return res.status(404).json({ message: "ScholarityConfig not found" })
       }
 
-      config.attendances.pull(attendance._id);
-      await config.save();
+      config.attendances.pull(attendance._id)
+      await config.save()
 
-      res.status(200).json({ message: 'Attendance record deleted successfully' });
+      res
+        .status(200)
+        .json({ message: "Attendance record deleted successfully" })
     } catch (error) {
-      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+      res
+        .status(500)
+        .json({ message: "Internal Server Error", error: error.message })
     }
   },
 
   async getStudentsByAttendance(req, res) {
-    const { attendanceId } = req.params;
+    const { attendanceId } = req.params
     try {
-      const attendance = await Attendance.findById(attendanceId).populate('students.student');
+      const attendance = await Attendance.findById(attendanceId).populate(
+        "students.student"
+      )
       if (!attendance) {
-        return res.status(404).json({ message: 'Attendance record not found' });
+        return res.status(404).json({ message: "Attendance record not found" })
       }
-      res.status(200).json(attendance.students);
+      res.status(200).json(attendance.students)
     } catch (error) {
-      res.status(500).json({ message: 'Internal server error', error: error.message });
+      res
+        .status(500)
+        .json({ message: "Internal server error", error: error.message })
     }
   },
 
   async getAttendanceByClasse(req, res) {
-    const { classId,scholarityConfigId } = req.params;
-    const userId = req.user._id;
+    const { classId, scholarityConfigId } = req.params
+    const userId = req.user._id
 
     try {
-      const user = await User.findById(userId);
+      const user = await User.findById(userId)
       if (!user) {
-        return res.status(404).json({ message: 'User not found' });
+        return res.status(404).json({ message: "User not found" })
       }
 
-      let attendances;
+      let attendances
 
-      if (user.role === 'instructor') {
-        attendances = await Attendance.find({ classeId: classId, instructor: user._id ,scholarityConfigId})
-          .populate('instructor')
-          .populate('classeId')
+      if (user.role === "instructor") {
+        attendances = await Attendance.find({
+          classeId: classId,
+          instructor: user._id,
+          scholarityConfigId,
+        })
+          .populate("instructor")
+          .populate("classeId")
           .populate({
-            path: 'subjectId',
-            populate: { path: 'subject' } 
+            path: "subjectId",
+            populate: { path: "subject" },
           })
-          .populate('students.student');
-          
-      } else if (user.role === 'student') {
-        attendances = await Attendance.find({ classeId: classId, 'students.student': user._id,scholarityConfigId })
-          .populate('instructor')
-          .populate('classeId')
+          .populate("students.student")
+      } else if (user.role === "student") {
+        attendances = await Attendance.find({
+          classeId: classId,
+          "students.student": user._id,
+          scholarityConfigId,
+        })
+          .populate("instructor")
+          .populate("classeId")
           .populate({
-            path: 'subjectId',
-            populate: { path: 'subject' } 
+            path: "subjectId",
+            populate: { path: "subject" },
           })
-          .populate('students.student');
+          .populate("students.student")
 
         // Filter the students array to only include the specific student
-        attendances = attendances.map(attendance => {
-          attendance.students = attendance.students.filter(s => s.student._id.equals(user._id));
-          return attendance;
-        });
-      } else if (user.role === 'responsable') {
+        attendances = attendances.map((attendance) => {
+          attendance.students = attendance.students.filter((s) =>
+            s.student._id.equals(user._id)
+          )
+          return attendance
+        })
+      } else if (user.role === "responsable") {
         // Get the list of students the responsable is responsible for
-        const responsibleFor = user.responsableFor || [];
-        
+        const responsibleFor = user.responsableFor || []
+
         // Find attendance records for the class and filter them based on the responsable's list of students
-        attendances = await Attendance.find({ classeId: classId,scholarityConfigId })
-          .populate('instructor')
-          .populate('classeId')
+        attendances = await Attendance.find({
+          classeId: classId,
+          scholarityConfigId,
+        })
+          .populate("instructor")
+          .populate("classeId")
           .populate({
-            path: 'subjectId',
-            populate: { path: 'subject' } 
+            path: "subjectId",
+            populate: { path: "subject" },
           })
-          .populate('students.student');
-          
+          .populate("students.student")
+
         // Filter the attendance records to include only those that have students in the responsable's list
-        attendances = attendances.map(attendance => {
-          attendance.students = attendance.students.filter(s => responsibleFor.includes(s.student._id.toString()));
-          return attendance;
-        });
+        attendances = attendances.map((attendance) => {
+          attendance.students = attendance.students.filter((s) =>
+            responsibleFor.includes(s.student._id.toString())
+          )
+          return attendance
+        })
 
         // Further filter to remove attendance records that don't include any of the responsable's students
-        attendances = attendances.filter(attendance => attendance.students.length > 0);
-      }  else {
+        attendances = attendances.filter(
+          (attendance) => attendance.students.length > 0
+        )
+      } else {
         // If the user's role is neither instructor nor student, return all attendances for the class
-        attendances = await Attendance.find({ classeId: classId ,scholarityConfigId})
-          .populate('instructor')
-          .populate('classeId')
+        attendances = await Attendance.find({
+          classeId: classId,
+          scholarityConfigId,
+        })
+          .populate("instructor")
+          .populate("classeId")
           .populate({
-            path: 'subjectId',
-            populate: { path: 'subject' } 
+            path: "subjectId",
+            populate: { path: "subject" },
           })
-          .populate('students.student');
+          .populate("students.student")
       }
 
-      res.status(200).json(attendances);
+      res.status(200).json(attendances)
     } catch (error) {
-      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+      res
+        .status(500)
+        .json({ message: "Internal Server Error", error: error.message })
     }
   },
 
   async getAttendanceByClassePagination(req, res) {
-    const { classId ,scholarityConfigId} = req.params;
-    const { page, limit } = req.pagination;
+    const { classId, scholarityConfigId } = req.params
+    const { page, limit } = req.pagination
 
-    const userId = req.user._id;
+    const userId = req.user._id
 
     try {
-      const user = await User.findById(userId);
+      const user = await User.findById(userId)
       if (!user) {
-        return res.status(404).json({ message: 'User not found' });
+        return res.status(404).json({ message: "User not found" })
       }
 
-      let attendances;
-      let totalAttendances;
+      let attendances
+      let totalAttendances
 
-      if (user.role === 'instructor') {
-        attendances = await Attendance.find({ classeId: classId, instructor: user._id ,scholarityConfigId})
-          .populate('instructor')
-          .populate('classeId')
+      if (user.role === "instructor") {
+        attendances = await Attendance.find({
+          classeId: classId,
+          instructor: user._id,
+          scholarityConfigId,
+        })
+          .populate("instructor")
+          .populate("classeId")
           .populate({
-            path: 'subjectId',
-            populate: { path: 'subject' } 
+            path: "subjectId",
+            populate: { path: "subject" },
           })
-          .populate('students.student')
+          .populate("students.student")
           .skip((page - 1) * limit)
-          .limit(limit);
+          .limit(limit)
 
-        totalAttendances = await Attendance.countDocuments({ classeId: classId, instructor: user._id,scholarityConfigId });
-
-      } else if (user.role === 'student') {
-        attendances = await Attendance.find({ classeId: classId, 'students.student': user._id,scholarityConfigId })
-          .populate('instructor')
-          .populate('classeId')
+        totalAttendances = await Attendance.countDocuments({
+          classeId: classId,
+          instructor: user._id,
+          scholarityConfigId,
+        })
+      } else if (user.role === "student") {
+        attendances = await Attendance.find({
+          classeId: classId,
+          "students.student": user._id,
+          scholarityConfigId,
+        })
+          .populate("instructor")
+          .populate("classeId")
           .populate({
-            path: 'subjectId',
-            populate: { path: 'subject' } 
+            path: "subjectId",
+            populate: { path: "subject" },
           })
-          .populate('students.student')
+          .populate("students.student")
           .skip((page - 1) * limit)
-          .limit(limit);
+          .limit(limit)
 
-        totalAttendances = await Attendance.countDocuments({ classeId: classId, 'students.student': user._id,scholarityConfigId });
+        totalAttendances = await Attendance.countDocuments({
+          classeId: classId,
+          "students.student": user._id,
+          scholarityConfigId,
+        })
 
         // Filter the students array to only include the specific student
-        attendances = attendances.map(attendance => {
-          attendance.students = attendance.students.filter(s => s.student._id.equals(user._id));
-          return attendance;
-        });
+        attendances = attendances.map((attendance) => {
+          attendance.students = attendance.students.filter((s) =>
+            s.student._id.equals(user._id)
+          )
+          return attendance
+        })
       } else {
         // If the user's role is neither instructor nor student, return all attendances for the class
-        attendances = await Attendance.find({ classeId: classId ,scholarityConfigId})
-          .populate('instructor')
-          .populate('classeId')
+        attendances = await Attendance.find({
+          classeId: classId,
+          scholarityConfigId,
+        })
+          .populate("instructor")
+          .populate("classeId")
           .populate({
-            path: 'subjectId',
-            populate: { path: 'subject' } 
+            path: "subjectId",
+            populate: { path: "subject" },
           })
-          .populate('students.student')
+          .populate("students.student")
           .skip((page - 1) * limit)
-          .limit(limit);
+          .limit(limit)
 
-        totalAttendances = await Attendance.countDocuments({ classeId: classId,scholarityConfigId });
+        totalAttendances = await Attendance.countDocuments({
+          classeId: classId,
+          scholarityConfigId,
+        })
       }
 
       res.status(200).json({
         data: attendances,
         totalPages: Math.ceil(totalAttendances / limit),
         currentPage: page,
-      });
+      })
     } catch (error) {
-      res.status(500).json({ message: 'Internal Server Error', error: error.message });
+      res
+        .status(500)
+        .json({ message: "Internal Server Error", error: error.message })
     }
   },
   async getStudentsAbsence(req, res) {
-    const { classeId, subjectId } = req.params; 
+    const { classeId, subjectId } = req.params
     try {
       // Fetch attendance records filtered by classeId and subjectId
-      const attendanceRecords = await Attendance.find({ 
+      const attendanceRecords = await Attendance.find({
         classeId: classeId,
-        subjectId: subjectId 
-      }).populate('students.student', 'firstName lastName');
-  
-      const studentSummary = {};
-  
+        subjectId: subjectId,
+      }).populate("students.student", "firstName lastName")
+
+      const studentSummary = {}
+
       // Loop through each attendance record
-      attendanceRecords.forEach(record => {
+      attendanceRecords.forEach((record) => {
         // Loop through each student in the attendance record
-        record.students.forEach(student => {
-          const studentId = student.student._id.toString();
-  
+        record.students.forEach((student) => {
+          const studentId = student.student._id.toString()
+
           // Initialize student summary if it doesn't exist
           if (!studentSummary[studentId]) {
             studentSummary[studentId] = {
+              studentId: student.student._id,
               fullName: `${student.student.firstName} ${student.student.lastName}`,
               presenceCount: 0,
               absenceCount: 0,
-              subjectName: record.subjectId, // You may want to fetch the subject name if needed
-            };
+              subjectId: record.subjectId, // You may want to fetch the subject name if needed
+            }
           }
-  
+
           // Update presence or absence count
           if (student.presence === "present") {
-            studentSummary[studentId].presenceCount += 1;
+            studentSummary[studentId].presenceCount += 1
           } else if (student.presence === "absent") {
-            studentSummary[studentId].absenceCount += 1;
+            studentSummary[studentId].absenceCount += 1
           }
-        });
-      });
-  
-      // Convert the summary object to an array for response
-      const summaryArray = Object.values(studentSummary);
-  
-      // Send the response with student attendance summary
-      return res.status(200).json(summaryArray);
-    } catch (error) {
-      console.error('Error fetching student attendance summary:', error);
-      return res.status(500).json({
-        message: 'Error fetching student attendance summary',
-        error: error.message,
-      });
-    }
-  }
-  
-  
-};
+        })
+      })
 
+      // Convert the summary object to an array for response
+      const summaryArray = Object.values(studentSummary)
+
+      // Send the response with student attendance summary
+      return res.status(200).json(summaryArray)
+    } catch (error) {
+      console.error("Error fetching student attendance summary:", error)
+      return res.status(500).json({
+        message: "Error fetching student attendance summary",
+        error: error.message,
+      })
+    }
+  },
+
+  async updateElimintation(req, res) {
+    try {
+      const { arrayOfSubjectAndStudentId } = req.body
+      // arrayOfSubjectAndStudentId=[
+      //   {
+      //     studentId: "...",
+      //     subjectId: "..."
+      //   }
+      // ]
+
+      // Loop over each pair of studentId and subjectId
+      for (let { studentId, subjectId } of arrayOfSubjectAndStudentId) {
+        // Find all attendance records matching the subjectId
+        const attendanceRecords = await Attendance.find({
+          subjectId: subjectId,
+        })
+
+        // Loop through each attendance record
+        for (let attendance of attendanceRecords) {
+          // Check if the student exists in the 'students' array and update elimination field
+          const updatedStudents = attendance.students.map((student) => {
+            if (student.student.toString() === studentId.toString()) {
+              // Update the elimination field for the specific student
+              return {
+                student: student.student, // Keep the student ID
+                presence: student.presence, // Keep the presence field
+                elimination: !student.elimination, // Invert the elimination field
+                _id: student._id, // Keep the _id
+              }
+            }
+            return student
+          })
+
+          // Update the attendance record with the modified 'students' array
+          await Attendance.findByIdAndUpdate(
+            attendance._id,
+            { students: updatedStudents }, // Update the students array
+            { new: true } // Return the updated document
+          )
+        }
+      }
+
+      return res.status(200).json("Updating students elimination réussi")
+    } catch (error) {
+      return res.status(500).json({
+        message: "Error updating student elimination status",
+        error: error.message,
+      })
+    }
+  },
+}
