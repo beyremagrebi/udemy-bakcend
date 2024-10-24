@@ -4,6 +4,7 @@ const SalaryManagement = require ("../../models/SalaryManagement")
 const SalaryConfigHelper = require ("../ChargeConfig/helper/SalaryConfigHelper")
 const Facility = require ("../../models/Facility")
 const User = require ("../../models/User")
+const moment = require('moment');
 exports.createSalary = async (req,res) => {
     try {  
 
@@ -53,19 +54,23 @@ exports.getAllSalaryPagination = async (req, res) => {
   try {
       const { FacilityId } = req.params;
       const { page, limit } = req.pagination; 
+      const {typeValue} = req.query; 
+
       if (!FacilityId || !mongoose.Types.ObjectId.isValid(FacilityId)) {
           return res.status(400).send({ message: "Invalid FacilityId" });
       }
 
       // Populate the 'name' field with 'lastname' and 'firstname' from the User model
-      const salaryManagement = await SalaryManagement.find({ facilityId: FacilityId }).populate({
+      const salaryManagement = await SalaryManagement.find({ facilityId: FacilityId, type: typeValue }).populate({
         path: 'nameId',
         select: 'firstName lastName',
       })
       .skip((page - 1) * limit)
       .limit(limit);
 
-      const totalSalary = await SalaryManagement.countDocuments({ facilityId: FacilityId });
+      console.log(salaryManagement, ": salary")
+
+      const totalSalary = await SalaryManagement.countDocuments({ facilityId: FacilityId, type: typeValue });
 
       res.status(200).send({
         data: salaryManagement,
@@ -105,14 +110,14 @@ exports.updateSalary = async (req,res) => {
         // Conditional set or unset for salaryBrute and dateActivationPayment based on type
         if (data.type === 'Permanent') {
             if (data.salaryBrute !== undefined) updateObject.$set.salaryBrute = data.salaryBrute;
-            if (data.dateActivationPayment !== undefined) updateObject.$set.dateActivationPayment = data.dateActivationPayment;
-            updateObject.$unset.periodWork = "";
-            updateObject.$unset.fraisPeriod = "";
+            // if (data.dateActivationPayment !== undefined) updateObject.$set.dateActivationPayment = data.dateActivationPayment;
+            updateObject.$unset.seanceNumber = "";
+            updateObject.$unset.fraisTotal = "";
         } else if (data.type === 'Vacataire') {
-            if (data.periodWork !== undefined) updateObject.$set.periodWork = data.periodWork;
-            if (data.fraisPeriod !== undefined) updateObject.$set.fraisPeriod = data.fraisPeriod;
+            if (data.seanceNumber !== undefined) updateObject.$set.seanceNumber = data.seanceNumber;
+            if (data.fraisTotal !== undefined) updateObject.$set.fraisTotal = data.fraisTotal;
             updateObject.$unset.salaryBrute = "";
-            updateObject.$unset.dateActivationPayment = "";
+            // updateObject.$unset.dateActivationPayment = "";
         }
 
         // Remove empty $set or $unset from the final query
@@ -296,6 +301,47 @@ exports.updateStatus = async (req, res) => {
         listEnseignant: ListEnseignant,
       });
     } catch (error) {
-      res.status(500).send(error);
+      res.status(500).send(error.message);
+    }
+  };
+  exports.getUserSalaryDetails = async (req, res) => {
+    try {
+      const { id } = req.params;
+      const salary = await SalaryManagement.findById(id);
+      
+      if (!salary) {
+        return res.status(404).json({ message: "Salary not found" });
+      }
+      
+      const hireDate = moment(salary.hireDate);
+      const currentDate = moment();
+      
+      const months = [];
+      let monthCursor = hireDate.clone();
+      
+      while (monthCursor.isBefore(currentDate, 'month') || monthCursor.isSame(currentDate, 'month')) {
+        const daysInMonth = monthCursor.daysInMonth();
+        const daysArray = [];
+        
+        for (let day = 1; day <= daysInMonth; day++) {
+          daysArray.push(monthCursor.clone().date(day).format('YYYY-MM-DD'));
+        }
+        
+        months.push({
+          month: monthCursor.format('YYYY-MM'),
+          days: daysArray
+        });
+        
+        monthCursor.add(1, 'month');
+      }
+      
+      res.status(200).json({
+        salary,
+        months
+      });
+      
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
     }
   };

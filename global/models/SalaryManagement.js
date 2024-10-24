@@ -11,25 +11,31 @@ const salaryManagementSchema = new mongoose.Schema({
     ref: 'User'
   },
   
-  hireDate: {
+  hireDate: { // from hire date to current date
     type: String,
     required: true,
   },
   salaryBrute: {
     type: Number,
   },
-  periodWork:{
-    type: String,
+  // periodWork:{
+  //   type: String,
+  // },
+  seanceNumber:{
+    type: Number,
   },
-  fraisPeriod : {
+  // fraisPeriod : {
+  //   type : Number ,
+  // },
+  fraisTotal : {
     type : Number ,
   },
   fraisAbsence : {
     type: Number,
   },
-  dateActivationPayment  : {
-    type: Number,
-  },
+  // dateActivationPayment  : {
+  //   type: Number,
+  // },
 
 
  

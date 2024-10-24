@@ -3,6 +3,7 @@ const Session = require("../../models/timetable/Session")
 const Classe = require("../../models/Classe")
 const Salle = require("../../models/Salle")
 const TimetableConfig = require("../../models/timetable/TimetableConfig")
+const AttendanceInstructor = require("../../models/timetable/AttendanceInstructor")
 
 const { ErrorResponse } = require("../../../utils/response")
 const TimetableGenerator = require("../../helpers/TimetableGenerator")
@@ -18,7 +19,7 @@ exports.getAll = function(req, res) {
 }
 
 exports.getByClass = function(req, res) {
-  Timetable.find({ class: req.query.class })
+  Timetable.find({ class: req.query.class, validUntil: { $gte: new Date() } }).populate("class")
     .populate("class")
     .then(function(timetable) {
       res.json(timetable)
@@ -71,7 +72,7 @@ exports.deleteAll = function(req, res) {
 
 exports.affectSessionsAutomatically = async function(req, res) {
   try {
-    const { timetableConfigId } = req.body
+    const { timetableConfigId, validUntil } = req.body
 
     const timetableConfig = await TimetableConfig.findById(timetableConfigId)
 
@@ -91,6 +92,7 @@ exports.affectSessionsAutomatically = async function(req, res) {
         config: timetableConfig,
         class: classModel,
         sessions: [],
+        validUntil,
       })
 
       timetableArray.push(timetable)
@@ -133,8 +135,21 @@ exports.affectSessionsAutomatically = async function(req, res) {
       // return res.status(500).json(result);
     }
 
-    await Session.insertMany(result.data, {})
-    console.log("result",result.data)
+
+    const sessionList = await Session.insertMany(result.data, {})
+    console.log("result", result.data)
+          
+          
+          // validuntil : 15/01/2025 ---- timestamps : 23/10/2024 
+    for (const session of sessionList) {
+      const attendance = new AttendanceInstructor({
+        session: session._id,
+        bloc: session.room.bloc,
+        salle: session.room,
+        status: [],
+      })
+      await attendance.save()
+    }
 
     delete result.data
 

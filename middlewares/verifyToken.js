@@ -6,7 +6,7 @@ exports.verifyToken = async (req, res, next) => {
   if (authHeader) {
     const token = authHeader.split(" ")[1] // Bearer ${token}
     jwt.verify(token, process.env.JWT_ACCESS_KEY, (err, user) => {
-      if (err) return res.status(403).json("Token is not valid!")
+      if (err) return res.status(498).json("Token is not valid!")
       req.user = user
       next()
     })
