@@ -2,7 +2,7 @@ const { Schema, model, Types } = require("mongoose")
 
 const schema = new Schema({
     // Add an attribute to say if timetable is active or not (date)
-    validUntil: { type: String, required: true },
+    validUntil: { type: Date, required: true },
 
     // References
     config: { type: Types.ObjectId, ref: "TimetableConfigFaculty" },
