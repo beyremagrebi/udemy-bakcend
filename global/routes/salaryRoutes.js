@@ -1,7 +1,7 @@
 const rm = new (require("../../utils/RouteManager"))()
 
 const paginationMiddleware = require("../../middlewares/paginationMiddleware")
-const { createSalary, getAllSalary, deleteSalary, getSalaryById, updateSalary, updateStatus, getUsers, getAllSalaryPagination } = require ("../controllers/ChargeConfig/SalaryController")
+const { createSalary, getAllSalary, deleteSalary, getSalaryById, updateSalary, updateStatus, getUsers, getAllSalaryPagination, getUserSalaryDetails } = require ("../controllers/ChargeConfig/SalaryController")
 
 
 rm.get("/get-all-salary/:FacilityId",getAllSalary)
@@ -12,6 +12,6 @@ rm.delete("/delete-salary/:id",deleteSalary)
 rm.get("/get-salary-by-id/:id",getSalaryById)
 rm.put("/update-salary-statut/:id",updateStatus)
 rm.get("/get-users-by-role/:FacilityId",getUsers)
- 
+rm.get("/get-user-salary-details/:id", getUserSalaryDetails);
 
 module.exports = rm ;
