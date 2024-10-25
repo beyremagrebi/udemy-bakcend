@@ -8,8 +8,8 @@ const { play, stop, pause,
 } = require("../../controllers/timetable/pointageController")
 
 rm.post("/play",play)
-rm.put("/stop/:id",stop)
-rm.put("/pause/:id",pause)
+rm.put("/stop",stop)
+rm.put("/pause",pause)
 
 rm.put("/update-pointage-validation/:id",updatePointageValidation)
 

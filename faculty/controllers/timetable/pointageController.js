@@ -82,9 +82,9 @@ const play = async (req, res) => {
 
 const pause = async (req, res) => {
   try {
-    const { id } = req.params
 
-    const pointage = await Pointage.findById(id)
+
+    const pointage = await Pointage.findOne({userId: req.user._id}).sort({ createdAt: -1 });
 
     if (!pointage) {
       return res.status(404).json({
@@ -120,22 +120,6 @@ const pause = async (req, res) => {
         },
       ]
 
-      // let totalTimeSansPause = 0
-      // for (let timeSansPause of pointage.listTimeSansPause) {
-      //   // Split "HH:mm:ss" duration into [HH, mm, ss]
-      //   const durationParts = timeSansPause.duration.split(":")
-
-      //   // Convert each duration to milliseconds and add to the total
-      //   const duration = moment.duration({
-      //     hours: parseInt(durationParts[0], 10),
-      //     minutes: parseInt(durationParts[1], 10),
-      //     seconds: parseInt(durationParts[2], 10),
-      //   })
-
-      //   totalTimeSansPause += duration.asMilliseconds()
-      // }
-
-      // pointage.totalTime = moment.utc(totalTimeSansPause).format("HH:mm:ss")
     }else{
       const pauseTime = pointage.pauseTime[pointage.pauseTime.length - 1]
 
@@ -174,9 +158,7 @@ const pause = async (req, res) => {
 
 const stop = async (req, res) => {
   try {
-    const { id } = req.params
-
-    const pointage = await Pointage.findById(id)
+    const pointage = await Pointage.findOne({userId: req.user._id}).sort({ createdAt: -1 });
 
     if (!pointage) {
       return res.status(404).json({
