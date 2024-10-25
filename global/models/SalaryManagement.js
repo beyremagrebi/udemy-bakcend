@@ -46,6 +46,7 @@ const salaryManagementSchema = new mongoose.Schema({
           month:{type:String},
           fraisAbsence:{type:Number},
           joursAbsence:{type:Number},
+          isPaid:{type:Boolean, default:false},
         },
       ]
     },
