@@ -342,10 +342,10 @@ exports.getUserSalaryDetails = async (req, res) => {
                         const updatedDate = moment(stat.exactTime, "DD/MM/YYYY").format("DD/MM/YYYY");
 
                         if (updatedDate === formattedDay) {
-                            if (salary.type === "Permanent" && stat.presence === "Present") {
+                            if (moment(updatedDate, "DD/MM/YYYY").format("DD/MM/YYYY") === moment(date, "DD/MM/YYYY").format("DD/MM/YYYY") && salary.type === "Permanent" && stat.presence === "Present") {
                                 hasPresence = true; // Mark as present for this day and stop further checks
                                 break;
-                            } else if (salary.type === "Vacataire" && stat.presence === "Absent") {
+                            } else if (moment(updatedDate, "DD/MM/YYYY").format("DD/MM/YYYY") === moment(date, "DD/MM/YYYY").format("DD/MM/YYYY") && salary.type === "Vacataire" && stat.presence === "Absent") {
                                 presence++; // Count absences for "Vacataire" without day-level distinction
                             }
                         }
