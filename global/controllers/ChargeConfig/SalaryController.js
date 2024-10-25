@@ -377,7 +377,7 @@ exports.getUserSalaryDetails = async (req, res) => {
       }
     }
     if(arrPresanse.length > 0) {
-      salary.finalSalaries?.months = [...arrPresanse];
+      salary.finalSalaries.months = arrPresanse;
     }
     // for(const date of dates) {
     //   let monthEntry = salary.finalSalaries?.months?.find(m => m.month === date);
