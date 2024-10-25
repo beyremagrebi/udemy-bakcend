@@ -80,9 +80,9 @@ const play = async (req, res) => {
 
 const pause = async (req, res) => {
   try {
-    const { id } = req.params
 
-    const pointage = await Pointage.findById(id)
+
+    const pointage = await Pointage.findOne({userId: req.user._id}).sort({ createdAt: -1 });
 
     if (!pointage) {
       return res.status(404).json({
@@ -117,6 +117,8 @@ const pause = async (req, res) => {
           pauseStartTime: moment(new Date()).format("DD/MM/YYYY HH:mm:ss"),
         },
       ]
+
+    }else{
 
       // let totalTimeSansPause = 0
       // for (let timeSansPause of pointage.listTimeSansPause) {
@@ -167,9 +169,7 @@ const pause = async (req, res) => {
 
 const stop = async (req, res) => {
   try {
-    const { id } = req.params
-
-    const pointage = await Pointage.findById(id)
+    const pointage = await Pointage.findOne({userId: req.user._id}).sort({ createdAt: -1 });
 
     if (!pointage) {
       return res.status(404).json({
