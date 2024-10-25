@@ -333,6 +333,7 @@ exports.getUserSalaryDetails = async (req, res) => {
     let presencePermanant = 0;
     let absense = 0;
     const arrPermanant = [];
+    const arrPresanse = [];
 
     // Calculate total absence days for the month specified
     for (const session of sessions) {
@@ -362,21 +363,12 @@ exports.getUserSalaryDetails = async (req, res) => {
                 }
   
               } else if (salary.type === "Vacataire" && stat.presence === "Absent") {
+                arrPresanse.push({
+                  month:date,
+                  fraisAbsence: calculateFraisAbsence(1, salary.fraisAbsence),
+                  joursAbsence: 1,
+                })
                 
-                let monthEntry = salary.finalSalaries?.months?.find(m => m.month === date);
-                if (monthEntry) {
-                  
-                  // Update the existing date's data
-                  monthEntry.fraisAbsence = calculateFraisAbsence(monthEntry.joursAbsence + 1, salary.fraisAbsence);
-                  monthEntry.joursAbsence = monthEntry.joursAbsence + 1;
-                } else {
-                  // Add new entry for the date if it doesn't exist
-                  salary.finalSalaries?.months?.push({
-                    month:date,
-                    fraisAbsence: calculateFraisAbsence(1,salary.fraisAbsence),
-                    joursAbsence :1,
-                  });
-                }
               }
             }
           }
@@ -384,7 +376,26 @@ exports.getUserSalaryDetails = async (req, res) => {
         }
       }
     }
-    console.log(dates)
+    if(arrPresanse.length > 0) {
+      salary.finalSalaries?.months = [...arrPresanse];
+    }
+    // for(const date of dates) {
+    //   let monthEntry = salary.finalSalaries?.months?.find(m => m.month === date);
+    //   if (monthEntry) {
+    //     // Update the existing date's data
+    //     monthEntry.fraisAbsence = calculateFraisAbsence(monthEntry.joursAbsence + 1, salary.fraisAbsence);
+    //     monthEntry.joursAbsence = monthEntry.joursAbsence + 1;
+    //   } else {
+    //     // Add new entry for the date if it doesn't exist
+    //     salary.finalSalaries?.months?.push({
+    //       month:date,
+    //       fraisAbsence: calculateFraisAbsence(1,salary.fraisAbsence),
+    //       joursAbsence :1,
+    //     });
+    //   }
+    // }
+   
+    // console.log(dates)
    
 
     // Save the updated salary record
