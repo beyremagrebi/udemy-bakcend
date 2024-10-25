@@ -309,19 +309,19 @@ exports.getUsers = async (req, res) => {
 };
 exports.getUserSalaryDetails = async (req, res) => {
   const { id } = req.params;
-  const { date } = req.query; // ex: 2024-10-25
 
   try {
     const salary = await SalaryManagement.findById(id);
     // i wanna to get all the dates from the hireDate to the current date
-
-    const hireDate = moment(salary.hireDate, 'DD/MM/YYYY');
+    const hireDateFormat = new Date(salary.hireDate);
+    const hireDate = moment(hireDateFormat);
     const currentDate = moment();
+    console.log("current",currentDate, hireDate);
     const dates = [];
     // Loop through each month from hireDate to currentDate
-    while (hireDate.isSameOrBefore(currentDate, 'month')) {
+    while (hireDate.isSameOrBefore(currentDate, 'day')) {
       dates.push(hireDate.format('DD/MM/YYYY'));
-      hireDate.add(1, 'month');
+      hireDate.add(1, 'days');
     }
 
     if (!salary) {
@@ -331,6 +331,7 @@ exports.getUserSalaryDetails = async (req, res) => {
     const sessions = await Session.find({ instructor: salary.nameId });
     let presence = 0;
     let presencePermanant = 0;
+    let absense = 0;
     const arrPermanant = [];
 
     // Calculate total absence days for the month specified
@@ -339,39 +340,52 @@ exports.getUserSalaryDetails = async (req, res) => {
       for (const attendance of attendances) {
         for (const stat of attendance.status) {
           const updatedDate = stat.exactTime
-          console.log("exact time", updatedDate)
-          if (moment(updatedDate, "DD/MM/YYYY").format("DD/MM/YYYY") === moment(date, "DD/MM/YYYY").format("DD/MM/YYYY")) {
-            if (salary.type === "Permanent") {
-              if (stat.presence === "Present") {
-                arrPermanant.push("Presant");
-              } else {
-                presencePermanant++;
+          for(const date of dates) {
+            if (moment(updatedDate, "DD/MM/YYYY").format("DD/MM/YYYY") === moment(date, "DD/MM/YYYY").format("DD/MM/YYYY")) {
+              if (salary.type === "Permanent") {
+                if (stat.presence === "Present") {
+                  arrPermanant.push("Present");
+                } else {                       
+                  let monthEntry = salary.finalSalaries?.months?.find(m => m.month === date);
+                  if (monthEntry) {
+                    // Update the existing month's data
+                    monthEntry.fraisAbsence = calculateFraisAbsence(1, salary.fraisAbsence);
+                    monthEntry.joursAbsence = 1;
+                  } else {
+                    // Add new entry for the month if it doesn't exist
+                    salary.finalSalaries?.months?.push({
+                      month:date,
+                      fraisAbsence: calculateFraisAbsence(1, salary.fraisAbsence),
+                      joursAbsence: 1,
+                    });
+                  }
+                }
+  
+              } else if (salary.type === "Vacataire" && stat.presence === "Absent") {
+                
+                let monthEntry = salary.finalSalaries?.months?.find(m => m.month === date);
+                if (monthEntry) {
+                  
+                  // Update the existing date's data
+                  monthEntry.fraisAbsence = calculateFraisAbsence(monthEntry.joursAbsence + 1, salary.fraisAbsence);
+                  monthEntry.joursAbsence = monthEntry.joursAbsence + 1;
+                } else {
+                  // Add new entry for the date if it doesn't exist
+                  salary.finalSalaries?.months?.push({
+                    month:date,
+                    fraisAbsence: calculateFraisAbsence(1,salary.fraisAbsence),
+                    joursAbsence :1,
+                  });
+                }
               }
-
-            } else if (salary.type === "Vacataire" && stat.presence === "Absent") {
-              presence++;
             }
           }
+        
         }
       }
     }
-    for(const month of dates) {
-      // Check if the month already exists in finalSalaries
-    let monthEntry = salary.finalSalaries?.months?.find(m => m.month === month);
-    if (monthEntry) {
-      // Update the existing month's data
-      monthEntry.fraisAbsence = calculateFraisAbsence(salary.type === "Vacataire" ? presence : presencePermanant, salary.fraisAbsence);
-      monthEntry.joursAbsence = salary.type === "Vacataire" ? presence : presencePermanant;
-    } else {
-      // Add new entry for the month if it doesn't exist
-      salary.finalSalaries?.months?.push({
-        month,
-        fraisAbsence: calculateFraisAbsence(salary.type === "Vacataire" ? presence : presencePermanant, salary.fraisAbsence),
-        joursAbsence: salary.type === "Vacataire" ? presence : presencePermanant,
-      });
-    }
-    }
-    
+    console.log(dates)
+   
 
     // Save the updated salary record
     await salary.save();

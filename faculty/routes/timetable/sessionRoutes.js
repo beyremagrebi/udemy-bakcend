@@ -10,5 +10,5 @@ rm.post("/", controller.createOrUpdate)
 rm.patch("/:id", controller.createOrUpdate)
 rm.delete("/:id", controller.delete)
 rm.delete("/all", controller.deleteAll)
-rm.get("/get-time-rang/:id", controller.timerang)
+
 module.exports = rm
