@@ -5,6 +5,8 @@ const SalaryConfigHelper = require ("../ChargeConfig/helper/SalaryConfigHelper")
 const Facility = require ("../../models/Facility")
 const User = require ("../../models/User")
 const moment = require('moment');
+const Session = require("../../../faculty/models/timetable/Session");
+const AttendanceInstructor = require("../../../faculty/models/timetable/AttendanceInstructor");
 exports.createSalary = async (req,res) => {
     try {  
 
@@ -305,43 +307,55 @@ exports.updateStatus = async (req, res) => {
     }
   };
   exports.getUserSalaryDetails = async (req, res) => {
+    const { id } = req.params;
+    const { date } = req.query; // ex: 2024-10-25
+    const month = new Date(date).toLocaleString('default', { month: 'long' });
+    
     try {
-      const { id } = req.params;
-      const salary = await SalaryManagement.findById(id);
-      
+      const salary = await SalaryManagement.findById(id).populate("nameId");
+    
       if (!salary) {
         return res.status(404).json({ message: "Salary not found" });
       }
-      
-      const hireDate = moment(salary.hireDate);
-      const currentDate = moment();
-      
-      const months = [];
-      let monthCursor = hireDate.clone();
-      
-      while (monthCursor.isBefore(currentDate, 'month') || monthCursor.isSame(currentDate, 'month')) {
-        const daysInMonth = monthCursor.daysInMonth();
-        const daysArray = [];
-        
-        for (let day = 1; day <= daysInMonth; day++) {
-          daysArray.push(monthCursor.clone().date(day).format('YYYY-MM-DD'));
+    
+      const sessions = await Session.find({ instructor: salary.nameId });
+      let presence = 0;
+    
+      // Calculate total absence days for the month specified
+      for (const session of sessions) {
+        const attendances = await AttendanceInstructor.find({ session: session._id });
+        for (const attendance of attendances) {
+          for (const stat of attendance.status) {
+            if (stat.exactTime.startsWith(date.slice(0, 7)) && stat.presence === "Absent") { 
+              presence++;
+            }
+          }
         }
-        
-        months.push({
-          month: monthCursor.format('YYYY-MM'),
-          days: daysArray
-        });
-        
-        monthCursor.add(1, 'month');
       }
-      
-      res.status(200).json({
-        salary,
-        months
-      });
-      
+    
+      // Check if the month already exists in finalSalaries
+      let monthEntry = salary.finalSalaries[0].months.find(m => m.month === month);
+      if (monthEntry) {
+        // Update the existing month's data
+        monthEntry.fraisAbsence = calculateFraisAbsence(presence, salary.fraisAbsence);
+        monthEntry.joursAbsence = presence;
+      } else {
+        // Add new entry for the month if it doesn't exist
+        salary.finalSalaries[0].months.push({
+          month,
+          fraisAbsence: calculateFraisAbsence(presence, fraisAbsence),
+          joursAbsence: presence,
+        });
+      }
+    
+      // Save the updated salary record
+      await salary.save();
+      res.status(200).json(salary);
     } catch (error) {
       console.log(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
   };
+  function calculateFraisAbsence(absences,fraisAbsence) {
+    return absences * fraisAbsence;
+  }

@@ -37,8 +37,21 @@ const salaryManagementSchema = new mongoose.Schema({
   //   type: Number,
   // },
 
+  finalSalaries:[
+    {
+      _id: false,
+      months: [
+        {
+          _id:false,
+          month:{type:String},
+          fraisAbsence:{type:Number},
+          joursAbsence:{type:Number},
+        }
+      ]
 
- 
+    }
+  ],
+  
   status: {
     type: String,
     enum: ["Neutre", "En cours", "Refuser"],
