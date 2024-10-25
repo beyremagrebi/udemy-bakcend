@@ -136,7 +136,7 @@ const pause = async (req, res) => {
       // }
 
       // pointage.totalTime = moment.utc(totalTimeSansPause).format("HH:mm:ss")
-    } else {
+    //} else {
       const pauseTime = pointage.pauseTime[pointage.pauseTime.length - 1]
 
       // Set the endTime to the current date and time
