@@ -53,19 +53,17 @@ const updatePointageValidation = async (req, res) => {
 
 const play = async (req, res) => {
   try {
-    const data = req.body // contient arrivalTime, userId and validation =""
-    data.userId = req.user._id
+    const pointage = new Pointage({
+      userId: req.user._id,
+      arrivalTime: moment(new Date()).format("DD/MM/YYYY HH:mm:ss"),
 
-    data.arrivalTime = moment(new Date()).format("DD/MM/YYYY HH:mm:ss")
-
-    data.listTimeSansPause = [
-      {
-        startTime: moment(new Date()).format("DD/MM/YYYY HH:mm:ss"),
-        endTime: null,
-      },
-    ]
-
-    const pointage = new Pointage(data)
+      listTimeSansPause: [
+        {
+          startTime: moment(new Date()).format("DD/MM/YYYY HH:mm:ss"),
+          endTime: null,
+        },
+      ],
+    })
 
     const savedPointage = await pointage.save()
     res.status(201).json({
@@ -121,17 +119,30 @@ const pause = async (req, res) => {
       ]
 
     }else{
+
+      // let totalTimeSansPause = 0
+      // for (let timeSansPause of pointage.listTimeSansPause) {
+      //   // Split "HH:mm:ss" duration into [HH, mm, ss]
+      //   const durationParts = timeSansPause.duration.split(":")
+
+      //   // Convert each duration to milliseconds and add to the total
+      //   const duration = moment.duration({
+      //     hours: parseInt(durationParts[0], 10),
+      //     minutes: parseInt(durationParts[1], 10),
+      //     seconds: parseInt(durationParts[2], 10),
+      //   })
+
+      //   totalTimeSansPause += duration.asMilliseconds()
+      // }
+
+      // pointage.totalTime = moment.utc(totalTimeSansPause).format("HH:mm:ss")
+    } else {
       const pauseTime = pointage.pauseTime[pointage.pauseTime.length - 1]
 
       // Set the endTime to the current date and time
-      pauseTime.pauseEndTime = moment(new Date()).format(
-        "DD/MM/YYYY HH:mm:ss"
-      )
+      pauseTime.pauseEndTime = moment(new Date()).format("DD/MM/YYYY HH:mm:ss")
       // Calculate the duration
-      const startTime = moment(
-        pauseTime.pauseStartTime,
-        "DD/MM/YYYY HH:mm:ss"
-      )
+      const startTime = moment(pauseTime.pauseStartTime, "DD/MM/YYYY HH:mm:ss")
       const endTime = moment(pauseTime.pauseEndTime, "DD/MM/YYYY HH:mm:ss")
       const duration = moment.duration(endTime.diff(startTime))
 
@@ -219,7 +230,6 @@ const stop = async (req, res) => {
     })
   }
 }
-
 
 const getAllPointages = async (req, res) => {
   try {
