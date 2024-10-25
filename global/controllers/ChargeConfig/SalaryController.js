@@ -300,7 +300,7 @@ exports.updateStatus = async (req, res) => {
       res.status(200).send({
         Listes: Liste,
         listCollaborateurs: ListeCollaborateurs,
-        listEnseignant: ListEnseignat,
+        listEnseignant: ListEnseignant,
       });
     } catch (error) {
       res.status(500).send(error.message);
