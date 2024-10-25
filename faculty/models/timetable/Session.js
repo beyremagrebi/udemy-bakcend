@@ -15,14 +15,14 @@ const schema = new Schema({
   instructor: { type: Types.ObjectId, ref: "User" },
   room: { type: Types.ObjectId, ref: "SalleFaculty" },
   // TODO Remove
-  class: { type: Types.ObjectId, ref: "ClasseFaculty" },
+  class:{ type: Types.ObjectId, ref: "ClasseFaculty" },
 })
 
 schema.post("insertMany", async function(docs, next) {
   try {
     const timetableIds = [...new Set(docs.map(doc => doc.timetable.toString()))]
 
-    // Create an object to store sessions by timetable ID
+    // Cr eate an object to store sessions by timetable ID
     const sessionsByTimetable = {}
 
     // Loop through each unique timetable ID

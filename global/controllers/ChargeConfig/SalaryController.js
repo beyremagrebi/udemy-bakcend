@@ -309,10 +309,10 @@ exports.updateStatus = async (req, res) => {
   exports.getUserSalaryDetails = async (req, res) => {
     const { id } = req.params;
     const { date } = req.query; // ex: 2024-10-25
-    const month = new Date(date).toLocaleString('default', { month: 'long' });
+    const month = moment(date, 'DD/MM/YYYY').format("DD/MM/YYYY");
     
     try {
-      const salary = await SalaryManagement.findById(id).populate("nameId");
+      const salary = await SalaryManagement.findById(id);
     
       if (!salary) {
         return res.status(404).json({ message: "Salary not found" });
@@ -326,7 +326,9 @@ exports.updateStatus = async (req, res) => {
         const attendances = await AttendanceInstructor.find({ session: session._id });
         for (const attendance of attendances) {
           for (const stat of attendance.status) {
-            if (stat.exactTime.startsWith(date.slice(0, 7)) && stat.presence === "Absent") { 
+            const updatedDate = stat.exactTime
+            console.log("exact time",updatedDate)
+            if (moment(updatedDate,"DD/MM/YYYY").format("DD/MM/YYYY")===moment(date,"DD/MM/YYYY").format("DD/MM/YYYY") && stat.presence === "Absent") { 
               presence++;
             }
           }
@@ -334,16 +336,16 @@ exports.updateStatus = async (req, res) => {
       }
     
       // Check if the month already exists in finalSalaries
-      let monthEntry = salary.finalSalaries[0].months.find(m => m.month === month);
+      let monthEntry = salary.finalSalaries?.months?.find(m => m.month === month);
       if (monthEntry) {
         // Update the existing month's data
         monthEntry.fraisAbsence = calculateFraisAbsence(presence, salary.fraisAbsence);
         monthEntry.joursAbsence = presence;
       } else {
         // Add new entry for the month if it doesn't exist
-        salary.finalSalaries[0].months.push({
+        salary.finalSalaries?.months?.push({
           month,
-          fraisAbsence: calculateFraisAbsence(presence, fraisAbsence),
+          fraisAbsence: calculateFraisAbsence(presence, salary.fraisAbsence),
           joursAbsence: presence,
         });
       }
