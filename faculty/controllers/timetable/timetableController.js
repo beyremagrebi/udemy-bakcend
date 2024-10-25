@@ -131,8 +131,6 @@ exports.affectSessionsAutomatically = async function(req, res) {
       result.message = "Timetables created successfully"
     } else {
       result.message = "Timetables created with errors"
-      delete result.data
-      return res.status(500).json(result)
     }
 
     const sessionList = await Session.insertMany(result.data, {})
@@ -149,7 +147,7 @@ exports.affectSessionsAutomatically = async function(req, res) {
 
     delete result.data
 
-    return res.status(200).json(result)
+    return res.status(result.success ? 200 : 400).json(result)
   } catch (error) {
     console.log(error)
     return res.status(500).json({ message: error.message })
