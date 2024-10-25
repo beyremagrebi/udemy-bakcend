@@ -306,87 +306,69 @@ exports.updateStatus = async (req, res) => {
       res.status(500).send(error.message);
     }
   };
-
-exports.getUserSalaryDetails = async (req, res) => {
+  exports.getUserSalaryDetails = async (req, res) => {
     const { id } = req.params;
     const { date } = req.query; // ex: 2024-10-25
-    const month = moment(date, "YYYY-MM-DD").format("MM/YYYY");
-
+    const month = moment(date, 'DD/MM/YYYY').format("DD/MM/YYYY");
+    
     try {
-        const salary = await SalaryManagement.findById(id);
-
-        if (!salary) {
-            return res.status(404).json({ message: "Salary not found" });
-        }
-
-        const sessions = await Session.find({ instructor: salary.nameId });
-        let presence = 0; // For "Vacataire"
-        let absentDays = 0; // Track absent days for "Permanent"
-
-        // Get all days in the specified month
-        const daysInMonth = Array.from(
-            { length: moment(date, "YYYY-MM-DD").daysInMonth() },
-            (_, i) => moment(date, "YYYY-MM-DD").startOf("month").add(i, "days")
-        );
-
-        for (const day of daysInMonth) {
-            const formattedDay = day.format("DD/MM/YYYY");
-            let hasPresence = false;
-
-            // Check all sessions to see if there is attendance for this day
-            for (const session of sessions) {
-                const attendances = await AttendanceInstructor.find({ session: session._id });
-
-                for (const attendance of attendances) {
-                    for (const stat of attendance.status) {
-                        const updatedDate = moment(stat.exactTime, "DD/MM/YYYY").format("DD/MM/YYYY");
-
-                        if (updatedDate === formattedDay) {
-                            if (moment(updatedDate, "DD/MM/YYYY").format("DD/MM/YYYY") === moment(date, "DD/MM/YYYY").format("DD/MM/YYYY") && salary.type === "Permanent" && stat.presence === "Present") {
-                                hasPresence = true; // Mark as present for this day and stop further checks
-                                break;
-                            } else if (moment(updatedDate, "DD/MM/YYYY").format("DD/MM/YYYY") === moment(date, "DD/MM/YYYY").format("DD/MM/YYYY") && salary.type === "Vacataire" && stat.presence === "Absent") {
-                                presence++; // Count absences for "Vacataire" without day-level distinction
-                            }
-                        }
-                    }
-                    if (hasPresence) break; // Stop checking further if already marked present
+      const salary = await SalaryManagement.findById(id);
+    
+      if (!salary) {
+        return res.status(404).json({ message: "Salary not found" });
+      }
+    
+      const sessions = await Session.find({ instructor: salary.nameId });
+      let presence = 0;
+      let presencePermanant = 0;
+      const arrPermanant = [];
+    
+      // Calculate total absence days for the month specified
+      for (const session of sessions) {
+        const attendances = await AttendanceInstructor.find({ session: session._id });
+        for (const attendance of attendances) {
+          for (const stat of attendance.status) {
+            const updatedDate = stat.exactTime
+            console.log("exact time",updatedDate)
+            if (moment(updatedDate, "DD/MM/YYYY").format("DD/MM/YYYY") === moment(date, "DD/MM/YYYY").format("DD/MM/YYYY")) {
+              if (salary.type === "Permanent") {
+                 if(stat.presence === "Present"){
+                  arrPermanant.push("Presant");
+                } else {
+                  presencePermanant++;
                 }
-                if (hasPresence) break;
-            }
-
-            // If no "Present" status found for this day, count it as an absent day for "Permanent"
-            if (salary.type === "Permanent" && !hasPresence) {
-                absentDays++;
-            }
+                  
+              } else if (salary.type === "Vacataire" && stat.presence === "Absent") {
+                  presence++;
+              }
+          }
+          }
         }
-
-        // Update finalSalaries for the month
-        let monthEntry = salary.finalSalaries?.months?.find(m => m.month === month);
-        if (monthEntry) {
-            // Update the existing month's data
-            monthEntry.fraisAbsence = calculateFraisAbsence(absentDays, salary.fraisAbsence);
-            monthEntry.joursAbsence = absentDays;
-        } else {
-            // Add new entry for the month if it doesn't exist
-            salary.finalSalaries = salary.finalSalaries || { months: [] };
-            salary.finalSalaries.months.push({
-                month,
-                fraisAbsence: calculateFraisAbsence(absentDays, salary.fraisAbsence),
-                joursAbsence: absentDays,
-            });
-        }
-
-        // Save the updated salary record
-        await salary.save();
-        res.status(200).json(salary);
+      }
+    
+      // Check if the month already exists in finalSalaries
+      let monthEntry = salary.finalSalaries?.months?.find(m => m.month === month);
+      if (monthEntry) {
+        // Update the existing month's data
+        monthEntry.fraisAbsence = calculateFraisAbsence(salary.type === "Vacataire" ? presence : presencePermanant, salary.fraisAbsence);
+        monthEntry.joursAbsence = salary.type === "Vacataire" ? presence : presencePermanant;
+      } else {
+        // Add new entry for the month if it doesn't exist
+        salary.finalSalaries?.months?.push({
+          month,
+          fraisAbsence: calculateFraisAbsence(salary.type === "Vacataire" ? presence : presencePermanant, salary.fraisAbsence),
+          joursAbsence: salary.type === "Vacataire" ? presence : presencePermanant,
+        });
+      }
+    
+      // Save the updated salary record
+      await salary.save();
+      res.status(200).json(salary);
     } catch (error) {
-        console.log(error);
-        res.status(500).json({ message: "Internal Server Error" });
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
     }
-};
-
-// Helper function to calculate absence fees
-function calculateFraisAbsence(absences, fraisAbsence) {
+  };
+  function calculateFraisAbsence(absences,fraisAbsence) {
     return absences * fraisAbsence;
-}
+  }
