@@ -130,17 +130,13 @@ exports.affectSessionsAutomatically = async function(req, res) {
     if (result.success) {
       result.message = "Timetables created successfully"
     } else {
-      result.message = "Timetables created successfully"
-      // result.message = "Timetables created with errors"
-      // return res.status(500).json(result);
+      result.message = "Timetables created with errors"
+      delete result.data
+      return res.status(500).json(result)
     }
 
-
     const sessionList = await Session.insertMany(result.data, {})
-    console.log("result", result.data)
-          
-          
-          // validuntil : 15/01/2025 ---- timestamps : 23/10/2024 
+
     for (const session of sessionList) {
       const attendance = new AttendanceInstructor({
         session: session._id,
