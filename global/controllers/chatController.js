@@ -84,7 +84,7 @@ exports.fetchChats = async (req, res) => {
           select: "firstName lastName imageUrl",
         });
         //remove chats with no messages
-        results = results.filter((chat) => chat.latestMessage != null);
+        results = results.filter((chat) => chat.latestMessage != null || chat.isGroupChat);
         res.status(200).json(results); // Sends the results as response.
       });
   } catch (error) {
@@ -136,6 +136,40 @@ exports.createGroupChat = async (req, res) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
+
+
+
+exports.createDefaultGroupChat = async (req, res) => {
+  const { classId } = req.params;
+
+  try {
+    const classe = await ClassFaculty.findById(classId);
+    if (!classe) {
+      return res.status(404).json({ error: "Class not found" });
+    }
+
+    const existingChat = await Chat.findOne({ chatName: classe.name });
+    if (existingChat) {
+      return res.status(200).send(existingChat );
+    }
+
+    const newChat = new Chat({
+      chatName: classe.name,
+      isGroupChat: true,
+      users: classe.students,
+      groupAdmin: classe.teachings,
+    });
+    const savedChat = await newChat.save();
+    res.status(201).json(savedChat);
+
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
+
 
 // -------------------------------------------------------------------------------------------------------------------------------------- PUT /api/rename-group/:adminId
 /**

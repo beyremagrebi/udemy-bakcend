@@ -166,11 +166,15 @@ exports.pushNotificationToOneUser = async (req, res) => {
     
 
     const message = {
-      data:{
+      android:{
+        notification: {
+         channelId:channelId
+        },
+        
+      },
+      notification:{
         title: data.title,
         body: data.body,
-        channelId:channelId,
-        chatId:data.chatId
 
       },
       token: fcmToken,
