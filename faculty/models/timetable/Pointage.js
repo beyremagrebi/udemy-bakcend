@@ -1,34 +1,53 @@
-const mongoose = require('mongoose');
-const Schema = mongoose.Schema;
+const mongoose = require("mongoose")
+const Schema = mongoose.Schema
 
 const pointageSchema = new Schema(
   {
-    instructor: {
+    userId: {
       type: Schema.Types.ObjectId,
-      ref: 'User',
+      ref: "User",
       required: true,
     },
     arrivalTime: {
       type: String,
     },
-    pauseTime: {
-      type: String,
+    compteurEnSecondes: {
+       type: String,
     },
+    pauseTime: [
+      {
+        _id: false,
+        pauseStartTime: { type: String },
+        pauseEndTime: { type: String },
+        pauseDuration: { type: String },
+      },
+    ],
     endTime: {
       type: String,
     },
-    totalTime : {
-        type:String
-     },
+    listTimeSansPause: [
+      {
+        _id: false,
+        startTime: { type: String },
+        endTime: { type: String },
+        duration: { type: String },
+      },
+    ],
+    totalTime: {
+      type: String,
+    },
     validation: {
       type: String,
-      enum : ['Valide','Non valide', ''],
-      default: '',
-    }
- 
+      enum: ["Valide", "Non valide", ""],
+      default: "",
+    },
   },
-  { timestamps: true }
-);
+  { timestamps: true, collection: "PointageFaculty" }
+)
 
-const Pointage = mongoose.model('PointageFaculty', pointageSchema, 'PointageFaculty');
-module.exports = Pointage;
+const Pointage = mongoose.model(
+  "PointageFaculty",
+  pointageSchema,
+  "PointageFaculty"
+)
+module.exports = Pointage
