@@ -19,81 +19,10 @@ const updateInvoicesConfig = async (req, res) => {
       return res.status(400).json({ message: 'there is no invoices config with this id'});
     }
 
-    // guard - invalid body request
-    const configSet = new Set(
-      [
-        'general.country',
-        'general.devis',
-        'general.tva',
-        'general.articleType',
-        'general.tvaApplication',
-        'general.noneTvaENText',
-        'general.noneTvaFRText',
-        'general.paymentTerm',
-        'general.paymentMethod',
-        'general.paymentMethod',
-        
-        'general.lateInterest',
-        'tva',
-        'stampDuty',
-        'tds',
-        'paymentTerms',
-        'paymentMethods',
-        'lateInterests',
-        'articleTypes',
-        'bankAccounts',
-        'numbering.minCmpDigits',
-        'numbering.devisCmpStart',
-        'numbering.factureCmpStart',
-        'numbering.bonCommandeCmpStart',
-        'numbering.inscriptionCmpStart',
-        'devisPreferences.showMyName',
-        'devisPreferences.showSignBlock',
-        'devisPreferences.introTxtEN',
-        'devisPreferences.closingTxtEN',
-        'devisPreferences.footerEN',
-        'devisPreferences.introTxtFR',
-        'devisPreferences.closingTxtFR',
-        'devisPreferences.footerFR',
-        'devisPreferences.saleTermsEN',
-        'devisPreferences.saleTermsFR',
-        'facturePreferences.showMyName',
-        'facturePreferences.introTxtEN',
-        'facturePreferences.closingTxtEN',
-        'facturePreferences.footerEN',
-        'facturePreferences.introTxtFR',
-        'facturePreferences.closingTxtFR',
-        'facturePreferences.footerFR',
-        'bonCommandePreferences.showMyName',
-        'bonCommandePreferences.introTxtEN',
-        'bonCommandePreferences.closingTxtEN',
-        'bonCommandePreferences.footerEN',
-        'bonCommandePreferences.introTxtFR',
-        'bonCommandePreferences.closingTxtFR',
-        'bonCommandePreferences.footerFR',
-        'inscriptionPreferences.showMyName',
-        'inscriptionPreferences.introTxtEN',
-        'inscriptionPreferences.closingTxtEN',
-        'inscriptionPreferences.footerEN',
-        'inscriptionPreferences.introTxtFR',
-        'inscriptionPreferences.closingTxtFR',
-        'inscriptionPreferences.footerFR',
-      ]
-    );
-
-    for (const key in req.body) {
-      if (!configSet.has(key)) {
-        return res.status(400).json({
-          message: `invalid request body key ${key}`
-        })
-      }
-    }
-    
     const general = {
       country: req.body['general.country'],
       devis: req.body['general.devis'],
       tva: req.body['general.tva'], // TODO - NEEDS GUARD - default tva name should be chosen from one of tva array field values
-      articleType: req.body['general.articleType'], // NEEDS GUARD - default article type , it should be chosen from one of articleTypes array field values
       tvaApplication: req.body['general.tvaApplication'],
       noneTvaENText : req.body['general.noneTvaENText'],
       noneTvaFRText : req.body['general.noneTvaFRText'],
@@ -127,29 +56,27 @@ const updateInvoicesConfig = async (req, res) => {
       });
     }
 
-    // guard 02 - invalid default article type
-    if (general.articleType !== undefined && invoicesConfig.articleTypes.find(article => (article ===  general.articleType)) === undefined) {
+    
+    if (general.modalityPayment !== undefined && invoicesConfig.modalityPayments.find(modalityPayment => (modalityPayment ===  general.modalityPayment)) === undefined) {
       return res.status(400).json({
-        message: `invalid article type: '${general.articleType}' - article type value should be chosen from one of this predefined values ${invoicesConfig.articleTypes.join(', ')}`
+        message: `invalid modaility payment: '${general.modalityPayment}' - modality payment value should be chosen from one of this predefined values ${invoicesConfig.modalityPayments.join(', ')}`
       });
     }
 
 
-    // guard 03 - invalid default payment term
     if (general.paymentTerm !== undefined && invoicesConfig.paymentTerms.find(paymentTerm => (paymentTerm ===  general.paymentTerm)) === undefined) {
       return res.status(400).json({
         message: `invalid payment term: '${general.paymentTerm}' - article type value should be chosen from one of this predefined values: ${invoicesConfig.paymentTerms.join(', ')}`
       });
     }
 
-    // guard 04 - invalid default payment method
+
     if (general.paymentMethod !== undefined && invoicesConfig.paymentMethods.find(paymentMethod => (paymentMethod ===  general.paymentMethod)) === undefined) {
       return res.status(400).json({
         message: `invalid payment term: '${general.paymentMethod}' - article type value should be chosen from one of this predefined values: ${invoicesConfig.paymentMethods.join(', ')}`
       });
     }
 
-    // we should update only the sent values
     for (const key in general) {
       if (general[key] !== undefined) {
         invoicesConfig.general[key] = general[key];
@@ -158,7 +85,6 @@ const updateInvoicesConfig = async (req, res) => {
 
     const tva = req.body['tva'];
     if (tva !== undefined) {
-      // guard 05 - invalid tva format - TODO : if we delete a tva that is chosen as a default value we need to reset the default tva to non tva 
       if (!Array.isArray(tva)) {
         return res.status(400).json({message: `tva should be an array that must respect this format [{ name: <name>, value: <value> }, { name: <name>, value: <value> }]`});
       }
@@ -181,7 +107,6 @@ const updateInvoicesConfig = async (req, res) => {
     
     const stampDuty = req.body['stampDuty'];
     if (stampDuty !== undefined) {
-      // guard 06 - invalid stampDuty format
       if (!Array.isArray(stampDuty)) {
         return res.status(400).json({message: `stampDuty should be an array that must respect this format [{ name: <name>, value: <value> }, { name: <name>, value: <value> }]`});
       }
@@ -196,7 +121,6 @@ const updateInvoicesConfig = async (req, res) => {
 
     const tds = req.body['tds'];
     if (tds !== undefined) {
-      // guard 07 - invalid tds format
       if (!Array.isArray(tds)) {
         return res.status(400).json({message: `tds should be an array that must respect this format [{ name: <name>, value: <value> }, { name: <name>, value: <value> }]`});
       }
@@ -210,7 +134,6 @@ const updateInvoicesConfig = async (req, res) => {
 
     const paymentTerms = req.body['paymentTerms'];
     if (paymentTerms !== undefined) {
-      // guard 08 - invalid payment terms
       if (!Array.isArray(paymentTerms)) return res.status(400).json({ message: `paymentTerms should be an array of strings` });
       for (const item of paymentTerms) {
         if (typeof item !== 'string') return res.status(400).json({ message: `paymentTerms should be an array of strings` });
@@ -221,7 +144,6 @@ const updateInvoicesConfig = async (req, res) => {
     
     const paymentMethods = req.body['paymentMethods'];
     if (paymentMethods !== undefined) {
-      // guard 09 - invalid payment methods
       if (!Array.isArray(paymentMethods)) return res.status(400).json({ message: `paymentMethods should be an array of strings` });
       for (const item of paymentMethods) {
         if (typeof item !== 'string') return res.status(400).json({ message: `paymentMethods should be an array of strings` });
@@ -231,7 +153,6 @@ const updateInvoicesConfig = async (req, res) => {
 
     const lateInterests = req.body['lateInterests'];
     if (lateInterests !== undefined) {
-      // guard 10 - invalid lateInterests
       if (!Array.isArray(lateInterests)) {
         return res.status(400).json({message: `lateInterests should be an array that must respect this format [{ description: <string>, value: <number> }, { description: <string>, value: <number> }]`});
       }
@@ -243,6 +164,15 @@ const updateInvoicesConfig = async (req, res) => {
       invoicesConfig.lateInterests = lateInterests;
     }
 
+    const quantityTypes = req.body['quantityTypes'];
+    if (quantityTypes !== undefined) {
+      // guard 11 - invalid article types
+      if (!Array.isArray(quantityTypes)) return res.status(400).json({ message: `quantityTypes should be an array of strings` });
+      for (const item of quantityTypes) {
+        if (typeof item !== 'string') return res.status(400).json({ message: `quantityTypes should be an array of strings` });
+      }
+      invoicesConfig.quantityTypes = quantityTypes;
+    }
     
     const articleTypes = req.body['articleTypes'];
     if (articleTypes !== undefined) {

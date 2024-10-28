@@ -40,11 +40,12 @@ const userSchema = new Schema(
         "super-admin", // 1
         "commercial", // 1..N
         "company-admin", // 1
-        "admin", // 1..N
-        "editor", // 1..N
+        "admin", // 1..N // TODO Remove
+        "editor", // 1..N // TODO Remove
         "instructor", // 1..N
         "student", // 1..N
         "responsable", // 1..N (responsable for a group of student) (b2b or b2c)
+        "utilisateur", // 
       ],
       required: true,
     },
@@ -95,22 +96,11 @@ const userSchema = new Schema(
     cnssNumber: { type: String, maxlength: 30 },
     firstLogin: { type: Number, required: true, default: 0 },
     rib: { type: String, maxlength: 30 },
-    posts: [],
-    likes: [],
-    comments: [{ type: mongoose.Types.ObjectId, ref: "Comment" }],
-    invitations: [
-      {
-        sender: { type: mongoose.Types.ObjectId, ref: "User" },
-        receiver: { type: mongoose.Types.ObjectId, ref: "User" },
-        status: { type: String, enum: ["pending", "accepted", "rejected"] },
-      },
-    ],
-    friends: [{ type: mongoose.Types.ObjectId, ref: "User" }],
     classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseCenter" }], // in case that our user is an instructor he needs an array of the classes that he teach them...
     classe: { type: mongoose.Types.ObjectId, ref: "ClasseFaculty" }, // in case the user role is a student he need to belong to a class
     subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectType" }],
     parcour: { type: mongoose.Types.ObjectId, ref: "Parcours" },
-    planning: {type:mongoose.Types.ObjectId, ref:"Planning"},
+    planning: {type:mongoose.Types.ObjectId, ref:"InstructorPlanning"},
 
     //-----------------------------------------------------------------------commercial-special-fields
     addedEnterprises: [{ type: mongoose.Types.ObjectId, ref: "Enterprise" }], // list of enterprises added by this `commercial`
@@ -126,6 +116,11 @@ const userSchema = new Schema(
     events: [{ type: Schema.Types.ObjectId, ref: "Event" }],
     avaibility: [{ type: mongoose.Types.ObjectId, ref: "SessionFaculty" }],
     sessionId: { type: String },
+    // which pages or buttons he can the user accesss in. role = "utilisateur"
+    rule:{type:mongoose.Types.ObjectId, ref:"Rule"},
+    barcode: { type: String }, // Field for storing Base64 encoded barcode
+    uniqueNumber: { type: Number, unique: true },
+    
   },
   { timestamps: true }
 );

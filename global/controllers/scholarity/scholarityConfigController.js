@@ -113,6 +113,115 @@ module.exports = {
         }
     },
 
+    async getScholarityFilter(req, res) {
+        try {
+            const user = req.user;
+            let scholarityConfigId;
+            let config;
+    
+            // Determine scholarityConfigId based on user role
+            if (user) {
+                if (!req.query.scholarityConfigId) {
+                    return res.status(400).json({ message: 'scholarityConfigId is required' });
+                }
+                scholarityConfigId = req.query.scholarityConfigId;
+            } else {
+                scholarityConfigId = user.facilityInfo.scholarityConfigId;
+                if (!scholarityConfigId) {
+                    return res.status(400).json({ message: 'scholarityConfigId not found' });
+                }
+            }
+    
+            // Fetch the config with all related fields
+            config = await UniversityScholarityConfig.findById(scholarityConfigId)
+                .populate({
+                    path: "domaines",
+                    select: "_id name"
+                })
+                .populate({
+                    path: "departements",
+                    select: "_id name"
+                })
+                .populate({
+                    path: "formations",
+                    select: "_id name"
+                })
+                .populate({
+                    path: "filieres",
+                    select: "_id name"
+                })
+                .populate({
+                    path: "niveaux",
+                    select: "_id name"
+                })
+                .populate({
+                    path: "parcours",
+                    select: "_id name"
+                })
+                .populate({
+                    path: "specialities",
+                    select: "_id name"
+                })
+                .populate({
+                    path: "sousPeriodes",
+                    select: "_id name"
+                })
+                .populate({
+                    path: "modules",
+                    select: "_id name"
+                })
+                .populate({
+                    path: "subjects",
+                    select: "_id name"
+                });
+    
+            // Check if config exists
+            if (!config) {
+                return res.status(400).json({ message: 'Scholarity config not found' });
+            }
+    
+            // Utility function to transform fields
+            const transformFields = (items) => items.map(({ _id, name }) => ({
+                value: _id,
+                label: name
+            }));
+    
+            // Create a response object
+            const responseConfig = {};
+    
+            // Map requested fields to response based on query parameters
+            const fieldsMapping = {
+                domaine: 'domaines',
+                departement: 'departements',
+                formation: 'formations',
+                filiere: 'filieres',
+                niveau: 'niveaux',
+                parcours: 'parcours',
+                speciality: 'specialities',
+                sousPeriode: 'sousPeriodes',
+                module: 'modules',
+                subject: 'subjects',
+            };
+    
+            // Populate the responseConfig based on the query parameters
+            Object.keys(fieldsMapping).forEach((key) => {
+                if (req.query[key] && config[fieldsMapping[key]]) {
+                    responseConfig[fieldsMapping[key]] = transformFields(config[fieldsMapping[key]]);
+                }
+            });
+    
+            // Return the response
+            return res.status(200).json({ message: 'Scholarity config found', config: responseConfig });
+        } catch (error) {
+            return res.status(500).json(error.message);
+        }
+    }
+    
+    
+    
+    
+    
+,    
    
     async deleteScholarity(req, res) {
       const { scholarityConfigId } = req.params;

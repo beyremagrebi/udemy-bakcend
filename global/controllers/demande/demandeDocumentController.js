@@ -93,18 +93,15 @@ exports.getDemandeDoc = async (req, res) => {
 
 exports.getDemandesDocByUserIdAdminOuEditor = async (req, res) => {
   try {
-    const userId = req.params.userId;
     const facilityId = req.params.facilityId ;
 
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
+    if (!mongoose.Types.ObjectId.isValid(req.user._id)) {
       return res.status(400).send({
         message: "Id invalide",
       });
     }
 
-    const user = await User.findById(userId).select("role");
-
-    if (!user || !user.role) {
+    if (!req.user.role || !req.user.role) {
       return res.status(404).json({
         message: "Utilisateur non trouvé ou rôle non défini",
       });
@@ -112,10 +109,10 @@ exports.getDemandesDocByUserIdAdminOuEditor = async (req, res) => {
 
     let populateOptions;
 
-    if (user.role === "company-admin") {
+    if (req.user.role === "company-admin") {
       populateOptions ={
           path: "ownedFacilities",
-          select: "users scholarityConfigId",
+          select: "users type scholarityConfigId",
           populate:{
             path: "scholarityConfigId",
             select: "filieres niveaux",
@@ -128,10 +125,10 @@ exports.getDemandesDocByUserIdAdminOuEditor = async (req, res) => {
             }]
           }
       };
-    } else if (user.role === "admin" || user.role === "editor") {
+    } else if ( req.user.role === "utilisateur") {
       populateOptions = {
           path: "facility",
-          select: "users scholarityConfigId",
+          select: "users type scholarityConfigId",
           populate:{
             path: "scholarityConfigId",
             select: "filieres niveaux",
@@ -147,32 +144,38 @@ exports.getDemandesDocByUserIdAdminOuEditor = async (req, res) => {
     } else {
       populateOptions={
         path:"facility",
-        select: "users",
+        select: "users type",
       }
     }
 
-    const userConnectedInfo = await User.findById({ _id : userId }).populate(populateOptions);
+    const userConnectedInfo = await User.findById(req.user._id).populate(populateOptions);
 
     let userIds = [];
-    if(user.role === "company-admin"){
+    let facilityType ;
+    if(req.user.role === "company-admin"){
       if (userConnectedInfo.ownedFacilities && userConnectedInfo.ownedFacilities.length > 0) {
         userConnectedInfo.ownedFacilities.forEach(facility=>{
           if (facility._id == facilityId) {
             userIds=facility.users 
+            facilityType = facility.type;
           }
   
         })
       }
 
       // userIds = userConnectedInfo.ownedFacilities[0].users;
-    }else if(user.role === "editor" || user.role === "admin"){
+    }else if(req.user.role === "utilisateur"){
       if (userConnectedInfo.facility) {
         userIds = userConnectedInfo.facility.users;
+        facilityType = userConnectedInfo.facility.type;
+
       }
     }
 
   let studentsName = ["Default"]; // Initialize with "Default"
-
+  let filieres = ["Default"];
+  let niveaux = ["Default"];
+  
   const promises = userIds.map((userId) => {
     return User.findById(userId)
       .then(user => {
@@ -182,22 +185,23 @@ exports.getDemandesDocByUserIdAdminOuEditor = async (req, res) => {
           return null; // Return null for non-student users
         }
       })
-      .catch((err) => {
+      .catch(() => {
         return null;
       });
   });
 
-  let filieres = ["Default"];
-  let niveaux = ["Default"];
-  if (userConnectedInfo.facility.scholarityConfigId) {
-    filieres = filieres.concat(userConnectedInfo.facility.scholarityConfigId.filieres.map(filiere => filiere.name).sort());
-    niveaux = niveaux.concat(userConnectedInfo.facility.scholarityConfigId.niveaux.map(niveau => niveau.name).sort());
-  }
-
   const names = await Promise.all(promises);
 
   studentsName = studentsName.concat(names.filter(name => name !== null));
-      
+  
+  if(facilityType === "faculty"){  
+  
+    if (userConnectedInfo.facility.scholarityConfigId) {
+      filieres = filieres.concat(userConnectedInfo.facility.scholarityConfigId.filieres.map(filiere => filiere.name).sort());
+      niveaux = niveaux.concat(userConnectedInfo.facility.scholarityConfigId.niveaux.map(niveau => niveau.name).sort());
+    }
+  
+  }      
     // Find demandesDocument documents where the userId matches any of the user IDs
     const demandesDocsByPersonneConnecter = await DemandeDocument.find({ userId: { $in: userIds } });
     
@@ -207,7 +211,13 @@ exports.getDemandesDocByUserIdAdminOuEditor = async (req, res) => {
       });
     }
 
-    res.status(200).json({demandesDocsByPersonneConnecter , studentsName , filieres, niveaux});
+    res.status(200).json({
+      demandesDocsByPersonneConnecter , 
+      studentsName , 
+      filieres, 
+      niveaux
+    });
+
   } catch (err) {
     res.status(500).send(err);
   }

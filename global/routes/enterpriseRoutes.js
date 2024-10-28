@@ -7,11 +7,13 @@ const {
   deleteEnterpriseById,
 } = require("../controllers/enterprise")
 const { upload } = require("../../middlewares/multer.js")
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js")
+const getAllEntreprisesPagination = require("../controllers/enterprise/getAllEntreprisesPagination.js")
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 rm.post("/add-enterprise",
-  upload.fields([{ name: "company.logo", maxCount: 1 }, {
+  upload.fields([{ name: "company.logo", maxCount: 1 }, { name: "facility.logo", maxCount: 15 }, {
     name: "company.files",
     maxCount: 15,
   }, { name: "companyAdmin.image", maxCount: 1 }, { name: "companyAdmin.files", maxCount: 15 }]),
@@ -22,6 +24,7 @@ rm.post("/add-enterprise",
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprises
 rm.get("/get-enterprises", getAllEnterprises)
+rm.get("/get-enterprises-pagination",paginationMiddleware, getAllEntreprisesPagination)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprise/:id
 rm.get("/get-enterprise/:id", getEnterpriseById)
@@ -29,7 +32,7 @@ rm.get("/get-enterprise/:id", getEnterpriseById)
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
 rm.patch(
   "/update-enterprise/:id",
-  upload.fields([{ name: "company.logo", maxCount: 1 }, { name: "company.files", maxCount: 15 }]),
+  upload.fields([{ name: "company.logo", maxCount: 1 }, { name: "company.files", maxCount: 15 }, { name: "facility.logo", maxCount: 15 }]),
   updateEnterpriseById,
 )
 

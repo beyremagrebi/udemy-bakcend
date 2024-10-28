@@ -14,10 +14,10 @@ class RouteManager {
     this.router = express.Router()
   }
 
-  _applyMiddlewares(handlers) {
+  _applyMiddlewares(handlers, endpointRequireAuth = true) {
     let middlewares = []
 
-    if (this.requireAuth) middlewares.push(verifyToken)
+    if (this.requireAuth && endpointRequireAuth) middlewares.push(verifyToken)
     for (let handler of handlers) middlewares.push(errorHandler(handler))
 
     return middlewares
@@ -25,6 +25,10 @@ class RouteManager {
 
   get(path, ...handlers) {
     this.router.get(path, this._applyMiddlewares(handlers))
+  }
+
+  getWithoutAuth(path, ...handlers) {
+    this.router.get(path, this._applyMiddlewares(handlers, false))
   }
 
   post(path, ...handlers) {

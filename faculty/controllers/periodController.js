@@ -9,7 +9,7 @@ const Classe = require('../models/Classe');
 module.exports = {
 
   /**
-   * Adds new periods to the scholarity configuration.
+   * Adds new periods.
    * @author Med Aziz Guennichi
    * @async
    * @param {Object} req - The request object.
@@ -59,7 +59,7 @@ module.exports = {
   },
 
   /**
-   * Retrieves all periods for a particular scholarity configuration.
+   * Retrieves all periods.
    * @async
    * @param {Object} req - The request object.
    * @param {Object} res - The response object.
@@ -68,7 +68,7 @@ module.exports = {
   async getAllPeriodes(req, res) {
     const { scholarityConfigId } = req.params;
     try {
-      const periodes = await Periode.find({ scholarityConfigId });
+      const periodes = await Periode.find({ scholarityConfigId }).populate("classes");
       res.status(200).json(periodes);
     } catch (error) {
       console.error(error); // Logging error

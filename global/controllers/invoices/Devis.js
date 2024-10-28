@@ -4,26 +4,22 @@ const path = require('path');
 const Invoice = require('./Invoice');
 const PDFDocument = require('pdfkit-table'); // https://www.npmjs.com/package/pdfkit-table
 const DevisModel = require('../../models/Devis');
-const { sendEmail } = require('../../../utils/email-sender');
-
 
 class Devis extends Invoice {
-  
-  constructor({ numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, showSignBlock, allowedTVAs}) {
-    super({numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs});
+
+  constructor({ facilityInfo, numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, showSignBlock, allowedTVAs, tds, stampDuty, etat }) {
+    super({ facilityInfo, numeration, createdAt, image, transmitter, recipient, introTxt, currency, purshes, conditions, rib, footerTxt, theme, showNoneTvaMsg, generalDiscount, noneTvaTxt, coordinates, notes, allowedTVAs, tds, stampDuty, etat });
     this.showSignBlock = showSignBlock;
-    this.doc = new PDFDocument({ margins: {top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true});
+    this.doc = new PDFDocument({ margins: { top: 25, left: 25, bottom: 20, right: 20 }, size: 'A4', autoFirstPage: false, bufferPages: true });
   }
-  
 
   async generatePDF(filePath) {
-
     // guard: check purshes details validity...
     const { isValid, messages } = super.validatePurshesCalc();
     if (!isValid) {
+      console.log(super.validatePurshesCalc)
       throw new Error(`${messages} - pdf not generated, invalid provided data`);
     }
-
     this.doc.pipe(fs.createWriteStream(filePath));
     let pageCounter = 0;
     this.doc.on('pageAdded', () => {
@@ -39,167 +35,227 @@ class Devis extends Invoice {
       'Roboto': path.resolve('public', 'static', 'fonts', 'Roboto', 'Roboto-Regular.ttf'),
       'Rubik': path.resolve('public', 'static', 'fonts', 'Rubik', 'Rubik-Regular.ttf'),
     };
-    const months = [ "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre" ];
+    const months = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
     const showReducCol = !!this.purshes.find((purshe) => purshe.discount > 0); // show column of reduction
 
     // set the font
-    if (!fontsPaths.hasOwnProperty(this.theme.font)) {
+    if (!Object.prototype.hasOwnProperty.call(fontsPaths, this.theme.font)) {
       throw new Error('Invalid font name ' + this.theme.font);
     }
-  
-    this.doc.fillColor(this.theme.color).font(fontsPaths[this.theme.font])
-    .fontSize(20).text(`Devis ${this.numeration}`);
+    this.doc.moveDown();
+    // Title with larger font and bold style
+    this.doc.fillColor(this.theme.color)
+      .font(fontsPaths[this.theme.font]).fontSize(22).font('Helvetica-Bold')
+      .text(`Devis N° ${this.numeration}`);
+    // Date in a smaller, lighter color, with some padding for spacing
+    this.doc  // Adds space between title and date
+      .fillColor('#757575').fontSize(12).font('Helvetica')
+      .text(`${this.creationDate.getDate()} ${months[this.creationDate.getMonth()]} ${this.creationDate.getFullYear()}`);
 
-    this.doc.fillColor('#757575').fontSize(15).text(`${this.creationDate.getDate()} ${months[this.creationDate.getMonth()]} ${this.creationDate.getFullYear()}`);
+    // Space out sections with moveDown for visual clarity
+    this.doc.moveDown(3);
 
-    // { name: string, contact?: string, address: string, country: string, email: string }
-    this.doc.moveDown();
-    this.doc.moveDown();
-    this.doc.fillColor(this.theme.color).text('Émetteur');
-    this.doc.moveDown();
-    this.doc.fontSize(10);
-    this.doc.fillColor('#757575').text('Société :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.name);
+    // Transmitter Information (Left Column)
+    this.doc.fillColor(this.theme.color)
+      .fontSize(14).text(`Société : ${(this.facilityInfo && this.facilityInfo.name) ? this.facilityInfo.name : this.transmitter.name || '-'}`, 25, 105);
+
+    // Add more spacing and style for each subsequent information
+    this.doc.fontSize(10).fillColor('#757575')
+      .text('Matricule Fiscal : ', { continued: true, lineGap: 4 })
+      .fillColor('#424242').text((this.facilityInfo && this.facilityInfo.serialNumber) ? this.facilityInfo.serialNumber : this.transmitter.matriculeFiscal || '-');
+
     if (this.transmitter.contact) {
-      this.doc.fillColor('#757575').text('Votre contact :  ', { continued: true, lineGap: 2 } ).fillColor('#424242').text(this.transmitter.contact);
+      this.doc.fontSize(10).fillColor('#757575')
+        .text('Téléphone : ', { continued: true, lineGap: 4 })
+        .fillColor('#424242').text((this.facilityInfo && this.facilityInfo.phone) ? this.facilityInfo.phone : this.transmitter.contact || '-');
     }
-    this.doc.fillColor('#757575').text('Adresse :  ',  { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.address);
-    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.country);
-    this.doc.fillColor('#757575').text('Adress email :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.transmitter.email);
 
-    this.doc.moveDown();
-    this.doc.moveDown();
-    this.doc.moveDown();
-    this.doc.moveDown();
-    this.doc.moveDown();
-    
+    this.doc.fontSize(10).fillColor('#757575')
+      .text('Adresse : ', { continued: true, lineGap: 4 })
+      .fillColor('#424242').text((this.facilityInfo && this.facilityInfo.physiqualAddress) ? this.facilityInfo.physiqualAddress :this.transmitter.address || '-')
+      .fontSize(10).fillColor('#757575').text('Pays : ', { continued: true, lineGap: 4 })
+      .fillColor('#424242').text((this.facilityInfo && this.facilityInfo.country) ? this.facilityInfo.country : this.transmitter.country || '-');
 
-    this.doc.fillColor(this.theme.color).fontSize(15).text('Destinataire', 297.64, 105);
-    this.doc.moveDown();
-    this.doc.fontSize(10);
-    this.doc.fillColor('#757575').text('Nom :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.name);
-    this.doc.fillColor('#757575').text('Adresse :  ',  { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.address);
-    this.doc.fillColor('#757575').text('Pays :  ', { continued: true, lineGap: 2 }).fillColor('#424242').text(this.recipient.country);
-    this.doc.fillColor('#757575').text(`Numéro d'entreprise :  `, { continued: true, lineGap: 2 } ).fillColor('#424242').text(this.recipient.enterpriseNumber);
-    this.doc.fillColor('#757575').text(`Code d'activité :  `, { continued: true, lineGap: 2 } ).fillColor('#424242').text(this.recipient.activityCode);
-    this.doc.fillColor('#757575').text(`Numéro de TVA :  `, { continued: true, lineGap: 2 } ).fillColor('#424242').text(this.recipient.tvaNumber);
-    this.doc.fillColor('#757575').text(`Numéro de téléphone :  `, { continued: true, lineGap: 2 } ).fillColor('#424242').text(this.recipient.phone);
-    this.doc.fillColor('#757575').text(`Adresse email :  `, { continued: true, lineGap: 2 } ).fillColor('#424242').text(this.recipient.email);
-    this.doc.fillColor('#757575').text(`Site internet :  `, { continued: true, lineGap: 2 } ).fillColor('#424242').text(this.recipient.webSite);
+    // Add space between transmitter and recipient information
+    this.doc.moveDown(2);
 
+    // Recipient Information (Right Column)
+    this.doc.fillColor(this.theme.color).fontSize(14)
+      .text(`À : ${this.recipient.name || '-'}`, 297.64, 105);
+
+    this.doc.fontSize(10).fillColor('#757575')
+      .text('Matricule Fiscal : ', { continued: true, lineGap: 4 })
+      .fillColor('#424242').text(this.recipient.matriculeFiscal || '-')
+      .fontSize(10).fillColor('#757575').text('Téléphone : ', { continued: true, lineGap: 4 })
+      .fillColor('#424242').text(this.recipient.phone || '-')
+      .fontSize(10).fillColor('#757575').text('Adresse : ', { continued: true, lineGap: 4 })
+      .fillColor('#424242').text(this.recipient.address || '-')
+      .fontSize(10).fillColor('#757575').text('Pays : ', { continued: true, lineGap: 4 })
+      .fillColor('#424242').text(this.recipient.country || '-');
 
     this.doc.text(this.introTxt, 25);
     this.doc.moveDown();
-
-    // Add an image, constrain it to a given size, and center it vertically and horizontally
-    this.doc.image(this.image.path, (595.28 - 25 - 75), 25, {
-      fit: [75, 75]
-    });
-
-
+    this.doc.image(this.image.path, (595.28 - 25 - 75), 25, { fit: [75, 75] });
     // applay tva if showNoneTvaMsg == false and at least one of the purshes tva is greater then 0
     this.applayTVA = !this.showNoneTvaMsg && (!!this.purshes.find(purshe => (purshe.tva > 0)));
-    
-    //----------------------------------------------------------------------------------------------------- table configuration part
-    const totalWidth = 595.28 - 25;
-    // header row
-    const headers = [
-      { label: 'Type', width: totalWidth*0.14, headerColor: this.theme.color },
-      { label: 'Description', width: totalWidth*0.28, headerColor: this.theme.color },
-      { label: 'Prix unitaire HT', width: totalWidth*0.14, headerColor: this.theme.color },
-      { label: 'Quantité', width: totalWidth*0.10, headerColor: this.theme.color }
+
+    const a4Width = 595.28; // A4 width in portrait mode
+    const leftMarginTable = 25; // Adjust this value based on your layout needs
+    const rightMargin = 25; // Adjust this value for right margin
+    const totalWidth = a4Width - leftMarginTable - rightMargin; // Calculate usable width
+
+    // Base headers
+    const baseHeaders = [
+      { label: 'Quantité', property: 'quantity', width: totalWidth * 0.10, renderer: null },
+      { label: 'Type', property: 'type', width: totalWidth * 0.14, renderer: null },
+      { label: 'Description', property: 'description', width: totalWidth * 0.28, renderer: null },
+      { label: 'Prix unitaire HT', property: 'unitPriceHT', width: totalWidth * 0.14, renderer: (value) => `${Number(value).toFixed(2)} DT` },
     ];
+
+    // Add optional headers
     if (this.applayTVA) {
-      headers.push({ label: 'TVA', width: totalWidth*0.06, headerColor: this.theme.color });
+      baseHeaders.push({ label: 'TVA', property: 'tva', width: totalWidth * 0.06, renderer: (value) => `${value} %` });
     }
+
     if (showReducCol) {
-      headers.push({ label: 'Réduction', width: totalWidth*0.14, headerColor: this.theme.color });
+      baseHeaders.push({ label: 'Réduction', property: 'discount', width: totalWidth * 0.14, renderer: (value) => `${value} %` });
     }
-    headers.push({ label: 'Total HT', width: totalWidth*0.14, headerColor: this.theme.color });
 
+    baseHeaders.push({ label: 'Total HT', property: 'totalHT', width: totalWidth * 0.14, renderer: (value) => `${Number(value).toFixed(2)} ${this.currency}` });
 
-    // table content
-    const rows = this.purshes.map(purshe => {
-      const row = [purshe.type, purshe.description, purshe.unitPriceHT.toFixed(2)+' DT', purshe.quantity];
+    // Calculate total width of included headers
+    const usedWidth = baseHeaders.reduce((sum, header) => sum + header.width, 0);
+    const remainingWidth = totalWidth - usedWidth; // Remaining width to distribute
 
-      if (this.applayTVA) {
-        row.push(purshe.tva + ' %');
+    // Adjust widths of included headers proportionally
+    baseHeaders.forEach(header => {
+      if (header.width) {
+        header.width += (header.width / usedWidth) * remainingWidth; // Distribute remaining width
       }
-
-      if (showReducCol) {
-        row.push(purshe.discount + ' %');
-      }
-
-      row.push(purshe.totalHT.toFixed(2) + ' ' + this.currency);
-      return row;
     });
 
+    // Define the rows data
+    const rows = this.purshes.map(purshe => ({
+      quantity: purshe.quantity,
+      type: purshe.type,
+      description: purshe.description,
+      unitPriceHT: purshe.unitPriceHT,
+      tva: purshe.tva,
+      discount: purshe.discount,
+      totalHT: purshe.totalHT,
+    }));
 
-    // table 
+    // Define the table structure
     const table = {
-      title: { label: 'Détail', color: this.theme.color },
-      // subtitle: "Subtitle",
-      headers,
-      rows,
+      title: { label: 'Détail' },
+      headers: baseHeaders,
+      datas: rows,
     };
 
-    // A4 595.28 x 841.89 (portrait) (about width sizes)
-    //-------------------------------( table creation  )
-    await this.doc.table(table);
+    // Render the table
+    await this.doc.table(table, {
+      prepareHeader: () => this.doc.font("Helvetica").fontSize(8),
+      prepareRow: (row, indexColumn, indexRow, rectRow) => {
+        /*  this.doc.font("Helvetica").fontSize(8);
+         // Apply alternating background colors
+          if (indexColumn === 0) {
+           this.doc.addBackground(rectRow, indexRow % 2 ? 'blue' : 'green', 0.15);
+         }  */
+      },
+    });
 
-    this.doc.font(fontsPaths[this.theme.font]);
+    // Move down after the table is rendered
+    this.doc.moveDown(1);
 
+    const detailedCalc = this.calculateTotal({ summary: "devis" });
+    const leftMargin = 400;  // Starting position for titles
+    const valueMargin = 500; // Fixed position for values
+    const spacingLine = 0.5;   // Adjust this value to control line spacing (1 = default)
 
-    
+    // Loop through each calculation item
+    detailedCalc.forEach(({ title, value }) => {
+      const currentY = this.doc.y; // Get current vertical position
 
-    const detailedCalc = super.calculateTotal();
+      // Render the title at the left margin
+      this.doc.fillColor(this.theme.color)
+        .fontSize(10)
+        .text(`${title}`, leftMargin, currentY, {
+          align: 'left',
+          continued: false // Ensures no continuation on the same line
+        });
 
-    for (const { title, value } of detailedCalc) {
-      this.doc.fillColor(this.theme.color).fontSize(13).text(title + ' ------ ', { lineGap: 5,  continued: true }).fillColor('#424242').text(value);
-    }
+      // Render the value at the fixed value margin
+      this.doc.fillColor('#424242')
+        .text(value, valueMargin, currentY, {
+          align: 'left',
+          continued: false
+        });
 
-    this.doc.moveDown();
-    this.doc.moveDown();
+      // Move down to the next line with custom spacing
+      this.doc.moveDown(spacingLine);
+    });
 
-    // Conditions + Signature Bloc
-    this.doc.fillColor(this.theme.color).fontSize(15).text('Conditions', { lineBreak: false });
-    this.doc.text((this.showSignBlock ? 'Bon pour accord' : ''), 297.64);
+    // Add spacing before conditions section
+    this.doc.moveDown(4);
 
-    // paymentTerm + Signature
-    this.doc.moveDown();
-    this.doc.fillColor('#424242').fontSize(10).text(`Conditions de règlement:  ${this.conditions.paymentTerm}`, 25, undefined, { lineBreak: false, width: 265 });
-    this.doc.text((this.showSignBlock ? `À _____________________ ,  le ______ / ______ / ______ ` : ''), 297.64);
+    // Conditions Header
+    this.doc.fillColor(this.theme.color).fontSize(15).text('Conditions', 25);
 
-    // lateInterest + Signature et cachet
-    this.doc.text(`Intérêts de retard:  ${this.conditions.lateInterest}`, 25, undefined, { lineBreak: false, width: 265 });
+    // Left Column: Conditions and Details
+    const leftColumnX = 25; // X position for left column
+    const rightColumnX = 297.64; // X position for right column
+
+    // Payment Terms
+    this.doc.fillColor('#424242')
+      .fontSize(10)
+      .text(`Conditions de règlement:  ${this.conditions.paymentTerm}`, leftColumnX, undefined, { lineBreak: false, width: 265 });
+
+    // Late Interest
+    this.doc.text(`Intérêts de retard:  ${this.conditions.lateInterest}`, leftColumnX, undefined, { lineBreak: false, width: 265 });
+
+    // Payment Method (if it exists)
+    this.doc.text((this.conditions.paymentMethod ? `Mode de règlement:  ${this.conditions.paymentMethod}` : ''), leftColumnX, undefined, { lineBreak: false, width: 265 });
+
+    // Devis Validity
+    this.doc.text(`Validité du devis  ${this.conditions.devisValidity} Jours`, leftColumnX, undefined, { lineBreak: false, width: 265 });
+
+    // Closing Text (if it exists)
+    this.doc.text((this.conditions.closingTxt ? `NOTES: ${this.conditions.closingTxt}` : ''), leftColumnX, undefined, { lineBreak: false, width: 265 });
+
+    // Right Column: Signature Block
     if (this.showSignBlock) {
-      this.doc.text(`Signature et cachet `, 297.64);
+      this.doc.moveDown(4); // Space before signature block
+      //this.doc.fillColor(this.theme.color).fontSize(10).text('Signature', rightColumnX);
+
+      // Signature line
+      this.doc.text(`À _____________________ ,  le ______ / ______ / ______ `, rightColumnX);
       this.doc.moveDown();
-      this.doc.moveDown(); 
-      this.doc.text('______________________________________________', 297.64, undefined, { lineBreak: false });
+      // Signature and stamp
+      this.doc.text(`Signature et cachet`, rightColumnX + 80);
+      this.doc.moveDown(4);
     }
 
-    // paymentMethod (if exist) 
-    this.doc.text((this.conditions.paymentMethod ? `Mode de règlement:  ${this.conditions.paymentMethod}` : ''), 25, undefined, { lineBreak: false, width: 265 });
-    // devis validity days + Qualité de signataire
-    this.doc.text(`Validité du devis  ${this.conditions.devisValidity} Jours`, 25, undefined, { lineBreak: false, width: 265 });
-    this.doc.text((this.showSignBlock ? `Qualité de signataire` : ''), 297.64);
-    
-    // closingTxt if exist
-    this.doc.text((this.conditions.closingTxt ? `NOTES: ${this.conditions.closingTxt}` : ''), 25, undefined, { lineBreak: false, width: 265 });
-    this.doc.text((this.showSignBlock ? '______________________________________________' : ''), 297.64, undefined);
 
-    // general conditions
-    this.doc.fillColor(this.theme.color).fontSize(15).text('Conditions générales de vente', 25, undefined);
-    this.doc.moveDown();
-    this.doc.fillColor('#424242').fontSize(10).text(this.conditions.generalCondition);
+    // Draw a line above the footer for separation
+    this.doc.moveDown(10); // Add space before the footer
+    this.doc.moveTo(25, this.doc.page.height - 50) // Adjust vertical position for the line
+      .lineTo(this.doc.page.width - 25, this.doc.page.height - 50)
+      .stroke(); // Draw the line
 
-    // footer
-    this.doc.text((this.footerTxt || `Devis ${this.numeration}`));
-    // pagination
+    // Footer text with better alignment and styling
+    this.doc.fillColor(this.theme.color)
+      .fontSize(10).text(this.footerTxt || `Devis N° ${this.numeration}`, 25, this.doc.page.height - 40, { align: 'right' });
+    if (this.facilityInfo && this.facilityInfo.email) {
+      this.doc.fillColor('#757575').fontSize(8).text(`Email: ${this.facilityInfo.email}`, 25, this.doc.page.height - 40, { align: 'left' });
+      this.doc.fillColor('#757575').fontSize(8).text(`Site web: ${this.facilityInfo.siteWeb}`, 25, this.doc.page.height - 40, { align: 'center' });
+    }
+
+    // Pagination information
     for (let pageNum = 0; pageNum < pageCounter; pageNum++) {
       this.doc.switchToPage(pageNum);
-      this.doc.fillColor('#424242').fontSize(8).text(`Page ${pageNum+1} sur ${pageCounter}`, 500, 5);
+      this.doc.fillColor('#757575').fontSize(8)
+        .text(`Page ${pageNum + 1} sur ${pageCounter}`, 25, this.doc.page.height - 30, { align: 'right' });
     }
 
 
@@ -209,11 +265,13 @@ class Devis extends Invoice {
     return filePath;
   }
 
-  async saveInDB(enterpriseId, createdBy) {
+  async saveInDB(enterpriseId, facilityId, createdBy) {
 
     const devis = new DevisModel({
       numeration: this.numeration,
+      etat: this.etat,
       purshes: this.purshes,
+      theme: this.theme,
       currency: this.currency,
       transmitter: this.transmitter,
       recipient: this.recipient,
@@ -221,15 +279,19 @@ class Devis extends Invoice {
       imageUrl: this.image.name,
       showNoneTvaMsg: this.showNoneTvaMsg,
       generalDiscount: this.generalDiscount,
-      total: this.calculateTotal(),
+      total: this.calculateTotal({ summary: "devis" }),
       conditions: this.conditions,
       footerTxt: this.footerTxt,
       noneTvaTxt: this.noneTvaTxt,
       coordinates: this.coordinates,
       notes: this.notes,
       showSignBlock: this.showSignBlock,
+      tds: this.tds,
+      stampDuty: this.stampDuty,
       createdBy,
-      enterpriseId
+      enterpriseId,
+      facilityId,
+      facilityInfo: this.facilityInfo
     });
 
     return await devis.save();

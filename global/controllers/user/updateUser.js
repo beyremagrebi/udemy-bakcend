@@ -233,7 +233,7 @@ exports.updateUser = async (req, res) => {
 
     // Update the user's parcour and cin
     user.parcour = (user.role === "student" && (!user.facility || user.facility.type !== "centreDeFormation")) ? parcour : null;
-    user.cin = user.role === "student" ? cin : null;
+    user.cin = cin;
 
     // Save the user
     await user.save();
@@ -268,11 +268,11 @@ exports.resetPasswordVerification = async (req, res) => {
     if (!verifiedUser) {
       return res.status(400).json({ message: "Invalid Token" });
     }
-    const { userEmail } = verifiedUser;
+    const { userEmail, userId } = verifiedUser;
     if (!userEmail) {
       return res.status(400).json({ message: "Activation token is fake" });
     }
-    const user = await User.findOne({ email: userEmail });
+    const user = await User.findById(userId);
     if (!user) {
       return res.status(400).json({ message: "User not found" });
     }

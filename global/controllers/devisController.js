@@ -14,7 +14,6 @@ const nodemailer = require("nodemailer");
  **/
 exports.createDevis = async(req, res) => {
     try {
-        console.log(req.file)
         if (!req.file) return res.status(400).json({ message: "Please upload a file" });
         if (!req.body.name || !req.body.customer || !req.body.email || !req.body.address || !req.body.userLocation || !req.body.userLongitude || !req.body.userLatitude) return res.status(400).json({ message: "Please fill all the fields" });
         if (!req.user) return res.status(400).json({ message: "Please login" });

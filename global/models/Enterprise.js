@@ -23,7 +23,6 @@ const enterpriseSchema = new Schema({
       "faculty",
       "centreDeFormation",
     ],
-    required: true
   }],
   siteWeb: { type: String },
   paymentDate: { type: String }, // datePaiement
@@ -47,7 +46,6 @@ const enterpriseSchema = new Schema({
   enterpriseAdmin: { type: mongoose.Types.ObjectId, ref: "User" }, // refrence to the company-admin id
   departements: [{ type: mongoose.Types.ObjectId, ref: "Departement" }],
   users: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  posts: [],
   addedBy: { type: mongoose.Types.ObjectId, ref: "User" }, // the id of the `commercial` that add this enterprise
   speciality: [{ type: mongoose.Types.ObjectId, ref: "speciality" }],
   files: [{ type: String }],

@@ -164,31 +164,77 @@ async getAllFiliere(req, res) {
 },
 async getAllFilierePagination(req, res) {
   const { scholarityConfigId } = req.params;
-  const { page, limit } = req.pagination; 
+  const { page , limit  } = req.pagination;
+  const { search, departement, nbreNiveau } = req.query;
 
   try {
-    const filieres = await Filiere.find({ scholarityConfigId })
+    // Create a filter object
+    let filter = { scholarityConfigId };
+
+    let departementIds = [];
+
+    // If there is a search term, perform a lookup for filiere names
+    if (search) {
+      filter.name = { $regex: search, $options: 'i' }; // Search by filiere name
+    }
+
+    // If a departement is specified, find the corresponding departement IDs
+    if (departement) {
+      const departements = await Departement.find({ name: { $regex: departement, $options: 'i' } });
+      departementIds = departements.map(dep => dep._id);
+
+      // Add departement filter
+      filter.departement = { $in: departementIds };
+    }
+
+    // Fetch the filtered filieres with populated niveaux (for nbreNiveau calculation)
+    const filieres = await Filiere.find(filter)
       .populate('departement formation')
       .populate({
         path: 'niveaux',
         populate: [{ path: 'parcours', populate: [{ path: 'classes' }] }]
-      })
-      .skip((page - 1) * limit)
-      .limit(limit);
+      });
 
-    // Get total count for pagination info
-    const totalFilieres = await Filiere.countDocuments({ scholarityConfigId });
+    // Filter by nbreNiveau (if provided)
+    let filteredFilieres = filieres;
+    if (nbreNiveau) {
+      filteredFilieres = filieres.filter(filiere => filiere.niveaux?.length == nbreNiveau);
+    }
 
+    // Calculate the total number of filtered filieres
+    const totalFilieres = filteredFilieres.length;
+
+    // Calculate the total number of pages
+    const totalPages = Math.ceil(totalFilieres / limit);
+
+    // If the requested page exceeds the total pages, return an empty array
+    if (page > totalPages) {
+      return res.status(200).json({
+        data: [],
+        totalPages,
+        currentPage: page,
+      });
+    }
+
+    // Paginate the filtered filieres
+    const paginatedFilieres = filteredFilieres.slice((page - 1) * limit, page * limit);
+
+    // Send response with pagination details
     res.status(200).json({
-      data: filieres,
-      totalPages: Math.ceil(totalFilieres / limit),
+      data: paginatedFilieres,
+      totalPages,
       currentPage: page,
     });
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: 'Internal server error' });
   }
-},
+}
+
+
+
+,
+
   async getOneFiliere(req, res) {
     const { filiereId } = req.params;
     try {

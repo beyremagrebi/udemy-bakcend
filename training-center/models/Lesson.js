@@ -25,6 +25,9 @@ const lessonSchema = mongoose.Schema({
       type: Boolean,
       default: true,
     },
+    quizzes: [
+      { type: mongoose.Types.ObjectId, ref: "QuizCenter" } 
+    ],
   },
   { timestamps: true },
 )

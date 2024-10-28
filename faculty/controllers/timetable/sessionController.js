@@ -1,73 +1,164 @@
-const Session = require("../../models/timetable/Session");
+const Session = require("../../models/timetable/Session")
+const TimetableHelper = require("../../helpers/TimetableHelper")
+const Timetable = require("../../models/timetable/Timetable")
+const TimetableConfig = require("../../models/timetable/TimetableConfig")
+const DayEnum = require("../../../enums/DayEnum")
 
-exports.getAll = function (req, res) {
-    Session.find({})
-        .then(function (session) {
-            res.json(session);
-        })
-        .catch(function (err) {
-            res.send(err);
-        })
-};
-
-exports.getByTimetable = function (req, res) {
-    Session.find({timetable: req.query.timetable}).populate("subject subjectType instructor class room")
-        .then(function (session) {
-            res.json(session);
-        })
-        .catch(function (err) {
-            res.send(err);
-        })
-};
-
-exports.getByInstructor = function (req, res) {
-    Session.find({instructor: req.query.instructor}).populate("subject subjectType instructor class room")
-        .then(function (session) {
-            res.json(session);
-        })
-        .catch(function (err) {
-            res.send(err);
-        })
-
+exports.getAll = function(req, res) {
+  Session.find({})
+    .then(function(session) {
+      res.json(session)
+    })
+    .catch(function(error) {
+      console.log(error)
+      return res.status(400).json(error)
+    })
 }
 
-exports.create = function async(req, res) {
-    const session = new Session(req.body);
-    session.save()
-        .then(function (session) {
-            res.json(session);
-        })
-        .catch(function (err) {
-            res.send(err);
-        });
-};
+exports.getById = function(req, res) {
+  Session.findById(req.params.id).populate("subject subjectType instructor class room")
+    .populate({
+      path: "subjectType",
+      populate: {
+        path: "subject",
+      },
+    })
+    .then(function(session) {
+      res.json(session)
+    })
+    .catch(function(error) {
+      console.log(error)
+      return res.status(400).json(error)
+    })
+}
 
-exports.update = function (req, res) {
-    Session.findByIdAndUpdate(req.query._id, req.body)
-        .then(function (session) {
-            res.json(session);
-        })
-        .catch(function (err) {
-            res.send(err);
-        });
-};
+exports.getByTimetable = async function(req, res) {
+  const { timetable } = req.query
 
-exports.delete = function (req, res) {
-    Session.findByIdAndDelete(req.query._id)
-        .then(function (session) {
-            res.json(session);
-        })
-        .catch(function (err) {
-            res.send(err);
-        });
-};
+  const resultTimetable = await Timetable.find({ _id: timetable, validUntil: { $gte: new Date() } })
 
-exports.deleteAll = function (req, res) {
-    Session.deleteMany()
-        .then(function (session) {
-            res.json(session);
-        })
-        .catch(function (err) {
-            res.send(err);
-        });
-};
+  if (resultTimetable.length === 1) {
+    Session.find({ timetable: resultTimetable[0] }).populate("subject subjectType instructor class room")
+      .populate({
+        path: "timetable",
+        populate: {
+          path: "config",
+        },
+      })
+      .populate({
+        path: "subjectType",
+        populate: {
+          path: "subject",
+        },
+      })
+      .then(function(session) {
+        res.json(session)
+      })
+      .catch(function(error) {
+        console.log(error)
+        return res.status(400).json(error)
+      })
+  } else if (resultTimetable.length > 1) {
+    return res.status(400).json({ message: "Multiple timetables were found" })
+  } else {
+    return res.status(400).json({ message: "Timetable not found" })
+  }
+}
+
+exports.getByInstructor = async function(req, res) {
+  try {
+    const { instructor } = req.query
+
+    // Find sessions by instructor
+    const sessions = await Session.find({ instructor }).populate("subject subjectType instructor class room timetable")
+      .populate({
+        path: "subjectType",
+        populate: { path: "subject" },
+      })
+
+    // Filter sessions where timetable has validUntil date in the future
+    const filteredSessions = sessions.filter(session => session.timetable.validUntil >= new Date())
+
+    if (filteredSessions.length > 0) {
+      res.json(filteredSessions)
+    } else {
+      res.status(400).json({ message: "No valid sessions found for this instructor" })
+    }
+  } catch (error) {
+    console.log(error)
+    return res.status(400).json(error)
+  }
+}
+
+exports.getByCurrentUser = async function(req, res) {
+  try {
+    const user = req.user
+
+    const timetable = await Timetable.findOne({ class: user.classe, validUntil: { $gte: new Date() } })
+
+    console.log(timetable)
+
+    // Find sessions by instructor
+    const sessions = await Session.find({ timetable }).populate("subject subjectType instructor class room timetable")
+      .populate({
+        path: "subjectType",
+        populate: { path: "subject" },
+      })
+
+    // Filter sessions where timetable has validUntil date in the future
+    const filteredSessions = sessions.filter(session => session.timetable.validUntil >= new Date())
+
+    res.json({ data: filteredSessions })
+  } catch (error) {
+    console.log(error)
+    return res.status(400).json(error)
+  }
+}
+
+exports.createOrUpdate = async function async(req, res) {
+  let session = req.params.id ?
+    await Session.findById(req.params.id) :
+    new Session(req.body)
+
+  if (req.params.id) await session.set(req.body)
+
+  // Check if the room is available
+  if (!await TimetableHelper.checkSessionAvailability(res, session)) {
+    return
+  }
+
+  session.save()
+    .then(async function(session) {
+      return res.json({
+        data: await session.populate(
+          "subject subjectType instructor class room",
+        ),
+      })
+    })
+    .catch(function(error) {
+      console.log(error)
+      return res.status(400).json(error)
+    })
+}
+
+exports.delete = function(req, res) {
+  Session.findByIdAndDelete(req.params.id)
+    .then(function(session) {
+      res.json(session)
+    })
+    .catch(function(error) {
+      console.log(error)
+      return res.status(400).json(error)
+    })
+}
+
+exports.deleteAll = function(req, res) {
+  Session.deleteMany()
+    .then(function(session) {
+      res.json(session)
+    })
+    .catch(function(error) {
+      console.log(error)
+      return res.status(400).json(error)
+    })
+}

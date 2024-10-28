@@ -1,8 +1,7 @@
 const Enterprise = require("../../models/Enterprise.js");
-const User = require("../../models/User.js");
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-enterprises
-module.exports = async (req, res, next) => {
+module.exports = async (req, res) => {
   try {
     // only the super admin or the commercial is authorized to get all the enterprises
     // authorization part

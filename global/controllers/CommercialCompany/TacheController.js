@@ -24,6 +24,7 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+
 // Function to send email reminders
 async function sendEmail(subject, text, to) {
   try {
@@ -81,7 +82,6 @@ exports.createTache = async (req, res) => {
     const data = req.body;
     const user = await User.findById(req.user._id);
     const { projectId } = req.params;
-     console.log(projectId)
     if (!user || !user.role) {
       return res.status(404).json({
         message: "Utilisateur non trouvé ou rôle non défini",
@@ -139,7 +139,6 @@ exports.createTache = async (req, res) => {
     } else if (typeof data.rappel === "string") {
       Taches.rappel = data.rappel.split(",");
     }
-     console.log(Taches)
     const savedTask = await Taches.save();
     if (!savedTask) {
       return res.status(400).send({ message: "Task not added" });
@@ -167,7 +166,6 @@ exports.createTache = async (req, res) => {
 
     res.status(200).send(savedTask);
   } catch (err) {
-    console.log(err);
     res.status(500).send(err.message);
   }
 };
@@ -380,7 +378,6 @@ exports.updateTask = async (req, res) => {
       Tache: updatedTask,
     });
   } catch (err) {
-    console.log(err);
     res.status(500).json({ message: "Internal server error", error: err.message });
   }
 };
@@ -517,7 +514,7 @@ exports.getEmails = async (req, res) => {
           userIds=facility.users ;
         }
       })
-    } else if (user.role === "admin" || user.role === "editor") {
+    } else if (user.role === "utilisateur" ) {
       const adminEditorInfo = await User.findById(req.user._id).populate({
         path: "facility",
         select: "users"
@@ -531,7 +528,7 @@ exports.getEmails = async (req, res) => {
 
     const emailObjects = await User.find({ 
       _id: { $in: userIds }, 
-      role: { $in: ["admin", "editor"] } 
+      role: { $in: ["utilisateur"] } 
     }).select('email -_id');
   
     const emails = emailObjects.map(user => user.email);
@@ -542,14 +539,6 @@ exports.getEmails = async (req, res) => {
     }).select('email -_id');
   
     const emailCompanyAdmin = emailObjectComapnyAdmin.map(user => user.email);
-
-    if (!emails) {
-      return res.status(404).send({ message: "emails not found" });
-    }
-
-    if (!emailCompanyAdmin) {
-      return res.status(404).send({ message: "email company-admin not found" });
-    }
 
     res.status(200).send({emails , emailCompanyAdmin});
   } catch (error) {

@@ -1,19 +1,19 @@
 const path = require("path");
 const nodemailer = require("nodemailer");
 const User = require("../../models/User");
-const Subject = require("../../models/Subject");
 const { cacheHas, cacheUpdate } = require("../cacheController");
 const { userValidatorDefinedValues } = require("../../../utils/inputValidators");
 const generatePasswordHashed = require("../../../utils/generatePassword");
 const { v4: uuidv4 } = require("uuid");
-const { default: mongoose } = require("mongoose");
 const { deleteFiles } = require("../../../utils/fileUtils");
 const Facility = require("../../models/Facility");
 const Licence = require("../../models/Licence");
-const { checkForTheRemainingUsers, createChangePasswordLink } = require("./userHelper");
+const { checkForTheRemainingUsers, createChangePasswordLink, generateUniqueNumber } = require("./userHelper");
 const fs = require('fs');
 const xlsx = require('xlsx');
 const Parcours = require("../../../faculty/models/Parcours");
+const bwipjs = require('bwip-js');
+
 //-----------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 /**
  * Adds a new responsable user to the system.
@@ -381,13 +381,13 @@ exports.addOneUser = async (req, res) => {
       facilityId = userLogged.facility;
     }
 
-    // Check for duplicate email
-    if (cacheHas(email.toLowerCase())) {
-      deleteFiles(filesPaths);
-      const response = { message: "dublicate inputs" };
-      if (cacheHas(email.toLowerCase())) response["email"] = email;
-      return res.status(400).json(response);
-    }
+    // // Check for duplicate email
+    // if (cacheHas(email.toLowerCase())) {
+    //   deleteFiles(filesPaths);
+    //   const response = { message: "dublicate inputs" };
+    //   if (cacheHas(email.toLowerCase())) response["email"] = email;
+    //   return res.status(400).json(response);
+    // }
     const isUserValid = userValidatorDefinedValues(
       undefined,
       firstName,
@@ -398,9 +398,24 @@ exports.addOneUser = async (req, res) => {
       deleteFiles(filesPaths);
       return res.status(400).json({ message: "Invalid inputs" });
     }
-
+    const otherUsers = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+    if (otherUsers.length > 0) {
+     for(const us of otherUsers) {
+       if(["super-admin", "commercial", "company-admin"].includes(us.role)) {
+         deleteFiles(filesPaths);
+         return res.status(400).json({ message: "You don't allowed to use this email" });
+       }
+     }
+    }
     // Check for valid enterprise ID
-    const facility = await Facility.findById(facilityId);
+    const facility = await Facility.findById(facilityId).populate("users");
+    if (!facility) return res.status(404).json({ message: "Facility not found" })
+    for (const use of facility.users) {
+      if (use.email.toLowerCase() === email.toLowerCase()) {
+        deleteFiles(filesPaths);
+        return res.status(400).json({ message: "This email is exist" });
+      }
+    }
     if (role !== "commercial" && !facility) {
       deleteFiles(filesPaths);
       return res.status(404).json({ message: "Facility not found" });
@@ -415,7 +430,7 @@ exports.addOneUser = async (req, res) => {
         });
     }
 
-    const { hashedPassword, plainPassword } = await generatePasswordHashed(
+    const { plainPassword } = await generatePasswordHashed(
       8,
       50
     );
@@ -454,7 +469,7 @@ exports.addOneUser = async (req, res) => {
     if (role === "student" && !cin) {
       return res.status(400).json({ message: "CIN est obligatoire" });
     }
-
+    const uniqueNumber = await generateUniqueNumber();
     // Create a new user
     const newUser = {
       ...req.body,
@@ -473,7 +488,7 @@ exports.addOneUser = async (req, res) => {
         files && files["files"] && files["files"].map((file) => file.filename),
       subjects: subjects,
       role,
-
+      uniqueNumber: uniqueNumber,
       codeResponsable: req.body.codeResponsableb ? "" : code,
       ...(role === "student"
         ? { responsableType: "B2C", parcour: parcour, cin: cin }
@@ -483,6 +498,29 @@ exports.addOneUser = async (req, res) => {
     };
 
     const savedUser = await User.create(newUser);
+
+    // Generate barcode for user ID after the user has been saved
+    let barcodeBase64;
+    try {
+      const barcodeBuffer = await bwipjs.toBuffer({
+        bcid: 'code128',
+        text: savedUser.uniqueNumber.toString(),
+        scale: 3,
+        height: 8,
+        includetext: false,
+        textxalign: 'center',
+      });
+      barcodeBase64 = `data:image/png;base64,${barcodeBuffer.toString('base64')}`;
+    } catch (error) {
+      console.error('Barcode generation error:', error);
+      deleteFiles(filesPaths);
+      return res.status(500).json({ message: "Error generating barcode" });
+    }
+
+    // Update user with barcode
+    savedUser.barcode = barcodeBase64;
+    await savedUser.save();
+
     // cache sync...
     cacheUpdate("ADD", [{ key: savedUser.email.toLowerCase() }]);
     await createChangePasswordLink(savedUser._id);
@@ -948,6 +986,9 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
 exports.createUsersFromExcel = async (req, res) => {
   try {
     const file = req.file;
+    const role = req.query.role;
+    const parcourId = req.query.parcourId;
+    const responsableType = req.query.responsableType;
 
     if (!file) {
       return res.status(400).json({ message: 'Le fichier est requis' });
@@ -978,6 +1019,9 @@ exports.createUsersFromExcel = async (req, res) => {
     } else {
       facilityId = userLogged.facility;
     }
+    const facility = await Facility.findById(facilityId).populate("users");
+    if (!facility) return res.status(404).json({ message: "Facility not found" })
+
 
     const licence = await Licence.findOne({ enterpriseId: req.user?.enterprise });
     if (licence && licence.remainingUser === 0) {
@@ -987,7 +1031,13 @@ exports.createUsersFromExcel = async (req, res) => {
     }
 
     for (const userData of usersData) {
-      let { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city } = userData;
+      let { firstName, lastName, email, cin, gender, phoneNumber } = userData;
+
+      for (const use of facility.users) {
+        if (use.email.toLowerCase() === email.toLowerCase()) {
+          return res.status(400).json({ message: `L'email ${email} existe déjà` });
+        }
+      }
 
       // Validate required fields
       if (!firstName || !lastName || !email || !cin || !gender || !phoneNumber) {
@@ -1014,13 +1064,6 @@ exports.createUsersFromExcel = async (req, res) => {
       if (String(phoneNumber).length < 8 || String(phoneNumber).length > 16) {
         return res.status(400).json({ message: 'Le numéro de téléphone doit contenir entre 8 et 16 caractères' });
       }
-
-      // Check if email already exists
-      const existingUser = await User.findOne({ email: email.toLowerCase() });
-      if (existingUser) {
-        return res.status(400).json({ message: `L'email ${email} existe déjà` });
-      }
-
       // Validate user data
       const isUserValid = userValidatorDefinedValues(
         undefined,
@@ -1036,7 +1079,7 @@ exports.createUsersFromExcel = async (req, res) => {
 
     for (const userData of usersData) {
       try {
-        let { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city } = userData;
+        let { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city, companyName, serialNumber } = userData;
 
         const { plainPassword } = await generatePasswordHashed(8, 50);
 
@@ -1056,8 +1099,8 @@ exports.createUsersFromExcel = async (req, res) => {
           plainPassword,
           subjects: subjects ? subjects.split(',').map(subject => subject.trim()) : [],
           birthday,
-          role: "student",
-          responsableType: "B2C",
+          role: role || "student",
+          responsableType: role === "student" ? "B2C" : responsableType,
           cin,
           phoneNumber,
           codeResponsable: "",
@@ -1065,10 +1108,14 @@ exports.createUsersFromExcel = async (req, res) => {
           zipCode,
           comment,
           country,
-          city
+          city,
+          parcour: parcourId && parcourId,
+          coporationName: companyName && companyName,
+          coporationSerialNumber: serialNumber && serialNumber
         };
 
         const savedUser = await User.create(newUser);
+
 
         // Update facility with the new user's ID if the role is not "commercial"
         if (savedUser.role !== "commercial") {
@@ -1084,20 +1131,56 @@ exports.createUsersFromExcel = async (req, res) => {
           licence.remainingUser -= 1;
           await licence.save();
         }
-
+        if (parcourId) {
+          await Parcours.findByIdAndUpdate({ _id: parcourId }, { $push: { users: savedUser._id } }, { new: true });
+        }
         cacheUpdate("ADD", [{ key: savedUser.email.toLowerCase() }]);
         await createChangePasswordLink(savedUser._id);
-        
+
         createdUsers.push(savedUser);
       } catch (error) {
         console.error('Error creating user:', error.message);
         return res.status(500).json({ message: 'Erreur interne du serveur' });
       }
     }
-
     res.status(200).json({ message: 'Utilisateurs créés avec succès', createdUsers });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Erreur interne du serveur' });
   }
 };
+
+exports.updateStudentsResponsable = async (req, res) => {
+  const students = req.body;
+  const updatedStudents = [];
+
+  for (const student of students) {
+    const { studentId, responsableId } = student;
+
+    if (responsableId === undefined || responsableId === "" || responsableId === null) {
+      continue;
+    }
+
+    try {
+      const user = await User.findById(studentId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const responsable = await User.findById(responsableId);
+      if (!responsable) {
+        return res.status(404).json({ message: "Responsable not found" });
+      }
+
+      user.responsable = responsableId;
+      await user.save();
+      await responsable.updateOne({ $push: { responsableFor: user._id } });
+
+      updatedStudents.push(user);
+    } catch (error) {
+      return res.status(500).json({ message: "Could not update responsable: " + error.message });
+    }
+  }
+
+  res.status(200).json({ message: "Responsable updated successfully", updatedStudents });
+}

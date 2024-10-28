@@ -12,13 +12,15 @@ exports.createProject = async (req, res) => {
         if (!scholarityConfigId) {
             return res.status(400).json({ message: 'scholarityConfigId is required' });
         }
-        
+        const nbCollaborateurs = collaborateursEmail?.length;
+
         // Create a new instance of Projet using the Projet model
         const projet = new Projet({
           nom,
           description,
           responsable,
           collaborateursEmail,
+          nbCollaborateurs,
           scholarityConfigId
 
         }
@@ -34,24 +36,26 @@ exports.createProject = async (req, res) => {
 
         if (!collaborateursEmail) {
             projet.collaborateursEmail = [];
-        } else if (typeof collaborateursEmail === "string") {
+          } else if (typeof collaborateursEmail === "string") {
             projet.collaborateursEmail = collaborateursEmail.split(",");
-        }
-
-        const savedProjet = await projet.save();
-
-        // Update the UniversityScholarityConfig to include the newly created project
-        const config = await UniversityScholarityConfig.findById(scholarityConfigId);
-        if (!config) {
+          }
+          
+          
+          // Update the UniversityScholarityConfig to include the newly created project
+          const config = await UniversityScholarityConfig.findById(scholarityConfigId);
+          if (!config) {
             return res.status(404).send({ message: "UniversityScholarityConfig not found" });
-        }
-
+          }
+          
+          const savedProjet = await projet.save();
         config.projet.push(savedProjet._id);
         await config.save();
 
         if (!savedProjet) {
             return res.status(400).send({ message: "Project not added" });
         }
+        
+
 
         res.status(200).send(savedProjet);
     } catch(err) {
@@ -77,11 +81,57 @@ exports.getTasksByProjectID = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+exports.getTasksByProjectPaginationID = async (req, res) => {
+  try {
+    const { projectID } = req.params;
+    const { page , limit  } = req.query; // Default values for page and limit
+
+    // Convert page and limit to integers
+    const pageNumber = parseInt(page, 10);
+    const limitNumber = parseInt(limit, 10);
+
+    // Find the project
+    const project = await Projet.findById(projectID);
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    // Calculate pagination parameters
+    const startIndex = (pageNumber - 1) * limitNumber;
+
+    // Fetch the total count of tasks
+    const totalTasksCount = await Projet.findById(projectID)
+      .populate('tachesId')
+      .then(project => project.tachesId.length);
+
+    // Fetch the paginated tasks
+    const paginatedTasks = await Projet.findById(projectID)
+      .populate({
+        path: "tachesId",
+        options: {
+          skip: startIndex,
+          limit: limitNumber,
+        },
+      });
+
+    // Extract the paginated tasks
+    const tasks = paginatedTasks.tachesId;
+
+    // Return the paginated tasks along with pagination metadata
+    res.status(200).json({
+      data: tasks,
+      totalPages: Math.ceil(totalTasksCount / limitNumber),
+      currentPage: pageNumber,
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
 
 exports.updateProject = async (req, res)=>{
     try{
       const newData = req.body;
-      console.log(newData);
 
         if(!mongoose.Types.ObjectId.isValid(req.params.id)){
             return res.status(400).send({
@@ -106,6 +156,8 @@ exports.updateProject = async (req, res)=>{
         if (typeof newData.tachesId === "string") {
           newData.tachesId = newData.tachesId.split(",");
         }
+
+        newData.nbCollaborateurs = newData.collaborateursEmail?.length
 
 
         // Update the task
@@ -148,30 +200,83 @@ exports.deleteProject = async (req, res)=>{
 }
 
 exports.getProjects = async (req, res) => {
+  try {
+    const { scholarityConfigId } = req.params;
+    const { email, role } = req.user; // Extracting user email from req.user
+
+    // Validate scholarityConfigId
+    if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
+      return res.status(400).send({ message: "Invalid scholarityConfigId" });
+    }
+
+
+    let projects;
+
+    // Check if the user is a company-admin
+    if (role === "company-admin") {
+      // Get all projects based on the scholarityConfigId
+      projects = await Projet.find({ scholarityConfigId: scholarityConfigId });
+    } else {
+      // Query to find projects that match the scholarityConfigId and the user's email
+      projects = await Projet.find({
+        scholarityConfigId: scholarityConfigId,
+        $or: [
+          { responsable: email },
+          { collaborateursEmail: { $in: [email] } } // Check if email is in the array
+        ]
+      });
+    }
+    
+
+    // Check if projects were found
+    if (!projects || projects.length === 0) {
+      return res.status(404).send({
+        message: "No projects found for this user in the specified facility",
+      });
+    }
+
+    // Return the found projects
+    res.status(200).send(projects);
+  } catch (err) {
+    res.status(500).send({
+      message: err.message
+    });
+  }
+};
+
+  exports.getProjectsPagination = async (req, res) => {
     try {
       const { scholarityConfigId } = req.params;
-  
+      const { page, limit } = req.pagination;
+
       if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
         return res.status(400).send({ message: "Invalid scholarityConfigId" });
       }
   
-      const projects = await Projet.find({ scholarityConfigId : scholarityConfigId});
-  
+      const projects = await Projet.find({ scholarityConfigId : scholarityConfigId})
+      .skip((page - 1) * limit)
+      .limit(limit);
       if (!projects) {
         return res.status(404).send({
           message: "Projects not found",
         });
       }
-      res.status(200).send(projects);
+      const totalProjects = await Projet.countDocuments({ scholarityConfigId : scholarityConfigId});
+
+      res.status(200).send({
+        data: projects,
+        totalPages: Math.ceil(totalProjects / limit),
+        currentPage: page,
+      });
     } catch(err) {
       res.status(500).send({
         message: err.message
       });
     }
   }
-  
 exports.getProject = async (req, res)=>{
   try{
+    const {user} = req.user ; 
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).send({
         message: "Id invalide",
@@ -187,7 +292,7 @@ exports.getProject = async (req, res)=>{
     res.status(200).send(project);
   }catch(err){
     res.status(500).send({
-        message: err.message
+      message: err.message
     })
   }
 }

@@ -4,23 +4,6 @@ const {
   changeStatusUser,
   updateUser,
   updateUserPassword,
-  acceptInvitation,
-  addCommentToUser,
-  addLike,
-  addPost,
-  addPostInFacility,
-  deleteComment,
-  deleteLike,
-  deletePostInUser,
-  getAllInvitationbyReceiver,
-  getAllIvitation,
-  getInvitationBySender,
-  getInvitationsByReceiver,
-  getUserFriends,
-  rejectInvitation,
-  removeFriend,
-  sendInvitation,
-  storeFCMToken,
   addOneUser,
   addResponsable,
   addStudentInSpeceficResponsable,
@@ -41,12 +24,22 @@ const {
   getStudentsWithResponsableAndWithout,
   removeResponsableFromUser,
   updateStudentResponsable,
-  revokeUser
+  revokeUser,
+  updateStudentsResponsable
 } = require("../controllers/user")
 
 const { upload } = require("../../middlewares/multer.js")
 const { uploadMemory } = require("../../middlewares/multer-memory.js")
 const { createUsersFromExcel } = require("../controllers/user/addUser.js")
+const { checkInstructorAssociation, checkStudentAssociation } = require("../controllers/user/deleteUser.js")
+
+
+
+const { getAllUsersByRolePagination, getResponsableByTypePagination, getStudentsWithResponsableAndWithoutPagination, getUsersByRolePagination, getRoleByUser } = require("../controllers/user/getAllUsers.js")
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
+const { updateFcmTokenOfUser } = require("../controllers/user/updateFcmToken.js")
+
+const controller = require("../controllers/user/userController")
 
 //----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
 rm.post(
@@ -90,11 +83,14 @@ rm.get("/get-user/:id", getOneUser)
 rm.get("/get-user-by-role/:facilityId", getUserByRole)// changed
 //----------------------------------------------------------------------------------------------------------
 rm.get("/get-all-users-by-role/:facilityId", getAllUsersByRole)// changed
+
+rm.get("/users-by-role-pagination/:facilityId", paginationMiddleware, getAllUsersByRolePagination);
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
 rm.get("/get-user-by-role/enAttente/:facilityId", getUserByRoleStatus)//changed
 
 //----------------------------------------------------------------------------------------------------------------------------------GET /api/get-responsable-by-type/:enterpriseId
 rm.get("/get-responsable-by-type/:facilityId", getResponsableByType)//changed
+rm.get("/get-responsable-by-type-pagination/:facilityId", paginationMiddleware, getResponsableByTypePagination);
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
 rm.get("/facility/:facilityId/users", getUsers)// changed
@@ -123,41 +119,33 @@ rm.delete("/facilities/:facilityId/users/:userId", deleteUser) //changed
 
 rm.delete("/user/:userId", deletCommercial)
 
-//------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-ROUTES
-rm.post("/send-invitaion", sendInvitation)
-rm.post("/accept-invitation", acceptInvitation)
-rm.post("/reject-invitation", rejectInvitation)
-rm.get("/invitation/sender/:id", getAllIvitation) // id the sender && to show your all the invitation you send it
-rm.get("/invitation/receiver/:id", getInvitationsByReceiver)
-rm.post("/friends/remove", removeFriend)
-//------------------------------------------------------------------------------------------------------------------------------------SOCIAL-MEDIA-ROUTES
-
-rm.post("/fcm/store-token", storeFCMToken)
-//--------------------------------------------Social media routes
-rm.patch("/add-post/:userId", addPost)
-rm.patch("/delete-post/:postId", deletePostInUser)
-rm.patch("/add-like/:userId", addLike)
-rm.patch("/delete-like/:postId", deleteLike)
-rm.patch("/add-comment/:userId", addCommentToUser)
-rm.patch("/delete-comment/:commentId", deleteComment)
-rm.patch("/add-post-facility/:facilityId", addPostInFacility)
-// Assuming you are using Express.js
-rm.get("/sender-invitations/:senderId", getInvitationBySender)
-rm.get("/receiver-invitations/:receiverId", getAllInvitationbyReceiver)
-rm.get("/get-friends/:userId", getUserFriends)
-
 rm.get("/get-user-commercial", getUsersByRole)
+rm.get("/get-user-commercial-pagination", paginationMiddleware, getUsersByRolePagination)
 // ----------------------------------------------------------------------------------------------------Student routes
 rm.get("/get-students-by-responsable-id/:responsableId", getStudentsByResponsableId)
 rm.patch("/change-student-responsable/:student", updateStudentResponsable)
 rm.patch("/remove-responsable-from-student/:student", removeResponsableFromUser)
 rm.get("/get-all-students-with-and-without-responsable/:facilityId", getStudentsWithResponsableAndWithout)
+rm.get("/students-with-responsable-without/:facilityId", paginationMiddleware, getStudentsWithResponsableAndWithoutPagination);
+
 rm.post(
   "/create-users-from-excel",
   uploadMemory.single("file"),
   createUsersFromExcel,
 )
+rm.get("/facilities/:facilityId/users/:userId/check-instructor", checkInstructorAssociation)
+rm.get("/facilities/:facilityId/users/:userId/check-student", checkStudentAssociation)
 
 rm.patch("/revoke-user", revokeUser);
+
+// FCM UPDATES FOR NOTIFICATION 
+rm.patch("/update-fcm-token/:userId", updateFcmTokenOfUser)
+rm.patch("/update-student-responsable", updateStudentsResponsable)
+
+rm.post("/swap-account", controller.swapAccount)
+rm.get("/users/by-id", controller.getById)
+
+rm.patch("/update-student-responsable", updateStudentsResponsable);
+rm.get("/getRoleByUser/id",getRoleByUser)
 
 module.exports = rm

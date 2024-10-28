@@ -1,0 +1,7 @@
+exports.MONDAY = "Monday"
+exports.TUESDAY = "Tuesday"
+exports.WEDNESDAY = "Wednesday"
+exports.THURSDAY = "Thursday"
+exports.FRIDAY = "Friday"
+exports.SATURDAY = "Saturday"
+exports.SUNDAY = "Sunday"

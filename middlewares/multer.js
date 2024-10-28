@@ -2,7 +2,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require('fs');
 
-const uploadFolder = path.join(process.env.UPLOADS_FOLDER, "user-documents");
+const uploadFolder = path.join(process.env.UPLOADS_FOLDER);
 
 // Ensure destination folder exists, if not create it
 if (!fs.existsSync(uploadFolder)) {

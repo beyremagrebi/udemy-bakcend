@@ -2,6 +2,7 @@ const NodeCache = require("node-cache");
 const Enterprise = require("../models/Enterprise");
 const User = require("../models/User");
 const Subject = require("../../faculty/models/Subject");
+const Facility = require("../models/Facility");
 
 const cache = new NodeCache();
 const reCacheAfter = (Number(process.env.RECACHING_PERIOD) || (60 * 4)) * 1000 * 60; // default 4 hour (60m * 4)
@@ -67,17 +68,16 @@ const init = async () => {
 };
 
 // keep trying until we retrive all the cache values
-if (process.env.PROFILE !== 'DEV') while(!init());
+while (!init());
 
 /**
  *
  * @param {*} req
  * @param {*} res
- * @param {*} next
  * this controller has a list of predefined types of validation
  * the validation process depend of the way we want our data be organized...
  */
-const inputValidation = async (req, res, next) => {
+const inputValidation = async (req, res) => {
   const { type, payload } = req.body;
 
   // guard
@@ -99,7 +99,6 @@ const inputValidation = async (req, res, next) => {
           });
       }
       return res.status(200).json({ message: "validation success" });
-      break;
     }
 
     case "USER_VALIDATION": {
@@ -111,8 +110,74 @@ const inputValidation = async (req, res, next) => {
         });
       }
       return res.status(200).json({ message: "validation success" });
-      break;
     }
+    case "USER_VALIDATION_WITH_FACILITY": {
+      const { email, facilityId } = payload;
+      try {
+        const otherUsers = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
+        if (otherUsers.length > 0) {
+          for (const us of otherUsers) {
+            if (["super-admin", "commercial", "company-admin"].includes(us.role)) {
+              return res.status(400).json({ message: "You don't allowed to use this email" });
+            }
+          }
+        }
+        const facility = await Facility.findById(facilityId).populate("users");
+        if (!facility) return res.status(404).json({ message: "Facility not found" });
+        for (const use of facility.users) {
+          if (use.email.toLowerCase() === email.toLowerCase()) {
+            return res.status(400).json({ message: "This email is already in use" });
+          }
+        }
+        return res.status(200).json({ message: "validation success" });
+      } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+          message: "An error occurred while validating the user",
+        });
+      }
+    }
+
+    case "FACILITY_VALIDATION": {
+      try {
+        const { email, serialNumber } = payload;
+
+        // Ensure both email and serialNumber are provided
+        if (!email || !serialNumber) {
+          return res.status(400).json({
+            message: "Email and Serial Number are required for validation",
+          });
+        }
+
+        // Combine both queries into one to reduce database calls
+        const existingFacility = await Facility.findOne({
+          $or: [{ email }, { serialNumber }],
+        });
+
+        // Check if facility with email or serialNumber already exists
+        if (existingFacility) {
+          if (existingFacility.email === email) {
+            return res.status(400).json({
+              message: "This email is already in use",
+            });
+          }
+          if (existingFacility.serialNumber === serialNumber) {
+            return res.status(400).json({
+              message: "This serial number is already in use",
+            });
+          }
+        }
+
+        // If no existing facility, return success
+        return res.status(200).json({ message: "Validation successful" });
+      } catch (error) {
+        console.error("Error validating facility:", error);
+        return res.status(500).json({
+          message: "An error occurred while validating the facility",
+        });
+      }
+    }
+
 
     case "SUBJECT_CODE_VALIDATION": {
       const { code, scholarityConfigId } = payload;
@@ -123,14 +188,12 @@ const inputValidation = async (req, res, next) => {
         });
       }
       return res.status(200).json({ message: "validation success" });
-      break;
     }
 
     default: {
       return res
         .status(400)
         .json({ message: `undefined validation type: ${type}` });
-      break;
     }
   }
 };
@@ -180,7 +243,6 @@ const cacheUpdate = async (type, payloads) => {
 
     default: {
       throw new Error(`undefined operation type: ${type}`);
-      break;
     }
   }
   const endLine = "-".repeat(20) + "cache-new-state" + "-".repeat(20);

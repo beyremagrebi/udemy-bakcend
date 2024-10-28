@@ -12,7 +12,7 @@ const Chat = require("../models/Chat");
  * @returns {Object} - Express response object
  * @throws {Error}  Handles any error occurred during execution.
  */
-exports.getAllMessages = async (req, res, next) => {
+exports.getAllMessages = async (req, res) => {
   try {
     //get the last message
     const lastMessage = await Message.findOne({
@@ -37,35 +37,35 @@ exports.getAllMessages = async (req, res, next) => {
       return res.status(200).json([]);
     }
 
-    var messages = [];
-    for (let i = 0; i < message.length; i++) {
-      const msg = message[i];
+    // var messages = [];
+    // for (let i = 0; i < message.length; i++) {
+    //   const msg = message[i];
 
-      // Convert the createdAt field to a timestamp
-      const timestamp = new Date(msg.createdAt).getTime();
-      msg.createdAt = timestamp;
+    //   // Convert the createdAt field to a timestamp
+    //   const timestamp = new Date(msg.createdAt).getTime();
+    //   msg.createdAt = timestamp;
 
-      // Create an id field and assign the value of _id in the author object
-      const author = {
-        id: msg.author._id,
-        firstName: msg.author.firstName,
-        lastName: msg.author.lastName,
-        imageUrl: msg.author.imageUrl,
-      };
+    //   // Create an id field and assign the value of _id in the author object
+    //   const author = {
+    //     id: msg.author._id,
+    //     firstName: msg.author.firstName,
+    //     lastName: msg.author.lastName,
+    //     imageUrl: msg.author.imageUrl,
+    //   };
 
-      const newMessage = {
-        author: author,
-        text: msg.text,
-        createdAt: timestamp, //timestamp,
-        id: msg._id,
-        roomId: msg.roomId._id,
-        type: msg.type,
-        chat: msg.roomId,
-      };
-      messages.push(newMessage);
-    }
+    //   const newMessage = {
+    //     author: author,
+    //     text: msg.text,
+    //     createdAt: timestamp, //timestamp,
+    //     id: msg._id,
+    //     roomId: msg.roomId._id,
+    //     type: msg.type,
+    //     chat: msg.roomId,
+    //   };
+    //   messages.push(newMessage);
+    // }
     // Send the messages as a JSON response
-    res.status(200).json(messages.reverse());
+    res.status(200).json(message.reverse());
   } catch (error) {
     // If an error occurs, pass it to the next middleware function
     console.log(error);
@@ -85,7 +85,7 @@ exports.getAllMessages = async (req, res, next) => {
  * @throws {Error} - If there's an error while creating the message.
  * @returns {object} - The created message object.
  */
-exports.sendMessage = async (req, res, next) => {
+exports.sendMessage = async (req, res) => {
   const { content, chatId } = req.body;
   // Check if content and chatId are valid.
   if (!content || !chatId) {

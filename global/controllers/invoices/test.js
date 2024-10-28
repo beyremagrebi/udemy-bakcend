@@ -35,6 +35,7 @@ const createFacture = async (req, res) => {
     const noneTvaTxt = invoicesConfig.general[language == 'FR' ? 'noneTvaFRText' : 'noneTvaENText']; // source: database -> InvoicesConfig -> general -> (noneTvaENText || noneTvaFRText)
     console.log(image.path ," : imagePath");
     console.log(image.name ," : imageName");
+
     const theme = { ...invoicesConfig.theme }; // source: database -> InvoicesConfig -> theme
     const allowedTVAs = invoicesConfig.tva.map(({value}) => value); // source: database -> InvoicesConfig -> tva
     transmitter.matriculeFiscal = enterprise.serialNumber ;
@@ -43,6 +44,7 @@ const createFacture = async (req, res) => {
     console.log(recipient," : recipient");
     const facture = new Facture({
       numeration,
+      status,
       purshes,
       theme,
       currency,

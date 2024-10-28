@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const Licence = require('../../models/Licence');
 
-const updateLicence = async (req, res, next) => {
+const updateLicence = async (req, res) => {
   try {
 
     if (req.user.role !== 'super-admin' && req.user.role !== 'commercial') {

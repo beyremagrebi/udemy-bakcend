@@ -2,7 +2,7 @@ const path = require('path');
 const mongoose = require('mongoose');
 const DevisModel = require('../../models/Devis');
 
-const getDevisById = async (req, res, next) => {
+const getDevisById = async (req, res) => {
   try {
     const id = req.params.id;
     const resType = req.query.resType === 'pdf' ? 'pdf' : 'json';
@@ -11,7 +11,7 @@ const getDevisById = async (req, res, next) => {
       return res.status(400).json({ message: "invalid devis id" });
     }
 
-    const devis = await DevisModel.findById(id);
+    const devis = await DevisModel.findById(id).populate("facilityId");
 
     if (!devis) {
       return res.status(400).json({ message: `Il n'y a pas de devis avec l'identifiant donné: ${id}`});
@@ -20,7 +20,7 @@ const getDevisById = async (req, res, next) => {
     if (resType === 'json') {
       return res.status(200).json(devis);
     } else {
-      const quotionPdf = path.join(process.env.UPLOADS_FOLDER, `enterprise-${devis.enterpriseId}`, 'invoices', `${devis.numeration}.pdf`);
+      const quotionPdf = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ? "000000000000000000000000" :devis.enterpriseId}`, 'invoices', `${devis.numeration}.pdf`);
       return res.status(200).sendFile(quotionPdf);
     }
   } catch (error) {
@@ -29,16 +29,102 @@ const getDevisById = async (req, res, next) => {
   }
 };
 
-
-const getDevisByEnterpriseId = async (req, res, next) => {
+const getDevisByEnterpriseId = async (req, res) => {
   try {
-    const id = req.params.id;
+    const { id } = req.params;
+    const { etat } = req.query; // status from query params
+    const { page = 1, limit = 10 } = req.query; // default page and limit if not provided
 
+    // Validate the enterprise ID
     if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({ message: "invalid enterprise id" });
+      return res.status(400).json({ message: "Invalid enterprise id" });
     }
 
-    const devis = await DevisModel.find({ enterpriseId: id });
+    // Initialize query object with enterprise filter
+    let query = { enterpriseId: id };
+
+    // Add filtering by status if it's not 'tous'
+    if (etat === 'Signés') {
+      query['etat'] = 'Signé'; // Field name for signed status
+    } else if (etat === 'Refusés') {
+      query['etat'] = 'Refusé'; // Field name for refused status
+    } else if (etat === 'Neutre') {
+      query['etat'] = 'Neutre'; // Field name for Neutre status
+    }
+
+    // Pagination logic
+    const devis = await DevisModel.find(query)
+      .skip((page - 1) * limit)
+      .limit(parseInt(limit));
+
+    // Total count for pagination
+    const totalDevis = await DevisModel.countDocuments(query);
+
+    return res.status(200).json({
+      data: devis,
+      totalPages: Math.ceil(totalDevis / limit),
+      currentPage: parseInt(page),
+      totalDevis
+    });
+
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
+
+const getDevisByFacilityId = async (req, res) => {
+  try {
+    const { facility } = req.params;
+    const { etat } = req.query; // status from query params
+    const { page , limit } = req.query; // default page and limit if not provided
+
+    // Validate the facility ID
+    if (!mongoose.isValidObjectId(facility)) {
+      return res.status(400).json({ message: "Invalid FACILITY id" });
+    }
+
+    // Initialize query object with facility filter
+    let query = { facilityId: facility };
+
+    // Add filtering by status if it's not 'tous'
+    if (etat === 'Signés') {
+      query['etat'] = 'Signé'; // Field name for signed status
+    } else if (etat === 'Refusés') {
+      query['etat'] = 'Refusé'; // Field name for refused status
+    } else if (etat === 'Neutre') {
+      query['etat'] = 'Neutre'; // Fetch both signed and refused
+    }
+
+    // Pagination logic
+    const devis = await DevisModel.find(query)
+      .skip((page - 1) * limit)
+      .limit(parseInt(limit));
+
+    // Total count for pagination
+    const totalDevis = await DevisModel.countDocuments(query);
+
+    return res.status(200).json({
+      data: devis,
+      totalPages: Math.ceil(totalDevis / limit),
+      currentPage: parseInt(page),
+      totalDevis
+    });
+
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
+
+
+const getDevisByRecipientEmail = async (req, res) => {
+  try {
+    const email = req.query.email;
+
+    const devis = await DevisModel.find({ "recipient.email": email });
 
     return res.status(200).json(devis);
 
@@ -48,4 +134,4 @@ const getDevisByEnterpriseId = async (req, res, next) => {
   }
 };
 
-module.exports = { getDevisById, getDevisByEnterpriseId };
+module.exports = { getDevisById, getDevisByEnterpriseId, getDevisByRecipientEmail,getDevisByFacilityId};

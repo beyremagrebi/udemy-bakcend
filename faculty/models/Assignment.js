@@ -1,11 +1,11 @@
-const mongoose = require("mongoose");
+const mongoose = require("mongoose")
 
 const schema = new mongoose.Schema({
-    name: { type: String },
-    description: { type: String },
-    dueDate: { type: Date },
-    assignedUser: { type: mongoose.Types.ObjectId, ref: "User" },
-})
+  name: { type: String, required: true },
+  description: { type: String, required: true },
+  dueDate: { type: Date, required: true },
+  assignedUsers: [{ type: mongoose.Types.ObjectId, ref: "User", required: true }],
+  filename: { type: String, required: true },
+}, { timestamps: true })
 
-const Assignment = mongoose.model("Assignment", schema, "assignments", { strict: false });
-module.exports = Assignment;
+module.exports = mongoose.model("Assignment", schema, "assignments", { strict: false })
