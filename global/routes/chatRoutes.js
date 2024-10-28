@@ -8,6 +8,7 @@ const {
   removeUserFromGroup,
   renameGroupe,
   createDefaultGroupChat,
+  getChatById
 } = require("../controllers/chatController")
 
 
@@ -25,5 +26,8 @@ rm.put("/add-user/:adminId", addToGroup)
 rm.put("/remove-user/:adminId", removeUserFromGroup)
 
 rm.post("/create-default-group/:classId", createDefaultGroupChat)
+
+
+rm.get("/get-chats/:roomId", getChatById)
 
 module.exports = rm

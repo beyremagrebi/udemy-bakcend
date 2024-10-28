@@ -323,3 +323,26 @@ exports.addToGroup = async (req, res) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
+
+
+exports.getChatById = async (req, res) => {
+  try {
+    let chatRoom = await Chat.findById(req.params.roomId)
+      .populate({
+        path: 'users',
+        select: 'firstName lastName imageUrl'
+      })
+      .populate("groupAdmin", "-password")
+      .populate("latestMessage") 
+
+    if (!chatRoom) {
+      return res.status(404).send("Chat room not found");
+    }
+
+    res.status(200).send(chatRoom);
+  } catch (error) {
+    console.error("Error fetching chat room:", error);
+    res.status(500).send("Internal server error");
+  }
+};
+
