@@ -11,9 +11,9 @@ const pointageSchema = new Schema(
     arrivalTime: {
       type: String,
     },
-    // pauseTime: {
-    //   type: String,
-    // },
+    compteurEnSecondes: {
+       type: String,
+    },
     pauseTime: [
       {
         _id: false,
