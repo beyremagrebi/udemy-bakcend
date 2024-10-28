@@ -1,12 +1,13 @@
+const TimetableHelper = require("./TimetableHelper")
+
 // Automatic timetable generation algorithm class
 class TimetableGenerator {
 
   // INPUTS
   timetables
   rooms
-  pauseList
+  timetableConfig
   workingDays
-  sessionDurationInMin
   timePlanning
 
   // ATTRIBUTES
@@ -27,9 +28,8 @@ class TimetableGenerator {
   constructor(timetables, rooms, timetableConfig) {
     this.timetables = timetables
     this.rooms = rooms
-    this.pauseList = timetableConfig.pauseList
+    this.timetableConfig = timetableConfig
     this.workingDays = timetableConfig.workingDays
-    this.sessionDurationInMin = timetableConfig.sessionDurationInMin
     this.timePlanning = {
       morning: timetableConfig.morning,
       afternoon: timetableConfig.afternoon,
@@ -83,7 +83,7 @@ class TimetableGenerator {
 
     // Day loop (Generally 5 days per week)
     for (let workingDay of this.workingDays) {
-      const dayTimeSlotList = this.calculateDayTimeSlots(workingDay)
+      const dayTimeSlotList = TimetableHelper.calculateDayTimeSlots(workingDay, this.timetableConfig)
 
       if (this.consoleDebug) console.log("- Day " + workingDay?.day + " -- Available time slots : " + dayTimeSlotList.length)
 
@@ -401,64 +401,9 @@ class TimetableGenerator {
     }
   }
 
-  calculateDayTimeSlots(workingDay) {
-    let times = []
-
-    if (!workingDay.morning && !workingDay.afternoon) {
-      return times // If both morning and afternoon are undefined/null, return times
-    }
-
-    const workingStartTime = workingDay.morning ? this.timePlanning.morning?.startTime : this.timePlanning.afternoon?.startTime
-    const workingEndTime = workingDay.afternoon ? this.timePlanning.afternoon?.endTime : this.timePlanning.morning?.endTime
-
-    // Ensure valid times are parsed
-    let startTime = this.parseTime(workingStartTime)
-    const endTime = this.parseTime(workingEndTime)
-
-    while (startTime + this.sessionDurationInMin <= endTime) {
-      let sessionEndTime = startTime + this.sessionDurationInMin
-
-      // Check if the session overlaps with any pause
-      if (this.isDuringPause(startTime, sessionEndTime)) {
-        // Find the next possible start time after the pause
-        for (const pause of this.pauseList) {
-          const pauseStart = this.parseTime(pause.start)
-          const pauseEnd = this.parseTime(pause.end)
-          if (startTime < pauseEnd && sessionEndTime > pauseStart) {
-            startTime = pauseEnd
-            sessionEndTime = startTime + this.sessionDurationInMin
-            break
-          }
-        }
-      } else {
-        times.push({
-          start: this.formatTime(startTime),
-          end: this.formatTime(sessionEndTime),
-        })
-        startTime = sessionEndTime
-      }
-    }
-
-    return times
-  }
-
   parseTime(timeStr) {
     const [hours, minutes] = timeStr.split(":").map(Number)
     return hours * 60 + minutes
-  }
-
-  formatTime(inputMinutes) {
-    const hours = Math.floor(inputMinutes / 60)
-    const minutes = inputMinutes % 60
-    return `${hours}:${minutes < 10 ? "0" : ""}${minutes}`
-  }
-
-  isDuringPause(startTime, endTime) {
-    return this.pauseList.some(pause => {
-      const pauseStart = this.parseTime(pause.start)
-      const pauseEnd = this.parseTime(pause.end)
-      return (startTime < pauseEnd && endTime > pauseStart)
-    })
   }
 
   getRandomRoom(remainingRooms) {

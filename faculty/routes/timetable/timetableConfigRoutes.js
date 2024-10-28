@@ -5,6 +5,7 @@ const controller = require("../../controllers/timetable/timetableConfigControlle
 
 rm.get("/", controller.getAll)
 rm.get("/by-id", controller.getById)
+rm.get("/get-time-range/:id", controller.timeRange)
 rm.post("/", controller.create)
 rm.patch("/", controller.update)
 rm.delete("/", controller.delete)

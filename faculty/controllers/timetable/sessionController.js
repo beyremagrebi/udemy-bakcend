@@ -1,15 +1,17 @@
 const Session = require("../../models/timetable/Session")
 const TimetableHelper = require("../../helpers/TimetableHelper")
 const Timetable = require("../../models/timetable/Timetable")
+const TimetableConfig = require("../../models/timetable/TimetableConfig")
+const DayEnum = require("../../../enums/DayEnum")
 
 exports.getAll = function(req, res) {
   Session.find({})
     .then(function(session) {
       res.json(session)
     })
-    .catch(function(err) {
-      console.log(err)
-      return res.status(400).send(err)
+    .catch(function(error) {
+      console.log(error)
+      return res.status(400).json(error)
     })
 }
 
@@ -24,9 +26,9 @@ exports.getById = function(req, res) {
     .then(function(session) {
       res.json(session)
     })
-    .catch(function(err) {
-      console.log(err)
-      return res.status(400).send(err)
+    .catch(function(error) {
+      console.log(error)
+      return res.status(400).json(error)
     })
 }
 
@@ -52,14 +54,14 @@ exports.getByTimetable = async function(req, res) {
       .then(function(session) {
         res.json(session)
       })
-      .catch(function(err) {
-        console.log(err)
-        return res.status(400).send(err)
+      .catch(function(error) {
+        console.log(error)
+        return res.status(400).json(error)
       })
   } else if (resultTimetable.length > 1) {
-    return res.status(400).send("Multiple timetables were found")
+    return res.status(400).json({ message: "Multiple timetables were found" })
   } else {
-    return res.status(400).send("Timetable not found")
+    return res.status(400).json({ message: "Timetable not found" })
   }
 }
 
@@ -80,14 +82,38 @@ exports.getByInstructor = async function(req, res) {
     if (filteredSessions.length > 0) {
       res.json(filteredSessions)
     } else {
-      res.status(400).send("No valid sessions found for this instructor")
+      res.status(400).json({ message: "No valid sessions found for this instructor" })
     }
-  } catch (err) {
-    console.log(err)
-    return res.status(400).send(err)
+  } catch (error) {
+    console.log(error)
+    return res.status(400).json(error)
   }
 }
 
+exports.getByCurrentUser = async function(req, res) {
+  try {
+    const user = req.user
+
+    const timetable = await Timetable.findOne({ class: user.classe, validUntil: { $gte: new Date() } })
+
+    console.log(timetable)
+
+    // Find sessions by instructor
+    const sessions = await Session.find({ timetable }).populate("subject subjectType instructor class room timetable")
+      .populate({
+        path: "subjectType",
+        populate: { path: "subject" },
+      })
+
+    // Filter sessions where timetable has validUntil date in the future
+    const filteredSessions = sessions.filter(session => session.timetable.validUntil >= new Date())
+
+    res.json({ data: filteredSessions })
+  } catch (error) {
+    console.log(error)
+    return res.status(400).json(error)
+  }
+}
 
 exports.createOrUpdate = async function async(req, res) {
   let session = req.params.id ?
@@ -109,9 +135,9 @@ exports.createOrUpdate = async function async(req, res) {
         ),
       })
     })
-    .catch(function(err) {
-      console.log(err)
-      return res.status(400).send(err)
+    .catch(function(error) {
+      console.log(error)
+      return res.status(400).json(error)
     })
 }
 
@@ -120,9 +146,9 @@ exports.delete = function(req, res) {
     .then(function(session) {
       res.json(session)
     })
-    .catch(function(err) {
-      console.log(err)
-      return res.status(400).send(err)
+    .catch(function(error) {
+      console.log(error)
+      return res.status(400).json(error)
     })
 }
 
@@ -131,8 +157,8 @@ exports.deleteAll = function(req, res) {
     .then(function(session) {
       res.json(session)
     })
-    .catch(function(err) {
-      console.log(err)
-      return res.status(400).send(err)
+    .catch(function(error) {
+      console.log(error)
+      return res.status(400).json(error)
     })
 }
