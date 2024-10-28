@@ -1,6 +1,7 @@
 const BaseController = require("../../../utils/baseController")
 const TimetableConfig = require("../../models/timetable/TimetableConfig")
 const TimetableHelper = require("../../helpers/TimetableHelper")
+const { ErrorResponse, SuccessResponse } = require("../../../utils/response")
 
 class TimetableConfigController extends BaseController {
   constructor() {
@@ -21,13 +22,40 @@ class TimetableConfigController extends BaseController {
     )
   }
 
+  getByFacility = async (req, res) => {
+    const query = this.Model.find({ facilityId: req.params.facilityId })
+
+    if (this.options.populate !== "") query.populate(this.options.populate)
+
+    return res.json(new SuccessResponse(await query.exec()))
+  }
+
+  create = async (req, res) => {
+    let body = req.body
+
+    if (!req.body?.facilityId) {
+      return res.status(400).json(new ErrorResponse("Facility is required"))
+    }
+
+    if (this.options.preSave) {
+      const error = await this.options.preSave(body)
+      if (error) return res.status(400).json(new ErrorResponse(error))
+    }
+
+    const model = await new this.Model(req.body).save()
+
+    if (this.options.postSave) await this.options.postSave(model)
+
+    return res.json(new SuccessResponse(model))
+  }
+
   timeRange = async (req, res) => {
     try {
       const today = new Date().getDay() - 1
-      console.log
+
       const { id } = req.params
 
-      const timetableConfig = await TimetableConfig.findOne({ facilityId: id });
+      const timetableConfig = await TimetableConfig.findOne({ facilityId: id })
 
       const timeslots = TimetableHelper.calculateDayTimeSlots(timetableConfig.workingDays[today], timetableConfig)
 
