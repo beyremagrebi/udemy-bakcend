@@ -17,7 +17,6 @@ class BaseController {
     const query = this.Model.find().sort({ createdAt: -1 })
 
     if (this.options.populate !== "") query.populate(this.options.populate)
-
     return res.json(new SuccessResponse(await query.exec()))
   }
 
