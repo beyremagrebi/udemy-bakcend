@@ -1,6 +1,8 @@
 const Chat = require("../models/Chat");
 const User = require("../models/User");
 const ClassFaculty = require("../../faculty/models/Classe")
+const ClassTc = require("../../training-center/models/Classe")
+const Facilty = require('../models/Facility')
 
 // -------------------------------------------------------------------------------------------------------------------------------------- POST /api/create-chat
 /**
@@ -136,40 +138,6 @@ exports.createGroupChat = async (req, res) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
-
-
-
-exports.createDefaultGroupChat = async (req, res) => {
-  const { classId } = req.params;
-
-  try {
-    const classe = await ClassFaculty.findById(classId);
-    if (!classe) {
-      return res.status(404).json({ error: "Class not found" });
-    }
-
-    const existingChat = await Chat.findOne({ chatName: classe.name });
-    if (existingChat) {
-      return res.status(200).send(existingChat );
-    }
-
-    const newChat = new Chat({
-      chatName: classe.name,
-      isGroupChat: true,
-      users: classe.students,
-      groupAdmin: classe.teachings,
-    });
-    const savedChat = await newChat.save();
-    res.status(201).json(savedChat);
-
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Internal server error", error: error.message });
-  }
-};
-
-
 
 // -------------------------------------------------------------------------------------------------------------------------------------- PUT /api/rename-group/:adminId
 /**
@@ -343,6 +311,56 @@ exports.getChatById = async (req, res) => {
   } catch (error) {
     console.error("Error fetching chat room:", error);
     res.status(500).send("Internal server error");
+  }
+};
+
+
+exports.createDefaultGroupChat = async (req, res) => {
+  const { classId , facilityId } = req.params;
+
+  try {
+
+    const facility = await Facilty.findById(facilityId);
+    let classe;
+    if(!facility){
+      return res.status(404).json({ error: "user without Facility" });
+    }
+    else{
+      
+      if(facility.type == 'faculty'){
+         classe = await ClassFaculty.findById(classId);
+        if (!classe) {
+          return res.status(404).json({ error: "Class not found" });
+        }
+      }
+      if(facility.type =='centreDeFormation'){
+         classe = await ClassTc.findById(classId);
+        if (!classe) {
+          return res.status(404).json({ error: "Class not found" });
+        }
+      }
+
+    }
+
+
+    const existingChat = await Chat.findOne({ chatName: classe.name });
+    if (existingChat) {
+      return res.status(200).send(existingChat);
+    }
+
+    const newChat = new Chat({
+      chatName: classe.name,
+      isGroupChat: true,
+      users: classe.students,
+      groupAdmin: classe.teachings,
+    });
+    const savedChat = await newChat.save();
+    res.status(201).json(savedChat);
+
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
