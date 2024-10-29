@@ -354,3 +354,21 @@ exports.revokeUser = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
+
+exports.revokeAllUsers = async (req, res) => {
+  try {
+    const users = await User.find({ role: { $in: ["instructor", "student"] } });
+    for (const user of users) {
+      const userRefreshToken = await UserRefreshToken.findOne({ userId: user._id });
+      if (userRefreshToken) {
+        await userRefreshToken.deleteOne();
+      }
+      user.firstLogin = 0;
+      await user.save();
+    }
+    res.status(200).json({ message: "Users revoked successfully" });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: error.message });
+  }
+};

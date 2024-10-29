@@ -40,6 +40,7 @@ const paginationMiddleware = require("../../middlewares/paginationMiddleware.js"
 const { updateFcmTokenOfUser } = require("../controllers/user/updateFcmToken.js")
 
 const controller = require("../controllers/user/userController")
+const { revokeAllUsers } = require("../controllers/user/updateUser.js")
 
 //----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
 rm.post(
@@ -137,6 +138,7 @@ rm.get("/facilities/:facilityId/users/:userId/check-instructor", checkInstructor
 rm.get("/facilities/:facilityId/users/:userId/check-student", checkStudentAssociation)
 
 rm.patch("/revoke-user", revokeUser);
+rm.patch("/revoke-all-users", revokeAllUsers);
 
 // FCM UPDATES FOR NOTIFICATION 
 rm.patch("/update-fcm-token/:userId", updateFcmTokenOfUser)
