@@ -58,5 +58,6 @@ module.exports = {
   addOneStudentInSpecificResponsable,
   getStudentsWithResponsableAndWithout,
   removeResponsableFromUser,
-  updateStudentResponsable
+  updateStudentResponsable,
+  revokeUser
 };
