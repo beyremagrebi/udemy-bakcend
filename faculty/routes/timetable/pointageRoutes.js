@@ -5,6 +5,7 @@ const { play, stop, pause,
     updatePointageValidation, 
     getAllPointages,
     getPointagesByUserId,
+    getLastPointagesByUserId,
 } = require("../../controllers/timetable/pointageController")
 
 rm.post("/play",play)
@@ -16,6 +17,7 @@ rm.put("/update-pointage-validation/:id",updatePointageValidation)
 // rm.put("/update-pointage-time/:id", updatePointageTime)
 rm.get("/get-all-pointage",getAllPointages)
 rm.get('/get-pointages-by-user-id/:userId',getPointagesByUserId)
+rm.get('/get-last-pointage-by-user-id',getLastPointagesByUserId)
 
 
 rm.get("/emploidetemps", generateTimetable)   // 

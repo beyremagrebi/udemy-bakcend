@@ -28,6 +28,7 @@ const schema = new Schema({
     ],
   },
   sessionDurationInMin: { type: Number, default: 60 },
+  facilityId: { type: Schema.Types.ObjectId, ref: "Facility", required: true },
 })
 
 const TimetableConfig = model("TimetableConfigFaculty", schema, "f-timetable-configs")
