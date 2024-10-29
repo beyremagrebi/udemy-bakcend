@@ -79,6 +79,7 @@ const login = async (req, res) => {
 
   if (
     process.env.ENABLE_UNIQUE_SESSION === "true" &&
+    existingUser.firstLogin > 0 &&
     userRefreshToken &&
     sessionId !== existingUser.sessionId &&
     !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin")) {
@@ -89,6 +90,7 @@ const login = async (req, res) => {
 
   if (
     process.env.ENABLE_UNIQUE_SESSION === "true" &&
+    existingUser.firstLogin > 0 &&
     userRefreshToken
   ) {
     return res.status(400).json({ message: "Utilisateur déjà connecté" })
