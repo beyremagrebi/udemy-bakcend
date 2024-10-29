@@ -551,39 +551,49 @@ module.exports = {
                 .json({message: "Internal server error", error: error.message});
         }
     },
-
+    
     async getUsersByClasseId(req, res) {
-        // get the users have status enAttente
-
-        const facilityId = req.params.facilityId;
-        const classeId = req.params.classeId;
-        const role = "student";
-
-        try {
-            // Use the Enterprise model to find an enterprise by ID and populate its user data
-            const facility = await Facility.findById(facilityId).populate(
-                "users"
-            );
-            const classe = await Classe.findById(classeId);
-            if (!classe) {
-                return res.status(404).json({message: "Classe not found"})
-            }
-            if (!facility || !facility.users) {
-                return res.status(404).json({message: "Facility or users not found"});
-            }
-            if(facility.users.length ==0){
+      const facilityId = req.params.facilityId;
+      const classeId = req.params.classeId;
+      const role = "student";
+  
+      try {
+          const facility = await Facility.findById(facilityId)
+              .populate({
+                  path: "users",
+                  match: { role: role },
+                  populate: {
+                      path: "classe", 
+                      select: "name"  
+                  }
+              });
+  
+          const classe = await Classe.findById(classeId);
+          if (!classe) {
+              return res.status(404).json({ message: "Classe not found" });
+          }
+  
+          if (!facility || !facility.users) {
+              return res.status(404).json({ message: "Facility or users not found" });
+          }
+  
+          if (facility.users.length === 0) {
               return res.send();
-            }
-
-            res.send(facility.users.filter((user)=>user.role == role && user.classe && user.classe.toString() === classe._id.toString()));
-            
-        } catch (error) {
-            console.log(error);
-            res
-                .status(500)
-                .json({message: "Internal server error", error: error.message});
-        }
-    },
+          }
+  
+          // Filter users by class and send them back in the response
+          const filteredUsers = facility.users.filter(user =>
+              user.classe && user.classe._id.toString() === classe._id.toString()
+          );
+  
+          res.send(filteredUsers);
+  
+      } catch (error) {
+          console.error(error);
+          res.status(500).json({ message: "Internal server error", error: error.message });
+      }
+  },
+  
 
     async getStudentsByClasseId(req, res) {
         // get the users have status enAttente

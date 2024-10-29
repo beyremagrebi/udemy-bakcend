@@ -126,11 +126,11 @@ module.exports = {
         }
     
         const studentsInClasse = facility.users.filter(user => {
-          return user.role === role && user.classes && user.classes.some(c => c.toString() === classe._id.toString());
+          return user.role === role && user.classes && user.classe ==classe._id.toString();
         });
     
         const studentsNotInClasse = facility.users.filter(user => {
-          return user.role === role && (!user.classes || !user.classes.some(c => c.toString() === classe._id.toString()));
+          return user.role === role && (!user.classes || !user.classe !=classe._id.toString());
         });
 
     
