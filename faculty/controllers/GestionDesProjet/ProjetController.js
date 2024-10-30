@@ -277,12 +277,7 @@ exports.getProjectsPagination = async (req, res) => {
     // Count total projects with the same filter
     const totalProjects = await Projet.countDocuments(filter);
 
-    // Check if projects are found
-    if (!projects.length) {
-      return res.status(404).send({
-        message: "Projects not found",
-      });
-    }
+
 
     // Send paginated response
     res.status(200).send({

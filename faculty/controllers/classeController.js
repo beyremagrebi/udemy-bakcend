@@ -1,12 +1,14 @@
 const Facility = require("../../global/models/Facility");
 const User = require("../../global/models/User");
-const {UniversityScholarityConfig} = require("../../global/models/ScholarityConfig");
+const { default: mongoose } = require("mongoose");
+const { UniversityScholarityConfig } = require("../../global/models/ScholarityConfig");
 const Classe = require("../models/Classe");
 const Parcours = require("../models/Parcours");
 const Periode = require("../models/Periode");
 const Teaching = require("../models/Teaching");
 const Filiere = require("../models/Filiere");
 const LevelAndFiliere = require("../models/Niveau");
+const Subject = require("../models/Subject");
 
 module.exports = {
     /**
@@ -18,40 +20,40 @@ module.exports = {
      */
     async addClasse(req, res) {
         const classes = req.body; // Extracting classes data from the request body
-        
+
         try {
             let scholarityConfigId;
             // Checking if scholarityConfigId is provided in the query parameters
-            if (!req.query.scholarityConfigId) return res.status(400).json({message: "scholarityConfigId is required"});
+            if (!req.query.scholarityConfigId) return res.status(400).json({ message: "scholarityConfigId is required" });
             scholarityConfigId = req.query.scholarityConfigId; // Assigning the provided scholarityConfigId
 
             // Retrieving existing class names for the given scholarityConfigId
-            const existingClasseName = new Set((await Classe.find({scholarityConfigId})).map((cls) => cls.name.toLowerCase()));
+            const existingClasseName = new Set((await Classe.find({ scholarityConfigId })).map((cls) => cls.name.toLowerCase()));
 
             const classesToInsert = []; // Array to store classes to be inserted
 
             // Iterating through each class data provided
             for (const classe of classes) {
-                if (!classe.name) return res.status(400).json({message: "Name is required"}); // Ensuring class name is provided
+                if (!classe.name) return res.status(400).json({ message: "Name is required" }); // Ensuring class name is provided
 
                 // Checking if the class name already exists for the given scholarityConfigId
-                if (existingClasseName.has(classe.name.toLowerCase())) return res.status(400).json({message: `Le nom de la classe "${classe.name}" existe déjà, merci de saisir un autre nom !`});
+                if (existingClasseName.has(classe.name.toLowerCase())) return res.status(400).json({ message: `Le nom de la classe "${classe.name}" existe déjà, merci de saisir un autre nom !` });
                 if (classe.groupNumber && (classe.groupNumber < 1 || classe.groupNumber > 10)) {
-                    return res.status(400).json({message: "Le nombre de groupes doit être compris entre 1 et 10 "});
+                    return res.status(400).json({ message: "Le nombre de groupes doit être compris entre 1 et 10 " });
                 }
 
                 // Retrieving periode data for the class
                 const periode = await Periode.findById(classe.periode);
-                if (!periode) return res.status(404).json({message: "Periode not found"}); // Handling if periode is not found
+                if (!periode) return res.status(404).json({ message: "Periode not found" }); // Handling if periode is not found
 
                 // Retrieving parcour data for the class
                 const parcour = await Parcours.findById(classe.parcour);
-                if (!parcour || !parcour.niveau) return res.status(400).json({message: "Parcour or level not found"}); // Handling if parcour or level is not found
+                if (!parcour || !parcour.niveau) return res.status(400).json({ message: "Parcour or level not found" }); // Handling if parcour or level is not found
 
                 let students = [];
                 if (classe.students && classe.students.length > 0) {
                     // Retrieving student data for the class if students are provided
-                    students = await User.find({_id: {$in: classe.students}});
+                    students = await User.find({ _id: { $in: classe.students } });
                     // Updating students' class references
                     for (const std of students) {
                         std.classe = newClasse._id;
@@ -61,8 +63,8 @@ module.exports = {
 
                 let teachings = [];
                 for (const teaching of classe.teachings) {
-                    if (!teaching.instructor) return res.status(400).json({message: "Instructor is required"});
-                    if (!teaching.subjectType) return res.status(400).json({message: "Subject type is required"});
+                    if (!teaching.instructor) return res.status(400).json({ message: "Instructor is required" });
+                    if (!teaching.subjectType) return res.status(400).json({ message: "Subject type is required" });
 
                     const newTeaching = new Teaching({
                         instructor: teaching.instructor,
@@ -101,7 +103,7 @@ module.exports = {
 
             // Retrieving the university
             const config = await UniversityScholarityConfig.findById(scholarityConfigId);
-            if (!config) return res.status(404).json({message: "Scholarity config is not found"});
+            if (!config) return res.status(404).json({ message: "Scholarity config is not found" });
 
             // Inserting the classes into the database
             const savedClasses = await Classe.insertMany(classesToInsert);
@@ -109,10 +111,10 @@ module.exports = {
             await config.save();
 
             // Sending success response with saved classes data
-            res.status(201).json({message: "Classes ajoutées avec succès", savedClasses});
+            res.status(201).json({ message: "Classes ajoutées avec succès", savedClasses });
         } catch (error) {
             console.log(error); // Logging any errors that occur
-            res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
+            res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
     },
 
@@ -123,17 +125,44 @@ module.exports = {
      * @param {object} res
      */
     async getAllClasses(req, res) {
-        const {scholarityConfigId} = req.params; // Extracting scholarityConfigId from request parameters
+        const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
+        const { parcours, name, module, subject, instructor } = req.query;
+
+        // Validate scholarityConfigId
+        if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
+            return res.status(400).send({ message: "Invalid scholarityConfigId" });
+        }
+        // Build the filter object
+        const filter = { scholarityConfigId };// Assigning the provided scholarityConfigId
+        if (parcours) {
+            // Filtering classes by parcours name
+            filter.parcours = { $regex: `^.*${parcours}.*`, $options: "i" };
+
+        }
+        if (name) {
+            // Filtering classes by name
+            filter.name = { $regex: `^.*${name}.*`, $options: "i" };
+        }
+        if (module) {
+            filter.module = module;
+        }
+        if (subject) {
+            filter.subject = subject;
+        }
+        if (instructor) {
+            filter.instructor = instructor;
+        }
+
         try {
             // Finding all classes associated with the provided scholarityConfigId and populating related fields
-            const classes = await Classe.find({scholarityConfigId}).populate({
+            const classes = await Classe.find(filter).populate({
                 path: "parcour",
                 populate: [
-                    {path: "niveau"},
+                    { path: "niveau" },
                     {
                         path: "speciality",
                         populate: [
-                            {path: "departement"}
+                            { path: "departement" }
                         ]
                     },
                 ]
@@ -156,88 +185,88 @@ module.exports = {
             res.status(200).json(classes); // Sending the retrieved classes as a JSON response
         } catch (error) {
             console.log(error); // Logging any errors that occur
-            res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
+            res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
     },
-        async getAllClassesPagination(req, res) {
-            const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
-            const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
-            const { search, filiereId } = req.query; // Extract search, niveau, and filiereId from query parameters
-        
-            try {
-                // Build the search criteria based on provided parameters
-                const searchCriteria = { scholarityConfigId };
-                const searchQueries = [];
-        
-                // Search by class name (Nom Classe)
-                if (search) {
-                    searchQueries.push({ name: { $regex: search, $options: 'i' } }); // Case-insensitive search for class name
-                }
-        
-                // Search by Parcours name
-                if (search) {
-                    const matchingParcours = await Parcours.find({
-                        name: { $regex: search, $options: 'i' } // Case-insensitive search on Parcours name
-                    }).select('_id');
-        
-                    if (matchingParcours.length > 0) {
-                        const parcoursIds = matchingParcours.map(parcour => parcour._id);
-                        searchQueries.push({ parcour: { $in: parcoursIds } }); // Search classes with matching Parcours IDs
-                    }
-                }
-                // Combine all search criteria using $or for a flexible search
-                if (searchQueries.length > 0) {
-                    searchCriteria.$or = searchQueries;
-                }
-        
-                // Find classes based on search criteria with pagination
-                const classes = await Classe.find(searchCriteria)
-                    .populate({
-                        path: 'parcour',
-                        populate: [
-                            { path: 'niveau' },
-                            {
-                                path: 'speciality',
-                                populate: [{ path: 'departement' }],
-                            },
-                        ],
-                    })
-                    .populate({
-                        path: 'teachings',
-                        populate: [
-                            { path: 'instructor' },
-                            {
-                                path: 'subjectType',
-                                populate: { path: 'subject' },
-                            },
-                        ],
-                    })
-                    .populate('periode students instructors')
-                    .skip((page - 1) * limit)
-                    .limit(limit);
-        
-                // Get total count for pagination info
-                const totalClasses = await Classe.countDocuments(searchCriteria);
-        
-                // Send paginated response with total pages and current page info
-                res.status(200).json({
-                    data: classes || [], // Default to an empty array if no classes are found
-                    totalPages: Math.ceil(totalClasses / limit),
-                    currentPage: page,
-                });
-            } catch (error) {
-                console.error(error); // Log any errors
-                res.status(500).json({ message: 'Internal Server Error' }); // Generic internal server error response
+    async getAllClassesPagination(req, res) {
+        const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
+        const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
+        const { search, filiereId } = req.query; // Extract search, niveau, and filiereId from query parameters
+
+        try {
+            // Build the search criteria based on provided parameters
+            const searchCriteria = { scholarityConfigId };
+            const searchQueries = [];
+
+            // Search by class name (Nom Classe)
+            if (search) {
+                searchQueries.push({ name: { $regex: search, $options: 'i' } }); // Case-insensitive search for class name
             }
-        },      
+
+            // Search by Parcours name
+            if (search) {
+                const matchingParcours = await Parcours.find({
+                    name: { $regex: search, $options: 'i' } // Case-insensitive search on Parcours name
+                }).select('_id');
+
+                if (matchingParcours.length > 0) {
+                    const parcoursIds = matchingParcours.map(parcour => parcour._id);
+                    searchQueries.push({ parcour: { $in: parcoursIds } }); // Search classes with matching Parcours IDs
+                }
+            }
+            // Combine all search criteria using $or for a flexible search
+            if (searchQueries.length > 0) {
+                searchCriteria.$or = searchQueries;
+            }
+
+            // Find classes based on search criteria with pagination
+            const classes = await Classe.find(searchCriteria)
+                .populate({
+                    path: 'parcour',
+                    populate: [
+                        { path: 'niveau' },
+                        {
+                            path: 'speciality',
+                            populate: [{ path: 'departement' }],
+                        },
+                    ],
+                })
+                .populate({
+                    path: 'teachings',
+                    populate: [
+                        { path: 'instructor' },
+                        {
+                            path: 'subjectType',
+                            populate: { path: 'subject' },
+                        },
+                    ],
+                })
+                .populate('periode students instructors')
+                .skip((page - 1) * limit)
+                .limit(limit);
+
+            // Get total count for pagination info
+            const totalClasses = await Classe.countDocuments(searchCriteria);
+
+            // Send paginated response with total pages and current page info
+            res.status(200).json({
+                data: classes || [], // Default to an empty array if no classes are found
+                totalPages: Math.ceil(totalClasses / limit),
+                currentPage: page,
+            });
+        } catch (error) {
+            console.error(error); // Log any errors
+            res.status(500).json({ message: 'Internal Server Error' }); // Generic internal server error response
+        }
+    },
     // This method retrieves information about a specific class based on its ID.
     async getOneClasse(req, res) {
-        const {id} = req.params; // Extracting class ID from request parameters
+        const { id } = req.params; // Extracting class ID from request parameters
         try {
             // Finding the class by its ID
             const classe = await Classe.findById(id).populate({
                 path: "parcour",
-                populate: [{path: "niveau"}]
+                populate: [{ path: "niveau" }]
             }).populate(
                 {
                     path: "teachings",
@@ -254,11 +283,11 @@ module.exports = {
                     ],
                 }
             );
-            if (!classe) return res.status(404).json({message: "Classe not found"}); // Handling if the class is not found
+            if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
             res.status(200).json(classe); // Sending the retrieved class as a JSON response
         } catch (error) {
             console.log(error); // Logging any errors that occur
-            res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
+            res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
     },
 
@@ -270,32 +299,32 @@ module.exports = {
      * @returns
      */
     async updateClasse(req, res) {
-        const {id} = req.params; // Extracting class ID from request parameters
+        const { id } = req.params; // Extracting class ID from request parameters
         console.log(id, ": id")
         try {
             // Finding the class by its ID
             const classe = await Classe.findById(id);
-            if (!classe) return res.status(404).json({message: "Classe not found"}); // Handling if the class is not found
+            if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
 
             console.log(classe, ": classe")
 
             // Checking if the name is provided and not empty
-            if (req.body.name && req.body.name === "") return res.status(400).json({message: "Name is required"});
+            if (req.body.name && req.body.name === "") return res.status(400).json({ message: "Name is required" });
 
             let duplicateNameFound = false; // Flag to track duplicate class names
             // Finding other classes with the same scholarityConfigId to check for duplicate names
-            const otherClasses = await Classe.find({scholarityConfigId: classe.scholarityConfigId});
+            const otherClasses = await Classe.find({ scholarityConfigId: classe.scholarityConfigId });
             otherClasses.forEach((cls) => {
                 if (cls.name.toLowerCase() === req.body.name.toLowerCase() && cls._id.toString() !== id) duplicateNameFound = true;
             });
-            if (duplicateNameFound) return res.status(400).json({message: `Le nom de la classe "${req.body.name}" existe dejà, merci de saisir un autre nom !`}); // Handling if duplicate name is found
+            if (duplicateNameFound) return res.status(400).json({ message: `Le nom de la classe "${req.body.name}" existe dejà, merci de saisir un autre nom !` }); // Handling if duplicate name is found
 
             // Updating class properties based on request body
             classe.abilityMaximum = req.body.abilityMaximum || classe.abilityMaximum;
 
             // Checking if groupNumber is provided and within the range of 1 to 10
             if (req.body.groupNumber !== undefined && (req.body.groupNumber < 1 || req.body.groupNumber > 10)) {
-                return res.status(400).json({message: "Le nombre de groupes doit être compris entre 1 et 10 "});
+                return res.status(400).json({ message: "Le nombre de groupes doit être compris entre 1 et 10 " });
             }
 
             // Updating groupNumber if provided
@@ -305,11 +334,11 @@ module.exports = {
 
             if (req.body.teachings && req.body.teachings.length > 0) {
                 // Removing existing teachings
-                await Teaching.deleteMany({_id: {$in: classe.teachings}});
+                await Teaching.deleteMany({ _id: { $in: classe.teachings } });
                 let teachings = [];
                 for (const teaching of req.body.teachings) {
-                    if (!teaching.instructor) return res.status(400).json({message: "Instructor is required"});
-                    if (!teaching.subjectType) return res.status(400).json({message: "Subject type is required"});
+                    if (!teaching.instructor) return res.status(400).json({ message: "Instructor is required" });
+                    if (!teaching.subjectType) return res.status(400).json({ message: "Subject type is required" });
 
                     const newTeaching = new Teaching({
                         instructor: teaching.instructor,
@@ -322,7 +351,7 @@ module.exports = {
                 }
                 classe.teachings = teachings;
             } else {
-                await Teaching.deleteMany({_id: {$in: classe.teachings}});
+                await Teaching.deleteMany({ _id: { $in: classe.teachings } });
                 classe.teachings = [];
             }
 
@@ -331,8 +360,8 @@ module.exports = {
                 const oldParcour = await Parcours.findById(classe.parcour);
                 oldParcour && oldParcour.classes.pull(classe._id);
                 const newParcour = await Parcours.findById(req.body.parcour);
-                if (!newParcour) return res.status(400).json({message: "New Parcour not found"});
-                if (!newParcour.niveau) return res.status(400).json({message: "Level is not found in this parcour"});
+                if (!newParcour) return res.status(400).json({ message: "New Parcour not found" });
+                if (!newParcour.niveau) return res.status(400).json({ message: "Level is not found in this parcour" });
                 newParcour.classes.push(classe._id);
                 await newParcour.save();
                 classe.parcour = newParcour._id;
@@ -351,10 +380,10 @@ module.exports = {
                 // oldPeriode && oldPeriode.classes.pull(classe._id);
 
                 const newPeriode = await Periode.findById(req.body.periode);
-                console.log(newPeriode,": newPeriode");
-                if (!newPeriode) return res.status(404).json({message: "New periode not found"});
+                console.log(newPeriode, ": newPeriode");
+                if (!newPeriode) return res.status(404).json({ message: "New periode not found" });
                 // Add the class ID to the new period only if it doesn't already exist
-                if(!newPeriode.classes.includes(classe._id)){
+                if (!newPeriode.classes.includes(classe._id)) {
                     newPeriode.classes.push(classe._id);
                     await newPeriode.save();
                 }
@@ -371,7 +400,7 @@ module.exports = {
             res.status(200).json(classe);
         } catch (error) {
             console.log(error); // Logging any errors that occur
-            res.status(500).json({message: error.message}); // Sending a generic internal server error response
+            res.status(500).json({ message: error.message }); // Sending a generic internal server error response
         }
     },
     /**
@@ -382,12 +411,12 @@ module.exports = {
      * @returns
      */
     async updateStudentInClasse(req, res) {
-        const {id} = req.params; // Extracting class ID from request parameters
-        const {studentsToAdd, studentsToDelete} = req.body; // Extracting students to add and delete from request body
+        const { id } = req.params; // Extracting class ID from request parameters
+        const { studentsToAdd, studentsToDelete } = req.body; // Extracting students to add and delete from request body
         try {
             // Finding the class by its ID
             const classe = await Classe.findById(id);
-            if (!classe) return res.status(404).json({message: "Classe not found"}); // Handling if the class is not found
+            if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
 
             // Removing students from the class
             if (studentsToDelete && studentsToDelete.length > 0) {
@@ -406,7 +435,7 @@ module.exports = {
             if (studentsToAdd && studentsToAdd.length > 0) {
                 for (const studentId of studentsToAdd) {
                     const student = await User.findById(studentId);
-                    if (!student) return res.status(404).json({message: "Student not found"});
+                    if (!student) return res.status(404).json({ message: "Student not found" });
                     student.classe = classe._id;
                     await student.save();
                     classe.students.push(student._id);
@@ -415,10 +444,10 @@ module.exports = {
             }
 
             // Sending success response
-            res.status(200).json({message: "Classe updated successfully", classe});
+            res.status(200).json({ message: "Classe updated successfully", classe });
         } catch (error) {
             console.log(error); // Logging any errors that occur
-            res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
+            res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
     },
     /**
@@ -430,17 +459,17 @@ module.exports = {
      * @returns
      */
     async deleteClasse(req, res) {
-        const {id} = req.params; // Extracting class ID from request parameters
+        const { id } = req.params; // Extracting class ID from request parameters
         try {
             // Finding the class by its ID
             const classe = await Classe.findById(id);
-            if (!classe) return res.status(404).json({message: "Classe not found"}); // Handling if the class is not found
+            if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
 
             // Finding related university scholarity config, periode, parcour, and students
             const config = await UniversityScholarityConfig.findById(classe.scholarityConfigId);
             const periode = await Periode.findById(classe.periode);
             const parcour = await Parcours.findById(classe.parcour);
-            const students = await User.find({classe: classe._id});
+            const students = await User.find({ classe: classe._id });
 
             // Removing class reference from related objects and nullifying students' class references
             if (students.length > 0) {
@@ -460,27 +489,27 @@ module.exports = {
             await classe.deleteOne();
 
             // Sending success response
-            res.status(200).json({message: "Classe is deleted successfully"});
+            res.status(200).json({ message: "Classe is deleted successfully" });
         } catch (error) {
             console.log(error); // Logging any errors that occur
-            res.status(500).json({message: "Internal Server Error"});
+            res.status(500).json({ message: "Internal Server Error" });
         }
     },
 
     async getStudentsByClasse(req, res) {
-        const {id} = req.params; // Extracting class ID from request parameters
+        const { id } = req.params; // Extracting class ID from request parameters
         try {
             // Finding the class by its ID
             const classe = await Classe.findById(id).populate([
                 {
-                  path: "students",
-                  populate: [
-                    { path: "classe" },
-                    { path: "classes" }
-                  ]
+                    path: "students",
+                    populate: [
+                        { path: "classe" },
+                        { path: "classes" }
+                    ]
                 }
-              ]);
-            if (!classe) return res.status(404).json({message: "Classe non trouvée"});
+            ]);
+            if (!classe) return res.status(404).json({ message: "Classe non trouvée" });
 
             // Extracting students from the class
             let students = classe.students;
@@ -490,7 +519,7 @@ module.exports = {
 
             // If group number is 1, return all students in one array
             if (classe.groupNumber === 1) {
-                return res.status(200).json({students});
+                return res.status(200).json({ students });
             } else if (classe.groupNumber >= 2 && classe.groupNumber <= 10) {
                 // Calculate the number of students per group and the number of leftover students
                 const studentsPerGroup = Math.floor(students.length / classe.groupNumber);
@@ -507,13 +536,13 @@ module.exports = {
                     groupedStudents.push(group);
                     startIndex += groupSize;
                 }
-                return res.status(200).json({students, groupedStudents});
+                return res.status(200).json({ students, groupedStudents });
             } else {
-                return res.status(400).json({message: "Le nombre de groupes doit être compris entre 1 et 10"});
+                return res.status(400).json({ message: "Le nombre de groupes doit être compris entre 1 et 10" });
             }
         } catch (error) {
             console.log(error); // Logging any errors that occur
-            res.status(500).json({message: "Internal Server Error"});
+            res.status(500).json({ message: "Internal Server Error" });
         }
     },
 
@@ -531,7 +560,7 @@ module.exports = {
             // console.log(enterprise);
             if (!facility || !facility.users) {
                 // if enterprise or users not found
-                return res.status(404).json({message: "Facility or users not found"});
+                return res.status(404).json({ message: "Facility or users not found" });
             }
             // Filter the enterprise's users array to include only those with a matching role
             const data = facility.users.filter((user) => {
@@ -548,52 +577,52 @@ module.exports = {
             // If an error occurs, send a 500 response with a JSON body containing a message and the error information
             res
                 .status(500)
-                .json({message: "Internal server error", error: error.message});
+                .json({ message: "Internal server error", error: error.message });
         }
     },
-    
+
     async getUsersByClasseId(req, res) {
-      const facilityId = req.params.facilityId;
-      const classeId = req.params.classeId;
-      const role = "student";
-  
-      try {
-          const facility = await Facility.findById(facilityId)
-              .populate({
-                  path: "users",
-                  match: { role: role },
-                  populate: {
-                      path: "classe", 
-                      select: "name"  
-                  }
-              });
-  
-          const classe = await Classe.findById(classeId);
-          if (!classe) {
-              return res.status(404).json({ message: "Classe not found" });
-          }
-  
-          if (!facility || !facility.users) {
-              return res.status(404).json({ message: "Facility or users not found" });
-          }
-  
-          if (facility.users.length === 0) {
-              return res.send();
-          }
-  
-          // Filter users by class and send them back in the response
-          const filteredUsers = facility.users.filter(user =>
-              user.classe && user.classe._id.toString() === classe._id.toString()
-          );
-  
-          res.send(filteredUsers);
-  
-      } catch (error) {
-          console.error(error);
-          res.status(500).json({ message: "Internal server error", error: error.message });
-      }
-  },
-  
+        const facilityId = req.params.facilityId;
+        const classeId = req.params.classeId;
+        const role = "student";
+
+        try {
+            const facility = await Facility.findById(facilityId)
+                .populate({
+                    path: "users",
+                    match: { role: role },
+                    populate: {
+                        path: "classe",
+                        select: "name"
+                    }
+                });
+
+            const classe = await Classe.findById(classeId);
+            if (!classe) {
+                return res.status(404).json({ message: "Classe not found" });
+            }
+
+            if (!facility || !facility.users) {
+                return res.status(404).json({ message: "Facility or users not found" });
+            }
+
+            if (facility.users.length === 0) {
+                return res.send();
+            }
+
+            // Filter users by class and send them back in the response
+            const filteredUsers = facility.users.filter(user =>
+                user.classe && user.classe._id.toString() === classe._id.toString()
+            );
+
+            res.send(filteredUsers);
+
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ message: "Internal server error", error: error.message });
+        }
+    },
+
 
     async getStudentsByClasseId(req, res) {
         // get the users have status enAttente
@@ -609,187 +638,228 @@ module.exports = {
             });
             const classe = await Classe.findById(classeId);
             if (!classe) {
-                return res.status(404).json({message: "Classe not found"})
+                return res.status(404).json({ message: "Classe not found" })
             }
             if (!facility || !facility.users) {
-                return res.status(404).json({message: "Facility or users not found"});
+                return res.status(404).json({ message: "Facility or users not found" });
             }
-            if(facility.users.length ==0){
-              return res.send();
+            if (facility.users.length == 0) {
+                return res.send();
             }
 
             const studentsInClasse = facility.users.filter(user => {
                 return user.role === role && user.classe && user.classe.toString() === classe._id.toString();
-              });
-          
-              const studentsNotInClasse = facility.users.filter(user => {
-                return user.role === role && (!user.classe || !user.classe.toString() === classe._id.toString());
-              });
+            });
 
-              res.status(200).json({ studentInSpecificClasse: studentsInClasse, studentsWithoutClasse: studentsNotInClasse });
-            
+            const studentsNotInClasse = facility.users.filter(user => {
+                return user.role === role && (!user.classe || !user.classe.toString() === classe._id.toString());
+            });
+
+            res.status(200).json({ studentInSpecificClasse: studentsInClasse, studentsWithoutClasse: studentsNotInClasse });
+
         } catch (error) {
             console.log(error);
             res
                 .status(500)
-                .json({message: "Internal server error", error: error.message});
+                .json({ message: "Internal server error", error: error.message });
         }
     },
 
     async getClassesByRole(req, res) {
         const userId = req.user._id;
-        const {scholarityConfigId } = req.params; 
+        const { scholarityConfigId } = req.params;
         try {
             // Find the user by ID to determine their role
             const user = await User.findById(userId);
             if (!user) {
-                return res.status(404).json({message: "User not found"});
+                return res.status(404).json({ message: "User not found" });
             }
 
             let classes = [];
             if (user.role === 'student') {
                 // If the user is a student, find the class associated with the student
-                classes = await Classe.findOne({students: userId, scholarityConfigId }).populate({
+                classes = await Classe.findOne({ students: userId, scholarityConfigId }).populate({
                     path: "parcour",
-                    populate: [{path: "niveau"}, {path: "speciality", populate: [{path: "departement"}]}]
+                    populate: [{ path: "niveau" }, { path: "speciality", populate: [{ path: "departement" }] }]
                 }).populate('periode students instructors');
 
             } else if (user.role === 'instructor') {
                 // If the user is an instructor, find the classes associated with the instructor
-                classes = await Classe.find({instructors: userId, scholarityConfigId }).populate({
+                classes = await Classe.find({ instructors: userId, scholarityConfigId }).populate({
                     path: "parcour",
-                    populate: [{path: "niveau"}, {path: "speciality", populate: [{path: "departement"}]}]
+                    populate: [{ path: "niveau" }, { path: "speciality", populate: [{ path: "departement" }] }]
                 }).populate('periode students instructors');
             } else {
                 // If the user has an invalid role, return all classes
                 classes = await Classe.find({ scholarityConfigId }).populate({
                     path: "parcour",
-                    populate: [{path: "niveau"}, {path: "speciality", populate: [{path: "departement"}]}]
+                    populate: [{ path: "niveau" }, { path: "speciality", populate: [{ path: "departement" }] }]
                 }).populate('periode students instructors');
             }
             res.status(200).json(classes); // Sending the retrieved classes as a JSON response
         } catch (error) {
             console.log(error); // Logging any errors that occur
-            res.status(500).json({message: "Internal Server Error"}); // Sending a generic internal server error response
+            res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
     },
 
-async getClassesByRolePagination (req, res)  {
-    const userId = req.user._id;
-    const { scholarityConfigId } = req.params;
-    const { page , limit  } = req.pagination ; 
-    const { search } = req.query;
+    async getClassesByRolePagination(req, res) {
+        const userId = req.user._id;
+        const { scholarityConfigId } = req.params;
+        const { page, limit } = req.pagination;
+        let { name, parcourId, moduleId, subjectId, instructorId } = req.query;
 
-    try {
-    
-        const user = await User.findById(userId);
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
+        try {
+
+            const user = await User.findById(userId);
+            if (!user) {
+                return res.status(404).json({ message: "User not found" });
+            }
+            console.log("user", user);
+
+            let searchCriteria = { scholarityConfigId };
+
+            if (name) {
+                searchCriteria = {
+                    ...searchCriteria,
+                    name: { $regex: `^.*${name}.*`, $options: "i" },
+                };
+            }
+            if (parcourId) {
+                searchCriteria = {
+                    ...searchCriteria,
+                    parcour: parcourId,
+                };
+
+            }
+            if (instructorId) {
+                searchCriteria = {
+                    ...searchCriteria,
+                    instructors: instructorId,
+                };
+            }
+
+            // Pagination calculation
+            const skip = (page - 1) * limit;
+
+            let classes = [];
+            let totalClasses;
+
+            if (user.role === 'student') {
+                classes = await Classe.find({ students: userId, ...searchCriteria })
+                    .populate({
+                        path: "parcour",
+                        populate: [
+                            { path: "niveau" },
+                            { path: "speciality", populate: [{ path: "departement" }] }
+                        ]
+                    })
+                    .populate('periode students instructors')
+                    .skip(skip)
+                    .limit(limit);
+
+                totalClasses = await Classe.countDocuments({ students: userId, ...searchCriteria });
+
+            } else if (user.role === 'instructor') {
+                const teachingRecords = await Teaching.find({ instructor: userId }).select('_id');
+                const teachingIds = teachingRecords.map(record => record._id);
+
+
+                classes = await Classe.find({
+                    $or: [
+                        { instructors: userId },  // Classes where user is an instructor
+                        { teachings: { $in: teachingIds } }  // Classes where user is linked in the teachings array
+                    ],
+                    ...searchCriteria
+                })
+                    .populate({
+                        path: "parcour",
+                        populate: [
+                            { path: "niveau" },
+                            { path: "speciality", populate: [{ path: "departement" }] }
+                        ]
+                    })
+                    .populate('periode students instructors')
+                    .skip(skip)
+                    .limit(limit);
+
+                totalClasses = await Classe.countDocuments({ instructors: userId, ...searchCriteria });
+
+            } else if (user.role === 'responsable') {
+                // If the user is responsible for certain students, find all classes of those students
+                const responsibleFor = user.responsableFor || [];
+                classes = await Classe.find({ students: { $in: responsibleFor }, ...searchCriteria })
+                    .populate({
+                        path: "parcour",
+                        populate: [
+                            { path: "niveau" },
+                            { path: "speciality", populate: [{ path: "departement" }] }
+                        ]
+                    })
+                    .populate('periode students instructors')
+                    .skip(skip)
+                    .limit(limit);
+
+                totalClasses = await Classe.countDocuments({ students: { $in: responsibleFor }, ...searchCriteria });
+
+            } else if (user.role === 'company-admin' || user.role === 'utilisateur') {
+                if (subjectId) {
+                    moduleId = await Subject.findOne({ _id: subjectId, ...searchCriteria }).module;
+                }
+                if (moduleId) {
+                    let parcours = [];
+                    if (!mongoose.Types.ObjectId.isValid(moduleId)) {
+                        return res.status(400).json({ message: "Invalid moduleId" });
+                    }
+                    // Find all parcours that contain the specified moduleId
+                    parcours = await Parcours.findOne({ modules: moduleId });
+                    if (parcours) {
+                        classes = await Classe.find({ parcour: parcours._id, ...searchCriteria })
+                            .populate({
+                                path: "parcour",
+                                populate: [
+                                    { path: "niveau" },
+                                    { path: "speciality", populate: [{ path: "departement" }] }
+                                ]
+                            })
+                            .populate('periode students instructors')
+                            .skip(skip)
+                            .limit(limit);
+                    }
+                    totalClasses = classes.length;
+                }
+                else {
+                    classes = await Classe.find(searchCriteria)
+                        .populate({
+                            path: "parcour",
+                            populate: [
+                                { path: "niveau" },
+                                { path: "speciality", populate: [{ path: "departement" }] }
+                            ]
+                        })
+                        .populate('periode students instructors')
+                        .skip(skip)
+                        .limit(limit);
+
+
+                    totalClasses = await Classe.countDocuments(searchCriteria);
+                }
+
+            } else {
+                return res.status(403).json({ message: "Access Denied" });
+            }
+            //    console.log("user",user.id)
+            //    console.log("classes",classes)
+            res.status(200).json({
+                data: classes,
+                totalPages: Math.ceil(totalClasses / limit),
+                currentPage: page,
+            });
+
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ message: "Internal Server Error" });
         }
-
-    
-        let searchCriteria = { scholarityConfigId };
-
-        if (search) {
-            searchCriteria = {
-                ...searchCriteria,
-                name: { $regex: search, $options: 'i' }, 
-            };
-        }
-
-        // Pagination calculation
-        const skip = (page - 1) * limit;
-
-        let classes = [];
-        let totalClasses;
-
-        if (user.role === 'student') {
-            classes = await Classe.find({ students: userId, ...searchCriteria })
-                .populate({
-                    path: "parcour",
-                    populate: [
-                        { path: "niveau" },
-                        { path: "speciality", populate: [{ path: "departement" }] }
-                    ]
-                })
-                .populate('periode students instructors')
-                .skip(skip)
-                .limit(limit);
-
-            totalClasses = await Classe.countDocuments({ students: userId, ...searchCriteria });
-
-        } else    if (user.role === 'instructor') {
-            const teachingRecords = await Teaching.find({ instructor: userId }).select('_id');
-            const teachingIds = teachingRecords.map(record => record._id);
-
-     
-            classes = await Classe.find({
-                $or: [
-                    { instructors: userId },  // Classes where user is an instructor
-                    { teachings: { $in: teachingIds } }  // Classes where user is linked in the teachings array
-                ],
-                ...searchCriteria
-            })
-                .populate({
-                    path: "parcour",
-                    populate: [
-                        { path: "niveau" },
-                        { path: "speciality", populate: [{ path: "departement" }] }
-                    ]
-                })
-                .populate('periode students instructors')
-                .skip(skip)
-                .limit(limit);
-
-            totalClasses = await Classe.countDocuments({ instructors: userId, ...searchCriteria });
-
-        } else if (user.role === 'responsable') {
-            // If the user is responsible for certain students, find all classes of those students
-            const responsibleFor = user.responsableFor || [];
-            classes = await Classe.find({ students: { $in: responsibleFor }, ...searchCriteria })
-                .populate({
-                    path: "parcour",
-                    populate: [
-                        { path: "niveau" },
-                        { path: "speciality", populate: [{ path: "departement" }] }
-                    ]
-                })
-                .populate('periode students instructors')
-                .skip(skip)
-                .limit(limit);
-
-            totalClasses = await Classe.countDocuments({ students: { $in: responsibleFor }, ...searchCriteria });
-
-        } else if (user.role === 'company-admin' || user.role === 'utilisateur') {
-            classes = await Classe.find(searchCriteria)
-                .populate({
-                    path: "parcour",
-                    populate: [
-                        { path: "niveau" },
-                        { path: "speciality", populate: [{ path: "departement" }] }
-                    ]
-                })
-                .populate('periode students instructors')
-                .skip(skip)
-                .limit(limit);
-
-            totalClasses = await Classe.countDocuments(searchCriteria);
-
-        } else {
-            return res.status(403).json({ message: "Access Denied" });
-        }
-//    console.log("user",user.id)
-//    console.log("classes",classes)
-        res.status(200).json({
-            data: classes,
-            totalPages: Math.ceil(totalClasses / limit),
-            currentPage: page,
-        });
-
-    } catch (error) {
-        console.error(error); 
-        res.status(500).json({ message: "Internal Server Error" });
     }
-}
 };
 
