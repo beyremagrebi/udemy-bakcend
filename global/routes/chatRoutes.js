@@ -25,7 +25,7 @@ rm.put("/add-user/:adminId", addToGroup)
 // PUT /api/remove-user/:adminId
 rm.put("/remove-user/:adminId", removeUserFromGroup)
 
-rm.post("/create-default-group/:classId", createDefaultGroupChat)
+rm.post("/create-default-group/:classId/:facilityId", createDefaultGroupChat)
 
 
 rm.get("/get-chats/:roomId", getChatById)

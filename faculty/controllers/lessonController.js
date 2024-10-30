@@ -111,7 +111,7 @@ exports.createLesson = async (req, res) => {
     if (
       user.role !== "admin" &&
       user.role !== "company-admin" &&
-      user.role !== "editor" &&
+      user.role !== "utilisateur" &&
       user.role !== "instructor"
     ) {
       return res.status(403).json({ error: "You are not allowed to perform this action" });
@@ -314,13 +314,16 @@ exports.deleteLesson = async (req, res) => {
 
   try {
     // Ensuring the user is an admin
-    if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
-
+    // if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "utilisateur") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
+    
     //find lesson by id
     const lessonToDelete = await Lesson.findById(id)
     if (!lessonToDelete) {
       return res.status(404).json({ message: "Lesson not found" })
     }
+    // if(user._id.toString() === lessonToDelete.instructorId.toString()) {
+    //   return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
+    // }
 
     // Deleting the lesson support files
     for (const file of lessonToDelete.studyMaterials) {
@@ -349,7 +352,7 @@ exports.deleteFilesOfLesson = async (req, res) => {
   }
   try {
     // Ensuring the user is an admin
-    // if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "editor") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
+    // if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "utilisateur") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
 
     //find lesson by id
     const lessonToUpdate = await Lesson.findById(id)
