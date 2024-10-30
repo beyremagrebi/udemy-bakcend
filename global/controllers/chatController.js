@@ -3,6 +3,7 @@ const User = require("../models/User");
 const ClassFaculty = require("../../faculty/models/Classe")
 const ClassTc = require("../../training-center/models/Classe")
 const Facilty = require('../models/Facility')
+const Teaching =require('../../faculty/models/Teaching')
 
 // -------------------------------------------------------------------------------------------------------------------------------------- POST /api/create-chat
 /**
@@ -298,7 +299,7 @@ exports.getChatById = async (req, res) => {
     let chatRoom = await Chat.findById(req.params.roomId)
       .populate({
         path: 'users',
-        select: 'firstName lastName imageUrl'
+        select: 'firstName lastName imageUrl gender'
       })
       .populate("groupAdmin", "-password")
       .populate("latestMessage") 
@@ -333,29 +334,21 @@ exports.createDefaultGroupChat = async (req, res) => {
           return res.status(404).json({ error: "Class not found" });
         }
       }
-      if(facility.type =='centreDeFormation'){
+      else if(facility.type =='centreDeFormation'){
          classe = await ClassTc.findById(classId);
         if (!classe) {
           return res.status(404).json({ error: "Class not found" });
         }
       }
 
+      else{
+        return res.status(400).json({ error: "type facility unkown" });
+      }
+
     }
-
-
-    const existingChat = await Chat.findOne({ chatName: classe.name });
-    if (existingChat) {
-      return res.status(200).send(existingChat);
-    }
-
-    const newChat = new Chat({
-      chatName: classe.name,
-      isGroupChat: true,
-      users: classe.students,
-      groupAdmin: classe.teachings,
-    });
-    const savedChat = await newChat.save();
-    res.status(201).json(savedChat);
+    
+    const chat = await findOrCreateGroupChat(classe,false,null);
+    res.status(201).json(chat);
 
   } catch (error) {
     res
@@ -363,4 +356,87 @@ exports.createDefaultGroupChat = async (req, res) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
+
+async function findOrCreateGroupChat(classe, isInstructor, userId) {
+
+  const existingChat = await Chat.findOne({ chatName: classe.name }).populate({
+    path: 'users',
+    select: 'firstName lastName imageUrl gender'
+  })
+  .populate("groupAdmin", "-password")
+  .populate("latestMessage") ;
+  
+  if (existingChat) {
+    const userExists = existingChat.users.includes(userId);
+    
+    if (!userExists && userId) {
+      if (isInstructor) {
+        existingChat.users.push(userId);
+      }
+      return await existingChat.save();
+    }
+
+    return existingChat;
+  }
+
+  let users = classe.students;
+  if (isInstructor) {
+    users.push(userId); 
+  }
+
+  const newChat = new Chat({
+    chatName: classe.name,
+    isGroupChat: true,
+    users: users,  
+    groupAdmin: classe.teachings,
+  });
+
+  return await newChat.save();
+}
+
+
+exports.createDefaultGroupChatInstructor = async (req, res) => {
+  const { userId , facilityId } = req.params;
+
+  try {
+    const facility = await Facilty.findById(facilityId);
+    let classes;
+    if(!facility){
+      return res.status(404).json({ error: "user without Facility" });
+    }
+    else{
+      if(facility.type =='faculty'){
+        const userTeachings = await Teaching.find({ instructor: userId });
+        const teachingIds = userTeachings.map(teaching => teaching._id);
+    
+        classes =await ClassFaculty.find({ teachings: { $in: teachingIds } })
+          .populate({
+            path: 'teachings',
+            match: { instructor: userId }, 
+            populate: { path: 'instructor' }
+          });
+      }
+      else{
+        classes =await ClassTc.find({
+          subjects_instructors: {
+            $elemMatch: { instructor: userId }
+          }
+        });
+      }
+    }
+    const createdChats = [];
+    for (const classe of classes) {
+      const chat = await findOrCreateGroupChat(classe,true,userId);
+      createdChats.push(chat); 
+    }
+    createdChats.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    res.status(201).json(createdChats);
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
+  }
+};
+
+
 
