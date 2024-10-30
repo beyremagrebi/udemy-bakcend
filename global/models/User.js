@@ -29,7 +29,7 @@ const userSchema = new Schema(
      * - "enterprise-admin" [1] wich represent the entreprise admin
      * - "collaborators" wich devise to two main roles:
      *    - "admin" wich represent a simple admin of an entreprise
-     *    - "editor" wich represent an editor of an entreprise
+     *    - "utilisateur" wich represent an editor of an entreprise
      * - "instructor"
      * - "student" wich represent a student in an entreprise
      * - "responsable" wich represent responsable for group of students he can be a responsable of type (B2C or B2B)

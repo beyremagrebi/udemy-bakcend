@@ -112,7 +112,7 @@ const inputValidation = async (req, res) => {
       return res.status(200).json({ message: "validation success" });
     }
     case "USER_VALIDATION_WITH_FACILITY": {
-      const { email, facilityId } = payload;
+      const { email, facilityId, role, cin } = payload;
       try {
         const otherUsers = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
         if (otherUsers.length > 0) {
@@ -127,6 +127,10 @@ const inputValidation = async (req, res) => {
         for (const use of facility.users) {
           if (use.email.toLowerCase() === email.toLowerCase()) {
             return res.status(400).json({ message: "This email is already in use" });
+          }
+          console.log("hello", use.cin, cin);
+          if(["utilisateur", "student","instructor"].includes(role) && Number(use.cin) === Number(cin)) {
+            return res.status(400).json({ message: "This CIN is already in use" });
           }
         }
         return res.status(200).json({ message: "validation success" });

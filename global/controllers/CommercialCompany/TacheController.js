@@ -92,7 +92,7 @@ exports.createTache = async (req, res) => {
 
     if (user.role === "company-admin") {
       arrayObservateur.add(user.email);
-    } else if (user.role === "admin" || user.role === "editor") {
+    } else if (user.role === "admin" || user.role === "utilisateur") {
       let populateOptions = {
         path: "facility",
         select: "enterpriseId -_id",
@@ -196,7 +196,7 @@ exports.getTasks = async (req, res) => {
               } 
 
       })
-     } else if (user.role === "admin" || user.role === "editor") {
+     } else if (user.role === "admin" || user.role === "utilisateur") {
       const adminEditorInfo = await User.findById(req.user._id).populate({
         path: "facility",
         select: "users"
@@ -239,7 +239,7 @@ exports.getAllTasksByProjectID = async (req, res) => {
           message: "Projet non trouvé",
         });
       }
-    } else if (user.role === "admin" || user.role === "editor") {
+    } else if (user.role === "admin" || user.role === "utilisateur") {
       project = await GestionProjet.findOne({ _id: projectId, collaborateursEmail: user.email }).populate("tachesId");
       if (!project) {
         return res.status(404).json({
@@ -297,7 +297,7 @@ exports.updateTask = async (req, res) => {
         arrayObservateur = [];
       }
       arrayObservateur.push(user.email);
-    } else if (user.role === "admin" || user.role === "editor") {
+    } else if (user.role === "admin" || user.role === "utilisateur") {
       let populateOptions = {
         path: "facility",
         select: "enterpriseId -_id",

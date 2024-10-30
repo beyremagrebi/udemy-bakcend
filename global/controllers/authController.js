@@ -82,7 +82,7 @@ const login = async (req, res) => {
     existingUser.firstLogin > 0 &&
     userRefreshToken &&
     sessionId !== existingUser.sessionId &&
-    !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin")) {
+    !(existingUser.role === "company-admin" || existingUser.role === "utilisateur" || existingUser.role === "admin")) {
     return res.status(400).json({ message: "Utilisateur déjà connecté" })
   }
 
@@ -129,7 +129,7 @@ const login = async (req, res) => {
     process.env.ENABLE_UNIQUE_SESSION === "true" &&
     existingUser.firstLogin > 0 &&
     !sessionId &&
-    !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin")
+    !(existingUser.role === "company-admin" || existingUser.role === "utilisateur" || existingUser.role === "admin")
   ) {
     return res.status(400).json({ message: "You need to Open from the same web browser" })
   }
@@ -137,7 +137,7 @@ const login = async (req, res) => {
     process.env.ENABLE_UNIQUE_SESSION === "true" &&
     existingUser.firstLogin > 0 &&
     sessionId !== existingUser.sessionId &&
-    !(existingUser.role === "company-admin" || existingUser.role === "editor" || existingUser.role === "admin")
+    !(existingUser.role === "company-admin" || existingUser.role === "utilisateur" || existingUser.role === "admin")
   ) {
     return res.status(400).json({ message: "You need to Open from the same web browser" })
   }
@@ -247,7 +247,7 @@ const login = async (req, res) => {
   if (
     existingUser.role === "company-admin" ||
     existingUser.role === "admin" ||
-    existingUser.role === "editor" ||
+    existingUser.role === "utilisateur" ||
     existingUser.role === "utilisateur"
   ) {
     const licenceInfo = await Licence.findOne({
@@ -290,7 +290,7 @@ const customLoginForUsersWithSameEmail = async (req, res) => {
     if (
       existingUser.role === "company-admin" ||
       existingUser.role === "admin" ||
-      existingUser.role === "editor" ||
+      existingUser.role === "utilisateur" ||
       existingUser.role === "utilisateur"
     ) {
       const licenceInfo = await Licence.findOne({
@@ -356,7 +356,7 @@ const loginDesktopApp = async (req, res) => {
     if (
       existingUser.role === "company-admin" ||
       existingUser.role === "admin" ||
-      existingUser.role === "editor" ||
+      existingUser.role === "utilisateur" ||
       existingUser.role === "utilisateur"
     ) {
       const licenceInfo = await Licence.findOne({
@@ -508,7 +508,7 @@ const refreshAccessToken = (req, res) => {
         if (
           existingUser.role === "company-admin" ||
           existingUser.role === "admin" ||
-          existingUser.role === "editor" ||
+          existingUser.role === "utilisateur" ||
           existingUser.role === "utilisateur"
         ) {
           const licence = await Licence.findOne({
