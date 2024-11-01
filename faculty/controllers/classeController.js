@@ -737,7 +737,7 @@ module.exports = {
                 searchCriteria = { ...searchCriteria, teachings: { $in: teachingIds } };
             }
             if (instructorId) {
-                const teachingRecords = await Teaching.find().populate('subjectType');
+                const teachingRecords = await Teaching.find();
                 const teachingIds = []
                 teachingRecords.forEach(record => {
                     if (record.instructor == instructorId) {
