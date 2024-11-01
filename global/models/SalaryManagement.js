@@ -39,9 +39,11 @@ const salaryManagementSchema = new mongoose.Schema({
 
   finalSalaries:
     {
+  
 
       months: [
-        {
+
+         {
           _id:false,
           month:{type:String},
           fraisAbsence:{type:Number},
@@ -65,6 +67,13 @@ const salaryManagementSchema = new mongoose.Schema({
       date: { type: Date, default: Date.now },
     },
   ],
+  paymentDetails:[ { 
+    Mois: { type: String }, 
+    Paid:{type: String, enum: [ "Paid", "UnPaid"] }, 
+    amount: { type: Number }, 
+    datePaid: { type: Date,default: Date.now },  
+  }],
+
   facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' },
 
   
