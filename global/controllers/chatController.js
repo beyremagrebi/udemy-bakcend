@@ -439,4 +439,33 @@ exports.createDefaultGroupChatInstructor = async (req, res) => {
 };
 
 
+exports.createGroupChatResponsable = async (req, res) =>{
+  try{
+      const {users,groupName} = req.body;
+      const role = req.user.role;
+
+      if(role !='responsable'){
+        return res.status(401).send("you are not allowed to create group");
+      }
+      if(users.length<0){
+        return res.status(400).send("can not create group without users");
+      }
+      users.push(req.user._id)
+      const newChat = new Chat({
+        chatName: groupName,
+        isGroupChat: true,
+        users: users,  
+        groupAdmin: [req.user._id],
+      });
+
+      const savedChat = await newChat.save();
+
+      res.status(200).send(savedChat);
+  }
+  catch(err){
+    res.status(500).send("internal server error"+err);
+  }
+}
+
+
 
