@@ -3,65 +3,65 @@ const Projet = require("../../../training-center/models/GestionDesProjet/Projet"
 const { CenterFormationConfig } = require('../../../global/models/ScholarityConfig');
 
 exports.createProject = async (req, res) => {
-  const  {nom,description,responsable,collaborateursEmail}=req.body;
-    try {
-        const scholarityConfigId = req.query.scholarityConfigId;
-        
-        if (!scholarityConfigId) {
-            return res.status(400).json({ message: 'scholarityConfigId is required' });
-        }
-        
-        const nbCollaborateurs = collaborateursEmail?.length;
-        // Create a new instance of Projet using the Projet model
-        const projet = new Projet({
-          nom,
-          description,
-          responsable,
-          collaborateursEmail,
-          nbCollaborateurs,
-          scholarityConfigId
-        }
-          
-        );
+  const { nom, description, responsable, collaborateursEmail } = req.body;
+  try {
+    const scholarityConfigId = req.query.scholarityConfigId;
 
-        if (nom.length < 2) {
-            return res.status(400).send({ message: "Nom doit contenir au moins 2 caractères" });
-        }
-        if (!responsable) {
-            return res.status(400).send({ message: "Responsable est obligatoire" });
-        }
-
-        if (!collaborateursEmail) {
-            projet.collaborateursEmail = [];
-        } else if (typeof collaborateursEmail === "string") {
-            projet.collaborateursEmail = collaborateursEmail.split(",");
-        }
-
-        const savedProjet = await projet.save();
-
-        // Update the CenterFormationConfig to include the newly created project
-        const config = await CenterFormationConfig.findById(scholarityConfigId);
-        if (!config) {
-            return res.status(404).send({ message: "CenterFormationConfig not found" });
-        }
-
-        config.projet.push(savedProjet._id);
-        await config.save();
-
-        if (!savedProjet) {
-            return res.status(400).send({ message: "Project not added" });
-        }
-
-        res.status(200).send(savedProjet);
-    } catch(err) {
-        res.status(500).json({ message: err.message });
+    if (!scholarityConfigId) {
+      return res.status(400).json({ message: 'scholarityConfigId is required' });
     }
+
+    const nbCollaborateurs = collaborateursEmail?.length;
+    // Create a new instance of Projet using the Projet model
+    const projet = new Projet({
+      nom,
+      description,
+      responsable,
+      collaborateursEmail,
+      nbCollaborateurs,
+      scholarityConfigId
+    }
+
+    );
+
+    if (nom.length < 2) {
+      return res.status(400).send({ message: "Nom doit contenir au moins 2 caractères" });
+    }
+    if (!responsable) {
+      return res.status(400).send({ message: "Responsable est obligatoire" });
+    }
+
+    if (!collaborateursEmail) {
+      projet.collaborateursEmail = [];
+    } else if (typeof collaborateursEmail === "string") {
+      projet.collaborateursEmail = collaborateursEmail.split(",");
+    }
+
+    const savedProjet = await projet.save();
+
+    // Update the CenterFormationConfig to include the newly created project
+    const config = await CenterFormationConfig.findById(scholarityConfigId);
+    if (!config) {
+      return res.status(404).send({ message: "CenterFormationConfig not found" });
+    }
+
+    config.projet.push(savedProjet._id);
+    await config.save();
+
+    if (!savedProjet) {
+      return res.status(400).send({ message: "Project not added" });
+    }
+
+    res.status(200).send(savedProjet);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 }
 
 exports.getTasksByProjectID = async (req, res) => {
   try {
     const { projectID } = req.params;
-   
+
     const project = await Projet.findById(projectID).populate("tachesId")
 
     if (!project) {
@@ -118,55 +118,55 @@ exports.getTasksByProjectPaginationID = async (req, res) => {
   }
 };
 
-exports.updateProject = async (req, res)=>{
-    try{
-      const newData = req.body;
+exports.updateProject = async (req, res) => {
+  try {
+    const newData = req.body;
 
-        if(!mongoose.Types.ObjectId.isValid(req.params.id)){
-            return res.status(400).send({
-                message: "Id invalide",
-              });
-        }
-        let arraycollaborateursEmail = [];
-        if (newData.collaborateursEmail) {
-           arraycollaborateursEmail = newData.collaborateursEmail;
-        }
-        
-        // Validate fields
-        if (newData.nom && newData.nom.length < 2) {
-          return res.status(404).send({ message: "Nom doit contenir au moins 2 caractères" });
-        }
-
-        if (typeof newData.collaborateursEmail === "string") {
-          newData.collaborateursEmail = newData.collaborateursEmail.split(",");
-        }
-        newData.observateurs = arraycollaborateursEmail;
-
-        if (typeof newData.tachesId === "string") {
-          newData.tachesId = newData.tachesId.split(",");
-        }
-
-        newData.nbCollaborateurs = newData.collaborateursEmail?.length
-
-        // Update the task
-        const updatedProject = await Projet.findByIdAndUpdate(req.params.id, newData, { new: true });
-
-        if (!updatedProject) {
-          return res.status(404).send({
-            message: "Project not updated",
-          });
-        }
-
-        res.status(200).send(updatedProject)
-    }catch(err){
-        res.status(500).json({
-            message: err.message
-        })
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).send({
+        message: "Id invalide",
+      });
     }
+    let arraycollaborateursEmail = [];
+    if (newData.collaborateursEmail) {
+      arraycollaborateursEmail = newData.collaborateursEmail;
+    }
+
+    // Validate fields
+    if (newData.nom && newData.nom.length < 2) {
+      return res.status(404).send({ message: "Nom doit contenir au moins 2 caractères" });
+    }
+
+    if (typeof newData.collaborateursEmail === "string") {
+      newData.collaborateursEmail = newData.collaborateursEmail.split(",");
+    }
+    newData.observateurs = arraycollaborateursEmail;
+
+    if (typeof newData.tachesId === "string") {
+      newData.tachesId = newData.tachesId.split(",");
+    }
+
+    newData.nbCollaborateurs = newData.collaborateursEmail?.length
+
+    // Update the task
+    const updatedProject = await Projet.findByIdAndUpdate(req.params.id, newData, { new: true });
+
+    if (!updatedProject) {
+      return res.status(404).send({
+        message: "Project not updated",
+      });
+    }
+
+    res.status(200).send(updatedProject)
+  } catch (err) {
+    res.status(500).json({
+      message: err.message
+    })
+  }
 }
 
-exports.deleteProject = async (req, res)=>{
-  try{
+exports.deleteProject = async (req, res) => {
+  try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).send({
         message: "Id invalide",
@@ -180,9 +180,9 @@ exports.deleteProject = async (req, res)=>{
       });
     }
     res.status(200).send(deletedProject);
-  }catch(err){
+  } catch (err) {
     res.status(500).send({
-        message: err.message
+      message: err.message
     })
   }
 }
@@ -191,7 +191,7 @@ exports.getProjects = async (req, res) => {
   try {
     const { scholarityConfigId } = req.params;
     const { email, role } = req.user; // Extracting user email from req.user
-    
+
     // Validate scholarityConfigId
     if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
       return res.status(400).send({ message: "Invalid scholarityConfigId" });
@@ -212,7 +212,7 @@ exports.getProjects = async (req, res) => {
         ]
       });
     }
-    
+
     // Return the found projects
     res.status(200).send(projects);
   } catch (err) {
@@ -221,45 +221,63 @@ exports.getProjects = async (req, res) => {
     });
   }
 };
-  exports.getProjectsPagination = async (req, res) => {
-    try {
-      const { scholarityConfigId } = req.params;
-      const { page, limit } = req.pagination;
+/**
+ * This method retrieves all lessons in the system.
+ * @author kamel fardi
+ */
+exports.getProjectsPagination = async (req, res) => {
+  try {
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination;
+    const { projectName, email } = req.query;
 
-      if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
-        return res.status(400).send({ message: "Invalid scholarityConfigId" });
-      }
-  
-      const projects = await Projet.find({ scholarityConfigId : scholarityConfigId})
+    // Validate scholarityConfigId
+    if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
+      return res.status(400).send({ message: "Invalid scholarityConfigId" });
+    }
+
+    // Build the filter object
+    const filter = { scholarityConfigId };
+
+    if (projectName) {
+      // Case-insensitive regex for partial match (contains or starts with the phrase)
+      filter.nom = { $regex: `^.*${projectName}.*`, $options: "i" };
+    }
+
+    if (email) {
+      // Partial match for email (contains or begins with the phrase)
+      filter.collaborateursEmail = { $regex: `^.*${email}.*`, $options: "i" };
+    }
+
+    // Fetch the filtered projects with pagination
+    const projects = await Projet.find(filter)
       .skip((page - 1) * limit)
       .limit(limit);
-  
-      if (!projects) {
-        return res.status(404).send({
-          message: "Projects not found",
-        });
-      }
-     const  totalprojects = await Projet.countDocuments({ scholarityConfigId : scholarityConfigId});
 
-      res.status(200).send({
-        data: projects,
-        totalPages: Math.ceil(totalprojects / limit),
-        currentPage: page,
-      });
-    } catch(err) {
-      res.status(500).send({
-        message: err.message
-      });
-    }
+    // Count total projects with the same filter
+    const totalProjects = await Projet.countDocuments(filter);
+
+
+    // Send paginated response
+    res.status(200).send({
+      data: projects,
+      totalPages: Math.ceil(totalProjects / limit),
+      currentPage: page,
+    });
+  } catch (err) {
+    res.status(500).send({
+      message: err.message,
+    });
   }
-exports.getProject = async (req, res)=>{
-  try{
+};
+exports.getProject = async (req, res) => {
+  try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).send({
         message: "Id invalide",
       });
     }
-    const project = await Projet.findById( req.params.id );
+    const project = await Projet.findById(req.params.id);
 
     if (!project) {
       return res.status(404).send({
@@ -267,9 +285,9 @@ exports.getProject = async (req, res)=>{
       });
     }
     res.status(200).send(project);
-  }catch(err){
+  } catch (err) {
     res.status(500).send({
-        message: err.message
+      message: err.message
     })
   }
 }

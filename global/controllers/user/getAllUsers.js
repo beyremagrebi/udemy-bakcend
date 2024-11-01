@@ -181,7 +181,7 @@ exports.getUsersByRole = async (req, res) => {
   }
 };
 exports.getRoleByUser = async (req, res) => {
-  const { id } = req.params; 
+  const { id } = req.params;
   try {
 
     const user = await User.findById(id);
@@ -200,10 +200,10 @@ exports.getUsersByRolePagination = async (req, res) => {
   try {
     // Find users with the given role
     const users = await User.find({ role: role })
-    .skip((page - 1) * limit)
-    .limit(limit);
+      .skip((page - 1) * limit)
+      .limit(limit);
     // Respond with the matching users
-    const totalUsers = await User.countDocuments({  role: role });
+    const totalUsers = await User.countDocuments({ role: role });
     res.status(200).json({
       data: users,
       totalPages: Math.ceil(totalUsers / limit),
@@ -293,7 +293,7 @@ exports.getResponsableByType = async (req, res) => {
         return false;
       }
     });
-console.log(data)
+    console.log(data)
     // If the user search is successful, send a 200 response with a JSON body containing the found users
     res.status(200).json(data);
   } catch (error) {
@@ -500,17 +500,17 @@ exports.getStudentsWithResponsableAndWithout = async (req, res) => {
         path: "users",
         populate: [
           { path: "responsable" },
-          { 
+          {
             path: "classe",
             populate: [
-              { path: "parcour" },  
-              { path: "periode" }   
+              { path: "parcour" },
+              { path: "periode" }
             ]
           },
-          { 
+          {
             path: "classes",
             populate: [
-              { path: "periode" }   
+              { path: "periode" }
             ]
           },
         ]
@@ -566,15 +566,15 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
         populate: [
           { path: "responsable" },
           { path: "parcour" },
-          { 
+          {
             path: "classe",
             populate: [
-              { path: "periode" }   
+              { path: "periode" }
             ]
           },
-          { 
+          {
             path: "classes",
-           
+
           },
         ]
       }
@@ -588,7 +588,7 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
     const students = facility.users.filter(user => user.role === "student");
 
     // Apply search filter across multiple fields
-    const filteredStudents = students.filter(student => 
+    const filteredStudents = students.filter(student =>
       student.firstName.toLowerCase().includes(search) ||
       student.lastName.toLowerCase().includes(search) ||
       student.phoneNumber.toLowerCase().includes(search)
