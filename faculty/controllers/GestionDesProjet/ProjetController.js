@@ -266,7 +266,7 @@ exports.getProjectsPagination = async (req, res) => {
 
     if (email) {
       // Partial match for email (contains or begins with the phrase)
-      filter.collaborateursEmail = { $regex: `^.*${email}.*`, $options: "i" };
+      filter.responsable = { $regex: `^.*${email}.*`, $options: "i" };
     }
 
     // Fetch the filtered projects with pagination
