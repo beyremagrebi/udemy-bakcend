@@ -83,6 +83,7 @@ exports.getAllUsersByRole = async (req, res) => {
 exports.getAllUsersByRolePagination = async (req, res) => {
   const facilityId = req.params.facilityId;
   const role = req.query.role.toLowerCase();
+  const name = req.query.name.toLowerCase();
   const { page, limit } = req.pagination;
 
   try {
@@ -92,8 +93,21 @@ exports.getAllUsersByRolePagination = async (req, res) => {
       return res.status(404).json({ message: "Facility not found" });
     }
 
-    // Filter users by role
-    const users = facility.users.filter(user => user.role && user.role.toLowerCase() === role);
+
+    let users = [];
+
+    if (name) {
+
+      // Filter users by role
+      users = facility.users.filter(user => user.role && user.role.toLowerCase() === role && (user.firstName.toLowerCase().includes(name) ||
+        user.lastName.toLowerCase().includes(name)));
+
+      console.log(users);
+    }
+    else {
+      // Filter users by role
+      users = facility.users.filter(user => user.role && user.role.toLowerCase() === role);
+    }
 
     // Pagination logic
     const startIndex = (page - 1) * limit;
