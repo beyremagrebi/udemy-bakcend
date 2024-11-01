@@ -726,11 +726,15 @@ module.exports = {
                 };
 
             }
-            if (instructorId) {
-                searchCriteria = {
-                    ...searchCriteria,
-                    instructors: instructorId,
-                };
+            if (subjectId) {
+                const teachingRecords = await Teaching.find().populate('subjectType');
+                const teachingIds = []
+                teachingRecords.forEach(record => {
+                    if (record.subjectType.subject == subjectId) {
+                        teachingIds.push(record._id);
+                    }
+                });
+                searchCriteria = { ...searchCriteria, teachings: { $in: teachingIds } };
             }
 
             // Pagination calculation
@@ -797,9 +801,8 @@ module.exports = {
                 totalClasses = await Classe.countDocuments({ students: { $in: responsibleFor }, ...searchCriteria });
 
             } else if (user.role === 'company-admin' || user.role === 'utilisateur') {
-                if (subjectId) {
-                    moduleId = await Subject.findOne({ _id: subjectId, ...searchCriteria }).module;
-                }
+
+
                 if (moduleId) {
                     let parcours = [];
                     if (!mongoose.Types.ObjectId.isValid(moduleId)) {
@@ -808,7 +811,7 @@ module.exports = {
                     // Find all parcours that contain the specified moduleId
                     parcours = await Parcours.findOne({ modules: moduleId });
                     if (parcours) {
-                        classes = await Classe.find({ parcour: parcours._id, ...searchCriteria })
+                        classes = await Classe.find({ parcour: parcours._id })
                             .populate({
                                 path: "parcour",
                                 populate: [
