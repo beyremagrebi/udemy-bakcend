@@ -736,6 +736,16 @@ module.exports = {
                 });
                 searchCriteria = { ...searchCriteria, teachings: { $in: teachingIds } };
             }
+            if (instructorId) {
+                const teachingRecords = await Teaching.find().populate('subjectType');
+                const teachingIds = []
+                teachingRecords.forEach(record => {
+                    if (record.instructor == instructorId) {
+                        teachingIds.push(record._id);
+                    }
+                });
+                searchCriteria = { ...searchCriteria, teachings: { $in: teachingIds } };
+            }
 
             // Pagination calculation
             const skip = (page - 1) * limit;
@@ -809,7 +819,8 @@ module.exports = {
                         return res.status(400).json({ message: "Invalid moduleId" });
                     }
                     // Find all parcours that contain the specified moduleId
-                    parcours = await Parcours.findOne({ modules: moduleId });
+                    parcour = await Parcours.findOne({ modules: moduleId });
+                    console.log(parcours);
                     if (parcours) {
                         classes = await Classe.find({ parcour: parcours._id })
                             .populate({
@@ -823,6 +834,7 @@ module.exports = {
                             .skip(skip)
                             .limit(limit);
                     }
+
                     totalClasses = classes.length;
                 }
                 else {
