@@ -31,7 +31,7 @@ exports.getAllMessages = async (req, res) => {
     // Find all messages in the specified chat, and populate the 'author' fields
     const message = await Message.find({ roomId: req.params.chatId }).populate(
       "author",
-      "firstName lastName imageUrl"
+      "firstName lastName imageUrl gender"
     );
     if(!message || message.length === 0){
       return res.status(200).json([]);
