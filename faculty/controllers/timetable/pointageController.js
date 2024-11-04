@@ -239,7 +239,7 @@ const stop = async (req, res) => {
 const getAllPointages = async (req, res) => {
   try {
     const pointages = await Pointage.find().populate(
-      "instructor",
+      "userId",
       "firstName lastName"
     )
 

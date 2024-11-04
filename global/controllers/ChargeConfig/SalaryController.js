@@ -409,3 +409,84 @@ exports.getUserSalaryDetails = async (req, res) => {
 function calculateFraisAbsence(absences, fraisAbsence) {
   return absences * fraisAbsence;
 }
+
+
+
+module.exports.calculateNetSalary = async (req, res) => {
+  try {
+    const { salaryId } = req.params; // Expecting salaryId and month from the request parameters
+    const {months} = req.query
+
+    // Find the salary management document by ID
+    const salaryManagement = await SalaryManagement.findById(salaryId);
+    if (!salaryManagement) {
+      return res.status(404).json({ message: "Salary management record not found" });
+    }
+
+        const monthData = salaryManagement.finalSalaries.months.find(m => m.month === months);
+    console.log(monthData)
+    if (!monthData) {
+      return res.status(404).json({ message: "Month not found in final salaries" });
+    }
+
+    // Calculate the net salary
+    const { fraisAbsence, joursAbsence } = monthData;
+    const totalDeduction = fraisAbsence * joursAbsence;
+    const netSalary = salaryManagement.salaryBrute - totalDeduction;
+
+    // Update paymentDetails with the calculated amount and current date
+    salaryManagement.paymentDetails.amount = netSalary; // Store the result
+    salaryManagement.paymentDetails.datePaid = new Date(); // Current date
+
+    // Save the updated document
+    await salaryManagement.save();
+
+    // Send the calculated net salary back to the client
+    res.status(200).json({
+      netSalary,
+      details: {
+        salaryBrute: salaryManagement.salaryBrute,
+        totalDeduction,
+        fraisAbsence,
+        joursAbsence,
+      },
+      paymentDetails: salaryManagement.paymentDetails,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error", error: error.message });
+  }
+};
+
+exports.updatePaymentDetails = async (req, res) => {
+  const {mois, amount } = req.body; 
+  const {id} = req.params
+  try {
+    // Find the salary record by ID
+    const salaryRecord = await SalaryManagement.findById(id);
+
+    if (!salaryRecord) {
+      return res.status(404).json({ message: "Salary record not found." });
+    }
+
+    // Create the new payment detail entry
+    const newPaymentDetail = {
+      Mois: mois,
+      Paid: "Paid",
+      amount: amount,
+      datePaid: new Date(), 
+    };
+
+
+    salaryRecord.paymentDetails.push(newPaymentDetail);
+
+    await salaryRecord.save();
+
+    return res.status(200).json({ message: "Payment details updated successfully.", salaryRecord });
+  } catch (error) {
+    console.error("Error updating payment details:", error);
+    return res.status(500).json({ message: "An error occurred while updating payment details.", error });
+   console.log(error)
+  }
+};
+
