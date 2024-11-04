@@ -83,3 +83,5 @@ const salaryManagementSchema = new mongoose.Schema({
 const SalaryManagement = mongoose.model("salaryManagement", salaryManagementSchema);
 
 module.exports = SalaryManagement;
+
+

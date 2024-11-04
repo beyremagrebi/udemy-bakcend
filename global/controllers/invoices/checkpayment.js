@@ -53,9 +53,9 @@ const checkOverduePayments = async () => {
                 numeration: facture.numeration,
                 statusPayment: purchase.statusPayment,
                 endDate: purchase.endDate,
-                recipientName: facture.studentfacture.name,
-                recipientId: facture.studentfacture.id,
-                email: facture.studentfacture.email,
+                recipientName: facture.studentfacture?.name,
+                recipientId: facture.studentfacture?.id,
+                email: facture.studentfacture?.email,
                 isOverdue
         })
       }
