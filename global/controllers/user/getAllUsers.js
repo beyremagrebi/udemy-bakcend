@@ -97,12 +97,47 @@ exports.getAllUsersByRolePagination = async (req, res) => {
       return res.status(404).json({ message: "Facility not found" });
     }
 
+    if (subjectId) {
+      // First, find the subject document
+      const subject = await Subject.findOne({ _id: subjectId }).populate("types");
 
+      if (subject) {
+        // Use `$in` to find all `SubjectType` documents with `_id` in `subject.subjectTypesIds`
+        const subjectTypes = [...subject.types];
+        if (subjectTypes) {
+          const allInstructorIds = [];
+          for (const type of subjectTypes) {
+            for (const instructor of type.profs) {
+              allInstructorIds.push(instructor);
+            }
+          }
+          //Remove duplicates
+          const uniqueInstructorIds = [...new Set(allInstructorIds)];
+          // Fetch all unique `User` documents
+          const users = await User.find({ _id: { $in: uniqueInstructorIds } });
+
+
+          // Pagination logic
+          const startIndex = (page - 1) * limit;
+          const endIndex = page * limit;
+          const paginatedUsers = users.slice(startIndex, endIndex);
+
+          return res.status(200).json({
+            data: paginatedUsers,
+            totalUsers: users.length,
+            totalPages: Math.ceil(users.length / limit),
+            currentPage: page,
+          });
+
+        } else {
+          console.log('Subject not found');
+        }
+      }
+    }
 
     // Define the condition function that takes a `user` object and returns true or false
     const condition = (user) => {
       let matchesRole = user.role && user.role.toLowerCase() === role;
-
       // Check for `name` criteria if `name` is provided
       if (name) {
         const lowerCaseName = name.toLowerCase();
@@ -114,11 +149,13 @@ exports.getAllUsersByRolePagination = async (req, res) => {
           const [first, last] = lowerCaseName.split(" ");
           firstNameQuery = first;
           lastNameQuery = last;
+
         }
 
         matchesRole = matchesRole && (
           user.firstName.toLowerCase().includes(firstNameQuery) ||
-          user.lastName.toLowerCase().includes(lastNameQuery)
+          user.lastName.toLowerCase().includes(lastNameQuery) || user.firstName.toLowerCase().includes(lastNameQuery) ||
+          user.lastName.toLowerCase().includes(firstNameQuery)
         );
       }
 
@@ -127,35 +164,7 @@ exports.getAllUsersByRolePagination = async (req, res) => {
         const lowerCaseEmail = email.toLowerCase();
         matchesRole = matchesRole && user.email.toLowerCase().includes(lowerCaseEmail);
       }
-      if (subjectId) {
-        // First, find the subject document
-        const subject = Subject.findOne({ _id: subjectId });
 
-        if (subject) {
-          // Use `$in` to find all `SubjectType` documents with `_id` in `subject.subjectTypesIds`
-          const subjectTypes = SubjectType.find({ _id: { $in: subject.subjectTypesIds } });
-          if (subjectTypes) {
-            const allInstructorIds = subjectTypes
-              .flatMap(subjectType => subjectType.instructors)
-              .filter((value, index, self) => self.indexOf(value) === index);
-            const users = User.find({ _id: { $in: allInstructorIds } });
-
-            // Pagination logic
-            const startIndex = (page - 1) * limit;
-            const endIndex = page * limit;
-            const paginatedUsers = users.slice(startIndex, endIndex);
-
-            res.status(200).json({
-              data: paginatedUsers,
-              totalUsers: users.length,
-              totalPages: Math.ceil(users.length / limit),
-              currentPage: page,
-            });
-          } else {
-            console.log('Subject not found');
-          }
-        }
-      }
 
       return matchesRole;
     };
