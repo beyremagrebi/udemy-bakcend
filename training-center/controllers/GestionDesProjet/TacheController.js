@@ -138,7 +138,7 @@ exports.createTache = async (req, res) => {
 
     if (user.role === "company-admin") {
       arrayObservateur.add(user.email);
-    } else if (user.role === "admin" || user.role === "editor") {
+    } else if (user.role === "admin" || user.role === "utilisateur") {
       let populateOptions = {
         path: "facility",
         select: "enterpriseId -_id",
@@ -273,7 +273,7 @@ exports.getAllTasksByProjectID = async (req, res) => {
       let project;
       if (user.role === "company-admin") {
         project = await Projet.findOne({ _id: projectId }).populate("tachesId");
-      } else if (user.role === "admin" || user.role === "editor") {
+      } else if (user.role === "admin" || user.role === "utilisateur") {
         project = await Projet.findOne({ _id: projectId, collaborateursEmail: user.email }).populate("tachesId");
       } else {
         return res.status(403).json({
@@ -330,7 +330,7 @@ exports.updateTask = async (req, res) => {
         arrayObservateur = [];
       }
       arrayObservateur.push(user.email);
-    } else if (user.role === "admin" || user.role === "editor") {
+    } else if (user.role === "admin" || user.role === "utilisateur") {
       let populateOptions = {
         path: "facility",
         select: "enterpriseId -_id",
