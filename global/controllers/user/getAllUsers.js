@@ -83,7 +83,9 @@ exports.getAllUsersByRole = async (req, res) => {
 exports.getAllUsersByRolePagination = async (req, res) => {
   const facilityId = req.params.facilityId;
   const role = req.query.role.toLowerCase();
-  const name = req.query.name.toLowerCase();
+  const name = req.query.name;
+  const email = req.query.email;
+  const subjectId = req.query.subjectId;
   const { page, limit } = req.pagination;
 
   try {
@@ -94,20 +96,34 @@ exports.getAllUsersByRolePagination = async (req, res) => {
     }
 
 
-    let users = [];
 
-    if (name) {
+    // Define the condition function that takes a `user` object and returns true or false
+    const condition = (user) => {
+      let matchesRole = user.role && user.role.toLowerCase() === role;
 
-      // Filter users by role
-      users = facility.users.filter(user => user.role && user.role.toLowerCase() === role && (user.firstName.toLowerCase().includes(name) ||
-        user.lastName.toLowerCase().includes(name)));
+      // Check for `name` criteria if `name` is provided
+      if (name) {
+        const lowerCaseName = name.toLowerCase();
+        matchesRole = matchesRole && (
+          user.firstName.toLowerCase().includes(lowerCaseName) ||
+          user.lastName.toLowerCase().includes(lowerCaseName)
+        );
+      }
 
-      console.log(users);
-    }
-    else {
-      // Filter users by role
-      users = facility.users.filter(user => user.role && user.role.toLowerCase() === role);
-    }
+      // Check for `email` criteria if `email` is provided
+      if (email) {
+        const lowerCaseEmail = email.toLowerCase();
+        matchesRole = matchesRole && user.email.toLowerCase().includes(lowerCaseEmail);
+      }
+      if (subjectId) {
+        matchesRole = matchesRole && user.subjects.includes(subjectId);
+      }
+
+      return matchesRole;
+    };
+
+    // Use the `condition` function in `facility.users.filter`
+    const users = facility.users.filter(condition);
 
     // Pagination logic
     const startIndex = (page - 1) * limit;
@@ -321,6 +337,8 @@ exports.getResponsableByTypePagination = async (req, res) => {
   // Extract the responsableType from the query parameters
   const responsableType = req.query.responsableType.toUpperCase();
   const { page, limit } = req.pagination; // Extract pagination parameters
+  const name = req.query.name;
+  const email = req.query.email;
 
   try {
     // Use the Facility model to find a facility by ID and populate its user data
