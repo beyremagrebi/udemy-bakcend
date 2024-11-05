@@ -2,6 +2,8 @@ const User = require("../../models/User");
 const { default: mongoose } = require("mongoose");
 const Facility = require("../../models/Facility");
 const ClassFaculty = require("../../../faculty/models/Classe")
+const Subject = require("../../../faculty/models/Subject")
+const SubjectType = require("../../../faculty/models/SubjectType")
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 /**
@@ -104,9 +106,19 @@ exports.getAllUsersByRolePagination = async (req, res) => {
       // Check for `name` criteria if `name` is provided
       if (name) {
         const lowerCaseName = name.toLowerCase();
+        let firstNameQuery = lowerCaseName;
+        let lastNameQuery = lowerCaseName;
+
+        // Check if the name contains a space and split it
+        if (lowerCaseName.includes(" ")) {
+          const [first, last] = lowerCaseName.split(" ");
+          firstNameQuery = first;
+          lastNameQuery = last;
+        }
+
         matchesRole = matchesRole && (
-          user.firstName.toLowerCase().includes(lowerCaseName) ||
-          user.lastName.toLowerCase().includes(lowerCaseName)
+          user.firstName.toLowerCase().includes(firstNameQuery) ||
+          user.lastName.toLowerCase().includes(lastNameQuery)
         );
       }
 
@@ -116,7 +128,33 @@ exports.getAllUsersByRolePagination = async (req, res) => {
         matchesRole = matchesRole && user.email.toLowerCase().includes(lowerCaseEmail);
       }
       if (subjectId) {
-        matchesRole = matchesRole && user.subjects.includes(subjectId);
+        // First, find the subject document
+        const subject = Subject.findOne({ _id: subjectId });
+
+        if (subject) {
+          // Use `$in` to find all `SubjectType` documents with `_id` in `subject.subjectTypesIds`
+          const subjectTypes = SubjectType.find({ _id: { $in: subject.subjectTypesIds } });
+          if (subjectTypes) {
+            const allInstructorIds = subjectTypes
+              .flatMap(subjectType => subjectType.instructors)
+              .filter((value, index, self) => self.indexOf(value) === index);
+            const users = User.find({ _id: { $in: allInstructorIds } });
+
+            // Pagination logic
+            const startIndex = (page - 1) * limit;
+            const endIndex = page * limit;
+            const paginatedUsers = users.slice(startIndex, endIndex);
+
+            res.status(200).json({
+              data: paginatedUsers,
+              totalUsers: users.length,
+              totalPages: Math.ceil(users.length / limit),
+              currentPage: page,
+            });
+          } else {
+            console.log('Subject not found');
+          }
+        }
       }
 
       return matchesRole;
