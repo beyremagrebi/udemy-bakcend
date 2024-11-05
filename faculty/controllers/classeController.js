@@ -819,8 +819,7 @@ module.exports = {
                         return res.status(400).json({ message: "Invalid moduleId" });
                     }
                     // Find all parcours that contain the specified moduleId
-                    parcour = await Parcours.findOne({ modules: moduleId });
-                    console.log(parcours);
+                    parcours = await Parcours.findOne({ modules: moduleId });
                     if (parcours) {
                         classes = await Classe.find({ parcour: parcours._id })
                             .populate({
