@@ -39,6 +39,10 @@ const ruleSchema = new mongoose.Schema({
   classeDetails: createPermissionSchema(['read']),
   planification: createPermissionSchema(['read', 'create', 'update', 'delete', 'export']),
   releveDeNote: createPermissionSchema(['read', 'create', 'update', 'delete', 'export']),
+  bibliotheque: createPermissionSchema(['read', 'create', 'update', 'delete']),
+  elimination: createPermissionSchema(['read', 'update']),
+  validationDePointage: createPermissionSchema(['read', 'update']),
+  presence: createPermissionSchema(['read', 'update']),
 });
 
 const Rules = mongoose.model("Rule", ruleSchema, "rules", { strict: false });
