@@ -688,8 +688,8 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
 
 
     const condition = (user) => {
-      let matchesRole = user.role === "student";
-
+      console.log(user.role);
+      let matchesRole = user.role && user.role === "student";
       // Check for `name` criteria if `name` is provided
       if (name) {
         const lowerCaseName = name.toLowerCase();
@@ -707,22 +707,22 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
         const emailRegex = new RegExp(`^.*${email}.*$`, "i");
         matchesRole = matchesRole && emailRegex.test(user.email);
       }
-      if (classeId) {
-        matchesRole = matchesRole && user.classe && user.classe === classeId;
-      }
 
+      if (classeId && user.role === "student" && user.classe) {
+        matchesRole = matchesRole && user.classe && user.classe._id == classeId;
+      }
 
       return matchesRole;
     };
+
     // Filter users to only students and first name last name email
     const students = facility.users.filter(condition);
-
 
     const conditionResponsable = (user) => {
 
       let matchesRole = user.responsable;
       if (responsableId) {
-        matchesRole = matchesRole && user.responsable && user.responsable === responsableId;
+        matchesRole = matchesRole && user.responsable && user.responsable._id === responsableId;
       }
       return matchesRole;
     };
@@ -737,7 +737,7 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
 
     // Filter students with parcour null
     const studentsWithoutParcour = students.filter(
-      user => user.parcour === parcourId && !user.classe
+      user => user.parcour._id === parcourId && !user.classe
     );
 
     // Pagination logic
