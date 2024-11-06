@@ -112,7 +112,7 @@ module.exports = {
         .limit(limit);
 
       // Get total count for pagination info
-      const totalLevels = await LevelAndFiliere.countDocuments({ scholarityConfigId });
+      const totalLevels = levels.length;
 
       res.status(200).json({
         data: levels,
