@@ -85,14 +85,19 @@ module.exports = {
 
   async getAllLevelsPagination(req, res) {
     const { scholarityConfigId } = req.params;
-    const { domaines, departement, niveaux, sousPeriode } = req.query;
+    const { domaineId, departementId, name, sousPeriodeId } = req.query;
     const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
 
     try {
       const filter = { scholarityConfigId };
-      if (sousPeriode) filter.sousPeriodes._id = sousPeriode;
-      if (niveaux) filter.level = niveaux;
+      if (sousPeriodeId) filter.sousPeriodes._id = sousPeriodeId;
+      if (name) filter.name = { $regex: name, $options: 'i' };
+      if (departementId) {
+        if (domaineId) {
+          const domaine = await Domaine.findOne({ domaineId }).populate("departements");
 
+        }
+      }
       // Query levels with pagination and populate filiere, departement, domaine, parcours, and sousPeriodes
       const levels = await LevelAndFiliere.find(filter)
         .populate({
