@@ -700,43 +700,23 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
           nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
         );
       }
-
       // Check for `email` criteria if `email` is provided
       if (email) {
         const emailRegex = new RegExp(`^.*${email}.*$`, "i");
         matchesRole = matchesRole && emailRegex.test(user.email);
       }
-
-      if (classeId && user.role === "student") {
-
+      if (classeId) {
         matchesRole = matchesRole && user.classe && user.classe._id == classeId;
       }
-
       return matchesRole;
     };
 
     // Filter users to only students and first name last name email
     const students = facility.users.filter(condition);
     const conditionResponsable = (user) => {
-
-      let matchesRole = user.responsable;
-      if (responsableId) {
-        matchesRole = matchesRole && user.responsable && user.responsable._id === responsableId;
-      }
-      return matchesRole;
-    };
-
-    // Filter students without responsable
-    const studentsWithoutResponsable = students.filter(
-      user => !user.responsable
-    );
-
-    // Filter students with responsable 
-    const studentsWithResponsable = students.filter(conditionResponsable);
-
-
-    const conditionwithoutclasse = (user) => {
-      let matchesRole = user.role && user.role === "student" && !user.classe;
+      // console.log(responsableId)
+      // console.log(user.responsable._id)
+      let matchesRole = user.role && user.role === "student";
       // Check for `name` criteria if `name` is provided
       if (name) {
         const lowerCaseName = name.toLowerCase();
@@ -755,10 +735,43 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
         matchesRole = matchesRole && emailRegex.test(user.email);
       }
 
+      if (classeId) {
+        matchesRole = matchesRole && user.classe && user.classe._id == classeId;
+      }
+      if (responsableId) {
+        matchesRole = matchesRole && user.responsable && user.responsable._id == responsableId;
+      }
+      return matchesRole;
+    };
+
+    // Filter students without responsable
+    const studentsWithoutResponsable = students.filter(
+      user => !user.responsable
+    );
+
+    // Filter students with responsable 
+    const studentsWithResponsable = students.filter(conditionResponsable);
+
+    const conditionwithoutclasse = (user) => {
+      let matchesRole = user.role && user.role === "student" && !user.classe;
+      // Check for `name` criteria if `name` is provided
+      if (name) {
+        const lowerCaseName = name.toLowerCase();
+        // Create regex patterns for flexible matching
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
+        // Test the regex patterns against the user's first and last names
+        matchesRole = matchesRole && (
+          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
+        );
+      }
+      // Check for `email` criteria if `email` is provided
+      if (email) {
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
+        matchesRole = matchesRole && emailRegex.test(user.email);
+      }
       if (parcourId) {
         matchesRole = matchesRole && user.parcour && user.parcour._id == parcourId;
       }
-
       return matchesRole;
     };
     // Filter students with parcour null
