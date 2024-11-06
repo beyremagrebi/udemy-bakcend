@@ -345,9 +345,31 @@ exports.getUserSalaryDetails = async (req, res) => {
             if (moment(updatedDate, "DD/MM/YYYY").format("DD/MM/YYYY") === moment(date, "DD/MM/YYYY").format("DD/MM/YYYY")) {
               if (salary.type === "Permanent") {
                 if (stat.presence === "Present") {
-                  arrPermanant.push("Present");
-                } else {                       
                   let monthEntry = salary.finalSalaries?.months?.find(m => m.month === date);
+                  if (monthEntry) {
+                    // Update the existing month's data
+                    monthEntry.fraisAbsence = calculateFraisAbsence(0, salary.fraisAbsence);
+                    monthEntry.joursPresence = 1;
+                    monthEntry.joursAbsence = 0;
+                    break 
+                  }else {
+                  salary.finalSalaries?.months?.push({
+                    month:date,
+                    fraisAbsence: calculateFraisAbsence(0, salary.fraisAbsence),
+                    joursAbsence : 0 ,
+                    joursPresence: 1,
+                  }
+                )
+                 break ; 
+                };
+
+                } else if (stat.presence==="Absent"){ 
+                                           
+                  monthEntry = salary.finalSalaries?.months?.find(m => m.month === date);
+                    if (monthEntry?.joursPresence > 0) {
+                       break ;
+
+                    }
                   if (monthEntry) {
                     // Update the existing month's data
                     monthEntry.fraisAbsence = calculateFraisAbsence(1, salary.fraisAbsence);
@@ -369,6 +391,14 @@ exports.getUserSalaryDetails = async (req, res) => {
                   joursAbsence: 1,
                 })
                 
+              }else if ((salary.type==="Vacataire") && (stat.presence==="Present")) {
+                arrPresanse.push({
+                  month:date,
+                  fraisAbsence: calculateFraisAbsence(0, salary.fraisAbsence),
+                  joursPresence: 1,
+                  joursAbsence : 0 ,
+                })
+ 
               }
             }
           }
@@ -379,6 +409,7 @@ exports.getUserSalaryDetails = async (req, res) => {
     if(arrPresanse.length > 0) {
       salary.finalSalaries.months = arrPresanse;
     }
+
     // for(const date of dates) {
     //   let monthEntry = salary.finalSalaries?.months?.find(m => m.month === date);
     //   if (monthEntry) {
@@ -409,7 +440,6 @@ exports.getUserSalaryDetails = async (req, res) => {
 function calculateFraisAbsence(absences, fraisAbsence) {
   return absences * fraisAbsence;
 }
-
 
 
 module.exports.calculateNetSalary = async (req, res) => {
