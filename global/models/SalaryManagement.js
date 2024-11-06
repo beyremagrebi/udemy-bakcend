@@ -42,17 +42,16 @@ const salaryManagementSchema = new mongoose.Schema({
   
 
       months: [
-
-         {
-          _id:false,
-          month:{type:String},
-          fraisAbsence:{type:Number},
-          joursAbsence:{type:Number},
-          isPaid:{type:Boolean, default:false},
+        {
+          _id: false,
+          month: { type: String },  // month in 'MM/YYYY' or specific date format
+          fraisAbsence: { type: Number },
+          joursAbsence: { type: Number },
+          joursPresence: { type: Number},  // Days present for Permanent
+          isPaid: { type: Boolean, default: false },
         },
       ]
     },
-
   status: {
     type: String,
     enum: ["Neutre", "En cours", "Refuser"],
