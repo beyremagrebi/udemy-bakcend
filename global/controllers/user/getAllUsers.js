@@ -387,6 +387,7 @@ exports.getResponsableByTypePagination = async (req, res) => {
   const { page, limit } = req.pagination; // Extract pagination parameters
   const name = req.query.name;
   const email = req.query.email;
+  const companyName = req.query.companyName;
 
   try {
     // Use the Facility model to find a facility by ID and populate its user data
@@ -415,6 +416,11 @@ exports.getResponsableByTypePagination = async (req, res) => {
       if (email) {
         const emailRegex = new RegExp(`^.*${email}.*$`, "i");
         matchesRole = matchesRole && emailRegex.test(user.email);
+      }
+      if (responsableType === "B2B" && companyName) {
+
+        const companyNameRegex = new RegExp(`^.*${companyName}.*$`, "i");
+        matchesRole = matchesRole && companyNameRegex.test(user.coporationName);
       }
 
       return matchesRole;
