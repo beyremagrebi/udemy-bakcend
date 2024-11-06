@@ -100,7 +100,6 @@ exports.getAllUsersByRolePagination = async (req, res) => {
     if (subjectId) {
       // First, find the subject document
       const subject = await Subject.findOne({ _id: subjectId }).populate("types");
-
       if (subject) {
         // Use `$in` to find all `SubjectType` documents with `_id` in `subject.subjectTypesIds`
         const subjectTypes = [...subject.types];
@@ -129,42 +128,44 @@ exports.getAllUsersByRolePagination = async (req, res) => {
             currentPage: page,
           });
 
-        } else {
-          console.log('Subject not found');
         }
+      } else {
+        const users = [];
+        const startIndex = (page - 1) * limit;
+        const endIndex = page * limit;
+        const paginatedUsers = users.slice(startIndex, endIndex);
+
+        return res.status(200).json({
+          data: paginatedUsers,
+          totalUsers: users.length,
+          totalPages: Math.ceil(users.length / limit),
+          currentPage: page,
+        });
       }
+
     }
 
     // Define the condition function that takes a `user` object and returns true or false
     const condition = (user) => {
       let matchesRole = user.role && user.role.toLowerCase() === role;
+
       // Check for `name` criteria if `name` is provided
       if (name) {
         const lowerCaseName = name.toLowerCase();
-        let firstNameQuery = lowerCaseName;
-        let lastNameQuery = lowerCaseName;
+        // Create regex patterns for flexible matching
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
 
-        // Check if the name contains a space and split it
-        if (lowerCaseName.includes(" ")) {
-          const [first, last] = lowerCaseName.split(" ");
-          firstNameQuery = first;
-          lastNameQuery = last;
-
-        }
-
+        // Test the regex patterns against the user's first and last names
         matchesRole = matchesRole && (
-          user.firstName.toLowerCase().includes(firstNameQuery) ||
-          user.lastName.toLowerCase().includes(lastNameQuery) || user.firstName.toLowerCase().includes(lastNameQuery) ||
-          user.lastName.toLowerCase().includes(firstNameQuery)
+          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
         );
       }
 
       // Check for `email` criteria if `email` is provided
       if (email) {
-        const lowerCaseEmail = email.toLowerCase();
-        matchesRole = matchesRole && user.email.toLowerCase().includes(lowerCaseEmail);
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
+        matchesRole = matchesRole && emailRegex.test(user.email);
       }
-
 
       return matchesRole;
     };
@@ -395,16 +396,31 @@ exports.getResponsableByTypePagination = async (req, res) => {
     if (!facility) {
       return res.status(404).json({ message: "Facility not found" });
     }
+    const condition = (user) => {
+      let matchesRole = user.responsableType && user.responsableType === responsableType;
 
-    // Filter the facility's users array to include only those with a matching responsableType
-    let filteredUsers = facility.users.filter((user) => {
-      // Check that user.responsableType is defined before comparing it to responsableType
-      if (user.responsableType && user.responsableType === responsableType) {
-        return true;
-      } else {
-        return false;
+      // Check for `name` criteria if `name` is provided
+      if (name) {
+        const lowerCaseName = name.toLowerCase();
+        // Create regex patterns for flexible matching
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
+
+        // Test the regex patterns against the user's first and last names
+        matchesRole = matchesRole && (
+          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
+        );
       }
-    });
+
+      // Check for `email` criteria if `email` is provided
+      if (email) {
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
+        matchesRole = matchesRole && emailRegex.test(user.email);
+      }
+
+      return matchesRole;
+    };
+    // Filter the facility's users array to include only those with a matching responsableType
+    let filteredUsers = facility.users.filter(condition);
 
     // Pagination logic
     const startIndex = (page - 1) * limit;
