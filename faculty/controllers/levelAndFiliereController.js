@@ -90,7 +90,7 @@ module.exports = {
 
     try {
       const filter = { scholarityConfigId };
-      if (sousPeriodeId) filter.sousPeriodes._id = sousPeriodeId;
+      if (sousPeriodeId) filter.sousPeriodes = sousPeriodeId;
       if (name) filter.name = { $regex: name, $options: 'i' };
       if (departementId) {
         if (domaineId) {
