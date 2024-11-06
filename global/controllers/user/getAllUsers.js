@@ -593,7 +593,6 @@ exports.getUsersByClasseId = async (req, res) => {
 */
 exports.getStudentsWithResponsableAndWithout = async (req, res) => {
   const { facilityId } = req.params;
-
   try {
     // Get facility and populate user data
     const facility = await Facility.findById(facilityId).populate([
@@ -658,6 +657,7 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
   const { facilityId } = req.params;
   const { page, limit } = req.pagination;
   const search = req.query.search ? req.query.search.toLowerCase() : '';
+  const { name, email, responsableId, classeId, parcourId } = req.query;
 
   try {
     // Get facility and populate user data, including parcour and periode from classe
@@ -685,36 +685,66 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
       return res.status(404).json({ message: "Facility not found" });
     }
 
-    // Filter users to only students
-    const students = facility.users.filter(user => user.role === "student");
 
-    // Apply search filter across multiple fields
-    const filteredStudents = students.filter(student =>
-      student.firstName.toLowerCase().includes(search) ||
-      student.lastName.toLowerCase().includes(search) ||
-      student.phoneNumber.toLowerCase().includes(search)
-    );
+
+    const condition = (user) => {
+      let matchesRole = user.role === "student";
+
+      // Check for `name` criteria if `name` is provided
+      if (name) {
+        const lowerCaseName = name.toLowerCase();
+        // Create regex patterns for flexible matching
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
+
+        // Test the regex patterns against the user's first and last names
+        matchesRole = matchesRole && (
+          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
+        );
+      }
+
+      // Check for `email` criteria if `email` is provided
+      if (email) {
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
+        matchesRole = matchesRole && emailRegex.test(user.email);
+      }
+      if (classeId) {
+        matchesRole = matchesRole && user.classe && user.classe === classeId;
+      }
+
+
+      return matchesRole;
+    };
+    // Filter users to only students and first name last name email
+    const students = facility.users.filter(condition);
+
+
+    const conditionResponsable = (user) => {
+
+      let matchesRole = user.responsable;
+      if (responsableId) {
+        matchesRole = matchesRole && user.responsable && user.responsable === responsableId;
+      }
+      return matchesRole;
+    };
 
     // Filter students without responsable
-    const studentsWithoutResponsable = filteredStudents.filter(
+    const studentsWithoutResponsable = students.filter(
       user => !user.responsable
     );
 
     // Filter students with responsable 
-    const studentsWithResponsable = filteredStudents.filter(
-      user => user.responsable
-    );
+    const studentsWithResponsable = students.filter(conditionResponsable);
 
     // Filter students with parcour null
-    const studentsWithoutParcour = filteredStudents.filter(
-      user => user.parcour === null
+    const studentsWithoutParcour = students.filter(
+      user => user.parcour === parcourId && !user.classe
     );
 
     // Pagination logic
     const startIndex = (page - 1) * limit;
     const endIndex = page * limit;
 
-    const paginatedFilteredStudents = filteredStudents.slice(startIndex, endIndex);
+    const paginatedFilteredStudents = students.slice(startIndex, endIndex);
     const paginatedStudentsWithoutResponsable = studentsWithoutResponsable.slice(startIndex, endIndex);
     const paginatedStudentsWithResponsable = studentsWithResponsable.slice(startIndex, endIndex);
     const paginatedStudentsWithoutParcour = studentsWithoutParcour.slice(startIndex, endIndex);
@@ -723,7 +753,7 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
     res.status(200).json({
       students: {
         data: paginatedFilteredStudents,
-        totalPages: Math.ceil(filteredStudents.length / limit),
+        totalPages: Math.ceil(students.length / limit),
         currentPage: page,
       },
       studentsWithoutResponsable: {
