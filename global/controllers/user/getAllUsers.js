@@ -2,6 +2,8 @@ const User = require("../../models/User");
 const { default: mongoose } = require("mongoose");
 const Facility = require("../../models/Facility");
 const ClassFaculty = require("../../../faculty/models/Classe")
+const Subject = require("../../../faculty/models/Subject")
+const SubjectType = require("../../../faculty/models/SubjectType")
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 /**
@@ -95,18 +97,65 @@ exports.getAllUsersByRolePagination = async (req, res) => {
       return res.status(404).json({ message: "Facility not found" });
     }
 
+    if (subjectId) {
+      // First, find the subject document
+      const subject = await Subject.findOne({ _id: subjectId }).populate("types");
 
+      if (subject) {
+        // Use `$in` to find all `SubjectType` documents with `_id` in `subject.subjectTypesIds`
+        const subjectTypes = [...subject.types];
+        if (subjectTypes) {
+          const allInstructorIds = [];
+          for (const type of subjectTypes) {
+            for (const instructor of type.profs) {
+              allInstructorIds.push(instructor);
+            }
+          }
+          //Remove duplicates
+          const uniqueInstructorIds = [...new Set(allInstructorIds)];
+          // Fetch all unique `User` documents
+          const users = await User.find({ _id: { $in: uniqueInstructorIds } });
+
+
+          // Pagination logic
+          const startIndex = (page - 1) * limit;
+          const endIndex = page * limit;
+          const paginatedUsers = users.slice(startIndex, endIndex);
+
+          return res.status(200).json({
+            data: paginatedUsers,
+            totalUsers: users.length,
+            totalPages: Math.ceil(users.length / limit),
+            currentPage: page,
+          });
+
+        } else {
+          console.log('Subject not found');
+        }
+      }
+    }
 
     // Define the condition function that takes a `user` object and returns true or false
     const condition = (user) => {
       let matchesRole = user.role && user.role.toLowerCase() === role;
-
       // Check for `name` criteria if `name` is provided
       if (name) {
         const lowerCaseName = name.toLowerCase();
+        let firstNameQuery = lowerCaseName;
+        let lastNameQuery = lowerCaseName;
+
+        // Check if the name contains a space and split it
+        if (lowerCaseName.includes(" ")) {
+          const [first, last] = lowerCaseName.split(" ");
+          firstNameQuery = first;
+          lastNameQuery = last;
+
+        }
+
         matchesRole = matchesRole && (
-          user.firstName.toLowerCase().includes(lowerCaseName) ||
-          user.lastName.toLowerCase().includes(lowerCaseName)
+          user.firstName.toLowerCase().includes(firstNameQuery) ||
+          user.lastName.toLowerCase().includes(lastNameQuery) || user.firstName.toLowerCase().includes(lastNameQuery) ||
+          user.lastName.toLowerCase().includes(firstNameQuery)
         );
       }
 
@@ -115,9 +164,7 @@ exports.getAllUsersByRolePagination = async (req, res) => {
         const lowerCaseEmail = email.toLowerCase();
         matchesRole = matchesRole && user.email.toLowerCase().includes(lowerCaseEmail);
       }
-      if (subjectId) {
-        matchesRole = matchesRole && user.subjects.includes(subjectId);
-      }
+
 
       return matchesRole;
     };
