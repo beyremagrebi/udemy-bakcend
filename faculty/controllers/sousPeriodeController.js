@@ -131,7 +131,7 @@ module.exports = {
         .limit(limit);
 
       // Get total count for pagination info
-      const totalSousPeriodes = await SousPeriode.countDocuments({ scholarityConfigId });
+      const totalSousPeriodes = await SousPeriode.countDocuments(filters);
 
       res.status(200).json({
         data: sousPeriodes,
