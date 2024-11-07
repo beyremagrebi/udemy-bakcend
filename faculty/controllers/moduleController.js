@@ -107,12 +107,17 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
-  async  getAllModulesPagination(req, res) {
+  async getAllModulesPagination(req, res) {
     const { scholarityConfigId } = req.params;
+    const { name, sousPeriodeId, parcourId } = req.query;
     const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
-  
+
     try {
-      const modules = await _Module.find({ scholarityConfigId })
+      const filters = { scholarityConfigId };
+      if (name) filters.name = { $regex: name, $options: 'i' };
+      if (sousPeriodeId) filters.sousPeriode = sousPeriodeId;
+      if (parcourId) filters.parcour = parcourId;
+      const modules = await _Module.find(filters)
         .populate('sousPeriode subjects')
         .populate({
           path: 'parcour',
@@ -120,10 +125,10 @@ module.exports = {
         })
         .skip((page - 1) * limit)
         .limit(limit);
-  
+
       // Get total count for pagination info
       const totalModules = await _Module.countDocuments({ scholarityConfigId });
-  
+
       res.status(200).json({
         data: modules,
         totalPages: Math.ceil(totalModules / limit),
