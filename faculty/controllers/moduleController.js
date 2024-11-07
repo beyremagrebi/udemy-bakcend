@@ -127,7 +127,7 @@ module.exports = {
         .limit(limit);
 
       // Get total count for pagination info
-      const totalModules = await _Module.countDocuments({ scholarityConfigId });
+      const totalModules = await _Module.countDocuments(filters);
 
       res.status(200).json({
         data: modules,
