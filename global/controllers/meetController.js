@@ -17,43 +17,55 @@ exports.createMeet = async (req, res) => {
     console.log(error);
   }
 }
+// Function to generate a random 5-character alphanumeric code
+const generateRandomCode = () => {
+  return Math.random().toString(36).substring(2, 7).toUpperCase();
+};
+
+const generateUniqueCode = async (baseName) => {
+  let uniqueCode = `${baseName.toLowerCase()}-${generateRandomCode()}`;
+
+  // Loop until a unique code is found
+  while (await Meet.findOne({ name: uniqueCode })) {
+    uniqueCode = `${baseName.toLowerCase()}-${generateRandomCode()}`;
+  }
+
+  return uniqueCode;
+};
 
 exports.createMeetWithUsers = async (req, res) => {
   try {
     const { name, users } = req.body;
-    const existingMeetName = await Meet.findOne({ name: { $regex: new RegExp('^' + name.toLowerCase() + '$', 'i') } });
-    if (existingMeetName) {
-      return res.status(400).json({ error: "Le nom de la réunion existe déjà" });
-    }
+    const uniqueNameCode = await generateUniqueCode(name);
+
     for (const user of users) {
       const existingUser = await User.findById(user);
       if (!existingUser) {
         return res.status(404).json({ error: "User not found" });
       }
     }
-    const meet = new Meet({ name: name.toLowerCase(), users });
-    await meet.save();
-    const notificationsToCreated = [];
 
-    for (const user of meet.users) {
-      const newNotif = new Notification({
-        userId: user,
-        fromUser: req.user._id,
-        title: req.user.firstName + req.user.lastName,
-        body: `a envoyé une conférence.`,
-        screen: `/video/${name}`,
-        image: req.user.imageUrl,
-        type: "meet",
-      })
-      notificationsToCreated.push(newNotif)
-    }
-    await Notification.insertMany(notificationsToCreated);
-    res.status(201).json({ message: "Meet created with users successfully" });
+    const meet = new Meet({ name: uniqueNameCode, users });
+    await meet.save();
+
+    const notificationsToCreate = users.map(user => ({
+      userId: user,
+      fromUser: req.user._id,
+      title: `${req.user.firstName} ${req.user.lastName}`,
+      body: "a envoyé une conférence.",
+      screen: `/video/${uniqueNameCode}`,
+      image: req.user.imageUrl,
+      type: "meet"
+    }));
+
+    await Notification.insertMany(notificationsToCreate);
+    res.status(201).json({ message: "Meet created with users successfully", meet: meet });
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ message: "Internal Server Error" });
   }
-}
+};
+
 exports.getMeetById = async (req, res) => {
   try {
     const meet = await Meet.findById(req.params.id);
