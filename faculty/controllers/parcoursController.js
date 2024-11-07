@@ -207,7 +207,7 @@ module.exports = {
       // Build the filter object
       let filter = { scholarityConfigId };
       if (niveau) filter.niveau = niveau; // Filter by niveau
-      if (parcours) filter.parcourName = { $regex: new RegExp(parcours, 'i') }; // Filter by parcous name
+      if (parcours) filter.name = { $regex: new RegExp(parcours, 'i') }; // Filter by parcous name
 
       // Fetching filtered Parcours with pagination
       let parcoursData = await Parcours.find(filter)
