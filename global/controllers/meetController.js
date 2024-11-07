@@ -23,7 +23,7 @@ exports.createMeetWithUsers = async (req, res) => {
     const { name, users } = req.body;
     const existingMeetName = await Meet.findOne({ name: { $regex: new RegExp('^' + name.toLowerCase() + '$', 'i') } });
     if (existingMeetName) {
-      return res.status(400).json({ error: "Meet name already exists" });
+      return res.status(400).json({ error: "Le nom de la réunion existe déjà" });
     }
     for (const user of users) {
       const existingUser = await User.findById(user);
@@ -113,7 +113,7 @@ exports.getUsersByUserRole = async (req, res) => {
     if (user.role === "company-admin") {
       query.$or = [{ role: "utilisateur" }, { role: "instructor" }];
     } else if (user.role === "utilisateur") {
-      query.$or = [{ role: "instructor" }, {role : "utilisateur", _id: { $ne: user._id }}, { role: "student" }];
+      query.$or = [{ role: "instructor" }, { role: "utilisateur", _id: { $ne: user._id } }, { role: "student" }];
     } else if (user.role === "instructor") {
       query.role = "student";
     }

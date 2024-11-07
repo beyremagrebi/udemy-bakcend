@@ -91,7 +91,7 @@ const login = async (req, res) => {
   if (
     process.env.ENABLE_UNIQUE_SESSION === "true" &&
     existingUser.firstLogin > 0 &&
-    userRefreshToken
+    userRefreshToken && !(existingUser.role === "company-admin" || existingUser.role === "utilisateur" || existingUser.role === "admin")
   ) {
     return res.status(400).json({ message: "Utilisateur déjà connecté" })
   }
@@ -149,14 +149,16 @@ const login = async (req, res) => {
   if (
     process.env.ENABLE_UNIQUE_SESSION === "true" &&
     existingUser.firstLogin > 0 &&
-    !sessionId
+    !sessionId &&
+    !(existingUser.role === "company-admin" || existingUser.role === "utilisateur" || existingUser.role === "admin")
   ) {
     return res.status(400).json({ message: "You need to Open from the same web browser" })
   }
   if (
     process.env.ENABLE_UNIQUE_SESSION === "true" &&
     existingUser.firstLogin > 0 &&
-    sessionId !== existingUser.sessionId
+    sessionId !== existingUser.sessionId &&
+    !(existingUser.role === "company-admin" || existingUser.role === "utilisateur" || existingUser.role === "admin")
   ) {
     return res.status(400).json({ message: "You need to Open from the same web browser" })
   }
