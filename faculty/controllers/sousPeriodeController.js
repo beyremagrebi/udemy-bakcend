@@ -113,7 +113,7 @@ module.exports = {
   async getAllSousPeriodesPagination(req, res) {
     const { scholarityConfigId } = req.params;
     const { page, limit } = req.pagination; // Extract pagination parameters
-    const { name, datedebut, datefin } = req.query;
+    const { name, type, datedebut, datefin } = req.query;
 
     try {
       if (!scholarityConfigId) {
@@ -123,6 +123,7 @@ module.exports = {
       if (name) filters.name = { $regex: name, $options: "i" };
       if (datedebut) filters.start = { $gte: datedebut };
       if (datefin) filters.end = { $lte: datefin };
+      if (type) filters.type = type;
       // Query sous periodes with pagination and populate modules
       const sousPeriodes = await SousPeriode.find(filters)
         .populate('modules')
