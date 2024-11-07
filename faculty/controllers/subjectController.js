@@ -177,15 +177,15 @@ module.exports = {
   async getAllSubjectsPagination(req, res) {
     const { scholarityConfigId } = req.params;
     const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
-    const { parcourId, moduleId, name, instructeurId, subejctTypeId } = req.query;
+    const { parcourId, moduleId, name, instructorId, subejctTypeId } = req.query;
 
     try {
       const filters = { scholarityConfigId };
       if (name) filters.name = { $regex: name, $options: "i" };
       if (moduleId) filters.module = moduleId;
       if (subejctTypeId) filters.types = subejctTypeId;
-      if (instructeurId) {
-        const subjecttypes = await SubjectType.find({ profs: instructeurId });
+      if (instructorId) {
+        const subjecttypes = await SubjectType.find({ profs: instructorId });
         filters.types = { $in: subjecttypes.map((st) => st._id) };
       }
       if (parcourId) {
