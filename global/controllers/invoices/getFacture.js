@@ -99,15 +99,12 @@ const getFacturesByFacilityPagination = async (req, res) => {
     let query = { facilityId: facility };
     if (numfacture) query.numeration = { $regex: numfacture, $options: 'i' }; // Apply numeration filter
     if (clientname) query['transmitter.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
-    if (startDate) query['purshes.startDate'] = { $gte: startDate }; // Apply start date filter
-
+    if (startDate) query.datePayment = { $gte: startDate }; // Apply start date filter
+    if (endDate) query.datePayment = { $lte: endDate }; // Apply end date filter
     // Check if type is 'insc' or 'pre-insc' and handle differently
     if (type === 'insc' || type === 'pre-insc') {
       // Build the query for Inscription
       query.type = type; // Add type to query for inscriptions
-
-      if (endDate) query['purshes.datePayment'] = { $lte: endDate }; // Apply end date filter
-
       if (statusFilter) {
         query['status'] = statusFilter; // Apply status filter
       }
@@ -122,10 +119,6 @@ const getFacturesByFacilityPagination = async (req, res) => {
 
     } else {
       // Build the query for FactureModel
-
-
-      if (endDate) query['purshes.datePayment'] = { $lte: endDate }; // Apply end date filter
-
       if (statusFilter) {
         query['status'] = statusFilter; // Apply status filter
       }
