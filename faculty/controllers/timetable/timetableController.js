@@ -9,14 +9,20 @@ const { ErrorResponse } = require("../../../utils/response")
 const TimetableGenerator = require("../../helpers/TimetableGenerator")
 
 exports.getAll = function(req, res) {
-  Timetable.find({}).populate("class config")
-    .then(function(timetable) {
-      res.json(timetable)
-    })
-    .catch(function(err) {
-      res.send(err)
-    })
-}
+  const { ScholarityConfigId } = req.query;
+  Timetable.find({})
+      .populate("class")
+      .populate({
+          path: "config",
+          match: { facilityId: ScholarityConfigId }
+      })
+      .then(function(timetable) {
+          res.json(timetable);
+      })
+      .catch(function(err) {
+          res.status(500).send(err);
+      });
+};
 
 exports.getByClass = function(req, res) {
   Timetable.find({ class: req.query.class, validUntil: { $gte: new Date() } }).populate("class config")
