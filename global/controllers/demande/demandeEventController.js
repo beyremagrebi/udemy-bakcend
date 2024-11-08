@@ -267,8 +267,7 @@ exports.getEventsByConnectionPagination = async (req, res) => {
     const currentDate = moment(); // Current date and time
 
     let query = { creerPar: { $in: userIds }, facilityId: facilityId, evaluation: "Valider" };
-    if (dateDebut) query.dateDebut = { $gte: dateDebut };
-    if (datefin) query.dateDebut = { $lte: datefin };
+
     if (selectedCategorie) query.categorie = selectedCategorie;
     if (name) query.nom = { $regex: name, $options: "i" };
     if (type === "past") {
@@ -292,7 +291,8 @@ exports.getEventsByConnectionPagination = async (req, res) => {
         }
       ];
     }
-
+    if (dateDebut) query.dateDebut = { $gte: dateDebut };
+    if (datefin) query.dateDebut = { $lte: datefin };
     if (selectedCategorie) {
       query.categorie = selectedCategorie;
     }
