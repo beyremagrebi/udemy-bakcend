@@ -1,6 +1,7 @@
 const Filiere = require('../models/Filiere.js');
 const { UniversityScholarityConfig } = require('../../global/models/ScholarityConfig.js');
 const Formation = require('../models/Formation.js');
+const Departement = require('../models/Departement.js');
 const LevelAndFiliere = require('../models/Niveau.js');
 const SousPeriode = require('../models/SousPeriode.js');
 
@@ -89,36 +90,86 @@ module.exports = {
     const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
 
     try {
-      const filter = { scholarityConfigId };
-      if (sousPeriodeId) filter.sousPeriodes = sousPeriodeId;
-      if (name) filter.name = { $regex: name, $options: 'i' };
-      if (departementId) {
-        if (domaineId) {
-          const domaine = await Domaine.findOne({ domaineId }).populate("departements");
+      const filters = { scholarityConfigId };
+      if (sousPeriodeId) filters.sousPeriodes = sousPeriodeId;
+      if (name) filters.name = { $regex: name, $options: 'i' };
+      let departmentIds = [];
+      if (departementId || domaineId) {
 
+        if (departementId) {
+          departmentIds.push(departementId);
         }
+
+        if (domaineId) {
+          const departments = await Departement.find({ domaine: domaineId });
+          departmentIds = departments.map(dept => dept._id); // Extract department IDs
+        }
+        // Step 2: Find all filieres that belong to the departments found
+        const filieres = await Filiere.find({ departement: { $in: departmentIds } });
+        const niveaux = [];
+
+        // Accumulate all niveau IDs from each filiere
+        const allNiveauIds = filieres.reduce((acc, filiere) => {
+          return acc.concat(filiere.niveaux);
+        }, []);
+
+        // Create the filter with the combined _id array and any additional conditions
+        const combinedFilters = {
+          ...filters,
+          _id: { $in: allNiveauIds }
+        };
+
+        // Execute a single query with combined filters
+        const filiereNiveaux = await LevelAndFiliere.find(combinedFilters)
+          .populate({
+            path: 'filiere',
+            populate: [
+              { path: 'departement', populate: [{ path: 'domaine' }] }
+            ]
+          })
+          .populate('parcours')
+          .populate('sousPeriodes');
+
+        // Push all results to niveaux array
+        niveaux.push(...filiereNiveaux);
+
+        const uniqueNiveaux = [...new Set(niveaux)]; // Remove duplicates
+        const totalLevels = uniqueNiveaux.length;
+        // Pagination logic
+        const startIndex = (page - 1) * limit;
+        const endIndex = page * limit;
+        const paginatedLevels = uniqueNiveaux.slice(startIndex, endIndex);
+
+        return res.status(200).json({
+          data: paginatedLevels,
+          totalPages: Math.ceil(totalLevels / limit),
+          currentPage: page,
+        });
+
       }
-      // Query levels with pagination and populate filiere, departement, domaine, parcours, and sousPeriodes
-      const levels = await LevelAndFiliere.find(filter)
-        .populate({
-          path: 'filiere',
-          populate: [
-            { path: 'departement', populate: [{ path: 'domaine' }] }
-          ]
-        })
-        .populate('parcours')
-        .populate('sousPeriodes')
-        .skip((page - 1) * limit)
-        .limit(limit);
+      else {
+        // Query levels with pagination and populate filiere, departement, domaine, parcours, and sousPeriodes
+        const levels = await LevelAndFiliere.find(filters)
+          .populate({
+            path: 'filiere',
+            populate: [
+              { path: 'departement', populate: [{ path: 'domaine' }] }
+            ]
+          })
+          .populate('parcours')
+          .populate('sousPeriodes')
+          .skip((page - 1) * limit)
+          .limit(limit);
 
-      // Get total count for pagination info
-      const totalLevels = levels.length;
 
-      res.status(200).json({
-        data: levels,
-        totalPages: Math.ceil(totalLevels / limit),
-        currentPage: page,
-      });
+        const totalLevels = await LevelAndFiliere.countDocuments(filters);
+
+        res.status(200).json({
+          data: levels,
+          totalPages: Math.ceil(totalLevels / limit),
+          currentPage: page,
+        });
+      }
     } catch (error) {
       console.error(error); // Log error to console
       res.status(500).json({ message: "Internal Server Error" }); // Respond with internal server error

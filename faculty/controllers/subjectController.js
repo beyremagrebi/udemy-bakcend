@@ -177,9 +177,23 @@ module.exports = {
   async getAllSubjectsPagination(req, res) {
     const { scholarityConfigId } = req.params;
     const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
+    const { parcourId, moduleId, name, instructorId, subejctTypeId } = req.query;
 
     try {
-      const subjects = await Subject.find({ scholarityConfigId })
+      const filters = { scholarityConfigId };
+      if (name) filters.name = { $regex: name, $options: "i" };
+      if (moduleId) filters.module = moduleId;
+      if (subejctTypeId) filters.types = subejctTypeId;
+      if (instructorId) {
+        const subjecttypes = await SubjectType.find({ profs: instructorId });
+        filters.types = { $in: subjecttypes.map((st) => st._id) };
+      }
+      if (parcourId) {
+        const modules = await _Module.find({ parcour: parcourId });
+        console.log(modules.map((m) => m._id));
+        filters.module = { $in: modules.map((m) => m._id) };
+      }
+      const subjects = await Subject.find(filters)
         .populate({
           path: 'module',
           populate: [{ path: 'parcour', populate: [{ path: 'niveau' }] }],
@@ -192,7 +206,7 @@ module.exports = {
         .limit(limit);
 
       // Get total count for pagination info
-      const totalSubjects = await Subject.countDocuments({ scholarityConfigId });
+      const totalSubjects = await Subject.countDocuments(filters);
 
       res.status(200).json({
         data: subjects,
@@ -604,64 +618,64 @@ module.exports = {
     }
   },
 
-  async  getSubjectsByClassByRole(req, res) {
+  async getSubjectsByClassByRole(req, res) {
     const { classId, userId } = req.params;
 
     try {
-        // Fetch the user to get their role
-        const user = await User.findById(userId);
+      // Fetch the user to get their role
+      const user = await User.findById(userId);
 
-        if (!user) {
-            return res.status(404).json({ message: 'User not found' });
-        }
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
 
-        // Fetch the classe and populate teachings with related subjects and instructors
-        const classe = await Classe.findById(classId)
-            .populate({
-                path: 'teachings',
-                populate: {
-                    path: 'instructor',
-                }
-            })
-            .populate({
-              path: 'teachings',
+      // Fetch the classe and populate teachings with related subjects and instructors
+      const classe = await Classe.findById(classId)
+        .populate({
+          path: 'teachings',
+          populate: {
+            path: 'instructor',
+          }
+        })
+        .populate({
+          path: 'teachings',
+          populate: {
+            path: 'subjectType',
+            populate: {
+              path: 'subject',
               populate: {
-                  path: 'subjectType',
-                  populate: {
-                      path: 'subject',
-                      populate: {
-                          path: 'types' 
-                      }
-                  }
+                path: 'types'
               }
-          })
-            .exec();
+            }
+          }
+        })
+        .exec();
 
-        if (!classe) {
-            return res.status(404).json({ message: 'Class not found' });
-        }
+      if (!classe) {
+        return res.status(404).json({ message: 'Class not found' });
+      }
 
-        let subjects;
+      let subjects;
 
-        if (user.role === 'instructor') {
-            // Filter and extract subjects for the specific instructor
-            subjects = classe.teachings
-                .filter(teaching => teaching.instructor && teaching.instructor._id.equals(userId))
-                .map(teaching => teaching.subjectType.subject);
-        } else {
-            // Extract all subjects for non-instructor roles
-            subjects = classe.teachings.map(teaching => teaching.subjectType.subject);
-        }
+      if (user.role === 'instructor') {
+        // Filter and extract subjects for the specific instructor
+        subjects = classe.teachings
+          .filter(teaching => teaching.instructor && teaching.instructor._id.equals(userId))
+          .map(teaching => teaching.subjectType.subject);
+      } else {
+        // Extract all subjects for non-instructor roles
+        subjects = classe.teachings.map(teaching => teaching.subjectType.subject);
+      }
 
-        // Remove duplicates
-        const uniqueSubjects = Array.from(new Map(subjects.map(subject => [subject._id.toString(), subject])).values());
+      // Remove duplicates
+      const uniqueSubjects = Array.from(new Map(subjects.map(subject => [subject._id.toString(), subject])).values());
 
-        return res.status(200).json(uniqueSubjects);
+      return res.status(200).json(uniqueSubjects);
     } catch (error) {
-        console.error('Error fetching subjects by class and role:', error.message);
-        return res.status(500).json({ message: 'Internal server error' });
+      console.error('Error fetching subjects by class and role:', error.message);
+      return res.status(500).json({ message: 'Internal server error' });
     }
-}
+  }
 
 
 };
