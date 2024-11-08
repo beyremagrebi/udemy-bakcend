@@ -10,26 +10,26 @@ const getFactureById = async (req, res) => {
     const id = req.params.id;
     const type = req.query.type === 'inscription' ? 'insc' : 'facture';
     const resType = req.query.resType === 'pdf' ? 'pdf' : 'json';
-    
+
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: "invalid facture id" });
     }
 
     let dbModel = type === 'insc' ? Inscription : FactureModel;
-     //dbModel
+    //dbModel
     const facture = await dbModel.findById(id).populate("facilityId");
     if (!facture) {
-      return res.status(400).json({ message: `there is no document with the given id ${id}`});
+      return res.status(400).json({ message: `there is no document with the given id ${id}` });
     }
-    
+
     if (resType === 'json') {
       return res.status(200).json(facture);
     } else {
       // pdf
-      const facturePdf = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ?  "000000000000000000000000" : facture.enterpriseId}`, 'invoices', `${facture.numeration}.pdf`);
+      const facturePdf = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ? "000000000000000000000000" : facture.enterpriseId}`, 'invoices', `${facture.numeration}.pdf`);
       return res.status(200).sendFile(facturePdf);
     }
-         
+
   } catch (error) {
     console.log(error.message);
   }
@@ -76,7 +76,7 @@ const getFacturesByFacility = async (req, res) => {
 const getFacturesByFacilityPagination = async (req, res) => {
   try {
     const { facility } = req.params;
-    const { type, typeValue } = req.query; // Capture type and typeValue from query params
+    const { type, typeValue, numfacture, clientname, startDate, endDate } = req.query; // Capture type and typeValue from query params
     const { page, limit } = req.pagination;
 
     // Initialize variables
@@ -90,18 +90,21 @@ const getFacturesByFacilityPagination = async (req, res) => {
       } else if (typeValue === 'Payée') {
         return 'Payée'; // Filter for paid purchases
       } else if (typeValue === 'En cours') {
-        return "En cours"; 
+        return "En cours";
       }
       return null;
     };
 
     const statusFilter = getStatusFilter(typeValue); // Get the status filter if any
-
+    let query = { facilityId: facility };
+    if (numfacture) query.numeration = { $regex: numfacture, $options: 'i' }; // Apply numeration filter
+    if (clientname) query['transmitter.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
+    if (startDate) query.datePayment = { $gte: startDate }; // Apply start date filter
+    if (endDate) query.datePayment = { $lte: endDate }; // Apply end date filter
     // Check if type is 'insc' or 'pre-insc' and handle differently
     if (type === 'insc' || type === 'pre-insc') {
       // Build the query for Inscription
-      let query = { facilityId: facility, type };
-
+      query.type = type; // Add type to query for inscriptions
       if (statusFilter) {
         query['status'] = statusFilter; // Apply status filter
       }
@@ -110,14 +113,12 @@ const getFacturesByFacilityPagination = async (req, res) => {
       factures = await Inscription.find(query)
         .skip((page - 1) * limit)
         .limit(limit);
-      
+
       // Count total documents in Inscription model with the same query
       totalFactures = await Inscription.countDocuments(query);
-      
+
     } else {
       // Build the query for FactureModel
-      let query = { facilityId: facility };
-
       if (statusFilter) {
         query['status'] = statusFilter; // Apply status filter
       }
@@ -152,7 +153,7 @@ const getFacturesByEnterpriseId = async (req, res) => {
     const type = req.query.type;
     const { typeValue, } = req.query; // Capture pagination and filter params
     const { page, limit } = req.pagination;
-    
+
     if (!typeSet.has(type)) {
       return res.status(400).json({ message: `The type should be one of these values: ${Array.from(typeSet).join(', ')}` });
     }
@@ -168,7 +169,7 @@ const getFacturesByEnterpriseId = async (req, res) => {
       } else if (typeValue === 'Payée') {
         return 'Payée'; // Filter for paid purchases
       } else if (typeValue === 'En cours') {
-        return "En cours"; 
+        return "En cours";
       }
       return null;
     };
@@ -222,7 +223,7 @@ const getFacturesByRecipientEmail = async (req, res) => {
     const email = req.query.email
 
     if (!typeSet.has(type)) {
-      return res.status(400).json({ message: `the type should be one of those values ${Array.from(typeSet).join(', ')}`});
+      return res.status(400).json({ message: `the type should be one of those values ${Array.from(typeSet).join(', ')}` });
     }
 
     let factures;
@@ -238,4 +239,4 @@ const getFacturesByRecipientEmail = async (req, res) => {
   }
 };
 
-module.exports = { getFactureById,getFacturesByFacilityPagination, getFacturesByEnterpriseId, getFacturesByRecipientEmail,getFacturesByFacility };
+module.exports = { getFactureById, getFacturesByFacilityPagination, getFacturesByEnterpriseId, getFacturesByRecipientEmail, getFacturesByFacility };
