@@ -269,7 +269,7 @@ exports.getEventsByConnectionPagination = async (req, res) => {
     let query = { creerPar: { $in: userIds }, facilityId: facilityId, evaluation: "Valider" };
     if (dateDebut) query.dateDebut = { $gte: dateDebut };
     if (datefin) query.dateDebut = { $lte: datefin };
-    if (category) query.categorie = selectedCategorie;
+    if (selectedCategorie) query.categorie = selectedCategorie;
     if (name) query.nom = { $regex: name, $options: "i" };
     if (type === "past") {
       query.$or = [
