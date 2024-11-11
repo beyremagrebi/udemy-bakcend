@@ -12,11 +12,13 @@ exports.getAll = function(req, res) {
   const { ScholarityConfigId } = req.query;
   Timetable.find({})
       .populate("class")
-      .populate({
-          path: "config",
-          match: { facilityId: ScholarityConfigId }
+      .populate({ 
+          path:"config"
       })
       .then(function(timetable) {
+          timetable.filter((timeTable) => {
+            return timeTable.config.facilityId === ScholarityConfigId
+          })
           res.json(timetable);
       })
       .catch(function(err) {
