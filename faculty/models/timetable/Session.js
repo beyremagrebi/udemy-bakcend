@@ -48,6 +48,7 @@ schema.post("insertMany", async function(docs, next) {
 
     next()
   } catch (error) {
+    console.log(error)
     next(error)
   }
 })

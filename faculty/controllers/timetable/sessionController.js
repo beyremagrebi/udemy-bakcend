@@ -121,32 +121,48 @@ exports.getByCurrentUser = async function (req, res) {
   }
 }
 
-exports.createOrUpdate = async function async(req, res) {
-  let session = req.params.id ?
-    await Session.findById(req.params.id) :
-    new Session(req.body)
+exports.createOrUpdate = async function (req, res) {
+  try {
+    let session;
+    
+    // Check if we're updating an existing session
+    if (req.params.id) {
+      session = await Session.findById(req.params.id);
 
-  if (req.params.id) await session.set(req.body)
+      // If no session is found, return an error
+      if (!session) {
+        return res.status(404).json({ message: "Session not found" });
+      }
 
-  // Check if the room is available
-  if (!await TimetableHelper.checkSessionAvailability(res, session)) {
-    return
+      // Update the session with the request body data
+      session.set(req.body);
+    } else {
+      // Create a new session
+      session = new Session(req.body);
+    }
+
+    // Check if the room is available
+    if (!await TimetableHelper.checkSessionAvailability(res, session)) {
+      return;
+    }
+
+    // Save the session
+    await session.save();
+
+    // Populate and return the response
+    return res.json({
+      data: await session.populate(
+        "subject subjectType instructor class room"
+      ),
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(400).json({
+      message: "Something went wrong!",
+      error: error.message,
+    });
   }
-
-  session.save()
-    .then(async function (session) {
-      return res.json({
-        data: await session.populate(
-          "subject subjectType instructor class room",
-        ),
-      })
-    })
-    .catch(function (error) {
-      console.log(error)
-      return res.status(400).json(error)
-    })
-}
-
+};
 exports.delete = function (req, res) {
   Session.findByIdAndDelete(req.params.id)
     .then(function (session) {
