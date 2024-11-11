@@ -703,6 +703,31 @@ async getBlocBySubjectType(req, res) {
     console.error(error);
     return res.status(500).json({ message: "Something went wrong", error: error.message });
   }
+},
+async getInstructorBySubjectType(req, res) {
+  try {
+    const {id} = req.params;
+
+   
+    const subjectType = await SubjectType.findById(id)
+    .populate({
+      path: "profs", 
+      select: "firstName lastName _id"  
+    })
+
+    if (!subjectType) {
+      return res.status(404).json({ message: "SubjectType not found" });
+    }
+
+    const instructors = subjectType.profs;
+
+    return res.json({
+      instructors, 
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Something went wrong", error: error.message });
+  }
 }
 
 }
