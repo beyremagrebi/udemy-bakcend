@@ -81,7 +81,8 @@ const getDevisByEnterpriseId = async (req, res) => {
 const getDevisByFacilityId = async (req, res) => {
   try {
     const { facility } = req.params;
-    const { etat } = req.query; // status from query params
+    const { etat, numDevis, clientname, startDate, endDate } = req.query;
+
     const { page, limit } = req.query; // default page and limit if not provided
 
     // Validate the facility ID
@@ -91,7 +92,10 @@ const getDevisByFacilityId = async (req, res) => {
 
     // Initialize query object with facility filter
     let query = { facilityId: facility };
-
+    if (numDevis) query.numeration = numDevis;
+    if (clientname) query['transmitter.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
+    if (startDate) query['createdAt'] = { $gte: startDate };
+    if (endDate) query['createdAt'] = { $lte: endDate };
     // Add filtering by status if it's not 'tous'
     if (etat === 'Signés') {
       query['etat'] = 'Signé'; // Field name for signed status
