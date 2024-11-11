@@ -150,10 +150,14 @@ const getFacturesByEnterpriseId = async (req, res) => {
   try {
     const id = req.params.id;
     const typeSet = new Set(['facture', 'pre-insc', 'insc']);
-    const type = req.query.type;
-    const { typeValue, } = req.query; // Capture pagination and filter params
+    const { type, typeValue, numfacture, clientname, startDate, endDate } = req.query;
     const { page, limit } = req.pagination;
 
+    let query = { enterpriseId: id };
+    if (numfacture) query.numeration = { $regex: numfacture, $options: 'i' }; // Apply numeration filter
+    if (clientname) query['transmitter.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
+    if (startDate) query.datePayment = { $gte: startDate }; // Apply start date filter
+    if (endDate) query.datePayment = { $lte: endDate }; // Apply end date filter
     if (!typeSet.has(type)) {
       return res.status(400).json({ message: `The type should be one of these values: ${Array.from(typeSet).join(', ')}` });
     }
@@ -178,7 +182,7 @@ const getFacturesByEnterpriseId = async (req, res) => {
     const statusFilter = getStatusFilter(typeValue); // Get the status filter
 
     // Initialize query based on type
-    let query = { enterpriseId: id };
+
     if (statusFilter) {
       query['status'] = statusFilter; // Apply status filter if it exists
     }
