@@ -37,7 +37,7 @@ rm.get("/get-students/:facilityId/class/:classeId", getUsersByClasseId)
 
 // Define the route for getting classes by user role
 rm.get("/classes/byRole/:scholarityConfigId", getClassesByRole)
-rm.get("/classes/byRole-pagination/:scholarityConfigId",paginationMiddleware, getClassesByRolePagination)
+rm.get("/classes/byRole-pagination/:scholarityConfigId", paginationMiddleware, getClassesByRolePagination)
 
 // Define the route for getting students without a class by facilityId
 rm.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse)

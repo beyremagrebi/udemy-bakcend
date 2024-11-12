@@ -3,7 +3,7 @@ const SubjectType = require("../models/SubjectType")
 
 class SubjectTypeController extends BaseController {
     constructor() {
-        super(SubjectType, "subject");
+        super(SubjectType, { populate: "subject" });
     }
 }
 

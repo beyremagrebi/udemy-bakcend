@@ -70,7 +70,7 @@ module.exports = {
         }
         const newSous = new SousPeriode({
           name: sousPeriod.name,
-          type:sousPeriod.type,
+          type: sousPeriod.type,
           start: sousPeriod.start,
           end: sousPeriod.end,
           scholarityConfigId: scholarityConfigId,
@@ -112,18 +112,27 @@ module.exports = {
 
   async getAllSousPeriodesPagination(req, res) {
     const { scholarityConfigId } = req.params;
-    const { page , limit  } = req.pagination; // Extract pagination parameters
-  
+    const { page, limit } = req.pagination; // Extract pagination parameters
+    const { name, type, datedebut, datefin } = req.query;
+
     try {
+      if (!scholarityConfigId) {
+        return res.status(400).json({ message: "scholarityConfigId is required" });
+      }
+      const filters = { scholarityConfigId };
+      if (name) filters.name = { $regex: name, $options: "i" };
+      if (datedebut) filters.start = { $gte: datedebut };
+      if (datefin) filters.end = { $lte: datefin };
+      if (type) filters.type = type;
       // Query sous periodes with pagination and populate modules
-      const sousPeriodes = await SousPeriode.find({ scholarityConfigId })
+      const sousPeriodes = await SousPeriode.find(filters)
         .populate('modules')
         .skip((page - 1) * limit)
         .limit(limit);
-  
+
       // Get total count for pagination info
-      const totalSousPeriodes = await SousPeriode.countDocuments({ scholarityConfigId });
-  
+      const totalSousPeriodes = await SousPeriode.countDocuments(filters);
+
       res.status(200).json({
         data: sousPeriodes,
         totalPages: Math.ceil(totalSousPeriodes / limit),
@@ -134,7 +143,7 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" }); // Respond with internal server error
     }
   },
-  
+
   async getOneSousPeriode(req, res) {
     const { sousPeriodeId } = req.params;
     try {
@@ -157,7 +166,7 @@ module.exports = {
         return res.status(404).json({ message: "Sous Periode not found" });
 
       if (!req.body.type) {
-          return res.status(400).json({ message: "Type est obligatoire" });
+        return res.status(400).json({ message: "Type est obligatoire" });
       }
       // Check if start is provided
       if (!req.body.start) {
@@ -186,7 +195,7 @@ module.exports = {
             message: `Le nom du sous periode existant :${req.body.name}`,
           });
       sousPeriode.name = req.body.name;
-      sousPeriode.type=req.body.type
+      sousPeriode.type = req.body.type
       sousPeriode.start = req.body.start;
       sousPeriode.end = req.body.end;
       await sousPeriode.save();

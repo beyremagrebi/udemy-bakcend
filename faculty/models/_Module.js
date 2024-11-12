@@ -38,12 +38,12 @@ moduleSchema.pre("deleteMany", { document: false, query: true }, async function 
     }, []);
 
     await subjectModel.deleteMany({ _id: { $in: subjectsIds.map(id => new mongoose.Types.ObjectId(id)) } });
-    
+
     const configIds = modules.reduce((ids, module) => {
       return ids.concat(module.scholarityConfigId);
     }, []);
-    await UniversityScholarityConfig.updateMany({_id: { $in : configIds.map(id => new mongoose.Types.ObjectId(id))}}, { $pull:{modules:modules.map(m => new mongoose.Types.ObjectId(m))}})
-    
+    await UniversityScholarityConfig.updateMany({ _id: { $in: configIds.map(id => new mongoose.Types.ObjectId(id)) } }, { $pull: { modules: modules.map(m => new mongoose.Types.ObjectId(m)) } })
+
     next();
   } catch (error) {
     console.error(error);

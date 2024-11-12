@@ -1,6 +1,7 @@
 const Filiere = require('../models/Filiere.js');
 const { UniversityScholarityConfig } = require('../../global/models/ScholarityConfig.js');
 const Formation = require('../models/Formation.js');
+const Departement = require('../models/Departement.js');
 const LevelAndFiliere = require('../models/Niveau.js');
 const SousPeriode = require('../models/SousPeriode.js');
 
@@ -85,30 +86,90 @@ module.exports = {
 
   async getAllLevelsPagination(req, res) {
     const { scholarityConfigId } = req.params;
+    const { domaineId, departementId, name, sousPeriodeId } = req.query;
     const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
-  
+
     try {
-      // Query levels with pagination and populate filiere, departement, domaine, parcours, and sousPeriodes
-      const levels = await LevelAndFiliere.find({ scholarityConfigId })
-        .populate({
-          path: 'filiere',
-          populate: [
-            { path: 'departement', populate: [{ path: 'domaine' }] }
-          ]
-        })
-        .populate('parcours')
-        .populate('sousPeriodes')
-        .skip((page - 1) * limit)
-        .limit(limit);
-  
-      // Get total count for pagination info
-      const totalLevels = await LevelAndFiliere.countDocuments({ scholarityConfigId });
-  
-      res.status(200).json({
-        data: levels,
-        totalPages: Math.ceil(totalLevels / limit),
-        currentPage: page,
-      });
+      const filters = { scholarityConfigId };
+      if (sousPeriodeId) filters.sousPeriodes = sousPeriodeId;
+      if (name) filters.name = { $regex: name, $options: 'i' };
+      let departmentIds = [];
+      if (departementId || domaineId) {
+
+        if (departementId) {
+          departmentIds.push(departementId);
+        }
+
+        if (domaineId) {
+          const departments = await Departement.find({ domaine: domaineId });
+          departmentIds = departments.map(dept => dept._id); // Extract department IDs
+        }
+        // Step 2: Find all filieres that belong to the departments found
+        const filieres = await Filiere.find({ departement: { $in: departmentIds } });
+        const niveaux = [];
+
+        // Accumulate all niveau IDs from each filiere
+        const allNiveauIds = filieres.reduce((acc, filiere) => {
+          return acc.concat(filiere.niveaux);
+        }, []);
+
+        // Create the filter with the combined _id array and any additional conditions
+        const combinedFilters = {
+          ...filters,
+          _id: { $in: allNiveauIds }
+        };
+
+        // Execute a single query with combined filters
+        const filiereNiveaux = await LevelAndFiliere.find(combinedFilters)
+          .populate({
+            path: 'filiere',
+            populate: [
+              { path: 'departement', populate: [{ path: 'domaine' }] }
+            ]
+          })
+          .populate('parcours')
+          .populate('sousPeriodes');
+
+        // Push all results to niveaux array
+        niveaux.push(...filiereNiveaux);
+
+        const uniqueNiveaux = [...new Set(niveaux)]; // Remove duplicates
+        const totalLevels = uniqueNiveaux.length;
+        // Pagination logic
+        const startIndex = (page - 1) * limit;
+        const endIndex = page * limit;
+        const paginatedLevels = uniqueNiveaux.slice(startIndex, endIndex);
+
+        return res.status(200).json({
+          data: paginatedLevels,
+          totalPages: Math.ceil(totalLevels / limit),
+          currentPage: page,
+        });
+
+      }
+      else {
+        // Query levels with pagination and populate filiere, departement, domaine, parcours, and sousPeriodes
+        const levels = await LevelAndFiliere.find(filters)
+          .populate({
+            path: 'filiere',
+            populate: [
+              { path: 'departement', populate: [{ path: 'domaine' }] }
+            ]
+          })
+          .populate('parcours')
+          .populate('sousPeriodes')
+          .skip((page - 1) * limit)
+          .limit(limit);
+
+
+        const totalLevels = await LevelAndFiliere.countDocuments(filters);
+
+        res.status(200).json({
+          data: levels,
+          totalPages: Math.ceil(totalLevels / limit),
+          currentPage: page,
+        });
+      }
     } catch (error) {
       console.error(error); // Log error to console
       res.status(500).json({ message: "Internal Server Error" }); // Respond with internal server error
@@ -127,77 +188,77 @@ module.exports = {
   },
 
 
-  async  GenerateLevelsByFiliereId(filiereId) {
+  async GenerateLevelsByFiliereId(filiereId) {
     try {
-        const levelAndFilieresToInsert = [];
-        const filiere = await Filiere.findById(filiereId);
+      const levelAndFilieresToInsert = [];
+      const filiere = await Filiere.findById(filiereId);
 
-        if (!filiere) {
-            console.error("Filiere not found");
-            return null;
-        }
-
-        const config = await UniversityScholarityConfig.findById(filiere.scholarityConfigId);
-
-        if (!config) {
-            console.error("ScholarityConfig not found");
-            return null;
-        }
-
-        const existingLevelAndFiliereName = new Set(
-            (await LevelAndFiliere.find({ scholarityConfigId: config._id })).map((levelAndFiliere) => levelAndFiliere.name.toLowerCase())
-        );
-
-        const formation = await Formation.findOne({ _id: filiere.formation });
-
-        if (!formation) {
-            console.error("Formation not found");
-            return null;
-        }
-
-        let numberOfSousPeriodes = 0;
-        if (formation.type === "semestre") {
-            numberOfSousPeriodes = 2;
-        } else if (formation.type === "trimestre") {
-            numberOfSousPeriodes = 3;
-        } else {
-            console.error("Invalid formation type");
-            return null;
-        }
-
-        const sousPeriodes = await SousPeriode.find({ type: formation.type, scholarityConfigId: config._id }).limit(numberOfSousPeriodes * formation.nbrNiveaux);
-
-        let sousPeriodesIndex = 0;
-        for (let i = 1; i <= formation.nbrNiveaux; i++) {
-            const newLevelAndFiliere = new LevelAndFiliere({
-                name: `${i === 1 ? `${i}ère` : `${i}ème`} ${filiere.name}`,
-                filiere: filiere._id,
-                level: i,
-                sousPeriodes: sousPeriodes.slice(sousPeriodesIndex, sousPeriodesIndex + numberOfSousPeriodes).map(sousPeriode => sousPeriode._id), // Assign appropriate number of sous periodes to each LevelAndFiliere
-                scholarityConfigId: config._id,
-            });
-
-            sousPeriodesIndex += numberOfSousPeriodes;
-
-            levelAndFilieresToInsert.push(newLevelAndFiliere);
-            existingLevelAndFiliereName.add(newLevelAndFiliere.name);
-        }
-
-        const savedLevelAndFilieres = await LevelAndFiliere.insertMany(levelAndFilieresToInsert);
-
-        // Update scholarityConfig with newly generated levels
-        config.niveaux.push(...savedLevelAndFilieres.map(level => level._id));
-        await config.save();
-
-        return savedLevelAndFilieres;
-    } catch (error) {
-        console.error("Error in GenerateLevelsByFiliereId:", error);
+      if (!filiere) {
+        console.error("Filiere not found");
         return null;
+      }
+
+      const config = await UniversityScholarityConfig.findById(filiere.scholarityConfigId);
+
+      if (!config) {
+        console.error("ScholarityConfig not found");
+        return null;
+      }
+
+      const existingLevelAndFiliereName = new Set(
+        (await LevelAndFiliere.find({ scholarityConfigId: config._id })).map((levelAndFiliere) => levelAndFiliere.name.toLowerCase())
+      );
+
+      const formation = await Formation.findOne({ _id: filiere.formation });
+
+      if (!formation) {
+        console.error("Formation not found");
+        return null;
+      }
+
+      let numberOfSousPeriodes = 0;
+      if (formation.type === "semestre") {
+        numberOfSousPeriodes = 2;
+      } else if (formation.type === "trimestre") {
+        numberOfSousPeriodes = 3;
+      } else {
+        console.error("Invalid formation type");
+        return null;
+      }
+
+      const sousPeriodes = await SousPeriode.find({ type: formation.type, scholarityConfigId: config._id }).limit(numberOfSousPeriodes * formation.nbrNiveaux);
+
+      let sousPeriodesIndex = 0;
+      for (let i = 1; i <= formation.nbrNiveaux; i++) {
+        const newLevelAndFiliere = new LevelAndFiliere({
+          name: `${i === 1 ? `${i}ère` : `${i}ème`} ${filiere.name}`,
+          filiere: filiere._id,
+          level: i,
+          sousPeriodes: sousPeriodes.slice(sousPeriodesIndex, sousPeriodesIndex + numberOfSousPeriodes).map(sousPeriode => sousPeriode._id), // Assign appropriate number of sous periodes to each LevelAndFiliere
+          scholarityConfigId: config._id,
+        });
+
+        sousPeriodesIndex += numberOfSousPeriodes;
+
+        levelAndFilieresToInsert.push(newLevelAndFiliere);
+        existingLevelAndFiliereName.add(newLevelAndFiliere.name);
+      }
+
+      const savedLevelAndFilieres = await LevelAndFiliere.insertMany(levelAndFilieresToInsert);
+
+      // Update scholarityConfig with newly generated levels
+      config.niveaux.push(...savedLevelAndFilieres.map(level => level._id));
+      await config.save();
+
+      return savedLevelAndFilieres;
+    } catch (error) {
+      console.error("Error in GenerateLevelsByFiliereId:", error);
+      return null;
     }
-}
+  }
 
 
-,
+  ,
   async getLevelByFiliere(req, res) {
     const { filiereId } = req.params;
     try {
@@ -231,40 +292,40 @@ module.exports = {
     }
   },
 
-  async  updateLevelWithSousPeriodes(req, res) {
+  async updateLevelWithSousPeriodes(req, res) {
     const { levelId } = req.params;
     const { sousPeriodes: newSousPeriodes } = req.body;
 
     try {
-        // Find the level by ID
-        const level = await LevelAndFiliere.findById(levelId);
-        if (!level) {
-            return res.status(404).json({ message: "Level not found" });
-        }
+      // Find the level by ID
+      const level = await LevelAndFiliere.findById(levelId);
+      if (!level) {
+        return res.status(404).json({ message: "Level not found" });
+      }
 
-        // Extract the old and new sousPeriodes
-        const oldSousPeriodes = level.sousPeriodes.map(String); // Convert to string for comparison
-        const addedSousPeriodes = newSousPeriodes.filter(sousPeriode => !oldSousPeriodes.includes(String(sousPeriode)));
-        const removedSousPeriodes = level.sousPeriodes.filter(sousPeriode => !newSousPeriodes.includes(sousPeriode));
+      // Extract the old and new sousPeriodes
+      const oldSousPeriodes = level.sousPeriodes.map(String); // Convert to string for comparison
+      const addedSousPeriodes = newSousPeriodes.filter(sousPeriode => !oldSousPeriodes.includes(String(sousPeriode)));
+      const removedSousPeriodes = level.sousPeriodes.filter(sousPeriode => !newSousPeriodes.includes(sousPeriode));
 
-        // Update level's sousPeriodes
-        level.sousPeriodes = newSousPeriodes;
+      // Update level's sousPeriodes
+      level.sousPeriodes = newSousPeriodes;
 
-        // Save the updated level
-        await level.save();
+      // Save the updated level
+      await level.save();
 
-        // Add level to niveaux of added sousPeriodes
-        await SousPeriode.updateMany({ _id: { $in: addedSousPeriodes } }, { $addToSet: { niveaux: level._id } });
+      // Add level to niveaux of added sousPeriodes
+      await SousPeriode.updateMany({ _id: { $in: addedSousPeriodes } }, { $addToSet: { niveaux: level._id } });
 
-        // Remove level from niveaux of removed sousPeriodes
-        await SousPeriode.updateMany({ _id: { $in: removedSousPeriodes } }, { $pull: { niveaux: level._id } });
+      // Remove level from niveaux of removed sousPeriodes
+      await SousPeriode.updateMany({ _id: { $in: removedSousPeriodes } }, { $pull: { niveaux: level._id } });
 
-        return res.status(200).json({ message: "Level updated successfully", level });
+      return res.status(200).json({ message: "Level updated successfully", level });
     } catch (error) {
-        console.error(error);
-        return res.status(500).json({ message: "Internal server error" });
+      console.error(error);
+      return res.status(500).json({ message: "Internal server error" });
     }
-},
+  },
 
 
 

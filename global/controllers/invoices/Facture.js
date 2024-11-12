@@ -110,7 +110,7 @@ class Facture extends Invoice {
       .fontSize(10).text(this.footerTxt || this.prepareTitle(isInsc, type), 25, this.doc.page.height - 40, { align: 'right' });
     if (this.facilityInfo && this.facilityInfo.email) {
       this.doc.fillColor('#757575').fontSize(8).text(`Email: ${this.facilityInfo.email}`, 25, this.doc.page.height - 40, { align: 'left' });
-      this.doc.fillColor('#757575').fontSize(8).text(`Site web: ${this.facilityInfo.siteWeb}`, 25, this.doc.page.height - 40, { align: 'center' });
+      // this.doc.fillColor('#757575').fontSize(8).text(`Site web: ${this.facilityInfo.siteWeb}`, 25, this.doc.page.height - 40, { align: 'center' });
     }
 
     // Pagination information
@@ -490,12 +490,11 @@ class Facture extends Invoice {
     });
   }
 
-
   addRIBAndConditions() {
     const ribExisting = this.rib && this.rib.iban && this.rib.bic && this.rib.titulaire;
     this.doc.moveDown(4);
 
-    this.doc.fillColor(this.theme.color).fontSize(15).text(('Conditions'), 25);
+    this.doc.fillColor(this.theme.color).fontSize(15).text('Conditions', 25);
 
     // Left Column: Conditions and Details
     const leftColumnX = 25; // X position for left column
@@ -506,16 +505,18 @@ class Facture extends Invoice {
     this.doc.fillColor('#424242').fontSize(10);
 
     // Add conditions and details
-    this.doc.text(`Conditions de règlement:  ${this.conditions.paymentTerm}`, leftColumnX, baseY, { lineBreak: false, width: 265 });
+    this.doc.text(`Conditions de règlement: ${this.conditions.paymentTerm}`, leftColumnX, baseY, { lineBreak: false, width: 265 });
     this.doc.text((ribExisting ? `IBAN: ${this.rib.iban}` : ''), rightColumnX, baseY);
 
-    this.doc.text(`Intérêts de retard:  ${this.conditions.lateInterest}`, leftColumnX, baseY + 15, { lineBreak: false, width: 265 });
+    this.doc.text(`Intérêts de retard: ${this.conditions.lateInterest}`, leftColumnX, baseY + 15, { lineBreak: false, width: 265 });
     this.doc.text((ribExisting ? `BIC: ${this.rib.bic}` : ''), rightColumnX, baseY + 15);
 
-    this.doc.text(`Modalité de paiement:  ${this.conditions.modalityPayment}`, leftColumnX, baseY + 30, { lineBreak: false, width: 265 });
-    this.doc.text((ribExisting ? `Titulaire: ${this.rib.titulaire}` : ''), rightColumnX, baseY + 30);
-  }
-
+    // Ensure space before Modalité de paiement
+    this.doc.moveDown(2);
+    this.doc.text(`Modalité de paiement: ${this.conditions.modalityPayment}`, leftColumnX, this.doc.y, { lineBreak: false, width: 265 });
+    this.doc.moveDown(1);
+    this.doc.text((ribExisting ? `Titulaire: ${this.rib.titulaire}` : ''), rightColumnX, this.doc.y);
+}
 
 
   // addPaymentDetails() {
@@ -541,15 +542,16 @@ class Facture extends Invoice {
 
     // Add closing text
     if (this.conditions.closingTxt && this.facilityInfo && this.facilityInfo.email) {
-      this.doc.text(`NOTES: ${this.conditions.closingTxt}`, 25, baseY + 2, { lineGap: 5 });
+        this.doc.moveDown(1);
+        this.doc.text(`NOTES: ${this.conditions.closingTxt}`, 25, baseY + 2, { lineGap: 5 });
     } else {
-      this.doc.text(`NOTES: ${this.conditions.closingTxt}`, 25, baseY + 15, { lineGap: 5 });
+        this.doc.moveDown(1);
+        this.doc.text(`NOTES: ${this.conditions.closingTxt}`, 25, baseY + 15, { lineGap: 5 });
     }
-    /* this.doc.moveDown();
-    this.doc.moveDown();
-    this.doc.text((this.footerTxt || `Facture ${this.numeration}`)); */
-  }
-
+    // Uncomment if you want to add footer text
+    // this.doc.moveDown();
+    // this.doc.text((this.footerTxt || `Facture ${this.numeration}`)); 
+}
   /*   addPagination(pageCounter) {
       for (let pageNum = 0; pageNum < pageCounter; pageNum++) {
         this.doc.switchToPage(pageNum);

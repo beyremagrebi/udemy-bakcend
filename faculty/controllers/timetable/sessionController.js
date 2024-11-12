@@ -4,18 +4,18 @@ const Timetable = require("../../models/timetable/Timetable")
 const TimetableConfig = require("../../models/timetable/TimetableConfig")
 const DayEnum = require("../../../enums/DayEnum")
 
-exports.getAll = function(req, res) {
+exports.getAll = function (req, res) {
   Session.find({})
-    .then(function(session) {
+    .then(function (session) {
       res.json(session)
     })
-    .catch(function(error) {
+    .catch(function (error) {
       console.log(error)
       return res.status(400).json(error)
     })
 }
 
-exports.getById = function(req, res) {
+exports.getById = function (req, res) {
   Session.findById(req.params.id).populate("subject subjectType instructor class room")
     .populate({
       path: "subjectType",
@@ -23,16 +23,16 @@ exports.getById = function(req, res) {
         path: "subject",
       },
     })
-    .then(function(session) {
+    .then(function (session) {
       res.json(session)
     })
-    .catch(function(error) {
+    .catch(function (error) {
       console.log(error)
       return res.status(400).json(error)
     })
 }
 
-exports.getByTimetable = async function(req, res) {
+exports.getByTimetable = async function (req, res) {
   const { timetable } = req.query
 
   const resultTimetable = await Timetable.find({ _id: timetable, validUntil: { $gte: new Date() } })
@@ -51,10 +51,10 @@ exports.getByTimetable = async function(req, res) {
           path: "subject",
         },
       })
-      .then(function(session) {
+      .then(function (session) {
         res.json(session)
       })
-      .catch(function(error) {
+      .catch(function (error) {
         console.log(error)
         return res.status(400).json(error)
       })
@@ -65,12 +65,18 @@ exports.getByTimetable = async function(req, res) {
   }
 }
 
-exports.getByInstructor = async function(req, res) {
+exports.getByInstructor = async function (req, res) {
   try {
     const { instructor } = req.query
 
     // Find sessions by instructor
     const sessions = await Session.find({ instructor }).populate("subject subjectType instructor class room timetable")
+      .populate({
+        path: "timetable",
+        populate: {
+          path: "config",
+        },
+      })
       .populate({
         path: "subjectType",
         populate: { path: "subject" },
@@ -90,7 +96,7 @@ exports.getByInstructor = async function(req, res) {
   }
 }
 
-exports.getByCurrentUser = async function(req, res) {
+exports.getByCurrentUser = async function (req, res) {
   try {
     const user = req.user
 
@@ -115,49 +121,65 @@ exports.getByCurrentUser = async function(req, res) {
   }
 }
 
-exports.createOrUpdate = async function async(req, res) {
-  let session = req.params.id ?
-    await Session.findById(req.params.id) :
-    new Session(req.body)
+exports.createOrUpdate = async function (req, res) {
+  try {
+    let session;
+    
+    // Check if we're updating an existing session
+    if (req.params.id) {
+      session = await Session.findById(req.params.id);
 
-  if (req.params.id) await session.set(req.body)
+      // If no session is found, return an error
+      if (!session) {
+        return res.status(404).json({ message: "Session not found" });
+      }
 
-  // Check if the room is available
-  if (!await TimetableHelper.checkSessionAvailability(res, session)) {
-    return
+      // Update the session with the request body data
+      session.set(req.body);
+    } else {
+      // Create a new session
+      session = new Session(req.body);
+    }
+
+    // Check if the room is available
+    if (!await TimetableHelper.checkSessionAvailability(res, session)) {
+      return;
+    }
+
+    // Save the session
+    await session.save();
+
+    // Populate and return the response
+    return res.json({
+      data: await session.populate(
+        "subject subjectType instructor class room"
+      ),
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(400).json({
+      message: "Something went wrong!",
+      error: error.message,
+    });
   }
-
-  session.save()
-    .then(async function(session) {
-      return res.json({
-        data: await session.populate(
-          "subject subjectType instructor class room",
-        ),
-      })
-    })
-    .catch(function(error) {
-      console.log(error)
-      return res.status(400).json(error)
-    })
-}
-
-exports.delete = function(req, res) {
+};
+exports.delete = function (req, res) {
   Session.findByIdAndDelete(req.params.id)
-    .then(function(session) {
+    .then(function (session) {
       res.json(session)
     })
-    .catch(function(error) {
+    .catch(function (error) {
       console.log(error)
       return res.status(400).json(error)
     })
 }
 
-exports.deleteAll = function(req, res) {
+exports.deleteAll = function (req, res) {
   Session.deleteMany()
-    .then(function(session) {
+    .then(function (session) {
       res.json(session)
     })
-    .catch(function(error) {
+    .catch(function (error) {
       console.log(error)
       return res.status(400).json(error)
     })

@@ -2,6 +2,8 @@ const User = require("../../models/User");
 const { default: mongoose } = require("mongoose");
 const Facility = require("../../models/Facility");
 const ClassFaculty = require("../../../faculty/models/Classe")
+const Subject = require("../../../faculty/models/Subject")
+const SubjectType = require("../../../faculty/models/SubjectType")
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 /**
@@ -83,6 +85,9 @@ exports.getAllUsersByRole = async (req, res) => {
 exports.getAllUsersByRolePagination = async (req, res) => {
   const facilityId = req.params.facilityId;
   const role = req.query.role.toLowerCase();
+  const name = req.query.name;
+  const email = req.query.email;
+  const subjectId = req.query.subjectId;
   const { page, limit } = req.pagination;
 
   try {
@@ -92,8 +97,81 @@ exports.getAllUsersByRolePagination = async (req, res) => {
       return res.status(404).json({ message: "Facility not found" });
     }
 
-    // Filter users by role
-    const users = facility.users.filter(user => user.role && user.role.toLowerCase() === role);
+    if (subjectId) {
+      // First, find the subject document
+      const subject = await Subject.findOne({ _id: subjectId }).populate("types");
+      if (subject) {
+        // Use `$in` to find all `SubjectType` documents with `_id` in `subject.subjectTypesIds`
+        const subjectTypes = [...subject.types];
+        if (subjectTypes) {
+          const allInstructorIds = [];
+          for (const type of subjectTypes) {
+            for (const instructor of type.profs) {
+              allInstructorIds.push(instructor);
+            }
+          }
+          //Remove duplicates
+          const uniqueInstructorIds = [...new Set(allInstructorIds)];
+          // Fetch all unique `User` documents
+          const users = await User.find({ _id: { $in: uniqueInstructorIds } });
+
+
+          // Pagination logic
+          const startIndex = (page - 1) * limit;
+          const endIndex = page * limit;
+          const paginatedUsers = users.slice(startIndex, endIndex);
+
+          return res.status(200).json({
+            data: paginatedUsers,
+            totalUsers: users.length,
+            totalPages: Math.ceil(users.length / limit),
+            currentPage: page,
+          });
+
+        }
+      } else {
+        const users = [];
+        const startIndex = (page - 1) * limit;
+        const endIndex = page * limit;
+        const paginatedUsers = users.slice(startIndex, endIndex);
+
+        return res.status(200).json({
+          data: paginatedUsers,
+          totalUsers: users.length,
+          totalPages: Math.ceil(users.length / limit),
+          currentPage: page,
+        });
+      }
+
+    }
+
+    // Define the condition function that takes a `user` object and returns true or false
+    const condition = (user) => {
+      let matchesRole = user.role && user.role.toLowerCase() === role;
+
+      // Check for `name` criteria if `name` is provided
+      if (name) {
+        const lowerCaseName = name.toLowerCase();
+        // Create regex patterns for flexible matching
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
+
+        // Test the regex patterns against the user's first and last names
+        matchesRole = matchesRole && (
+          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
+        );
+      }
+
+      // Check for `email` criteria if `email` is provided
+      if (email) {
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
+        matchesRole = matchesRole && emailRegex.test(user.email);
+      }
+
+      return matchesRole;
+    };
+
+    // Use the `condition` function in `facility.users.filter`
+    const users = facility.users.filter(condition);
 
     // Pagination logic
     const startIndex = (page - 1) * limit;
@@ -181,7 +259,7 @@ exports.getUsersByRole = async (req, res) => {
   }
 };
 exports.getRoleByUser = async (req, res) => {
-  const { id } = req.params; 
+  const { id } = req.params;
   try {
 
     const user = await User.findById(id);
@@ -200,10 +278,10 @@ exports.getUsersByRolePagination = async (req, res) => {
   try {
     // Find users with the given role
     const users = await User.find({ role: role })
-    .skip((page - 1) * limit)
-    .limit(limit);
+      .skip((page - 1) * limit)
+      .limit(limit);
     // Respond with the matching users
-    const totalUsers = await User.countDocuments({  role: role });
+    const totalUsers = await User.countDocuments({ role: role });
     res.status(200).json({
       data: users,
       totalPages: Math.ceil(totalUsers / limit),
@@ -293,7 +371,7 @@ exports.getResponsableByType = async (req, res) => {
         return false;
       }
     });
-console.log(data)
+    console.log(data)
     // If the user search is successful, send a 200 response with a JSON body containing the found users
     res.status(200).json(data);
   } catch (error) {
@@ -307,6 +385,9 @@ exports.getResponsableByTypePagination = async (req, res) => {
   // Extract the responsableType from the query parameters
   const responsableType = req.query.responsableType.toUpperCase();
   const { page, limit } = req.pagination; // Extract pagination parameters
+  const name = req.query.name;
+  const email = req.query.email;
+  const companyName = req.query.companyName;
 
   try {
     // Use the Facility model to find a facility by ID and populate its user data
@@ -316,16 +397,36 @@ exports.getResponsableByTypePagination = async (req, res) => {
     if (!facility) {
       return res.status(404).json({ message: "Facility not found" });
     }
+    const condition = (user) => {
+      let matchesRole = user.responsableType && user.responsableType === responsableType;
 
-    // Filter the facility's users array to include only those with a matching responsableType
-    let filteredUsers = facility.users.filter((user) => {
-      // Check that user.responsableType is defined before comparing it to responsableType
-      if (user.responsableType && user.responsableType === responsableType) {
-        return true;
-      } else {
-        return false;
+      // Check for `name` criteria if `name` is provided
+      if (name) {
+        const lowerCaseName = name.toLowerCase();
+        // Create regex patterns for flexible matching
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
+
+        // Test the regex patterns against the user's first and last names
+        matchesRole = matchesRole && (
+          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
+        );
       }
-    });
+
+      // Check for `email` criteria if `email` is provided
+      if (email) {
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
+        matchesRole = matchesRole && emailRegex.test(user.email);
+      }
+      if (responsableType === "B2B" && companyName) {
+
+        const companyNameRegex = new RegExp(`^.*${companyName}.*$`, "i");
+        matchesRole = matchesRole && companyNameRegex.test(user.coporationName);
+      }
+
+      return matchesRole;
+    };
+    // Filter the facility's users array to include only those with a matching responsableType
+    let filteredUsers = facility.users.filter(condition);
 
     // Pagination logic
     const startIndex = (page - 1) * limit;
@@ -492,7 +593,6 @@ exports.getUsersByClasseId = async (req, res) => {
 */
 exports.getStudentsWithResponsableAndWithout = async (req, res) => {
   const { facilityId } = req.params;
-
   try {
     // Get facility and populate user data
     const facility = await Facility.findById(facilityId).populate([
@@ -500,17 +600,17 @@ exports.getStudentsWithResponsableAndWithout = async (req, res) => {
         path: "users",
         populate: [
           { path: "responsable" },
-          { 
+          {
             path: "classe",
             populate: [
-              { path: "parcour" },  
-              { path: "periode" }   
+              { path: "parcour" },
+              { path: "periode" }
             ]
           },
-          { 
+          {
             path: "classes",
             populate: [
-              { path: "periode" }   
+              { path: "periode" }
             ]
           },
         ]
@@ -557,6 +657,7 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
   const { facilityId } = req.params;
   const { page, limit } = req.pagination;
   const search = req.query.search ? req.query.search.toLowerCase() : '';
+  const { name, email, responsableId, classeId, parcourId } = req.query;
 
   try {
     // Get facility and populate user data, including parcour and periode from classe
@@ -566,15 +667,15 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
         populate: [
           { path: "responsable" },
           { path: "parcour" },
-          { 
+          {
             path: "classe",
             populate: [
-              { path: "periode" }   
+              { path: "periode" }
             ]
           },
-          { 
+          {
             path: "classes",
-           
+
           },
         ]
       }
@@ -584,36 +685,103 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
       return res.status(404).json({ message: "Facility not found" });
     }
 
-    // Filter users to only students
-    const students = facility.users.filter(user => user.role === "student");
 
-    // Apply search filter across multiple fields
-    const filteredStudents = students.filter(student => 
-      student.firstName.toLowerCase().includes(search) ||
-      student.lastName.toLowerCase().includes(search) ||
-      student.phoneNumber.toLowerCase().includes(search)
-    );
+
+    const condition = (user) => {
+      let matchesRole = user.role && user.role === "student";
+      // Check for `name` criteria if `name` is provided
+      if (name) {
+        const lowerCaseName = name.toLowerCase();
+        // Create regex patterns for flexible matching
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
+
+        // Test the regex patterns against the user's first and last names
+        matchesRole = matchesRole && (
+          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
+        );
+      }
+      // Check for `email` criteria if `email` is provided
+      if (email) {
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
+        matchesRole = matchesRole && emailRegex.test(user.email);
+      }
+      if (classeId) {
+        matchesRole = matchesRole && user.classe && user.classe._id == classeId;
+      }
+      return matchesRole;
+    };
+
+    // Filter users to only students and first name last name email
+    const students = facility.users.filter(condition);
+    const conditionResponsable = (user) => {
+      // console.log(responsableId)
+      // console.log(user.responsable._id)
+      let matchesRole = user.role && user.role === "student";
+      // Check for `name` criteria if `name` is provided
+      if (name) {
+        const lowerCaseName = name.toLowerCase();
+        // Create regex patterns for flexible matching
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
+
+        // Test the regex patterns against the user's first and last names
+        matchesRole = matchesRole && (
+          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
+        );
+      }
+
+      // Check for `email` criteria if `email` is provided
+      if (email) {
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
+        matchesRole = matchesRole && emailRegex.test(user.email);
+      }
+
+      if (classeId) {
+        matchesRole = matchesRole && user.classe && user.classe._id == classeId;
+      }
+      if (responsableId) {
+        matchesRole = matchesRole && user.responsable && user.responsable._id == responsableId;
+      }
+      return matchesRole;
+    };
 
     // Filter students without responsable
-    const studentsWithoutResponsable = filteredStudents.filter(
+    const studentsWithoutResponsable = students.filter(
       user => !user.responsable
     );
 
     // Filter students with responsable 
-    const studentsWithResponsable = filteredStudents.filter(
-      user => user.responsable
-    );
+    const studentsWithResponsable = students.filter(conditionResponsable);
 
+    const conditionwithoutclasse = (user) => {
+      let matchesRole = user.role && user.role === "student" && !user.classe;
+      // Check for `name` criteria if `name` is provided
+      if (name) {
+        const lowerCaseName = name.toLowerCase();
+        // Create regex patterns for flexible matching
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
+        // Test the regex patterns against the user's first and last names
+        matchesRole = matchesRole && (
+          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
+        );
+      }
+      // Check for `email` criteria if `email` is provided
+      if (email) {
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
+        matchesRole = matchesRole && emailRegex.test(user.email);
+      }
+      if (parcourId) {
+        matchesRole = matchesRole && user.parcour && user.parcour._id == parcourId;
+      }
+      return matchesRole;
+    };
     // Filter students with parcour null
-    const studentsWithoutParcour = filteredStudents.filter(
-      user => user.parcour === null
-    );
+    const studentsWithoutParcour = students.filter(conditionwithoutclasse);
 
     // Pagination logic
     const startIndex = (page - 1) * limit;
     const endIndex = page * limit;
 
-    const paginatedFilteredStudents = filteredStudents.slice(startIndex, endIndex);
+    const paginatedFilteredStudents = students.slice(startIndex, endIndex);
     const paginatedStudentsWithoutResponsable = studentsWithoutResponsable.slice(startIndex, endIndex);
     const paginatedStudentsWithResponsable = studentsWithResponsable.slice(startIndex, endIndex);
     const paginatedStudentsWithoutParcour = studentsWithoutParcour.slice(startIndex, endIndex);
@@ -622,7 +790,7 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
     res.status(200).json({
       students: {
         data: paginatedFilteredStudents,
-        totalPages: Math.ceil(filteredStudents.length / limit),
+        totalPages: Math.ceil(students.length / limit),
         currentPage: page,
       },
       studentsWithoutResponsable: {

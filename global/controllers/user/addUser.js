@@ -415,6 +415,10 @@ exports.addOneUser = async (req, res) => {
         deleteFiles(filesPaths);
         return res.status(400).json({ message: "This email is exist" });
       }
+      if(["utilisateur", "student","instructor"].includes(role) && use.cin === cin) {
+        deleteFiles(filesPaths);
+        return res.status(400).json({ message: "This CIN is already in use" });
+      }
     }
     if (role !== "commercial" && !facility) {
       deleteFiles(filesPaths);

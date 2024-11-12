@@ -84,7 +84,7 @@ module.exports = {
     try {
       // Uncomment the following line to ensure only admins can make this action
       // if(user.role !== 'admin') return res.status(400).json({ message: "You are not allowed to make this action" });
-      if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'editor') return res.status(404).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
+      if (user.role !== 'admin' && user.role !== 'company-admin' && user.role !== 'utilisateur') return res.status(404).json({ message: "You are not allowed to make this action" }); // Ensuring the user is an admin
 
       // Finding the class by its ID
       const classe = await Classe.findById(id);

@@ -31,6 +31,63 @@ app.use((req, res, next) => {
   next()
 })
 
+app.get("/video/:enterpriseId/:filename", (req, res) => {
+  const filePath = path.join(
+    process.env.UPLOADS_FOLDER,
+    `enterprise-${req.params.enterpriseId}`,
+    "storage",
+    "lesson",
+    req.params.filename
+  );
+
+  // Check if the file exists
+  if (!fs.existsSync(filePath)) {
+    return res.status(404).send("File not found");
+  }
+
+  const stat = fs.statSync(filePath);
+  const fileSize = stat.size;
+  const range = req.headers.range;
+
+  // If range is not provided, send the whole file
+  if (!range) {
+    res.status(400).send("Requires Range header");
+    return;
+  }
+
+  // Parse the range header
+  const matches = range.match(/bytes=(\d+)-(\d*)/);
+  if (!matches) {
+    return res.status(416).send("Invalid Range");
+  }
+
+  const start = parseInt(matches[1], 10);
+  const end = matches[2] ? parseInt(matches[2], 10) : Math.min(start + 10 ** 6, fileSize - 1);
+
+  // Check if the range is valid
+  if (start >= fileSize || end >= fileSize) {
+    return res.status(416).send("Requested range not satisfiable");
+  }
+
+  const contentLength = end - start + 1;
+
+  // Set headers before sending the response
+  const header = {
+    "Content-Range": `bytes ${start}-${end}/${fileSize}`,
+    "Accept-Ranges": "bytes",
+    "Content-Length": contentLength,
+    "Content-Type": "video/mp4",
+  };
+
+  res.writeHead(206, header);
+
+  // Create a stream for the file chunk
+  const fileStream = fs.createReadStream(filePath, { start, end });
+
+  // Pipe the file stream to the response
+  fileStream.pipe(res);
+});
+
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
 app.use("/", express.static(process.env.UPLOADS_FOLDER))
 app.use("/", express.static("public/static/img"))
@@ -113,7 +170,6 @@ app.use("/faculty",routers.faculty.Pointage);
 app.use("/faculty", routers.faculty.exams);
 app.use("/faculty", routers.faculty.responseExam);
 app.use("/faculty", routers.faculty.resultExams);
-
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 app.use("/training-company", routers.trainingCenter.projet)
