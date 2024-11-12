@@ -578,7 +578,7 @@ module.exports = {
           }
   
           if (facility.users.length === 0) {
-              return res.send();
+              return res.send([]);
           }
   
           // Filter users by class and send them back in the response
