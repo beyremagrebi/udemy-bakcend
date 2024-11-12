@@ -166,8 +166,10 @@ app.use("/faculty", routers.faculty.moyenne)
 app.use("/faculty", routers.faculty.releverDeNote)
 app.use("/faculty", routers.faculty.parametreDadmission)
 app.use("/faculty", routers.faculty.sharedSubject);
-app.use("/faculty", routers.faculty.Pointage);
-
+app.use("/faculty",routers.faculty.Pointage);
+app.use("/faculty", routers.faculty.exams);
+app.use("/faculty", routers.faculty.responseExam);
+app.use("/faculty", routers.faculty.resultExams);
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 app.use("/training-company", routers.trainingCenter.projet)
@@ -181,6 +183,8 @@ app.use("/training-company", routers.trainingCenter.result)
 app.use("/training-company/timetables", routers.trainingCenter.timetable)
 app.use("/training-company/sessions", routers.trainingCenter.session)
 app.use("/training-company", routers.trainingCenter.sharedSubject)
+app.use("/training-company", routers.trainingCenter.exams)
+app.use("/training-company", routers.trainingCenter.resultExams)
 
 // -------- download Multer
 // Route to download file
