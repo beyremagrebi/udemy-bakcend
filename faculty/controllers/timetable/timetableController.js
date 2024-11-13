@@ -7,18 +7,18 @@ const AttendanceInstructor = require("../../models/timetable/AttendanceInstructo
 
 const { ErrorResponse } = require("../../../utils/response")
 const TimetableGenerator = require("../../helpers/TimetableGenerator")
+const SubjectType = require("../../models/SubjectType")
 
 exports.getAll = function(req, res) {
   const { ScholarityConfigId } = req.query;
-  Timetable.find({})
+  console.log("enter to the function")
+  Timetable.find({ScholarityConfigId})
       .populate("class")
       .populate({ 
           path:"config"
       })
       .then(function(timetable) {
-          timetable.filter((timeTable) => {
-            return timeTable.config.facilityId === ScholarityConfigId
-          })
+  
           res.json(timetable);
       })
       .catch(function(err) {
@@ -80,7 +80,7 @@ exports.deleteAll = function(req, res) {
 
 exports.affectSessionsAutomatically = async function(req, res) {
   try {
-    const { timetableConfigId, validUntil } = req.body
+    const { timetableConfigId, validUntil,ScholarityConfigId } = req.body
 
     const timetableConfig = await TimetableConfig.findById(timetableConfigId)
 
@@ -91,7 +91,7 @@ exports.affectSessionsAutomatically = async function(req, res) {
     // TODO REMOVE
     await Session.deleteMany({})
 
-    let classList = await Classe.find({})
+    let classList = await Classe.find({scholarityConfigId:ScholarityConfigId})
 
     let timetableArray = []
 
@@ -101,6 +101,7 @@ exports.affectSessionsAutomatically = async function(req, res) {
         class: classModel,
         sessions: [],
         validUntil,
+        ScholarityConfigId
       })
 
       timetableArray.push(timetable)
@@ -108,14 +109,14 @@ exports.affectSessionsAutomatically = async function(req, res) {
 
     await Timetable.insertMany(timetableArray, {})
 
-    const timetableList = await Timetable.find({}).populate({
+    const timetableList = await Timetable.find({ScholarityConfigId}).populate({
       path: "class",
       populate: {
         path: "teachings",
         populate: [
           {
             path: "subjectType",
-            populate: { path: "subject" },
+            populate: { path: "subject", path : "salles" },
           },
           {
             path: "instructor",
@@ -124,8 +125,17 @@ exports.affectSessionsAutomatically = async function(req, res) {
         ],
       },
     })
+    const salleList = [] ; 
+    console.log("timetableList.class",timetableList)
+    for(const timetableOne of timetableList){
+      for (const teaching of timetableOne.class.teachings) {
+        console.log("timetableOne.class.teachings", timetableOne.class.teachings)
+        const subjectType = await SubjectType.findById(teaching.subjectType)
+        salleList.push(...subjectType.salles)
+     }
+    }
 
-    const salleList = await Salle.find({})
+   console.log("saleeeeeeeeeeeeeeess-", salleList)
 
     let timetableGenerator = new TimetableGenerator(
       timetableList,
@@ -142,12 +152,14 @@ exports.affectSessionsAutomatically = async function(req, res) {
     }
 
     const sessionList = await Session.insertMany(result.data, {})
+    
 
     for (const session of sessionList) {
+      const sessionFind = await Session.findById(session._id).populate("room")
       const attendance = new AttendanceInstructor({
-        session: session._id,
-        bloc: session.room.bloc,
-        salle: session.room,
+        session: sessionFind._id,
+        bloc: sessionFind.room.bloc,
+        salle: sessionFind.room._id,
         status: [],
       })
       await attendance.save()

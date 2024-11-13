@@ -1,4 +1,4 @@
-const { Schema, model } = require("mongoose")
+const { Schema, model, default: mongoose } = require("mongoose")
 const DayEnum = require("../../../enums/DayEnum")
 
 const schema = new Schema({
@@ -28,7 +28,7 @@ const schema = new Schema({
     ],
   },
   sessionDurationInMin: { type: Number, default: 60 },
-  facilityId: { type: Schema.Types.ObjectId, ref: "Facility", required: true },
+  ScholarityConfigId : {type: Schema.Types.ObjectId, ref:"ScholarityConfig"}
 })
 
 const TimetableConfig = model("TimetableConfigFaculty", schema, "f-timetable-configs")
