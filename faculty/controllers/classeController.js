@@ -577,47 +577,47 @@ module.exports = {
     },
 
     async getUsersByClasseId(req, res) {
-        const facilityId = req.params.facilityId;
-        const classeId = req.params.classeId;
-        const role = "student";
-
-        try {
-            const facility = await Facility.findById(facilityId)
-                .populate({
-                    path: "users",
-                    match: { role: role },
-                    populate: {
-                        path: "classe",
-                        select: "name"
-                    }
-                });
-
-            const classe = await Classe.findById(classeId);
-            if (!classe) {
-                return res.status(404).json({ message: "Classe not found" });
-            }
-
-            if (!facility || !facility.users) {
-                return res.status(404).json({ message: "Facility or users not found" });
-            }
-
-            if (facility.users.length === 0) {
-                return res.send();
-            }
-
-            // Filter users by class and send them back in the response
-            const filteredUsers = facility.users.filter(user =>
-                user.classe && user.classe._id.toString() === classe._id.toString()
-            );
-
-            res.send(filteredUsers);
-
-        } catch (error) {
-            console.error(error);
-            res.status(500).json({ message: "Internal server error", error: error.message });
-        }
-    },
-
+      const facilityId = req.params.facilityId;
+      const classeId = req.params.classeId;
+      const role = "student";
+  
+      try {
+          const facility = await Facility.findById(facilityId)
+              .populate({
+                  path: "users",
+                  match: { role: role },
+                  populate: {
+                      path: "classe", 
+                      select: "name"  
+                  }
+              });
+  
+          const classe = await Classe.findById(classeId);
+          if (!classe) {
+              return res.status(404).json({ message: "Classe not found" });
+          }
+  
+          if (!facility || !facility.users) {
+              return res.status(404).json({ message: "Facility or users not found" });
+          }
+  
+          if (facility.users.length === 0) {
+              return res.send([]);
+          }
+  
+          // Filter users by class and send them back in the response
+          const filteredUsers = facility.users.filter(user =>
+              user.classe && user.classe._id.toString() === classe._id.toString()
+          );
+  
+          res.send(filteredUsers);
+  
+      } catch (error) {
+          console.error(error);
+          res.status(500).json({ message: "Internal server error", error: error.message });
+      }
+  },
+  
 
     async getStudentsByClasseId(req, res) {
         // get the users have status enAttente

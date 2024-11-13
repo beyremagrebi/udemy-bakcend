@@ -14,13 +14,13 @@ const getDevisById = async (req, res) => {
     const devis = await DevisModel.findById(id).populate("facilityId");
 
     if (!devis) {
-      return res.status(400).json({ message: `Il n'y a pas de devis avec l'identifiant donné: ${id}`});
+      return res.status(400).json({ message: `Il n'y a pas de devis avec l'identifiant donné: ${id}` });
     }
 
     if (resType === 'json') {
       return res.status(200).json(devis);
     } else {
-      const quotionPdf = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ? "000000000000000000000000" :devis.enterpriseId}`, 'invoices', `${devis.numeration}.pdf`);
+      const quotionPdf = path.join(process.env.UPLOADS_FOLDER, `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ? "000000000000000000000000" : devis.enterpriseId}`, 'invoices', `${devis.numeration}.pdf`);
       return res.status(200).sendFile(quotionPdf);
     }
   } catch (error) {
@@ -32,7 +32,8 @@ const getDevisById = async (req, res) => {
 const getDevisByEnterpriseId = async (req, res) => {
   try {
     const { id } = req.params;
-    const { etat } = req.query; // status from query params
+    const { etat, numDevis, clientname, startDate, endDate } = req.query;
+
     const { page = 1, limit = 10 } = req.query; // default page and limit if not provided
 
     // Validate the enterprise ID
@@ -42,7 +43,10 @@ const getDevisByEnterpriseId = async (req, res) => {
 
     // Initialize query object with enterprise filter
     let query = { enterpriseId: id };
-
+    if (numDevis) query.numeration = numDevis;
+    if (clientname) query['transmitter.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
+    if (startDate) query['createdAt'] = { $gte: startDate };
+    if (endDate) query['createdAt'] = { $lte: endDate };
     // Add filtering by status if it's not 'tous'
     if (etat === 'Signés') {
       query['etat'] = 'Signé'; // Field name for signed status
@@ -77,8 +81,9 @@ const getDevisByEnterpriseId = async (req, res) => {
 const getDevisByFacilityId = async (req, res) => {
   try {
     const { facility } = req.params;
-    const { etat } = req.query; // status from query params
-    const { page , limit } = req.query; // default page and limit if not provided
+    const { etat, numDevis, clientname, startDate, endDate } = req.query;
+
+    const { page, limit } = req.query; // default page and limit if not provided
 
     // Validate the facility ID
     if (!mongoose.isValidObjectId(facility)) {
@@ -87,7 +92,10 @@ const getDevisByFacilityId = async (req, res) => {
 
     // Initialize query object with facility filter
     let query = { facilityId: facility };
-
+    if (numDevis) query.numeration = numDevis;
+    if (clientname) query['transmitter.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
+    if (startDate) query['createdAt'] = { $gte: startDate };
+    if (endDate) query['createdAt'] = { $lte: endDate };
     // Add filtering by status if it's not 'tous'
     if (etat === 'Signés') {
       query['etat'] = 'Signé'; // Field name for signed status
@@ -134,4 +142,4 @@ const getDevisByRecipientEmail = async (req, res) => {
   }
 };
 
-module.exports = { getDevisById, getDevisByEnterpriseId, getDevisByRecipientEmail,getDevisByFacilityId};
+module.exports = { getDevisById, getDevisByEnterpriseId, getDevisByRecipientEmail, getDevisByFacilityId };

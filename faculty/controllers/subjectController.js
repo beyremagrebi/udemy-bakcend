@@ -10,7 +10,7 @@ const Classe = require('../models/Classe');
 const { comparerSansEspacesEtCases } = require("../../utils/nameCheck");
 const Formule = require("../models/Formule");
 const Teaching = require("../models/Teaching");
-
+const Bloc = require ("../models/Bloc")
 /**
  * Module handling operations related to subjects in a university scholarity system.
  * @module subjectController
@@ -675,7 +675,59 @@ module.exports = {
       console.error('Error fetching subjects by class and role:', error.message);
       return res.status(500).json({ message: 'Internal server error' });
     }
+  },
+
+
+
+async getBlocBySubjectType(req, res) {
+
+  try {
+    const {id} = req.params;
+
+    const subjectType = await SubjectType.findById(id)
+      .populate("subject profs avaibility bloc salles teaching") 
+  
+
+    if (!subjectType) {
+      return res.status(404).json({ message: "SubjectType not found" });
+    }
+
+    const bloc = await Bloc.findById(subjectType.bloc)
+ 
+
+  
+    return res.json({
+      bloc, 
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Something went wrong", error: error.message });
   }
+},
+async getInstructorBySubjectType(req, res) {
+  try {
+    const {id} = req.params;
 
+   
+    const subjectType = await SubjectType.findById(id)
+    .populate({
+      path: "profs", 
+      select: "firstName lastName _id"  
+    })
 
-};
+    if (!subjectType) {
+      return res.status(404).json({ message: "SubjectType not found" });
+    }
+
+    const instructors = subjectType.profs;
+
+    return res.json({
+      instructors, 
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Something went wrong", error: error.message });
+  }
+}
+
+}

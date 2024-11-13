@@ -1,0 +1,22 @@
+const mongoose = require('mongoose');
+
+const examSchema = new mongoose.Schema({
+  subject: { type: mongoose.Types.ObjectId, ref: 'SubjectCenter', required: true },
+  classe: { type: mongoose.Types.ObjectId, ref: 'ClasseCenter', required: true },
+  creator: { type: mongoose.Types.ObjectId, ref: 'User', required: true },
+  examType: {
+    type: String,
+    enum: ['quiz', 'file'],
+    required: true
+  },
+  quiz: {
+    type: mongoose.Types.ObjectId,
+    ref: 'QuizCenter',
+  },
+  file: {
+    type: String,
+  },
+});
+
+
+module.exports = mongoose.model('ExamCenter', examSchema,"examsCenters",{ strict: false });
