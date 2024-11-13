@@ -8,6 +8,7 @@ const schema = new Schema({
     config: { type: Types.ObjectId, ref: "TimetableConfigFaculty" },
     class: { type: Types.ObjectId, ref: "ClasseFaculty" },
     sessions: [{ type: Types.ObjectId, ref: "SessionFaculty" }],
+    ScholarityConfigId : {type: Types.ObjectId, ref:"ScholarityConfig"},
   },
   { timestamps: true },
 )

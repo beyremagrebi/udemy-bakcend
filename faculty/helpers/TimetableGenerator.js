@@ -1,3 +1,4 @@
+const Salle = require("../models/Salle")
 const TimetableHelper = require("./TimetableHelper")
 
 // Automatic timetable generation algorithm class
@@ -152,7 +153,7 @@ class TimetableGenerator {
         if (result.errorCount === 0) {
 
           // Get a random room to assign to the session
-          let selectedRoom = this.getRandomRoom(remainingRooms)
+          let selectedRoom = this.getRandomRoom(remainingRooms,sessionToAssign.subjectType)
 
           let session = {
             day: day,
@@ -183,6 +184,7 @@ class TimetableGenerator {
           sessionToAssign.didAssignSubjectPerDay = true
           assignedInstructors.push(sessionToAssign?.instructor)
           remainingRooms = remainingRooms.filter(r => r !== selectedRoom)
+
           /* --- Finished updating the remaining sessions parameters --- */
 
           // If the session has
@@ -406,10 +408,11 @@ class TimetableGenerator {
     return hours * 60 + minutes
   }
 
-  getRandomRoom(remainingRooms) {
-    if (remainingRooms.length === 0) return null
-
-    return remainingRooms[Math.floor(Math.random() * remainingRooms.length)]
+  getRandomRoom(remainingRooms, subjectType) {
+    if (subjectType.salles.length === 0) return null
+   
+    
+    return subjectType.salles[Math.floor(Math.random() * subjectType.salles.length)]
   }
 
   logSession(session, didAffect) {
