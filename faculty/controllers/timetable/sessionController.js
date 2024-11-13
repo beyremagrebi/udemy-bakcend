@@ -3,6 +3,7 @@ const TimetableHelper = require("../../helpers/TimetableHelper")
 const Timetable = require("../../models/timetable/Timetable")
 const TimetableConfig = require("../../models/timetable/TimetableConfig")
 const DayEnum = require("../../../enums/DayEnum")
+const AttendanceInstructor = require("../../models/timetable/AttendanceInstructor")
 
 exports.getAll = function (req, res) {
   Session.find({})
@@ -124,10 +125,10 @@ exports.getByCurrentUser = async function (req, res) {
 exports.createOrUpdate = async function (req, res) {
   try {
     let session;
-    
+
     // Check if we're updating an existing session
-    if (req.params.id) {
-      session = await Session.findById(req.params.id);
+    if (req.query.id) {
+      session = await Session.findById(req.query.id);
 
       // If no session is found, return an error
       if (!session) {
@@ -145,7 +146,13 @@ exports.createOrUpdate = async function (req, res) {
     if (!await TimetableHelper.checkSessionAvailability(res, session)) {
       return;
     }
-
+    const attendance = new AttendanceInstructor({
+      session: session._id,
+      bloc: session.room.bloc,
+      salle: session.room,
+      status: [],
+    });
+    await attendance.save();
     // Save the session
     await session.save();
 
