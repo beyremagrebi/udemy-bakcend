@@ -1,9 +1,9 @@
 const mongoose = require('mongoose');
 
 const resultSchema = new mongoose.Schema({
-  exam: { 
+  response: { 
     type: mongoose.Types.ObjectId, 
-    ref: 'ExamCenter', 
+    ref: 'ResponseExamCenter', 
     required: true 
   },
   student: { 
@@ -11,18 +11,20 @@ const resultSchema = new mongoose.Schema({
     ref: 'User', 
     required: true 
   },
-  score: { 
-    type: Number, 
+  instructor: { 
+    type: mongoose.Types.ObjectId, 
+    ref: 'User', 
     required: true 
   },
-  rate: { 
+  note: { 
+    type: Number, 
+    required: true,
+    min: 0 
+  },
+  
+  feedback: { 
     type: String 
   },
-  status: { 
-    type: String, 
-    enum: ['pass', 'fail'], 
-    default: 'pass' 
-  },
-});
+}, { timestamps: true });
 
-module.exports = mongoose.model('ResultCenter', resultSchema, "resultsCenters", { strict: false });
+module.exports = mongoose.model('ResultExamCenter', resultSchema, 'resultsExamsCenters',{ strict: false });
