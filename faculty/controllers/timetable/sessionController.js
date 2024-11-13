@@ -4,7 +4,7 @@ const Timetable = require("../../models/timetable/Timetable")
 const TimetableConfig = require("../../models/timetable/TimetableConfig")
 const DayEnum = require("../../../enums/DayEnum")
 const AttendanceInstructor = require("../../models/timetable/AttendanceInstructor")
-
+const Salle = require("../../models/Salle") 
 exports.getAll = function (req, res) {
   Session.find({})
     .then(function (session) {
@@ -125,7 +125,7 @@ exports.getByCurrentUser = async function (req, res) {
 exports.createOrUpdate = async function (req, res) {
   try {
     let session;
-
+    let savedSession;
     // Check if we're updating an existing session
     if (req.query.id) {
       session = await Session.findById(req.query.id);
@@ -137,30 +137,41 @@ exports.createOrUpdate = async function (req, res) {
 
       // Update the session with the request body data
       session.set(req.body);
-    } else {
-      // Create a new session
-      session = new Session(req.body);
-    }
-
-    // Check if the room is available
-    if (!await TimetableHelper.checkSessionAvailability(res, session)) {
-      return;
-    }
-    const attendance = new AttendanceInstructor({
-      session: session._id,
-      bloc: session.room.bloc,
-      salle: session.room,
-      status: [],
-    });
-    await attendance.save();
+    
     // Save the session
     await session.save();
+    } else {
+      // Create a new session
+      const newSession = new Session(req.body).populate("room");
+      
+      console.log("session.room",req.body.room)
+      savedSession = await (await newSession).save();
+      if (!await TimetableHelper.checkSessionAvailability(res, savedSession)) {
+        return;
+      }
+      const ROOOM = await Salle.findById(req.body.room)
+      const attendance = new AttendanceInstructor({
+        session: savedSession._id,
+        bloc:ROOOM.bloc,
+        salle: ROOOM._id,
+        status: [],
+      });
+      await attendance.save();
+    }
+    if (req.query.id) {
+             // Check if the room is available
+             if (!await TimetableHelper.checkSessionAvailability(res, session)) {
+              return;
+            }
+    }
 
     // Populate and return the response
     return res.json({
-      data: await session.populate(
+      data: session ? await session.populate(
         "subject subjectType instructor class room"
-      ),
+      ) : await savedSession.populate(
+        "subject subjectType instructor class room"
+      ) 
     });
   } catch (error) {
     console.error(error);
