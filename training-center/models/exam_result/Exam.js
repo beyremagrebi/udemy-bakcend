@@ -16,7 +16,7 @@ const examSchema = new mongoose.Schema({
   file: {
     type: String,
   },
-});
+},{ timestamps: true });
 
 
 module.exports = mongoose.model('ExamCenter', examSchema,"examsCenters",{ strict: false });

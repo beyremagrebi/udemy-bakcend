@@ -1,4 +1,4 @@
-const ClassCenter = require('../../models/Classe');
+const ClasseCenter = require('../../models/Classe');
 const ExamCenter = require('../../models/exam_result/Exam')
 const mongoose = require('mongoose');
 
@@ -9,7 +9,7 @@ exports.getAllExamsByClass = async (req,res)=>{
       return res.status(400).json({ error: 'Invalid class ID format' });
     }
     
-    const classe  = await ClassCenter.findById(classId);
+    const classe  = await ClasseCenter.findById(classId);
     if(!classe){
       return res.status(400).json({
         message:"Undefined class",
@@ -44,6 +44,7 @@ exports.addNewExamToClass = async (req,res)=>{
     const {examenType}=req.query;
     const data = req.body;
 
+    
     if (!mongoose.Types.ObjectId.isValid(classId)) {
       return res.status(400).json({ error: 'Invalid class ID format' });
     }
@@ -56,7 +57,7 @@ exports.addNewExamToClass = async (req,res)=>{
       return res.status(400).json({ error: 'Missing required fields: subjectId and creatorId.' });
     }
 
-    const examCenter = await ExamCenter.create(
+    const ExamCenter = await ExamCenter.create(
       {
         classe:classId,
         subject:data.subjectId,
@@ -67,12 +68,12 @@ exports.addNewExamToClass = async (req,res)=>{
     )
 
     if(examenType == 'quiz'){
-       examCenter.quiz = data.quizId
+       ExamCenter.quiz = data.quizId
     }
     if(examenType == 'file'){
-      examCenter.file = req.file.filename;
+      ExamCenter.file = req.file.filename;
    }
-    const savedExamen= await examCenter.save();
+    const savedExamen= await ExamCenter.save();
 
     return res.status(200).send(savedExamen);
   }
