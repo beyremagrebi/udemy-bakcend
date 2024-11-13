@@ -8,7 +8,8 @@ rm.get("/get-by-instructor", controller.getByInstructor)
 rm.get("/get-by-current-user", controller.getByCurrentUser)
 rm.post("/", controller.createOrUpdate)
 rm.patch("/create-or-update", controller.createOrUpdate)
-rm.delete("/:id", controller.delete)
+rm.delete("/delete/:id", controller.delete)
+
 rm.delete("/all", controller.deleteAll)
 
 module.exports = rm
