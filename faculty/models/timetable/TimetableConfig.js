@@ -19,6 +19,7 @@ const schema = new Schema({
       afternoon: { type: Boolean, default: true },
     },
   ],
+ 
   pauseList: {
     type: Array, default: [
       { start: "10:00", end: "10:05" },
@@ -28,7 +29,8 @@ const schema = new Schema({
     ],
   },
   sessionDurationInMin: { type: Number, default: 60 },
-  ScholarityConfigId : {type: Schema.Types.ObjectId, ref:"ScholarityConfig"}
+  ScholarityConfigId : {type: Schema.Types.ObjectId, ref:"ScholarityConfig"},
+  MainPlanning : [{type: Schema.Types.ObjectId, ref:"MainPlannig"}],
 })
 
 const TimetableConfig = model("TimetableConfigFaculty", schema, "f-timetable-configs")

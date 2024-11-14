@@ -107,8 +107,13 @@ exports.affectSessionsAutomatically = async function(req, res) {
       timetableArray.push(timetable)
     }
 
-    await Timetable.insertMany(timetableArray, {})
-
+    const insertedTimeTables = await Timetable.insertMany(timetableArray, {})
+     const Timetables =  await TimetableConfig.findById(timetableConfig)
+     if (!Timetables) {
+          return res.status(404).json({message:"Timetable not found"})
+     }
+    Timetables.TimeTablesss.push(...insertedTimeTables.map(t => t._id));
+    await Timetables.save();
     const timetableList = await Timetable.find({ScholarityConfigId}).populate({
       path: "class",
       populate: {
