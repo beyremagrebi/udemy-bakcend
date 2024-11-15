@@ -7,8 +7,6 @@ const schema = new Schema({
   TimeTables : [{
     type: Schema.Types.ObjectId, ref :"TimetableFaculty"
 }],
-DateDebut : { type: Date, required: true },
-DateFin : { type: Date, required: true },
 validate :  {
     type: Boolean,
       default : false 

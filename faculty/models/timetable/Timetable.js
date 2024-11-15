@@ -7,7 +7,8 @@ const schema = new Schema({
     class: { type: Types.ObjectId, ref: "ClasseFaculty" },
     sessions: [{ type: Types.ObjectId, ref: "SessionFaculty" }],
     ScholarityConfigId : {type: Types.ObjectId, ref:"ScholarityConfig"},
-   
+    DateDebut : { type: Date, required: true },
+    DateFin : { type: Date, required: true },
 
   },
   { timestamps: true },

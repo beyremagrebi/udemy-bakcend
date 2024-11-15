@@ -36,7 +36,7 @@ exports.getById = function (req, res) {
 exports.getByTimetable = async function (req, res) {
   const { timetable } = req.query
 
-  const resultTimetable = await Timetable.find({ _id: timetable, validUntil: { $gte: new Date() } })
+  const resultTimetable = await Timetable.find({ _id: timetable, DateFin: { $gte: new Date() } })
 
   if (resultTimetable.length === 1) {
     Session.find({ timetable: resultTimetable[0] }).populate("subject subjectType instructor class room")
