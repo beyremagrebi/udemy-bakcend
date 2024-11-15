@@ -116,7 +116,8 @@ exports.affectSessionsAutomatically = async function(req, res) {
       config:Timetables._id,
       TimeTables:[...insertedTimeTables.map(t => t._id)],
       DateDebut:dateDebut,
-      DateFin:dateFin
+      DateFin:dateFin,
+      type:type
      });
      const savedMainPlaning = await mainPlannig.save();
      Timetables.MainPlanning.push(savedMainPlaning._id)
@@ -192,12 +193,12 @@ exports.affectSessionsAutomatically = async function(req, res) {
   }
 }
 
+
 exports.getMainPlanningByConfigId = async (req, res) => {
-  console.log("hello")
   const {configId} = req.params
 
   try {
-    const mainPlanning = await MainPlannig.find({ config: configId })  
+    const mainPlanning = await MainPlannig.find({ ScholarityConfigId: configId })  
 
     return res.status(200).json(mainPlanning);
   } catch (error) {

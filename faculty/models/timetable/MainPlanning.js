@@ -14,7 +14,8 @@ validate :  {
       default : false 
   },
 revious:[{type:mongoose.Schema.Types.ObjectId, ref:"Reviou"}],
-vote : {type:Number}
+vote : {type:Number},
+type:{type:String, enum:["auto", "manuelle"]}
 })
 
 const MainPlannig = model("MainPlannig", schema, "f-main-Plannig")
