@@ -95,7 +95,6 @@ exports.affectSessionsAutomatically = async function (req, res) {
     let timetableArray = []
     const mainPlannig = new MainPlannig({
       ScholarityConfigId,
-      config: Timetables._id,
       type: type
     });
     const savedMainPlaning = await mainPlannig.save();
@@ -121,6 +120,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
       return res.status(404).json({ message: "Timetable not found" })
     }
     savedMainPlaning.TimeTables.push(...insertedTimeTables.map(t => t._id));
+    savedMainPlaning.config = Timetables._id;
     await savedMainPlaning.save();
     Timetables.MainPlanning.push(savedMainPlaning._id)
     await Timetables.save()
