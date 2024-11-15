@@ -5,6 +5,7 @@ const TimetableConfig = require("../../models/timetable/TimetableConfig")
 const DayEnum = require("../../../enums/DayEnum")
 const AttendanceInstructor = require("../../models/timetable/AttendanceInstructor")
 const Salle = require("../../models/Salle") 
+const MainPlannig = require("../../models/timetable/MainPlanning")
 exports.getAll = function (req, res) {
   Session.find({})
     .then(function (session) {
@@ -34,10 +35,9 @@ exports.getById = function (req, res) {
 }
 
 exports.getByTimetable = async function (req, res) {
-  const { timetable } = req.query
+  const { timetable, mainPlaning } = req.query
 
-  const resultTimetable = await Timetable.find({ _id: timetable, DateFin: { $gte: new Date() } })
-
+  const resultTimetable = await Timetable.find({ _id: timetable, DateFin: { $gte: new Date() }, mainPlaning: mainPlaning })
   if (resultTimetable.length === 1) {
     Session.find({ timetable: resultTimetable[0] }).populate("subject subjectType instructor class room")
       .populate({
@@ -68,7 +68,7 @@ exports.getByTimetable = async function (req, res) {
 
 exports.getByInstructor = async function (req, res) {
   try {
-    const { instructor } = req.query
+    const { instructor, mainPlaning } = req.query
 
     // Find sessions by instructor
     const sessions = await Session.find({ instructor }).populate("subject subjectType instructor class room timetable")
@@ -84,7 +84,7 @@ exports.getByInstructor = async function (req, res) {
       })
 
     // Filter sessions where timetable has validUntil date in the future
-    const filteredSessions = sessions.filter(session => session.timetable.DateFin >= new Date())
+    const filteredSessions = sessions.filter(session => session.timetable.DateFin >= new Date() && session.timetable.mainPlaning === mainPlaning)
 
     if (filteredSessions.length > 0) {
       res.json(filteredSessions)

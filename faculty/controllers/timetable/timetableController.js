@@ -93,6 +93,12 @@ exports.affectSessionsAutomatically = async function (req, res) {
     console.log(classList)
 
     let timetableArray = []
+    const mainPlannig = new MainPlannig({
+      ScholarityConfigId,
+      config: Timetables._id,
+      type: type
+    });
+    const savedMainPlaning = await mainPlannig.save();
 
     for (const classModel of classList) {
       const timetable = new Timetable({
@@ -102,6 +108,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
         ScholarityConfigId,
         DateDebut: dateDebut,
         DateFin: dateFin,
+        mainPlaning: savedMainPlaning._id
       })
 
       timetableArray.push(timetable)
@@ -113,13 +120,8 @@ exports.affectSessionsAutomatically = async function (req, res) {
     if (!Timetables) {
       return res.status(404).json({ message: "Timetable not found" })
     }
-    const mainPlannig = new MainPlannig({
-      ScholarityConfigId,
-      config: Timetables._id,
-      TimeTables: [...insertedTimeTables.map(t => t._id)],
-      type: type
-    });
-    const savedMainPlaning = await mainPlannig.save();
+    savedMainPlaning.TimeTables.push(...insertedTimeTables.map(t => t._id));
+    await savedMainPlaning.save();
     Timetables.MainPlanning.push(savedMainPlaning._id)
     await Timetables.save()
 

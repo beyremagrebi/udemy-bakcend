@@ -9,7 +9,7 @@ const schema = new Schema({
     ScholarityConfigId : {type: Types.ObjectId, ref:"ScholarityConfig"},
     DateDebut : { type: Date, required: true },
     DateFin : { type: Date, required: true },
-
+    mainPlaning: { type: Types.ObjectId, ref: "MainPlannig" },
   },
   { timestamps: true },
 )
