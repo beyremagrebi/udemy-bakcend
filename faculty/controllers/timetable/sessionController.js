@@ -84,7 +84,7 @@ exports.getByInstructor = async function (req, res) {
       })
 
     // Filter sessions where timetable has validUntil date in the future
-    const filteredSessions = sessions.filter(session => session.timetable.validUntil >= new Date())
+    const filteredSessions = sessions.filter(session => session.timetable.DateFin >= new Date())
 
     if (filteredSessions.length > 0) {
       res.json(filteredSessions)
