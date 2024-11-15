@@ -1,5 +1,5 @@
 const { Schema, model, default: mongoose } = require("mongoose")
-
+ 
 const schema = new Schema({
    
   ScholarityConfigId : {type: Schema.Types.ObjectId, ref:"ScholarityConfig"},
@@ -13,6 +13,8 @@ validate :  {
     type: Boolean,
       default : false 
   },
+revious:[{type:mongoose.Schema.Types.ObjectId, ref:"Reviou"}],
+vote : {type:Number}
 })
 
 const MainPlannig = model("MainPlannig", schema, "f-main-Plannig")
