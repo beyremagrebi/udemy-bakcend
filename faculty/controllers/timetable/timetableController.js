@@ -8,6 +8,8 @@ const AttendanceInstructor = require("../../models/timetable/AttendanceInstructo
 const { ErrorResponse } = require("../../../utils/response")
 const TimetableGenerator = require("../../helpers/TimetableGenerator")
 const SubjectType = require("../../models/SubjectType")
+const MainPlannig = require("../../models/timetable/MainPlanning")
+const Reviou = require("../../models/timetable/Revious")
 
 exports.getAll = function(req, res) {
   const { ScholarityConfigId } = req.query;
@@ -80,18 +82,15 @@ exports.deleteAll = function(req, res) {
 
 exports.affectSessionsAutomatically = async function(req, res) {
   try {
-    const { timetableConfigId, validUntil,ScholarityConfigId } = req.body
+    const { timetableConfigId, dateDebut, dateFin,ScholarityConfigId, type } = req.body
 
     const timetableConfig = await TimetableConfig.findById(timetableConfigId)
 
     if (!timetableConfig) return res.status(400).json(new ErrorResponse("Timetable config not found"))
 
-    // TODO REMOVE
-    await Timetable.deleteMany({})
-    // TODO REMOVE
-    await Session.deleteMany({})
 
     let classList = await Classe.find({scholarityConfigId:ScholarityConfigId})
+    console.log(classList)
 
     let timetableArray = []
 
@@ -100,15 +99,31 @@ exports.affectSessionsAutomatically = async function(req, res) {
         config: timetableConfig,
         class: classModel,
         sessions: [],
-        validUntil,
         ScholarityConfigId
       })
 
       timetableArray.push(timetable)
+      console.log(timetable)
     }
 
-    await Timetable.insertMany(timetableArray, {})
+    const insertedTimeTables = await Timetable.insertMany(timetableArray, {})
+     const Timetables =  await TimetableConfig.findById(timetableConfig)
+     if (!Timetables) {
+          return res.status(404).json({message:"Timetable not found"})
+     }
+     const mainPlannig = new MainPlannig({
+      ScholarityConfigId,
+      config:Timetables._id,
+      TimeTables:[...insertedTimeTables.map(t => t._id)],
+      DateDebut:dateDebut,
+      DateFin:dateFin
+     });
+     const savedMainPlaning = await mainPlannig.save();
+     Timetables.MainPlanning.push(savedMainPlaning._id)
+     await Timetables.save()
 
+    // Timetables.TimeTablesss.push(...insertedTimeTables.map(t => t._id));
+    // await Timetables.save();
     const timetableList = await Timetable.find({ScholarityConfigId}).populate({
       path: "class",
       populate: {
@@ -133,6 +148,9 @@ exports.affectSessionsAutomatically = async function(req, res) {
         const subjectType = await SubjectType.findById(teaching.subjectType)
         salleList.push(...subjectType.salles)
      }
+    }
+    if(type !== "auto") {
+      return res.status(201).json({insertedTimeTables})
     }
 
    console.log("saleeeeeeeeeeeeeeess-", salleList)
@@ -174,3 +192,60 @@ exports.affectSessionsAutomatically = async function(req, res) {
   }
 }
 
+exports.getMainPlanningByConfigId = async (req, res) => {
+  console.log("hello")
+  const {configId} = req.params
+
+  try {
+    const mainPlanning = await MainPlannig.find({ config: configId })  
+
+    return res.status(200).json(mainPlanning);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+exports.getEmploiByMainPlannigID = async (req, res) => {
+  const { PlannigId } = req.params;
+
+  try {
+
+    const mainPlannig = await MainPlannig.findById(PlannigId)           
+      .populate('TimeTables');         
+    return res.status(200).json(mainPlannig);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+exports.voteMainPlaning = async(req,res) => {
+  const user = req.user;
+  const {vote, mainPlaningId} = req.body
+  try {
+    const mainPlaning = await MainPlannig.findById(mainPlaningId);
+    if(!mainPlaning) return res.status(404).json({message:"Main Planing not found"});
+    const newReviouw = new Reviou({
+     mainPlaning:mainPlaning._id,
+     rate:vote,
+     userId:user._id 
+    });
+    const savedReviouw = await newReviouw.save();
+    mainPlaning.revious.push(savedReviouw._id);
+    await mainPlaning.save();
+    let avg = 0;
+    for(const revi of mainPlaning.revious) {
+      const reviFind = await Reviou.findById(revi);
+      if(reviFind) {
+        avg += reviFind.rate;
+      }
+    }
+    mainPlaning.vote = avg / mainPlaning.revious.length;
+    await mainPlaning.save();
+    res.status(200).json(mainPlaning);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({error:error.message});
+  }
+}

@@ -123,9 +123,13 @@ exports.getByCurrentUser = async function (req, res) {
 }
 
 exports.createOrUpdate = async function (req, res) {
+  const {timetable} = req.body;
   try {
     let session;
     let savedSession;
+    const planing = await Timetable.findById(timetable);
+    if(!planing) return res.status(404).json({message:"Planing not found"});
+
     // Check if we're updating an existing session
     if (req.query.id) {
       session = await Session.findById(req.query.id);
@@ -146,6 +150,8 @@ exports.createOrUpdate = async function (req, res) {
       
       console.log("session.room",req.body.room)
       savedSession = await (await newSession).save();
+      planing.sessions.push(savedSession._id);
+      await savedSession.save();
       if (!await TimetableHelper.checkSessionAvailability(res, savedSession)) {
         return;
       }
@@ -202,3 +208,5 @@ exports.deleteAll = function (req, res) {
       return res.status(400).json(error)
     })
 }
+
+
