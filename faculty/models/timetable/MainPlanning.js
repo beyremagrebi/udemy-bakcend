@@ -3,7 +3,7 @@ const { Schema, model, default: mongoose } = require("mongoose")
 const schema = new Schema({
    
   ScholarityConfigId : {type: Schema.Types.ObjectId, ref:"ScholarityConfig"},
-  config: { type: Types.ObjectId, ref: "TimetableConfigFaculty" },
+  config: { type: Schema.Types.ObjectId, ref: "TimetableConfigFaculty" },
   TimeTables : [{
     type: Schema.Types.ObjectId, ref :"TimetableFaculty"
 }],
@@ -15,6 +15,6 @@ validate :  {
   },
 })
 
-const TimetableConfig = model("MainPlannig", schema, "f-main-Plannig")
+const MainPlannig = model("MainPlannig", schema, "f-main-Plannig")
 
-module.exports = TimetableConfig
+module.exports = MainPlannig

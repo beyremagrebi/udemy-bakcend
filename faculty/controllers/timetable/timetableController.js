@@ -8,6 +8,7 @@ const AttendanceInstructor = require("../../models/timetable/AttendanceInstructo
 const { ErrorResponse } = require("../../../utils/response")
 const TimetableGenerator = require("../../helpers/TimetableGenerator")
 const SubjectType = require("../../models/SubjectType")
+const MainPlannig = require("../../models/timetable/MainPlanning")
 
 exports.getAll = function(req, res) {
   const { ScholarityConfigId } = req.query;
@@ -80,16 +81,12 @@ exports.deleteAll = function(req, res) {
 
 exports.affectSessionsAutomatically = async function(req, res) {
   try {
-    const { timetableConfigId, validUntil,ScholarityConfigId } = req.body
+    const { timetableConfigId, dateDebut, dateFin,ScholarityConfigId } = req.body
 
     const timetableConfig = await TimetableConfig.findById(timetableConfigId)
 
     if (!timetableConfig) return res.status(400).json(new ErrorResponse("Timetable config not found"))
 
-    // TODO REMOVE
-    await Timetable.deleteMany({})
-    // TODO REMOVE
-    await Session.deleteMany({})
 
     let classList = await Classe.find({scholarityConfigId:ScholarityConfigId})
 
@@ -100,7 +97,7 @@ exports.affectSessionsAutomatically = async function(req, res) {
         config: timetableConfig,
         class: classModel,
         sessions: [],
-        validUntil,
+        validUntil:dateFin,
         ScholarityConfigId
       })
 
@@ -112,8 +109,19 @@ exports.affectSessionsAutomatically = async function(req, res) {
      if (!Timetables) {
           return res.status(404).json({message:"Timetable not found"})
      }
-    Timetables.TimeTablesss.push(...insertedTimeTables.map(t => t._id));
-    await Timetables.save();
+     const mainPlannig = new MainPlannig({
+      ScholarityConfigId,
+      config:Timetables._id,
+      TimeTables:[...insertedTimeTables.map(t => t._id)],
+      DateDebut:dateDebut,
+      DateFin:dateFin
+     });
+     const savedMainPlaning = await mainPlannig.save();
+     Timetables.MainPlanning.push(savedMainPlaning._id)
+     await Timetables.save()
+
+    // Timetables.TimeTablesss.push(...insertedTimeTables.map(t => t._id));
+    // await Timetables.save();
     const timetableList = await Timetable.find({ScholarityConfigId}).populate({
       path: "class",
       populate: {
