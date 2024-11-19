@@ -10,6 +10,7 @@ class TimetableGenerator {
   timetableConfig
   workingDays
   timePlanning
+  savedMainPlaning
 
   // ATTRIBUTES
   consoleDebug = true
@@ -26,7 +27,7 @@ class TimetableGenerator {
     sessionIsSuccessive: 0,
   }
 
-  constructor(timetables, rooms, timetableConfig) {
+  constructor(timetables, rooms, timetableConfig,savedMainPlaning) {
     this.timetables = timetables
     this.rooms = rooms
     this.timetableConfig = timetableConfig
@@ -35,6 +36,7 @@ class TimetableGenerator {
       morning: timetableConfig.morning,
       afternoon: timetableConfig.afternoon,
     }
+    this.savedMainPlaning = savedMainPlaning
   }
 
   generateSessions() {
@@ -207,6 +209,7 @@ class TimetableGenerator {
                 endTime: dayTimeSlot.end,
                 timetable: timetable._id,
                 isPerFortnight: sessionToAssign.isPerFortnight,
+                mainPlaning : savedMainPlaning._id ,
                 week: null,
                 color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
               }
