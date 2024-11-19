@@ -123,10 +123,13 @@ exports.getByCurrentUser = async function (req, res) {
 
 exports.createOrUpdate = async function (req, res) {
   const {timetable} = req.body;
+
   try {
+    console.log("timetable",timetable)
     let session;
     let savedSession;
     const planing = await Timetable.findById(timetable);
+    console.log("plannig",planing)
     if(!planing) return res.status(404).json({message:"Planing not found"});
 
     // Check if we're updating an existing session
