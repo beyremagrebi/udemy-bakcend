@@ -44,7 +44,7 @@ const getDevisByEnterpriseId = async (req, res) => {
     // Initialize query object with enterprise filter
     let query = { enterpriseId: id };
     if (numDevis) query.numeration = numDevis;
-    if (clientname) query['transmitter.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
+    if (clientname) query['recipient.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
     if (startDate) query['createdAt'] = { $gte: startDate };
     if (endDate) query['createdAt'] = { $lte: endDate };
     // Add filtering by status if it's not 'tous'
