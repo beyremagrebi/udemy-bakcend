@@ -170,7 +170,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
       timetableList,
       salleList,
       timetableConfig,
-      savedMainPlaning._id
+      savedMainPlaning
     );
 
     // Generate the sessions
