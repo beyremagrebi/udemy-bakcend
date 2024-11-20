@@ -155,8 +155,10 @@ exports.createOrUpdate = async function (req, res) {
       planing.sessions.push(savedSession._id);
       await savedSession.save();
       if (!await TimetableHelper.checkSessionAvailability(res, savedSession)) {
+        await savedSession.deleteOne();
         return;
       }
+      await planing.save()
       const ROOOM = await Salle.findById(req.body.room)
       const attendance = new AttendanceInstructor({
         session: savedSession._id,
