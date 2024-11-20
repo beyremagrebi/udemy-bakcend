@@ -1,6 +1,6 @@
-const User = require("../../models/User");
-const { default: mongoose } = require("mongoose");
-const Facility = require("../../models/Facility");
+const User = require("../../models/User")
+const { default: mongoose } = require("mongoose")
+const Facility = require("../../models/Facility")
 const ClassFaculty = require("../../../faculty/models/Classe")
 const Subject = require("../../../faculty/models/Subject")
 const SubjectType = require("../../../faculty/models/SubjectType")
@@ -17,7 +17,7 @@ const SubjectType = require("../../../faculty/models/SubjectType")
  */
 exports.getAllUsers = async (req, res) => {
   // Extract the enterpriseId from the request parameters
-  const facilityId = req.params.facilityId;
+  const facilityId = req.params.facilityId
   try {
     if (!mongoose.isValidObjectId(facilityId)) {
       return res.status(404).json({ message: "Facility not found" })
@@ -25,17 +25,17 @@ exports.getAllUsers = async (req, res) => {
     // Use the User model to find all users associated with the enterprise ID
     const users = await User.find({ facility: facilityId })
       // Populate the users with their corresponding enterprise data
-      .populate("facility");
+      .populate("facility")
 
     // If the user search is successful, send a 200 response with a JSON body containing the found users
-    res.status(200).json(users);
+    res.status(200).json(users)
   } catch (error) {
     // If an error occurs, send a 500 response with the error as the JSON body
     res
       .status(500)
-      .json({ message: "Internal server error", error: error.message });
+      .json({ message: "Internal server error", error: error.message })
   }
-};
+}
 
 //--------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-users-by-role/:enterpriseId?role=
 /**
@@ -49,145 +49,144 @@ exports.getAllUsers = async (req, res) => {
  */
 exports.getAllUsersByRole = async (req, res) => {
   // Extract the enterpriseId from the request parameters
-  const facilityId = req.params.facilityId;
+  const facilityId = req.params.facilityId
   // Create a regular expression from the query parameter 'role' to match user roles case-insensitively
-  const role = req.query.role.toLowerCase();
+  const role = req.query.role.toLowerCase()
 
   try {
-
     // Use the Enterprise model to find an enterprise by ID and populate its user data
-    const facility = await Facility.findById(facilityId).populate(
-      "users"
-    );
+    const facility = await Facility.findById(facilityId).populate("users")
     if (!facility) {
-      return res.status(404).json({ message: "Facility not found" });
+      return res.status(404).json({ message: "Facility not found" })
     }
     // Filter the enterprise's users array to include only those with a matching role
     const data = facility.users.filter((user) => {
       // If the user has no role, exclude them from the results
       if (!user.role) {
-        return false;
+        return false
       }
       // Test the user's role against the regular expression, returning true if it matches
-      return user.role.toLowerCase() === role;
-    });
+      return user.role.toLowerCase() === role
+    })
 
     // If the user search is successful, send a 200 response with a JSON body containing the found users
-    res.status(200).json(data);
+    res.status(200).json(data)
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res
       .status(500)
-      .json({ message: "Internal server error", error: error.message });
+      .json({ message: "Internal server error", error: error.message })
   }
-};
+}
 
 exports.getAllUsersByRolePagination = async (req, res) => {
-  const facilityId = req.params.facilityId;
-  const role = req.query.role.toLowerCase();
-  const name = req.query.name;
-  const email = req.query.email;
-  const subjectId = req.query.subjectId;
-  const { page, limit } = req.pagination;
+  const facilityId = req.params.facilityId
+  const role = req.query.role.toLowerCase()
+  const name = req.query.name
+  const email = req.query.email
+  const subjectId = req.query.subjectId
+  const { page, limit } = req.pagination
 
   try {
     // Find the facility by ID and populate users
-    const facility = await Facility.findById(facilityId).populate("users");
+    const facility = await Facility.findById(facilityId).populate("users")
     if (!facility) {
-      return res.status(404).json({ message: "Facility not found" });
+      return res.status(404).json({ message: "Facility not found" })
     }
 
     if (subjectId) {
       // First, find the subject document
-      const subject = await Subject.findOne({ _id: subjectId }).populate("types");
+      const subject = await Subject.findOne({ _id: subjectId }).populate(
+        "types"
+      )
       if (subject) {
         // Use `$in` to find all `SubjectType` documents with `_id` in `subject.subjectTypesIds`
-        const subjectTypes = [...subject.types];
+        const subjectTypes = [...subject.types]
         if (subjectTypes) {
-          const allInstructorIds = [];
+          const allInstructorIds = []
           for (const type of subjectTypes) {
             for (const instructor of type.profs) {
-              allInstructorIds.push(instructor);
+              allInstructorIds.push(instructor)
             }
           }
           //Remove duplicates
-          const uniqueInstructorIds = [...new Set(allInstructorIds)];
+          const uniqueInstructorIds = [...new Set(allInstructorIds)]
           // Fetch all unique `User` documents
-          const users = await User.find({ _id: { $in: uniqueInstructorIds } });
-
+          const users = await User.find({ _id: { $in: uniqueInstructorIds } })
 
           // Pagination logic
-          const startIndex = (page - 1) * limit;
-          const endIndex = page * limit;
-          const paginatedUsers = users.slice(startIndex, endIndex);
+          const startIndex = (page - 1) * limit
+          const endIndex = page * limit
+          const paginatedUsers = users.slice(startIndex, endIndex)
 
           return res.status(200).json({
             data: paginatedUsers,
             totalUsers: users.length,
             totalPages: Math.ceil(users.length / limit),
             currentPage: page,
-          });
-
+          })
         }
       } else {
-        const users = [];
-        const startIndex = (page - 1) * limit;
-        const endIndex = page * limit;
-        const paginatedUsers = users.slice(startIndex, endIndex);
+        const users = []
+        const startIndex = (page - 1) * limit
+        const endIndex = page * limit
+        const paginatedUsers = users.slice(startIndex, endIndex)
 
         return res.status(200).json({
           data: paginatedUsers,
           totalUsers: users.length,
           totalPages: Math.ceil(users.length / limit),
           currentPage: page,
-        });
+        })
       }
-
     }
 
     // Define the condition function that takes a `user` object and returns true or false
     const condition = (user) => {
-      let matchesRole = user.role && user.role.toLowerCase() === role;
+      let matchesRole = user.role && user.role.toLowerCase() === role
 
       // Check for `name` criteria if `name` is provided
       if (name) {
-        const lowerCaseName = name.toLowerCase();
+        const lowerCaseName = name.toLowerCase()
         // Create regex patterns for flexible matching
-        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i")
 
         // Test the regex patterns against the user's first and last names
-        matchesRole = matchesRole && (
-          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
-        );
+        matchesRole =
+          matchesRole &&
+          (nameRegex.test(`${user.firstName} ${user.lastName}`) ||
+            nameRegex.test(`${user.lastName} ${user.firstName}`))
       }
 
       // Check for `email` criteria if `email` is provided
       if (email) {
-        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
-        matchesRole = matchesRole && emailRegex.test(user.email);
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i")
+        matchesRole = matchesRole && emailRegex.test(user.email)
       }
 
-      return matchesRole;
-    };
+      return matchesRole
+    }
 
     // Use the `condition` function in `facility.users.filter`
-    const users = facility.users.filter(condition);
+    const users = facility.users.filter(condition)
 
     // Pagination logic
-    const startIndex = (page - 1) * limit;
-    const endIndex = page * limit;
-    const paginatedUsers = users.slice(startIndex, endIndex);
+    const startIndex = (page - 1) * limit
+    const endIndex = page * limit
+    const paginatedUsers = users.slice(startIndex, endIndex)
 
     res.status(200).json({
       data: paginatedUsers,
       totalUsers: users.length,
       totalPages: Math.ceil(users.length / limit),
       currentPage: page,
-    });
+    })
   } catch (error) {
-    res.status(500).json({ message: "Internal server error", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message })
   }
-};
+}
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/:enterpriseId
 /**
@@ -202,41 +201,39 @@ exports.getAllUsersByRolePagination = async (req, res) => {
 
 exports.getUserByRole = async (req, res) => {
   // Extract the enterpriseId from the request parameters
-  const facilityId = req.params.facilityId;
+  const facilityId = req.params.facilityId
   // Convert the query parameter 'role' to lowercase
-  const role = req.query.role.toLowerCase();
+  const role = req.query.role.toLowerCase()
 
   try {
     // Use the Enterprise model to find an enterprise by ID and populate its user data
-    const facility = await Facility.findById(facilityId).populate(
-      "users"
-    );
+    const facility = await Facility.findById(facilityId).populate("users")
     if (!facility) {
-      return res.status(404).json({ message: "Enterprise not found" });
+      return res.status(404).json({ message: "Enterprise not found" })
     }
 
     // Filter the enterprise's users array to include only those with a matching role and an 'active' or 'desactive' etat
     const data = facility.users.filter((user) => {
       // If the user has no role or etat, exclude them from the results
       if (!user.role || !user.etat) {
-        return false;
+        return false
       }
       // Compare the user's role to the desired role (case-insensitive)
       return (
         user.role.toLowerCase() === role &&
         (user.etat === "active" || user.etat === "desactive")
-      );
-    });
+      )
+    })
 
     // If the user search is successful, send a 200 response with a JSON body containing the found users
-    res.status(200).json(data);
+    res.status(200).json(data)
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res
       .status(500)
-      .json({ message: "Internal server error", error: error.message });
+      .json({ message: "Internal server error", error: error.message })
   }
-};
+}
 
 /**
  * Get users by role
@@ -247,51 +244,48 @@ exports.getUserByRole = async (req, res) => {
  */
 exports.getUsersByRole = async (req, res) => {
   // Extract role from query parameters
-  const role = req.query.role;
+  const role = req.query.role
   try {
     // Find users with the given role
-    const users = await User.find({ role: role });
+    const users = await User.find({ role: role })
     // Respond with the matching users
-    res.status(200).json(users);
+    res.status(200).json(users)
   } catch (error) {
     // Respond with error message if there was an issue
-    res.status(500).json(error.message);
+    res.status(500).json(error.message)
   }
-};
+}
 exports.getRoleByUser = async (req, res) => {
-  const { id } = req.params;
+  const { id } = req.params
   try {
+    const user = await User.findById(id)
 
-    const user = await User.findById(id);
-
-
-    res.status(200).json({ role: user.role });
+    res.status(200).json({ role: user.role })
   } catch (error) {
-
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: error.message })
   }
-};
+}
 exports.getUsersByRolePagination = async (req, res) => {
   // Extract role from query parameters
-  const role = req.query.role;
-  const { page, limit } = req.pagination;
+  const role = req.query.role
+  const { page, limit } = req.pagination
   try {
     // Find users with the given role
     const users = await User.find({ role: role })
       .skip((page - 1) * limit)
-      .limit(limit);
+      .limit(limit)
     // Respond with the matching users
-    const totalUsers = await User.countDocuments({ role: role });
+    const totalUsers = await User.countDocuments({ role: role })
     res.status(200).json({
       data: users,
       totalPages: Math.ceil(totalUsers / limit),
       currentPage: page,
-    });
+    })
   } catch (error) {
     // Respond with error message if there was an issue
-    res.status(500).json(error.message);
+    res.status(500).json(error.message)
   }
-};
+}
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
 /**
  * Get users.etat === enAttente by role
@@ -305,38 +299,36 @@ exports.getUsersByRolePagination = async (req, res) => {
 exports.getUserByRoleStatus = async (req, res) => {
   // get the users have status enAttente
 
-  const facilityId = req.params.facilityId;
-  const role = req.query.role; // Assuming the role value is passed in the query parameter
-  const status = "enAttente"; // Constant for status
+  const facilityId = req.params.facilityId
+  const role = req.query.role // Assuming the role value is passed in the query parameter
+  const status = "enAttente" // Constant for status
 
   try {
     // Use the Enterprise model to find an enterprise by ID and populate its user data
-    const facility = await Facility.findById(facilityId).populate(
-      "users"
-    );
+    const facility = await Facility.findById(facilityId).populate("users")
     // console.log(enterprise);
     if (!facility || !facility.users) {
       // if enterprise or users not found
-      return res.status(404).json({ message: "Facility or users not found" });
+      return res.status(404).json({ message: "Facility or users not found" })
     }
     // Filter the enterprise's users array to include only those with a matching role
     const data = facility.users.filter((user) => {
       if (user.role === role && user.etat === status) {
         // Test the user's role against the regular expression, returning true if it matches
-        return true;
+        return true
       }
       // If the user has no role or etat, exclude them from the results
-      return false;
-    });
+      return false
+    })
     // If the user search is successful, send a 200 response with a JSON body containing the found users
-    res.status(200).json(data);
+    res.status(200).json(data)
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res
       .status(500)
-      .json({ message: "Internal server error", error: error.message });
+      .json({ message: "Internal server error", error: error.message })
   }
-};
+}
 
 //----------------------------------------------------------------------------------------------------------------------------------GET /api/get-responsable-by-type/:enterpriseId
 /**
@@ -350,15 +342,16 @@ exports.getUserByRoleStatus = async (req, res) => {
 // Define an asynchronous function called getResponsableByType
 exports.getResponsableByType = async (req, res) => {
   // Extract the responsableType from the query parameters
-  const responsableType = req.query.responsableType.toUpperCase();
+  const responsableType = req.query.responsableType.toUpperCase()
   try {
     // Use the Enterprise model to find an enterprise by ID and populate its user data
-    const facility = await Facility.findById(req.params.facilityId).populate("users");
-
+    const facility = await Facility.findById(req.params.facilityId).populate(
+      "users"
+    )
 
     // If the enterprise is not found, return a 404 response with a JSON body indicating that the enterprise was not found
     if (!facility) {
-      return res.status(404).json({ message: "Facility not found" });
+      return res.status(404).json({ message: "Facility not found" })
     }
 
     // Filter the enterprise's users array to include only those with a matching responsableType
@@ -366,73 +359,60 @@ exports.getResponsableByType = async (req, res) => {
       // Check that user.responsableType is defined before comparing it to responsableType
       if (user.responsableType && user.responsableType === responsableType) {
         // BTC || BTB
-        return true;
+        return true
       } else {
-        return false;
+        return false
       }
-    });
+    })
     console.log(data)
     // If the user search is successful, send a 200 response with a JSON body containing the found users
-    res.status(200).json(data);
+    res.status(200).json(data)
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res
       .status(500)
-      .json({ message: "Internal server error", error: error.message });
+      .json({ message: "Internal server error", error: error.message })
   }
-};
-exports.getResponsableByTypePagination = async (req, res) => {
-  // Extract the responsableType from the query parameters
-  const responsableType = req.query.responsableType.toUpperCase();
-  const { page, limit } = req.pagination; // Extract pagination parameters
-  const name = req.query.name;
-  const email = req.query.email;
-  const companyName = req.query.companyName;
-
+}
+exports.getInstructorByTypesPagination = async (req, res) => {
+  const instructorType = req.query.instructorType
+  const { page, limit } = req.pagination
+  const name = req.query.name
+  const email = req.query.email
   try {
-    // Use the Facility model to find a facility by ID and populate its user data
-    const facility = await Facility.findById(req.params.facilityId).populate("users");
-
-    // If the facility is not found, return a 404 response with a JSON body indicating that the facility was not found
-    if (!facility) {
-      return res.status(404).json({ message: "Facility not found" });
-    }
+    const facility = await Facility.findById(req.params.facilityId).populate(
+      "users"
+    )
+    if (!facility)
+      return res.status(404).json({ message: "Facility not found" })
     const condition = (user) => {
-      let matchesRole = user.responsableType && user.responsableType === responsableType;
-
-      // Check for `name` criteria if `name` is provided
+      let matchesRole =
+        user.instructorType && user.instructorType === instructorType
       if (name) {
-        const lowerCaseName = name.toLowerCase();
+        const lowerCaseName = name.toLowerCase()
         // Create regex patterns for flexible matching
-        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i")
 
         // Test the regex patterns against the user's first and last names
-        matchesRole = matchesRole && (
-          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
-        );
+        matchesRole =
+          matchesRole &&
+          (nameRegex.test(`${user.firstName} ${user.lastName}`) ||
+            nameRegex.test(`${user.lastName} ${user.firstName}`))
       }
-
-      // Check for `email` criteria if `email` is provided
       if (email) {
-        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
-        matchesRole = matchesRole && emailRegex.test(user.email);
-      }
-      if (responsableType === "B2B" && companyName) {
-
-        const companyNameRegex = new RegExp(`^.*${companyName}.*$`, "i");
-        matchesRole = matchesRole && companyNameRegex.test(user.coporationName);
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i")
+        matchesRole = matchesRole && emailRegex.test(user.email)
       }
 
-      return matchesRole;
-    };
-    // Filter the facility's users array to include only those with a matching responsableType
-    let filteredUsers = facility.users.filter(condition);
+      return matchesRole
+    }
 
+    let filteredUsers = facility.users.filter(condition)
     // Pagination logic
-    const startIndex = (page - 1) * limit;
-    const endIndex = page * limit;
-    const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
-    const totalPages = Math.ceil(filteredUsers.length / limit);
+    const startIndex = (page - 1) * limit
+    const endIndex = page * limit
+    const paginatedUsers = filteredUsers.slice(startIndex, endIndex)
+    const totalPages = Math.ceil(filteredUsers.length / limit)
 
     // If the user search is successful, send a 200 response with a JSON body containing the found users and pagination metadata
     res.status(200).json({
@@ -440,13 +420,82 @@ exports.getResponsableByTypePagination = async (req, res) => {
       totalUsers: filteredUsers.length,
       totalPages: totalPages,
       currentPage: page,
-    });
+    })
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({ message: "Internal Server Error" })
+  }
+}
+exports.getResponsableByTypePagination = async (req, res) => {
+  // Extract the responsableType from the query parameters
+  const responsableType = req.query.responsableType.toUpperCase()
+  const { page, limit } = req.pagination // Extract pagination parameters
+  const name = req.query.name
+  const email = req.query.email
+  const companyName = req.query.companyName
+
+  try {
+    // Use the Facility model to find a facility by ID and populate its user data
+    const facility = await Facility.findById(req.params.facilityId).populate(
+      "users"
+    )
+
+    // If the facility is not found, return a 404 response with a JSON body indicating that the facility was not found
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" })
+    }
+    const condition = (user) => {
+      let matchesRole =
+        user.responsableType && user.responsableType === responsableType
+
+      // Check for `name` criteria if `name` is provided
+      if (name) {
+        const lowerCaseName = name.toLowerCase()
+        // Create regex patterns for flexible matching
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i")
+
+        // Test the regex patterns against the user's first and last names
+        matchesRole =
+          matchesRole &&
+          (nameRegex.test(`${user.firstName} ${user.lastName}`) ||
+            nameRegex.test(`${user.lastName} ${user.firstName}`))
+      }
+
+      // Check for `email` criteria if `email` is provided
+      if (email) {
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i")
+        matchesRole = matchesRole && emailRegex.test(user.email)
+      }
+      if (responsableType === "B2B" && companyName) {
+        const companyNameRegex = new RegExp(`^.*${companyName}.*$`, "i")
+        matchesRole = matchesRole && companyNameRegex.test(user.coporationName)
+      }
+
+      return matchesRole
+    }
+    // Filter the facility's users array to include only those with a matching responsableType
+    let filteredUsers = facility.users.filter(condition)
+
+    // Pagination logic
+    const startIndex = (page - 1) * limit
+    const endIndex = page * limit
+    const paginatedUsers = filteredUsers.slice(startIndex, endIndex)
+    const totalPages = Math.ceil(filteredUsers.length / limit)
+
+    // If the user search is successful, send a 200 response with a JSON body containing the found users and pagination metadata
+    res.status(200).json({
+      data: paginatedUsers,
+      totalUsers: filteredUsers.length,
+      totalPages: totalPages,
+      currentPage: page,
+    })
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
-    res.status(500).json({ message: "Internal server error", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message })
   }
-};
-
+}
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
 /**
@@ -460,139 +509,141 @@ exports.getResponsableByTypePagination = async (req, res) => {
  */
 exports.getUsers = async (req, res) => {
   // Extract the page and size from the request parameters
-  const page = parseInt(req.query.page);
-  const size = parseInt(req.query.size);
+  const page = parseInt(req.query.page)
+  const size = parseInt(req.query.size)
   // Extract the enterpriseId from the request parameters
-  const { facilityId } = req.params;
+  const { facilityId } = req.params
 
   try {
     if (size === 0) {
       // If the size is 0, return an empty array
-      res.status(200).json([]);
+      res.status(200).json([])
     }
     const users = await User.find({ facility: facilityId })
       .skip(page * size) // skip the page * size
-      .limit(size); // limit the size
+      .limit(size) // limit the size
     // If the user search is successful, send a 200 response with a JSON body containing the found users
 
-    res.status(200).json(users);
+    res.status(200).json(users)
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res
       .status(500)
-      .json({ message: "Internal server error", error: error.message });
+      .json({ message: "Internal server error", error: error.message })
   }
-};
+}
 
 exports.getStudentsWithoutClasse = async (req, res) => {
   // get the users have status enAttente
 
-  const facilityId = req.params.facilityId;
-  const role = "student"; // Assuming the role value is passed in the query parameter
+  const facilityId = req.params.facilityId
+  const role = "student" // Assuming the role value is passed in the query parameter
 
   try {
     // Use the Enterprise model to find an enterprise by ID and populate its user data
-    const facility = await Facility.findById(facilityId).populate(
-      "users"
-    );
+    const facility = await Facility.findById(facilityId).populate("users")
     // console.log(enterprise);
     if (!facility || !facility.users) {
       // if enterprise or users not found
-      return res.status(404).json({ message: "Facility or users not found" });
+      return res.status(404).json({ message: "Facility or users not found" })
     }
     // Filter the enterprise's users array to include only those with a matching role
     const data = facility.users.filter((user) => {
       if (user.role === role && !user.classe) {
         // Test the user's role against the regular expression, returning true if it matches
-        return true;
+        return true
       }
       // If the user has no role or etat, exclude them from the results
-      return false;
-    });
+      return false
+    })
     // If the user search is successful, send a 200 response with a JSON body containing the found users
-    res.status(200).json(data);
+    res.status(200).json(data)
   } catch (error) {
     // If an error occurs, send a 500 response with a JSON body containing a message and the error information
     res
       .status(500)
-      .json({ message: "Internal server error", error: error.message });
+      .json({ message: "Internal server error", error: error.message })
   }
-};
+}
 exports.getStudentsByResponsableId = async (req, res) => {
-  const { responsableId } = req.params;
+  const { responsableId } = req.params
   try {
     const users = await User.find({ responsable: responsableId }).populate({
       path: "classe",
-      populate: [
-        { path: "level" }
-      ]
-    });
-    res.status(200).json(users);
+      populate: [{ path: "level" }],
+    })
+    res.status(200).json(users)
   } catch (error) {
-    console.log(error);
+    console.log(error)
     res
       .status(500)
-      .json({ message: "Internal server error", error: error.message });
+      .json({ message: "Internal server error", error: error.message })
   }
 }
-
 
 exports.getUsersByClasseId = async (req, res) => {
   // get the users have status enAttente
 
-  const facilityId = req.params.facilityId;
-  const classeId = req.params.classeId;
-  const role = "student"; // Assuming the role value is passed in the query parameter
+  const facilityId = req.params.facilityId
+  const classeId = req.params.classeId
+  const role = "student" // Assuming the role value is passed in the query parameter
 
   try {
     // Use the Enterprise model to find an enterprise by ID and populate its user data
-    const facility = await Facility.findById(facilityId).populate(
-      "users"
-    );
-    const classe = await ClassFaculty.findById(classeId);
+    const facility = await Facility.findById(facilityId).populate("users")
+    const classe = await ClassFaculty.findById(classeId)
     if (!classe) {
       return res.status(404).json({ message: "Classe not found" })
     }
     // console.log(enterprise);
     if (!facility || !facility.users) {
       // if enterprise or users not found
-      return res.status(404).json({ message: "Facility or users not found" });
+      return res.status(404).json({ message: "Facility or users not found" })
     }
     // Filter the enterprise's users array to include only those with a matching role
     const studentsWithoutClasse = facility.users.filter((user) => {
       if (user.role === role && !user.classe) {
         // Test the user's role against the regular expression, returning true if it matches
-        return true;
+        return true
       }
       // If the user has no role or etat, exclude them from the results
-      return false;
-    });
+      return false
+    })
     const studentsInClasse = facility.users.filter((user) => {
-      if (user.role === role && user.classe && user.classe.toString() === classe._id.toString()) {
-        return true;
+      if (
+        user.role === role &&
+        user.classe &&
+        user.classe.toString() === classe._id.toString()
+      ) {
+        return true
       }
       // If the user has no role or etat, exclude them from the results
-      return false;
+      return false
     })
     // If the user search is successful, send a 200 response with a JSON body containing the found users
-    res.status(200).json({ studentsWithoutClasse: studentsWithoutClasse, studentInSpecificClasse: studentsInClasse });
+    res
+      .status(200)
+      .json({
+        studentsWithoutClasse: studentsWithoutClasse,
+        studentInSpecificClasse: studentsInClasse,
+      })
   } catch (error) {
-    console.log(error);
+    console.log(error)
     res
       .status(500)
-      .json({ message: "Internal server error", error: error.message });
+      .json({ message: "Internal server error", error: error.message })
   }
 }
 
 /**
-* Get students with and without responsable assigned
-* @author Med Aziz Guennichi
-* @param {Object} req - Express request object 
-* @param {Object} res - Express response object
-* @returns {Object} - JSON response object
-*/
+ * Get students with and without responsable assigned
+ * @author Med Aziz Guennichi
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @returns {Object} - JSON response object
+ */
 exports.getStudentsWithResponsableAndWithout = async (req, res) => {
-  const { facilityId } = req.params;
+  const { facilityId } = req.params
   try {
     // Get facility and populate user data
     const facility = await Facility.findById(facilityId).populate([
@@ -602,62 +653,54 @@ exports.getStudentsWithResponsableAndWithout = async (req, res) => {
           { path: "responsable" },
           {
             path: "classe",
-            populate: [
-              { path: "parcour" },
-              { path: "periode" }
-            ]
+            populate: [{ path: "parcour" }, { path: "periode" }],
           },
           {
             path: "classes",
-            populate: [
-              { path: "periode" }
-            ]
+            populate: [{ path: "periode" }],
           },
-        ]
-      }
-    ]);
+        ],
+      },
+    ])
 
     if (!facility) {
-      return res.status(404).json({ message: "Facility not found" });
+      return res.status(404).json({ message: "Facility not found" })
     }
 
     // Filter users to only students
-    const students = facility.users.filter(user => user.role === "student");
+    const students = facility.users.filter((user) => user.role === "student")
 
     // Filter students without responsable
     const studentsWithoutResponsable = students.filter(
-      user => !user.responsable
-    );
+      (user) => !user.responsable
+    )
 
-    // Filter students with responsable 
-    const studentsWithResponsable = students.filter(
-      user => user.responsable
-    );
+    // Filter students with responsable
+    const studentsWithResponsable = students.filter((user) => user.responsable)
 
     // Filter students with parcour null
     const studentsWithoutParcour = students.filter(
-      user => user.parcour === null
-    );
+      (user) => user.parcour === null
+    )
 
-    // Return filtered lists of students    
+    // Return filtered lists of students
     res.status(200).json({
       students: students,
       studentsWithoutResponsable: studentsWithoutResponsable,
       studentsWithResponsable: studentsWithResponsable,
-      studentsWithoutParcour: studentsWithoutParcour
-    });
-
+      studentsWithoutParcour: studentsWithoutParcour,
+    })
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: "Internal server error" });
+    console.log(error)
+    res.status(500).json({ message: "Internal server error" })
   }
 }
 
 exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
-  const { facilityId } = req.params;
-  const { page, limit } = req.pagination;
-  const search = req.query.search ? req.query.search.toLowerCase() : '';
-  const { name, email, responsableId, classeId, parcourId } = req.query;
+  const { facilityId } = req.params
+  const { page, limit } = req.pagination
+  const search = req.query.search ? req.query.search.toLowerCase() : ""
+  const { name, email, responsableId, classeId, parcourId } = req.query
 
   try {
     // Get facility and populate user data, including parcour and periode from classe
@@ -669,124 +712,133 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
           { path: "parcour" },
           {
             path: "classe",
-            populate: [
-              { path: "periode" }
-            ]
+            populate: [{ path: "periode" }],
           },
           {
             path: "classes",
-
           },
-        ]
-      }
-    ]);
+        ],
+      },
+    ])
 
     if (!facility) {
-      return res.status(404).json({ message: "Facility not found" });
+      return res.status(404).json({ message: "Facility not found" })
     }
 
-
-
     const condition = (user) => {
-      let matchesRole = user.role && user.role === "student";
+      let matchesRole = user.role && user.role === "student"
       // Check for `name` criteria if `name` is provided
       if (name) {
-        const lowerCaseName = name.toLowerCase();
+        const lowerCaseName = name.toLowerCase()
         // Create regex patterns for flexible matching
-        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i")
 
         // Test the regex patterns against the user's first and last names
-        matchesRole = matchesRole && (
-          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
-        );
+        matchesRole =
+          matchesRole &&
+          (nameRegex.test(`${user.firstName} ${user.lastName}`) ||
+            nameRegex.test(`${user.lastName} ${user.firstName}`))
       }
       // Check for `email` criteria if `email` is provided
       if (email) {
-        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
-        matchesRole = matchesRole && emailRegex.test(user.email);
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i")
+        matchesRole = matchesRole && emailRegex.test(user.email)
       }
       if (classeId) {
-        matchesRole = matchesRole && user.classe && user.classe._id == classeId;
+        matchesRole = matchesRole && user.classe && user.classe._id == classeId
       }
-      return matchesRole;
-    };
+      return matchesRole
+    }
 
     // Filter users to only students and first name last name email
-    const students = facility.users.filter(condition);
+    const students = facility.users.filter(condition)
     const conditionResponsable = (user) => {
       // console.log(responsableId)
       // console.log(user.responsable._id)
-      let matchesRole = user.role && user.role === "student";
+      let matchesRole = user.role && user.role === "student"
       // Check for `name` criteria if `name` is provided
       if (name) {
-        const lowerCaseName = name.toLowerCase();
+        const lowerCaseName = name.toLowerCase()
         // Create regex patterns for flexible matching
-        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i")
 
         // Test the regex patterns against the user's first and last names
-        matchesRole = matchesRole && (
-          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
-        );
+        matchesRole =
+          matchesRole &&
+          (nameRegex.test(`${user.firstName} ${user.lastName}`) ||
+            nameRegex.test(`${user.lastName} ${user.firstName}`))
       }
 
       // Check for `email` criteria if `email` is provided
       if (email) {
-        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
-        matchesRole = matchesRole && emailRegex.test(user.email);
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i")
+        matchesRole = matchesRole && emailRegex.test(user.email)
       }
 
       if (classeId) {
-        matchesRole = matchesRole && user.classe && user.classe._id == classeId;
+        matchesRole = matchesRole && user.classe && user.classe._id == classeId
       }
       if (responsableId) {
-        matchesRole = matchesRole && user.responsable && user.responsable._id == responsableId;
+        matchesRole =
+          matchesRole &&
+          user.responsable &&
+          user.responsable._id == responsableId
       }
-      return matchesRole;
-    };
+      return matchesRole
+    }
 
     // Filter students without responsable
     const studentsWithoutResponsable = students.filter(
-      user => !user.responsable
-    );
+      (user) => !user.responsable
+    )
 
-    // Filter students with responsable 
-    const studentsWithResponsable = students.filter(conditionResponsable);
+    // Filter students with responsable
+    const studentsWithResponsable = students.filter(conditionResponsable)
 
     const conditionwithoutclasse = (user) => {
-      let matchesRole = user.role && user.role === "student" && !user.classe;
+      let matchesRole = user.role && user.role === "student" && !user.classe
       // Check for `name` criteria if `name` is provided
       if (name) {
-        const lowerCaseName = name.toLowerCase();
+        const lowerCaseName = name.toLowerCase()
         // Create regex patterns for flexible matching
-        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i");
+        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i")
         // Test the regex patterns against the user's first and last names
-        matchesRole = matchesRole && (
-          nameRegex.test(`${user.firstName} ${user.lastName}`) || nameRegex.test(`${user.lastName} ${user.firstName}`)
-        );
+        matchesRole =
+          matchesRole &&
+          (nameRegex.test(`${user.firstName} ${user.lastName}`) ||
+            nameRegex.test(`${user.lastName} ${user.firstName}`))
       }
       // Check for `email` criteria if `email` is provided
       if (email) {
-        const emailRegex = new RegExp(`^.*${email}.*$`, "i");
-        matchesRole = matchesRole && emailRegex.test(user.email);
+        const emailRegex = new RegExp(`^.*${email}.*$`, "i")
+        matchesRole = matchesRole && emailRegex.test(user.email)
       }
       if (parcourId) {
-        matchesRole = matchesRole && user.parcour && user.parcour._id == parcourId;
+        matchesRole =
+          matchesRole && user.parcour && user.parcour._id == parcourId
       }
-      return matchesRole;
-    };
+      return matchesRole
+    }
     // Filter students with parcour null
-    const studentsWithoutParcour = students.filter(conditionwithoutclasse);
+    const studentsWithoutParcour = students.filter(conditionwithoutclasse)
 
     // Pagination logic
-    const startIndex = (page - 1) * limit;
-    const endIndex = page * limit;
+    const startIndex = (page - 1) * limit
+    const endIndex = page * limit
 
-    const paginatedFilteredStudents = students.slice(startIndex, endIndex);
-    const paginatedStudentsWithoutResponsable = studentsWithoutResponsable.slice(startIndex, endIndex);
-    const paginatedStudentsWithResponsable = studentsWithResponsable.slice(startIndex, endIndex);
-    const paginatedStudentsWithoutParcour = studentsWithoutParcour.slice(startIndex, endIndex);
+    const paginatedFilteredStudents = students.slice(startIndex, endIndex)
+    const paginatedStudentsWithoutResponsable =
+      studentsWithoutResponsable.slice(startIndex, endIndex)
+    const paginatedStudentsWithResponsable = studentsWithResponsable.slice(
+      startIndex,
+      endIndex
+    )
+    const paginatedStudentsWithoutParcour = studentsWithoutParcour.slice(
+      startIndex,
+      endIndex
+    )
 
-    // Return paginated lists of students    
+    // Return paginated lists of students
     res.status(200).json({
       students: {
         data: paginatedFilteredStudents,
@@ -808,10 +860,9 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
         totalPages: Math.ceil(studentsWithoutParcour.length / limit),
         currentPage: page,
       },
-    });
-
+    })
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: "Internal server error" });
+    console.log(error)
+    res.status(500).json({ message: "Internal server error" })
   }
 }

@@ -14,9 +14,7 @@ class InstructorPlanningController extends BaseController {
     const instructor = await User.findById(body.instructor)
 
     if (!instructor) {
-      return res.status(400).json(
-        new ErrorResponse("Instructor not found"),
-      )
+      return res.status(400).json(new ErrorResponse("Instructor not found"))
     }
 
     const existing = await InstructorPlanning.findOne({
@@ -26,19 +24,17 @@ class InstructorPlanningController extends BaseController {
     if (existing) {
       existing.workingDays = body.workingDays
       existing.sessionsPerWeek = body.sessionsPerWeek
-
+      instructor.instructorType = body.instructorType
+      await instructor.save()
       return res.json(
-        new SuccessResponse(
-          await existing.save(),
-          "Planning updated",
-        ),
+        new SuccessResponse(await existing.save(), "Planning updated")
       )
     } else {
       return res.json(
         new SuccessResponse(
           await new InstructorPlanning(body).save(),
-          "Planning created",
-        ),
+          "Planning created"
+        )
       )
     }
   }
