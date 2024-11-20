@@ -25,19 +25,29 @@ const {
   removeResponsableFromUser,
   updateStudentResponsable,
   revokeUser,
-  updateStudentsResponsable
+  updateStudentsResponsable,
 } = require("../controllers/user")
 
 const { upload } = require("../../middlewares/multer.js")
 const { uploadMemory } = require("../../middlewares/multer-memory.js")
 const { createUsersFromExcel } = require("../controllers/user/addUser.js")
-const { checkInstructorAssociation, checkStudentAssociation } = require("../controllers/user/deleteUser.js")
+const {
+  checkInstructorAssociation,
+  checkStudentAssociation,
+} = require("../controllers/user/deleteUser.js")
 
-
-
-const { getAllUsersByRolePagination, getResponsableByTypePagination, getStudentsWithResponsableAndWithoutPagination, getUsersByRolePagination, getRoleByUser } = require("../controllers/user/getAllUsers.js")
-const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
-const { updateFcmTokenOfUser } = require("../controllers/user/updateFcmToken.js")
+const {
+  getAllUsersByRolePagination,
+  getResponsableByTypePagination,
+  getStudentsWithResponsableAndWithoutPagination,
+  getUsersByRolePagination,
+  getInstructorByTypesPagination,
+  getRoleByUser,
+} = require("../controllers/user/getAllUsers.js")
+const paginationMiddleware = require("../../middlewares/paginationMiddleware.js")
+const {
+  updateFcmTokenOfUser,
+} = require("../controllers/user/updateFcmToken.js")
 
 const controller = require("../controllers/user/userController")
 const { revokeAllUsers } = require("../controllers/user/updateUser.js")
@@ -50,56 +60,81 @@ rm.post(
     { name: "files", maxCount: 15 },
   ]),
 
-  addOneUser,
+  addOneUser
 )
 
-rm.post("/add-one-student-in-specific-responsable/:responsableId", upload.fields([
-  { name: "imageUrl", maxCount: 1 },
-  { name: "files", maxCount: 15 },
-]), addOneStudentInSpecificResponsable)
+rm.post(
+  "/add-one-student-in-specific-responsable/:responsableId",
+  upload.fields([
+    { name: "imageUrl", maxCount: 1 },
+    { name: "files", maxCount: 15 },
+  ]),
+  addOneStudentInSpecificResponsable
+)
 //---------------------------------------add-student-in-specific-responsable
 rm.post(
   "/add-student-in-specific-responsable/:responsableId",
   upload.fields([{ name: "student.imageUrl" }, { name: "student.files" }]),
-  addStudentInSpeceficResponsable,
+  addStudentInSpeceficResponsable
 )
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
-rm.post("/add-responsable",
-  upload.fields([{ name: "responsable.imageUrl", maxCount: 1 }, {
-    name: "responsable.files",
-    maxCount: 15,
-  }, { name: "studentImage" }, { name: "student.files" }]),
-  addResponsable)
+rm.post(
+  "/add-responsable",
+  upload.fields([
+    { name: "responsable.imageUrl", maxCount: 1 },
+    {
+      name: "responsable.files",
+      maxCount: 15,
+    },
+    { name: "studentImage" },
+    { name: "student.files" },
+  ]),
+  addResponsable
+)
 
 // change etat
 rm.post("/change-status-user/:userId", changeStatusUser)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
-rm.get("/facility/users/:facilityId", getAllUsers)// changed
+rm.get("/facility/users/:facilityId", getAllUsers) // changed
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user/:id
 rm.get("/get-user/:id", getOneUser)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/:enterpriseId
-rm.get("/get-user-by-role/:facilityId", getUserByRole)// changed
+rm.get("/get-user-by-role/:facilityId", getUserByRole) // changed
 //----------------------------------------------------------------------------------------------------------
-rm.get("/get-all-users-by-role/:facilityId", getAllUsersByRole)// changed
+rm.get("/get-all-users-by-role/:facilityId", getAllUsersByRole) // changed
 
-rm.get("/users-by-role-pagination/:facilityId", paginationMiddleware, getAllUsersByRolePagination);
+rm.get(
+  "/users-by-role-pagination/:facilityId",
+  paginationMiddleware,
+  getAllUsersByRolePagination
+)
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
-rm.get("/get-user-by-role/enAttente/:facilityId", getUserByRoleStatus)//changed
+rm.get("/get-user-by-role/enAttente/:facilityId", getUserByRoleStatus) //changed
 
 //----------------------------------------------------------------------------------------------------------------------------------GET /api/get-responsable-by-type/:enterpriseId
-rm.get("/get-responsable-by-type/:facilityId", getResponsableByType)//changed
-rm.get("/get-responsable-by-type-pagination/:facilityId", paginationMiddleware, getResponsableByTypePagination);
+rm.get("/get-responsable-by-type/:facilityId", getResponsableByType) //changed
+rm.get(
+  "/get-responsable-by-type-pagination/:facilityId",
+  paginationMiddleware,
+  getResponsableByTypePagination
+)
+// ----------------------------------------------------------------------------------------------------------------------------------GET /api/get-instructor-by-type/:facilityId
+rm.get(
+  "/get-instructor-by-type-pagination/:facilityId",
+  paginationMiddleware,
+  getInstructorByTypesPagination
+)
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/entreprise/:id/users
-rm.get("/facility/:facilityId/users", getUsers)// changed
+rm.get("/facility/:facilityId/users", getUsers) // changed
 // ----------------------------------------------------------------------------------------------------------------
 
-rm.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse)// new
+rm.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse) // new
 
-rm.get("/get-students/:facilityId/classe/:classeId", getUsersByClasseId)// new
+rm.get("/get-students/:facilityId/classe/:classeId", getUsersByClasseId) // new
 
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
 rm.patch(
@@ -108,12 +143,11 @@ rm.patch(
     { name: "imageUrl", maxCount: 1 },
     { name: "files", maxCount: 15 },
   ]),
-  updateUser,
+  updateUser
 )
 
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 rm.put("/password/:id", updateUserPassword)
-
 
 //------------------------------------------------------------------------------------------------------------------------------------DELETE /api/enterprises/:enterpriseId/users/:userId
 rm.delete("/facilities/:facilityId/users/:userId", deleteUser) //changed
@@ -121,33 +155,53 @@ rm.delete("/facilities/:facilityId/users/:userId", deleteUser) //changed
 rm.delete("/user/:userId", deletCommercial)
 
 rm.get("/get-user-commercial", getUsersByRole)
-rm.get("/get-user-commercial-pagination", paginationMiddleware, getUsersByRolePagination)
+rm.get(
+  "/get-user-commercial-pagination",
+  paginationMiddleware,
+  getUsersByRolePagination
+)
 // ----------------------------------------------------------------------------------------------------Student routes
-rm.get("/get-students-by-responsable-id/:responsableId", getStudentsByResponsableId)
+rm.get(
+  "/get-students-by-responsable-id/:responsableId",
+  getStudentsByResponsableId
+)
 rm.patch("/change-student-responsable/:student", updateStudentResponsable)
 rm.patch("/remove-responsable-from-student/:student", removeResponsableFromUser)
-rm.get("/get-all-students-with-and-without-responsable/:facilityId", getStudentsWithResponsableAndWithout)
-rm.get("/students-with-responsable-without/:facilityId", paginationMiddleware, getStudentsWithResponsableAndWithoutPagination);
+rm.get(
+  "/get-all-students-with-and-without-responsable/:facilityId",
+  getStudentsWithResponsableAndWithout
+)
+rm.get(
+  "/students-with-responsable-without/:facilityId",
+  paginationMiddleware,
+  getStudentsWithResponsableAndWithoutPagination
+)
 
 rm.post(
   "/create-users-from-excel",
   uploadMemory.single("file"),
-  createUsersFromExcel,
+  createUsersFromExcel
 )
-rm.get("/facilities/:facilityId/users/:userId/check-instructor", checkInstructorAssociation)
-rm.get("/facilities/:facilityId/users/:userId/check-student", checkStudentAssociation)
+rm.get(
+  "/facilities/:facilityId/users/:userId/check-instructor",
+  checkInstructorAssociation
+)
+rm.get(
+  "/facilities/:facilityId/users/:userId/check-student",
+  checkStudentAssociation
+)
 
-rm.patch("/revoke-user", revokeUser);
-rm.patch("/revoke-all-users", revokeAllUsers);
+rm.patch("/revoke-user", revokeUser)
+rm.patch("/revoke-all-users", revokeAllUsers)
 
-// FCM UPDATES FOR NOTIFICATION 
+// FCM UPDATES FOR NOTIFICATION
 rm.patch("/update-fcm-token/:userId", updateFcmTokenOfUser)
 rm.patch("/update-student-responsable", updateStudentsResponsable)
 
 rm.post("/swap-account", controller.swapAccount)
 rm.get("/users/by-id", controller.getById)
 
-rm.patch("/update-student-responsable", updateStudentsResponsable);
-rm.get("/getRoleByUser/id",getRoleByUser)
+rm.patch("/update-student-responsable", updateStudentsResponsable)
+rm.get("/getRoleByUser/id", getRoleByUser)
 
 module.exports = rm
