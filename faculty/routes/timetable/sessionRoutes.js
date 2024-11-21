@@ -9,7 +9,9 @@ rm.get("/get-by-current-user", controller.getByCurrentUser)
 rm.post("/", controller.createOrUpdate)
 rm.patch("/create-or-update", controller.createOrUpdate)
 rm.delete("/delete/:id", controller.delete)
-
 rm.delete("/all", controller.deleteAll)
+rm.get("/get-by-PlaningActuelByInstructorID",controller.getPlaningActuelByInstructorID)
+rm.get("/get-by-PropostionsByInstructorID/:ScholarityConfig",controller.getPropostionsByInstructorID)
+rm.get("/get-by-PlaningActuelByStudent",controller.getPlaningActuelByStudent)
 
 module.exports = rm
