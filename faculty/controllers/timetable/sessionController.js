@@ -6,6 +6,7 @@ const DayEnum = require("../../../enums/DayEnum")
 const AttendanceInstructor = require("../../models/timetable/AttendanceInstructor")
 const Salle = require("../../models/Salle") 
 const MainPlannig = require("../../models/timetable/MainPlanning")
+const User = require("../../../global/models/User")
 exports.getAll = function (req, res) {
   Session.find({})
     .then(function (session) {
@@ -172,14 +173,11 @@ exports.getPlaningActuelByStudent = async function (req, res) {
   const { studentId } = req.params;
 
   try {
-    // Step 1: Find the student by ID and populate their class
+    // Step 1: Retrieve the student and their class
     const student = await User.findById(studentId).populate("classe");
 
-    if (!student || !student.classe) {
-      return res.status(404).json({ error: "Student or class not found" });
-    }
-
-    // Step 2: Find the validated MainPlanning
+   
+    // Step 2: Retrieve the validated MainPlannig
     const mainPlanning = await MainPlannig.findOne({ validate: true })
       .populate({
         path: "TimeTables",
@@ -193,18 +191,21 @@ exports.getPlaningActuelByStudent = async function (req, res) {
         }
       });
 
- 
+    if (!mainPlanning) {
+      return res.status(404).json({ error: "No validated MainPlannig found." });
+    }
 
     const matchedTimetables = mainPlanning.TimeTables.filter((timetable) =>
-      timetable.classes.includes(student.classe._id)
+      timetable.classes.includes(student.classe)
     );
 
- 
     const sessions = matchedTimetables.flatMap((timetable) => timetable.sessions);
 
- 
-
-    return res.json({ sessions });
+    return res.json({
+      mainPlanning,
+      matchedTimetables,
+      sessions,
+    });
   } catch (error) {
     console.error("Error retrieving planning for student:", error);
     return res.status(500).json({ error: "Failed to retrieve planning" });
