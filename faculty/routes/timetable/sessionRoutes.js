@@ -10,7 +10,7 @@ rm.post("/", controller.createOrUpdate)
 rm.patch("/create-or-update", controller.createOrUpdate)
 rm.delete("/delete/:id", controller.delete)
 rm.delete("/all", controller.deleteAll)
-rm.get("/get-by-PlaningActuelByInstructorID",controller.getPlaningActuelByInstructorID)
+rm.get("/get-by-PlaningActuelByInstructorID/:instructor",controller.getPlaningActuelByInstructorID)
 rm.get("/get-by-PropostionsByInstructorID/:ScholarityConfig",controller.getPropostionsByInstructorID)
 rm.get("/get-by-PlaningActuelByStudent/:studentId",controller.getPlaningActuelByStudent)
 
