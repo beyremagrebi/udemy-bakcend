@@ -10,5 +10,6 @@ rm.patch("/", controller.update)
 rm.delete("/", controller.delete)
 rm.delete("/all", controller.deleteAll)
 rm.post("/affect-sessions-automatically", controller.affectSessionsAutomatically)
+rm.put("/updateValidate/:id",controller.updateValidate)
 
 module.exports = rm

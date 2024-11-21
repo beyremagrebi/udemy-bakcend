@@ -95,12 +95,90 @@ exports.getByInstructor = async function (req, res) {
     return res.status(400).json(error)
   }
 }
+exports.getPlaningActuelByInstructorID = async function (req, res) {
+  try {
+    const { instructor, mainPlaning } = req.query;
+
+    const mainPlannig = await MainPlannig.findById(mainPlaning);
+    
+    if (!mainPlannig || !mainPlannig.validate) {
+      return res.status(400).json({ message: "MainPlaning is not validated or does not exist." });
+    }
+
+    // Find sessions by instructor
+    const sessions = await Session.find({ instructor })
+      .populate("subject subjectType instructor class room timetable")
+      .populate({
+        path: "timetable",
+        populate: {
+          path: "config",
+        },
+      })
+      .populate({
+        path: "subjectType",
+        populate: { path: "subject" },
+      });
+
+    // Filter sessions where timetable has validUntil date in the future and belongs to the validated MainPlannig
+    const filteredSessions = sessions.filter(
+      session =>
+        session.timetable.DateFin >= new Date() &&
+        session.timetable.mainPlaning.toString() === mainPlaning
+    );
+
+    if (filteredSessions.length > 0) {
+      res.json(filteredSessions);
+    } else {
+      res.status(400).json({ message: "No valid sessions found for this instructor." });
+    }
+  } catch (error) {
+    console.log(error);
+    return res.status(400).json({ message: "An error occurred while fetching sessions.", error });
+  }
+};
+exports.getPropostionsByInstructorID = async function (req, res) {
+  try {
+    const {ScholarityConfig} = req.params ;
+    const { instructor } = req.query;
+
+    const unvalidatedMainPlannigs = await MainPlannig.find({ScholarityConfigId:ScholarityConfig});
+
+
+    const unvalidatedMainPlannigIds = unvalidatedMainPlannigs.map(mp => mp._id);
+
+    const sessions = await Session.find({ instructor })
+      .populate("subject subjectType instructor class room timetable")
+      .populate({
+        path: "timetable",
+        match: { mainPlaning: { $in: unvalidatedMainPlannigIds } }, 
+        populate: {
+          path: "config",
+        },
+      })
+      .populate({
+        path: "subjectType",
+        populate: { path: "subject" },
+      });
+
+    const filteredSessions = sessions.filter(session => session.timetable);
+
+    if (filteredSessions.length > 0) {
+      res.json(filteredSessions);
+    } else {
+      res.status(400).json({ message: "No session propositions found for this instructor." });
+    }
+  } catch (error) {
+    console.log(error);
+    return res.status(400).json({ message: "An error occurred while fetching propositions.", error });
+  }
+};
+
 
 exports.getByCurrentUser = async function (req, res) {
   try {
     const user = req.user
-
-    const timetable = await Timetable.findOne({ class: user.classe, validUntil: { $gte: new Date() } })
+    const {mainplannig} = req.query ;
+    const timetable = await Timetable.findOne({ class: user.classe, mainplannig })
 
     console.log(timetable)
 
@@ -112,15 +190,56 @@ exports.getByCurrentUser = async function (req, res) {
       })
 
     // Filter sessions where timetable has validUntil date in the future
-    const filteredSessions = sessions.filter(session => session.timetable.validUntil >= new Date())
+    const filteredSessions = sessions.filter(session => session.timetable);
 
-    res.json({ data: filteredSessions })
+    res.json({filteredSessions })
   } catch (error) {
     console.log(error)
     return res.status(400).json(error)
   }
 }
+exports.getPlaningActuelByStudent = async function (req, res) {
+  const { studentId } = req.params;
 
+  try {
+    // Step 1: Find the student by ID and populate their class
+    const student = await User.findById(studentId).populate("classe");
+
+    if (!student || !student.classe) {
+      return res.status(404).json({ error: "Student or class not found" });
+    }
+
+    // Step 2: Find the validated MainPlanning
+    const mainPlanning = await MainPlannig.findOne({ validate: true })
+      .populate({
+        path: "TimeTables",
+        populate: {
+          path: "sessions",
+          populate: [
+            { path: "instructor" },
+            { path: "subject" },
+            { path: "room" }
+          ]
+        }
+      });
+
+ 
+
+    const matchedTimetables = mainPlanning.TimeTables.filter((timetable) =>
+      timetable.classes.includes(student.classe._id)
+    );
+
+ 
+    const sessions = matchedTimetables.flatMap((timetable) => timetable.sessions);
+
+ 
+
+    return res.json({ sessions });
+  } catch (error) {
+    console.error("Error retrieving planning for student:", error);
+    return res.status(500).json({ error: "Failed to retrieve planning" });
+  }
+};
 exports.createOrUpdate = async function (req, res) {
   const {timetable} = req.body;
 

@@ -303,3 +303,22 @@ exports.voteMainPlaning = async (req, res) => {
     res.status(500).json({ error: error.message })
   }
 }
+exports.updateValidate = async (req, res) => {
+  const { id } = req.params; 
+  const { validate } = req.body; 
+
+  try {
+    const updatedMainPlannig = await MainPlannig.findByIdAndUpdate(
+      id,
+      { validate },
+      { new: true } 
+    );
+
+  
+
+    res.json({ message: 'Validate field updated successfully.', mainPlannig: updatedMainPlannig });
+  } catch (error) {
+    console.error('Error updating validate field:', error);
+    res.status(500).json({ message: 'Error updating validate field.', error });
+  }
+};
