@@ -6,6 +6,13 @@ const { deleteFile } = require("../../utils/fileUtils.js")
 const FileManager = require("../../utils/fileManager")
 const SharedSubject = require("../models/SharedSubject.js")
 
+const {
+  sendNotificationToUser,
+} = require("../../utils/notificationsService.js")
+
+const axios = require("axios").default;
+
+
 class CustomError extends Error {
   constructor(message, statusCode) {
     super(message)
@@ -200,10 +207,46 @@ exports.createLesson = async (req, res) => {
       const sharedSubject = await SharedSubject.findById(sharedSubjectId)
       if (!sharedSubject) throw new CustomError("Shared subject not found", 404)
     }
-
+    const classe = await Classe.findById(classeId).populate([
+      {
+        path: "students",
+        populate: [
+          { path: "classe" },
+          { path: "classes" }
+        ]
+      }
+    ]);
     // Save the new lesson
     const savedLesson = await newLesson.save()
-
+    const students =  classe.students;
+    for (const student of students) {
+      console.log(student.fcmToken);
+      const notificationBody = {
+        title: "new lesson added to your classe",  // Set the notification title
+        body: lesson.title,  // Set the notification body (lesson title as an example)
+        token : student.fcmToken,
+        screen:null,
+        image:null,
+        userImage:student.userImage
+      
+      };
+      // Send notification to individual student via the local URL (as per your request)
+      try {
+        const response = await axios.get("http://localhost:3000/push-notification-one-user", 
+          notificationBody,
+          {
+          params: {
+            fcmToken: student.fcmToken,
+          },
+        });
+        console.log('Notification sent successfully:', response.data);
+      } catch (error) {
+        console.error('Error sending notification:', error);
+      }
+      
+      // Optionally, you can still call `sendNotificationToUser` if it's needed
+      // await sendNotificationToUser("lesson has been created", lesson.title, student.fcmToken);
+    }
     res.status(201).json({ message: "Lesson added successfully", savedLesson })
   } catch (error) {
     console.error(error)
