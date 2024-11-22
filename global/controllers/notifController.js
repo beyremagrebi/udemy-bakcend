@@ -203,7 +203,58 @@ exports.pushNotificationToOneUser = async (req, res) => {
     });
   }
 };
+exports.sendNotif = async (title,body,channelId,fcmToken) => {
+  try {
+    const admin = await getAdmin();
+    const data = body;
+    
 
+    if (!fcmToken || typeof fcmToken !== 'string' || fcmToken.trim().length === 0) {
+      return res.status(200).send({
+        message: "The user appears to be offline and cannot receive notifications at this time."
+      });
+    }
+    
+
+    const message = {
+      android:{
+        notification: {
+         channelId:channelId
+        },
+        
+      },
+      notification:{
+        title: title,
+        body: body,
+
+      },
+      token: fcmToken,
+    }; 
+
+    
+    
+
+    try {
+      const response = await admin.messaging().send(message);
+       res.status(200).send({
+        message: `Notification sent successfully with message ID: ${response}`
+      });
+    } catch (error) {
+      console.error('Error sending message:', error);
+      return res.status(500).send({
+        message: "Failed to send notification",
+        error: error.message,
+      });
+    }
+
+  } catch (e) {
+    console.error('Error in pushNotificationToOneUser:', e);
+    return res.status(500).send({
+      message: "An unexpected error occurred",
+      error: e.message,
+    });
+  }
+};
 
 
 

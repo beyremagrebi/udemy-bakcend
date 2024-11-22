@@ -6,9 +6,7 @@ const { deleteFile } = require("../../utils/fileUtils.js")
 const FileManager = require("../../utils/fileManager")
 const SharedSubject = require("../models/SharedSubject.js")
 
-const {
-  sendNotificationToUser,
-} = require("../../utils/notificationsService.js")
+const notifController = require("../../global/controllers/notifController")
 
 const axios = require("axios").default;
 const { getAdmin } = require('../../utils/notifications/initalize_firebase')
@@ -223,7 +221,7 @@ exports.createLesson = async (req, res) => {
     const students =  classe.students;
     for (const student of students) {
       console.log(student.fcmToken);
-      
+      notifController.sendNotif("new lesson was created",lesson.title);
     }
     res.status(201).json({ message: "Lesson added successfully", savedLesson })
   } catch (error) {
