@@ -130,7 +130,8 @@ const submitQuizResult = async (req, res) => {
 
 const startQuiz = async (req, res) => {
   try {
-    const { studentId, quizId } = req.body
+    const { studentId } = req.body
+    const { quizId } = req.params
 
     // Fetch the quiz details (including totalAttempts)
     const quiz = await Quiz.findById(quizId)
