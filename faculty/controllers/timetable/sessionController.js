@@ -103,9 +103,7 @@ exports.getPlaningActuelByInstructorID = async function (req, res) {
     // Step 1: Retrieve the validated MainPlannig
     const mainPlannig = await MainPlannig.findOne({ validate: true });
 
-    if (!mainPlannig) {
-      return res.status(404).json({ message: "No validated MainPlannig found." });
-    }
+ 
 
     // Step 2: Retrieve sessions for the specified instructor
     const sessions = await Session.find({ instructor })
@@ -121,30 +119,26 @@ exports.getPlaningActuelByInstructorID = async function (req, res) {
         populate: { path: "subject" },
       });
 
-    const filteredSessions = sessions.filter(
+    const filteredSessions = sessions?.filter(
       session =>
         session.timetable &&
         session.timetable.DateFin >= new Date() && 
         session.timetable.mainPlaning && 
-        session.timetable.mainPlaning.toString() === mainPlannig._id.toString() 
+        session.timetable.mainPlaning.toString() === mainPlannig?._id.toString() 
     );
 
-    if (filteredSessions.length > 0) {
-      
-      res.json({
+
+    return  res.json({
         mainPlannig,
-        timetables: mainPlannig.TimeTables,
+        timetables: mainPlannig?.TimeTables,
         sessions: filteredSessions,
       });
-    } else {
-      res.status(404).json({ message: "No valid sessions found for this instructor." });
-    }
+    
   } catch (error) {
     console.error("Error fetching sessions for instructor:", error);
     return res.status(500).json({ message: "An error occurred while fetching sessions.", error });
   }
 };
-
 exports.getByCurrentUser = async function (req, res) {
   try {
     const user = req.user
@@ -169,49 +163,32 @@ exports.getByCurrentUser = async function (req, res) {
     return res.status(400).json(error)
   }
 }
-exports.getPlaningActuelByStudent = async function (req, res) {
-  const { studentId } = req.params;
 
-  try {
-    // Step 1: Retrieve the student and their class
-    const student = await User.findById(studentId).populate("classe");
 
-   
-    // Step 2: Retrieve the validated MainPlannig
-    const mainPlanning = await MainPlannig.findOne({ validate: true })
-      .populate({
-        path: "TimeTables",
-        populate: {
-          path: "sessions",
-          populate: [
-            { path: "instructor" },
-            { path: "subject" },
-            { path: "room" }
-          ]
-        }
-      });
-
-    if (!mainPlanning) {
-      return res.status(404).json({ error: "No validated MainPlannig found." });
+  exports.getPlaningActuelByStudent = async function (req, res) {
+    try {
+      const user = req.user
+      const {mainplannig} = req.query ;
+      const timetable = await Timetable.findOne({ class: user.classe, mainplannig })
+  
+      console.log(timetable)
+  
+      // Find sessions by instructor
+      const sessions = await Session.find({ timetable }).populate("subject subjectType instructor class room timetable")
+        .populate({
+          path: "subjectType",
+          populate: { path: "subject" },
+        })
+  
+      // Filter sessions where timetable has validUntil date in the future
+      const filteredSessions = sessions.filter(session => session.timetable);
+  
+      res.json({filteredSessions })
+    } catch (error) {
+      console.log(error)
+      return res.status(400).json(error)
     }
-
-    const matchedTimetables = mainPlanning.TimeTables.filter((timetable) =>
-      Array.isArray(timetable.classes) && timetable.classes.includes(student.classe._id)
-    );
-
-
-    const sessions = matchedTimetables.flatMap((timetable) => timetable.sessions);
-
-    return res.json({
-      mainPlanning,
-      matchedTimetables,
-      sessions,
-    });
-  } catch (error) {
-    console.error("Error retrieving planning for student:", error);
-    return res.status(500).json({ error: "Failed to retrieve planning" });
   }
-};
 
 exports.createOrUpdate = async function (req, res) {
   const {timetable} = req.body;
