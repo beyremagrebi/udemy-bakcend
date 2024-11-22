@@ -100,12 +100,10 @@ exports.getPlaningActuelByInstructorID = async function (req, res) {
   try {
     const { instructor } = req.params;
 
-    // Step 1: Retrieve the validated MainPlannig
     const mainPlannig = await MainPlannig.findOne({ validate: true });
 
  
 
-    // Step 2: Retrieve sessions for the specified instructor
     const sessions = await Session.find({ instructor })
       .populate("subject subjectType instructor class room timetable")
       .populate({
@@ -143,8 +141,8 @@ exports.getByCurrentUser = async function (req, res) {
   try {
     const user = req.user
     const {mainplannig} = req.query ;
-    const timetable = await Timetable.findOne({ class: user.classe, mainplannig })
-
+    const timetable = await Timetable.find({ class: user.classe, mainPlaning })
+     
     console.log(timetable)
 
     // Find sessions by instructor
@@ -167,20 +165,23 @@ exports.getByCurrentUser = async function (req, res) {
 
   exports.getPlaningActuelByStudent = async function (req, res) {
     try {
-      const user = req.user
+      const {studentId} = req.params
       const {mainplannig} = req.query ;
-      const timetable = await Timetable.findOne({ class: user.classe, mainplannig })
-  
+      const student = await User.findById(studentId);
+      if (!student) {
+        return res.status(404).json({ message: "Student not found" });
+      }
+      console.log(student.classe._id)
+      const timetable = await Timetable.find({ class: student.classe._id, mainPlaning: mainplannig });
+     
       console.log(timetable)
   
-      // Find sessions by instructor
       const sessions = await Session.find({ timetable }).populate("subject subjectType instructor class room timetable")
         .populate({
           path: "subjectType",
           populate: { path: "subject" },
         })
   
-      // Filter sessions where timetable has validUntil date in the future
       const filteredSessions = sessions.filter(session => session.timetable);
   
       res.json({filteredSessions })
