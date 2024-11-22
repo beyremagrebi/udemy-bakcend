@@ -322,3 +322,63 @@ exports.updateValidate = async (req, res) => {
     res.status(500).json({ message: 'Error updating validate field.', error });
   }
 };
+
+
+exports.deleteMainPlannig = async function (req, res) {
+  const { mainPlannigId } = req.params;
+
+  try {
+    // Step 1: Find the MainPlannig to delete
+    const mainPlannig = await MainPlannig.findById(mainPlannigId);
+
+    if (!mainPlannig) {
+      return res.status(404).json({ error: "MainPlannig not found." });
+    }
+
+    const timetableIds = mainPlannig.TimeTables;
+
+    await Session.deleteMany({ timetable: { $in: timetableIds } });
+
+    await Timetable.deleteMany({ _id: { $in: timetableIds } });
+
+    await MainPlannig.findByIdAndDelete(mainPlannigId);
+
+    return res.json({ message: "MainPlannig and related Timetables and Sessions deleted successfully." });
+  } catch (error) {
+    console.error("Error deleting MainPlannig and related data:", error);
+    return res.status(500).json({ error: "Failed to delete MainPlannig and related data." });
+  }
+};
+
+exports.updateTimetableDatesByMainPlanning = async (req, res) => {
+  const { mainPlanningId } = req.params;
+  const { DateDebut, DateFin } = req.body;
+
+  try {
+    // Check if MainPlannig exists
+    const mainPlanning = await MainPlannig.findById(mainPlanningId);
+    if (!mainPlanning) {
+      return res.status(404).json({ error: "MainPlannig not found" });
+    }
+
+    // Update DateDebut and DateFin for all associated Timetables
+    await Timetable.updateMany(
+      { mainPlaning: mainPlanningId },
+      {
+        ...(DateDebut && { DateDebut }),
+        ...(DateFin && { DateFin }),
+      }
+    );
+
+    // Fetch updated Timetables to return them in the response
+    const updatedTimetables = await Timetable.find({ mainPlaning: mainPlanningId });
+
+    return res.json({
+      message: "Timetables updated successfully",
+      updatedTimetables,
+    });
+  } catch (error) {
+    console.error("Error updating timetables:", error);
+    return res.status(500).json({ error: "Failed to update timetables" });
+  }
+};
