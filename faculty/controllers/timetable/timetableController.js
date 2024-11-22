@@ -233,7 +233,7 @@ exports.getMainPlanningByConfigId = async (req, res) => {
   try {
     const mainPlanning = await MainPlannig.find({
       ScholarityConfigId: configId,
-    })
+    }).populate("TimeTables")
 
     return res.status(200).json(mainPlanning)
   } catch (error) {
