@@ -663,6 +663,7 @@ module.exports = {
     },
 
     async getClassesByRole(req, res) {
+        
         const userId = req.user._id;
         const { scholarityConfigId } = req.params;
         try {

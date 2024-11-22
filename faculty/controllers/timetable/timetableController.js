@@ -310,13 +310,28 @@ exports.updateValidate = async (req, res) => {
   const { validate } = req.body; 
 
   try {
+    const currentMainPlannig = await MainPlannig.findById(id);
+
+    if (!currentMainPlannig) {
+      return res.status(404).json({ message: 'MainPlannig not found.' });
+    }
+
+    if (validate === true) {
+      const existingValidated = await MainPlannig.findOne({
+        config: currentMainPlannig.config,
+        validate: true,
+      });
+
+      if (existingValidated && existingValidated._id.toString() !== id) {
+        await MainPlannig.findByIdAndUpdate(existingValidated._id, { validate: false });
+      }
+    }
+
     const updatedMainPlannig = await MainPlannig.findByIdAndUpdate(
       id,
       { validate },
-      { new: true } 
+      { new: true }
     );
-
-  
 
     res.json({ message: 'Validate field updated successfully.', mainPlannig: updatedMainPlannig });
   } catch (error) {
@@ -382,5 +397,24 @@ exports.updateTimetableDatesByMainPlanning = async (req, res) => {
   } catch (error) {
     console.error("Error updating timetables:", error);
     return res.status(500).json({ error: "Failed to update timetables" });
+  }
+};
+
+
+exports.getValidatedMainPlannigs = async (req, res) => {
+  const { scholarityConfigId } = req.params; 
+
+  try {
+    const validatedMainPlannigs = await MainPlannig.find({ 
+      ScholarityConfigId: scholarityConfigId, 
+      validate: true 
+    })
+    .populate("TimeTables");
+
+
+    res.json({ data: validatedMainPlannigs });
+  } catch (error) {
+    console.error('Error fetching validated MainPlannigs:', error);
+    res.status(500).json({ message: 'Error fetching validated MainPlannigs', error });
   }
 };
