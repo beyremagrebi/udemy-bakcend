@@ -8,10 +8,6 @@ const SharedSubject = require("../models/SharedSubject.js")
 
 const notifController = require("../../global/controllers/notifController")
 
-const axios = require("axios").default;
-const { getAdmin } = require('../../utils/notifications/initalize_firebase')
-
-
 
 class CustomError extends Error {
   constructor(message, statusCode) {
@@ -221,7 +217,7 @@ exports.createLesson = async (req, res) => {
     const students =  classe.students;
     for (const student of students) {
       console.log(student.fcmToken);
-      notifController.sendNotif("new lesson was created",lesson.title);
+      notifController.sendNotif("new lesson was created",lesson.title,process.env.STUDIFFY_CHANNEL_ID,student.fcmToken);
     }
     res.status(201).json({ message: "Lesson added successfully", savedLesson })
   } catch (error) {

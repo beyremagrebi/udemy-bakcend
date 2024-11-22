@@ -206,7 +206,6 @@ exports.pushNotificationToOneUser = async (req, res) => {
 exports.sendNotif = async (title,body,channelId,fcmToken) => {
   try {
     const admin = await getAdmin();
-    const data = body;
     
 
     if (!fcmToken || typeof fcmToken !== 'string' || fcmToken.trim().length === 0) {
