@@ -82,7 +82,7 @@ exports.deleteAll = function (req, res) {
 }
 exports.affectSessionsAutomatically = async function (req, res) {
   try {
-    const { timetableConfigId, dateDebut, dateFin, ScholarityConfigId, type } =
+    const { timetableConfigId, dateDebut, dateFin, ScholarityConfigId, type, } =
       req.body
 
     // Retrieve the timetable configuration
@@ -95,7 +95,8 @@ exports.affectSessionsAutomatically = async function (req, res) {
     // Retrieve the classes based on the provided ScholarityConfigId
     let classList = await Classe.find({
       scholarityConfigId: ScholarityConfigId,
-    })
+      Time: timetableConfig.isNightClasses ? "Jour" : "Soir",
+    });
     console.log(classList)
 
     // Initialize an array to hold new Timetable objects
@@ -110,9 +111,10 @@ exports.affectSessionsAutomatically = async function (req, res) {
 
     // Create a Timetable for each class in the classList
     for (const classModel of classList) {
+      
       const timetable = new Timetable({
         config: timetableConfig,
-        class: classModel,
+        class: classModel, //here will take only classes when class === "Jour" 
         sessions: [],
         ScholarityConfigId,
         DateDebut: dateDebut,
@@ -122,7 +124,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
 
       timetableArray.push(timetable)
       console.log(timetable)
-    }
+     } // } else // its gonna take class ==="soir "
 
     // Insert all generated timetables into the database
     const insertedTimeTables = await Timetable.insertMany(timetableArray)

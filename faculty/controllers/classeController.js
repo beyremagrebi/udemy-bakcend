@@ -85,7 +85,8 @@ module.exports = {
                     periode: periode._id,
                     teachings: teachings,
                     students: students.length > 0 ? students.map(std => std._id) : [],
-                    groupNumber: classe.groupNumber
+                    groupNumber: classe.groupNumber,
+                    time:classe.time
                 });
 
                 // Adding the new class to the array for insertion

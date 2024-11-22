@@ -15,6 +15,12 @@ const classeSchema = new mongoose.Schema({
   instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   groupNumber: { type: Number },
   avaibility: [{ type: mongoose.Types.ObjectId, ref: "SessionFaculty" }],
+  // A verifier 
+
+  Time: {
+    type: String,
+    enum: ["Jour", "Soir"],  default: "Jour" , required: true},
+
 });
 
 // Delete the related timetables
