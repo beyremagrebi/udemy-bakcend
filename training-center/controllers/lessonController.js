@@ -11,6 +11,8 @@ const {
 } = require("../../utils/notificationsService.js")
 
 const axios = require("axios").default;
+const { getAdmin } = require('../../utils/notifications/initalize_firebase')
+
 
 
 class CustomError extends Error {
@@ -221,31 +223,7 @@ exports.createLesson = async (req, res) => {
     const students =  classe.students;
     for (const student of students) {
       console.log(student.fcmToken);
-      const notificationBody = {
-        title: "new lesson added to your classe",  // Set the notification title
-        body: lesson.title,  // Set the notification body (lesson title as an example)
-        token : student.fcmToken,
-        screen:null,
-        image:null,
-        userImage:student.userImage
       
-      };
-      // Send notification to individual student via the local URL (as per your request)
-      try {
-        const response = await axios.get("http://localhost:3000/push-notification-one-user", 
-          notificationBody,
-          {
-          params: {
-            fcmToken: student.fcmToken,
-          },
-        });
-        console.log('Notification sent successfully:', response.data);
-      } catch (error) {
-        console.error('Error sending notification:', error);
-      }
-      
-      // Optionally, you can still call `sendNotificationToUser` if it's needed
-      // await sendNotificationToUser("lesson has been created", lesson.title, student.fcmToken);
     }
     res.status(201).json({ message: "Lesson added successfully", savedLesson })
   } catch (error) {

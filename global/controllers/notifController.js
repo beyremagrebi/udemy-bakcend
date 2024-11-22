@@ -151,7 +151,6 @@ const fcmTokens = users
   }
 }
 
-
 exports.pushNotificationToOneUser = async (req, res) => {
   try {
     const admin = await getAdmin();
