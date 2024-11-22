@@ -196,8 +196,9 @@ exports.getPlaningActuelByStudent = async function (req, res) {
     }
 
     const matchedTimetables = mainPlanning.TimeTables.filter((timetable) =>
-      timetable.classes.includes(student.classe)
+      Array.isArray(timetable.classes) && timetable.classes.includes(student.classe._id)
     );
+
 
     const sessions = matchedTimetables.flatMap((timetable) => timetable.sessions);
 
