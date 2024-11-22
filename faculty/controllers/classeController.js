@@ -86,7 +86,7 @@ module.exports = {
                     teachings: teachings,
                     students: students.length > 0 ? students.map(std => std._id) : [],
                     groupNumber: classe.groupNumber,
-                    time:classe.time
+                    Time:classe.Time
                 });
 
                 // Adding the new class to the array for insertion
@@ -319,6 +319,7 @@ module.exports = {
 
             // Updating class properties based on request body
             classe.abilityMaximum = req.body.abilityMaximum || classe.abilityMaximum;
+            classe.Time = req.body.Time || classe.Time;
 
             // Checking if groupNumber is provided and within the range of 1 to 10
             if (req.body.groupNumber !== undefined && (req.body.groupNumber < 1 || req.body.groupNumber > 10)) {
