@@ -1,3 +1,4 @@
+const Salle = require("../models/Salle")
 const TimetableHelper = require("./TimetableHelper")
 
 // Automatic timetable generation algorithm class
@@ -9,6 +10,7 @@ class TimetableGenerator {
   timetableConfig
   workingDays
   timePlanning
+  savedMainPlaning
 
   // ATTRIBUTES
   consoleDebug = true
@@ -25,7 +27,7 @@ class TimetableGenerator {
     sessionIsSuccessive: 0,
   }
 
-  constructor(timetables, rooms, timetableConfig) {
+  constructor(timetables, rooms, timetableConfig,savedMainPlaning) {
     this.timetables = timetables
     this.rooms = rooms
     this.timetableConfig = timetableConfig
@@ -34,6 +36,7 @@ class TimetableGenerator {
       morning: timetableConfig.morning,
       afternoon: timetableConfig.afternoon,
     }
+    this.savedMainPlaning = savedMainPlaning
   }
 
   generateSessions() {
@@ -152,7 +155,7 @@ class TimetableGenerator {
         if (result.errorCount === 0) {
 
           // Get a random room to assign to the session
-          let selectedRoom = this.getRandomRoom(remainingRooms)
+          let selectedRoom = this.getRandomRoom(remainingRooms,sessionToAssign.subjectType)
 
           let session = {
             day: day,
@@ -164,6 +167,7 @@ class TimetableGenerator {
             startTime: dayTimeSlot.start,
             endTime: dayTimeSlot.end,
             timetable: timetable._id,
+            mainPlaning : this.savedMainPlaning._id ,
             isPerFortnight: sessionToAssign.isPerFortnight,
             week: sessionToAssign.isPerFortnight ? "A" : null,
             color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
@@ -183,6 +187,7 @@ class TimetableGenerator {
           sessionToAssign.didAssignSubjectPerDay = true
           assignedInstructors.push(sessionToAssign?.instructor)
           remainingRooms = remainingRooms.filter(r => r !== selectedRoom)
+
           /* --- Finished updating the remaining sessions parameters --- */
 
           // If the session has
@@ -205,6 +210,7 @@ class TimetableGenerator {
                 endTime: dayTimeSlot.end,
                 timetable: timetable._id,
                 isPerFortnight: sessionToAssign.isPerFortnight,
+                mainPlaning : savedMainPlaning._id ,
                 week: null,
                 color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
               }
@@ -242,6 +248,7 @@ class TimetableGenerator {
                 startTime: dayTimeSlot.start,
                 endTime: dayTimeSlot.end,
                 timetable: timetable._id,
+                mainPlaning : this.savedMainPlaning._id ,
                 isPerFortnight: sessionToAssign.isPerFortnight,
                 week: "B",
                 color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
@@ -406,10 +413,11 @@ class TimetableGenerator {
     return hours * 60 + minutes
   }
 
-  getRandomRoom(remainingRooms) {
-    if (remainingRooms.length === 0) return null
-
-    return remainingRooms[Math.floor(Math.random() * remainingRooms.length)]
+  getRandomRoom(remainingRooms, subjectType) {
+    if (subjectType.salles.length === 0) return null
+   
+    
+    return subjectType.salles[Math.floor(Math.random() * subjectType.salles.length)]
   }
 
   logSession(session, didAffect) {

@@ -155,7 +155,7 @@ const getFacturesByEnterpriseId = async (req, res) => {
 
     let query = { enterpriseId: id };
     if (numfacture) query.numeration = { $regex: numfacture, $options: 'i' }; // Apply numeration filter
-    if (clientname) query['transmitter.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
+    if (clientname) query['recipient.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
     if (startDate) query.datePayment = { $gte: startDate }; // Apply start date filter
     if (endDate) query.datePayment = { $lte: endDate }; // Apply end date filter
     if (!typeSet.has(type)) {

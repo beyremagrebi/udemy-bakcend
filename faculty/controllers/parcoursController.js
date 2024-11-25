@@ -233,7 +233,10 @@ module.exports = {
           path: "modules",
           populate: [{ path: "sousPeriode" }],
         })
-        .populate("niveau");
+        .populate({
+          path: "niveau",
+          populate: [{ path: "sousPeriodes" }],
+        })
 
       // Grouping Parcours by the dynamic part of their name
       const parcoursByDynamicPart = {};
