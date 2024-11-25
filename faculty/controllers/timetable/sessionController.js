@@ -163,34 +163,76 @@ exports.getByCurrentUser = async function (req, res) {
 }
 
 
-  exports.getPlaningActuelByStudent = async function (req, res) {
-    try {
-      const {studentId} = req.params
-      const {mainplannig} = req.query ;
-      const student = await User.findById(studentId);
-      if (!student) {
-        return res.status(404).json({ message: "Student not found" });
-      }
-      console.log(student.classe._id)
-      const timetable = await Timetable.find({ class: student.classe._id, mainPlaning: mainplannig });
-     
-      console.log(timetable)
-  
-      const sessions = await Session.find({ timetable }).populate("subject subjectType instructor class room timetable")
-        .populate({
-          path: "subjectType",
-          populate: { path: "subject" },
-        })
-  
-      const filteredSessions = sessions.filter(session => session.timetable);
-  
-      res.json({filteredSessions })
-    } catch (error) {
-      console.log(error)
-      return res.status(400).json(error)
+exports.getPlaningActuelByStudent = async function (req, res) {
+  try {
+    const {studentId} = req.params
+    const {mainplannig} = req.query ;
+    const student = await User.findById(studentId);
+    if (!student) {
+      return res.status(404).json({ message: "Student not found" });
     }
-  }
+    console.log(student.classe._id)
+    const timetable = await Timetable.find({ class: student.classe._id, mainPlaning: mainplannig });
+   
+    console.log(timetable)
 
+    const sessions = await Session.find({ timetable }).populate("subject subjectType instructor class room")
+      .populate({
+        path: "subjectType",
+        populate: { path: "subject" },
+      }) .populate({
+        path: "timetable",
+        populate: { path: "config" },
+      })
+
+    const filteredSessions = sessions.filter(session => session.timetable);
+
+    res.json({filteredSessions })
+  } catch (error) {
+    console.log(error)
+    return res.status(400).json(error)
+  }
+}
+exports.getMainPlannigByResponsable = async function (req, res) {
+  try {
+    const { studentId } = req.params;
+    const { ScholarityConfig } = req.query;
+
+    // Find the student by ID
+    const student = await User.findById(studentId);
+    if (!student) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    const mainPlannig = await MainPlannig.findOne({ validate: true, ScholarityConfigId: ScholarityConfig });
+    if (!mainPlannig) {
+      return res.status(404).json({ message: "No validated MainPlannig found for the given ScholarityConfig" });
+    }
+
+    const timetable = await Timetable.findOne({ class: student.classe._id, mainPlaning: mainPlannig._id });
+    if (!timetable) {
+      return res.status(404).json({ message: "Timetable not found for the student's class" });
+    }
+
+    const sessions = await Session.find({ timetable: timetable._id })
+      .populate("subject subjectType instructor class room")
+      .populate({
+        path: "subjectType",
+        populate: { path: "subject" },
+      })
+      .populate({
+        path: "timetable",
+        populate: { path: "config" },
+      });
+
+    const filteredSessions = sessions.filter(session => session.timetable);
+
+    res.json({ filteredSessions });
+  } catch (error) {
+    console.error("Error in getMainPlannigByResponsable:", error);
+    return res.status(400).json({ message: "An error occurred", error });
+  }
+};
 exports.createOrUpdate = async function (req, res) {
   const {timetable} = req.body;
 
