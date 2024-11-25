@@ -95,7 +95,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
     // Retrieve the classes based on the provided ScholarityConfigId
     let classList = await Classe.find({
       scholarityConfigId: ScholarityConfigId,
-      Time: timetableConfig.isNightClasses ? "Jour" : "Soir",
+      Time: timetableConfig.isNightClasses ? "Soir" : "Jour",
     });
     console.log(classList)
 
