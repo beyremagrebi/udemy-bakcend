@@ -498,7 +498,7 @@ const refreshAccessToken = (req, res) => {
         });
         existingUser._doc.facilityInfo = facilityInfo;
         const enterpriseInfo = await Enterprise.findById(
-          existingUser.enterprise || facilityInfo.enterpriseId,
+          existingUser.enterprise || facilityInfo?.enterpriseId,
           { name: true, logoUrl: true, type: true, invoicesConfigId: true }
         );
         //find the user.ownedFacilities and add it to the user object
