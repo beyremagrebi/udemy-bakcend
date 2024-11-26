@@ -77,9 +77,12 @@ exports.createNotificationWithClasse = async (req, res) => {
 
 exports.getAllNotification = async (req, res) => {
   const userId = req.user._id
+  console.log(userId);
   try {
     const notif = await Notification.find({ userId })
-    res.status(200).json(notif.reverse())
+    console.log(notif);
+    if (!notif) return res.status(404).json({ message: "No notification found" })
+    return res.status(200).json(notif.reverse())
   } catch (error) {
     res.status(500).json({ message: error.message })
   }
@@ -206,12 +209,11 @@ exports.pushNotificationToOneUser = async (req, res) => {
 exports.sendNotif = async (title,body,channelId,fcmToken) => {
   try {
     const admin = await getAdmin();
-    
 
     if (!fcmToken || typeof fcmToken !== 'string' || fcmToken.trim().length === 0) {
-      return res.status(200).send({
-        message: "The user appears to be offline and cannot receive notifications at this time."
-      });
+      // return res.status(200).send({
+      //   message: "The user appears to be offline and cannot receive notifications at this time."
+      // });
     }
     
 
@@ -235,23 +237,23 @@ exports.sendNotif = async (title,body,channelId,fcmToken) => {
 
     try {
       const response = await admin.messaging().send(message);
-       res.status(200).send({
-        message: `Notification sent successfully with message ID: ${response}`
-      });
+      //  res.status(200).send({
+      //   message: `Notification sent successfully with message ID: ${response}`
+      // });
     } catch (error) {
       console.error('Error sending message:', error);
-      return res.status(500).send({
-        message: "Failed to send notification",
-        error: error.message,
-      });
+      // return res.status(500).send({
+      //   message: "Failed to send notification",
+      //   error: error.message,
+      // });
     }
 
   } catch (e) {
     console.error('Error in pushNotificationToOneUser:', e);
-    return res.status(500).send({
-      message: "An unexpected error occurred",
-      error: e.message,
-    });
+    // return res.status(500).send({
+    //   message: "An unexpected error occurred",
+    //   error: e.message,
+    // });
   }
 };
 

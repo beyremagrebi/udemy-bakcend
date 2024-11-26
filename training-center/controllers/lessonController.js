@@ -5,6 +5,7 @@ const Classe = require("../models/Classe.js")
 const { deleteFile } = require("../../utils/fileUtils.js")
 const FileManager = require("../../utils/fileManager")
 const SharedSubject = require("../models/SharedSubject.js")
+const Notification = require("../../global/models/Notification.js")
 
 const notifController = require("../../global/controllers/notifController")
 
@@ -161,6 +162,7 @@ exports.getAllLessonsPagination = async (req, res) => {
  */
 exports.createLesson = async (req, res) => {
   const lesson = req.body
+  console.log(req.body);
   const { subjectId, instructorId, classeId, sharedSubjectId } = req.body
 
   try {
@@ -216,8 +218,19 @@ exports.createLesson = async (req, res) => {
     const savedLesson = await newLesson.save()
     const students =  classe.students;
     for (const student of students) {
-      console.log(student.fcmToken);
+      if(student.fcmToken){
+        const newNotif = new Notification({
+          userId: student._id,
+          fromUser: instructorId,
+          title: lesson.title,
+          body: lesson.description,
+          screen: "Lesson",
+          image: "",
+          type: 'Lesson',
+        })
+        const savedNotif = await newNotif.save()
       notifController.sendNotif("new lesson was created",lesson.title,process.env.STUDIFFY_CHANNEL_ID,student.fcmToken);
+      }
     }
     res.status(201).json({ message: "Lesson added successfully", savedLesson })
   } catch (error) {
