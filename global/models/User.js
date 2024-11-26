@@ -1,5 +1,5 @@
-const mongoose = require("mongoose");
-const Schema = mongoose.Schema;
+const mongoose = require("mongoose")
+const Schema = mongoose.Schema
 
 const userSchema = new Schema(
   {
@@ -45,7 +45,7 @@ const userSchema = new Schema(
         "instructor", // 1..N
         "student", // 1..N
         "responsable", // 1..N (responsable for a group of student) (b2b or b2c)
-        "utilisateur", // 
+        "utilisateur", //
       ],
       required: true,
     },
@@ -100,7 +100,7 @@ const userSchema = new Schema(
     classe: { type: mongoose.Types.ObjectId, ref: "ClasseFaculty" }, // in case the user role is a student he need to belong to a class
     subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectType" }],
     parcour: { type: mongoose.Types.ObjectId, ref: "Parcours" },
-    planning: {type:mongoose.Types.ObjectId, ref:"InstructorPlanning"},
+    planning: { type: mongoose.Types.ObjectId, ref: "InstructorPlanning" },
 
     //-----------------------------------------------------------------------commercial-special-fields
     addedEnterprises: [{ type: mongoose.Types.ObjectId, ref: "Enterprise" }], // list of enterprises added by this `commercial`
@@ -117,13 +117,12 @@ const userSchema = new Schema(
     avaibility: [{ type: mongoose.Types.ObjectId, ref: "SessionFaculty" }],
     sessionId: { type: String },
     // which pages or buttons he can the user accesss in. role = "utilisateur"
-    rule:{type:mongoose.Types.ObjectId, ref:"Rule"},
+    rule: { type: mongoose.Types.ObjectId, ref: "Rule" },
     barcode: { type: String }, // Field for storing Base64 encoded barcode
     uniqueNumber: { type: Number, unique: true },
-    
   },
   { timestamps: true }
-);
+)
 
 /* userSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
   try {
@@ -150,4 +149,4 @@ const userSchema = new Schema(
   }
 }) */
 
-module.exports = mongoose.model("User", userSchema, "users", { strict: false });
+module.exports = mongoose.model("User", userSchema, "users", { strict: false })

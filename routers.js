@@ -14,14 +14,18 @@ exports.routers = {
   facility: require("./global/routes/facilityRoutes").getRouter(),
   licence: require("./global/routes/licenceRoutes").getRouter(),
   meet: require("./global/routes/meetRoutes.js").getRouter(),
-  scholarityConfig: require("./global/routes/scholarity/scholarityConfigRoutes.js").getRouter(),
-  demandeDocument: require("./global/routes/demandeDocumentRoutes.js").getRouter(),
+  scholarityConfig:
+    require("./global/routes/scholarity/scholarityConfigRoutes.js").getRouter(),
+  demandeDocument:
+    require("./global/routes/demandeDocumentRoutes.js").getRouter(),
   demandeEvent: require("./global/routes/demandeEventRoutes.js").getRouter(),
   KpiCompany: require("./global/routes/KpiCompanyRoutes.js").getRouter(),
   financier: require("./global/routes/financierRoutes.js").getRouter(),
   kpi: require("./global/routes/kpiRoutes.js").getRouter(),
-  tache: require("./global/routes/CommercialCompany/tacheRoutes.js").getRouter(),
-  gestionProjet: require("./global/routes/CommercialCompany/gestionProjetRoutes.js").getRouter(),
+  tache:
+    require("./global/routes/CommercialCompany/tacheRoutes.js").getRouter(),
+  gestionProjet:
+    require("./global/routes/CommercialCompany/gestionProjetRoutes.js").getRouter(),
   settings: require("./global/routes/settingsRoutes").getRouter(),
   rules: require("./global/routes/rulesRoutes.js").getRouter(),
   files: require("./global/routes/filesRoutes.js").getRouter(),
@@ -31,7 +35,8 @@ exports.routers = {
   expenses: require("./global/routes/expensesRoutes.js").getRouter(),
   chargeType: require("./global/routes/chargeTypeRoutes.js").getRouter(),
   salary: require("./global/routes/salaryRoutes.js").getRouter(),
-  instructorPlanning: require("./global/routes/instructorPlanningRoutes").getRouter(),
+  instructorPlanning:
+    require("./global/routes/instructorPlanningRoutes").getRouter(),
 
   ///---------------- FACULTY ROUTERS ----------------///
   faculty: {
@@ -52,36 +57,52 @@ exports.routers = {
     bloc: require("./faculty/routes/blocRoutes.js").getRouter(),
     salle: require("./faculty/routes/salleRoutes.js").getRouter(),
     attendance: require("./faculty/routes/attendanceRoutes.js").getRouter(),
-    projet: require("./faculty/routes/GestionDesProjet/ProjetFacultyRoutes.js").getRouter(),
-    tache: require("./faculty/routes/GestionDesProjet/TacheFacultyRoutes.js").getRouter(),
+    projet:
+      require("./faculty/routes/GestionDesProjet/ProjetFacultyRoutes.js").getRouter(),
+    tache:
+      require("./faculty/routes/GestionDesProjet/TacheFacultyRoutes.js").getRouter(),
     subjectType: require("./faculty/routes/subjectTypeRoutes").getRouter(),
     teaching: require("./faculty/routes/teachingRoutes").getRouter(),
-    timetable: require("./faculty/routes/timetable/timetableRoutes").getRouter(),
-    timetableConfig: require("./faculty/routes/timetable/timetableConfigRoutes").getRouter(),
+    timetable:
+      require("./faculty/routes/timetable/timetableRoutes").getRouter(),
+    timetableConfig:
+      require("./faculty/routes/timetable/timetableConfigRoutes").getRouter(),
     session: require("./faculty/routes/timetable/sessionRoutes").getRouter(),
     lesson: require("./faculty/routes/lessonRoutes.js").getRouter(),
     assignment: require("./faculty/routes/assignmentRoutes.js").getRouter(),
     examType: require("./faculty/routes/examTypeRoutes.js").getRouter(),
     formule: require("./faculty/routes/formuleRoutes.js").getRouter(),
     moyenne: require("./faculty/routes/moyenneRoutes.js").getRouter(),
-    releverDeNote: require("./faculty/routes/releverDeNoteRoutes.js").getRouter(),
-    parametreDadmission: require("./faculty/routes/parametreDadmissionRoutes.js").getRouter(),
-    sharedSubject: require("./faculty/routes/sharedSubjectRoutes.js").getRouter(),
-    Pointage: require("./faculty/routes/timetable/pointageRoutes.js").getRouter()
+    releverDeNote:
+      require("./faculty/routes/releverDeNoteRoutes.js").getRouter(),
+    parametreDadmission:
+      require("./faculty/routes/parametreDadmissionRoutes.js").getRouter(),
+    sharedSubject:
+      require("./faculty/routes/sharedSubjectRoutes.js").getRouter(),
+    Pointage:
+      require("./faculty/routes/timetable/pointageRoutes.js").getRouter(),
   },
 
   ///---------------- TRAINING-CENTER ROUTES ----------------///
   trainingCenter: {
-    projet: require("./training-center/routes/GestionDesProjet/ProjeCentreFormationRoutes.js").getRouter(),
-    tache: require("./training-center/routes/GestionDesProjet/TacheCentreFormationRoutes.js").getRouter(),
+    projet:
+      require("./training-center/routes/GestionDesProjet/ProjeCentreFormationRoutes.js").getRouter(),
+    tache:
+      require("./training-center/routes/GestionDesProjet/TacheCentreFormationRoutes.js").getRouter(),
     subject: require("./training-center/routes/subjectRoutes.js").getRouter(),
     classe: require("./training-center/routes/classeRoutes.js").getRouter(),
     lesson: require("./training-center/routes/lessonRoutes.js").getRouter(),
-    attendance: require("./training-center/routes/attendanceRoutes.js").getRouter(),
+    attendance:
+      require("./training-center/routes/attendanceRoutes.js").getRouter(),
     quiz: require("./training-center/routes/quizRoutes.js").getRouter(),
     result: require("./training-center/routes/resultRoutes.js").getRouter(),
-    timetable: require("./training-center/routes/timetable/timetableRoutes.js").getRouter(),
-    session: require("./training-center/routes/timetable/sessionRoutes.js").getRouter(),
-    sharedSubject: require("./training-center/routes/sharedSubject.js").getRouter(),
+    timetable:
+      require("./training-center/routes/timetable/timetableRoutes.js").getRouter(),
+    session:
+      require("./training-center/routes/timetable/sessionRoutes.js").getRouter(),
+    sharedSubject:
+      require("./training-center/routes/sharedSubject.js").getRouter(),
+    payementSharedSubject:
+      require("./training-center/routes/payementSharedSubjectRoutes.js").getRouter(),
   },
 }
