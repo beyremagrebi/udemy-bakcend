@@ -2,6 +2,13 @@ const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
 const attendanceSchema = new Schema({
+  mainPlaning:
+   { type: Schema.Types.ObjectId, 
+    ref: "MainPlannig",
+    required:true
+   },
+
+  
   session: {
     type: Schema.Types.ObjectId,
     ref: 'SessionFaculty', 

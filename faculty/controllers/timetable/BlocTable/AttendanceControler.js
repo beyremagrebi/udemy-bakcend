@@ -83,7 +83,7 @@ exports.updateValidate = async (req, res) => {
 
 exports.getAllAttendancebyBloc = async (req, res) => {
   try {
-      const { date, startTimeRange, endTimeRange } = req.query; // Get date and time range from query params
+      const { date, startTimeRange, endTimeRange,mainPlaning } = req.query; // Get date and time range from query params
       const { blocId } = req.params; // Get blocId from route parameters
 
       // Parse the input date and times
@@ -92,7 +92,7 @@ exports.getAllAttendancebyBloc = async (req, res) => {
       const endTimeFilter = moment(endTimeRange, 'HH:mm');
 
       // Find attendance records and populate related fields
-      const attendances = await Attendance.find({ bloc: blocId ,
+      const attendances = await Attendance.find({ mainPlaning:mainPlaning, bloc: blocId ,
              
        })
           .populate({
