@@ -372,9 +372,9 @@ class Facture extends Invoice {
     
     // Adjust column count based on conditions
     if (hasInscriptionType && type !== "insc") columnCount++;
+    if (hasInscriptionType && type === "insc") columnCount ++;
     if (type !== "insc") columnCount += 2; // Prix unitaire HT, TVA
     if (showReducCol) columnCount++; // Réduction
-  
     // Calculate dynamic width per column
     let columnWidth = totalWidth / columnCount;
   
@@ -433,7 +433,7 @@ class Facture extends Invoice {
     // Adjust the last column width to ensure the total width is used and deduct 25px
     const lastColumn = headers[headers.length - 1];
     lastColumn.width = lastColumnWidth;
-  
+
     return headers;
   }
   

@@ -429,7 +429,7 @@ const refreshAccessToken = (req, res) => {
           password: false,
           barcode: false,
           __v: false,
-        }).populate("rule");
+        }).populate("rule responsableFor");
         if (!existingUser) {
           // id does not exist in the database
           return res.status(401).json({
@@ -465,7 +465,7 @@ const refreshAccessToken = (req, res) => {
 
               if (existingUser.role === "responsable") {
                 existingUser._doc.purchases = response.overduePurchases;
-                const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std)));
+                const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std._id)));
                 for (const student of students) {
                   student.etat = "desactive";
                   await student.save();
@@ -499,6 +499,7 @@ const refreshAccessToken = (req, res) => {
         existingUser._doc.facilityInfo = facilityInfo;
         const enterpriseInfo = await Enterprise.findById(
           existingUser?.enterprise || facilityInfo?.enterpriseId,
+
           { name: true, logoUrl: true, type: true, invoicesConfigId: true }
         );
         //find the user.ownedFacilities and add it to the user object
