@@ -498,7 +498,8 @@ const refreshAccessToken = (req, res) => {
         });
         existingUser._doc.facilityInfo = facilityInfo;
         const enterpriseInfo = await Enterprise.findById(
-          existingUser.enterprise || facilityInfo?.enterpriseId,
+          existingUser?.enterprise || facilityInfo?.enterpriseId,
+
           { name: true, logoUrl: true, type: true, invoicesConfigId: true }
         );
         //find the user.ownedFacilities and add it to the user object
@@ -526,7 +527,7 @@ const refreshAccessToken = (req, res) => {
           ownedFacilities,
         };
         const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
-          expiresIn: process.env.JWT_REFRESH_KEY_EXPIN || "1000m",
+          expiresIn: process.env.JWT_REFRESH_KEY_EXPIN || "10s",
         });
         res.status(200).json({
           refreshToken,

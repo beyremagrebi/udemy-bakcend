@@ -29,31 +29,40 @@ cron.schedule("0 0 * * *", async () => {
 });
 
 exports.createDemandeDoc = async (req, res) => {
-  let data = req.body;
+  try {
+    console.log("Request Body:", req.body);  // Check the body content
+    console.log("Request Files:", req.files); // Check the uploaded files
 
-  const userId = req.user._id;
-  data.userId = userId;
+    let data = req.body;
+    data.fichiers = [];  // Initialize the files array
 
-  if(!data.type){
-    return res.status(400).send({
-      message: "Type de demande not found",
-    });
-  } 
+    if (req.files) {
+      req.files.forEach(file => {
+        data.fichiers.push(file.filename);  // Assuming 'file.filename' holds the saved file name
+      });
+    }
 
-  if(!data.description){
-    return res.status(400).send({message: "Description de demande not found"});
+    const userId = req.user._id;
+    data.userId = userId;
+
+    // Validation checks
+    if (!data.type) {
+      return res.status(400).json({ message: "Type de demande not found" });
+    }
+    if (!data.description) {
+      return res.status(400).json({ message: "Description de demande not found" });
+    }
+
+    // Create and save the DemandeDocument instance
+    const demandeDoc = new DemandeDocument(data);
+    const savedDemandeDoc = await demandeDoc.save();
+
+    // Respond with the saved document
+    res.status(200).json(savedDemandeDoc);
+  } catch (err) {
+    console.error("Error creating demande document:", err);
+    res.status(500).json({ message: "Internal server error", error: err.message });
   }
-
-  let demandeDoc = new DemandeDocument(data);
-
-  demandeDoc
-    .save()
-    .then((demandeDoc) => {
-      res.status(200).send(demandeDoc);
-    })
-    .catch((err) => {
-      res.status(500).send(err);
-    });
 };
 
 exports.getDemandesDoc = async (req, res) => {
@@ -253,8 +262,20 @@ exports.updateDemandeDoc = async (req, res) => {
           message: "Id invalide"
         });
       }
-
+    
       const newData = req.body;
+
+      if (newData.fichiers === undefined) {
+        newData.fichiers = [];
+      }
+      if (typeof newData.fichiers === "string") {
+        newData.fichiers = newData.fichiers.split(",");
+      }
+      if (req.files && req.files.length > 0) {
+        for (let file of req.files) {
+          newData.fichiers.push(file.filename);
+        }
+      }
 
       const updateDemandeDoc = await DemandeDocument.findByIdAndUpdate(req.params.id, newData, { new: true });
       
