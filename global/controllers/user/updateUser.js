@@ -9,6 +9,7 @@ const jwt = require("jsonwebtoken")
 const fs = require('fs');
 const Parcours = require("../../../faculty/models/Parcours");
 const UserRefreshToken = require("../../models/UserRefreshToken");
+const Facility = require("../../models/Facility");
 
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 /**
@@ -143,6 +144,7 @@ exports.updateUser = async (req, res) => {
 
     // Extract parcour and cin from updates
     const { parcour, cin } = updates;
+    const facility = await Facility.findById(user.facility._id).populate("users");
 
     // Check if parcour and cin are provided
     if (user.role === "student" && (!user.facility || user.facility.type !== "centreDeFormation") && !parcour) {
@@ -189,6 +191,15 @@ exports.updateUser = async (req, res) => {
       // For example, resizing the images or performing any required processing
       await user.save();
     }
+
+    for (const userFinds of facility.users) {
+      if (updates["email"] !== user.email && userFinds.email.toLowerCase() === updates["email"].toLowerCase() && userFinds._id.toString() !== userId) {
+        return res.status(400).json({ message: `the new email ${updates["email"]} exist already in our database` });
+      }
+      if (updates["cin"] !== user.cin && userFinds.cin === updates["cin"] && userFinds._id.toString() !== userId) {
+        return res.status(400).json({ message: "This CIN is already in use" })
+      }
+    }
     let validationError = false;
     let errorMessage = '';
     // Update other fields based on the updates object
@@ -197,9 +208,6 @@ exports.updateUser = async (req, res) => {
       if (key !== "files" && key !== "imageUrl") {
         if (key === "email") {
           const cacheUpdates = [];
-          if (user.email !== updates["email"] && cacheHas(updates["email"].toLowerCase())) {
-            return res.status(400).json({ message: `the new email ${updates["email"]} exist already in our database` });
-          }
           cacheUpdates.push({ oldKey: user.email.toLowerCase(), newKey: updates["email"].toLowerCase() });
           cacheUpdate("REPLACE", cacheUpdates);
           if (!userValidatorDefinedValues(undefined, undefined, undefined, updates["email"])) {
