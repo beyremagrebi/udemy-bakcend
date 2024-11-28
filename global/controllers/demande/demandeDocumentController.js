@@ -30,23 +30,27 @@ cron.schedule("0 0 * * *", async () => {
 
 exports.createDemandeDoc = async (req, res) => {
   try {
-    let data = req.body;
+    console.log("Request Body:", req.body);  // Check the body content
+    console.log("Request Files:", req.files); // Check the uploaded files
 
+    let data = req.body;
+    data.fichiers = [];  // Initialize the files array
+
+    if (req.files) {
+      req.files.forEach(file => {
+        data.fichiers.push(file.filename);  // Assuming 'file.filename' holds the saved file name
+      });
+    }
 
     const userId = req.user._id;
     data.userId = userId;
 
-
+    // Validation checks
     if (!data.type) {
       return res.status(400).json({ message: "Type de demande not found" });
     }
     if (!data.description) {
       return res.status(400).json({ message: "Description de demande not found" });
-    }
-    if (req.files) {
-      for (let file of req.files) {
-        data.fichiers.push(file.filename);
-      }
     }
 
     // Create and save the DemandeDocument instance
@@ -258,8 +262,20 @@ exports.updateDemandeDoc = async (req, res) => {
           message: "Id invalide"
         });
       }
-
+    
       const newData = req.body;
+
+      if (newData.fichiers === undefined) {
+        newData.fichiers = [];
+      }
+      if (typeof newData.fichiers === "string") {
+        newData.fichiers = newData.fichiers.split(",");
+      }
+      if (req.files && req.files.length > 0) {
+        for (let file of req.files) {
+          newData.fichiers.push(file.filename);
+        }
+      }
 
       const updateDemandeDoc = await DemandeDocument.findByIdAndUpdate(req.params.id, newData, { new: true });
       
