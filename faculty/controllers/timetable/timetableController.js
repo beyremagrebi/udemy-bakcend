@@ -213,6 +213,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
         bloc: sessionFind.room.bloc,
         salle: sessionFind.room._id,
         status: [],
+        mainPlaning: savedMainPlaning._id,
       })
       await attendance.save()
     }

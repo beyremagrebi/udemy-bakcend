@@ -54,11 +54,11 @@ class TimetableConfigController extends BaseController {
       const today = new Date().getDay() - 1
 
       const { id } = req.params
-
-      const timetableConfig = await TimetableConfig.findOne({ ScholarityConfigId: id })
+     console.log(id)
+      const timetableConfig = await TimetableConfig.findOne({ MainPlanning: id })
 
       const timeslots = TimetableHelper.calculateDayTimeSlots(timetableConfig.workingDays[today], timetableConfig)
-
+      
       return res.json(timeslots)
     } catch (error) {
       console.log(error)
