@@ -66,13 +66,12 @@ const submitQuizResult = async (req, res) => {
 
     // Check if the student exceeded the allowed time
     const exceededTimeLimit = timeTaken > totalTimeInSeconds
-
     // Save the result
     const newResult = new Result({
       student: studentId,
       quiz: quizId,
       score,
-      percentage: studentSuccessRate,
+      percentage: isNaN(studentSuccessRate) ? 0 : studentSuccessRate,
       timeTaken: actualTimeTaken,
       subject: quiz.subject,
       result,
