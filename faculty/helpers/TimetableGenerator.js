@@ -210,7 +210,7 @@ class TimetableGenerator {
                 endTime: dayTimeSlot.end,
                 timetable: timetable._id,
                 isPerFortnight: sessionToAssign.isPerFortnight,
-                mainPlaning : savedMainPlaning._id ,
+                mainPlaning : this.savedMainPlaning._id ,
                 week: null,
                 color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
               }

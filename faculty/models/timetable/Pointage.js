@@ -3,6 +3,8 @@ const Schema = mongoose.Schema
 
 const pointageSchema = new Schema(
   {
+      //Verif UserID ROLE If its Permanent and Role Collaborateurs on va get Le suivi Pontage. 
+      //IF UserID = Instructor Vacataire On va garder le méme méthode .
     userId: {
       type: Schema.Types.ObjectId,
       ref: "User",

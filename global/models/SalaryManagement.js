@@ -4,12 +4,13 @@ const salaryManagementSchema = new mongoose.Schema({
   type: {
     type: String,
     enum: ["Permanent", "Vacataire"],
-  },
+  }, //Delete Type 
   name: {type: String, required: true},
   nameId: {
     type: mongoose.Types.ObjectId, 
     ref: 'User'
   },
+
   
   hireDate: { // from hire date to current date
     type: String,
@@ -18,31 +19,20 @@ const salaryManagementSchema = new mongoose.Schema({
   salaryBrute: {
     type: Number,
   },
-  // periodWork:{
-  //   type: String,
-  // },
+  
   seanceNumber:{
     type: Number,
   },
-  // fraisPeriod : {
-  //   type : Number ,
-  // },
+
   fraisTotal : {
     type : Number ,
   },
   fraisAbsence : {
     type: Number,
   },
-  // dateActivationPayment  : {
-  //   type: Number,
-  // },
-
   finalSalaries:
     {
-  
-
       months: [
-
          {
           _id:false,
           month:{type:String},
@@ -53,13 +43,10 @@ const salaryManagementSchema = new mongoose.Schema({
         },
       ]
     },
-
   status: {
     type: String,
     enum: ["Neutre", "En cours", "Refuser"],
-
     default: "Neutre"
-    
   },
 
   statusChanged: [
@@ -74,11 +61,7 @@ const salaryManagementSchema = new mongoose.Schema({
     amount: { type: Number }, 
     datePaid: { type: Date,default: Date.now },  
   }],
-
   facilityId: { type: mongoose.Types.ObjectId, ref: 'Facility' },
-
-  
-
 }, { timestamps: true }); 
 
 const SalaryManagement = mongoose.model("salaryManagement", salaryManagementSchema);
