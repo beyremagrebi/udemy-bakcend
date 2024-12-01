@@ -695,6 +695,73 @@ module.exports = {
       console.log(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
-  }
+  },
+  async GetPlanByUser(req, res) {
+    const { userId, scholarityConfigId } = req.params;
+
+    try {
+      let parcours = await Parcours.find({
+        scholarityConfigId,
+        users: userId, // Filters Parcours where the user is associated
+      })
+        .populate({
+          path: "speciality",
+          populate: [
+            {
+              path: "sousPeriodes",
+              populate: [{ path: "modules" }],
+            },
+          ],
+        })
+        .populate({
+          path: "tronc",
+          populate: [
+            {
+              path: "sousPeriodes",
+              populate: [{ path: "modules" }],
+            },
+          ],
+        })
+        .populate({
+          path: "modules",
+          populate: [{ path: "sousPeriode" }, { path: "subjects" }],
+        })
+        .populate({
+          path: "niveau",
+          populate: [
+            {
+              path: "filiere",
+              populate: [
+                { path: "departement", populate: [{ path: "domaine" }] },
+                { path: "formation" },
+              ],
+            },
+          ],
+        });
+
+      // Group other parcours by the dynamic part of their name
+      const parcoursByDynamicPart = {};
+      parcours.forEach((p) => {
+        const dynamicPart = p.name.substring(4); // Assuming "Tronc commun" has 4 characters
+        if (!parcoursByDynamicPart[dynamicPart]) {
+          parcoursByDynamicPart[dynamicPart] = [];
+        }
+        parcoursByDynamicPart[dynamicPart].push(p);
+      });
+
+      // Construct response object
+      const response = Object.entries(parcoursByDynamicPart).map(
+        ([dynamicPart, parcours]) => ({
+          name: dynamicPart,
+          parcours: parcours.map((p) => ({ ...p.toObject() })),
+        })
+      );
+
+      res.status(200).json(response);
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
 
 };
