@@ -700,7 +700,6 @@ module.exports = {
             res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
     },
-
     async getClassesByRolePagination(req, res) {
         const userId = req.user._id;
         const { scholarityConfigId } = req.params;
@@ -865,6 +864,35 @@ module.exports = {
                 currentPage: page,
             });
 
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ message: "Internal Server Error" });
+        }
+    },
+    async getClassByStudents(req, res) {
+        const { userId } = req.query; // The student's ID from the request
+        const { scholarityConfigId } = req.params; // Scholarity Config ID for filtering 
+        try {
+            // Define the base search criteria
+            const searchCriteria = { 
+                students: userId, 
+                scholarityConfigId 
+            };
+    
+            // Fetch all classes without pagination
+            const classes = await Classe.find(searchCriteria)
+                .populate({
+                    path: "parcour",
+                    populate: [
+                        { path: "niveau" },
+                        { path: "speciality", populate: [{ path: "departement" }] }
+                    ]
+                })
+                .populate('periode students instructors');
+    
+            // Respond with the data
+            res.status(200).json(classes);
+    
         } catch (error) {
             console.error(error);
             res.status(500).json({ message: "Internal Server Error" });

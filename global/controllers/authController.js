@@ -59,7 +59,7 @@ const checkUserForTheFacilities = async (req, res) => {
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res) => {
   const { email, password, sessionId, facilityId } = req.body;
-  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }, { barcode: false }).populate("rule")
+  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }, { barcode: false }).populate("rule responsableFor")
   const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
 
 
@@ -195,7 +195,7 @@ const login = async (req, res) => {
 
         if (existingUser.role === "responsable") {
           existingUser._doc.purchases = response.overduePurchases;
-          const students = await Promise.all(...existingUser.responsableFor.map(std => User.findById(std)));
+          const students = await Promise.all(...existingUser.responsableFor.map(std => User.findById(std?._id)));
           for (const student of students) {
             student.etat = "desactive";
             await student.save();
