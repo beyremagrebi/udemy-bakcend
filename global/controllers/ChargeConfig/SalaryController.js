@@ -277,7 +277,7 @@ exports.getUsers = async (req, res) => {
     const enseignants = await User.find({
       _id: { $in: userIds },
       role: "instructor",
-    }).select("firstName lastName");
+    }).select("firstName lastName instructorType");
 
     const ListeCollaborateurs = collaborateurs.map(
       (user) => {
@@ -291,13 +291,14 @@ exports.getUsers = async (req, res) => {
       (user) => {
         return {
           label: `${user.firstName} ${user.lastName}`,
-          value: user._id
+          value: user._id ,
+          type : `${user?.instructorType}`
         }
       }
     );
 
     const Liste = [...ListeCollaborateurs, ...ListEnseignant];
-
+      console.log("Liste",Liste)
     res.status(200).send({
       Listes: Liste,
       listCollaborateurs: ListeCollaborateurs,

@@ -46,7 +46,7 @@ exports.calculateDayTimeSlots = (workingDay, timetableConfig) => {
 
   let times = []
 
-  if (!workingDay.morning && !workingDay.afternoon) {
+  if (!workingDay.morning && !workingDay?.afternoon) {
     return times // If both morning and afternoon are undefined/null, return times
   }
 
