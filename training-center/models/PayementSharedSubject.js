@@ -10,6 +10,10 @@ const paymentSharedSubjectSchema = new mongoose.Schema({
   rib: { type: String },
   files: [{ type: String }],
   status: { type: String, default: "pending", enum: ["pending", "paid"] },
+  scholarityConfigId: {
+    type: mongoose.Types.ObjectId,
+    ref: "ScholarityConfig",
+  },
 })
 
 const PayementSharedSubject = mongoose.model(
