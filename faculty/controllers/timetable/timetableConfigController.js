@@ -51,8 +51,8 @@ class TimetableConfigController extends BaseController {
 
   timeRange = async (req, res) => {
     try {
-      const today = new Date().getDay() - 1
-
+      const today = new Date().getDay() 
+       console.log(today)
       const { id } = req.params
      console.log(id)
       const timetableConfig = await TimetableConfig.findOne({ MainPlanning: id })
