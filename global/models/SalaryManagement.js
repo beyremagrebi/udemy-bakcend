@@ -4,7 +4,7 @@ const salaryManagementSchema = new mongoose.Schema({
   type: {
     type: String,
     enum: ["Permanent", "Vacataire"],
-  }, //Delete Type 
+  }, 
   name: {type: String, required: true},
   nameId: {
     type: mongoose.Types.ObjectId, 
@@ -12,7 +12,7 @@ const salaryManagementSchema = new mongoose.Schema({
   },
 
   
-  hireDate: { // from hire date to current date
+  hireDate: { 
     type: String,
     required: true,
   },
@@ -67,5 +67,3 @@ const salaryManagementSchema = new mongoose.Schema({
 const SalaryManagement = mongoose.model("salaryManagement", salaryManagementSchema);
 
 module.exports = SalaryManagement;
-
-

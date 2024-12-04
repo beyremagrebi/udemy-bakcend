@@ -11,7 +11,7 @@ exports.createSalary = async (req, res) => {
   try {
 
     const data = req.body;
-
+   const Intructor = data.nameId;
     const validator = new SalaryConfigHelper(data, res);
 
     const validationError = validator.validate();
@@ -19,6 +19,7 @@ exports.createSalary = async (req, res) => {
       return validationError;
     }
     const salaryManagement = new SalaryManagement(data);
+    console.log("SalaryManagementSalaryManagementSalaryManagementSalaryManagementSalaryManagement",SalaryManagement.nameId)
     const newSalaryManagement = await salaryManagement.save();
     res.status(200).send(newSalaryManagement);
   } catch (error) {
