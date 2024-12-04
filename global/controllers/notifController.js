@@ -206,6 +206,15 @@ exports.pushNotificationToOneUser = async (req, res) => {
     });
   }
 };
+exports.deleteNotification = async (req, res) => {
+  const { id } = req.params;
+  try {
+    await Notification.findByIdAndDelete(id)
+    res.status(200).json({ message: "Notification deleted successfully" })
+  } catch (error) {
+    res.status(500).json({ message: "Internal Server Error" })
+  }
+}
 exports.sendNotif = async (title,body,channelId,fcmToken) => {
   try {
     const admin = await getAdmin();
