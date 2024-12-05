@@ -14,7 +14,7 @@ const schema = new Schema({
   subjectType: { type: Types.ObjectId, ref: "SubjectType" },
   instructor: { type: Types.ObjectId, ref: "User" },
   room: { type: Types.ObjectId, ref: "SalleFaculty" },
-  // TODO Remove
+  mainPlaning: { type: Types.ObjectId, ref: "MainPlannig" },
   class:{ type: Types.ObjectId, ref: "ClasseFaculty" },
 })
 
@@ -33,7 +33,7 @@ schema.post("insertMany", async function(docs, next) {
 
     // Populate sessions for each timetable ID
     for (const doc of docs) {
-      sessionsByTimetable[doc.timetable.toString()].push(doc._id)
+      sessionsByTimetable[doc.timetable.toString()].push(doc._id) 
     }
 
     // Use bulkWrite to update all timetables in one go
@@ -48,6 +48,7 @@ schema.post("insertMany", async function(docs, next) {
 
     next()
   } catch (error) {
+    console.log(error)
     next(error)
   }
 })

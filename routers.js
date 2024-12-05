@@ -73,14 +73,13 @@ exports.routers = {
     examType: require("./faculty/routes/examTypeRoutes.js").getRouter(),
     formule: require("./faculty/routes/formuleRoutes.js").getRouter(),
     moyenne: require("./faculty/routes/moyenneRoutes.js").getRouter(),
-    releverDeNote:
-      require("./faculty/routes/releverDeNoteRoutes.js").getRouter(),
-    parametreDadmission:
-      require("./faculty/routes/parametreDadmissionRoutes.js").getRouter(),
-    sharedSubject:
-      require("./faculty/routes/sharedSubjectRoutes.js").getRouter(),
-    Pointage:
-      require("./faculty/routes/timetable/pointageRoutes.js").getRouter(),
+    releverDeNote: require("./faculty/routes/releverDeNoteRoutes.js").getRouter(),
+    parametreDadmission: require("./faculty/routes/parametreDadmissionRoutes.js").getRouter(),
+    sharedSubject: require("./faculty/routes/sharedSubjectRoutes.js").getRouter(),
+    Pointage: require("./faculty/routes/timetable/pointageRoutes.js").getRouter(),
+    exams:require('./faculty/routes/exams_result/examRoutes.js').getRouter(),
+    responseExam:require('./faculty/routes/exams_result/responseExamsRoutes.js').getRouter(),
+    resultExams:require('./faculty/routes/exams_result/resultRoutes.js').getRouter(),
   },
 
   ///---------------- TRAINING-CENTER ROUTES ----------------///
@@ -104,5 +103,7 @@ exports.routers = {
       require("./training-center/routes/sharedSubject.js").getRouter(),
     payementSharedSubject:
       require("./training-center/routes/payementSharedSubjectRoutes.js").getRouter(),
+    exams:require('./training-center/routes/exams_result/examRoutes.js').getRouter(),
+    resultExams:require('./training-center/routes/exams_result/resultRoutes.js').getRouter()
   },
 }

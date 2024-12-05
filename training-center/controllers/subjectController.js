@@ -80,7 +80,7 @@ module.exports = {
       }
 
       // Check if the subject name already exists
-      const existingSubject = await Subject.findOne({ name,scholarityConfigId });
+      const existingSubject = await Subject.findOne({ name, scholarityConfigId });
       if (existingSubject) {
         return res.status(400).json({ message: `Le nom de la matière "${name}" existe déjà, merci de saisir un autre nom !` });
       }
@@ -132,17 +132,21 @@ module.exports = {
 
   async getAllSubjectsPagination(req, res) {
     const { scholarityConfigId } = req.params;
-    const { page, limit } = req.pagination; 
+    const { page, limit } = req.pagination;
+    const { name, instructorId } = req.query;
 
     try {
+      const filters = { scholarityConfigId };
+      if (name) filters.name = { $regex: name, $options: 'i' };
+      if (instructorId) filters.instructors = instructorId;
       // Retrieve paginated subjects
-      const subjects = await Subject.find({ scholarityConfigId })
+      const subjects = await Subject.find(filters)
         .populate('instructors')
         .skip((page - 1) * limit)
         .limit(limit);
 
       // Get total count for pagination info
-      const totalSubjects = await Subject.countDocuments({ scholarityConfigId });
+      const totalSubjects = await Subject.countDocuments(filters);
 
       res.status(200).json({
         data: subjects,
@@ -337,7 +341,7 @@ module.exports = {
       return res.status(500).json({ message: "Could not update blocked students: " + error.message });
     }
   },
- 
+
   /*  async addStudentToBlockedSubjects(req, res) {
      const { studentId } = req.params;
      const { subjectIds } = req.body;
@@ -369,7 +373,7 @@ module.exports = {
 
   async addBlockedStudentsToSubjectMobile(req, res) {
     const { classeId, studentId } = req.params;
-    const subjects  = req.body;
+    const subjects = req.body;
     console.log(subjects);
 
     try {
@@ -412,7 +416,7 @@ module.exports = {
         .populate('subjects_instructors.subject')
         .populate('subjects_instructors.instructor');
 
-        console.log(classe)
+      console.log(classe)
       if (!classe) {
         return res.status(404).json({ message: 'Classe non trouvée' });
       }
@@ -442,7 +446,7 @@ module.exports = {
           instructor: item.instructor
         }));
       }
-  
+
       // Fetch shared subjects where classId is NOT in sharedWithClasses
       const sharedSubjects = await SharedSubject.find({
         sharedWithClasses: { $ne: classId },
@@ -450,68 +454,68 @@ module.exports = {
       })
         .populate('originalSubject')
         .populate('instructor');
-  
+
       // Merge local subjects with shared subjects
       const allSubjects = [
         ...subjects,
         ...sharedSubjects.map(shared => ({
           type: 'public', // To differentiate public shared subjects
-        _id:shared._id,
-        originalSubject: shared.originalSubject, // Original subject details
-        name: shared.name, // Shared subject's name
-        instructor: shared.instructor, // Instructor of the shared subject
-        scholarityConfigId: shared.scholarityConfigId, // Scholarity config of the shared subject
-        sharedWithClasses: shared.sharedWithClasses // Classes that don't have access
+          _id: shared._id,
+          originalSubject: shared.originalSubject, // Original subject details
+          name: shared.name, // Shared subject's name
+          instructor: shared.instructor, // Instructor of the shared subject
+          scholarityConfigId: shared.scholarityConfigId, // Scholarity config of the shared subject
+          sharedWithClasses: shared.sharedWithClasses // Classes that don't have access
         }))
       ];
-  
+
       res.status(200).json(allSubjects);
     } catch (error) {
       res.status(500).json({ message: 'Internal server error', error: error.message });
     }
   },
 
-// The shareSubject function
-async shareSubject(req, res) {
-  const { subjectId } = req.params; // Subject to be shared
-  const { instructorId, scholarityConfigId,sharedWithClasses } = req.body; // Additional details
+  // The shareSubject function
+  async shareSubject(req, res) {
+    const { subjectId } = req.params; // Subject to be shared
+    const { instructorId, scholarityConfigId, sharedWithClasses } = req.body; // Additional details
 
-  try {
-    // Find the original subject
-    const originalSubject = await Subject.findById(subjectId);
-    if (!originalSubject) {
-      return res.status(404).json({ message: 'Subject not found' });
+    try {
+      // Find the original subject
+      const originalSubject = await Subject.findById(subjectId);
+      if (!originalSubject) {
+        return res.status(404).json({ message: 'Subject not found' });
+      }
+
+      // Create a new shared subject, referencing the original
+      const newSharedSubject = new SharedSubject({
+        originalSubject: originalSubject._id, // Reference to the original subject
+        name: originalSubject.name, // Copy the name
+        instructor: instructorId || originalSubject.instructor, // Assign an instructor if provided
+        scholarityConfigId: scholarityConfigId || originalSubject.scholarityConfigId, // Keep the same scholarity config if not provided
+        sharedWithClasses: sharedWithClasses
+      });
+
+      // Save the shared subject
+      await newSharedSubject.save();
+
+      // Update lessons with the new sharedSubjectId
+      await Lesson.updateMany(
+        { subjectId: subjectId }, // Find all lessons with the original subjectId
+        { $set: { sharedSubjectId: newSharedSubject._id } } // Update the sharedSubjectId
+      );
+
+      // Delete the original subject and its relations
+      await deleteSubjectAndRelations(subjectId);
+
+      res.status(200).json({ message: 'Subject shared and deleted successfully', sharedSubject: newSharedSubject });
+    } catch (error) {
+      console.error('Error sharing subject:', error); // Log the error for debugging
+      res.status(500).json({ message: 'Error sharing subject', error: error.message });
     }
-
-    // Create a new shared subject, referencing the original
-    const newSharedSubject = new SharedSubject({
-      originalSubject: originalSubject._id, // Reference to the original subject
-      name: originalSubject.name, // Copy the name
-      instructor: instructorId || originalSubject.instructor, // Assign an instructor if provided
-      scholarityConfigId: scholarityConfigId || originalSubject.scholarityConfigId, // Keep the same scholarity config if not provided
-      sharedWithClasses: sharedWithClasses
-    });
-
-    // Save the shared subject
-    await newSharedSubject.save();
-
-    // Update lessons with the new sharedSubjectId
-    await Lesson.updateMany(
-      { subjectId: subjectId }, // Find all lessons with the original subjectId
-      { $set: { sharedSubjectId: newSharedSubject._id } } // Update the sharedSubjectId
-    );
-
-    // Delete the original subject and its relations
-    await deleteSubjectAndRelations(subjectId);
-
-    res.status(200).json({ message: 'Subject shared and deleted successfully', sharedSubject: newSharedSubject });
-  } catch (error) {
-    console.error('Error sharing subject:', error); // Log the error for debugging
-    res.status(500).json({ message: 'Error sharing subject', error: error.message });
   }
-}
 
-,
+  ,
 
 
   async createSubjectsFromExcel(req, res) {
@@ -584,5 +588,5 @@ async shareSubject(req, res) {
       res.status(500).json({ message: 'Erreur interne du serveur' });
     }
 
-}
+  }
 };

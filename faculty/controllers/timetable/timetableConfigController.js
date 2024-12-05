@@ -23,7 +23,7 @@ class TimetableConfigController extends BaseController {
   }
 
   getByFacility = async (req, res) => {
-    const query = this.Model.find({ facilityId: req.params.facilityId })
+    const query = this.Model.find({ ScholarityConfigId: req.params.facilityId })
 
     if (this.options.populate !== "") query.populate(this.options.populate)
 
@@ -33,7 +33,7 @@ class TimetableConfigController extends BaseController {
   create = async (req, res) => {
     let body = req.body
 
-    if (!req.body?.facilityId) {
+    if (!req.body?.ScholarityConfigId) {
       return res.status(400).json(new ErrorResponse("Facility is required"))
     }
 
@@ -51,14 +51,14 @@ class TimetableConfigController extends BaseController {
 
   timeRange = async (req, res) => {
     try {
-      const today = new Date().getDay() - 1
-
+      const today = new Date().getDay() 
+       console.log(today)
       const { id } = req.params
-
-      const timetableConfig = await TimetableConfig.findOne({ facilityId: id })
+     console.log(id)
+      const timetableConfig = await TimetableConfig.findOne({ MainPlanning: id })
 
       const timeslots = TimetableHelper.calculateDayTimeSlots(timetableConfig.workingDays[today], timetableConfig)
-
+      
       return res.json(timeslots)
     } catch (error) {
       console.log(error)

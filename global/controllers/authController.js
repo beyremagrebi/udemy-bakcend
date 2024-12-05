@@ -59,7 +59,7 @@ const checkUserForTheFacilities = async (req, res) => {
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res) => {
   const { email, password, sessionId, facilityId } = req.body;
-  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }, { barcode: false }).populate("rule")
+  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }, { barcode: false }).populate("rule responsableFor")
   const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
 
 
@@ -195,7 +195,7 @@ const login = async (req, res) => {
 
         if (existingUser.role === "responsable") {
           existingUser._doc.purchases = response.overduePurchases;
-          const students = await Promise.all(...existingUser.responsableFor.map(std => User.findById(std)));
+          const students = await Promise.all(...existingUser.responsableFor.map(std => User.findById(std?._id)));
           for (const student of students) {
             student.etat = "desactive";
             await student.save();
@@ -429,7 +429,7 @@ const refreshAccessToken = (req, res) => {
           password: false,
           barcode: false,
           __v: false,
-        }).populate("rule");
+        }).populate("rule responsableFor");
         if (!existingUser) {
           // id does not exist in the database
           return res.status(401).json({
@@ -465,7 +465,7 @@ const refreshAccessToken = (req, res) => {
 
               if (existingUser.role === "responsable") {
                 existingUser._doc.purchases = response.overduePurchases;
-                const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std)));
+                const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std._id)));
                 for (const student of students) {
                   student.etat = "desactive";
                   await student.save();
@@ -498,7 +498,8 @@ const refreshAccessToken = (req, res) => {
         });
         existingUser._doc.facilityInfo = facilityInfo;
         const enterpriseInfo = await Enterprise.findById(
-          existingUser.enterprise || facilityInfo.enterpriseId,
+          existingUser?.enterprise || facilityInfo?.enterpriseId,
+
           { name: true, logoUrl: true, type: true, invoicesConfigId: true }
         );
         //find the user.ownedFacilities and add it to the user object
@@ -526,7 +527,7 @@ const refreshAccessToken = (req, res) => {
           ownedFacilities,
         };
         const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
-          expiresIn: process.env.JWT_REFRESH_KEY_EXPIN || "1000m",
+          expiresIn: process.env.JWT_REFRESH_KEY_EXPIN || "10s",
         });
         res.status(200).json({
           refreshToken,

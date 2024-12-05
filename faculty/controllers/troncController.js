@@ -58,7 +58,7 @@ module.exports = {
             .status(400)
             .json({
               message: `Le nom  du tronc commun "${tronc.name}" existe déjà dans le département "${departement.name}", merci de saisir un autre nom !`,
-        });
+            });
 
         departementsToUpadate.push(departement);
 
@@ -118,12 +118,17 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
-  async  getAllTroncsPagination(req, res) {
+  async getAllTroncsPagination(req, res) {
     const { scholarityConfigId } = req.params;
+    const { name, departementId, sousPeriodeId } = req.query;
     const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
-  
+
     try {
-      const Troncs = await Tronc.find({ scholarityConfigId })
+      const filters = { scholarityConfigId };
+      if (name) filters.name = { $regex: name, $options: "i" };
+      if (departementId) filters.departement = departementId;
+      if (sousPeriodeId) filters.sousPeriodes = sousPeriodeId;
+      const Troncs = await Tronc.find(filters)
         .populate({
           path: 'parcours',
           populate: [{ path: 'niveau' }],
@@ -131,10 +136,10 @@ module.exports = {
         .populate('sousPeriodes departement')
         .skip((page - 1) * limit)
         .limit(limit);
-  
+
       // Get total count for pagination info
       const totalTroncs = await Tronc.countDocuments({ scholarityConfigId });
-  
+
       res.status(200).json({
         data: Troncs,
         totalPages: Math.ceil(totalTroncs / limit),
@@ -145,19 +150,19 @@ module.exports = {
       res.status(500).json({ message: 'Internal Server Error' });
     }
   },
-  async  getOneTronc(req, res) {
+  async getOneTronc(req, res) {
     const { TroncId } = req.params;
     try {
-        const tronc = await Tronc.findOne(TroncId);
-        if (!tronc) {
-            return res.status(404).json({ message: "Tronc not found" });
-        }
-        res.status(200).json(tronc);
+      const tronc = await Tronc.findOne(TroncId);
+      if (!tronc) {
+        return res.status(404).json({ message: "Tronc not found" });
+      }
+      res.status(200).json(tronc);
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: "Internal Server Error" });
+      console.error(error);
+      res.status(500).json({ message: "Internal Server Error" });
     }
-},
+  },
 
   async getTroncsByDepartement(req, res) {
     const { departementId } = req.params;
@@ -203,7 +208,7 @@ module.exports = {
         });
 
       // Updating tronc's name
-      
+
       const oldDepartement = await Departement.findById(tronc.departement);
       const isDepartementUpdated =
         req.body.departement && req.body.departement !== tronc.departement;
@@ -221,7 +226,7 @@ module.exports = {
         tronc.departement = newDepartement._id;
       }
 
-     
+
       // Updating tronc's sousPeriodes if provided
       if (req.body.sousPeriodes && req.body.sousPeriodes.length > 0) {
         // Handling the old and new sousPeriodes
@@ -265,11 +270,9 @@ module.exports = {
       );
       if (isDublicatedTroncNames) {
         return res.status(400).json({
-          message: `Le nom de la Tronc commun "${
-            req.body.name
-          }" existe dejà dans le departement "${
-            isDepartementUpdated ? newDepartement.name : oldDepartement.name
-          }", merci de saisir un autre nom !`,
+          message: `Le nom de la Tronc commun "${req.body.name
+            }" existe dejà dans le departement "${isDepartementUpdated ? newDepartement.name : oldDepartement.name
+            }", merci de saisir un autre nom !`,
         });
       }
       tronc.name = req.body.name;

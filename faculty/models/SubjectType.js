@@ -14,8 +14,8 @@ const schema = mongoose.Schema({
   salles: [{ type: mongoose.Types.ObjectId, ref: "SalleFaculty" }],
   subject: { type: mongoose.Types.ObjectId, ref: "SubjectFaculty", required: true },
   profs: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-  // countPresence :
   teaching: { type: mongoose.Types.ObjectId, ref: "Teaching" },
+  
 })
 
 const SubjectType = mongoose.model("SubjectType", schema, "subjectTypes", { strict: false })

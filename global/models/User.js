@@ -75,6 +75,7 @@ const userSchema = new Schema(
     codeResponsable: { type: String },
     responsable: { type: mongoose.Types.ObjectId, ref: "User" },
     responsableType: { type: String, enum: ["B2B", "B2C"] },
+    instructorType: { type: String, enum: ["Permanent", "Vacataire"] },
     coporationName: { type: String },
     coporationSerialNumber: { type: String },
     siteWeb: { type: String, maxlength: 100 },

@@ -495,4 +495,63 @@ module.exports = {
       })
     }
   },
+  async  getAttendancesByStudent(req, res) {
+    const { studentId } = req.params; // Assuming studentId is passed as a URL parameter
+    const { scholarityConfigId } = req.query; // Optional filtering by scholarityConfigId
+  
+    try {
+      // Build the query object
+      const query = {
+        "students.student": studentId,
+      };
+      if (scholarityConfigId) {
+        query.scholarityConfigId = scholarityConfigId;
+      }
+  
+      // Fetch attendances
+      const attendances = await Attendance.find(query)
+      .populate("instructor")
+      .populate("classeId")
+      .populate({
+        path: "subjectId",
+        populate: { path: "subject" },
+      })
+      .populate("students.student")
+      
+      // Send response
+      res.status(200).json(attendances);
+    } catch (error) {
+      res
+        .status(500)
+        .json({ message: "Internal Server Error", error: error.message });
+    }
+  },
+  async getAllSubjectEliminéByStudentId(req, res) {
+    try {
+      const { studentId } = req.params; // Assuming studentId is passed as a URL parameter
+  
+      // Find attendance records where the student is marked as eliminated
+      const eliminatedSubjects = await Attendance.find({
+        "students": { 
+          $elemMatch: { 
+            student: studentId, 
+            elimination: true 
+          } 
+        }
+      }).populate("instructor")
+      .populate({
+        path: "subjectId",
+        populate: { path: "subject" },
+      })
+      
+      return res.status(200).json(eliminatedSubjects);
+    } catch (error) {
+      return res.status(500).json({
+        message: "Error retrieving eliminated subjects",
+        error: error.message,
+      });
+    }
+  }
+  
+  
 }

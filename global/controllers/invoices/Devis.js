@@ -102,7 +102,7 @@ class Devis extends Invoice {
 
     const a4Width = 595.28; // A4 width in portrait mode
     const leftMarginTable = 25; // Adjust this value based on your layout needs
-    const rightMargin = 25; // Adjust this value for right margin
+    const rightMargin = 20; // Adjust this value for right margin
     const totalWidth = a4Width - leftMarginTable - rightMargin; // Calculate usable width
 
     // Base headers
@@ -122,12 +122,17 @@ class Devis extends Invoice {
       baseHeaders.push({ label: 'Réduction', property: 'discount', width: totalWidth * 0.14, renderer: (value) => `${value} %` });
     }
 
-    baseHeaders.push({ label: 'Total HT', property: 'totalHT', width: totalWidth * 0.14, renderer: (value) => `${Number(value).toFixed(2)} ${this.currency}` });
+    baseHeaders.push({ label: 'Total HT', property: 'totalHT',width : (!this.applayTVA && !showReducCol)
+      ? totalWidth * 0.34
+      : (this.applayTVA && showReducCol)
+      ? totalWidth * 0.14
+      : (this.applayTVA && !showReducCol)
+      ? totalWidth * 0.28
+      : totalWidth * 0.2, renderer: (value) => `${Number(value).toFixed(2)} ${this.currency}` });
 
     // Calculate total width of included headers
     const usedWidth = baseHeaders.reduce((sum, header) => sum + header.width, 0);
     const remainingWidth = totalWidth - usedWidth; // Remaining width to distribute
-
     // Adjust widths of included headers proportionally
     baseHeaders.forEach(header => {
       if (header.width) {
@@ -155,7 +160,7 @@ class Devis extends Invoice {
 
     // Render the table
     await this.doc.table(table, {
-      prepareHeader: () => this.doc.font("Helvetica").fontSize(8),
+      prepareHeader: () => this.doc.font("Helvetica").fontSize(10),
       prepareRow: (row, indexColumn, indexRow, rectRow) => {
         /*  this.doc.font("Helvetica").fontSize(8);
          // Apply alternating background colors

@@ -76,19 +76,23 @@ module.exports = {
     }
   },
 
-  async  getAllPeriodesPagination(req, res) {
+  async getAllPeriodesPagination(req, res) {
     const { scholarityConfigId } = req.params;
-    const { page , limit } = req.pagination; // Extract pagination parameters
-  
+    const { page, limit } = req.pagination; // Extract pagination parameters
+    const { name, startDate, endDate } = req.query;
     try {
+      const filters = { scholarityConfigId };
+      if (name) filters.name = { $regex: name, $options: "i" };
+      if (startDate) filters.startDate = { $gte: startDate };
+      if (endDate) filters.endDate = { $lte: endDate };
       // Query periodes with pagination
-      const periodes = await Periode.find({ scholarityConfigId })
+      const periodes = await Periode.find(filters)
         .skip((page - 1) * limit)
         .limit(limit);
-  
+
       // Get total count for pagination info
-      const totalPeriodes = await Periode.countDocuments({ scholarityConfigId });
-  
+      const totalPeriodes = await Periode.countDocuments(filters);
+
       res.status(200).json({
         data: periodes,
         totalPages: Math.ceil(totalPeriodes / limit),
@@ -181,7 +185,7 @@ module.exports = {
       config && await config.save(); // Save config changes
 
       const classes = await Classe.find({ periode: period._id });
-      for(const cls of classes) {
+      for (const cls of classes) {
         cls.periode = null;
         await cls.save();
       }

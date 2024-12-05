@@ -15,13 +15,15 @@ const {
   getAllClassesPagination,
   getClassesByRolePagination,
 
-  getStudentsByClasseId
+  getStudentsByClasseId,
+  getClassByStudents
   
 } = require("../controllers/classeController")
 
 rm.post("/create-classe", addClasse)
 rm.get("/get-all-classes/:scholarityConfigId", getAllClasses)
 rm.get("/get-classe/:id", getOneClasse)
+rm.get("/classes/:scholarityConfigId/by-student", getClassByStudents)
 rm.get("/classes/:id/students", getStudentsByClasse)
 rm.patch("/update-classe/:id", updateClasse)
 rm.patch("/update-student-in-classe/:id", updateStudentInClasse)
