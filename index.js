@@ -6,8 +6,8 @@ const morgan = require("morgan")
 const { routers } = require("./routers")
 const mongoose = require("mongoose")
 const app = express()
-const path = require('path');
-const fs = require('fs');
+const path = require("path")
+const fs = require("fs")
 
 // Start the cron jobs
 //cronJobs.scheduleCron()
@@ -20,14 +20,8 @@ app.use(morgan("dev"))
 //---------------------------------------------------------------------------------------------------- CORS
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*")
-  res.setHeader(
-    "Access-Control-Allow-Headers",
-    "*"
-  )
-  res.setHeader(
-    "Access-Control-Allow-Methods",
-    "GET, POST, PUT, PATCH, DELETE",
-  )
+  res.setHeader("Access-Control-Allow-Headers", "*")
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE")
   next()
 })
 
@@ -38,38 +32,40 @@ app.get("/video/:enterpriseId/:filename", (req, res) => {
     "storage",
     "lesson",
     req.params.filename
-  );
+  )
 
   // Check if the file exists
   if (!fs.existsSync(filePath)) {
-    return res.status(404).send("File not found");
+    return res.status(404).send("File not found")
   }
 
-  const stat = fs.statSync(filePath);
-  const fileSize = stat.size;
-  const range = req.headers.range;
+  const stat = fs.statSync(filePath)
+  const fileSize = stat.size
+  const range = req.headers.range
 
   // If range is not provided, send the whole file
   if (!range) {
-    res.status(400).send("Requires Range header");
-    return;
+    res.status(400).send("Requires Range header")
+    return
   }
 
   // Parse the range header
-  const matches = range.match(/bytes=(\d+)-(\d*)/);
+  const matches = range.match(/bytes=(\d+)-(\d*)/)
   if (!matches) {
-    return res.status(416).send("Invalid Range");
+    return res.status(416).send("Invalid Range")
   }
 
-  const start = parseInt(matches[1], 10);
-  const end = matches[2] ? parseInt(matches[2], 10) : Math.min(start + 10 ** 6, fileSize - 1);
+  const start = parseInt(matches[1], 10)
+  const end = matches[2]
+    ? parseInt(matches[2], 10)
+    : Math.min(start + 10 ** 6, fileSize - 1)
 
   // Check if the range is valid
   if (start >= fileSize || end >= fileSize) {
-    return res.status(416).send("Requested range not satisfiable");
+    return res.status(416).send("Requested range not satisfiable")
   }
 
-  const contentLength = end - start + 1;
+  const contentLength = end - start + 1
 
   // Set headers before sending the response
   const header = {
@@ -77,16 +73,16 @@ app.get("/video/:enterpriseId/:filename", (req, res) => {
     "Accept-Ranges": "bytes",
     "Content-Length": contentLength,
     "Content-Type": "video/mp4",
-  };
+  }
 
-  res.writeHead(206, header);
+  res.writeHead(206, header)
 
   // Create a stream for the file chunk
-  const fileStream = fs.createReadStream(filePath, { start, end });
+  const fileStream = fs.createReadStream(filePath, { start, end })
 
   // Pipe the file stream to the response
-  fileStream.pipe(res);
-});
+  fileStream.pipe(res)
+})
 
 //-------------------------------------------------------------------------------------------- STATIC FILES HANDLER
 app.use("/", express.static(process.env.UPLOADS_FOLDER))
@@ -183,27 +179,28 @@ app.use("/training-company", routers.trainingCenter.result)
 app.use("/training-company/timetables", routers.trainingCenter.timetable)
 app.use("/training-company/sessions", routers.trainingCenter.session)
 app.use("/training-company", routers.trainingCenter.sharedSubject)
+app.use("/training-company", routers.trainingCenter.payementSharedSubject)
 app.use("/training-company", routers.trainingCenter.exams)
 app.use("/training-company", routers.trainingCenter.resultExams)
 
 // -------- download Multer
 // Route to download file
-app.get('/download/:filename', (req, res) => {
-  const filename = req.params.filename;
-  const filepath = path.join(__dirname, 'uploads', filename);
+app.get("/download/:filename", (req, res) => {
+  const filename = req.params.filename
+  const filepath = path.join(__dirname, "uploads", filename)
 
   // Check if file exists
   if (fs.existsSync(filepath)) {
     res.download(filepath, filename, (err) => {
       if (err) {
-        console.log('File download failed:', err);
-        return res.status(500).send('error')
+        console.log("File download failed:", err)
+        return res.status(500).send("error")
       }
-    });
+    })
   } else {
-    res.status(404).send('File not found');
+    res.status(404).send("File not found")
   }
-});
+})
 
 const PORT = process.env.PORT
 
@@ -213,7 +210,7 @@ mongoose
     console.log("connection with database success...")
 
     app.listen(PORT, () =>
-      console.log(`the application is running at port ${PORT}`),
+      console.log(`the application is running at port ${PORT}`)
     )
   })
   .catch((error) => {
