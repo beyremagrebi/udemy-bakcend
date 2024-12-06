@@ -1,0 +1,80 @@
+const PointageConfig = require("../../models/timetable/Pointage");
+
+
+exports.createPointageConfig = async (req, res) => {
+    try {
+      const { maxPauseDuration, maxTotalPauseTime, maxWorkHours,         } = req.body;
+  
+      const newConfig = new PointageConfig({
+        maxPauseDuration,
+        ScholarityConfigId ,
+        maxTotalPauseTime,
+        maxWorkHours,
+      });
+  
+      await newConfig.save();
+      res.status(201).json({ success: true, data: newConfig, message: "Configuration created successfully." });
+    } catch (error) {
+      console.log(error)
+      res.status(500).json({ success: false, error: error.message });
+    }
+  };
+  exports.getAllPointageConfigs = async (req, res) => {
+    try {
+      const configs = await PointageConfig.find();
+      res.status(200).json({ success: true, data: configs });
+    } catch (error) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  };
+  
+
+  exports.getPointageConfigById = async (req, res) => {
+    try {
+      const { id } = req.params;
+  
+      const config = await PointageConfig.findById(id);
+      if (!config) {
+        return res.status(404).json({ success: false, message: "Configuration not found." });
+      }
+  
+      res.status(200).json({ success: true, data: config });
+    } catch (error) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  };
+  
+  exports.updatePointageConfig = async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+  
+      const updatedConfig = await PointageConfig.findByIdAndUpdate(id, updates, { new: true });
+      if (!updatedConfig) {
+        return res.status(404).json({ success: false, message: "Configuration not found." });
+      }
+  
+      res.status(200).json({ success: true, data: updatedConfig, message: "Configuration updated successfully." });
+    } catch (error) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  };
+
+  exports.deletePointageConfig = async (req, res) => {
+    try {
+      const { id } = req.params;
+  
+      const deletedConfig = await PointageConfig.findByIdAndDelete(id);
+      if (!deletedConfig) {
+        return res.status(404).json({ success: false, message: "Configuration not found." });
+      }
+  
+      res.status(200).json({ success: true, message: "Configuration deleted successfully." });
+    } catch (error) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  };
+  
+  
+  
+  
