@@ -96,6 +96,7 @@ exports.sendMessage = async (req, res) => {
     author: req.user._id, // todo req.user._id
     text: content,
     roomId: chatId,
+    readBy:[req.user._id],
     type: "text",
   };
   try {
@@ -215,3 +216,44 @@ exports.sendMessageToUsers = async(req,res) => {
       .json({ message: "Internal server error", error: error.message });
   }
 }
+
+
+exports.readMessage = async (req, res) => {
+  try {
+    const message = await Message.findById(req.params.messageId);
+
+
+    if (!message) {
+      return res.status(404).send("Message not found");
+    }
+
+    if (!message.readBy.includes(req.user._id)) {
+      message.readBy.push(req.user._id);
+      await message.save();
+    }
+    res.status(200).json(message);
+  } catch (err) {
+    res.status(500).send("Internal server error");
+  }
+};
+
+
+exports.getLatestMessageReadByUser = async (req, res) => {
+  try {
+    const latestMessage = await Message.findOne({
+      readBy: req.params.userId, 
+    })
+      .sort({ createdAt: -1 })
+
+
+
+    return res.status(200).json(latestMessage);
+    
+  } catch (error) {
+    console.error("Error fetching latest message read by user:", error);
+    return res.status(500).json({
+      message: "An error occurred while fetching the latest message.",
+      error: error.message,
+    });
+  }
+};

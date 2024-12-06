@@ -14,7 +14,7 @@ const notifSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['invitation', 'comment', 'react', 'chat', 'meet'],
+    enum: ['invitation', 'comment', 'react', 'chat', 'meet','Lesson','Assignment','Quiz','Exam','Event','Notification'],
     required: true
   }
 },

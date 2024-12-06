@@ -5,6 +5,10 @@ const Classe = require("../models/Classe.js")
 const { deleteFile } = require("../../utils/fileUtils.js")
 const FileManager = require("../../utils/fileManager")
 const SharedSubject = require("../models/SharedSubject.js")
+const Notification = require("../../global/models/Notification.js")
+
+const notifController = require("../../global/controllers/notifController")
+
 
 class CustomError extends Error {
   constructor(message, statusCode) {
@@ -158,6 +162,7 @@ exports.getAllLessonsPagination = async (req, res) => {
  */
 exports.createLesson = async (req, res) => {
   const lesson = req.body
+  console.log(req.body);
   const { subjectId, instructorId, classeId, sharedSubjectId } = req.body
 
   try {
@@ -200,10 +205,33 @@ exports.createLesson = async (req, res) => {
       const sharedSubject = await SharedSubject.findById(sharedSubjectId)
       if (!sharedSubject) throw new CustomError("Shared subject not found", 404)
     }
-
+    const classe = await Classe.findById(classeId).populate([
+      {
+        path: "students",
+        populate: [
+          { path: "classe" },
+          { path: "classes" }
+        ]
+      }
+    ]);
     // Save the new lesson
     const savedLesson = await newLesson.save()
-
+    const students =  classe.students;
+    for (const student of students) {
+      if(student.fcmToken){
+        const newNotif = new Notification({
+          userId: student._id,
+          fromUser: instructorId,
+          title: lesson.title,
+          body: lesson.description,
+          screen: "Lesson",
+          image: "",
+          type: 'Lesson',
+        })
+        const savedNotif = await newNotif.save()
+      notifController.sendNotif("new lesson was created",lesson.title,process.env.STUDIFFY_CHANNEL_ID,student.fcmToken);
+      }
+    }
     res.status(201).json({ message: "Lesson added successfully", savedLesson })
   } catch (error) {
     console.error(error)
