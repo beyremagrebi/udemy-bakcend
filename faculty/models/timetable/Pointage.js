@@ -38,11 +38,13 @@ const pointageSchema = new Schema(
     totalTime: {
       type: String,
     },
-    validation: {
+       
+    //  JourPresence : {type:String , enum : ["Present", "Absent"] , default : "",},
+     validation: {
       type: String,
       enum: ["Valide", "Non valide", ""],
       default: "",
-    },
+    }, 
   },
   { timestamps: true, collection: "PointageFaculty" }
 )

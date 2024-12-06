@@ -146,7 +146,7 @@ const pause = async (req, res) => {
     // Update the total time in the pointage record
     pointage.totalTime = moment.utc(totalTimeSansPause).format("HH:mm:ss");
     pointage.endTime = moment(new Date()).format("DD/MM/YYYY HH:mm:ss");
-
+     
     const savedPointage = await pointage.save();
     res.status(201).json({
       message: "Pointage updated successfully!",
@@ -225,7 +225,7 @@ const stop = async (req, res) => {
     res.status(201).json({
       message: "Pointage Updating successfully!",
       data: savedPointage,
-      compteurEnSecondes: compteurEnSecondes // Render the total time in seconds
+      compteurEnSecondes: compteurEnSecondes  
 
     })
   } catch (error) {
