@@ -45,7 +45,7 @@ exports.createMeetWithUsers = async (req, res) => {
       }
     }
 
-    const meet = new Meet({ name: uniqueNameCode, users });
+    const meet = new Meet({ name: uniqueNameCode, users, instructorId: req.user._id });
     await meet.save();
 
     const notificationsToCreate = users.map(user => ({
