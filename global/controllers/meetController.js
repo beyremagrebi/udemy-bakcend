@@ -130,9 +130,8 @@ exports.getUsersByUserRole = async (req, res) => {
       query.role = "student";
     }
     console.log(query)
-   
+
     const users = await User.find(query);
-    console.log("users",users)
     res.status(200).json(users);
   } catch (error) {
     console.log(error);
