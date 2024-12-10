@@ -235,13 +235,10 @@ exports.getMainPlannigByResponsable = async function (req, res) {
 };
 exports.createOrUpdate = async function (req, res) {
   const {timetable} = req.body;
-
   try {
-    console.log("timetable",timetable)
     let session;
     let savedSession;
     const planing = await Timetable.findById(timetable);
-    console.log("plannig",planing)
     if(!planing) return res.status(404).json({message:"Planing not found"});
 
     // Check if we're updating an existing session
@@ -276,6 +273,7 @@ exports.createOrUpdate = async function (req, res) {
         session: savedSession._id,
         bloc:ROOOM.bloc,
         salle: ROOOM._id,
+        mainPlaning: req.body.mainPlannig,
         status: [],
       });
       await attendance.save();
