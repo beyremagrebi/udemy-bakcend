@@ -25,12 +25,11 @@ const {
   removeResponsableFromUser,
   updateStudentResponsable,
   revokeUser,
-  updateStudentsResponsable,
 } = require("../controllers/user")
 
 const { upload } = require("../../middlewares/multer.js")
 const { uploadMemory } = require("../../middlewares/multer-memory.js")
-const { createUsersFromExcel } = require("../controllers/user/addUser.js")
+const { createUsersFromExcel, updateStudentsResponsable } = require("../controllers/user/addUser.js")
 const {
   checkInstructorAssociation,
   checkStudentAssociation,
@@ -201,7 +200,6 @@ rm.patch("/update-student-responsable", updateStudentsResponsable)
 rm.post("/swap-account", controller.swapAccount)
 rm.get("/users/by-id", controller.getById)
 
-rm.patch("/update-student-responsable", updateStudentsResponsable)
 rm.get("/getRoleByUser/id", getRoleByUser)
 
 module.exports = rm
