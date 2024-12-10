@@ -115,6 +115,7 @@ exports.sendMessage = async (req, res) => {
     //convert the createdat from this format 2023-06-27T21:39:57.043+00:00 to timestamp
     const timestamp = new Date(message.createdAt).getTime();
     res.status(200).json({
+      _id:message._id,
       author: {
         id: message.author._id,
         firstName: message.author.firstName,
@@ -122,7 +123,6 @@ exports.sendMessage = async (req, res) => {
         imageUrl: message.author.imageUrl,
       },
       text: message.text,
-      createdAt: timestamp, //timestamp,
       id: message._id,
       roomId: message.roomId._id,
       type: message.type,
