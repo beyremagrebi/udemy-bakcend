@@ -45,6 +45,9 @@ const pointageSchema = new Schema(
       enum: ["Valide", "Non valide", ""],
       default: "",
     }, 
+    ScholarityConfigId : {type: Schema.Types.ObjectId, ref:"ScholarityConfig"},
+
+
   },
   { timestamps: true, collection: "PointageFaculty" }
 )

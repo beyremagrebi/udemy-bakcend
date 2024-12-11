@@ -141,7 +141,7 @@ exports.getByCurrentUser = async function (req, res) {
   try {
     const user = req.user
     const {mainplannig} = req.query ;
-    const timetable = await Timetable.find({ class: user.classe, mainPlaning })
+    const timetable = await Timetable.find({ class: user.classe, MainPlannig:mainplannig })
      
     console.log(timetable)
 
@@ -154,7 +154,7 @@ exports.getByCurrentUser = async function (req, res) {
 
     // Filter sessions where timetable has validUntil date in the future
     const filteredSessions = sessions.filter(session => session.timetable);
-
+      console.log(filteredSessions,"filteredSessions")
     res.json({filteredSessions })
   } catch (error) {
     console.log(error)
@@ -173,7 +173,7 @@ exports.getPlaningActuelByStudent = async function (req, res) {
     }
     console.log(student.classe._id)
     const timetable = await Timetable.find({ class: student.classe._id, mainPlaning: mainplannig });
-   
+      
     console.log(timetable)
 
     const sessions = await Session.find({ timetable }).populate("subject subjectType instructor class room")
@@ -186,7 +186,7 @@ exports.getPlaningActuelByStudent = async function (req, res) {
       })
 
     const filteredSessions = sessions.filter(session => session.timetable);
-
+     console.log("filteredSessions",filteredSessions)
     res.json({filteredSessions })
   } catch (error) {
     console.log(error)

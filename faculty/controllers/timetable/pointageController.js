@@ -53,6 +53,7 @@ const updatePointageValidation = async (req, res) => {
 
 const play = async (req, res) => {
   try {
+     
     const pointage = new Pointage({
       userId: req.user._id,
       arrivalTime: moment(new Date()).format("DD/MM/YYYY HH:mm:ss"),
@@ -63,7 +64,9 @@ const play = async (req, res) => {
           endTime: null,
         },
       ],
+      ScholarityConfigId : req.user.facility 
     })
+    console.log(pointage)
     pointage.totalTime = "00:00:00"
 
     const savedPointage = await pointage.save()
@@ -238,7 +241,8 @@ const stop = async (req, res) => {
 
 const getAllPointages = async (req, res) => {
   try {
-    const pointages = await Pointage.find().populate(
+    const {id} = req.params ;
+    const pointages = await Pointage.find({ScholarityConfigId:id}).populate(
       "userId",
       "firstName lastName"
     )
