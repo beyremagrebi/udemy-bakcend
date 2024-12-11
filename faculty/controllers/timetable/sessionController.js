@@ -83,10 +83,13 @@ exports.getByInstructor = async function (req, res) {
         path: "subjectType",
         populate: { path: "subject" },
       })
+      console.log("sessions",sessions)
     // Filter sessions where timetable has validUntil date in the future
-    const filteredSessions = sessions.filter(session => session.timetable.DateFin >= new Date() && session.timetable.mainPlaning.toString() === mainPlaning)
+    const filteredSessions = sessions?.filter(session => session?.timetable?.DateFin >= new Date() && session?.timetable?.mainPlaning?.toString() === mainPlaning)
+    
+     console.log("filteredSessions",filteredSessions)
 
-    if (filteredSessions.length > 0) {
+    if (filteredSessions?.length > 0) {
       res.json(filteredSessions)
     } else {
       res.status(400).json({ message: "No valid sessions found for this instructor" })
