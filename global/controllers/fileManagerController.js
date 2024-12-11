@@ -94,7 +94,7 @@ exports.deleteChunksOrFile = async (req, res) => {
 
     if (folder) uploadDirectory = path.join(uploadDirectory, folder)
 
-    if (!filename) return res.status(400).json({ message: "Filename is required" })
+    //if (!filename) return res.status(400).json({ message: "Filename is required" })
 
     deleteFileAndChunks(uploadDirectory, filename)
 
