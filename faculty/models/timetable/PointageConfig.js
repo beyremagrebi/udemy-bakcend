@@ -14,9 +14,14 @@ const pointageConfigSchema = new Schema(
     maxWorkHours: { // Total work hours allowed in a day
       type: String,
       required: true,
+    }, 
+    validate :  {
+      type: String,
+      enum: ['Valide', 'Non valide'], 
+      default: 'Non valide' 
     },
     ScholarityConfigId : {type: Schema.Types.ObjectId, ref:"ScholarityConfig"},
-
+    PointageID : [{type:Schema.Types.ObjectId , ref : "PointageFaculty"}],
   },
   { timestamps: true, collection: "PointageConfigFaculty" }
 );
