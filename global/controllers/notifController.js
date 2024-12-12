@@ -77,11 +77,29 @@ exports.createNotificationWithClasse = async (req, res) => {
 
 exports.getAllNotification = async (req, res) => {
   const userId = req.user._id
-  console.log(userId);
+
   try {
-    const notif = await Notification.find({ userId })
+    const notif = await Notification.find({
+      userId: userId,
+      type: { $ne: 'chat' }
+    })
     console.log(notif);
     if (!notif) return res.status(404).json({ message: "No notification found" })
+    return res.status(200).json(notif.reverse())
+  } catch (error) {
+    res.status(500).json({ message: error.message })
+  }
+}
+
+exports.getAllChatNotification = async (req, res) => {
+  const userId = req.user._id
+  try {
+    const notif = await Notification.find({
+      userId: userId,
+      type: 'chat'
+    });
+
+    console.log(notif)
     return res.status(200).json(notif.reverse())
   } catch (error) {
     res.status(500).json({ message: error.message })
@@ -245,7 +263,7 @@ exports.sendNotif = async (title,body,channelId,fcmToken) => {
     
 
     try {
-      const response = await admin.messaging().send(message);
+     await admin.messaging().send(message);
       //  res.status(200).send({
       //   message: `Notification sent successfully with message ID: ${response}`
       // });

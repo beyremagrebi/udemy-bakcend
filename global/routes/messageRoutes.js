@@ -21,6 +21,6 @@ rm.post("/send-message-to-classe", sendMessagesToClasse)
 rm.post("/send-message-to-users", sendMessageToUsers)
 
 rm.patch("/read-message/:messageId", readMessage)
-rm.get("/get-last-message-readed/:userId", getLatestMessageReadByUser)
+rm.get("/get-last-message-readed/:userId/:roomId", getLatestMessageReadByUser)
 
 module.exports = rm

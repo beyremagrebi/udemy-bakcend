@@ -1,7 +1,8 @@
 const Message = require("../models/Message");
 const User = require("../models/User");
 const Chat = require("../models/Chat");
-
+const notifController = require("../../global/controllers/notifController");
+const Notification = require("../../global/models/Notification.js")
 //-------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-messages/:chatId
 /**
  * Retrieves all messages from a specific chat
@@ -87,33 +88,62 @@ exports.getAllMessages = async (req, res) => {
  */
 exports.sendMessage = async (req, res) => {
   const { content, chatId } = req.body;
-  // Check if content and chatId are valid.
   if (!content || !chatId) {
     return res.status(400).json({ message: "Content and chatId are required" });
   }
-  // Create a new message object.
   var newMessage = {
-    author: req.user._id, // todo req.user._id
+    author: req.user._id,
     text: content,
     roomId: chatId,
     readBy:[req.user._id],
     type: "text",
   };
   try {
-    // Create the message in the database.
-    var message = await Message.create(newMessage);
 
-    // Populate the message's sender and change _id to id
+    var message = await Message.create(newMessage);
     message = await message.populate("author", "firstName lastName imageUrl");
-    // Populate the message's chat and keep
     message = await message.populate("roomId");
-    // Populate the users field of the chat.
     message = await message.populate("roomId.users");
-    // Update the latest message field of the chat.
+
     await Chat.findByIdAndUpdate(req.body.chatId, { latestMessage: message });
-    // Send the message as a response and change the _id field to id.
-    //convert the createdat from this format 2023-06-27T21:39:57.043+00:00 to timestamp
-    const timestamp = new Date(message.createdAt).getTime();
+    const users = message.roomId.users.filter(
+      user => user._id.toString() !== req.user._id.toString()
+    );
+
+    var screen = 'private'
+
+    if(message.roomId.isGroupChat){
+      screen = 'group'
+    }
+    
+    if (Array.isArray(users) && users.length > 0) {
+      users.forEach(user => {
+        const token = user.fcmToken;
+        if (token) {
+          const newNotif = new Notification({
+            userId: user._id,         
+            fromUser: req.user._id,  
+            title: message.text,     
+            body: message.description, 
+            screen:screen,        
+            image: req.user.imageUrl,              
+            type: 'chat',          
+          });
+          newNotif.save().catch(err => console.error("Error saving notification:", err));
+  
+          notifController.sendNotif(
+            "New message received",  
+            message.text,            
+            process.env.CHAT_CHANNEL_ID,
+            token                   
+          );
+        } else {
+          console.warn(`No FCM token found for user with ID: ${user._id}`);
+        }
+      });
+    } else {
+      console.error("No users found to send notifications to.");
+    }
     res.status(200).json({
       _id:message._id,
       author: {
@@ -130,6 +160,7 @@ exports.sendMessage = async (req, res) => {
     });
   } catch (error) {
     // Handle any errors that occur during message creation.
+    console.log("erro + ",error)
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
@@ -240,11 +271,14 @@ exports.readMessage = async (req, res) => {
 
 exports.getLatestMessageReadByUser = async (req, res) => {
   try {
+    const { userId, roomId } = req.params;
+
+
     const latestMessage = await Message.findOne({
-      readBy: req.params.userId, 
+      roomId: roomId,        
+      readBy: userId,    
     })
       .sort({ createdAt: -1 })
-
 
 
     return res.status(200).json(latestMessage);
@@ -257,3 +291,4 @@ exports.getLatestMessageReadByUser = async (req, res) => {
     });
   }
 };
+
