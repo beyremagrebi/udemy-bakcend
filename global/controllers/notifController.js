@@ -233,21 +233,20 @@ exports.deleteNotification = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" })
   }
 }
-exports.sendNotif = async (title,body,channelId,fcmToken) => {
+exports.sendNotif = async (title,body,channelId,fcmToken,imageUrl) => {
   try {
     const admin = await getAdmin();
 
     if (!fcmToken || typeof fcmToken !== 'string' || fcmToken.trim().length === 0) {
-      // return res.status(200).send({
-      //   message: "The user appears to be offline and cannot receive notifications at this time."
-      // });
+      return;
     }
     
 
     const message = {
       android:{
         notification: {
-         channelId:channelId
+         channelId:channelId,
+         imageUrl:imageUrl
         },
         
       },
