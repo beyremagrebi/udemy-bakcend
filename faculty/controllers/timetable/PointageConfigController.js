@@ -81,14 +81,18 @@ exports.createPointageConfig = async (req, res) => {
             ScholarityConfigId: currentConfig.ScholarityConfigId, 
             _id: { $ne: id }, 
           },
+
           { validate: "Non valide" }
+
         );
       }
   
     
       const updatedConfig = await PointageConfig.findByIdAndUpdate(
         id, 
+
         { validate : validation }, 
+
         { new: true } 
       );
 
@@ -124,10 +128,12 @@ exports.createPointageConfig = async (req, res) => {
 
   exports.getValidatePointage = async (req, res) => {
     try {
+
       const validate = 'Valide'
     
       const config = await PointageConfig.find({validate : validate});
       console.log(config)
+
 
       res.status(200).json({ success: true, data: config });
     } catch (error) {
