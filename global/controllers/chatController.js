@@ -97,6 +97,55 @@ exports.fetchChats = async (req, res) => {
   }
 };
 
+
+exports.fetchPrivateChats = async (req, res) => {
+  try {
+    Chat.find({
+      users: { $elemMatch: { $eq: req.user._id } }, 
+      isGroupChat: false, 
+    })
+      .populate("users", "firstName lastName imageUrl gender") 
+      .populate("latestMessage") 
+      .sort({ updatedAt: -1 })
+      .then(async (results) => {
+        results = await User.populate(results, {
+          path: "latestMessage.author",
+          select: "firstName lastName imageUrl",
+        });
+        results = results.filter((chat) => chat.latestMessage != null);
+        res.status(200).json(results); 
+      });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message }); // Handles any error occurred during execution
+  }
+};
+
+exports.fetchGroupChats = async (req, res) => {
+  try {
+    Chat.find({
+      users: { $elemMatch: { $eq: req.user._id } }, 
+      isGroupChat: true, 
+    })
+      .populate("users", "firstName lastName imageUrl gender") 
+      .populate("latestMessage") 
+      .sort({ updatedAt: -1 })
+      .then(async (results) => {
+        results = await User.populate(results, {
+          path: "latestMessage.author",
+          select: "firstName lastName imageUrl",
+        });
+        res.status(200).json(results); 
+      });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message }); // Handles any error occurred during execution
+  }
+};
+
+
 // -------------------------------------------------------------------------------------------------------------------------------------- POST /api/create-group
 /**
  * Creates a new group chat for a given class ID and chat name.
