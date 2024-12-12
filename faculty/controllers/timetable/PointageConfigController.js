@@ -79,11 +79,13 @@ exports.createPointageConfig = async (req, res) => {
 
   exports.getValidatePointage = async (req, res) => {
     try {
-  
-      const config = await PointageConfig.findOne({validation : "Valide"});
-  
+      const validate = 'Valide'
+    
+      const config = await PointageConfig.find({validate : validate});
+      console.log(config)
       res.status(200).json({ success: true, data: config });
     } catch (error) {
+      console.log(error);
       res.status(500).json({ success: false, error: error.message });
     }
   };
