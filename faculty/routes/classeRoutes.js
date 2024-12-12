@@ -32,6 +32,7 @@ rm.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse)
 rm.get("/get-students/:facilityId/class/:classeId", getUsersByClasseId)
 
 rm.get("/get-all-students/:facilityId/class/:classeId", getStudentsByClasseId)
+rm.get("/get-classes-by-Instructor/:scholarityConfigId", getClassesByRole)
 
 rm.get("/get-classes-by-role/:scholarityConfigId",paginationMiddleware, getClassesByRolePagination)
 rm.get("/all-classes-pagination/:scholarityConfigId", paginationMiddleware, getAllClassesPagination); 
