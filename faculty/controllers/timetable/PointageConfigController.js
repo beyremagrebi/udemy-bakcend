@@ -60,8 +60,53 @@ exports.createPointageConfig = async (req, res) => {
       res.status(500).json({ success: false, error: error.message });
     }
   };
-
+  exports.updateValidationPointageConfig = async (req, res) => {
+    try {
+      const { id } = req.params; 
+      const { validation } = req.body; 
   
+    
+      const currentConfig = await PointageConfig.findById(id);
+      if (!currentConfig) {
+        return res.status(404).json({
+          success: false,
+          message: "Configuration not found.",
+        });
+      }
+  
+   
+      if (validation === "Valide") {
+        await PointageConfig.updateMany(
+          { 
+            ScholarityConfigId: currentConfig.ScholarityConfigId, 
+            _id: { $ne: id }, 
+          },
+          { validation: "Non valide" }
+        );
+      }
+  
+    
+      const updatedConfig = await PointageConfig.findByIdAndUpdate(
+        id, 
+        { validation }, 
+        { new: true } 
+      );
+
+
+      res.status(200).json({
+        success: true,
+        data: updatedConfig,
+        message: "Configuration updated successfully.",
+      });
+    } catch (error) {
+
+      res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  };
+
   exports.deletePointageConfig = async (req, res) => {
     try {
       const { id } = req.params;
@@ -80,8 +125,8 @@ exports.createPointageConfig = async (req, res) => {
   exports.getValidatePointage = async (req, res) => {
     try {
   
-      const config = await PointageConfig.findOne({validation : "Valide"});
-  
+      const config = await PointageConfig.find({Validate : 'Valide'});
+   
       res.status(200).json({ success: true, data: config });
     } catch (error) {
       res.status(500).json({ success: false, error: error.message });
