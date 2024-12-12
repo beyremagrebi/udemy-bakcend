@@ -10,7 +10,9 @@ const {
   createDefaultGroupChat,
   getChatById,
   createDefaultGroupChatInstructor,
-  createGroupChatResponsable
+  createGroupChatResponsable,
+  fetchPrivateChats,
+  fetchGroupChats
 } = require("../controllers/chatController")
 
 
@@ -18,6 +20,11 @@ const {
 rm.post("/create-chat", createChat)
 // GET /api/get-chats/:id
 rm.get("/get-chats", fetchChats)
+
+rm.get("/get-private-chats", fetchPrivateChats)
+rm.get("/get-group-chats", fetchGroupChats)
+rm.get("/get-one-private-chat/:roomId", getChatById)
+rm.get("/get-one-group-chat/:roomId", getChatById)
 // POST /api/create-group
 rm.post("/create-group", createGroupChat)
 // PUT /api/rename-group/:adminId
@@ -37,6 +44,6 @@ rm.post("/create-group-reponsable", createGroupChatResponsable)
 
 
 
-rm.get("/get-chats/:roomId", getChatById)
+
 
 module.exports = rm
