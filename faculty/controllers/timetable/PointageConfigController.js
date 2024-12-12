@@ -1,4 +1,4 @@
-const PointageConfig = require("../../models/timetable/Pointage");
+const PointageConfig = require("../../models/timetable/PointageConfig");
 
 
 exports.createPointageConfig = async (req, res) => {
@@ -79,7 +79,7 @@ exports.createPointageConfig = async (req, res) => {
   
       const updatedConfig = await PointageConfig.findByIdAndUpdate(id, updates, { new: true });
       res.status(200).json({ success: true, data: updatedConfig, message: "Configuration updated successfully." });
-    } catch (error) {
+    } catch (error) { 
       res.status(500).json({ success: false, error: error.message });
     } 
   };
@@ -98,6 +98,21 @@ exports.createPointageConfig = async (req, res) => {
       res.status(500).json({ success: false, error: error.message });
     }
   };
+
+  exports.getValidatePointage = async (req, res) => {
+    try {
+  
+      const config = await PointageConfig.find({validation : "Valide"});
+      if (!config) {
+        return res.status(404).json({ success: false, message: "Configuration not found." });
+      }
+  
+      res.status(200).json({ success: true, data: config });
+    } catch (error) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  };
+  
   
   
   
