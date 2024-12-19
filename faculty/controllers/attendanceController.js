@@ -1,22 +1,14 @@
 const Attendance = require("../models/Attendance")
 const { UniversityScholarityConfig } = require("../../global/models/ScholarityConfig")
 const User = require("../../global/models/User")
+const AttendanceInstructor = require("../models/timetable/AttendanceInstructor")
 
 module.exports = {
   async createAttendance(req, res) {
-    const { classeId, subjectId, sessionDate, startDate, endDate, students } =
+    const { classeId, subjectId, sessionDate, startDate, endDate, students,mainPlannig,attendanceId,sessionId } =
       req.body
 
-    // req.body lzm yetb3th MainPlannig
-  //   const attendance = new AttendanceInstructor({
-  //     session: sessionFind._id,
-  //     bloc: sessionFind.room.bloc,
-  //     salle: sessionFind.room._id,l
-  //     status: [],
-  //     mainPlaning: savedMainPlaning._id,
-  //   })
-  //   await attendance.save()
-  // }
+
     try {
       const user = req.user
       if (!user) {
@@ -47,6 +39,20 @@ module.exports = {
       )
       config.attendances.push(savedAttendance._id)
       await config.save()
+
+      const instructorAttendance = await AttendanceInstructor.findById(attendanceId );
+      if (!instructorAttendance) {
+        return res.status(404).json({ message: "Instructor attendance not found" });
+      }
+  
+ 
+      instructorAttendance.status = {
+        presence: 'Present',
+        exactTime: new Date().toISOString(), 
+      };
+  
+      await instructorAttendance.save();
+      
 
       return res
         .status(200)
@@ -133,7 +139,7 @@ module.exports = {
 
   async updateAttendance(req, res) {
     const { attendanceId } = req.params
-    const { classeId, subjectId, sessionDate, startDate, endDate, students } =
+    const { classeId, subjectId, sessionDate, startDate, endDate, students  } =
       req.body
     try {
       const attendance = await Attendance.findById(attendanceId)
