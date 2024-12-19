@@ -1,7 +1,7 @@
 const Attendance = require ("../../../models/timetable/AttendanceInstructor")
 const AttendanceEtudiant = require ("../../../models/Attendance")
 const moment = require('moment');
-const Seassion = require ("../../../models/timetable/Session")
+const Session = require("../../../models/timetable/Session");
 exports.createAttendance = async (req, res) => {
   try {
     const { data } = req.body;
@@ -96,7 +96,7 @@ exports.getAllAttendancebyBloc = async (req, res) => {
              
        })
           .populate({
-              path: 'session', // Populate the session field
+              path: 'session', 
               populate: [
                   { path: 'subject' },
                   { path: 'instructor' },
@@ -106,9 +106,7 @@ exports.getAllAttendancebyBloc = async (req, res) => {
           .populate('bloc')
           .populate('salle');
 
-      // console.log("attendances:", attendances);
-
-      // Determine the day of the week for the input date
+     
       const inputDayOfWeek = inputDate.format('dddd'); // Get day name (e.g., 'Monday', 'Tuesday', etc.)
 
       // Filter attendances by exact times and ensure session exists
@@ -203,5 +201,78 @@ exports.updateAttendanceSpecificStatus = async (req, res) => {
       message: 'Error updating attendance',
       error: error.message
     });
+  }
+};
+
+
+
+
+exports.getInstructorSessions = async (req, res) => {
+  try {
+    const { mainPlaning, classeId, instructorId, date } = req.query;
+
+    console.log("MainPlaning:", mainPlaning);
+
+    // Validate the date input
+    if (!moment(date, 'YYYY-MM-DD', true).isValid()) {
+      return res.status(400).json({ message: 'Invalid date format. Use YYYY-MM-DD.' });
+    }
+
+    // Convert date to the day of the week
+    const dayOfWeek = moment(date).format('dddd');
+    console.log("Day of Week:", dayOfWeek);
+
+    // Find attendance records based on the provided mainPlaning
+    const attendanceRecords = await Attendance.find({
+      mainPlaning,
+    }).populate('session', '_id instructor');
+
+    // Filter attendance records for the specific instructor and date
+    const validSessions = attendanceRecords.filter((record) => {
+      return (
+        record.session &&
+        record.session.instructor.toString() === instructorId &&
+        moment(record.status[0]?.exactTime).isSame(date, 'day')
+      );
+    });
+
+    // Extract session IDs and attendance IDs from valid attendance records
+    const sessionIds = validSessions.map((record) => record.session._id);
+    const attendanceMap = validSessions.reduce((map, record) => {
+      map[record.session._id] = record._id; // Map session ID to attendance ID
+      return map;
+    }, {});
+
+    console.log("Valid Session IDs:", sessionIds);
+
+    // Query the sessions based on session IDs, class, instructor, and day
+    const sessions = await Session.find({
+      _id: { $in: sessionIds },
+      class: classeId,
+      instructor: instructorId,
+      day: dayOfWeek,
+    }).populate([
+      { path: 'timetable', select: 'name' },
+      { path: 'subject', select: 'name' },
+      { path: 'room', select: 'name' },
+      { path: 'subjectType', select: 'type' },
+    ]);
+
+    // Check if sessions exist
+    if (sessions.length === 0) {
+      return res.status(404).json({ message: 'No sessions found for the given criteria.' });
+    }
+
+    // Attach attendanceInstructor ID to each session
+    const response = sessions.map((session) => ({
+      ...session.toObject(),
+      attendanceInstructorId: attendanceMap[session._id.toString()],
+    }));
+
+    // Respond with the sessions and their corresponding attendanceInstructor IDs
+    res.status(200).json(response);
+  } catch (error) {
+    console.error('Error fetching sessions:', error);
+    res.status(500).json({ message: 'Internal server error', error });
   }
 };

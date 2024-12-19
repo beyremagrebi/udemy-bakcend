@@ -14,4 +14,5 @@ rm.put("/updateValidate/:id",controller.updateValidate)
 rm.delete("/delete-MainPlannig/:mainPlannigId",controller.deleteMainPlannig)
 rm.put("/update-Timetable-Dates/:mainPlanningId",controller.updateTimetableDatesByMainPlanning)
 rm.get("/get-Validated-MainPlannigs/:scholarityConfigId",controller.getValidatedMainPlannigs)
+
 module.exports = rm
