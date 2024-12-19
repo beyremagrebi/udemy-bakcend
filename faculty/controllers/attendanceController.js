@@ -6,6 +6,17 @@ module.exports = {
   async createAttendance(req, res) {
     const { classeId, subjectId, sessionDate, startDate, endDate, students } =
       req.body
+
+    // req.body lzm yetb3th MainPlannig
+  //   const attendance = new AttendanceInstructor({
+  //     session: sessionFind._id,
+  //     bloc: sessionFind.room.bloc,
+  //     salle: sessionFind.room._id,l
+  //     status: [],
+  //     mainPlaning: savedMainPlaning._id,
+  //   })
+  //   await attendance.save()
+  // }
     try {
       const user = req.user
       if (!user) {
@@ -28,7 +39,7 @@ module.exports = {
         endDate,
         students,
         scholarityConfigId,
-      })
+      })  
 
       const savedAttendance = await attendance.save()
       const config = await UniversityScholarityConfig.findById(

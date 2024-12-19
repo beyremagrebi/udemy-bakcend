@@ -526,7 +526,7 @@ const refreshAccessToken = (req, res) => {
           ownedFacilities,
         };
         const accessToken = jwt.sign(newPayload, process.env.JWT_ACCESS_KEY, {
-          expiresIn: process.env.JWT_REFRESH_KEY_EXPIN || "1000m",
+          expiresIn: process.env.JWT_REFRESH_KEY_EXPIN || "10000m",
         });
         res.status(200).json({
           refreshToken,

@@ -1,3 +1,4 @@
+const { getInstructorSessions } = require("../../controllers/timetable/BlocTable/AttendanceControler")
 const { createPointageConfig, getAllPointageConfigs, getPointageConfigById, updatePointageConfig, deletePointageConfig, updateValidationPointageConfig, getValidatePointage } = require("../../controllers/timetable/PointageConfigController")
 
 const rm = new (require("../../../utils/RouteManager"))()
@@ -10,6 +11,7 @@ rm.put('/update-Validate-Pointage-Config/:id',updateValidationPointageConfig)
 rm.delete('/Delete-Pointage-Config/:id',deletePointageConfig)
 
 rm.get("/get-Validate-Pointage-Config",getValidatePointage)
+rm.get("/getInstructorSessions",getInstructorSessions)
 
 
 
