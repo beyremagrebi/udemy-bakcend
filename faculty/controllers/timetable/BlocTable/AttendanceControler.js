@@ -219,8 +219,6 @@ exports.getInstructorSessions = async (req, res) => {
     }
 
     // Convert date to the day of the week
-    const dayOfWeek = moment(date).format('dddd');
-    console.log("Day of Week:", dayOfWeek);
 
     // Find attendance records based on the provided mainPlaning
     const attendanceRecords = await Attendance.find({
@@ -231,8 +229,7 @@ exports.getInstructorSessions = async (req, res) => {
     const validSessions = attendanceRecords.filter((record) => {
       return (
         record.session &&
-        record.session.instructor.toString() === instructorId &&
-        moment(record.status[0]?.exactTime).isSame(date, 'day')
+        record.session.instructor.toString() === instructorId 
       );
     });
 
@@ -250,7 +247,6 @@ exports.getInstructorSessions = async (req, res) => {
       _id: { $in: sessionIds },
       class: classeId,
       instructor: instructorId,
-      day: dayOfWeek,
     }).populate([
       { path: 'timetable', select: 'name' },
       { path: 'subject', select: 'name' },
