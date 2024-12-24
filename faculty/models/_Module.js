@@ -8,6 +8,11 @@ const { UniversityScholarityConfig } = require('../../global/models/ScholarityCo
 
 const moduleSchema = new mongoose.Schema({
   name: { type: String, required: true, maxlength: 50 },
+  type: {
+    type: String,
+    enum: ['tronc-commun', 'specialite'], 
+    require:true         
+  },
   code: { type: String, required: true },
   coefficient: { type: Number, default: 0 },
   credit: { type: Number, default: 0 },
