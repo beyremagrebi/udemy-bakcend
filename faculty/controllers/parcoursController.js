@@ -648,8 +648,23 @@ module.exports = {
       }
 
       // Extract sousPeriodes from the populated speciality and tronc
-      const specialitySousPeriodes = parcours.speciality ? parcours.speciality.sousPeriodes : [];
+      // const specialitySousPeriodes = parcours.speciality ? parcours.speciality.sousPeriodes : [];
       const troncSousPeriodes = parcours.tronc ? parcours.tronc.sousPeriodes : [];
+
+      let specialitySousPeriodes = [];
+      if (parcours.speciality) {
+        if (Array.isArray(parcours.speciality)) {
+          // If `speciality` is an array, gather sousPeriodes from each speciality
+          parcours.speciality.forEach((spec) => {
+            if (spec.sousPeriodes) {
+              specialitySousPeriodes.push(...spec.sousPeriodes);
+            }
+          });
+        } else if (parcours.speciality.sousPeriodes) {
+          // If `speciality` is a single object, directly add its sousPeriodes
+          specialitySousPeriodes = parcours.speciality.sousPeriodes;
+        }
+      }
 
       // Combine sousPeriodes from speciality and tronc if needed
       const allSousPeriodes = [...specialitySousPeriodes, ...troncSousPeriodes];
