@@ -505,13 +505,13 @@ module.exports = {
         scholarityConfigId: parcour.scholarityConfigId,
       });
   
-      const oldSpecialities = await Speciality.find({ _id: { $in: parcour.specialities || [] } });
+      const oldSpecialities = await Speciality.find({ _id: { $in: parcour.speciality || [] } });
       const oldTronc = await Tronc.findById(parcour.tronc);
       const oldLevel = await LevelAndFiliere.findById(parcour.niveau);
   
       const isSpecialitiesUpdated = 
-        req.body.specialities &&
-        JSON.stringify(req.body.specialities) !== JSON.stringify(parcour.specialities);
+        req.body.speciality &&
+        JSON.stringify(req.body.speciality) !== JSON.stringify(parcour.speciality);
   
       const isTroncUpdated = req.body.tronc && req.body.tronc !== parcour.tronc;
       const isLevelUpdated = req.body.niveau && req.body.niveau !== parcour.niveau;
@@ -525,9 +525,9 @@ module.exports = {
           oldSpeciality.parcours.pull(parcour._id);
         });
   
-        newSpecialities = await Speciality.find({ _id: { $in: req.body.specialities } });
+        newSpecialities = await Speciality.find({ _id: { $in: req.body.speciality } });
   
-        if (newSpecialities.length !== req.body.specialities.length) {
+        if (newSpecialities.length !== req.body.speciality.length) {
           return res.status(404).json({ message: "One or more Specialities not found" });
         }
   
@@ -535,7 +535,7 @@ module.exports = {
           newSpeciality.parcours.push(parcour._id);
         });
   
-        parcour.specialities = req.body.specialities;
+        parcour.speciality = req.body.speciality;
       }
   
       if (isTroncUpdated) {
