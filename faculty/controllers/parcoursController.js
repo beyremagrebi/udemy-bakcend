@@ -641,35 +641,38 @@ module.exports = {
           path: "tronc",
           populate: { path: "sousPeriodes" }, // Populate sousPeriodes under tronc
         });
-
+  
       // If parcours is not found, return a 404 response
       if (!parcours) {
         return res.status(404).json({ message: "Parcours not found" });
       }
-
-      // Extract sousPeriodes from the populated speciality and tronc
-      // const specialitySousPeriodes = parcours.speciality ? parcours.speciality.sousPeriodes : [];
-      // const troncSousPeriodes = parcours.tronc ? parcours.tronc.sousPeriodes : [];
-
-      let specialitySousPeriodes = [];
-      if (parcours.speciality) {
-        if (Array.isArray(parcours.speciality)) {
-          // If `speciality` is an array, gather sousPeriodes from each speciality
-          parcours.speciality.forEach((spec) => {
-            if (spec.sousPeriodes) {
-              specialitySousPeriodes.push(...spec.sousPeriodes);
-            }
-          });
-        } else if (parcours.speciality.sousPeriodes) {
-          // If `speciality` is a single object, directly add its sousPeriodes
-          specialitySousPeriodes = parcours.speciality.sousPeriodes;
+  
+      // Extract sousPeriodes from speciality and tronc
+      const specialitySousPeriodes = parcours.speciality
+        ? Array.isArray(parcours.speciality)
+          ? parcours.speciality.flatMap((spec) => spec.sousPeriodes || [])
+          : parcours.speciality.sousPeriodes || []
+        : [];
+  
+      const troncSousPeriodes = parcours.tronc
+        ? parcours.tronc.sousPeriodes || []
+        : [];
+  
+      // Combine sousPeriodes and remove duplicates
+      const allSousPeriodes = [
+        ...specialitySousPeriodes,
+        ...troncSousPeriodes,
+      ].reduce((unique, item) => {
+        const alreadyExists = unique.some(
+          (existing) => existing._id.toString() === item._id.toString()
+        );
+        if (!alreadyExists) {
+          unique.push(item);
         }
-      }
-
-      // Combine sousPeriodes from speciality and tronc if needed
-      const allSousPeriodes = [...specialitySousPeriodes];
-         console.log(allSousPeriodes)
-      // Return the sousPeriodes associated with the parcours
+        return unique;
+      }, []);
+  
+      // Return the unique sousPeriodes
       res.status(200).json(allSousPeriodes);
     } catch (error) {
       console.log(error);
