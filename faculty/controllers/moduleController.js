@@ -14,7 +14,8 @@ module.exports = {
    */
   async createModule(req, res) {
     const modules = req.body;
-  
+      console.log(modules)
+      
     try {
       // Check if scholarityConfigId is provided
       if (!req.query.scholarityConfigId) {
@@ -40,6 +41,14 @@ module.exports = {
             .status(400)
             .json({ message: `Type is required and must be either 'tronc-commun' or 'specialite' for module "${mod.name}".` });
         }
+        if (mod.type === 'specialite') {
+          if (!mod.speciality) {
+            return res.status(400).json({
+              message: `Speciality is required for the module "${mod.name}" of type 'specialite'.`,
+            });
+          }
+        }
+  
   
         // Check for duplicate module codes
         const isDuplicated = comparerSansEspacesEtCases(mod.code, otherModulesCode);
@@ -60,13 +69,18 @@ module.exports = {
         if (!parcour) {
           return res.status(404).json({ message: `Parcour for module "${mod.name}" not found.` });
         }
-  
+            console.log("mod",mod)
         // Create new module instance
         const newModule = new _Module({
-          ...mod,
+          code: mod.code,
+          name: mod.name,
+          filiere: mod.filiere,
+          niveau: mod.niveau,
+          type: mod.type,
           parcour: parcour._id,
           sousPeriode: sousPeriode._id,
           scholarityConfigId: scholarityConfigId,
+          ...(mod.type === "specialite" && mod.speciality && { speciality: mod.speciality }), // Include speciality only when type is "specialite"
         });
   
         // Update associations and save changes
@@ -92,6 +106,7 @@ module.exports = {
       // Respond with success message and saved modules
       res.status(201).json({ message: "Modules ajoutés avec succès", savedModules });
     } catch (error) {
+      console.log(error)
       console.error(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
@@ -213,7 +228,13 @@ module.exports = {
         }
         _module.type = req.body.type;
       }
-  
+      if (req.body.type === 'specialite' && !req.body.speciality) {
+        return res
+          .status(400)
+          .json({ message: `Speciality is required for the module "${req.body.name}" of type 'specialite'.` });
+      }
+
+     
       const allModules = await _Module.find({ scholarityConfigId: _module.scholarityConfigId });
       const isDuplicateModuleCodes = comparerSansEspacesEtCases(req.body.code, allModules.map((mod) => {
         if (mod._id.toString() !== id) {

@@ -11,7 +11,7 @@ const Filiere = require("../models/Filiere.js");
 module.exports = {
 
   async CreateParcours(req, res) {
-    const parcoursArray = req.body; // Assuming the request body is an array of parcours objects
+    const parcoursArray = req.body; 
     let parcoursToAdd = [];
     let levelsIds = [];
     try {

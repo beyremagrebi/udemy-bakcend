@@ -19,7 +19,9 @@ const moduleSchema = new mongoose.Schema({
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
   sousPeriode: { type: mongoose.Types.ObjectId, ref: "SousPeriode" },
   parcour: { type: mongoose.Types.ObjectId, ref: "Parcours" },
-  subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectFaculty" }]
+  subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectFaculty" }],
+  speciality : {type: mongoose.Types.ObjectId, ref: "specialityFaculty" ,required : false },
+
 });
 
 moduleSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
