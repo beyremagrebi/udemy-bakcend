@@ -601,7 +601,7 @@ module.exports = {
       oldLevel && oldLevel.save();
       newLevel && newLevel.save();
   
-      await parcour.save();
+
   
       res.status(200).json(parcour);
     } catch (error) {
@@ -649,7 +649,7 @@ module.exports = {
 
       // Extract sousPeriodes from the populated speciality and tronc
       // const specialitySousPeriodes = parcours.speciality ? parcours.speciality.sousPeriodes : [];
-      const troncSousPeriodes = parcours.tronc ? parcours.tronc.sousPeriodes : [];
+      // const troncSousPeriodes = parcours.tronc ? parcours.tronc.sousPeriodes : [];
 
       let specialitySousPeriodes = [];
       if (parcours.speciality) {
@@ -667,8 +667,8 @@ module.exports = {
       }
 
       // Combine sousPeriodes from speciality and tronc if needed
-      const allSousPeriodes = [...specialitySousPeriodes, ...troncSousPeriodes];
-
+      const allSousPeriodes = [...specialitySousPeriodes];
+         console.log(allSousPeriodes)
       // Return the sousPeriodes associated with the parcours
       res.status(200).json(allSousPeriodes);
     } catch (error) {
