@@ -16,6 +16,8 @@ const classeSchema = new mongoose.Schema({
   instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
   groupNumber: { type: Number },
   avaibility: [{ type: mongoose.Types.ObjectId, ref: "SessionFaculty" }],
+  speciality : {type: mongoose.Types.ObjectId, ref: "specialityFaculty"},
+
   // A verifier 
 
   Time: {

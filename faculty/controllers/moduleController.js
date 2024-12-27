@@ -80,6 +80,7 @@ module.exports = {
           parcour: parcour._id,
           sousPeriode: sousPeriode._id,
           scholarityConfigId: scholarityConfigId,
+          credit:mod.credit ,
           ...(mod.type === "specialite" && mod.speciality && { speciality: mod.speciality }), // Include speciality only when type is "specialite"
         });
   
