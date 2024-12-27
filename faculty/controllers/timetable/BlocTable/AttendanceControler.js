@@ -83,7 +83,7 @@ exports.updateValidate = async (req, res) => {
 
 exports.getAllAttendancebyBloc = async (req, res) => {
   try {
-      const { date, startTimeRange, endTimeRange,mainPlaning } = req.query; // Get date and time range from query params
+      const { date, startTimeRange, endTimeRange,mainPlaning } = req.query; 
       const { blocId } = req.params; // Get blocId from route parameters
 
       // Parse the input date and times
@@ -213,26 +213,24 @@ exports.getInstructorSessions = async (req, res) => {
 
     console.log("MainPlaning:", mainPlaning);
 
-    // Validate the date input
-    if (!moment(date, 'YYYY-MM-DD', true).isValid()) {
-      return res.status(400).json({ message: 'Invalid date format. Use YYYY-MM-DD.' });
-    }
 
     // Convert date to the day of the week
+    const dayOfWeek = moment(date).format('dddd');
+    console.log("Day of Week:", dayOfWeek);
 
     // Find attendance records based on the provided mainPlaning
     const attendanceRecords = await Attendance.find({
-      mainPlaning,
+      mainPlaning
     }).populate('session', '_id instructor');
 
     // Filter attendance records for the specific instructor and date
     const validSessions = attendanceRecords.filter((record) => {
       return (
         record.session &&
-        record.session.instructor.toString() === instructorId 
+        record.session.instructor.toString() === instructorId
       );
     });
-
+   console.log("validSessions",validSessions)
     // Extract session IDs and attendance IDs from valid attendance records
     const sessionIds = validSessions.map((record) => record.session._id);
     const attendanceMap = validSessions.reduce((map, record) => {
@@ -241,19 +239,19 @@ exports.getInstructorSessions = async (req, res) => {
     }, {});
 
     console.log("Valid Session IDs:", sessionIds);
-
+  
     // Query the sessions based on session IDs, class, instructor, and day
     const sessions = await Session.find({
       _id: { $in: sessionIds },
       class: classeId,
-      instructor: instructorId,
+      instructor: instructorId
     }).populate([
       { path: 'timetable', select: 'name' },
       { path: 'subject', select: 'name' },
       { path: 'room', select: 'name' },
       { path: 'subjectType', select: 'type' },
     ]);
-
+     console.log("sessions",sessions)
     // Check if sessions exist
     if (sessions.length === 0) {
       return res.status(404).json({ message: 'No sessions found for the given criteria.' });
@@ -265,7 +263,6 @@ exports.getInstructorSessions = async (req, res) => {
       attendanceInstructorId: attendanceMap[session._id.toString()],
     }));
 
-    // Respond with the sessions and their corresponding attendanceInstructor IDs
     res.status(200).json(response);
   } catch (error) {
     console.error('Error fetching sessions:', error);
