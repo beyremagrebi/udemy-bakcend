@@ -26,7 +26,7 @@ module.exports = {
             // Checking if scholarityConfigId is provided in the query parameters
             if (!req.query.scholarityConfigId) return res.status(400).json({ message: "scholarityConfigId is required" });
             scholarityConfigId = req.query.scholarityConfigId; // Assigning the provided scholarityConfigId
-
+            
             // Retrieving existing class names for the given scholarityConfigId
             const existingClasseName = new Set((await Classe.find({ scholarityConfigId })).map((cls) => cls.name.toLowerCase()));
 
@@ -35,7 +35,7 @@ module.exports = {
             // Iterating through each class data provided
             for (const classe of classes) {
                 if (!classe.name) return res.status(400).json({ message: "Name is required" }); // Ensuring class name is provided
-
+                if (!classe.speciality) return res.status(400).json({ message: "Speciality is required" }); 
                 // Checking if the class name already exists for the given scholarityConfigId
                 if (existingClasseName.has(classe.name.toLowerCase())) return res.status(400).json({ message: `Le nom de la classe "${classe.name}" existe déjà, merci de saisir un autre nom !` });
                 if (classe.groupNumber && (classe.groupNumber < 1 || classe.groupNumber > 10)) {
@@ -86,6 +86,7 @@ module.exports = {
                     teachings: teachings,
                     students: students.length > 0 ? students.map(std => std._id) : [],
                     groupNumber: classe.groupNumber,
+                    speciality:classe.speciality,
                     Time:classe.Time
                 });
 
@@ -308,6 +309,7 @@ module.exports = {
 
             // Checking if the name is provided and not empty
             if (req.body.name && req.body.name === "") return res.status(400).json({ message: "Name is required" });
+            if (req.body.speciality && req.body.speciality === "") return res.status(400).json({ message: "speciality is required" });
 
             let duplicateNameFound = false; // Flag to track duplicate class names
             // Finding other classes with the same scholarityConfigId to check for duplicate names
@@ -330,6 +332,8 @@ module.exports = {
             classe.groupNumber = req.body.groupNumber !== undefined ? req.body.groupNumber : classe.groupNumber;
 
             classe.name = req.body.name;
+            classe.speciality = req.body.speciality || classe.speciality ;
+
 
             if (req.body.teachings && req.body.teachings.length > 0) {
                 // Removing existing teachings
@@ -387,6 +391,7 @@ module.exports = {
 
                 // Update the class with the new period ID
                 classe.periode = newPeriode._id;
+
             }
 
 

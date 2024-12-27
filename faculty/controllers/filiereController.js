@@ -154,7 +154,10 @@ module.exports = {
     try {
       const filieres = await Filiere.find({ scholarityConfigId }).populate('departement formation').populate({
         path: "niveaux",
-        populate: [{ path: "parcours", populate: [{ path: "classes" }] }]
+        populate: [{ path: "parcours", populate: [
+          { path: "classes" },
+          { path: "speciality" }
+        ] }]
       });
       res.status(200).json(filieres);
     } catch (error) {

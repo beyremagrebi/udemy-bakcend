@@ -8,13 +8,20 @@ const { UniversityScholarityConfig } = require('../../global/models/ScholarityCo
 
 const moduleSchema = new mongoose.Schema({
   name: { type: String, required: true, maxlength: 50 },
+  type: {
+    type: String,
+    enum: ['tronc-commun', 'specialite'], 
+    require:true         
+  },
   code: { type: String, required: true },
   coefficient: { type: Number, default: 0 },
   credit: { type: Number, default: 0 },
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
   sousPeriode: { type: mongoose.Types.ObjectId, ref: "SousPeriode" },
   parcour: { type: mongoose.Types.ObjectId, ref: "Parcours" },
-  subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectFaculty" }]
+  subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectFaculty" }],
+  speciality : {type: mongoose.Types.ObjectId, ref: "specialityFaculty" ,required : false },
+
 });
 
 moduleSchema.pre("deleteOne", { document: true, query: false }, async function (next) {

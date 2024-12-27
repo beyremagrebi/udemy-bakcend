@@ -775,7 +775,7 @@ exports.addStudentInSpeceficResponsable = async (req, res) => {
 
 exports.addOneStudentInSpecificResponsable = async (req, res) => {
   // Destructure user input
-  const { firstName, lastName, email, phoneNumber, parcour, cin } = req.body;
+  const { firstName, lastName, email, phoneNumber, parcour, cin} = req.body;
 
   // Destructure route params
   const { responsableId } = req.params;
