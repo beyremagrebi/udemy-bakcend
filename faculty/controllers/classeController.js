@@ -332,6 +332,8 @@ module.exports = {
             classe.groupNumber = req.body.groupNumber !== undefined ? req.body.groupNumber : classe.groupNumber;
 
             classe.name = req.body.name;
+            classe.speciality = req.body.speciality || classe.speciality ;
+
 
             if (req.body.teachings && req.body.teachings.length > 0) {
                 // Removing existing teachings
@@ -389,6 +391,7 @@ module.exports = {
 
                 // Update the class with the new period ID
                 classe.periode = newPeriode._id;
+
             }
 
 
