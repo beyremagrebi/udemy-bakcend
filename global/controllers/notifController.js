@@ -235,51 +235,40 @@ exports.deleteNotification = async (req, res) => {
 }
 exports.sendNotif = async (title,body,channelId,fcmToken,imageUrl) => {
   try {
+
+
     const admin = await getAdmin();
 
     if (!fcmToken || typeof fcmToken !== 'string' || fcmToken.trim().length === 0) {
       return;
     }
-    
 
+    const image = process.env.SERVER_URL+imageUrl;
     const message = {
       android:{
         notification: {
          channelId:channelId,
-         imageUrl:imageUrl
+         imageUrl:image,
+         
         },
         
       },
       notification:{
         title: title,
         body: body,
+        
 
       },
       token: fcmToken,
     }; 
-
-    
-    
-
     try {
-     await admin.messaging().send(message);
-      //  res.status(200).send({
-      //   message: `Notification sent successfully with message ID: ${response}`
-      // });
+     await admin.messaging().send(message);;
     } catch (error) {
       console.error('Error sending message:', error);
-      // return res.status(500).send({
-      //   message: "Failed to send notification",
-      //   error: error.message,
-      // });
     }
 
   } catch (e) {
     console.error('Error in pushNotificationToOneUser:', e);
-    // return res.status(500).send({
-    //   message: "An unexpected error occurred",
-    //   error: e.message,
-    // });
   }
 };
 

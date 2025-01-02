@@ -2,7 +2,8 @@ const Message = require("../models/Message");
 const User = require("../models/User");
 const Chat = require("../models/Chat");
 const notifController = require("../../global/controllers/notifController");
-const Notification = require("../../global/models/Notification.js")
+const chatNotification = require("../../global/models/chatNotification")
+const chatNotificationController = require("../../global/controllers/chatNotificationController")
 //-------------------------------------------------------------------------------------------------------------------------------------GET /api/get-all-messages/:chatId
 /**
  * Retrieves all messages from a specific chat
@@ -77,15 +78,6 @@ exports.getAllMessages = async (req, res) => {
 };
 
 // ------------------------------------------------------------------------------------------------------------------------------------POST /api/message
-/**
- * Sends a message to a chat.
- * @author Aziz Guennichi
- * @param {object} req - The request object.
- * @param {object} res - The response object.
- * @param {function} next - The next middleware function.
- * @throws {Error} - If there's an error while creating the message.
- * @returns {object} - The created message object.
- */
 exports.sendMessage = async (req, res) => {
   const { content, chatId } = req.body;
   if (!content || !chatId) {
@@ -110,24 +102,24 @@ exports.sendMessage = async (req, res) => {
       user => user._id.toString() !== req.user._id.toString()
     );
 
-    var screen = 'private'
+    var type = 'private'
 
     if(message.roomId.isGroupChat){
-      screen = 'group'
+      type = 'group'
     }
     
     if (Array.isArray(users) && users.length > 0) {
       users.forEach(user => {
         const token = user.fcmToken;
         if (token) {
-          const newNotif = new Notification({
+          const newNotif = new chatNotification({
             userId: user._id,         
             fromUser: req.user._id,  
             title: message.text,     
             body: message.description, 
-            screen:screen,        
+            roomId:message.roomId,        
             image: req.user.imageUrl,              
-            type: 'chat',          
+            type: type,          
           });
           newNotif.save().catch(err => console.error("Error saving notification:", err));
   
@@ -136,7 +128,7 @@ exports.sendMessage = async (req, res) => {
             message.text,            
             process.env.CHAT_CHANNEL_ID,
             token,
-            `${process.env.SERVER_URL}${req.user.imageUrl}`                
+            `${req.user.imageUrl}`                
           );
         } else {
           console.warn(`No FCM token found for user with ID: ${user._id}`);
@@ -160,8 +152,6 @@ exports.sendMessage = async (req, res) => {
       chat: message.roomId,
     });
   } catch (error) {
-    // Handle any errors that occur during message creation.
-    console.log("erro + ",error)
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
@@ -252,9 +242,10 @@ exports.sendMessageToUsers = async(req,res) => {
 
 exports.readMessage = async (req, res) => {
   try {
-    const message = await Message.findById(req.params.messageId);
+    const message = await Message.findById(req.params.messageId)
+    .populate("roomId", "isGroupChat");
 
-
+    console.log
     if (!message) {
       return res.status(404).send("Message not found");
     }
@@ -262,6 +253,7 @@ exports.readMessage = async (req, res) => {
     if (!message.readBy.includes(req.user._id)) {
       message.readBy.push(req.user._id);
       await message.save();
+      await chatNotificationController.readNotification(req.params.messageId,message.roomId,req.user._id,message.roomId.isGroupChat)
     }
     res.status(200).json(message);
   } catch (err) {

@@ -43,6 +43,7 @@ const {
   getUsersByRolePagination,
   getInstructorByTypesPagination,
   getRoleByUser,
+  getAllUsersByFacilityPagination
 } = require("../controllers/user/getAllUsers.js")
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js")
 const {
@@ -111,6 +112,14 @@ rm.get(
   paginationMiddleware,
   getAllUsersByRolePagination
 )
+
+rm.get(
+  "/users-by-Facility-pagination/:facilityId",
+  paginationMiddleware,
+  getAllUsersByFacilityPagination
+)
+
+
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/enAttente/:enterpriseId
 rm.get("/get-user-by-role/enAttente/:facilityId", getUserByRoleStatus) //changed
 

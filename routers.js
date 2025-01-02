@@ -32,7 +32,7 @@ exports.routers = {
   chargeType: require("./global/routes/chargeTypeRoutes.js").getRouter(),
   salary: require("./global/routes/salaryRoutes.js").getRouter(),
   instructorPlanning: require("./global/routes/instructorPlanningRoutes").getRouter(),
-
+  chatNotification:require("./global/routes/chatNotificationRoutes.js").getRouter(),
   ///---------------- FACULTY ROUTERS ----------------///
   faculty: {
     domaine: require("./faculty/routes/domaineRoutes.js").getRouter(),
