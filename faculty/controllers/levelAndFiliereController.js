@@ -83,7 +83,44 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
-
+  async getAllLevelsAndClasses(req, res) {
+    const { scholarityConfigId } = req.params;
+    try {
+      const levels = await LevelAndFiliere.find({ scholarityConfigId }).populate({
+        path: "parcours",
+        populate: {
+          path: "classes",
+          populate: {
+            path: "students", // Ensure `students` is populated if not already populated in the schema
+            select: "_id firstName lastName", // Select only necessary fields
+          },
+        },
+      });
+  
+      // Transform the data into the desired structure
+      const response = levels?.map((level) => ({
+        _id: level._id,
+        name: level.name,
+        classes: level?.parcours?.flatMap((parcours) =>
+          parcours.classes.map((classe) => ({
+            _id: classe._id,
+            name: classe.name,
+            levelId: level._id,
+            students: classe?.students?.map((student) => ({
+              _id: student._id,
+              firstName: student.firstName,
+              lastName: student.lastName,
+            })),
+          }))
+        ),
+      }));
+  
+      res.status(200).json(response);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },  
   async getAllLevelsPagination(req, res) {
     const { scholarityConfigId } = req.params;
     const { domaineId, departementId, name, sousPeriodeId } = req.query;
