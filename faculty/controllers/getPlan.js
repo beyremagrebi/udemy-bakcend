@@ -9,21 +9,15 @@ module.exports = {
       let parcours = await Parcours.find({ scholarityConfigId })
         .populate({
           path: "speciality",
-          populate: [
-            {
-              path: "sousPeriodes",
-              populate: [{ path: "modules", populate: { path: "subjects" } }],
-            },
-          ],
+          populate: [{ path: "sousPeriodes", populate: [{ path: "modules" }] }],
         })
         .populate({
           path: "tronc",
-          populate: [
-            {
-              path: "sousPeriodes",
-              populate: [{ path: "modules", populate: { path: "subjects" } }],
-            },
-          ],
+          populate: [{ path: "sousPeriodes", populate: [{ path: "modules" }] }],
+        })
+        .populate({
+          path: "modules",
+          populate: [{ path: "sousPeriode" }, { path: "subjects" }],
         })
         .populate({
           path: "niveau",
@@ -37,164 +31,136 @@ module.exports = {
             },
           ],
         });
-
-      const response = {
-        troncCommun: [],
-        specialite: [],
-      };
-
+  
+      // Group parcours by dynamic part of their name
+      const parcoursByDynamicPart = {};
       parcours.forEach((p) => {
-        if (p.tronc) {
-          const troncSousPeriodes = p.tronc.sousPeriodes.map((sousPeriode) => ({
-            name: sousPeriode.name,
-            modules: sousPeriode.modules.map((module) => ({
-              name: module.name,
-              subjects: module.subjects.map((subject) => ({
-                name: subject.name,
-                coefficient: subject.coefficient,
-                credit: subject.credit,
-              })),
-            })),
-          }));
-
-          response.troncCommun.push({
-            parcoursName: p.name,
-            sousPeriodes: troncSousPeriodes,
-          });
+        const dynamicPart = p.name.substring(4); // Adjust according to actual name structure
+        if (!parcoursByDynamicPart[dynamicPart]) {
+          parcoursByDynamicPart[dynamicPart] = [];
         }
-
-        if (p.speciality) {
-          p.speciality.forEach((speciality) => {
-            const specialitySousPeriodes = speciality.sousPeriodes.map((sousPeriode) => ({
-              name: sousPeriode.name,
-              modules: sousPeriode.modules.map((module) => ({
-                name: module.name,
-                subjects: module.subjects.map((subject) => ({
-                  name: subject.name,
-                  coefficient: subject.coefficient,
-                  credit: subject.credit,
-                })),
-              })),
-            }));
-
-            response.specialite.push({
-              specialityName: speciality.name,
-              sousPeriodes: specialitySousPeriodes,
-            });
-          });
-        }
+        parcoursByDynamicPart[dynamicPart].push(p._id );
       });
-
-
-      res.status(200).json(response);  
-      }
-       catch (error) {
+  
+      // Construct response object
+      const response = Object.entries(parcoursByDynamicPart).map(
+        ([dynamicPart, parcoursList]) => ({
+          name: dynamicPart,
+          parcours: parcoursList, // List of { name, _id }
+        })
+      );
+  
+      res.status(200).json(response);
+    } catch (error) {
       console.error("Error fetching plan details:", error);
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
   
-  async GetPlanByParcour(req, res) {
-    const parcourId = req.params.parcourId;  // Extract parcourId from request parameters
-    
-    try {
-      // Find the Parcours document by the ID and populate the required fields
-      const parcour = await Parcours.findById(parcourId)
-        .populate({
-          path: "speciality",
-          populate: [
-            {
-              path: "sousPeriodes",
-              populate: [{ path: "modules", populate: { path: "subjects" } }],
-            },
-          ],
-        })
-        .populate({
-          path: "tronc",
-          populate: [
-            {
-              path: "sousPeriodes",
-              populate: [{ path: "modules", populate: { path: "subjects" } }],
-            },
-          ],
-        })
-        .populate({
-          path: "niveau",
-          populate: [
-            {
-              path: "filiere",
-              populate: [
-                { path: "departement", populate: [{ path: "domaine" }] },
-                { path: "formation" },
-              ],
-            },
-          ],
-        });
   
-      const response = {
-        troncCommun: [],
-        specialite: [],
-      };
+   // Constructeur 
+       // Parcour ----------Domaine-specility -displome Mention 
+       // Souus periode module matiére -                 
+
   
-      // Process the populated data
-      if (parcour) {
-        if (parcour.tronc) {
-          const troncSousPeriodes = parcour.tronc.sousPeriodes.map((sousPeriode) => ({
-            name: sousPeriode.name,
-            modules: sousPeriode.modules.map((module) => ({
-              name: module.name,
-              subjects: module.subjects.map((subject) => ({
-                name: subject.name,
-                coefficient: subject.coefficient,
-                credit: subject.credit,
-              })),
-            })),
-          }));
-  
-          response.troncCommun.push({
-            parcoursName: parcour.name,
-            sousPeriodes: troncSousPeriodes,
-          });
-        }
-  
-        if (parcour.speciality) {
-          parcour.speciality.forEach((speciality) => {
-            const specialitySousPeriodes = speciality.sousPeriodes.map((sousPeriode) => ({
-              name: sousPeriode.name,
-              modules: sousPeriode.modules.map((module) => ({
-                name: module.name,
-                subjects: module.subjects.map((subject) => ({
-                  name: subject.name,
-                  coefficient: subject.coefficient,
-                  credit: subject.credit,
+       async GetPlanByParcours(req, res) {
+        const { parcoursIds } = req.body;  
+        try {
+          const response = {
+            troncCommun: [],
+            specialite: [],
+          };
+      
+          for (const parcourId of parcoursIds) {
+            const parcour = await Parcours.findById(parcourId)
+              .populate({
+                path: "speciality",
+                populate: [
+                  {
+                    path: "sousPeriodes",
+                    populate: [{ path: "modules", populate: { path: "subjects" } }],
+                  },
+                ],
+              })
+              .populate({
+                path: "tronc",
+                populate: [
+                  {
+                    path: "sousPeriodes",
+                    populate: [{ path: "modules", populate: { path: "subjects" } }],
+                  },
+                ],
+              })
+              .populate({
+                path: "niveau",
+                populate: [
+                  {
+                    path: "filiere",
+                    populate: [
+                      { path: "departement", populate: [{ path: "domaine" }] },
+                      { path: "formation" },
+                    ],
+                  },
+                ],
+              });
+      
+            if (!parcour) continue;
+      
+            if (parcour.tronc) {
+              const troncSousPeriodes = parcour.tronc.sousPeriodes.map((sousPeriode) => ({
+                name: sousPeriode.name,
+                modules: sousPeriode.modules.map((module) => ({
+                  name: module.name,
+                  subjects: module.subjects.map((subject) => ({
+                    name: subject.name,
+                    coefficient: subject.coefficient,
+                    credit: subject.credit,
+                  })),
                 })),
-              })),
-            }));
-  
-            response.specialite.push({
-              specialityName: speciality.name,
-              sousPeriodes: specialitySousPeriodes,
-            });
-          });
+              }));
+      
+              response.troncCommun.push({
+                parcoursName: parcour.name,
+                sousPeriodes: troncSousPeriodes,
+              });
+            }
+      
+            if (parcour.speciality) {
+              parcour.speciality.forEach((speciality) => {
+                const specialitySousPeriodes = speciality.sousPeriodes.map((sousPeriode) => ({
+                  name: sousPeriode.name,
+                  modules: sousPeriode.modules.map((module) => ({
+                    name: module.name,
+                    subjects: module.subjects.map((subject) => ({
+                      name: subject.name,
+                      coefficient: subject.coefficient,
+                      credit: subject.credit,
+                    })),
+                  })),
+                }));
+      
+                response.specialite.push({
+                  specialityName: speciality.name,
+                  sousPeriodes: specialitySousPeriodes,
+                });
+              });
+            }
+          }
+      
+          generatePlanPDF(response, res);
+        } catch (error) {
+          console.error("Error generating plan by parcours IDs:", error);
+          res.status(500).json({ message: "Internal Server Error" });
         }
       }
-  
-      // Generate the PDF
-      generatePlanPDF(response, res);
-  
-    } catch (error) {
-      console.error(error);
-      res.status(500).send("Server Error");
     }
-  }
-}
   
   async function generatePlanPDF(response, res) {
     const doc = new PDFDocument();
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'inline; filename="plan.pdf"');
     doc.pipe(res);
-  
+    
     // Title of the document
     doc.fontSize(18).text("Plan d'Étude", { align: "center" }).moveDown(2);
     

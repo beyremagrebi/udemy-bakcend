@@ -1,7 +1,7 @@
 const rm = new (require("../../utils/RouteManager"))()
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
-const { GetPlan } = require("../controllers/getPlan")
+const { GetPlan, GetPlanByParcours } = require("../controllers/getPlan")
 const {
   CreateParcours,
   getAllParcours,
@@ -24,6 +24,7 @@ rm.get("/get-parcours-by-level/:levelId", getParcourByLevel)
 rm.get("/get-sous-period-by-parcours/:parcoursId", getSousPeriodByParcours)
 rm.get("/get-parcours-by-filtrage/:scholarityConfigId", GetAllParcoursByFiltrage)
 rm.get("/get-plan/:scholarityConfigId", GetPlan)
+rm.post("/get-plan-GetPlanByParcours", GetPlanByParcours)
 rm.patch("/update-parcour/:id", updateParcour)
 rm.delete("/delete-parcours/:id", deleteParcour)
 rm.get("/get-classes-by-parcours/:parcoursId", getClassesByParcour)
