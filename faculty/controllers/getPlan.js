@@ -5,28 +5,70 @@ const Parcours = require('../models/Parcours');
 module.exports = {
   async GetPlan(req, res) {
     const { scholarityConfigId } = req.params;
-  
     try {
-      let parcours = await Parcours.find({ scholarityConfigId }).select('name _id');
+      let parcours = await Parcours.find({ scholarityConfigId })
+        .populate({
+          path: "speciality",
+          populate: [{ path: "sousPeriodes", populate: [{ path: "modules" }] }],
+        })
+        .populate({
+          path: "tronc",
+          populate: [{ path: "sousPeriodes", populate: [{ path: "modules" }] }],
+        })
+        .populate({
+          path: "modules",
+          populate: [{ path: "sousPeriode" }, { path: "subjects" }],
+        })
+        .populate({
+          path: "niveau",
+          populate: [
+            {
+              path: "filiere",
+              populate: [
+                { path: "departement", populate: [{ path: "domaine" }] },
+                { path: "formation" },
+              ],
+            },
+          ],
+        });
   
-
-    
+      // Group parcours by dynamic part of their name
+      const parcoursByDynamicPart = {};
+      parcours.forEach((p) => {
+        const dynamicPart = p.name.substring(4); // Adjust according to actual name structure
+        if (!parcoursByDynamicPart[dynamicPart]) {
+          parcoursByDynamicPart[dynamicPart] = [];
+        }
+        parcoursByDynamicPart[dynamicPart].push(p._id );
+      });
   
-      // Send the response with the list of Parcours
-      res.status(200).json({ parcours });
+      // Construct response object
+      const response = Object.entries(parcoursByDynamicPart).map(
+        ([dynamicPart, parcoursList]) => ({
+          name: dynamicPart,
+          parcours: parcoursList, // List of { name, _id }
+        })
+      );
   
+      res.status(200).json(response);
     } catch (error) {
       console.error("Error fetching plan details:", error);
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
   
+  
+   // Constructeur 
+       // Parcour ----------Domaine-specility -displome Mention 
+       // Souus periode module matiére -                 
+
+  
   async GetPlanByParcour(req, res) {
     const parcourId = req.params.parcourId;  // Extract parcourId from request parameters
     
     try {
       // Find the Parcours document by the ID and populate the required fields
-      const parcour = await Parcours.findById(parcourId)
+      const parcour = await Parcours.find(parcourId)
         .populate({
           path: "speciality",
           populate: [
