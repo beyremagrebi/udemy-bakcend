@@ -303,6 +303,7 @@ module.exports = {
     async updateClasse(req, res) {
         const { id } = req.params; // Extracting class ID from request parameters
         try {
+            console.log(req.body)
             // Finding the class by its ID
             const classe = await Classe.findById(id);
             if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
@@ -357,18 +358,34 @@ module.exports = {
                 await Teaching.deleteMany({ _id: { $in: classe.teachings } });
                 classe.teachings = [];
             }
-
+    
             // Updating parcour if provided and different from the current parcour
             if (req.body.parcour && req.body.parcour !== classe.parcour) {
+                // Get the current (old) Parcour and remove this class from its classes list
                 const oldParcour = await Parcours.findById(classe.parcour);
-                oldParcour && oldParcour.classes.pull(classe._id);
+                if (oldParcour) {
+                    oldParcour.classes.pull(classe._id);
+                    await oldParcour.save();  // Save old parcours after removing the class
+                }
+            
+                // Get the new Parcour and add this class to its classes list
                 const newParcour = await Parcours.findById(req.body.parcour);
-                if (!newParcour) return res.status(400).json({ message: "New Parcour not found" });
-                if (!newParcour.niveau) return res.status(400).json({ message: "Level is not found in this parcour" });
-                newParcour.classes.push(classe._id);
-                await newParcour.save();
+                if (!newParcour) {
+                    return res.status(400).json({ message: "New Parcour not found" });
+                }
+            
+                if (!newParcour.niveau) {
+                    return res.status(400).json({ message: "Level is not found in this Parcour" });
+                }
+            
+                // Ensure the class is added to the new Parcour's classes list
+                if (!newParcour.classes.includes(classe._id)) {
+                    newParcour.classes.push(classe._id);
+                    await newParcour.save();  // Save the new Parcour after adding the class
+                }
+            
+                // Update the class with the new Parcour's ID
                 classe.parcour = newParcour._id;
-                await oldParcour.save();
             }
 
             // Updating periode if provided and different from the current periode
