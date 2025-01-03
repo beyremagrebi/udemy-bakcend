@@ -171,10 +171,10 @@ module.exports = {
       const currentDate = new Date().toLocaleDateString();
       doc.font('Helvetica-Bold')
          .fontSize(12)
-         .text('UNIVERSITÉ CONSTANTINE 2 ABDELHAMID MEHRI', { align: 'center' })
+         .text('UNIVERSITÉ Proservices', { align: 'center' })
          .moveDown(0.2)
          .fontSize(11)
-         .text('FACULTÉ DES NOUVELLES TECHNOLOGIES DE L\'INFORMATION ET DE LA COMMUNICATION', { align: 'center' })
+         .text('Proservices', { align: 'center' })
          .moveDown(0.2)
          .fontSize(10)
          .text('Année Universitaire 2024-2025', { align: 'center' })
