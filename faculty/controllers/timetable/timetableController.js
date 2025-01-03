@@ -410,7 +410,15 @@ exports.getValidatedMainPlannigs = async (req, res) => {
       ScholarityConfigId: scholarityConfigId, 
       validate: true 
     })
-    .populate("TimeTables");
+    .populate({
+      path: "TimeTables",
+      populate: [
+        { path: "config", model: "TimetableConfigFaculty",},
+        { path: "class", model: "ClasseFaculty",select:"name"},
+        { path: "sessions", model: "SessionFaculty" }
+      ]
+    });
+    
 
 
     res.json({ data: validatedMainPlannigs });
