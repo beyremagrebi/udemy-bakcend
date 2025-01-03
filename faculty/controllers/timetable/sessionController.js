@@ -141,9 +141,9 @@ exports.getByCurrentUser = async function (req, res) {
   try {
     const user = req.user
     const {mainplannig} = req.query ;
-    const timetable = await Timetable.find({ class: user.classe, MainPlannig:mainplannig })
+    const timetable = await Timetable.find({  mainPlaning:mainplannig })
      
-    console.log(timetable)
+
 
     // Find sessions by instructor
     const sessions = await Session.find({ timetable }).populate("subject subjectType instructor class room timetable")
@@ -152,9 +152,10 @@ exports.getByCurrentUser = async function (req, res) {
         populate: { path: "subject" },
       })
 
+
+
     // Filter sessions where timetable has validUntil date in the future
     const filteredSessions = sessions.filter(session => session.timetable);
-      console.log(filteredSessions,"filteredSessions")
     res.json({filteredSessions })
   } catch (error) {
     console.log(error)
@@ -171,22 +172,24 @@ exports.getPlaningActuelByStudent = async function (req, res) {
     if (!student) {
       return res.status(404).json({ message: "Student not found" });
     }
-    console.log(student.classe._id)
     const timetable = await Timetable.find({ class: student.classe._id, mainPlaning: mainplannig });
       
-    console.log(timetable)
-
-    const sessions = await Session.find({ timetable }).populate("subject subjectType instructor class room")
-      .populate({
-        path: "subjectType",
-        populate: { path: "subject" },
-      }) .populate({
-        path: "timetable",
-        populate: { path: "config" },
-      })
+    const sessions = await Session.find({ timetable })
+    .populate("subject subjectType instructor class room")
+    .populate({
+      path: "subjectType",
+      populate: { path: "subject" },
+    })
+    .populate({
+      path: "timetable",
+      populate: [
+        { path: "config" },
+        { path: "class" ,select:"name"},
+      ],
+    });
+  
 
     const filteredSessions = sessions.filter(session => session.timetable);
-     console.log("filteredSessions",filteredSessions)
     res.json({filteredSessions })
   } catch (error) {
     console.log(error)
