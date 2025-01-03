@@ -9,10 +9,12 @@ const {
   getLevelByFiliere,
   updateLevelWithSousPeriodes,
   getAllLevelsPagination,
+  getAllLevelsAndClasses,
 } = require("../controllers/levelAndFiliereController")
 
 rm.post("/create-level", GenerateLevels)
 rm.get("/get-all-levels/:scholarityConfigId", getAllLevels)
+rm.get("/get-all-levels-and-classes/:scholarityConfigId", getAllLevelsAndClasses)
 rm.get("/all-levels-pagination/:scholarityConfigId", paginationMiddleware, getAllLevelsPagination)
 rm.get("/get-one-level/:levelId", getOneLevel)
 rm.get("/get-levels-by-filiere/:filiereId", getLevelByFiliere)

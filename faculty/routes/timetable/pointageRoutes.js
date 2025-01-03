@@ -1,5 +1,5 @@
 const rm = new (require("../../../utils/RouteManager"))()
-const { createAttendance, updateAttendance, getAllAttendancebyBloc, updateAttendanceSpecificStatus } = require("../../controllers/timetable/BlocTable/AttendanceControler")
+const { createAttendance, updateAttendance, getAllAttendancebyBloc, updateAttendanceSpecificStatus, getAttendanceByClasseId } = require("../../controllers/timetable/BlocTable/AttendanceControler")
 const { generateTablefromBloc, generateTimetable } = require("../../controllers/timetable/BlocTable/generateBlocTable")
 const { play, stop, pause,
     updatePointageValidation, 
@@ -15,7 +15,7 @@ rm.put("/pause",pause)
 rm.put("/update-pointage-validation/:id",updatePointageValidation)
 
 // rm.put("/update-pointage-time/:id", updatePointageTime)
-rm.get("/get-all-pointage",getAllPointages)
+rm.get("/get-all-pointage/:id",getAllPointages)
 rm.get('/get-pointages-by-user-id/:userId',getPointagesByUserId)
 rm.get('/get-last-pointage-by-user-id',getLastPointagesByUserId)
 
@@ -28,6 +28,7 @@ rm.post('/attendance',createAttendance);
 rm.put('/attendance/:attendanceId',updateAttendance);
 rm.get('/getAllAttendance/:blocId',getAllAttendancebyBloc)
 rm.put('/updateAttendanceSpecificStatus/:attendanceId/:statusId',updateAttendanceSpecificStatus)
+rm.get('/attendance-ByClasseId/:classeId',getAttendanceByClasseId)
 
 
 

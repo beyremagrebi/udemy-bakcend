@@ -12,7 +12,9 @@ const {
   getAllAttendancesPagination,
   getAttendanceByClassePagination,
   getStudentsAbsence,
-  updateElimintation
+  updateElimintation,
+  getAttendancesByStudent,
+  getAllSubjectEliminéByStudentId
 } = require("../controllers/attendanceController")
 
 rm.post("/create-attendance", createAttendance)
@@ -25,5 +27,7 @@ rm.get("/attendance-by-class/:classId/:scholarityConfigId", getAttendanceByClass
 rm.get("/attendance-by-classe-pagination/:classId/:scholarityConfigId", paginationMiddleware, getAttendanceByClassePagination);
 rm.get("/all-attendances-pagination/:scholarityConfigId", paginationMiddleware, getAllAttendancesPagination); 
 rm.get("/attendance/:classeId/:subjectId",getStudentsAbsence);
-rm.put('/attendance-elimination', updateElimintation)
+rm.put('/attendance-elimination', updateElimintation);
+rm.get("/attendances/student/:studentId", getAttendancesByStudent);
+rm.get("/eliminated-subjects/:studentId", getAllSubjectEliminéByStudentId);
 module.exports = rm

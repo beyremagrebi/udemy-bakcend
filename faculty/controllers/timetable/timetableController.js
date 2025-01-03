@@ -82,7 +82,7 @@ exports.deleteAll = function (req, res) {
 }
 exports.affectSessionsAutomatically = async function (req, res) {
   try {
-    const { timetableConfigId, dateDebut, dateFin, ScholarityConfigId, type } =
+    const { timetableConfigId, dateDebut, dateFin, ScholarityConfigId, type, } =
       req.body
 
     // Retrieve the timetable configuration
@@ -95,7 +95,8 @@ exports.affectSessionsAutomatically = async function (req, res) {
     // Retrieve the classes based on the provided ScholarityConfigId
     let classList = await Classe.find({
       scholarityConfigId: ScholarityConfigId,
-    })
+      Time: timetableConfig.isNightClasses ? "Soir" : "Jour",
+    });
     console.log(classList)
 
     // Initialize an array to hold new Timetable objects
@@ -110,9 +111,10 @@ exports.affectSessionsAutomatically = async function (req, res) {
 
     // Create a Timetable for each class in the classList
     for (const classModel of classList) {
+      
       const timetable = new Timetable({
         config: timetableConfig,
-        class: classModel,
+        class: classModel, //here will take only classes when class === "Jour" 
         sessions: [],
         ScholarityConfigId,
         DateDebut: dateDebut,
@@ -122,7 +124,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
 
       timetableArray.push(timetable)
       console.log(timetable)
-    }
+     } // } else // its gonna take class ==="soir "
 
     // Insert all generated timetables into the database
     const insertedTimeTables = await Timetable.insertMany(timetableArray)
@@ -211,6 +213,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
         bloc: sessionFind.room.bloc,
         salle: sessionFind.room._id,
         status: [],
+        mainPlaning: savedMainPlaning._id,
       })
       await attendance.save()
     }
@@ -231,7 +234,7 @@ exports.getMainPlanningByConfigId = async (req, res) => {
   try {
     const mainPlanning = await MainPlannig.find({
       ScholarityConfigId: configId,
-    })
+    }).populate("TimeTables")
 
     return res.status(200).json(mainPlanning)
   } catch (error) {
@@ -308,17 +311,119 @@ exports.updateValidate = async (req, res) => {
   const { validate } = req.body; 
 
   try {
+    const currentMainPlannig = await MainPlannig.findById(id);
+
+    if (!currentMainPlannig) {
+      return res.status(404).json({ message: 'MainPlannig not found.' });
+    }
+
+    if (validate === true) {
+      const existingValidated = await MainPlannig.findOne({
+        config: currentMainPlannig.config,
+        validate: true,
+      });
+
+      if (existingValidated && existingValidated._id.toString() !== id) {
+        await MainPlannig.findByIdAndUpdate(existingValidated._id, { validate: false });
+      }
+    }
+
     const updatedMainPlannig = await MainPlannig.findByIdAndUpdate(
       id,
       { validate },
-      { new: true } 
+      { new: true }
     );
-
-  
 
     res.json({ message: 'Validate field updated successfully.', mainPlannig: updatedMainPlannig });
   } catch (error) {
     console.error('Error updating validate field:', error);
     res.status(500).json({ message: 'Error updating validate field.', error });
+  }
+};
+
+
+exports.deleteMainPlannig = async function (req, res) {
+  const { mainPlannigId } = req.params;
+
+  try {
+    // Step 1: Find the MainPlannig to delete
+    const mainPlannig = await MainPlannig.findById(mainPlannigId);
+
+    if (!mainPlannig) {
+      return res.status(404).json({ error: "MainPlannig not found." });
+    }
+
+    const timetableIds = mainPlannig.TimeTables;
+
+    await Session.deleteMany({ timetable: { $in: timetableIds } });
+
+    await Timetable.deleteMany({ _id: { $in: timetableIds } });
+
+    await MainPlannig.findByIdAndDelete(mainPlannigId);
+
+    return res.json({ message: "MainPlannig and related Timetables and Sessions deleted successfully." });
+  } catch (error) {
+    console.error("Error deleting MainPlannig and related data:", error);
+    return res.status(500).json({ error: "Failed to delete MainPlannig and related data." });
+  }
+};
+
+exports.updateTimetableDatesByMainPlanning = async (req, res) => {
+  const { mainPlanningId } = req.params;
+  const { DateDebut, DateFin } = req.body;
+
+  try {
+    // Check if MainPlannig exists
+    const mainPlanning = await MainPlannig.findById(mainPlanningId);
+    if (!mainPlanning) {
+      return res.status(404).json({ error: "MainPlannig not found" });
+    }
+
+    // Update DateDebut and DateFin for all associated Timetables
+    await Timetable.updateMany(
+      { mainPlaning: mainPlanningId },
+      {
+        ...(DateDebut && { DateDebut }),
+        ...(DateFin && { DateFin }),
+      }
+    );
+
+    // Fetch updated Timetables to return them in the response
+    const updatedTimetables = await Timetable.find({ mainPlaning: mainPlanningId });
+
+    return res.json({
+      message: "Timetables updated successfully",
+      updatedTimetables,
+    });
+  } catch (error) {
+    console.error("Error updating timetables:", error);
+    return res.status(500).json({ error: "Failed to update timetables" });
+  }
+};
+
+
+exports.getValidatedMainPlannigs = async (req, res) => {
+  const { scholarityConfigId } = req.params; 
+
+  try {
+    const validatedMainPlannigs = await MainPlannig.find({ 
+      ScholarityConfigId: scholarityConfigId, 
+      validate: true 
+    })
+    .populate({
+      path: "TimeTables",
+      populate: [
+        { path: "config", model: "TimetableConfigFaculty",},
+        { path: "class", model: "ClasseFaculty",select:"name"},
+        { path: "sessions", model: "SessionFaculty" }
+      ]
+    });
+    
+
+
+    res.json({ data: validatedMainPlannigs });
+  } catch (error) {
+    console.error('Error fetching validated MainPlannigs:', error);
+    res.status(500).json({ message: 'Error fetching validated MainPlannigs', error });
   }
 };

@@ -98,7 +98,7 @@ const getFacturesByFacilityPagination = async (req, res) => {
     const statusFilter = getStatusFilter(typeValue); // Get the status filter if any
     let query = { facilityId: facility };
     if (numfacture) query.numeration = { $regex: numfacture, $options: 'i' }; // Apply numeration filter
-    if (clientname) query['transmitter.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
+    if (clientname) query['recipient.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
     if (startDate) query.datePayment = { $gte: startDate }; // Apply start date filter
     if (endDate) query.datePayment = { $lte: endDate }; // Apply end date filter
     // Check if type is 'insc' or 'pre-insc' and handle differently

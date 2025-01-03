@@ -17,12 +17,12 @@ const getEmmeteur = async (req, res) => {
     const entreprise = user.enterprise;
 
     const response = {
-      société: entreprise.name,
-      matriculeFiscal: entreprise.serialNumber,
-      contact: entreprise.phone,
-      adresse: entreprise.physiqualAddress,
-      pays: entreprise.country,
-      adresseEmail: entreprise.email,
+      société: entreprise?.name,
+      matriculeFiscal: entreprise?.serialNumber,
+      contact: entreprise?.phone,
+      adresse: entreprise?.physiqualAddress,
+      pays: entreprise?.country,
+      adresseEmail: entreprise?.email,
     };
 
     // Send the response
