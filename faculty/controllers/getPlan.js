@@ -1,6 +1,7 @@
-const PDFDocument = require('pdfkit-table'); // https://www.npmjs.com/package/pdfkit-table
-const fs = require('fs');
-const Parcours = require('../models/Parcours');
+const PDFDocument = require("pdfkit-table");
+const Parcours = require("../models/Parcours");
+const { transformTroncData, transformSpecialityData } = require("../../utils/PdfHelper/DataTransformers");
+const { mainTableConfig, specialityTableConfig } = require("../../utils/PdfHelper/tableConfigs");
 
 module.exports = {
   async GetPlan(req, res) {
@@ -155,76 +156,85 @@ module.exports = {
       }
     }
   
-  async function generatePlanPDF(response, res) {
-    const doc = new PDFDocument();
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'inline; filename="plan.pdf"');
-    doc.pipe(res);
-    
-    // Title of the document
-    doc.fontSize(18).text("Plan d'Étude", { align: "center" }).moveDown(2);
-    
-    // Draw a big textured title in the middle
-    doc.fontSize(30).fillColor('gray').text('Plan Etude', { align: 'center', underline: true }).moveDown(2);
-  
-    // Table for Tronc Commun
-    if (response.troncCommun.length > 0) {
-      doc.fontSize(16).text("Table 1: Tronc Commun", { underline: true }).moveDown(1);
-  
-      response.troncCommun.forEach((tronc) => {
-        doc.fontSize(14).text(`Parcours: ${tronc.parcoursName}`).moveDown(0.5);
-  
-        tronc.sousPeriodes.forEach((sousPeriode) => {
-          doc.fontSize(12).text(`  Sous-Période: ${sousPeriode.name}`).moveDown(0.5);
-  
-          sousPeriode.modules.forEach((module) => {
-            doc.fontSize(11).text(`    Module: ${module.name}`).moveDown(0.3);
-  
-            module.subjects.forEach((subject) => {
-              // Create a table-like structure with a bit of style
-              doc.fontSize(10)
-                .text(`Subject: ${subject.name}`, { continued: true })
-                .text(` | Coefficient: ${subject.coefficient}`, { continued: true })
-                .text(` | Credit: ${subject.credit}`);
-            });
-          });
-  
-          doc.moveDown(0.5);
-        });
-  
-        doc.moveDown(1);
+    async function generatePlanPDF(response, res) {
+      const doc = new PDFDocument({ 
+        margin: 30, 
+        size: 'A4',
+        bufferPages: true
       });
-    }
-  
-    // Table for Specialité
-    if (response.specialite.length > 0) {
-      doc.fontSize(16).text("Table 2: Spécialité", { underline: true }).moveDown(1);
-  
-      response.specialite.forEach((speciality) => {
-        doc.fontSize(14).text(`Spécialité: ${speciality.specialityName}`).moveDown(0.5);
-  
-        speciality.sousPeriodes.forEach((sousPeriode) => {
-          doc.fontSize(12).text(`  Sous-Période: ${sousPeriode.name}`).moveDown(0.5);
-  
-          sousPeriode.modules.forEach((module) => {
-            doc.fontSize(11).text(`    Module: ${module.name}`).moveDown(0.3);
-  
-            module.subjects.forEach((subject) => {
-              // Add subjects as table rows
-              doc.fontSize(10)
-                .text(`Subject: ${subject.name}`, { continued: true })
-                .text(` | Coefficient: ${subject.coefficient}`, { continued: true })
-                .text(` | Credit: ${subject.credit}`);
-            });
-          });
-  
-          doc.moveDown(0.5);
-        });
-  
+      
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'inline; filename="plan.pdf"');
+      doc.pipe(res);
+    
+      // Header
+      const currentDate = new Date().toLocaleDateString();
+      doc.font('Helvetica-Bold')
+         .fontSize(12)
+         .text('UNIVERSITÉ CONSTANTINE 2 ABDELHAMID MEHRI', { align: 'center' })
+         .moveDown(0.2)
+         .fontSize(11)
+         .text('FACULTÉ DES NOUVELLES TECHNOLOGIES DE L\'INFORMATION ET DE LA COMMUNICATION', { align: 'center' })
+         .moveDown(0.2)
+         .fontSize(10)
+         .text('Année Universitaire 2024-2025', { align: 'center' })
+         .moveDown(0.5)
+         .fontSize(8)
+         .text(currentDate, { align: 'right' })
+         .moveDown(1);
+    
+      // Tronc Commun Tables
+      for (const tronc of response.troncCommun) {
+        doc.font('Helvetica-Bold')
+           .fontSize(11)
+           .fillColor('#000080')
+           .text(`Plan d'études ${tronc.parcoursName} - Semestre 1`, { align: 'center' })
+           .moveDown(0.5);
+    
+        const tableData = {
+          headers: mainTableConfig.headers,
+          rows: transformTroncData(tronc)
+        };
+    
+        await doc.table(tableData, mainTableConfig.options);
         doc.moveDown(1);
-      });
+    
+        // Add footer for each tronc commun table
+        doc.fontSize(8)
+           .text('CC: Contrôle Continu    DS: Devoir Surveillé    Ex: Examen', { align: 'left' })
+           .moveDown(0.5);
+      }
+    
+      // Speciality Tables
+      for (const specialite of response.specialite) {
+        doc.addPage();
+        doc.font('Helvetica-Bold')
+           .fontSize(11)
+           .fillColor('#000080')
+           .text(`Spécialité: ${specialite.specialityName}`, { align: 'center' })
+           .moveDown(0.5);
+    
+        const tableData = {
+          headers: specialityTableConfig.headers,
+          rows: transformSpecialityData(specialite)
+        };
+    
+        await doc.table(tableData, specialityTableConfig.options);
+        doc.moveDown(1);
+      }
+    
+      // Add page numbers
+      let pages = doc.bufferedPageRange();
+      for (let i = 0; i < pages.count; i++) {
+        doc.switchToPage(i);
+        doc.fontSize(8)
+           .text(
+             `Page ${i + 1} / ${pages.count}`,
+             doc.page.margins.left,
+             doc.page.height - doc.page.margins.bottom - 20,
+             { align: 'center' }
+           );
+      }
+    
+      doc.end();
     }
-  
-    doc.end();
-  }
-  
