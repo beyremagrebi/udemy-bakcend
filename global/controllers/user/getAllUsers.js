@@ -188,6 +188,43 @@ exports.getAllUsersByRolePagination = async (req, res) => {
   }
 }
 
+
+
+exports.getAllUsersByFacilityPagination = async (req, res) => {
+  const facilityId = req.params.facilityId
+  const { page, limit } = req.pagination
+
+  try {
+    // Find the facility by ID and populate users
+    const facility = await Facility.findById(facilityId).populate("users")
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" })
+    }
+
+
+
+    // Use the `condition` function in `facility.users.filter`
+    const users = facility.users;
+
+    // Pagination logic
+    const startIndex = (page - 1) * limit
+    const endIndex = page * limit
+    const paginatedUsers = users.slice(startIndex, endIndex)
+
+    res.status(200).json({
+      data: paginatedUsers,
+      totalUsers: users.length,
+      totalPages: Math.ceil(users.length / limit),
+      currentPage: page,
+    })
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message })
+  }
+}
+
+
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-user-by-role/:enterpriseId
 /**
  * Get users.etat === active || desactive by role
