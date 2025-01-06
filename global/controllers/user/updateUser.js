@@ -197,7 +197,7 @@ exports.updateUser = async (req, res) => {
         return res.status(400).json({ message: `the new email ${updates["email"]} exist already in our database` });
       }
       if (updates["cin"] !== user.cin && userFinds.cin === updates["cin"] && userFinds._id.toString() !== userId) {
-        return res.status(400).json({ message: "This CIN is already in use" })
+        return res.status(400).json({ message: "Ce cin est déjà utilisé" })
       }
     }
     let validationError = false;

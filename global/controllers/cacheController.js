@@ -106,7 +106,7 @@ const inputValidation = async (req, res) => {
       if (cache.has(email.toLowerCase())) {
         return res.status(400).json({
           message: "some field are invalid",
-          email: cache.has(email) ? `This email is already in use` : true,
+          email: cache.has(email) ? `Cet email est déjà utilisé` : true,
         });
       }
       return res.status(200).json({ message: "validation success" });
@@ -126,11 +126,11 @@ const inputValidation = async (req, res) => {
         if (!facility) return res.status(404).json({ message: "Facility not found" });
         for (const use of facility.users) {
           if (use.email.toLowerCase() === email.toLowerCase()) {
-            return res.status(400).json({ message: "This email is already in use" });
+            return res.status(400).json({ message: "Cet email est déjà utilisé" });
           }
           console.log("hello", use.cin, cin);
           if(["utilisateur", "student","instructor"].includes(role) && Number(use.cin) === Number(cin)) {
-            return res.status(400).json({ message: "This CIN is already in use" });
+            return res.status(400).json({ message: "Ce cin est déjà utilisé" });
           }
         }
         return res.status(200).json({ message: "validation success" });
@@ -162,7 +162,7 @@ const inputValidation = async (req, res) => {
         if (existingFacility) {
           if (existingFacility.email === email) {
             return res.status(400).json({
-              message: "This email is already in use",
+              message: "Cet email est déjà utilisé",
             });
           }
           if (existingFacility.serialNumber === serialNumber) {
