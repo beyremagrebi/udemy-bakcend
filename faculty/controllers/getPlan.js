@@ -153,6 +153,197 @@ module.exports = {
           console.error("Error generating plan by parcours IDs:", error);
           res.status(500).json({ message: "Internal Server Error" });
         }
+      } ,
+      async GetPlanEtudeByUser(req, res) {
+        const { userId, scholarityConfigId } = req.params;
+      
+        try {
+          // Find all Parcours associated with the user and scholarity configuration
+          const parcoursList = await Parcours.find({
+            scholarityConfigId,
+            users: userId, // Filters Parcours where the user is associated
+          })
+            .populate({
+              path: "speciality",
+              populate: [
+                {
+                  path: "sousPeriodes",
+                  populate: [{ path: "modules", populate: { path: "subjects" } }],
+                },
+              ],
+            })
+            .populate({
+              path: "tronc",
+              populate: [
+                {
+                  path: "sousPeriodes",
+                  populate: [{ path: "modules", populate: { path: "subjects" } }],
+                },
+              ],
+            })
+            .populate({
+              path: "niveau",
+              populate: [
+                {
+                  path: "filiere",
+                  populate: [
+                    { path: "departement", populate: [{ path: "domaine" }] },
+                    { path: "formation" },
+                  ],
+                },
+              ],
+            });
+      
+          // Prepare the response
+          const response = {
+            troncCommun: [],
+            specialite: [],
+          };
+      
+          for (const parcour of parcoursList) {
+            if (parcour.tronc) {
+              const troncSousPeriodes = parcour.tronc.sousPeriodes.map((sousPeriode) => ({
+                name: sousPeriode.name,
+                modules: sousPeriode.modules.map((module) => ({
+                  name: module.name,
+                  subjects: module.subjects.map((subject) => ({
+                    name: subject.name,
+                    coefficient: subject.coefficient,
+                    credit: subject.credit,
+                  })),
+                })),
+              }));
+      
+              response.troncCommun.push({
+                parcoursName: parcour.name,
+                sousPeriodes: troncSousPeriodes,
+              });
+            }
+      
+            if (parcour.speciality) {
+              parcour.speciality.forEach((speciality) => {
+                const specialitySousPeriodes = speciality.sousPeriodes.map((sousPeriode) => ({
+                  name: sousPeriode.name,
+                  modules: sousPeriode.modules.map((module) => ({
+                    name: module.name,
+                    subjects: module.subjects.map((subject) => ({
+                      name: subject.name,
+                      coefficient: subject.coefficient,
+                      credit: subject.credit,
+                    })),
+                  })),
+                }));
+      
+                response.specialite.push({
+                  specialityName: speciality.name,
+                  sousPeriodes: specialitySousPeriodes,
+                });
+              });
+            }
+          }
+      
+          // Generate PDF or respond with JSON
+          generatePlanPDF(response, res);
+        } catch (error) {
+          console.error("Error generating study plan by user ID:", error);
+          res.status(500).json({ message: "Internal Server Error" });
+        }
+      }
+      
+    }
+    async function GetPlanByUser(req, res) {
+      const { userId, scholarityConfigId } = req.params;
+    
+      try {
+        // Fetch parcours associated with the user and scholarityConfigId
+        const userParcours = await Parcours.find({
+          scholarityConfigId,
+          users: userId, // Filters Parcours where the user is associated
+        })
+          .populate({
+            path: "speciality",
+            populate: [
+              {
+                path: "sousPeriodes",
+                populate: [{ path: "modules", populate: { path: "subjects" } }],
+              },
+            ],
+          })
+          .populate({
+            path: "tronc",
+            populate: [
+              {
+                path: "sousPeriodes",
+                populate: [{ path: "modules", populate: { path: "subjects" } }],
+              },
+            ],
+          })
+          .populate({
+            path: "niveau",
+            populate: [
+              {
+                path: "filiere",
+                populate: [
+                  { path: "departement", populate: [{ path: "domaine" }] },
+                  { path: "formation" },
+                ],
+              },
+            ],
+          });
+    
+        // Prepare response structure
+        const response = {
+          troncCommun: [],
+          specialite: [],
+        };
+    
+        for (const parcour of userParcours) {
+          if (parcour.tronc) {
+            const troncSousPeriodes = parcour.tronc.sousPeriodes.map((sousPeriode) => ({
+              name: sousPeriode.name,
+              modules: sousPeriode.modules.map((module) => ({
+                name: module.name,
+                subjects: module.subjects.map((subject) => ({
+                  name: subject.name,
+                  coefficient: subject.coefficient,
+                  credit: subject.credit,
+                })),
+              })),
+            }));
+    
+            response.troncCommun.push({
+              parcoursName: parcour.name,
+              sousPeriodes: troncSousPeriodes,
+            });
+          }
+    
+          if (parcour.speciality) {
+            parcour.speciality.forEach((speciality) => {
+              const specialitySousPeriodes = speciality.sousPeriodes.map((sousPeriode) => ({
+                name: sousPeriode.name,
+                modules: sousPeriode.modules.map((module) => ({
+                  name: module.name,
+                  subjects: module.subjects.map((subject) => ({
+                    name: subject.name,
+                    coefficient: subject.coefficient,
+                    credit: subject.credit,
+                  })),
+                })),
+              }));
+    
+              response.specialite.push({
+                specialityName: speciality.name,
+                sousPeriodes: specialitySousPeriodes,
+              });
+            });
+          }
+        }
+    
+        // Generate PDF or send response
+        generatePlanPDF(response, res);
+      } catch (error) {
+        console.error("Error generating plan by user and scholarityConfigId:", error);
+        res.status(500).json({ message: "Internal Server Error" });
       }
     }
   

@@ -417,7 +417,7 @@ exports.addOneUser = async (req, res) => {
       }
       if (["utilisateur", "student", "instructor"].includes(role) && use.cin === cin) {
         deleteFiles(filesPaths);
-        return res.status(400).json({ message: "This CIN is already in use" });
+        return res.status(400).json({ message: "Ce cin est déjà utilisé" });
       }
     }
     if (role !== "commercial" && !facility) {
