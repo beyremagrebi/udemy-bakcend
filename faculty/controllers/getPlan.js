@@ -1,7 +1,8 @@
 const PDFDocument = require("pdfkit-table");
 const Parcours = require("../models/Parcours");
-const { transformTroncData, transformSpecialityData } = require("../../utils/PdfHelper/DataTransformers");
+const { transformTroncData, transformSpecialityData, calculateTotals } = require("../../utils/PdfHelper/DataTransformers");
 const { mainTableConfig, specialityTableConfig } = require("../../utils/PdfHelper/tableConfigs");
+const { headerStyles, pageStyles } = require("../../utils/PdfHelper/DocumentsStyles");
 
 module.exports = {
   async GetPlan(req, res) {
@@ -348,84 +349,39 @@ module.exports = {
     }
   
     async function generatePlanPDF(response, res) {
-      const doc = new PDFDocument({ 
-        margin: 30, 
-        size: 'A4',
-        bufferPages: true
-      });
-      
+      const doc = new PDFDocument(pageStyles);
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', 'inline; filename="plan.pdf"');
       doc.pipe(res);
     
-      // Header
-      const currentDate = new Date().toLocaleDateString();
-      doc.font('Helvetica-Bold')
-         .fontSize(12)
-         .text('UNIVERSITÉ Proservices', { align: 'center' })
-         .moveDown(0.2)
-         .fontSize(11)
-         .text('Proservices', { align: 'center' })
-         .moveDown(0.2)
-         .fontSize(10)
-         .text('Année Universitaire 2024-2025', { align: 'center' })
-         .moveDown(0.5)
-         .fontSize(8)
-         .text(currentDate, { align: 'right' })
+      // Document Header
+      doc.font(headerStyles.title.font)
+         .fontSize(headerStyles.title.fontSize)
+0         .text(`${response.Parcours.namew}`, { align: 'center' })
+         .moveDown(0.5);
+    
+      // Semester Header
+      doc.font(headerStyles.semester.font)
+         .fontSize(headerStyles.semester.fontSize)
+         .text('Semestre 4', { align: 'center' })
          .moveDown(1);
     
-      // Tronc Commun Tables
+      // Generate tables for each section
       for (const tronc of response.troncCommun) {
-        doc.font('Helvetica-Bold')
-           .fontSize(11)
-           .fillColor('#000080')
-           .text(`Plan d'études ${tronc.parcoursName} - Semestre 1`, { align: 'center' })
-           .moveDown(0.5);
-    
         const tableData = {
           headers: mainTableConfig.headers,
           rows: transformTroncData(tronc)
         };
     
         await doc.table(tableData, mainTableConfig.options);
-        doc.moveDown(1);
-    
-        // Add footer for each tronc commun table
+        
+        // Add totals
+        const { totalHours, totalCredits } = calculateTotals(tableData.rows);
         doc.fontSize(8)
-           .text('CC: Contrôle Continu    DS: Devoir Surveillé    Ex: Examen', { align: 'left' })
-           .moveDown(0.5);
-      }
-    
-      // Speciality Tables
-      for (const specialite of response.specialite) {
-        doc.addPage();
-        doc.font('Helvetica-Bold')
-           .fontSize(11)
-           .fillColor('#000080')
-           .text(`Spécialité: ${specialite.specialityName}`, { align: 'center' })
-           .moveDown(0.5);
-    
-        const tableData = {
-          headers: specialityTableConfig.headers,
-          rows: transformSpecialityData(specialite)
-        };
-    
-        await doc.table(tableData, specialityTableConfig.options);
-        doc.moveDown(1);
-      }
-    
-      // Add page numbers
-      let pages = doc.bufferedPageRange();
-      for (let i = 0; i < pages.count; i++) {
-        doc.switchToPage(i);
-        doc.fontSize(8)
-           .text(
-             `Page ${i + 1} / ${pages.count}`,
-             doc.page.margins.left,
-             doc.page.height - doc.page.margins.bottom - 20,
-             { align: 'center' }
-           );
+           .text(`Total Volume horaire/Semestre: ${totalHours}`, { align: 'right' })
+           .text(`Total Crédits: ${totalCredits}`, { align: 'right' })
+           .moveDown(1);
       }
     
       doc.end();
-    }
+    } 
