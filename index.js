@@ -9,6 +9,8 @@ const app = express()
 const path = require("path")
 const fs = require("fs")
 
+const {populateDefaultHolidays} = require("./global/models/Holidays");
+
 // Start the cron jobs
 //cronJobs.scheduleCron()
 
@@ -129,6 +131,7 @@ app.use("/", routers.chargeType)
 app.use("/", routers.salary)
 app.use("/instructor-plannings", routers.instructorPlanning),
 app.use(routers.chatNotification)
+app.use("/holidays",routers.holidays)
 
 ///---------------- FACULTY ROUTES ----------------///
 app.use("/faculty", routers.faculty.domaine)
@@ -210,7 +213,7 @@ mongoose
   .connect(process.env.DATA_BASE_URL)
   .then(() => {
     console.log("connection with database success...")
-
+    populateDefaultHolidays(); 
     app.listen(PORT, () =>
       console.log(`the application is running at port ${PORT}`)
     )

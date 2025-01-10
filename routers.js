@@ -37,6 +37,7 @@ exports.routers = {
   salary: require("./global/routes/salaryRoutes.js").getRouter(),
   instructorPlanning: require("./global/routes/instructorPlanningRoutes").getRouter(),
   chatNotification:require("./global/routes/chatNotificationRoutes.js").getRouter(),
+  holidays:require('./global/routes/holidayRoutes.js').getRouter(),
 
   ///---------------- FACULTY ROUTERS ----------------///
   faculty: {
