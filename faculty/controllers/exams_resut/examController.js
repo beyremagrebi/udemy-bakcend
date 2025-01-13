@@ -43,7 +43,9 @@ exports.addNewExamToClass = async (req,res)=>{
     const {classId} = req.params;
     const {examenType}=req.query;
     const data = req.body;
-
+      if(req.user.role != 'instructor'){
+        return res.send(400).json({error: 'You are not allowed For this action'})
+      }
     
     if (!mongoose.Types.ObjectId.isValid(classId)) {
       return res.status(400).json({ error: 'Invalid class ID format' });
@@ -61,8 +63,9 @@ exports.addNewExamToClass = async (req,res)=>{
       {
         classe:classId,
         subject:data.subjectId,
-        creator:data.creatorId,
+        creator:req.user._id,
         examType:examenType,
+        date:data.date
 
       }
     )

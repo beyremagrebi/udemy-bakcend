@@ -16,7 +16,16 @@ const examSchema = new mongoose.Schema({
   file: {
     type: String,
   },
+  date: {
+    type: Date,
+    required: true,
+    validate: {
+      validator: function(value) {
+        return value > Date.now();
+      },
+      message: 'The date must be in the future.'
+    }
+  }
 },{ timestamps: true });
 
-
-module.exports = mongoose.model('ExamFaculty', examSchema,"examsFaculties",{ strict: false });
+module.exports = mongoose.model('Exam', examSchema);
