@@ -85,7 +85,6 @@ exports.addNewExamToClass = async (req, res) => {
       date: isoDate,
     });
 
-    console.log(req.file);
 
     if (examenType === 'quiz') {
       examFaculty.quiz = data.quizId;
@@ -105,8 +104,7 @@ exports.addNewExamToClass = async (req, res) => {
 
     return res.status(200).send(savedExamen);
   } catch (err) {
-    console.log(err);
-    return res.status(500).send('Internal Server Error');
+    return res.status(500).send('Internal Server Error',err.message);
   }
 };
 
