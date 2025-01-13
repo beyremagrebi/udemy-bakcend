@@ -55,7 +55,7 @@ exports.addNewExamToClass = async (req,res)=>{
       return res.status(400).json({ error: 'Invalid examenType. Must be "quiz" or "file".' });
     }
 
-    if (!data.subjectId || !data.creatorId) {
+    if (!data.subjectId || !req.user._id) {
       return res.status(400).json({ error: 'Missing required fields: subjectId and creatorId.' });
     }
 
@@ -63,7 +63,7 @@ exports.addNewExamToClass = async (req,res)=>{
       {
         classe:classId,
         subject:data.subjectId,
-        creator:data.user._id,
+        creator:req.user._id,
         examType:examenType,
         date:data.date
 
