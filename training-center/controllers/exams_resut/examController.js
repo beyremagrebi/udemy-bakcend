@@ -75,7 +75,6 @@ exports.addNewExamToClass = async (req, res) => {
       return res.status(400).json({ error: 'The date must be in the future.' });
     }
 
-    // Create the exam center document
     const examCenter = await ExamCenter.create({
       classe: classId,
       subject: data.subjectId,
