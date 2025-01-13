@@ -1,3 +1,4 @@
+const parseDate = require('../../../utils/date/handleFormat');
 const ClasseFaculty = require('../../models/Classe');
 const ExamFaculty = require('../../models/exam_result/Exam')
 const mongoose = require('mongoose');
@@ -38,15 +39,16 @@ exports.getAllExamsByClass = async (req,res)=>{
 }
 
 
-exports.addNewExamToClass = async (req,res)=>{
-  try{
-    const {classId} = req.params;
-    const {examenType}=req.query;
+exports.addNewExamToClass = async (req, res) => {
+  try {
+    const { classId } = req.params;
+    const { examenType } = req.query;
     const data = req.body;
-      if(req.user.role != 'instructor'){
-        return res.send(400).json({error: 'You are not allowed For this action'})
-      }
-    
+
+    if (req.user.role !== 'instructor') {
+      return res.status(400).json({ error: 'You are not allowed For this action' });
+    }
+
     if (!mongoose.Types.ObjectId.isValid(classId)) {
       return res.status(400).json({ error: 'Invalid class ID format' });
     }
@@ -59,31 +61,51 @@ exports.addNewExamToClass = async (req,res)=>{
       return res.status(400).json({ error: 'Missing required fields: subjectId and creatorId.' });
     }
 
-    const examFaculty = await ExamFaculty.create(
-      {
-        classe:classId,
-        subject:data.subjectId,
-        creator:req.user._id,
-        examType:examenType,
-        date:data.date
-
-      }
-    )
-
-    if(examenType == 'quiz'){
-       examFaculty.quiz = data.quizId
+    if (!data.date) {
+      return res.status(400).json({ error: 'Date is required.' });
     }
-    if(examenType == 'file'){
+
+    const examDate = parseDate(data.date);
+
+    if (!examDate) {
+      return res.status(400).json({ error: 'Invalid date format. Please provide a valid date.' });
+    }
+
+    if (examDate <= new Date()) {
+      return res.status(400).json({ error: 'The date must be in the future.' });
+    }
+
+    const isoDate = examDate.toISOString();
+
+    const examFaculty = await ExamFaculty.create({
+      classe: classId,
+      subject: data.subjectId,
+      creator: req.user._id,
+      examType: examenType,
+      date: isoDate,
+    });
+
+    console.log(req.file);
+
+    if (examenType === 'quiz') {
+      examFaculty.quiz = data.quizId;
+    }
+
+    if (examenType === 'file') {
       examFaculty.file = req.file.filename;
-   }
-    const savedExamen= await examFaculty.save();
+    }
+
+    const savedExamen = await examFaculty.save();
 
     return res.status(200).send(savedExamen);
+  } catch (err) {
+    console.log(err);
+    return res.status(500).send('Internal Server Error');
   }
-  catch(err){
-    return res.status(500).send("internal Server Error")
-  }
-}
+};
+
+
+
 
 
 

@@ -28,4 +28,4 @@ const examSchema = new mongoose.Schema({
   }
 },{ timestamps: true });
 
-module.exports = mongoose.model('Exam', examSchema);
+module.exports = mongoose.model('ExamFaculty', examSchema,"examsFaculties",{ strict: false });
