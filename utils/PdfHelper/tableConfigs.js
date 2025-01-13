@@ -1,40 +1,36 @@
 const commonTableStyles = {
-    width: 530,  // Slightly reduced width
-    padding: 3,  // Reduced padding
+    width: 550,
+    padding: 2,   
     divider: {
       header: { disabled: false, width: 1, opacity: 1 },
       horizontal: { disabled: false, width: 0.5, opacity: 0.5 }
     },
-    columnsSize: [], // Will be set per table
-    headerColor: '#f0f0f0',
-    headerOpacity: 0.8,
-    rowsDefaultAlign: ['left'],
-    cellsPadding: 3,
-    marginTop: 5,
-    marginBottom: 5
+    cellsPadding: 2,
+    marginTop: 2,
+    marginBottom: 2
   };
   
   const mainTableConfig = {
     headers: [
-      'UE',
-      'Code',
-      'Module',
-      'Cours',
+      'Unité d\'enseignement',
+      'Matières',
+      'Crs',
       'TD',
       'TP',
       'Total',
-      'Crédit\nModule',
-      'Crédit\nUE',
+      'CR',
+      'UE',
+      'Coef',
+      'UE',
       'CC',
-      'DS',
-      'Ex'
+      'Mixte'
     ],
     options: {
       ...commonTableStyles,
-      columnsSize: [60, 40, 120, 35, 35, 35, 35, 40, 40, 25, 25, 25], // Sum should be less than width
+      columnsSize: [100, 140, 30, 30, 30, 35, 25, 25, 30, 25, 25, 35],
       prepareHeader: () => ({
         font: 'Helvetica-Bold',
-        fontSize: 8,
+        fontSize: 9,
         align: 'center'
       }),
       prepareRow: () => ({
@@ -46,13 +42,19 @@ const commonTableStyles = {
   };
   
   const specialityTableConfig = {
-    headers: ['Période', 'Module', 'Matière', 'Coefficient', 'Crédit'],
+    headers: [
+      'Unité d\'enseignement',
+      'Matières',
+      'Volume horaire',
+      'Crédits',
+      'Evaluation'
+    ],
     options: {
       ...commonTableStyles,
-      columnsSize: [80, 120, 200, 65, 50],
+      columnsSize: [120, 180, 100, 70, 60],
       prepareHeader: () => ({
         font: 'Helvetica-Bold',
-        fontSize: 8,
+        fontSize: 9,
         align: 'center'
       }),
       prepareRow: () => ({

@@ -106,6 +106,7 @@ module.exports = {
             _id: classe._id,
             name: classe.name,
             levelId: level._id,
+            parcour: { _id: parcours._id },
             students: classe?.students?.map((student) => ({
               _id: student._id,
               firstName: student.firstName,
