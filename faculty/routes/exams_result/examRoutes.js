@@ -5,5 +5,5 @@ const {getAllExamsByClass,addNewExamToClass}= require('../../controllers/exams_r
 const {upload} = require('../../../middlewares/multer')
 
 rm.get('/get-all-exams/:classId',getAllExamsByClass);
-rm.post('/add-new-exam/:classId',upload.single('file'),addNewExamToClass)
+rm.post('/add-new-exam/:classId',upload.any(),addNewExamToClass)
 module.exports = rm

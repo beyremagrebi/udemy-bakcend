@@ -48,7 +48,6 @@ exports.addNewExamToClass = async (req, res) => {
     if (req.user.role !== 'instructor') {
       return res.status(400).json({ error: 'You are not allowed for this action' });
     }
-
     if (!mongoose.Types.ObjectId.isValid(classId)) {
       return res.status(400).json({ error: 'Invalid class ID format' });
     }
@@ -56,7 +55,6 @@ exports.addNewExamToClass = async (req, res) => {
     if (!['quiz', 'file'].includes(examenType)) {
       return res.status(400).json({ error: 'Invalid examenType. Must be "quiz" or "file".' });
     }
-
     if (!data.subjectId || !req.user._id) {
       return res.status(400).json({ error: 'Missing required fields: subjectId and creatorId.' });
     }
@@ -66,7 +64,6 @@ exports.addNewExamToClass = async (req, res) => {
     }
 
     const examDate = parseDate(data.date);
-
     if (!examDate) {
       return res.status(400).json({ error: 'Invalid date format. Please provide a valid date.' });
     }
@@ -74,33 +71,38 @@ exports.addNewExamToClass = async (req, res) => {
     if (examDate <= new Date()) {
       return res.status(400).json({ error: 'The date must be in the future.' });
     }
-
     const examCenter = await ExamCenter.create({
       classe: classId,
       subject: data.subjectId,
       creator: req.user._id,
       examType: examenType,
-      date: examDate,
+      date: examDate.toISOString(),
     });
 
     if (examenType === 'quiz') {
-      examCenter.quiz = data.quizId; 
+      examCenter.quiz = data.quizId;
     }
 
     if (examenType === 'file') {
-      examCenter.file = req.file.filename; 
+      if (!req.files || req.files.length === 0) {
+        return res.status(400).json({ error: 'No files uploaded' });
+      }
+    
+      const fileNames = req.files.map(file => file.originalname || file.filename || file.displayName);
+    
+      examCenter.files = fileNames;
     }
-
-    await examCenter.save();  
-
+    
+    await examCenter.save();
 
     return res.status(200).json(examCenter);
 
   } catch (err) {
-    console.log(err);
+    console.error(err);
     return res.status(500).send("Internal Server Error");
   }
 };
+
 
 
 

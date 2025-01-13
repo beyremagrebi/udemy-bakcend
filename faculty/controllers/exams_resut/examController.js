@@ -92,7 +92,13 @@ exports.addNewExamToClass = async (req, res) => {
     }
 
     if (examenType === 'file') {
-      examFaculty.file = req.file.filename;
+      if (!req.files || req.files.length === 0) {
+        return res.status(400).json({ error: 'No files uploaded' });
+      }
+    
+      const fileNames = req.files.map(file => file.originalname || file.filename || file.displayName);
+    
+      examFaculty.files = fileNames;
     }
 
     const savedExamen = await examFaculty.save();
