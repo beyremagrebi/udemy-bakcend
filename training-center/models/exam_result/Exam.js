@@ -1,6 +1,12 @@
 const mongoose = require('mongoose');
 
 const examSchema = new mongoose.Schema({
+  title:{
+    type:String
+  },
+  description:{
+    type:String
+  },
   subject: { type: mongoose.Types.ObjectId, ref: 'SubjectCenter', required: true },
   classe: { type: mongoose.Types.ObjectId, ref: 'ClasseCenter', required: true },
   creator: { type: mongoose.Types.ObjectId, ref: 'User', required: true },

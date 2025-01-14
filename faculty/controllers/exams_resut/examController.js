@@ -79,6 +79,8 @@ exports.addNewExamToClass = async (req, res) => {
 
     const examFaculty = await ExamFaculty.create({
       classe: classId,
+      title:data.title,
+      description:data.description,
       subject: data.subjectId,
       creator: req.user._id,
       examType: examenType,
