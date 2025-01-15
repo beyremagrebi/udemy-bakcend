@@ -263,36 +263,33 @@ module.exports = {
     },
     // This method retrieves information about a specific class based on its ID.
     async getOneClasse(req, res) {
-        const { id } = req.params; // Extracting class ID from request parameters
+        const { id } = req.params; 
         try {
-            // Finding the class by its ID
-            const classe = await Classe.findById(id).populate({
-                path: "parcour",
-                populate: [{ path: "niveau" }]
-            }).populate(
-                {
+            const classe = await Classe.findById(id)
+                .populate({
+                    path: "parcour",
+                    populate: [{ path: "niveau" }]
+                })
+                .populate({
                     path: "teachings",
                     populate: [
-                        {
-                            path: "instructor"
-                        },
+                        { path: "instructor" },
                         {
                             path: "subjectType",
-                            populate: {
-                                path: "subject"
-                            }
+                            populate: { path: "subject" }
                         },
+                        {path: "sousPeriode"},
                     ],
-                }
-            );
+                })
+    
             if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
+    
             res.status(200).json(classe); // Sending the retrieved class as a JSON response
         } catch (error) {
             console.log(error); // Logging any errors that occur
             res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
         }
     },
-
     /**
      * This method updates information about a specific class.
      * @author Med Aziz Guennichi
