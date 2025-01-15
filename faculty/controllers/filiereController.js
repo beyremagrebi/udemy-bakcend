@@ -157,7 +157,7 @@ module.exports = {
         populate: [{ path: "parcours", populate: [
           { path: "classes" },
           { path: "speciality" }
-        ] }]
+        ] }, {path :"sousPeriodes" } ]
       });
       res.status(200).json(filieres);
     } catch (error) {
