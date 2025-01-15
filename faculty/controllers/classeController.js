@@ -65,10 +65,11 @@ module.exports = {
                 for (const teaching of classe.teachings) {
                     if (!teaching.instructor) return res.status(400).json({ message: "Instructor is required" });
                     if (!teaching.subjectType) return res.status(400).json({ message: "Subject type is required" });
-
+                    if (!teaching.sousPeriode) return res.status(400).json({ message: "Sous Period is required" });
                     const newTeaching = new Teaching({
                         instructor: teaching.instructor,
                         subjectType: teaching.subjectType,
+                        sousPeriode: teaching.sousPeriode,
                     });
 
                     // Saving the new teaching instance

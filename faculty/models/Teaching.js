@@ -3,6 +3,9 @@ const mongoose = require('mongoose');
 const schema = new mongoose.Schema({
     subjectType: {type: mongoose.Schema.Types.ObjectId, ref: 'SubjectType', required: true},
     instructor: {type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true},
+    sousPeriode: {type: mongoose.Schema.Types.ObjectId, ref: 'SousPeriode', required: true},
+
+    
 });
 
 const Teaching = mongoose.model('Teaching', schema);
