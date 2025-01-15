@@ -34,13 +34,7 @@ class EmploiExamController {
    */
   async getEmploiExamById(id) {
     try {
-      const emploiExam = await EmploiExam.findById(id).populate([
-        "level",
-        "instructor",
-        "subject",
-        "bloc",
-        "room",
-      ]);
+      const emploiExam = await EmploiExam.findById(id).populate(["level", "instructor", "subject", "bloc", "room"]);
       if (!emploiExam) {
         throw new Error("EmploiExam not found");
       }
