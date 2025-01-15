@@ -11,7 +11,7 @@ const emploiExamSchema = new mongoose.Schema({
   instructor: { type: mongoose.Types.ObjectId, ref: "User" },
   subject: { type: mongoose.Types.ObjectId, ref: "SubjectFaculty" },
   bloc: { type: mongoose.Types.ObjectId, ref: "BlocFaculty" },
-  room: { type: Types.ObjectId, ref: "SalleFaculty" },
+  room: { type: mongoose.Types.ObjectId, ref: "SalleFaculty" },
 });
 
 const EmploiExam = mongoose.model("EmploiExam", emploiExamSchema, "emploiExams", { strict: false });
