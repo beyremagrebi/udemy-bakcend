@@ -919,6 +919,59 @@ module.exports = {
             console.error(error);
             res.status(500).json({ message: "Internal Server Error" });
         }
-    }
+    },
+
+
+    async  assignStudentToClasses (req, res) {
+        const {studentId} = req.params ;
+        const {classIds } = req.body;
+        try {
+
+            if (!mongoose.Types.ObjectId.isValid(studentId)) {
+                return res.status(400).json({ message: "Invalid student ID" });
+         }
+                 
+          // Validate that the student exists
+          const student = await User.findById(studentId);
+          if (!student) {
+            return res.status(404).json({ message: "Student not found" });
+          }
+      
+          const updatedClasses = [];
+          for (const classId of classIds) {
+            if (!mongoose.Types.ObjectId.isValid(classId)) {
+              return res.status(400).json({ message: `Invalid class ID: ${classId}` });
+            }
+      
+            const classe = await Classe.findById(classId);
+            if (!classe) {
+              return res.status(404).json({ message: `Class not found: ${classId}` });
+            }
+      
+            // Check if the student is already in the class
+            if (!classe.students.includes(studentId)) {
+              classe.students.push(studentId);
+              await classe.save();
+            }
+      
+            // Collect the updated class ID
+            updatedClasses.push(classe._id);
+          }
+      
+          student.classes = [...new Set([...student.classes, ...updatedClasses])];
+          await student.save();
+      
+          return res.status(200).json({
+            message: "Student successfully assigned to classes",
+            student,
+          });
+        } catch (error) {
+          console.error("Error assigning student to classes:", error);
+          return res.status(500).json({
+            message: "An error occurred while assigning the student to classes",
+            error: error.message,
+          });
+        }
+      }
 };
 
