@@ -365,65 +365,80 @@ class Facture extends Invoice {
 
     await this.doc.table(table);
   }
-
-
   prepareTableHeaders(totalWidth, showReducCol, type) {
     const headers = [];
     const hasInscriptionType = this.purshes.some(purchase => purchase.type === 'Inscription');
     let columnCount = 3; // Base column count (Tranche/Type, Description, Total HT)
+    
     // Adjust column count based on conditions
     if (hasInscriptionType && type !== "insc") columnCount++;
+    if (hasInscriptionType && type === "insc") columnCount ++;
     if (type !== "insc") columnCount += 2; // Prix unitaire HT, TVA
     if (showReducCol) columnCount++; // Réduction
-
     // Calculate dynamic width per column
     let columnWidth = totalWidth / columnCount;
-
+  
     // For `type === "insc"`, reduce description and total columns width to prevent overflow
     if (type === "insc") {
       columnWidth = totalWidth / (columnCount + 1); // Adjust for more content in this case
     }
-
+  
+    // Rounding the column width to make sure the total width is used up
+    const roundedColumnWidth = Math.floor(columnWidth);
+  
+    // To handle any potential rounding issue, ensure the last column takes up the remaining space
+    let remainingWidth = totalWidth - (roundedColumnWidth * (columnCount - 1));
+    if (remainingWidth < 0) remainingWidth = 0;
+  
+    // Reduce the width of the last column by 25px
+    const lastColumnWidth = remainingWidth - 5;
+  
     headers.push(
-      { label: hasInscriptionType ? 'Tranche' : 'Type', width: columnWidth, headerColor: this.theme.color }
-
+      { label: hasInscriptionType ? 'Tranche' : 'Type', width: roundedColumnWidth, headerColor: this.theme.color }
     );
-
-    if (hasInscriptionType && type != "insc") {
+  
+    if (hasInscriptionType && type !== "insc") {
       const quantiteSecondPart = this.quantite_type.split(' ')[1] || '';
-
       headers.push({
-        label: `quantité(${quantiteSecondPart})`, width: columnWidth, headerColor: this.theme.color
+        label: `quantité(${quantiteSecondPart})`, width: roundedColumnWidth, headerColor: this.theme.color
       });
     }
-    if (type != "insc") {
+  
+    if (type !== "insc") {
       headers.push(
-        { label: 'Description', width: columnWidth, headerColor: this.theme.color },
-        { label: 'Prix unitaire HT', width: columnWidth, headerColor: this.theme.color }
+        { label: 'Description', width: roundedColumnWidth, headerColor: this.theme.color },
+        { label: 'Prix unitaire HT', width: roundedColumnWidth, headerColor: this.theme.color }
       );
-
     } else {
       headers.push(
-        { label: 'Description', width: columnWidth, headerColor: this.theme.color },
-        { label: 'Prix unitaire HT', width: columnWidth, headerColor: this.theme.color }
+        { label: 'Description', width: roundedColumnWidth, headerColor: this.theme.color },
+        { label: 'Prix unitaire HT', width: roundedColumnWidth, headerColor: this.theme.color }
       );
     }
-
+  
     if (type !== "insc") {
-      headers.push({ label: 'TVA', width: columnWidth, headerColor: this.theme.color });
+      headers.push({ label: 'TVA', width: roundedColumnWidth, headerColor: this.theme.color });
     }
+  
     if (showReducCol) {
-      headers.push({ label: 'Réduction', width: columnWidth, headerColor: this.theme.color });
+      headers.push({ label: 'Réduction', width: roundedColumnWidth, headerColor: this.theme.color });
     }
+  
     if (type !== "insc") {
-      headers.push({ label: 'Total HT', width: columnWidth, headerColor: this.theme.color });
+      headers.push({ label: 'Total HT', width: roundedColumnWidth, headerColor: this.theme.color });
     } else {
-      headers.push({ label: 'Total ', width: columnWidth, headerColor: this.theme.color });
-
+      headers.push({ label: 'Total ', width: roundedColumnWidth, headerColor: this.theme.color });
     }
+  
+    // Adjust the last column width to ensure the total width is used and deduct 25px
+    const lastColumn = headers[headers.length - 1];
+    lastColumn.width = lastColumnWidth;
 
     return headers;
   }
+  
+  
+
   prepareTableRows(showReducCol, type) {
     const hasInscriptionType = this.purshes.some(purchase => purchase.type === 'Inscription'); 0
     let trancheCounter = 0

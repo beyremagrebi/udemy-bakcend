@@ -45,7 +45,7 @@ module.exports = {
             .status(400)
             .json({ message: `Le departement n'existe pas` });
         }
-      
+
         const otherSpecialities = (
           await Speciality.find({ departement: speciality.departement })
         ).map((spe) => spe.name);
@@ -58,7 +58,7 @@ module.exports = {
             .status(400)
             .json({
               message: `Le nom de la specialité "${speciality.name}" existe déjà dans le département "${departement.name}", merci de saisir un autre nom !`,
-        });
+            });
 
         departementsToUpadate.push(departement);
 
@@ -118,12 +118,18 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
-  async  getAllSpecialitiesPagination(req, res) {
+  async getAllSpecialitiesPagination(req, res) {
     const { scholarityConfigId } = req.params;
+    const { name, departementId, sousPeriodeId } = req.query;
     const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
-  
+
     try {
-      const specialities = await Speciality.find({ scholarityConfigId })
+      const filters = { scholarityConfigId };
+      if (name) filters.name = { $regex: name, $options: 'i' };
+      if (departementId) filters.departement = departementId;
+      if (sousPeriodeId) filters.sousPeriodes = sousPeriodeId;
+
+      const specialities = await Speciality.find(filters)
         .populate({
           path: 'parcours',
           populate: [{ path: 'niveau' }],
@@ -131,10 +137,10 @@ module.exports = {
         .populate('sousPeriodes departement')
         .skip((page - 1) * limit)
         .limit(limit);
-  
+
       // Get total count for pagination info
       const totalSpecialities = await Speciality.countDocuments({ scholarityConfigId });
-  
+
       res.status(200).json({
         data: specialities,
         totalPages: Math.ceil(totalSpecialities / limit),
@@ -260,11 +266,9 @@ module.exports = {
       );
       if (isDublicatedSpecialityNames) {
         return res.status(400).json({
-          message: `Le nom de la specialité "${
-            req.body.name
-          }" existe dejà dans le departement "${
-            isDepartementUpdated ? newDepartement.name : oldDepartement.name
-          }", merci de saisir un autre nom !`,
+          message: `Le nom de la specialité "${req.body.name
+            }" existe dejà dans le departement "${isDepartementUpdated ? newDepartement.name : oldDepartement.name
+            }", merci de saisir un autre nom !`,
         });
       }
       speciality.name = req.body.name;

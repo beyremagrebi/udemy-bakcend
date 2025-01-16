@@ -41,6 +41,6 @@ rm.get("/classes/byRole-pagination/:scholarityConfigId", paginationMiddleware, g
 
 // Define the route for getting students without a class by facilityId
 rm.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse)
-rm.get("/students-without-classe-pagination/:facilityId", paginationMiddleware, getClassesByRolePagination);
+rm.get("/students-without-classe-pagination/:facilityId", paginationMiddleware, getStudentsWithoutClassePagination);
 
 module.exports = rm

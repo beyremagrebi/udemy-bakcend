@@ -11,7 +11,7 @@ exports.createSalary = async (req, res) => {
   try {
 
     const data = req.body;
-
+   const Intructor = data.nameId;
     const validator = new SalaryConfigHelper(data, res);
 
     const validationError = validator.validate();
@@ -19,6 +19,7 @@ exports.createSalary = async (req, res) => {
       return validationError;
     }
     const salaryManagement = new SalaryManagement(data);
+    console.log("SalaryManagementSalaryManagementSalaryManagementSalaryManagementSalaryManagement",SalaryManagement.nameId)
     const newSalaryManagement = await salaryManagement.save();
     res.status(200).send(newSalaryManagement);
   } catch (error) {
@@ -277,7 +278,7 @@ exports.getUsers = async (req, res) => {
     const enseignants = await User.find({
       _id: { $in: userIds },
       role: "instructor",
-    }).select("firstName lastName");
+    }).select("firstName lastName instructorType");
 
     const ListeCollaborateurs = collaborateurs.map(
       (user) => {
@@ -291,13 +292,14 @@ exports.getUsers = async (req, res) => {
       (user) => {
         return {
           label: `${user.firstName} ${user.lastName}`,
-          value: user._id
+          value: user._id ,
+          type : `${user?.instructorType}`
         }
       }
     );
 
     const Liste = [...ListeCollaborateurs, ...ListEnseignant];
-
+      console.log("Liste",Liste)
     res.status(200).send({
       Listes: Liste,
       listCollaborateurs: ListeCollaborateurs,
@@ -440,7 +442,6 @@ exports.getUserSalaryDetails = async (req, res) => {
 function calculateFraisAbsence(absences, fraisAbsence) {
   return absences * fraisAbsence;
 }
-
 
 
 module.exports.calculateNetSalary = async (req, res) => {

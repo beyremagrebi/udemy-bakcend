@@ -31,6 +31,7 @@ const DemandeDocumentSchema = new mongoose.Schema(
       type: String,
       enum: ["A faire", "En cours", "Terminer"],
     },
+    fichiers: [{ type: String }],
     reponse: {
       type: String,
     },

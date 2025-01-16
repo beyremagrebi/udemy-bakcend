@@ -3,7 +3,7 @@ const { CenterFormationConfig } = require('../../global/models/ScholarityConfig'
 const sanitizeHtml = require('sanitize-html');
 const Lesson = require('../models/Lesson');
 const mongoose = require('mongoose');
-const allowedRoles = ['company-admin', 'admin', 'editor', 'instructor'];
+const allowedRoles = ['company-admin', 'admin', 'utilisateur', 'instructor'];
 
 const sanitizeOptions = {
   allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img']),
@@ -20,27 +20,27 @@ module.exports = {
   async createQuiz(req, res) {
     const { title, subject, questionsData, totalAttempts, totalTimeTaken, successRate, lesson } = req.body;
     const { scholarityConfigId } = req.query;
-    
+
     try {
       const user = req.user;
       if (!user || !allowedRoles.includes(user.role)) {
         return res.status(401).json({ message: 'Action non autorisée' });
       }
-  
+
       if (!scholarityConfigId || !mongoose.Types.ObjectId.isValid(scholarityConfigId)) {
         return res.status(400).json({ message: 'scholarityConfigId est requis et doit être un ObjectId valide' });
       }
-  
+
       if (lesson && !mongoose.Types.ObjectId.isValid(lesson)) {
         return res.status(400).json({ message: 'Le lesson doit être un ObjectId valide si fourni' });
       }
-  
+
       // Check if a quiz with the same title already exists
       const existingQuiz = await Quiz.findOne({ title });
       if (existingQuiz) {
         return res.status(400).json({ message: 'Ce titre de quiz existe déjà. Veuillez choisir un titre différent.' });
       }
-  
+
       // Sanitize and map questionsData to the embedded schema
       const questions = questionsData.map(data => ({
         question: sanitizeHtml(data.question, sanitizeOptions),
@@ -50,7 +50,7 @@ module.exports = {
         })),
         explanation: sanitizeHtml(data.explanation || '', sanitizeOptions)
       }));
-  
+
       // Create the quiz with sanitized questions
       const quiz = new Quiz({
         title,
@@ -63,10 +63,10 @@ module.exports = {
         totalTimeTaken: totalTimeTaken || 0,
         successRate: successRate || 0,
       });
-  
+
       // Save the quiz
       const savedQuiz = await quiz.save();
-  
+
       // Update the ScholarityConfig to include the new quiz
       const config = await CenterFormationConfig.findById(scholarityConfigId);
       if (!config) {
@@ -74,7 +74,7 @@ module.exports = {
       }
       config.quizzes.push(savedQuiz._id);
       await config.save();
-  
+
       // Update the associated lesson to include the new quiz if a lesson is provided
       if (lesson) {
         const associatedLesson = await Lesson.findById(lesson);
@@ -83,7 +83,7 @@ module.exports = {
           await associatedLesson.save();
         }
       }
-  
+
       return res.status(201).json({ message: 'Quiz créé avec succès.', savedQuiz });
     } catch (error) {
       console.error(error);
@@ -127,76 +127,76 @@ module.exports = {
     }
   },
   async updateQuiz(req, res) {
-  try {
-    const { quizId } = req.params;
-    const { title, subject, lesson, questionsData, totalAttempts, totalTimeTaken, successRate } = req.body;
-    const user = req.user;
-    
-    if (!user || !allowedRoles.includes(user.role)) {
-      return res.status(401).json({ message: 'Action non autorisée' });
-    }
+    try {
+      const { quizId } = req.params;
+      const { title, subject, lesson, questionsData, totalAttempts, totalTimeTaken, successRate } = req.body;
+      const user = req.user;
 
-    const quiz = await Quiz.findById(quizId);
-    if (!quiz) {
-      return res.status(404).json({ error: 'Quiz non trouvé' });
-    }
+      if (!user || !allowedRoles.includes(user.role)) {
+        return res.status(401).json({ message: 'Action non autorisée' });
+      }
 
-    // Check if a quiz with the same title exists, excluding the one being updated
-    const existingQuiz = await Quiz.findOne({ title, _id: { $ne: quizId } });
-    if (existingQuiz) {
-      return res.status(400).json({ message: 'Ce titre de quiz existe déjà. Veuillez choisir un titre différent.' });
-    }
+      const quiz = await Quiz.findById(quizId);
+      if (!quiz) {
+        return res.status(404).json({ error: 'Quiz non trouvé' });
+      }
 
-    // Update quiz fields
-    quiz.title = title || quiz.title;
-    quiz.subject = subject || quiz.subject;
-    
-    // Update lesson if provided
-    if (lesson) {
-      // Remove quiz from the old lesson if it exists
-      if (quiz.lesson) {
-        const oldLesson = await Lesson.findById(quiz.lesson);
-        if (oldLesson) {
-          oldLesson.quizzes = oldLesson.quizzes.filter(qId => !qId.equals(quizId));
-          await oldLesson.save();
+      // Check if a quiz with the same title exists, excluding the one being updated
+      const existingQuiz = await Quiz.findOne({ title, _id: { $ne: quizId } });
+      if (existingQuiz) {
+        return res.status(400).json({ message: 'Ce titre de quiz existe déjà. Veuillez choisir un titre différent.' });
+      }
+
+      // Update quiz fields
+      quiz.title = title || quiz.title;
+      quiz.subject = subject || quiz.subject;
+
+      // Update lesson if provided
+      if (lesson) {
+        // Remove quiz from the old lesson if it exists
+        if (quiz.lesson) {
+          const oldLesson = await Lesson.findById(quiz.lesson);
+          if (oldLesson) {
+            oldLesson.quizzes = oldLesson.quizzes.filter(qId => !qId.equals(quizId));
+            await oldLesson.save();
+          }
         }
+
+        // Add quiz to the new lesson
+        const newLesson = await Lesson.findById(lesson);
+        if (newLesson) {
+          newLesson.quizzes.push(quizId);
+          await newLesson.save();
+        }
+
+        quiz.lesson = lesson;
       }
 
-      // Add quiz to the new lesson
-      const newLesson = await Lesson.findById(lesson);
-      if (newLesson) {
-        newLesson.quizzes.push(quizId);
-        await newLesson.save();
+      quiz.totalAttempts = totalAttempts || quiz.totalAttempts;
+      quiz.totalTimeTaken = totalTimeTaken || quiz.totalTimeTaken;
+      quiz.successRate = successRate || quiz.successRate;
+
+      // Sanitize and map questionsData to the embedded schema
+      quiz.questions = questionsData.map(data => ({
+        question: sanitizeHtml(data.question, sanitizeOptions),
+        options: data.options.map(option => ({
+          text: sanitizeHtml(option.text, sanitizeOptions),
+          correct: option.correct,
+        })),
+        explanation: sanitizeHtml(data.explanation, sanitizeOptions)
+      }));
+
+      await quiz.save();
+
+      return res.status(200).json({ message: 'Quiz mis à jour avec succès.', quiz });
+    } catch (error) {
+      if (error.name === 'ValidationError') {
+        return res.status(400).json({ message: "Veuillez renseigner tous les champs" });
       }
-      
-      quiz.lesson = lesson;
+      console.error(error);
+      return res.status(500).json({ error: 'Erreur interne du serveur' });
     }
-
-    quiz.totalAttempts = totalAttempts || quiz.totalAttempts;
-    quiz.totalTimeTaken = totalTimeTaken || quiz.totalTimeTaken;
-    quiz.successRate = successRate || quiz.successRate;
-
-    // Sanitize and map questionsData to the embedded schema
-    quiz.questions = questionsData.map(data => ({
-      question: sanitizeHtml(data.question, sanitizeOptions),
-      options: data.options.map(option => ({
-        text: sanitizeHtml(option.text, sanitizeOptions),
-        correct: option.correct,
-      })),
-      explanation: sanitizeHtml(data.explanation, sanitizeOptions)
-    }));
-
-    await quiz.save();
-
-    return res.status(200).json({ message: 'Quiz mis à jour avec succès.', quiz });
-  } catch (error) {
-    if(error.name === 'ValidationError') {
-      return res.status(400).json({ message:"Veuillez renseigner tous les champs" });
-    }
-    console.error(error);
-    return res.status(500).json({ error: 'Erreur interne du serveur' });
-  }
-},
+  },
 
 
   async deleteQuiz(req, res) {
@@ -213,11 +213,11 @@ module.exports = {
       }
 
       // Remove the quiz from the associated lesson's quizzes array
-    const associatedLesson = await Lesson.findById(quiz.lesson);
-    if (associatedLesson) {
-      associatedLesson.quizzes.pull(quizId);
-      await associatedLesson.save();
-    }
+      const associatedLesson = await Lesson.findById(quiz.lesson);
+      if (associatedLesson) {
+        associatedLesson.quizzes.pull(quizId);
+        await associatedLesson.save();
+      }
 
       // Supprimer le quiz lui-même
       await quiz.deleteOne();

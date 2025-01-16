@@ -400,12 +400,12 @@ exports.addOneUser = async (req, res) => {
     }
     const otherUsers = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
     if (otherUsers.length > 0) {
-     for(const us of otherUsers) {
-       if(["super-admin", "commercial", "company-admin"].includes(us.role)) {
-         deleteFiles(filesPaths);
-         return res.status(400).json({ message: "You don't allowed to use this email" });
-       }
-     }
+      for (const us of otherUsers) {
+        if (["super-admin", "commercial", "company-admin"].includes(us.role)) {
+          deleteFiles(filesPaths);
+          return res.status(400).json({ message: "You don't allowed to use this email" });
+        }
+      }
     }
     // Check for valid enterprise ID
     const facility = await Facility.findById(facilityId).populate("users");
@@ -415,9 +415,9 @@ exports.addOneUser = async (req, res) => {
         deleteFiles(filesPaths);
         return res.status(400).json({ message: "This email is exist" });
       }
-      if(["utilisateur", "student","instructor"].includes(role) && use.cin === cin) {
+      if (["utilisateur", "student", "instructor"].includes(role) && use.cin === cin) {
         deleteFiles(filesPaths);
-        return res.status(400).json({ message: "This CIN is already in use" });
+        return res.status(400).json({ message: "Ce cin est déjà utilisé" });
       }
     }
     if (role !== "commercial" && !facility) {
@@ -775,7 +775,7 @@ exports.addStudentInSpeceficResponsable = async (req, res) => {
 
 exports.addOneStudentInSpecificResponsable = async (req, res) => {
   // Destructure user input
-  const { firstName, lastName, email, phoneNumber, parcour, cin } = req.body;
+  const { firstName, lastName, email, phoneNumber, parcour, cin} = req.body;
 
   // Destructure route params
   const { responsableId } = req.params;
@@ -1086,6 +1086,7 @@ exports.createUsersFromExcel = async (req, res) => {
         let { firstName, lastName, email, subjects, cin, gender, phoneNumber, birthday, address, zipCode, comment, country, city, companyName, serialNumber } = userData;
 
         const { plainPassword } = await generatePasswordHashed(8, 50);
+        const uniqueNumber = await generateUniqueNumber();
 
         // Prepend '0' to CIN if its length is 7
         if (String(cin).length === 7) {
@@ -1115,7 +1116,8 @@ exports.createUsersFromExcel = async (req, res) => {
           city,
           parcour: parcourId && parcourId,
           coporationName: companyName && companyName,
-          coporationSerialNumber: serialNumber && serialNumber
+          coporationSerialNumber: serialNumber && serialNumber,
+          uniqueNumber: uniqueNumber
         };
 
         const savedUser = await User.create(newUser);
@@ -1144,13 +1146,13 @@ exports.createUsersFromExcel = async (req, res) => {
         createdUsers.push(savedUser);
       } catch (error) {
         console.error('Error creating user:', error.message);
-        return res.status(500).json({ message: 'Erreur interne du serveur' });
+        return res.status(500).json({ message: error.message || 'Erreur interne du serveur' });
       }
     }
     res.status(200).json({ message: 'Utilisateurs créés avec succès', createdUsers });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: 'Erreur interne du serveur' });
+    res.status(500).json({ message: error.message || 'Erreur interne du serveur' });
   }
 };
 

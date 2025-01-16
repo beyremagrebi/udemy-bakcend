@@ -6,8 +6,10 @@ const { UniversityScholarityConfig } = require("../../global/models/ScholarityCo
 const parcoursSchema = new mongoose.Schema({
   name: { type: String },
   parcourName: { type: String },
+   
   code: { type: String, unique: true, default: uuidv4 },
-  speciality: { type: mongoose.Types.ObjectId, ref: "specialityFaculty" },
+  // speciality: { type: mongoose.Types.ObjectId, ref: "specialityFaculty" }, 
+  speciality : [{type: mongoose.Types.ObjectId, ref: "specialityFaculty"}],
   tronc: { type: mongoose.Types.ObjectId, ref: "troncFaculty" },
   niveau: { type: mongoose.Types.ObjectId, ref: "LevelAndFiliere" },
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },

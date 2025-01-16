@@ -1,24 +1,34 @@
 const Attendance = require("../models/Attendance")
 const { UniversityScholarityConfig } = require("../../global/models/ScholarityConfig")
 const User = require("../../global/models/User")
+const AttendanceInstructor = require("../models/timetable/AttendanceInstructor")
 
 module.exports = {
-  async createAttendance(req, res) {
-    const { classeId, subjectId, sessionDate, startDate, endDate, students } =
-      req.body
+   async createAttendance(req, res) {
+    const {
+      classeId,
+      subjectId,
+      sessionDate,
+      startDate,
+      endDate,
+      students,
+      scholarityConfigId,
+      attendanceId,
+      sessionId,
+    } = req.body;
+  
     try {
-      const user = req.user
+      const user = req.user;
       if (!user) {
-        return res.status(400).json({ message: "Unauthorized action" })
+        return res.status(401).json({ message: "Unauthorized action" });
       }
-
-      const scholarityConfigId = req.query.scholarityConfigId
+  
+      // Validate scholarityConfigId
       if (!scholarityConfigId) {
-        return res
-          .status(400)
-          .json({ message: "scholarityConfigId is required" })
+        return res.status(400).json({ message: "scholarityConfigId is required" });
       }
-
+  
+      // Create a new Attendance record
       const attendance = new Attendance({
         instructor: user._id,
         classeId,
@@ -28,24 +38,58 @@ module.exports = {
         endDate,
         students,
         scholarityConfigId,
-      })
-
-      const savedAttendance = await attendance.save()
-      const config = await UniversityScholarityConfig.findById(
-        scholarityConfigId
-      )
-      config.attendances.push(savedAttendance._id)
-      await config.save()
-
-      return res
-        .status(200)
-        .json({ message: "Attendance recorded successfully", savedAttendance })
+      });
+  
+      // Save the attendance record to the database
+      const savedAttendance = await attendance.save();
+  
+      // Associate the attendance with the corresponding UniversityScholarityConfig
+      const config = await UniversityScholarityConfig.findById(scholarityConfigId);
+      if (!config) {
+        return res.status(404).json({ message: "Scholarity configuration not found" });
+      }
+      config.attendances.push(savedAttendance._id);
+      await config.save();
+  
+      // Update the AttendanceInstructor's status
+      const instructorAttendance = await AttendanceInstructor.findById(attendanceId);
+      if (!instructorAttendance) {
+        return res.status(404).json({ message: "AttendanceInstructor record not found" });
+      }
+  
+      // Add a new status entry
+      const existingStatus = instructorAttendance.status.find(
+        (status) => status.exactTime === sessionDate
+      );
+  
+      if (!existingStatus || !existingStatus.presence) {
+        if (!existingStatus) {
+          instructorAttendance.status.push({
+            presence: "Present",
+            exactTime: sessionDate,
+            validate: "", // Default value
+          });
+        } else {
+          existingStatus.presence = "Present";
+        }
+  
+        await instructorAttendance.save();
+      }
+  
+      return res.status(200).json({
+        message: "Attendance recorded successfully",
+        savedAttendance,
+        instructorAttendance,
+      });
     } catch (error) {
-      res
-        .status(500)
-        .json({ message: "Internal Server Error", error: error.message })
+      console.error("Error creating attendance:", error);
+      return res.status(500).json({
+        message: "Internal Server Error",
+        error: error.message,
+      });
     }
   },
+  
 
   async getAttendance(req, res) {
     const { attendanceId } = req.params
@@ -122,7 +166,7 @@ module.exports = {
 
   async updateAttendance(req, res) {
     const { attendanceId } = req.params
-    const { classeId, subjectId, sessionDate, startDate, endDate, students } =
+    const { classeId, subjectId, sessionDate, startDate, endDate, students  } =
       req.body
     try {
       const attendance = await Attendance.findById(attendanceId)
@@ -495,4 +539,63 @@ module.exports = {
       })
     }
   },
+  async  getAttendancesByStudent(req, res) {
+    const { studentId } = req.params; // Assuming studentId is passed as a URL parameter
+    const { scholarityConfigId } = req.query; // Optional filtering by scholarityConfigId
+  
+    try {
+      // Build the query object
+      const query = {
+        "students.student": studentId,
+      };
+      if (scholarityConfigId) {
+        query.scholarityConfigId = scholarityConfigId;
+      }
+  
+      // Fetch attendances
+      const attendances = await Attendance.find(query)
+      .populate("instructor")
+      .populate("classeId")
+      .populate({
+        path: "subjectId",
+        populate: { path: "subject" },
+      })
+      .populate("students.student")
+      
+      // Send response
+      res.status(200).json(attendances);
+    } catch (error) {
+      res
+        .status(500)
+        .json({ message: "Internal Server Error", error: error.message });
+    }
+  },
+  async getAllSubjectEliminéByStudentId(req, res) {
+    try {
+      const { studentId } = req.params; // Assuming studentId is passed as a URL parameter
+  
+      // Find attendance records where the student is marked as eliminated
+      const eliminatedSubjects = await Attendance.find({
+        "students": { 
+          $elemMatch: { 
+            student: studentId, 
+            elimination: true 
+          } 
+        }
+      }).populate("instructor")
+      .populate({
+        path: "subjectId",
+        populate: { path: "subject" },
+      })
+      
+      return res.status(200).json(eliminatedSubjects);
+    } catch (error) {
+      return res.status(500).json({
+        message: "Error retrieving eliminated subjects",
+        error: error.message,
+      });
+    }
+  }
+  
+  
 }

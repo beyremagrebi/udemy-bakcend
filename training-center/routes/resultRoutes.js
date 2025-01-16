@@ -1,11 +1,16 @@
 const rm = new (require("../../utils/RouteManager"))()
 
-const { submitQuizResult, startQuiz, getResultsByQuizId, getMostRecentResultByQuizId } = require("../controllers/resultController")
+const {
+  submitQuizResult,
+  startQuiz,
+  getResultsByQuizId,
+  getMostRecentResultByQuizId,
+} = require("../controllers/resultController")
 
 // Route for submitting quiz result
 rm.post("/submit-quiz-result", submitQuizResult)
 
-rm.post("/start-quiz", startQuiz)
+rm.post("/start-quiz/:quizId", startQuiz)
 
 // Route for getting quiz result by ID
 rm.get("/quiz/results/:quizId", getResultsByQuizId)
