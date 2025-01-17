@@ -1,7 +1,12 @@
-
 const EmploiExam = require("../../models/emploiExam/EmploiExam");
 const EmploiExamHelper = require("./emploiExamHelper");
 
+/**
+ * Controller class for managing EmploiExam operations such as create, retrieve, update, delete, and list.
+ * 
+ * @class EmploiExamController
+ * @author med-aziz-guennichi
+ */
 class EmploiExamController {
   constructor() {
     this.helper = new EmploiExamHelper();
@@ -9,12 +14,17 @@ class EmploiExamController {
 
   /**
    * Create a new EmploiExam entry.
+   * 
    * @param {Object} data - The data for the new EmploiExam.
+   * @param {String} data.day - The day of the exam.
+   * @param {String} data.color - The color representing the exam.
+   * @param {String} data.startTime - The start time in HH:mm format.
+   * @param {String} data.endTime - The end time in HH:mm format.
    * @returns {Promise<Object>} - The created EmploiExam document.
+   * @throws {Error} If validation or saving fails.
    */
   async createEmploiExam(data) {
     try {
-      // Validate fields using the helper
       this.helper.validateDay(data.day);
       this.helper.validateColor(data.color);
       data.duration = this.helper.calculateDuration(data.startTime, data.endTime);
@@ -28,13 +38,21 @@ class EmploiExamController {
   }
 
   /**
-   * Retrieve a single EmploiExam by ID.
-   * @param {String} id - The ID of the EmploiExam.
+   * Retrieve a single EmploiExam by its ID.
+   * 
+   * @param {String} id - The ID of the EmploiExam to retrieve.
    * @returns {Promise<Object>} - The found EmploiExam document.
+   * @throws {Error} If the EmploiExam is not found or retrieval fails.
    */
   async getEmploiExamById(id) {
     try {
-      const emploiExam = await EmploiExam.findById(id).populate(["level", "instructor", "subject", "bloc", "room"]);
+      const emploiExam = await EmploiExam.findById(id).populate([
+        "level",
+        "instructor",
+        "subject",
+        "bloc",
+        "room",
+      ]);
       if (!emploiExam) {
         throw new Error("EmploiExam not found");
       }
@@ -45,10 +63,12 @@ class EmploiExamController {
   }
 
   /**
-   * Update an existing EmploiExam by ID.
-   * @param {String} id - The ID of the EmploiExam.
-   * @param {Object} data - The updated data.
+   * Update an existing EmploiExam by its ID.
+   * 
+   * @param {String} id - The ID of the EmploiExam to update.
+   * @param {Object} data - The data to update.
    * @returns {Promise<Object>} - The updated EmploiExam document.
+   * @throws {Error} If validation or updating fails.
    */
   async updateEmploiExam(id, data) {
     try {
@@ -69,9 +89,11 @@ class EmploiExamController {
   }
 
   /**
-   * Delete an EmploiExam by ID.
-   * @param {String} id - The ID of the EmploiExam.
+   * Delete an EmploiExam by its ID.
+   * 
+   * @param {String} id - The ID of the EmploiExam to delete.
    * @returns {Promise<Object>} - The deleted EmploiExam document.
+   * @throws {Error} If the EmploiExam is not found or deletion fails.
    */
   async deleteEmploiExam(id) {
     try {
@@ -87,8 +109,10 @@ class EmploiExamController {
 
   /**
    * List all EmploiExams with optional filters.
-   * @param {Object} filter - The filters to apply.
+   * 
+   * @param {Object} [filter={}] - The filters to apply.
    * @returns {Promise<Array>} - The list of EmploiExam documents.
+   * @throws {Error} If listing fails.
    */
   async listEmploiExams(filter = {}) {
     try {
