@@ -19,7 +19,7 @@ exports.getAllExamsByClass = async (req, res) => {
         Status: 404
       })
     }
-    let query = ExamFaculty.find({ classe: classe._id })
+    let query = ExamCenter.find({ classe: classe._id })
           .populate({
             path: 'subject',
             select: 'name',
