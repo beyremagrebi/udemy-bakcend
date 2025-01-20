@@ -338,148 +338,121 @@ module.exports = {
    * @returns
    */
   async updateClasse(req, res) {
-    const { id } = req.params // Extracting class ID from request parameters
+    const { id } = req.params; 
+  
     try {
-      console.log(req.body)
-      // Finding the class by its ID
-      const classe = await Classe.findById(id)
-      if (!classe) return res.status(404).json({ message: "Classe not found" }) // Handling if the class is not found
+      console.log(req.body);
 
-      // Checking if the name is provided and not empty
-      if (req.body.name && req.body.name === "")
-        return res.status(400).json({ message: "Name is required" })
-      if (req.body.speciality && req.body.speciality === "")
-        return res.status(400).json({ message: "speciality is required" })
+      const classe = await Classe.findById(id);
+      if (!classe) return res.status(404).json({ message: "Classe not found" });
+  
 
-      let duplicateNameFound = false // Flag to track duplicate class names
-      // Finding other classes with the same scholarityConfigId to check for duplicate names
+      if (req.body.name && req.body.name.trim() === "")
+        return res.status(400).json({ message: "Name is required" });
+  
+
+      if (req.body.speciality && req.body.speciality.trim() === "")
+        return res.status(400).json({ message: "Speciality is required" });
+  
+
       const otherClasses = await Classe.find({
         scholarityConfigId: classe.scholarityConfigId,
-      })
-      otherClasses.forEach((cls) => {
-        if (
-          cls.name.toLowerCase() === req.body.name.toLowerCase() &&
-          cls._id.toString() !== id
-        )
-          duplicateNameFound = true
-      })
-      if (duplicateNameFound)
+        _id: { $ne: id },
+      });
+  
+      const duplicateName = otherClasses.find(
+        (cls) => cls.name.toLowerCase() === req.body.name?.toLowerCase()
+      );
+  
+      if (duplicateName)
         return res.status(400).json({
-          message: `Le nom de la classe "${req.body.name}" existe dejà, merci de saisir un autre nom !`,
-        }) // Handling if duplicate name is found
-
-      // Updating class properties based on request body
-      classe.abilityMaximum = req.body.abilityMaximum || classe.abilityMaximum
-      classe.Time = req.body.Time || classe.Time
-
-      // Checking if groupNumber is provided and within the range of 1 to 10
+          message: `Le nom de la classe "${req.body.name}" existe déjà, merci de saisir un autre nom !`,
+        });
+  
       if (
         req.body.groupNumber !== undefined &&
         (req.body.groupNumber < 1 || req.body.groupNumber > 10)
       ) {
         return res.status(400).json({
-          message: "Le nombre de groupes doit être compris entre 1 et 10 ",
-        })
+          message: "Le nombre de groupes doit être compris entre 1 et 10.",
+        });
       }
+  
 
-      // Updating groupNumber if provided
+      classe.name = req.body.name || classe.name;
+      classe.speciality = req.body.speciality || classe.speciality;
+      classe.abilityMaximum =
+        req.body.abilityMaximum !== undefined
+          ? req.body.abilityMaximum
+          : classe.abilityMaximum;
       classe.groupNumber =
         req.body.groupNumber !== undefined
           ? req.body.groupNumber
-          : classe.groupNumber
-
-      classe.name = req.body.name
-      classe.speciality = req.body.speciality || classe.speciality
-
+          : classe.groupNumber;
+      classe.Time = req.body.Time || classe.Time;
+  
+      // Update teachings
       if (req.body.teachings && req.body.teachings.length > 0) {
-        // Removing existing teachings
-        await Teaching.deleteMany({ _id: { $in: classe.teachings } })
-        let teachings = []
+        await Teaching.deleteMany({ _id: { $in: classe.teachings } }); 
+        const newTeachings = [];
         for (const teaching of req.body.teachings) {
           if (!teaching.instructor)
-            return res.status(400).json({ message: "Instructor is required" })
+            return res.status(400).json({ message: "Instructor is required" });
           if (!teaching.subjectType)
-            return res.status(400).json({ message: "Subject type is required" })
-
+            return res.status(400).json({ message: "Subject type is required" });
+  
           const newTeaching = new Teaching({
             instructor: teaching.instructor,
             subjectType: teaching.subjectType,
-          })
-
-          // Saving the new teaching instance
-          await newTeaching.save()
-          teachings.push(newTeaching._id)
+          });
+          await newTeaching.save();
+          newTeachings.push(newTeaching._id);
         }
-        classe.teachings = teachings
+        classe.teachings = newTeachings;
       } else {
-        await Teaching.deleteMany({ _id: { $in: classe.teachings } })
-        classe.teachings = []
+        await Teaching.deleteMany({ _id: { $in: classe.teachings } }); 
+        classe.teachings = [];
       }
-
-      // Updating parcour if provided and different from the current parcour
+  
+  
       if (req.body.parcour && req.body.parcour !== classe.parcour) {
-        // Get the current (old) Parcour and remove this class from its classes list
-        const oldParcour = await Parcours.findById(classe.parcour)
+        const oldParcour = await Parcours.findById(classe.parcour);
         if (oldParcour) {
-          oldParcour.classes.pull(classe._id)
-          await oldParcour.save() // Save old parcours after removing the class
+          oldParcour.classes.pull(classe._id);
+          await oldParcour.save();
         }
-
-        // Get the new Parcour and add this class to its classes list
-        const newParcour = await Parcours.findById(req.body.parcour)
-        if (!newParcour) {
-          return res.status(400).json({ message: "New Parcour not found" })
-        }
-
-        if (!newParcour.niveau) {
-          return res
-            .status(400)
-            .json({ message: "Level is not found in this Parcour" })
-        }
-
-        // Ensure the class is added to the new Parcour's classes list
-        if (!newParcour.classes.includes(classe._id)) {
-          newParcour.classes.push(classe._id)
-          await newParcour.save() // Save the new Parcour after adding the class
-        }
-
-        // Update the class with the new Parcour's ID
-        classe.parcour = newParcour._id
-      }
-
-      // Updating periode if provided and different from the current periode
-      if (req.body.periode && req.body.periode !== classe.periode) {
-        const oldPeriode = await Periode.findById(classe.periode)
-        // Remove the class ID from the old period if it exists
-        if (oldPeriode) {
-          oldPeriode.classes.pull(classe._id)
-          await oldPeriode.save() // Save only if there was a change
-        }
-        // oldPeriode && oldPeriode.classes.pull(classe._id);
-
+  
+        const newParcour = await Parcours.findById(req.body.parcour);
+        if (!newParcour)
+          return res.status(400).json({ message: "New Parcour not found" });
+       
         const newPeriode = await Periode.findById(req.body.periode)
         if (!newPeriode)
-          return res.status(404).json({ message: "New periode not found" })
-        // Add the class ID to the new period only if it doesn't already exist
-        if (!newPeriode.classes.includes(classe._id)) {
-          newPeriode.classes.push(classe._id)
-          await newPeriode.save()
-        }
+          return res.status(404).json({ message: "Periode not found" })
 
-        // Update the class with the new period ID
-        classe.periode = newPeriode._id
+        if (!newParcour.niveau)
+          return res
+            .status(400)
+            .json({ message: "Level is required for the new Parcour" });
+  
+        newParcour.classes.push(classe._id);
+        await newParcour.save();
+        classe.parcour = newParcour._id;
       }
-
-      // Saving the updated class
-      await classe.save()
-
-      // Sending success response
-      res.status(200).json(classe)
+  
+     
+      await classe.save();
+  
+      res.status(200).json({
+        message: "Classe updated successfully",
+        classe,
+      });
     } catch (error) {
-      console.log(error) // Logging any errors that occur
-      res.status(500).json({ message: error.message }) // Sending a generic internal server error response
+      console.error(error);
+      res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  
   /**
    * This method updates the students associated with a specific class.
    * @author Med Aziz Guennichi
