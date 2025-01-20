@@ -19,25 +19,36 @@ exports.getAllExamsByClass = async (req, res) => {
         Status: 404
       })
     }
-    const exams = await ExamCenter.find({ classe: classe._id })
-      .populate({
-        path: 'subject',
-        select: 'name'
-      })
-      .populate({
-        path: 'creator',
-        select: 'firstName lastName'
-      })
-      .populate({
-        path: 'classe',
-        select: 'name'
-      }).populate({
-        path: 'quiz',
-        populate: [
-          { path: 'instructor' },
-          { path: 'subject' }
-        ]
-      });
+    let query = ExamFaculty.find({ classe: classe._id })
+          .populate({
+            path: 'subject',
+            select: 'name',
+          })
+          .populate({
+            path: 'creator',
+            select: 'firstName lastName',
+          })
+          .populate({
+            path: 'classe',
+            select: 'name',
+          })
+          .populate({
+            path: 'quiz',
+            populate: [
+              { path: 'instructor', select: 'firstName lastName' },
+              { path: 'subject', select: 'name' },
+            ],
+          });
+    
+        if (req.user.role === 'student') {
+          query = query.populate({
+            path: 'response_exam',
+            match: { student: req.user._id },
+            select: '-__v',
+          });
+        }
+    
+        const exams = await query;
 
     return res.status(200).send(exams);
   }
