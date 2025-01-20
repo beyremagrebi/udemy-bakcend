@@ -19,10 +19,12 @@ const examSchema = new mongoose.Schema({
     type: mongoose.Types.ObjectId,
     ref: 'QuizCenter',
   },
-  files: [
+  examMaterials: [
     {
-      type: String,
-    }
+      _id:false,
+      displayName: { type: String },
+      fileName: { type: String },
+    },
   ],
   date: {
     type: Date,
