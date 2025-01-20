@@ -26,7 +26,6 @@ exports.addResponseExams = async (req, res) => {
     let existingResponse = await ResponseExamCenter.findOne({
       student: req.user._id,
       exam: examenId,
-      date:currentDate
     });
 
     const responseFolder = path.join('response', examenId.toString());
@@ -45,7 +44,7 @@ exports.addResponseExams = async (req, res) => {
           fileName: file.filename,
         });
       }
-
+      existingResponse =currentDate;
       const updatedResponse = await existingResponse.save();
       await ExamCenter.findByIdAndUpdate(examenId, {
         $addToSet: { response_exam: updatedResponse._id },
@@ -56,6 +55,7 @@ exports.addResponseExams = async (req, res) => {
     const responseExamCenter = new ResponseExamCenter({
       student: req.user._id,
       exam: examenId,
+      date:currentDate
     });
 
     responseExamCenter.responseMaterials = [];
