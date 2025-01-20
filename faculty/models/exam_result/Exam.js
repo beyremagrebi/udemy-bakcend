@@ -19,9 +19,11 @@ const examSchema = new mongoose.Schema({
     type: mongoose.Types.ObjectId,
     ref: 'QuizFaculty',
   },
-  files: [
+  examMaterials: [
     {
-      type: String,
+      _id:false,
+      displayName: { type: String },
+      fileName: { type: String },
     },
   ],
   date: {

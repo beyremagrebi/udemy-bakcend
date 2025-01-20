@@ -11,13 +11,21 @@ const responseSchema = new mongoose.Schema({
     ref: 'User', 
     required: true 
   },
-  file: { 
-    type: String,
-    required: true 
-  },
+
+  responseMaterials: [
+    {
+      _id:false,
+      displayName: { type: String },
+      fileName: { type: String },
+    },
+  ],
   responseNumber: {
     type: String,
   },
+  date:{
+    type:Date,
+    required:true,
+  }
 }, { timestamps: true });
 
 

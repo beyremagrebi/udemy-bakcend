@@ -107,6 +107,7 @@ exports.routers = {
     payementSharedSubject:
       require("./training-center/routes/payementSharedSubjectRoutes.js").getRouter(),
     exams:require('./training-center/routes/exams_result/examRoutes.js').getRouter(),
+    responseExam:require('./training-center/routes/exams_result/responseExamsRoutes.js').getRouter(),
     resultExams:require('./training-center/routes/exams_result/resultRoutes.js').getRouter()
   },
 }

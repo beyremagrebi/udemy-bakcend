@@ -186,6 +186,7 @@ app.use("/training-company/sessions", routers.trainingCenter.session)
 app.use("/training-company", routers.trainingCenter.sharedSubject)
 app.use("/training-company", routers.trainingCenter.payementSharedSubject)
 app.use("/training-company", routers.trainingCenter.exams)
+app.use("/training-company", routers.trainingCenter.responseExam)
 app.use("/training-company", routers.trainingCenter.resultExams)
 
 // -------- download Multer

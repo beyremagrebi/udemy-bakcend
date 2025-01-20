@@ -2,6 +2,8 @@ const parseDate = require('../../../utils/date/handleFormat');
 const ClasseFaculty = require('../../models/Classe');
 const ExamFaculty = require('../../models/exam_result/Exam')
 const mongoose = require('mongoose');
+const { moveFile, removeFile } = require('../../../utils/fileManager');
+const path = require('path');
 
 exports.getAllExamsByClass = async (req,res)=>{
   try{
@@ -29,6 +31,12 @@ exports.getAllExamsByClass = async (req,res)=>{
       .populate({
         path: 'classe',
         select: 'name'
+      }) .populate({
+        path: 'quiz',
+        populate: [
+          { path: 'instructor' },
+          { path: 'subject' }
+        ]
       });
 
     return res.status(200).send(exams);
@@ -37,7 +45,6 @@ exports.getAllExamsByClass = async (req,res)=>{
     return res.status(500).send("internal Server Error")
   }
 }
-
 
 exports.addNewExamToClass = async (req, res) => {
   try {
@@ -75,41 +82,120 @@ exports.addNewExamToClass = async (req, res) => {
       return res.status(400).json({ error: 'The date must be in the future.' });
     }
 
-    const isoDate = examDate.toISOString();
-
-    const examFaculty = await ExamFaculty.create({
+    const existingExam = await ExamFaculty.findOne({
       classe: classId,
-      title:data.title,
-      description:data.description,
       subject: data.subjectId,
       creator: req.user._id,
-      examType: examenType,
-      date: isoDate,
     });
 
+    if (existingExam) {
+      existingExam.title = data.title;
+      existingExam.description = data.description;
+      existingExam.date = examDate.toISOString();
+      existingExam.examType = examenType;
 
-    if (examenType === 'quiz') {
-      examFaculty.quiz = data.quizId;
-    }
-
-    if (examenType === 'file') {
-      if (!req.files || req.files.length === 0) {
-        return res.status(400).json({ error: 'No files uploaded' });
+      if (examenType === 'quiz') {
+        existingExam.quiz = data.quizId;
       }
-    
-      const fileNames = req.files.map(file => file.originalname || file.filename || file.displayName);
-    
-      examFaculty.files = fileNames;
+
+      if (examenType === 'file') {
+        
+
+        if (!req.files || req.files.length === 0) {
+          return res.status(400).json({ error: 'No files uploaded' });
+        }
+        const examFolder = path.join('exam');
+
+        existingExam.examMaterials.forEach(async (examFile) => {
+          await removeFile(examFolder, examFile.fileName, req.user)
+        });
+        existingExam.examMaterials = [];
+        for (const file of req.files) {
+          const sourcePath = path.join(process.env.UPLOADS_FOLDER, file.filename);
+          await moveFile(sourcePath, examFolder, req.user, file.filename);
+
+          existingExam.examMaterials.push({
+            displayName: file.originalname,
+            fileName: file.filename,
+          });
+        }
+      }
+
+      const updatedExamen = await existingExam.save();
+      return res.status(200).send(updatedExamen);
+
+    } else {
+      const isoDate = examDate.toISOString();
+
+      const newExam = new ExamFaculty({
+        classe: classId,
+        title: data.title,
+        description: data.description,
+        subject: data.subjectId,
+        creator: req.user._id,
+        examType: examenType,
+        date: isoDate,
+      });
+
+      if (examenType === 'quiz') {
+        newExam.quiz = data.quizId;
+      }
+
+      if (examenType === 'file') {
+        if (!req.files || req.files.length === 0) {
+          return res.status(400).json({ error: 'No files uploaded' });
+        }
+
+        const examFolder = path.join('exam');
+
+        newExam.examMaterials = [];
+        for (const file of req.files) {
+          const sourcePath = path.join(process.env.UPLOADS_FOLDER, file.filename);
+          await moveFile(sourcePath, examFolder, req.user, file.filename);
+
+          newExam.examMaterials.push({
+            displayName: file.originalname,
+            fileName: file.filename,
+          });
+        }
+      }
+
+      const savedExamen = await newExam.save();
+      return res.status(200).send(savedExamen);
     }
 
-    const savedExamen = await examFaculty.save();
-
-    return res.status(200).send(savedExamen);
   } catch (err) {
-    return res.status(500).send('Internal Server Error',err.message);
+    console.error('Error while adding new exam:', err);
+    return res.status(500).send('Internal Server Error', err.message);
   }
 };
 
+exports.deleteExam = async (req, res) => {
+  try {
+    const exam = await ExamFaculty.findById(req.params.examenId);
+    if (!exam) {
+      return res.status(404).json({ error: 'Exam not found' });
+    }
+    const examFolder = path.join('exam');
+    
+    exam.examMaterials.forEach(async (examFile) => {
+      await removeFile(examFolder, examFile.fileName, req.user)
+    });
+
+    if (req.user._id !== exam.creator.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({ error: 'You do not have permission to delete this exam' });
+    }
+
+    await exam.remove();
+
+
+    return res.status(200).json({ message: 'Exam deleted successfully' });
+
+  } catch (err) {
+    console.error('Error while deleting exam:', err);
+    return res.status(500).send('Internal Server Error');
+  }
+};
 
 
 
