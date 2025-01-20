@@ -8,43 +8,56 @@ const path = require('path');
 exports.getAllExamsByClass = async (req, res) => {
   try {
     const { classId } = req.params;
+
     if (!mongoose.Types.ObjectId.isValid(classId)) {
       return res.status(400).json({ error: 'Invalid class ID format' });
     }
-
     const classe = await ClasseFaculty.findById(classId);
     if (!classe) {
-      return res.status(400).json({
-        message: "Undefined class",
-        Status: 404
-      })
+      return res.status(404).json({
+        message: 'Undefined class',
+        status: 404,
+      });
     }
-    const exams = await ExamFaculty.find({ classe: classe._id })
+
+    let query = ExamFaculty.find({ classe: classe._id })
       .populate({
         path: 'subject',
-        select: 'name'
+        select: 'name',
       })
       .populate({
         path: 'creator',
-        select: 'firstName lastName'
+        select: 'firstName lastName',
       })
       .populate({
         path: 'classe',
-        select: 'name'
-      }).populate({
+        select: 'name',
+      })
+      .populate({
         path: 'quiz',
         populate: [
-          { path: 'instructor' },
-          { path: 'subject' }
-        ]
+          { path: 'instructor', select: 'firstName lastName' },
+          { path: 'subject', select: 'name' },
+        ],
       });
 
+    if (req.user.role === 'student') {
+      query = query.populate({
+        path: 'response_exam',
+        match: { student: req.user._id },
+        select: '-__v',
+      });
+    }
+
+    const exams = await query;
+
     return res.status(200).send(exams);
+  } catch (err) {
+    console.error('Error fetching exams:', err);
+    return res.status(500).send('Internal Server Error');
   }
-  catch (err) {
-    return res.status(500).send("internal Server Error")
-  }
-}
+};
+
 
 exports.addNewExamToClass = async (req, res) => {
   try {
