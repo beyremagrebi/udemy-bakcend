@@ -2,7 +2,7 @@ const ExamCenter = require('../../models/exam_result/Exam')
 const mongoose=require('mongoose');
 const ResponseExamCenter = require('../../models/exam_result/responseExam');
 const { removeFile, moveFile } = require('../../../utils/fileManager');
-
+const path = require('path');
 
 exports.addResponseExams = async (req, res) => {
   try {
