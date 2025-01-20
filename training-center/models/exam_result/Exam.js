@@ -26,6 +26,9 @@ const examSchema = new mongoose.Schema({
       fileName: { type: String },
     },
   ],
+  response_exam:[
+    { type: mongoose.Types.ObjectId, ref: 'ResponseExamCenter'}
+  ],
   date: {
     type: Date,
     required: true,

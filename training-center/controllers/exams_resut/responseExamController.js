@@ -47,6 +47,9 @@ exports.addResponseExams = async (req, res) => {
       }
 
       const updatedResponse = await existingResponse.save();
+      await ExamCenter.findByIdAndUpdate(examenId, {
+        $addToSet: { response_exam: updatedResponse._id },
+      });
       return res.status(200).json(updatedResponse);
     }
 
@@ -66,6 +69,9 @@ exports.addResponseExams = async (req, res) => {
     }
 
     const savedResponse = await responseExamCenter.save();
+    await ExamCenter.findByIdAndUpdate(examenId, {
+      $addToSet: { response_exam: savedResponse._id },
+    });
     res.status(200).json(savedResponse);
 
   } catch (err) {
@@ -110,6 +116,9 @@ exports.deleteResponse = async (req, res) => {
     const responseFolder = path.join('response', response.exam.toString());
     response.responseMaterials.forEach(async (file) => {
       await removeFile(responseFolder, file.fileName, req.user);
+    });
+    await ExamCenter.findByIdAndUpdate(response.exam, {
+      $pull: { response_exam: response._id },
     });
     await response.deleteOne({_id:response._id});
 

@@ -26,7 +26,6 @@ exports.addResponseExams = async (req, res) => {
     let existingResponse = await ResponseExamFaculty.findOne({
       student: req.user._id,
       exam: examenId,
-      date:currentDate
     });
 
     const responseFolder = path.join('response', examenId.toString());
@@ -47,12 +46,16 @@ exports.addResponseExams = async (req, res) => {
       }
 
       const updatedResponse = await existingResponse.save();
+      await ExamFaculty.findByIdAndUpdate(examenId, {
+        $addToSet: { response_exam: updatedResponse._id },
+      });
       return res.status(200).json(updatedResponse);
     }
 
     const responseExamFaculty = new ResponseExamFaculty({
       student: req.user._id,
       exam: examenId,
+      date:currentDate
     });
 
     responseExamFaculty.responseMaterials = [];
@@ -66,6 +69,9 @@ exports.addResponseExams = async (req, res) => {
     }
 
     const savedResponse = await responseExamFaculty.save();
+    await ExamFaculty.findByIdAndUpdate(examenId, {
+      $addToSet: { response_exam: savedResponse._id },
+    });
     res.status(200).json(savedResponse);
 
   } catch (err) {
@@ -88,8 +94,6 @@ exports.getResponseExam = async (req,res) =>{
   catch(err){
     res.status(500).send(err);
   }
-
-
 }
 exports.getAllResponseByExam = async (req, res) => {
   try {
@@ -129,6 +133,10 @@ exports.deleteResponse = async (req, res) => {
     response.responseMaterials.forEach(async (file) => {
       await removeFile(responseFolder, file.fileName, req.user);
     });
+
+        await ExamFaculty.findByIdAndUpdate(response.exam, {
+          $pull: { response_exam: response._id },
+        });
     await response.deleteOne({_id:response._id});
 
     return res.status(200).json({ message: 'Response deleted successfully' });
