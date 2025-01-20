@@ -129,7 +129,7 @@ exports.deleteResponse = async (req, res) => {
     response.responseMaterials.forEach(async (file) => {
       await removeFile(responseFolder, file.fileName, req.user);
     });
-    await response.remove();
+    await response.deleteOne({_id:response._id});
 
     return res.status(200).json({ message: 'Response deleted successfully' });
 

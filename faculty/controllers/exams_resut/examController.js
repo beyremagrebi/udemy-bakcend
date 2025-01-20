@@ -186,9 +186,7 @@ exports.deleteExam = async (req, res) => {
       return res.status(403).json({ error: 'You do not have permission to delete this exam' });
     }
 
-    await exam.remove();
-
-
+    await exam.deleteOne({_id:exam._id});
     return res.status(200).json({ message: 'Exam deleted successfully' });
 
   } catch (err) {
