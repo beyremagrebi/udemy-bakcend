@@ -44,7 +44,7 @@ exports.addResponseExams = async (req, res) => {
           fileName: file.filename,
         });
       }
-      existingResponse =currentDate;
+      existingResponse.date =currentDate;
       const updatedResponse = await existingResponse.save();
       await ExamCenter.findByIdAndUpdate(examenId, {
         $addToSet: { response_exam: updatedResponse._id },
