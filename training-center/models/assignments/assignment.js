@@ -27,7 +27,7 @@ const assignmentSchema = new mongoose.Schema({
     },
   ],
   response_assignment:[
-    { type: mongoose.Types.ObjectId, ref: 'ResponseExamCenter'}
+    { type: mongoose.Types.ObjectId, ref: 'assignmentResponseCenter'}
   ],
   date: {
     type: Date,

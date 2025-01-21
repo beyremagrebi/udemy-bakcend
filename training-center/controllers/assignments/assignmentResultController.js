@@ -20,7 +20,7 @@ exports.addResultForAssignment = async (req, res) => {
 
     let result;
     if (assignmentResponse.result) {
-      result = await AssignmentResponseCenter.findByIdAndUpdate(
+      result = await AssignmentResultCenter.findByIdAndUpdate(
         assignmentResponse.result,
         {
           instructor: instructorId,
@@ -30,7 +30,7 @@ exports.addResultForAssignment = async (req, res) => {
         { new: true }
       );
     } else {
-      result = await AssignmentResponseCenter.create({
+      result = await AssignmentResultCenter.create({
         response: assignmentResponse._id,
         student: assignmentResponse.student,
         instructor: instructorId,
