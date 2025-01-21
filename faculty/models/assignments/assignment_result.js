@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const resultSchema = new mongoose.Schema({
   response: { 
     type: mongoose.Types.ObjectId, 
-    ref: 'ResponseExamFaculty', 
+    ref: 'assignmentResponseFaculty', 
     required: true 
   },
   student: { 
@@ -27,4 +27,4 @@ const resultSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
-module.exports = mongoose.model('ResultExamFaculty', resultSchema, 'resultsExamsFaculties',{ strict: false });
+module.exports = mongoose.model('assignmentResultFaculty', resultSchema, 'assignment_results_faculties',{ strict: false });

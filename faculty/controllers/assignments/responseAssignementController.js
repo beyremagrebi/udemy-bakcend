@@ -1,34 +1,34 @@
-const ExamFaculty = require('../../models/exam_result/Exam')
+const AssignmentFaculty = require('../../models/assignments/assignment')
 const mongoose=require('mongoose');
-const ResponseExamFaculty = require('../../models/exam_result/responseExam');
+const ResponseAssigmentFaculty = require('../../models/assignments/assignment_response');
 const { moveFile, removeFile } = require('../../../utils/fileManager');
 const path = require('path');
 
-exports.addResponseExams = async (req, res) => {
+exports.addResponseAssignment = async (req, res) => {
   try {
-    const { examenId } = req.params;
+    const { assignmentId } = req.params;
 
-    if (!mongoose.Types.ObjectId.isValid(examenId)) {
+    if (!mongoose.Types.ObjectId.isValid(assignmentId)) {
       return res.status(400).json({ error: 'Invalid Exam ID format' });
     }
 
-    const examen = await ExamFaculty.findById(examenId);
-    if (!examen) {
-      return res.status(404).json({ error: 'Examen not found' });
+    const assignment = await AssignmentFaculty.findById(assignmentId);
+    if (!assignment) {
+      return res.status(404).json({ error: 'assignment not found' });
     }
     const currentDate = new Date();
-    const examDate = new Date(examen.date);
+    const assignmentDate = new Date(assignment.date);
 
-    if (examDate <= currentDate) {
-      return res.status(400).json({ error: 'The exam deadline has passed. No more submissions allowed.' });
+    if (assignmentDate <= currentDate) {
+      return res.status(400).json({ error: 'The assignment deadline has passed. No more submissions allowed.' });
     }
 
-    let existingResponse = await ResponseExamFaculty.findOne({
+    let existingResponse = await ResponseAssigmentFaculty.findOne({
       student: req.user._id,
-      exam: examenId,
+      assignment: assignmentId,
     });
 
-    const responseFolder = path.join('response', examenId.toString());
+    const responseFolder = path.join('assignment-response', assignmentId.toString());
 
     if (existingResponse) {
       existingResponse.responseMaterials.forEach(async(responseFile) => {
@@ -46,45 +46,43 @@ exports.addResponseExams = async (req, res) => {
       }
 
       const updatedResponse = await existingResponse.save();
-      await ExamFaculty.findByIdAndUpdate(examenId, {
-        $addToSet: { response_exam: updatedResponse._id },
+      await AssignmentFaculty.findByIdAndUpdate(assignmentId, {
+        $addToSet: { response_assignment: updatedResponse._id },
       });
       return res.status(200).json(updatedResponse);
     }
 
-    const responseExamFaculty = new ResponseExamFaculty({
+    const responseAssigmentFaculty = new ResponseAssigmentFaculty({
       student: req.user._id,
-      exam: examenId,
+      assignment: assignmentId,
       date:currentDate
     });
 
-    responseExamFaculty.responseMaterials = [];
+    responseAssigmentFaculty.responseMaterials = [];
     for (const file of req.files) {
       const sourcePath = path.join(process.env.UPLOADS_FOLDER, file.filename);
       await moveFile(sourcePath, responseFolder, req.user, file.filename);
-      responseExamFaculty.responseMaterials.push({
+      responseAssigmentFaculty.responseMaterials.push({
         displayName: file.originalname,
         fileName: file.filename,
       });
     }
 
-    const savedResponse = await responseExamFaculty.save();
-    await ExamFaculty.findByIdAndUpdate(examenId, {
-      $addToSet: { response_exam: savedResponse._id },
+    const savedResponse = await responseAssigmentFaculty.save();
+    await AssignmentFaculty.findByIdAndUpdate(assignmentId, {
+      $addToSet: { response_assignment: savedResponse._id },
     });
     res.status(200).json(savedResponse);
 
   } catch (err) {
-    console.error('Error while adding/updating response exams:', err);
+    console.error('Error while adding/updating assignment response:', err);
     res.status(500).json({ error: 'Internal Server Error', message: err.message });
   }
 };
 
-
-
-exports.getResponseExam = async (req,res) =>{
+exports.getResponseAssignment = async (req,res) =>{
   try{
-    const responseExam = await ResponseExamFaculty.findOne({student:req.user._id , exam:req.params.examenId});
+    const responseExam = await ResponseAssigmentFaculty.findOne({student:req.user._id , assignment:req.params.assignmentId});
     if(!responseExam){
       return res.status(200).send({})
     }
@@ -95,16 +93,17 @@ exports.getResponseExam = async (req,res) =>{
     res.status(500).send(err);
   }
 }
-exports.getAllResponseByExam = async (req, res) => {
-  try {
-    const { examenId } = req.params;
-    const responseExamFaculty = await ResponseExamFaculty.find({ exam: examenId })
-      .populate('exam');
 
-    if (!ResponseExamFaculty || ResponseExamFaculty.length === 0) {
+exports.getAllResponseByassignment = async (req, res) => {
+  try {
+    const { assignmentId } = req.params;
+    const responseAssigmentFaculty = await ResponseAssigmentFaculty.find({ assignment: assignmentId })
+      .populate('assignment');
+
+    if (!responseAssigmentFaculty || responseAssigmentFaculty.length === 0) {
       return res.status(200).send([]);
     }
-    return res.status(200).send(responseExamFaculty);
+    return res.status(200).send(responseAssigmentFaculty);
   } catch (err) {
     console.error(err);
     return res.status(500).send("Internal Server Error");
@@ -120,22 +119,22 @@ exports.deleteResponse = async (req, res) => {
       return res.status(400).json({ error: 'Invalid response ID format' });
     }
 
-    const response = await ResponseExamFaculty.findById(responseId);
+    const response = await ResponseAssigmentFaculty.findById(responseId);
     if (!response) {
       return res.status(404).json({ error: 'Response not found' });
     }
 
-    if (req.user._id !== response.student.toString() && req.user.role !== 'admin') {
+    if (req.user._id !== response.student.toString() && req.user.role !== 'company-admin' && req.user.role !== 'collaborateur') {
       return res.status(403).json({ error: 'You do not have permission to delete this response' });
     }
 
-    const responseFolder = path.join('response', response.exam.toString());
+    const responseFolder = path.join('assignment-response', response.assignment.toString());
     response.responseMaterials.forEach(async (file) => {
       await removeFile(responseFolder, file.fileName, req.user);
     });
 
-        await ExamFaculty.findByIdAndUpdate(response.exam, {
-          $pull: { response_exam: response._id },
+        await AssignmentFaculty.findByIdAndUpdate(response.assignment, {
+          $pull: { response_assignment: response._id },
         });
     await response.deleteOne({_id:response._id});
 

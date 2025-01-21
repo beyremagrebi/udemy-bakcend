@@ -1,7 +1,7 @@
-const ResultExamFaculty = require('../../models/exam_result/resultExam') 
-const ResponseExamFaculty = require('../../models/exam_result/responseExam') 
+const AssignmentResultFaculty = require('../../models/assignments/assignment_result') 
+const AssignmentResponseFaculty = require('../../models/assignments/assignment_response') 
 const mongoose = require('mongoose');
-exports.addResultForExam = async (req,res)=>{
+exports.addResultForAssignment = async (req,res)=>{
   try{
       const {responseId} = req.params;
       const {note,feedBack,instructorId} = req.body;
@@ -15,9 +15,9 @@ exports.addResultForExam = async (req,res)=>{
       return res.status(400).json({ error: 'Invalid Instuctor ID format' });
     }
     
-      const responseExam = await ResponseExamFaculty.findById(responseId);
+      const responseExam = await AssignmentResponseFaculty.findById(responseId);
 
-      const result = await ResultExamFaculty.create({
+      const result = await AssignmentResultFaculty.create({
         response:responseExam._id,
         student : responseExam.student,
         instructor:instructorId,
@@ -40,13 +40,13 @@ exports.addResultForExam = async (req,res)=>{
 exports.getResultsByStudent = async (req,res) =>{
   try{
      const {studentId} = req.params;
-     const result = await ResultExamFaculty.find({ student: studentId })
+     const result = await AssignmentResultFaculty.find({ student: studentId })
      .populate({
        path: 'response',
-       select:'exam',
+       select:'assignment',
        populate: {
-         path: 'exam',
-         model: 'ExamFaculty',
+         path: 'assignment',
+         model: 'assignmentFaculty',
          select:'subject examType',
          populate:{
           path:'subject',

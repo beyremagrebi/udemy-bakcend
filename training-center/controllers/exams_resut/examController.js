@@ -178,10 +178,6 @@ exports.updateExam = async (req, res) => {
       return res.status(400).json({ error: 'Invalid examenType. Must be "quiz" or "file".' });
     }
 
-    if (!data.subjectId || !req.user._id) {
-      return res.status(400).json({ error: 'Missing required fields: subjectId and creatorId.' });
-    }
-
     if (!data.date) {
       return res.status(400).json({ error: 'Date is required.' });
     }
