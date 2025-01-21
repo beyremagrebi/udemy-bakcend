@@ -138,3 +138,60 @@ exports.cleanOrphanFiles = async (createdAt) => {
     console.log("Error while cleaning orphan files")
   }
 }
+
+
+exports.moveFile = async (sourcePath, folder, user, fileName)=> {
+  // Ensure getEnterprisePath is properly defined
+  if (typeof this.getEnterprisePath !== 'function') {
+    throw new Error('getEnterprisePath is not defined or not a function');
+  }
+
+  // Get the enterprise path for the user
+  let uploadDestination = await this.getEnterprisePath(user);
+
+  // Append the folder name (e.g., "exam")
+  if (folder) {
+    uploadDestination = path.join(uploadDestination, folder);
+  }
+
+  // Ensure the destination folder exists
+  if (!fs.existsSync(uploadDestination)) {
+    fs.mkdirSync(uploadDestination, { recursive: true });
+  }
+
+  // Define the final destination path for the file
+  const destinationPath = path.join(uploadDestination, fileName);
+
+  // Move the file to the destination
+  return new Promise((resolve, reject) => {
+    fs.rename(sourcePath, destinationPath, (err) => {
+      if (err) return reject(err);
+      resolve();
+    });
+  });
+}
+
+exports.removeFile = async (folder, fileName, user) => {
+  if (typeof this.getEnterprisePath !== 'function') {
+    throw new Error('getEnterprisePath is not defined or not a function');
+  }
+  let uploadDestination = await this.getEnterprisePath(user);
+
+  if (folder) {
+    uploadDestination = path.join(uploadDestination, folder);
+  }
+
+  return new Promise((resolve, reject) => {
+    const filePath = path.join(uploadDestination, fileName);
+    fs.access(filePath, fs.constants.F_OK, (err) => {
+      if (err) {
+        return resolve();
+      }
+
+      fs.unlink(filePath, (unlinkErr) => {
+        if (unlinkErr) return reject(unlinkErr);
+        resolve();
+      });
+    });
+  });
+};
