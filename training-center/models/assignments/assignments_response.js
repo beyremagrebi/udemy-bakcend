@@ -21,6 +21,10 @@ const responseSchema = new mongoose.Schema({
   responseNumber: {
     type: String,
   },
+  result:{
+    type: mongoose.Types.ObjectId, 
+    ref: 'assignmentResultCenter', 
+  },
   date:{
     type:Date,
     required:true

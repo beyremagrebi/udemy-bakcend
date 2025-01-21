@@ -98,7 +98,8 @@ exports.getAllResponseByassignment = async (req, res) => {
   try {
     const { assignmentId } = req.params;
     const responseAssigmentFaculty = await ResponseAssigmentFaculty.find({ assignment: assignmentId })
-      .populate('assignment');
+      .populate('assignment')
+      .populate('result');
 
     if (!responseAssigmentFaculty || responseAssigmentFaculty.length === 0) {
       return res.status(200).send([]);
