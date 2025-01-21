@@ -1,9 +1,9 @@
 const mongoose = require('mongoose');
 
 const responseSchema = new mongoose.Schema({
-  exam: { 
+  assignment: { 
     type: mongoose.Types.ObjectId, 
-    ref: 'ExamCenter', 
+    ref: 'assignmentCenter', 
     required: true 
   },
   student: { 
@@ -32,7 +32,7 @@ responseSchema.pre('save', async function (next) {
   const response = this;
   if (response.isNew && !response.responseNumber) {
     try {
-      const count = await mongoose.model('ResponseExamCenter').countDocuments({ exam: response.exam });
+      const count = await mongoose.model('assignmentResponseCenter').countDocuments({ exam: response.exam });
       response.responseNumber = 'EX' + String(count + 1).padStart(6, '0');
     } catch (error) {
       return next(error);
@@ -42,4 +42,4 @@ responseSchema.pre('save', async function (next) {
   next();
 });
 
-module.exports = mongoose.model('ResponseExamCenter', responseSchema, 'responsesExamsCenters',{ strict: false });
+module.exports = mongoose.model('assignmentResponseCenter', responseSchema, 'assignment_responses_centers',{ strict: false });

@@ -1,25 +1,25 @@
-const ResultExamCenter = require('../../models/exam_result/resultExam') 
-const ResponseExamCenter = require('../../models/exam_result/responseExam') 
+const AssignmentResultCenter = require('../../models/assignments/assignment_result') 
+const AssignmentResponseCenter = require('../../models/assignments/assignments_response') 
 const mongoose = require('mongoose');
-exports.addResultForExam = async (req,res)=>{
+exports.addResultForAssignment = async (req,res)=>{
   try{
       const {responseId} = req.params;
       const {note,feedBack,instructorId} = req.body;
 
 
     if (!mongoose.Types.ObjectId.isValid(responseId)) {
-      return res.status(400).json({ error: 'Invalid ResponseExam ID format' });
+      return res.status(400).json({ error: 'Invalid assignment response  ID format' });
     }
 
     if (!mongoose.Types.ObjectId.isValid(instructorId)) {
       return res.status(400).json({ error: 'Invalid Instuctor ID format' });
     }
     
-      const responseExam = await ResponseExamCenter.findById(responseId);
+      const assignmentResponse = await AssignmentResponseCenter.findById(responseId);
 
-      const result = await ResultExamCenter.create({
-        response:responseExam._id,
-        student : responseExam.student,
+      const result = await AssignmentResultCenter.create({
+        response:assignmentResponse._id,
+        student : assignmentResponse.student,
         instructor:instructorId,
         note:note,
         feedback:feedBack
@@ -40,14 +40,14 @@ exports.addResultForExam = async (req,res)=>{
 exports.getResultsByStudent = async (req,res) =>{
   try{
      const {studentId} = req.params;
-     const result = await ResultExamCenter.find({ student: studentId })
+     const result = await AssignmentResultCenter.find({ student: studentId })
      .populate({
        path: 'response',
-       select:'exam',
+       select:'assignment',
        populate: {
-         path: 'exam',
-         model: 'ExamCenter',
-         select:'subject examType',
+         path: 'assignment',
+         model: 'assignmentCenter',
+         select:'subject assignmentType',
          populate:{
           path:'subject',
           model: 'SubjectCenter',

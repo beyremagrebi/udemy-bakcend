@@ -134,7 +134,7 @@ exports.addNewAssignmentsToClass = async (req, res) => {
     return res.status(200).send(savedassignment);
 
   } catch (err) {
-    console.error('Error while adding new exam:', err);
+    console.error('Error while adding new assignment:', err);
     return res.status(500).send('Internal Server Error', err.message);
   }
 };
@@ -201,8 +201,8 @@ exports.updateAssignment = async (req, res) => {
     if (existingAssignment) {
       existingAssignment.title = data.title;
       existingAssignment.description = data.description;
-      existingAssignment.date = examDate.toISOString();
-      existingAssignment.examType = assignmentType;
+      existingAssignment.date = assignmentDate.toISOString();
+      existingAssignment.assignmentType = assignmentType;
 
       if (assignmentType === 'quiz') {
         existingAssignment.quiz = data.quizId;
@@ -213,17 +213,17 @@ exports.updateAssignment = async (req, res) => {
         if (!req.files || req.files.length === 0) {
           return res.status(400).json({ error: 'No files uploaded' });
         }
-        const examFolder = path.join('exam');
+        const assignmentFolder = path.join('assignment');
 
-        existingAssignment.examMaterials.forEach(async (examFile) => {
-          await removeFile(examFolder, examFile.fileName, req.user)
+        existingAssignment.assignmentMaterials.forEach(async (assignmentFile) => {
+          await removeFile(assignmentFolder, assignmentFile.fileName, req.user)
         });
-        existingAssignment.examMaterials = [];
+        existingAssignment.assignmentMaterials = [];
         for (const file of req.files) {
           const sourcePath = path.join(process.env.UPLOADS_FOLDER, file.filename);
-          await moveFile(sourcePath, examFolder, req.user, file.filename);
+          await moveFile(sourcePath, assignmentFolder, req.user, file.filename);
 
-          existingAssignment.examMaterials.push({
+          existingAssignment.assignmentMaterials.push({
             displayName: file.originalname,
             fileName: file.filename,
           });

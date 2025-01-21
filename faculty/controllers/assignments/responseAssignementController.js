@@ -9,7 +9,7 @@ exports.addResponseAssignment = async (req, res) => {
     const { assignmentId } = req.params;
 
     if (!mongoose.Types.ObjectId.isValid(assignmentId)) {
-      return res.status(400).json({ error: 'Invalid Exam ID format' });
+      return res.status(400).json({ error: 'Invalid assignment ID format' });
     }
 
     const assignment = await AssignmentFaculty.findById(assignmentId);
@@ -82,12 +82,12 @@ exports.addResponseAssignment = async (req, res) => {
 
 exports.getResponseAssignment = async (req,res) =>{
   try{
-    const responseExam = await ResponseAssigmentFaculty.findOne({student:req.user._id , assignment:req.params.assignmentId});
-    if(!responseExam){
+    const responseAssignment = await ResponseAssigmentFaculty.findOne({student:req.user._id , assignment:req.params.assignmentId});
+    if(!responseAssignment){
       return res.status(200).send({})
     }
 
-    return res.status(200).send(responseExam);
+    return res.status(200).send(responseAssignment);
   }
   catch(err){
     res.status(500).send(err);

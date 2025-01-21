@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const resultSchema = new mongoose.Schema({
   response: { 
     type: mongoose.Types.ObjectId, 
-    ref: 'ResponseExamCenter', 
+    ref: 'assignmentResponseCenter', 
     required: true 
   },
   student: { 

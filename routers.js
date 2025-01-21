@@ -80,7 +80,7 @@ exports.routers = {
     Pointage: require("./faculty/routes/timetable/pointageRoutes.js").getRouter(),
     assignment:require('./faculty/routes/assignments/assignmentRoutes.js').getRouter(),
     assignmentResponse:require('./faculty/routes/assignments/assignmentResponseRoutes.js').getRouter(),
-    resultAssignmentResponse:require('./faculty/routes/assignments/assignmentResultsRoutes.js').getRouter(),
+    assignmentResult:require('./faculty/routes/assignments/assignmentResultsRoutes.js').getRouter(),
     PointageConfig: require("./faculty/routes/timetable/pointageConfigRoutes.js").getRouter(),
 
   },
@@ -106,8 +106,8 @@ exports.routers = {
       require("./training-center/routes/sharedSubject.js").getRouter(),
     payementSharedSubject:
       require("./training-center/routes/payementSharedSubjectRoutes.js").getRouter(),
-    exams:require('./training-center/routes/exams_result/examRoutes.js').getRouter(),
-    responseExam:require('./training-center/routes/exams_result/responseExamsRoutes.js').getRouter(),
-    resultExams:require('./training-center/routes/exams_result/resultRoutes.js').getRouter()
+    assignment:require('./training-center/routes/assignment/assignmentRoutes.js').getRouter(),
+    assignmentResponse:require('./training-center/routes/assignment/assignmentResponseRoutes.js').getRouter(),
+    assignmentResult:require('./training-center/routes/assignment/assignmentResultRoutes.js').getRouter()
   },
 }

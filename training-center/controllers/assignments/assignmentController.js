@@ -1,17 +1,17 @@
 const parseDate = require('../../../utils/date/handleFormat');
 const { moveFile, removeFile } = require('../../../utils/fileManager');
 const ClasseCenter = require('../../models/Classe');
-const ExamCenter = require('../../models/exam_result/Exam')
+const AssignmentCenter = require('../../models/assignments/assignment')
 const mongoose = require('mongoose');
 const path = require('path');
 
-exports.getAllExamsByClass = async (req, res) => {
+exports.getAllAssignmentByClass = async (req, res) => {
   try {
     const { classId } = req.params;
     if (!mongoose.Types.ObjectId.isValid(classId)) {
       return res.status(400).json({ error: 'Invalid class ID format' });
     }
-
+    
     const classe = await ClasseCenter.findById(classId);
     if (!classe) {
       return res.status(400).json({
@@ -19,7 +19,7 @@ exports.getAllExamsByClass = async (req, res) => {
         Status: 404
       })
     }
-    let query = ExamCenter.find({ classe: classe._id })
+    let query = AssignmentCenter.find({ classe: classe._id })
           .populate({
             path: 'subject',
             select: 'name',
@@ -42,24 +42,24 @@ exports.getAllExamsByClass = async (req, res) => {
     
         if (req.user.role === 'student') {
           query = query.populate({
-            path: 'response_exam',
+            path: 'response_assignment',
             match: { student: req.user._id },
             select: '-__v',
           });
         }
     
-        const exams = await query;
+        const assignments = await query;
 
-    return res.status(200).send(exams);
+    return res.status(200).send(assignments);
   }
   catch (err) {
     return res.status(500).send("internal Server Error")
   }
 }
-exports.addNewExamToClass = async (req, res) => {
+exports.addNewAssignmentsToClass = async (req, res) => {
   try {
     const { classId } = req.params;
-    const { examenType } = req.query;
+    const { assignmentType } = req.query;
     const data = req.body;
 
     if (req.user.role !== 'instructor') {
@@ -70,8 +70,8 @@ exports.addNewExamToClass = async (req, res) => {
       return res.status(400).json({ error: 'Invalid class ID format' });
     }
 
-    if (!['quiz', 'file'].includes(examenType)) {
-      return res.status(400).json({ error: 'Invalid examenType. Must be "quiz" or "file".' });
+    if (!['quiz', 'file'].includes(assignmentType)) {
+      return res.status(400).json({ error: 'Invalid assignmentType. Must be "quiz" or "file".' });
     }
 
     if (!data.subjectId || !req.user._id) {
@@ -82,158 +82,158 @@ exports.addNewExamToClass = async (req, res) => {
       return res.status(400).json({ error: 'Date is required.' });
     }
 
-    const examDate = parseDate(data.date);
+    const assignmentDate = parseDate(data.date);
 
-    if (!examDate) {
+    if (!assignmentDate) {
       return res.status(400).json({ error: 'Invalid date format. Please provide a valid date.' });
     }
 
-    if (examDate <= new Date()) {
+    if (assignmentDate <= new Date()) {
       return res.status(400).json({ error: 'The date must be in the future.' });
     }
 
-    const isoDate = examDate.toISOString();
+    const isoDate = assignmentDate.toISOString();
 
-    const newExam = new ExamCenter({
+    const newAssignment = new AssignmentCenter({
       classe: classId,
       title: data.title,
       description: data.description,
       subject: data.subjectId,
       creator: req.user._id,
-      examType: examenType,
+      assignmentType: assignmentType,
       date: isoDate,
     });
 
-    if (examenType === 'quiz') {
-      newExam.quiz = data.quizId;
+    if (assignmentType === 'quiz') {
+      newAssignment.quiz = data.quizId;
     }
 
-    if (examenType === 'file') {
+    if (assignmentType === 'file') {
       if (!req.files || req.files.length === 0) {
         return res.status(400).json({ error: 'No files uploaded' });
       }
 
-      const examFolder = path.join('exam');
+      const assignmentFolder = path.join('assignment');
 
-      newExam.examMaterials = [];
+      newAssignment.assignmentMaterials = [];
       for (const file of req.files) {
         const sourcePath = path.join(process.env.UPLOADS_FOLDER, file.filename);
-        await moveFile(sourcePath, examFolder, req.user, file.filename);
+        await moveFile(sourcePath, assignmentFolder, req.user, file.filename);
 
-        newExam.examMaterials.push({
+        newAssignment.assignmentMaterials.push({
           displayName: file.originalname,
           fileName: file.filename,
         });
       }
     }
 
-    const savedExamen = await newExam.save();
-    return res.status(200).send(savedExamen);
+    const savedAssignment = await newAssignment.save();
+    return res.status(200).send(savedAssignment);
 
   } catch (err) {
-    console.error('Error while adding new exam:', err);
+    console.error('Error while adding new assignment:', err);
     return res.status(500).send('Internal Server Error', err.message);
   }
 };
 
-exports.deleteExam = async (req, res) => {
+exports.deleteAssignment = async (req, res) => {
   try {
-    const exam = await ExamCenter.findById(req.params.examenId);
-    if (!exam) {
-      return res.status(404).json({ error: 'Exam not found' });
+    const assignment = await AssignmentCenter.findById(req.params.assignmentId);
+    if (!assignment) {
+      return res.status(404).json({ error: 'assignment not found' });
     }
-    const examFolder = path.join('exam');
+    const assignmentFolder = path.join('assignment');
 
-    exam.examMaterials.forEach(async (examFile) => {
-      await removeFile(examFolder, examFile.fileName, req.user)
+    assignment.assignmentMaterials.forEach(async (assignmentFile) => {
+      await removeFile(assignmentFolder, assignmentFile.fileName, req.user)
     });
 
-    if (req.user._id !== exam.creator.toString() && req.user.role !== 'company-admin' && req.user.role !== 'utilisateur') {
-      return res.status(403).json({ error: 'You do not have permission to delete this exam' });
+    if (req.user._id !== assignment.creator.toString() && req.user.role !== 'company-admin' && req.user.role !== 'utilisateur') {
+      return res.status(403).json({ error: 'You do not have permission to delete this assignment' });
     }
 
-    await exam.deleteOne({ _id: exam._id });
+    await assignment.deleteOne({ _id: assignment._id });
 
 
-    return res.status(200).json({ message: 'Exam deleted successfully' });
+    return res.status(200).json({ message: 'assignment deleted successfully' });
 
   } catch (err) {
-    console.error('Error while deleting exam:', err);
+    console.error('Error while deleting assignment:', err);
     return res.status(500).send('Internal Server Error');
   }
 };
 
 
-exports.updateExam = async (req, res) => {
+exports.updateAssignment = async (req, res) => {
   try {
-    const { examenId } = req.params;
-    const { examenType } = req.query;
+    const { assignmentId } = req.params;
+    const { assignmentType } = req.query;
     const data = req.body;
 
     if (req.user.role !== 'instructor') {
       return res.status(400).json({ error: 'You are not allowed For this action' });
     }
 
-    if (!['quiz', 'file'].includes(examenType)) {
-      return res.status(400).json({ error: 'Invalid examenType. Must be "quiz" or "file".' });
+    if (!['quiz', 'file'].includes(assignmentType)) {
+      return res.status(400).json({ error: 'Invalid assignmentType. Must be "quiz" or "file".' });
     }
 
     if (!data.date) {
       return res.status(400).json({ error: 'Date is required.' });
     }
 
-    const examDate = parseDate(data.date);
+    const assignmentDate = parseDate(data.date);
 
-    if (!examDate) {
+    if (!assignmentDate) {
       return res.status(400).json({ error: 'Invalid date format. Please provide a valid date.' });
     }
 
-    if (examDate <= new Date()) {
+    if (assignmentDate <= new Date()) {
       return res.status(400).json({ error: 'The date must be in the future.' });
     }
 
-    const existingExam = await ExamCenter.findById(examenId);
+    const existingAsignment = await AssignmentCenter.findById(assignmentId);
 
-    if (existingExam) {
-      existingExam.title = data.title;
-      existingExam.description = data.description;
-      existingExam.date = examDate.toISOString();
-      existingExam.examType = examenType;
+    if (existingAsignment) {
+      existingAsignment.title = data.title;
+      existingAsignment.description = data.description;
+      existingAsignment.date = assignmentDate.toISOString();
+      existingAsignment.assignmentType = assignmentType;
 
-      if (examenType === 'quiz') {
-        existingExam.quiz = data.quizId;
+      if (assignmentType === 'quiz') {
+        existingAsignment.quiz = data.quizId;
       }
 
-      if (examenType === 'file') {
+      if (assignmentType === 'file') {
 
         if (!req.files || req.files.length === 0) {
           return res.status(400).json({ error: 'No files uploaded' });
         }
-        const examFolder = path.join('exam');
+        const assignmentFolder = path.join('assignment');
 
-        existingExam.examMaterials.forEach(async (examFile) => {
-          await removeFile(examFolder, examFile.fileName, req.user)
+        existingAsignment.assignmentMaterials.forEach(async (assignmentFile) => {
+          await removeFile(assignmentFolder, assignmentFile.fileName, req.user)
         });
-        existingExam.examMaterials = [];
+        existingAsignment.assignmentMaterials = [];
         for (const file of req.files) {
           const sourcePath = path.join(process.env.UPLOADS_FOLDER, file.filename);
-          await moveFile(sourcePath, examFolder, req.user, file.filename);
+          await moveFile(sourcePath, assignmentFolder, req.user, file.filename);
 
-          existingExam.examMaterials.push({
+          existingAsignment.assignmentMaterials.push({
             displayName: file.originalname,
             fileName: file.filename,
           });
         }
       }
 
-      const updatedExamen = await existingExam.save();
-      return res.status(200).send(updatedExamen);
+      const updatedAssignment = await existingAsignment.save();
+      return res.status(200).send(updatedAssignment);
 
     }
-    return res.status(404).send("exam not found");
+    return res.status(404).send("assignment not found");
 
   } catch (err) {
-    console.error('Error while adding new exam:', err);
+    console.error('Error while adding new assignment:', err);
     return res.status(500).send('Internal Server Error', err.message);
   }
 }

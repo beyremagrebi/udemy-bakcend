@@ -8,18 +8,18 @@ exports.addResultForAssignment = async (req,res)=>{
 
 
     if (!mongoose.Types.ObjectId.isValid(responseId)) {
-      return res.status(400).json({ error: 'Invalid ResponseExam ID format' });
+      return res.status(400).json({ error: 'Invalid assignment response ID format' });
     }
 
     if (!mongoose.Types.ObjectId.isValid(instructorId)) {
       return res.status(400).json({ error: 'Invalid Instuctor ID format' });
     }
     
-      const responseExam = await AssignmentResponseFaculty.findById(responseId);
+      const assignmentResponse = await AssignmentResponseFaculty.findById(responseId);
 
       const result = await AssignmentResultFaculty.create({
-        response:responseExam._id,
-        student : responseExam.student,
+        response:assignmentResponse._id,
+        student : assignmentResponse.student,
         instructor:instructorId,
         note:note,
         feedback:feedBack
@@ -47,7 +47,7 @@ exports.getResultsByStudent = async (req,res) =>{
        populate: {
          path: 'assignment',
          model: 'assignmentFaculty',
-         select:'subject examType',
+         select:'subject assignmentType',
          populate:{
           path:'subject',
           model: 'SubjectFaculty',
