@@ -58,7 +58,6 @@ exports.getAllAssignmentByClass = async (req, res) => {
   }
 };
 
-
 exports.addNewAssignmentsToClass = async (req, res) => {
   try {
     const { classId } = req.params;
@@ -176,10 +175,6 @@ exports.updateAssignment = async (req, res) => {
 
     if (!['quiz', 'file'].includes(assignmentType)) {
       return res.status(400).json({ error: 'Invalid assignmentType. Must be "quiz" or "file".' });
-    }
-
-    if (!data.subjectId || !req.user._id) {
-      return res.status(400).json({ error: 'Missing required fields: subjectId and creatorId.' });
     }
 
     if (!data.date) {

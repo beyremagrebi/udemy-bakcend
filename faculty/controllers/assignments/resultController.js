@@ -1,41 +1,53 @@
 const AssignmentResultFaculty = require('../../models/assignments/assignment_result') 
 const AssignmentResponseFaculty = require('../../models/assignments/assignment_response') 
 const mongoose = require('mongoose');
-exports.addResultForAssignment = async (req,res)=>{
-  try{
-      const {responseId} = req.params;
-      const {note,feedBack,instructorId} = req.body;
-
+exports.addResultForAssignment = async (req, res) => {
+  try {
+    const { responseId } = req.params;
+    const { note, feedBack, instructorId } = req.body;
 
     if (!mongoose.Types.ObjectId.isValid(responseId)) {
       return res.status(400).json({ error: 'Invalid assignment response ID format' });
     }
-
     if (!mongoose.Types.ObjectId.isValid(instructorId)) {
-      return res.status(400).json({ error: 'Invalid Instuctor ID format' });
+      return res.status(400).json({ error: 'Invalid Instructor ID format' });
     }
-    
-      const assignmentResponse = await AssignmentResponseFaculty.findById(responseId);
 
-      const result = await AssignmentResultFaculty.create({
-        response:assignmentResponse._id,
-        student : assignmentResponse.student,
-        instructor:instructorId,
-        note:note,
-        feedback:feedBack
+    const assignmentResponse = await AssignmentResponseFaculty.findById(responseId);
+    if (!assignmentResponse) {
+      return res.status(404).json({ error: 'Assignment response not found' });
+    }
+
+    let result;
+    if (assignmentResponse.result) {
+      result = await AssignmentResultFaculty.findByIdAndUpdate(
+        assignmentResponse.result,
+        {
+          instructor: instructorId,
+          note: note,
+          feedback: feedBack,
+        },
+        { new: true }
+      );
+    } else {
+      result = await AssignmentResultFaculty.create({
+        response: assignmentResponse._id,
+        student: assignmentResponse.student,
+        instructor: instructorId,
+        note: note,
+        feedback: feedBack,
       });
 
-      const savedResult = await result.save()
-
-      
-      res.status(200).send(savedResult);
-
-
-  }
-  catch(err){
+      assignmentResponse.result = result._id;
+      await assignmentResponse.save();
+    }
+    res.status(200).send(result);
+  } catch (err) {
+    console.error(err);
     res.status(500).send(err);
   }
-}
+};
+
 
 exports.getResultsByStudent = async (req,res) =>{
   try{
