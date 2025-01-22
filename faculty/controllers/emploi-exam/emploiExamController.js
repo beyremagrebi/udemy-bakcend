@@ -82,10 +82,19 @@ class EmploiExamController {
       if (data.startTime && data.endTime) {
         data.duration = this.helper.calculateDuration(data.startTime, data.endTime);
       }
-
+      const originalEmploiExam = await EmploiExam.findById(id);
+      if (!originalEmploiExam) {
+        throw new Error("EmploiExam not found for update");
+      }
       const updatedEmploiExam = await EmploiExam.findByIdAndUpdate(id, data, { new: true });
       if (!updatedEmploiExam) {
         throw new Error("EmploiExam not found for update");
+      }
+      const isSessionAvailable = await this.helper.checkSessionAvailble(updatedEmploiExam);
+      if (!isSessionAvailable) {
+        // Rollback to the original document
+        await EmploiExam.findByIdAndUpdate(id, originalEmploiExam, { new: true });
+        return;
       }
       return updatedEmploiExam;
     } catch (error) {
@@ -105,6 +114,11 @@ class EmploiExamController {
       const deletedEmploiExam = await EmploiExam.findByIdAndDelete(id);
       if (!deletedEmploiExam) {
         throw new Error("EmploiExam not found for deletion");
+      }
+      const timeTable = await TimeTableExam.findOne({ sessions: { $in: [deletedEmploiExam._id] } });
+      if (timeTable) {
+        timeTable.sessions.pull(deletedEmploiExam._id);
+        await timeTable.save();
       }
       return deletedEmploiExam;
     } catch (error) {

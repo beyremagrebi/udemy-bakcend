@@ -77,14 +77,24 @@ class EmploiExamHelper {
     }
     return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
   }
+
   async checkLevelHasTimeTable(level) {
     let timeTableExam;
     timeTableExam = await TimeTableExam.findOne({ level: level._id });
     if (!timeTableExam) {
       timeTableExam = await TimeTableExam.create({ level: level._id });
     }
-    return timeTableExam.populate("level sessions");
+    return (await timeTableExam.populate("level")).populate({
+      path: "sessions",
+      populate: [
+        { path: "instructor" },
+        { path: "subject" },
+        { path: "bloc" },
+        { path: "room" }
+      ]
+    });
   }
+
   #checkRoomIsBusy(sessions, session) {
     const roomIsBusy = sessions?.some(
       s => s?.room?._id.toString() === session?.room?._id.toString() &&
