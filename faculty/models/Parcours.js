@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const { v4: uuidv4 } = require('uuid');
 const { UniversityScholarityConfig } = require("../../global/models/ScholarityConfig");
-
+1
 
 const parcoursSchema = new mongoose.Schema({
   name: { type: String },
@@ -15,8 +15,9 @@ const parcoursSchema = new mongoose.Schema({
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
   modules: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Module' }],
   classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseFaculty" }],
-  users: [{ type: mongoose.Types.ObjectId, ref: "User" }]
-
+  users: [{ type: mongoose.Types.ObjectId, ref: "User" }] ,
+  // ADD File Here 
+  PlanEtude : {type : String },
 },
   { timestamps: true }
 );
