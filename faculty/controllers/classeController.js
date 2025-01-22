@@ -305,22 +305,26 @@ module.exports = {
   async getOneClasse(req, res) {
     const { id } = req.params
     try {
-      const classe = await Classe.findById(id)
-        .populate({
-          path: "parcour",
-          populate: [{ path: "niveau" }],
-        })
-        .populate({
-          path: "teachings",
-          populate: [
-            { path: "instructor" },
-            {
-              path: "subjectType",
-              populate: { path: "subject" },
-            },
-            { path: "sousPeriode" },
-          ],
-        })
+        const classe = await Classe.findById(id)
+      .populate({
+        path: "sousPeriodes.sousPeriodeId",
+      })
+      .populate({
+        path: "sousPeriodes.teachings",
+        populate: [
+          { path: "instructor" },
+          {
+            path: "subjectType",
+            populate: { path: "subject" },
+          },
+        ],
+      })
+      .populate({
+        path: "parcour",
+        populate: {
+          path: "niveau",
+        },
+      })
 
       if (!classe) return res.status(404).json({ message: "Classe not found" }) // Handling if the class is not found
 
@@ -338,23 +342,20 @@ module.exports = {
    * @returns
    */
   async updateClasse(req, res) {
-    const { id } = req.params; 
+    const { id } = req.params;
   
     try {
-      console.log(req.body);
-
+      console.log("Request Body:", req.body);
+  
       const classe = await Classe.findById(id);
       if (!classe) return res.status(404).json({ message: "Classe not found" });
   
-
       if (req.body.name && req.body.name.trim() === "")
         return res.status(400).json({ message: "Name is required" });
   
-
       if (req.body.speciality && req.body.speciality.trim() === "")
         return res.status(400).json({ message: "Speciality is required" });
   
-
       const otherClasses = await Classe.find({
         scholarityConfigId: classe.scholarityConfigId,
         _id: { $ne: id },
@@ -378,7 +379,7 @@ module.exports = {
         });
       }
   
-
+      // Update basic fields
       classe.name = req.body.name || classe.name;
       classe.speciality = req.body.speciality || classe.speciality;
       classe.abilityMaximum =
@@ -391,30 +392,52 @@ module.exports = {
           : classe.groupNumber;
       classe.Time = req.body.Time || classe.Time;
   
-      // Update teachings
-      if (req.body.teachings && req.body.teachings.length > 0) {
-        await Teaching.deleteMany({ _id: { $in: classe.teachings } }); 
+      // Update sousPeriodes and teachings
+      if (req.body.sousPeriodes && req.body.sousPeriodes.length > 0) {
         const newTeachings = [];
-        for (const teaching of req.body.teachings) {
-          if (!teaching.instructor)
-            return res.status(400).json({ message: "Instructor is required" });
-          if (!teaching.subjectType)
-            return res.status(400).json({ message: "Subject type is required" });
+        const updatedSousPeriodes = [];
   
-          const newTeaching = new Teaching({
-            instructor: teaching.instructor,
-            subjectType: teaching.subjectType,
+        for (const sousPeriode of req.body.sousPeriodes) {
+          if (!sousPeriode.sousPeriodeId)
+            return res
+              .status(400)
+              .json({ message: "Sous Periode ID is required" });
+  
+          const teachings = [];
+          for (const teaching of sousPeriode.teachings) {
+            if (!teaching.instructor)
+              return res.status(400).json({ message: "Instructor is required" });
+            if (!teaching.subjectType)
+              return res
+                .status(400)
+                .json({ message: "Subject type is required" });
+  
+            const newTeaching = new Teaching({
+              instructor: teaching.instructor,
+              subjectType: teaching.subjectType,
+            });
+            await newTeaching.save();
+            teachings.push(newTeaching._id);
+          }
+  
+          updatedSousPeriodes.push({
+            sousPeriodeId: sousPeriode.sousPeriodeId,
+            teachings,
           });
-          await newTeaching.save();
-          newTeachings.push(newTeaching._id);
+          newTeachings.push(...teachings);
         }
-        classe.teachings = newTeachings;
+  
+        // Update sousPeriodes in the class
+        classe.sousPeriodes = updatedSousPeriodes;
+        classe.teachings = newTeachings; // Flatten the teachings for backward compatibility
       } else {
-        await Teaching.deleteMany({ _id: { $in: classe.teachings } }); 
+        // If no sousPeriodes are provided, clear teachings and sousPeriodes
+        await Teaching.deleteMany({ _id: { $in: classe.teachings } });
         classe.teachings = [];
+        classe.sousPeriodes = [];
       }
   
-  
+      // Update parcour and periode if changed
       if (req.body.parcour && req.body.parcour !== classe.parcour) {
         const oldParcour = await Parcours.findById(classe.parcour);
         if (oldParcour) {
@@ -425,11 +448,11 @@ module.exports = {
         const newParcour = await Parcours.findById(req.body.parcour);
         if (!newParcour)
           return res.status(400).json({ message: "New Parcour not found" });
-       
-        const newPeriode = await Periode.findById(req.body.periode)
+  
+        const newPeriode = await Periode.findById(req.body.periode);
         if (!newPeriode)
-          return res.status(404).json({ message: "Periode not found" })
-
+          return res.status(404).json({ message: "Periode not found" });
+  
         if (!newParcour.niveau)
           return res
             .status(400)
@@ -440,7 +463,7 @@ module.exports = {
         classe.parcour = newParcour._id;
       }
   
-     
+      // Save updated class
       await classe.save();
   
       res.status(200).json({
@@ -453,6 +476,7 @@ module.exports = {
     }
   },
   
+  
   /**
    * This method updates the students associated with a specific class.
    * @author Med Aziz Guennichi
@@ -461,14 +485,14 @@ module.exports = {
    * @returns
    */
   async updateStudentInClasse(req, res) {
-    const { id } = req.params // Extracting class ID from request parameters
-    const { studentsToAdd, studentsToDelete } = req.body // Extracting students to add and delete from request body
+    const { id } = req.params
+    const { studentsToAdd, studentsToDelete } = req.body 
     try {
-      // Finding the class by its ID
+      
       const classe = await Classe.findById(id)
-      if (!classe) return res.status(404).json({ message: "Classe not found" }) // Handling if the class is not found
+      if (!classe) return res.status(404).json({ message: "Classe not found" }) 
 
-      // Removing students from the class
+      
       if (studentsToDelete && studentsToDelete.length > 0) {
         for (let studentId of studentsToDelete) {
           const student = await User.findById(studentId)
@@ -481,7 +505,7 @@ module.exports = {
         }
       }
 
-      // Adding students to the class
+     
       if (studentsToAdd && studentsToAdd.length > 0) {
         for (const studentId of studentsToAdd) {
           const student = await User.findById(studentId)
@@ -494,11 +518,11 @@ module.exports = {
         }
       }
 
-      // Sending success response
+     
       res.status(200).json({ message: "Classe updated successfully", classe })
     } catch (error) {
-      console.log(error) // Logging any errors that occur
-      res.status(500).json({ message: "Internal Server Error" }) // Sending a generic internal server error response
+      console.log(error)
+      res.status(500).json({ message: "Internal Server Error" }) 
     }
   },
   /**
