@@ -7,7 +7,8 @@ const Tronc = require("../models/Tronc.js");
 const LevelAndFiliere = require("../models/Niveau.js");
 const { comparerSansEspacesEtCases } = require("../../utils/nameCheck.js");
 const Filiere = require("../models/Filiere.js");
-
+const fs = require("fs");
+const path = require("path");
 module.exports = {
 
   async CreateParcours(req, res) {
@@ -764,6 +765,69 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  async addFileToPlanEtude (req, res)  {
+    try {
+      const { ParcourId } = req.params; // Extract ParcourId from the URL
+      const file = req.file; // Single file uploaded (handled by Multer middleware)
+     console.log(file)
+      if (!file) {
+        return res.status(400).json({ message: "No file uploaded." });
+      }
+  
+      // Find the Parcours document by ID
+      const parcours = await Parcours.findById(ParcourId);
+      if (!parcours) {
+        return res.status(404).json({ message: "Parcours not found." });
+      }
+  
+      // Update the PlanEtude field with the file path
+      parcours.PlanEtude = file.path;
+  
+      // Save the updated document
+      await parcours.save();
+  
+      res.status(200).json({
+        message: "File added to PlanEtude successfully.",
+        data: parcours,
+      });
+    } catch (error) {
+      console.error("Error updating PlanEtude:", error);
+      res.status(500).json({
+        message: "An error occurred while updating PlanEtude.",
+        error,
+      });
+    }
+  },
+  
+
+  async downloadPlanEtudeFile (req, res){
+    try {
+      const { ParcourId } = req.params; 
+  
+  
+      const parcours = await Parcours.findById(ParcourId);
+      if (!parcours || !parcours.PlanEtude) {
+        return res.status(404).json({ message: "File not found in PlanEtude." });
+      }
+  
+      const filePath = parcours.PlanEtude;
+  
+ 
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ message: "File not found on the server." });
+      }
+  
+      res.download(filePath, path.basename(filePath), (err) => {
+        if (err) {
+          console.error("Error sending file:", err);
+          res.status(500).json({ message: "An error occurred while sending the file." });
+        }
+      });
+    } catch (error) {
+      console.error("Error downloading PlanEtude file:", error);
+      res.status(500).json({ message: "An error occurred while downloading the file.", error });
+    }
+  }
 
 };
 ''
