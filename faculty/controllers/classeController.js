@@ -9,7 +9,8 @@ const Teaching = require("../models/Teaching");
 const Filiere = require("../models/Filiere");
 const LevelAndFiliere = require("../models/Niveau");
 const Subject = require("../models/Subject");
-
+const fs = require('fs');
+const path = require('path');
 module.exports = {
     /**
      * This method adds classes to the system.
@@ -972,6 +973,66 @@ module.exports = {
             error: error.message,
           });
         }
-      }
+      }, 
+      async addResultatToClass(req, res) {
+        const { classeId } = req.params;
+        const file = req.file; // Access the single file uploaded under the "file" field
+    
+        try {
+  
+            // Find the class by ID
+            const classe = await Classe.findById(classeId);
+            if (!classe) {
+                return res.status(404).json({ message: "Class not found." });
+            }
+
+            classe.resultat = file.path;
+            
+    
+            // Save the updated Classe document
+            await classe.save();
+    
+            res.status(200).json({
+                message: "File added to Resultat for the provided Classe successfully.",
+                data: classe.resultat, // You can return the updated file path
+            });
+        } catch (error) {
+            console.error("Error updating Resultat:", error);
+            res.status(500).json({
+                message: "An error occurred while updating Resultat.",
+                error,
+            });
+        }
+    },
+    async DowloadResultatClasse(req, res) {
+        const { classeId } = req.params;
+    
+        try {
+            const classe = await Classe.findById(classeId);
+            if (!classe || !classe.resultat) {
+                return res.status(404).json({ message: "No file found in Resultat." });
+            }
+    
+            const filePath = classe.resultat; // Access the single file path
+    
+            // Check if the file exists
+            if (!fs.existsSync(filePath)) {
+                return res.status(404).json({ message: "File not found." });
+            }
+    
+            // Send the file to the client
+            res.download(filePath, path.basename(filePath), (err) => {
+                if (err) {
+                    console.error("Error sending file:", err);
+                    res.status(500).json({ message: "An error occurred while sending the file." });
+                }
+            });
+        } catch (error) {
+            console.error("Error downloading Resultat file:", error);
+            res.status(500).json({ message: "An error occurred while downloading the file.", error });
+        }
+    }
+
+      
 };
 

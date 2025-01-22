@@ -19,7 +19,7 @@ const classeSchema = new mongoose.Schema({
   speciality : {type: mongoose.Types.ObjectId, ref: "specialityFaculty"},
 
   // A verifier 
-  Resultat : [{type : String }] , 
+  resultat : {type : String } , 
   Time: {
     type: String,
     enum: ["Jour", "Soir"],  default: "Jour" , required: true},
