@@ -36,7 +36,7 @@ rm.get("/get-classes-by-parcours/:parcoursId", getClassesByParcour)
 rm.get("/all-parcours-pagination/:scholarityConfigId", paginationMiddleware, getAllParcoursPagination)
 rm.get("/get-parcours-by-filtrage-pagination/:scholarityConfigId",paginationMiddleware, GetAllParcoursByFiltragePagination)
 rm.get("/get-plan-by-user/:userId/:scholarityConfigId", GetPlanByUser)
-rm.put("/ADD-PlanEtude-Parcour/:ParcourId",upload.single("file"),addFileToPlanEtude)
+rm.put("/ADD-PlanEtude-Parcour",upload.single("file"),addFileToPlanEtude)
 rm.get("/Dowload-PlanEtude/:ParcourId",downloadPlanEtudeFile)
 
 module.exports = rm

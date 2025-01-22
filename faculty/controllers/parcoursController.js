@@ -765,30 +765,53 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
-  async addFileToPlanEtude (req, res)  {
+  async addFileToPlanEtude(req, res) {
+    let { ParcourIds } = req.body;  // Note: Let instead of const for ParcourIds so it can be reassigned
+    const file = req.file;
+  
     try {
-      const { ParcourId } = req.params; // Extract ParcourId from the URL
-      const file = req.file; // Single file uploaded (handled by Multer middleware)
-     console.log(file)
+      console.log(ParcourIds);
+  
       if (!file) {
         return res.status(400).json({ message: "No file uploaded." });
       }
   
-      // Find the Parcours document by ID
-      const parcours = await Parcours.findById(ParcourId);
-      if (!parcours) {
-        return res.status(404).json({ message: "Parcours not found." });
+      // Check if ParcourIds is a string and parse it if necessary
+      if (typeof ParcourIds === "string") {
+        try {
+          ParcourIds = JSON.parse(ParcourIds);
+        } catch (err) {
+          return res.status(400).json({ message: "Invalid Parcour IDs format." });
+        }
       }
   
-      // Update the PlanEtude field with the file path
-      parcours.PlanEtude = file.path;
+      // Ensure ParcourIds is an array
+      if (!Array.isArray(ParcourIds) || ParcourIds.length === 0) {
+        return res.status(400).json({ message: "No Parcour IDs provided." });
+      }
   
-      // Save the updated document
-      await parcours.save();
+      const updatedParcours = [];
+      for (const ParcourId of ParcourIds) {
+        const parcours = await Parcours.findById(ParcourId);
+        if (!parcours) {
+          console.warn(`Parcours with ID ${ParcourId} not found.`);
+          continue;
+        }
+  
+        parcours.PlanEtude = file.path;
+  
+        // Save the updated Parcours document.
+        await parcours.save();
+        updatedParcours.push(parcours);
+      }
+  
+      if (updatedParcours.length === 0) {
+        return res.status(404).json({ message: "No Parcours found or updated." });
+      }
   
       res.status(200).json({
-        message: "File added to PlanEtude successfully.",
-        data: parcours,
+        message: "File added to PlanEtude for the provided Parcours successfully.",
+        data: updatedParcours,
       });
     } catch (error) {
       console.error("Error updating PlanEtude:", error);
@@ -798,7 +821,6 @@ module.exports = {
       });
     }
   },
-  
 
   async downloadPlanEtudeFile (req, res){
     try {
