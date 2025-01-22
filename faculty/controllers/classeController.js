@@ -974,27 +974,55 @@ module.exports = {
           });
         }
       }, 
-      async addResultatToClass(req, res) {
+      async  addResultatToClass(req, res) {
         const { classeId } = req.params;
-        const file = req.file; // Access the single file uploaded under the "file" field
+        const file = req.file;
+        const user = req.user; // Assuming the user object contains `entreprise`
     
         try {
-  
+            console.log(user  )
             // Find the class by ID
             const classe = await Classe.findById(classeId);
             if (!classe) {
                 return res.status(404).json({ message: "Class not found." });
             }
-
-            classe.resultat = file.path;
-            
     
-            // Save the updated Classe document
+            // Check if the user has an associated enterprise
+            if (!user || !user.enterprise) {
+                return res.status(400).json({ message: "User does not have an associated enterprise." });
+            }
+    
+            // Construct the path for the ResultatClasse directory
+            const storagePath = path.join(
+                process.env.UPLOADS_FOLDER,
+                `entreprise-${user.enterprise}`,
+                "storage"
+            );
+    
+            const resultatClassePath = path.join(storagePath, `ResultatClasse-${classeId}`);
+    
+            // Create the `ResultatClasse-${classeId}` directory if it does not exist
+            if (!fs.existsSync(resultatClassePath)) {
+                fs.mkdirSync(resultatClassePath, { recursive: true });
+            }
+    
+            // Get the filename and move the file to the new folder
+            const filename = path.basename(file.path);
+            const targetPath = path.join(resultatClassePath, filename);
+    
+            // Move the file
+            fs.renameSync(file.path, targetPath);
+    
+            // Save only the filename in the database
+            classe.resultat = path.join(`entreprise-${user.enterprise}`, "storage", `ResultatClasse-${classeId}`, filename);
+    
+            // Save changes to the class
             await classe.save();
     
+            // Respond with success
             res.status(200).json({
                 message: "File added to Resultat for the provided Classe successfully.",
-                data: classe.resultat, // You can return the updated file path
+                data: classe.resultat, // Path relative to uploads folder
             });
         } catch (error) {
             console.error("Error updating Resultat:", error);
@@ -1004,7 +1032,7 @@ module.exports = {
             });
         }
     },
-    async DowloadResultatClasse(req, res) {
+    async  DowloadResultatClasse(req, res) {
         const { classeId } = req.params;
     
         try {
@@ -1013,23 +1041,24 @@ module.exports = {
                 return res.status(404).json({ message: "No file found in Resultat." });
             }
     
-            const filePath = classe.resultat; // Access the single file path
+            const filePath = path.resolve(process.env.UPLOADS_FOLDER, classe.resultat);
     
-            // Check if the file exists
             if (!fs.existsSync(filePath)) {
                 return res.status(404).json({ message: "File not found." });
             }
     
-            // Send the file to the client
-            res.download(filePath, path.basename(filePath), (err) => {
+            return res.download(filePath, path.basename(filePath), (err) => {
                 if (err) {
                     console.error("Error sending file:", err);
-                    res.status(500).json({ message: "An error occurred while sending the file." });
+                    return res.status(500).json({ message: "An error occurred while sending the file." });
                 }
             });
         } catch (error) {
             console.error("Error downloading Resultat file:", error);
-            res.status(500).json({ message: "An error occurred while downloading the file.", error });
+            return res.status(500).json({
+                message: "An error occurred while downloading the file.",
+                error: error.message || error,
+            });
         }
     }
 
