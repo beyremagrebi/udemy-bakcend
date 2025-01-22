@@ -1,18 +1,23 @@
-const express = require("express");
 const EmploiExamController = require("../controllers/emploi-exam/emploiExamController");
+const TimeTableExam = require("../models/emploiExam/TimeTableExam");
+const rm = new (require("../../utils/RouteManager"))()
 
-const router = express.Router();
 
-router.post("/add-session", async (req, res) => {
+rm.post("/add-emploi-exam/:timeTableExamId", async (req, res) => {
+  const { timeTableExamId } = req.params;
   try {
-    const emploiExam = await EmploiExamController.createEmploiExam(req.body);
+    const timeTableExam = await TimeTableExam.findById(timeTableExamId);
+    if (!timeTableExam) res.status(404).json({ message: "Time table not found" });
+    const emploiExam = await EmploiExamController.createEmploiExam(req.body, timeTableExam);
+    timeTableExam.sessions.push(emploiExam._id);
+    await timeTableExam.save();
     res.status(201).json(emploiExam);
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
 });
 
-router.get("/:id", async (req, res) => {
+rm.get("/get-one-emploi-exam/:id", async (req, res) => {
   try {
     const emploiExam = await EmploiExamController.getEmploiExamById(req.params.id);
     res.status(200).json(emploiExam);
@@ -21,7 +26,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-router.put("/:id", async (req, res) => {
+rm.put("/update-emploi-exam/:id", async (req, res) => {
   try {
     const updatedEmploiExam = await EmploiExamController.updateEmploiExam(req.params.id, req.body);
     res.status(200).json(updatedEmploiExam);
@@ -30,7 +35,7 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+rm.delete("/delete-emploi-exam/:id", async (req, res) => {
   try {
     const deletedEmploiExam = await EmploiExamController.deleteEmploiExam(req.params.id);
     res.status(200).json(deletedEmploiExam);
@@ -39,7 +44,7 @@ router.delete("/:id", async (req, res) => {
   }
 });
 
-router.get("/", async (req, res) => {
+rm.get("/get-all-emploi-exam", async (req, res) => {
   try {
     const emploiExams = await EmploiExamController.listEmploiExams(req.query);
     res.status(200).json(emploiExams);
@@ -48,4 +53,14 @@ router.get("/", async (req, res) => {
   }
 });
 
-module.exports = router;
+rm.get("/get-time-table-exam-by-level/:levelId", async (req, res) => {
+  const { levelId } = req.params;
+  try {
+    const timeTableWithLevel = await EmploiExamController.getTimeTableWithLevel(levelId);
+    res.status(200).json(timeTableWithLevel);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+})
+
+module.exports = rm;

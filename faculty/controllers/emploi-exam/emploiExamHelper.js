@@ -1,4 +1,7 @@
 const DayEnum = require("../../../enums/DayEnum");
+const EmploiExam = require("../../models/emploiExam/EmploiExam");
+const TimeTableExam = require("../../models/emploiExam/TimeTableExam");
+const LevelAndFiliere = require("../../models/Niveau");
 
 /**
  * A helper class for managing exam schedules, validating colors, days, and calculating time durations.
@@ -73,6 +76,53 @@ class EmploiExamHelper {
       throw new Error(`Invalid time format: ${time}. Please use HH:mm.`);
     }
     return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
+  }
+  async checkLevelHasTimeTable(level) {
+    let timeTableExam;
+    timeTableExam = await TimeTableExam.findOne({ level: level._id });
+    if (!timeTableExam) {
+      timeTableExam = await TimeTableExam.create({ level: level._id });
+    }
+    return timeTableExam.populate("level sessions");
+  }
+  #checkRoomIsBusy(sessions, session) {
+    const roomIsBusy = sessions?.some(
+      s => s?.room?._id.toString() === session?.room?._id.toString() &&
+        s?.day === session?.day &&
+        s?.startTime === session?.startTime &&
+        s?.endTime === session?.endTime,
+    )
+    return roomIsBusy;
+  }
+
+  #checkInstructorIsBusy(sessions, session) {
+    const instructorIsBusy = sessions?.some(
+      s => s?.instructor?._id.toString() === session?.instructor?._id.toString() &&
+        s?.day === session?.day &&
+        s?.startTime === session?.startTime &&
+        s?.endTime === session?.endTime,
+    )
+    return instructorIsBusy;
+  }
+
+  async checkSessionAvailble(session) {
+    try {
+      const sessions = await EmploiExam.find(
+        { _id: { $ne: session?._id } },
+      ).populate("room instructor")
+      const roomIsBusy = this.#checkRoomIsBusy(sessions, session);
+      if (roomIsBusy) {
+        throw new Error("The chosen room is not available at this time");
+      }
+
+      const instructorIsBusy = this.#checkInstructorIsBusy(sessions, session);
+      if (instructorIsBusy) {
+        throw new Error("The chosen instructor is not available at this time");
+      }
+      return true
+    } catch (error) {
+      throw new Error(error?.message || "Internal Server Error");
+    }
   }
 }
 

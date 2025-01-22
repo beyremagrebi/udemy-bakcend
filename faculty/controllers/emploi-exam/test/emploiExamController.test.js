@@ -11,7 +11,6 @@ describe("EmploiExamController", () => {
 
   test("should create an EmploiExam successfully", async () => {
     const mockData = {
-      level: new mongoose.Types.ObjectId(),
       startTime: "08:00",
       endTime: "10:00",
       day: "Monday",

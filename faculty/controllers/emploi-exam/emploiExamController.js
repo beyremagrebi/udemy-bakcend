@@ -1,4 +1,6 @@
 const EmploiExam = require("../../models/emploiExam/EmploiExam");
+const TimeTableExam = require("../../models/emploiExam/TimeTableExam");
+const LevelAndFiliere = require("../../models/Niveau");
 const EmploiExamHelper = require("./emploiExamHelper");
 
 /**
@@ -23,13 +25,16 @@ class EmploiExamController {
    * @returns {Promise<Object>} - The created EmploiExam document.
    * @throws {Error} If validation or saving fails.
    */
-  async createEmploiExam(data) {
+  async createEmploiExam(data, timeTableExam) {
     try {
       this.helper.validateDay(data.day);
       this.helper.validateColor(data.color);
       data.duration = this.helper.calculateDuration(data.startTime, data.endTime);
 
       const emploiExam = new EmploiExam(data);
+      if (!await this.helper.checkSessionAvailble(emploiExam)) {
+        return;
+      }
       await emploiExam.save();
       return emploiExam;
     } catch (error) {
@@ -126,6 +131,16 @@ class EmploiExamController {
       return emploiExams;
     } catch (error) {
       throw new Error(`Error listing EmploiExams: ${error.message}`);
+    }
+  }
+  async getTimeTableWithLevel(levelId) {
+    try {
+      const level = await LevelAndFiliere.findById(levelId);
+      if (!level) throw new Error("Level not found");
+      const timeTable = await this.helper.checkLevelHasTimeTable(level);
+      return timeTable;
+    } catch (error) {
+      throw new Error("Internal Server Error");
     }
   }
 }
