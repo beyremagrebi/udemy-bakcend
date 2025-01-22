@@ -16,7 +16,8 @@ const {
   getClassesByRolePagination,
 
   getStudentsByClasseId,
-  getClassByStudents
+  getClassByStudents,
+  assignStudentToClasses
   
 } = require("../controllers/classeController")
 
@@ -36,5 +37,6 @@ rm.get("/get-classes-by-Instructor/:scholarityConfigId", getClassesByRole)
 
 rm.get("/get-classes-by-role/:scholarityConfigId",paginationMiddleware, getClassesByRolePagination)
 rm.get("/all-classes-pagination/:scholarityConfigId", paginationMiddleware, getAllClassesPagination); 
+rm.put("/assign-Student-to-Classes/:studentId",assignStudentToClasses)
 
 module.exports = rm
