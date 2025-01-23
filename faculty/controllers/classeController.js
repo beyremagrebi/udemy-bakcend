@@ -894,16 +894,15 @@ module.exports = {
         }
     },
     async getClassByStudents(req, res) {
-        const { userId } = req.query; // The student's ID from the request
-        const { scholarityConfigId } = req.params; // Scholarity Config ID for filtering 
+        const { userId } = req.query; 
+        const { scholarityConfigId } = req.params; 
         try {
-            // Define the base search criteria
+         
             const searchCriteria = {
                 students: userId,
                 scholarityConfigId
             };
 
-            // Fetch all classes without pagination
             const classes = await Classe.find(searchCriteria)
                 .populate({
                     path: "parcour",
@@ -975,65 +974,7 @@ module.exports = {
             });
         }
     },
-    //   async  addResultatToClass(req, res) {
-    //     const { classeId } = req.params;
-    //     const file = req.file;
-    //     const user = req.user; // Assuming the user object contains `entreprise`
-
-    //     try {
-    //         console.log(user  )
-    //         // Find the class by ID
-    //         const classe = await Classe.findById(classeId);
-    //         if (!classe) {
-    //             return res.status(404).json({ message: "Class not found." });
-    //         }
-
-    //         // Check if the user has an associated enterprise
-    //         if (!user || !user.enterprise) {
-    //             return res.status(400).json({ message: "User does not have an associated enterprise." });
-    //         }
-
-    //         // Construct the path for the ResultatClasse directory
-    //         const storagePath = path.join(
-    //             process.env.UPLOADS_FOLDER,
-    //             `entreprise-${user.enterprise}`,
-    //             "storage"
-    //         );
-
-    //         const resultatClassePath = path.join(storagePath, `ResultatClasse-${classeId}`);
-
-    //         // Create the `ResultatClasse-${classeId}` directory if it does not exist
-    //         if (!fs.existsSync(resultatClassePath)) {
-    //             fs.mkdirSync(resultatClassePath, { recursive: true });
-    //         }
-
-    //         // Get the filename and move the file to the new folder
-    //         const filename = path.basename(file.path);
-    //         const targetPath = path.join(resultatClassePath, filename);
-
-    //         // Move the file
-    //         fs.renameSync(file.path, targetPath);
-
-    //         // Save only the filename in the database
-    //         classe.resultat = path.join(`entreprise-${user.enterprise}`, "storage", `ResultatClasse-${classeId}`, filename);
-
-    //         // Save changes to the class
-    //         await classe.save();
-
-    //         // Respond with success
-    //         res.status(200).json({
-    //             message: "File added to Resultat for the provided Classe successfully.",
-    //             data: classe.resultat, // Path relative to uploads folder
-    //         });
-    //     } catch (error) {
-    //         console.error("Error updating Resultat:", error);
-    //         res.status(500).json({
-    //             message: "An error occurred while updating Resultat.",
-    //             error,
-    //         });
-    //     }
-    // },
-
+   
 
     async addResultatToClass(req, res) {
         const { classeId } = req.params;
@@ -1095,7 +1036,7 @@ module.exports = {
 
     async DowloadResultatClasse(req, res) {
         const { classeId } = req.params;
-
+        const user = req.user ;
         try {
             // Find the Classe record by classeId
             const classe = await Classe.findById(classeId);
@@ -1103,10 +1044,15 @@ module.exports = {
                 return res.status(404).json({ message: "No file found in Resultat." });
             }
 
-            // Construct the full file path for the Resultat file
-            const filePath = path.resolve(process.env.UPLOADS_FOLDER, `Resultat-${classeId}`, classe.resultat);
+            const classeFolder = `Resultat-${classeId}`;
+            const basePath = path.join(
+                process.env.UPLOADS_FOLDER,
+                `enterprise-${user.enterprise}`,
+                "storage",
+                classeFolder
+            );
+            const filePath = path.join(basePath, classe.resultat); // Append the file name
 
-            // Check if the file exists
             if (!fs.existsSync(filePath)) {
                 return res.status(404).json({ message: "File not found." });
             }
@@ -1146,27 +1092,23 @@ module.exports = {
                 return res.status(400).json({ message: "Invalid Parcour ID format." });
             }
 
-            // Find the Parcour record
             const classe = await Classe.findById(classeId);
             if (!classe || !classe.resultat) {
                 return res.status(404).json({ message: "resultat file not found for the given Classe." });
             }
 
-            console.log("resultat file name:", classe.resultat);
 
             // Construct the file path dynamically
-            const parcourFolder = `Resultat-${classeId}`;
+            const classeFolder = `Resultat-${classeId}`;
             const basePath = path.join(
                 process.env.UPLOADS_FOLDER,
                 `enterprise-${user.enterprise}`,
                 "storage",
-                parcourFolder
+                classeFolder
             );
             const filePath = path.join(basePath, classe.resultat); // Append the file name
 
-            console.log("Constructed file path:", filePath);
 
-            // Check if the file exists
             if (!fs.existsSync(filePath)) {
                 console.error("File does not exist:", filePath);
                 return res.status(404).json({
@@ -1174,7 +1116,6 @@ module.exports = {
                 });
             }
 
-            // Send the file for download
             res.download(filePath, (err) => {
                 if (err) {
                     console.error("Error sending file:", err);
