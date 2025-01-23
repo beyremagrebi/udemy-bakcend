@@ -59,7 +59,11 @@ const checkUserForTheFacilities = async (req, res) => {
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res) => {
   const { email, password, sessionId, facilityId } = req.body;
-  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }, { barcode: false }).populate("rule responsableFor")
+  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }, { barcode: false }).populate({
+    path: 'responsableFor',
+    select: '_id firstName lastName parcour classe'
+  })
+  .populate('rule');
   const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
 
 
@@ -429,7 +433,11 @@ const refreshAccessToken = (req, res) => {
           password: false,
           barcode: false,
           __v: false,
-        }).populate("rule responsableFor");
+        }).populate({
+          path: 'responsableFor',
+          select: 'id firstName lastName parcour classe'
+        })
+        .populate('rule');
         if (!existingUser) {
           // id does not exist in the database
           return res.status(401).json({

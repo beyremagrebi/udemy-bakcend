@@ -104,6 +104,7 @@ module.exports = {
           parcours.classes.map((classe) => ({
             _id: classe._id,
             name: classe.name,
+
             resultat:classe?.resultat,
             levelId: level._id,
             parcour: { _id: parcours._id },
