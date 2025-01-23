@@ -772,6 +772,8 @@ module.exports = {
     const file = req.file;
   
     try {
+
+      console.log(ParcourIds)
       if (!file) {
         return res.status(400).json({ message: "No file uploaded." });
       }
@@ -845,24 +847,35 @@ module.exports = {
   
 
   
-  async  downloadPlanEtudeFile(req, res) {
+  async downloadPlanEtudeFile(req, res) {
     try {
       const { ParcourId } = req.params;
       const user = req.user;
-  
+      
       // Validate ParcourId
       if (!mongoose.Types.ObjectId.isValid(ParcourId)) {
-        return res.status(400).json({ message: "Invalid Parcour ID format." });
+        return res.status(400).json({ 
+          message: "Invalid Parcour ID format.",
+          error: "INVALID_PARCOUR_ID"
+        });
       }
-  
+      
       // Find the Parcour record
       const parcours = await Parcours.findById(ParcourId);
-      if (!parcours || !parcours.PlanEtude) {
-        return res.status(404).json({ message: "PlanEtude file not found for the given Parcour." });
+      if (!parcours) {
+        return res.status(404).json({ 
+          message: "Parcour record not found.",
+          error: "PARCOUR_NOT_FOUND"
+        });
       }
-  
-      console.log("PlanEtude file name:", parcours.PlanEtude);
-  
+      
+      if (!parcours.PlanEtude) {
+        return res.status(404).json({ 
+          message: "No Plan Etude file associated with this Parcour.",
+          error: "PLAN_ETUDE_MISSING"
+        });
+      }
+      
       // Construct the file path dynamically
       const parcourFolder = `Plan-etude-${ParcourId}`;
       const basePath = path.join(
@@ -871,34 +884,36 @@ module.exports = {
         "storage",
         parcourFolder
       );
-      const filePath = path.join(basePath, parcours.PlanEtude); // Append the file name
-  
-      console.log("Constructed file path:", filePath);
-  
+      const filePath = path.join(basePath, parcours.PlanEtude);
+      
       // Check if the file exists
       if (!fs.existsSync(filePath)) {
-        console.error("File does not exist:", filePath);
         return res.status(404).json({
-          message: "File not found on the server. It may have been moved or deleted.",
+          message: "File not found on the server.",
+          error: "FILE_NOT_FOUND",
+          details: "The file may have been moved or deleted."
         });
       }
-  
+      
       // Send the file for download
       res.download(filePath, (err) => {
         if (err) {
-          console.error("Error sending file:", err);
-          res.status(500).json({ message: "An error occurred while sending the file." });
+          return res.status(500).json({ 
+            message: "Error downloading file.",
+            error: "DOWNLOAD_ERROR",
+            details: err.message 
+          });
         }
       });
+      
     } catch (error) {
-      console.error("Error downloading PlanEtude file:", error);
       res.status(500).json({
-        message: "An error occurred while downloading the file.",
-        error,
+        message: "Unexpected error occurred during file download.",
+        error: "INTERNAL_SERVER_ERROR",
+        details: error.message
       });
     }
-  }
-  
+ }
   
 
 };
