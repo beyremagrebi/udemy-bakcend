@@ -170,6 +170,40 @@ exports.moveFile = async (sourcePath, folder, user, fileName)=> {
     });
   });
 }
+exports.moveFileToMultipleDestinations = async (sourcePath, folders, user, fileName) => {
+  // Ensure `getEnterprisePath` is properly defined
+  if (typeof this.getEnterprisePath !== 'function') {
+    throw new Error('getEnterprisePath is not defined or not a function');
+  }
+
+  // Get the enterprise path for the user
+  const baseDestination = await this.getEnterprisePath(user);
+
+  const movePromises = folders.map(async (folder) => {
+    // Create a destination path for the current folder
+    let uploadDestination = path.join(baseDestination, folder);
+
+    // Ensure the destination folder exists
+    if (!fs.existsSync(uploadDestination)) {
+      fs.mkdirSync(uploadDestination, { recursive: true });
+    }
+
+    // Define the final destination path for the file
+    const destinationPath = path.join(uploadDestination, fileName);
+
+    // Copy the file to the destination
+    return new Promise((resolve, reject) => {
+      fs.copyFile(sourcePath, destinationPath, (err) => {
+        if (err) return reject(err);
+        resolve();
+      });
+    });
+  });
+
+  // Wait for all file operations to complete
+  return Promise.all(movePromises);
+};
+
 
 exports.removeFile = async (folder, fileName, user) => {
   if (typeof this.getEnterprisePath !== 'function') {
@@ -195,3 +229,50 @@ exports.removeFile = async (folder, fileName, user) => {
     });
   });
 };
+
+exports.removeFileFromMultipleDestinations = async (folders, fileName, user) => {
+  if (typeof this.getEnterprisePath !== 'function') {
+    throw new Error('getEnterprisePath is not defined or not a function');
+  }
+
+  // Get the enterprise base path for the user
+  const baseDestination = await this.getEnterprisePath(user);
+
+  // Iterate over each folder and remove the file
+  const removalPromises = folders.map((folder) => {
+    return new Promise((resolve, reject) => {
+      // Construct the full file path
+      const filePath = path.join(baseDestination, folder, fileName);
+
+      // Check if the file exists
+      fs.access(filePath, fs.constants.F_OK, (err) => {
+        if (err) {
+          // File does not exist, resolve silently
+          console.log(`File not found in: ${filePath}`);
+          return resolve();
+        }
+
+        // Remove the file
+        fs.unlink(filePath, (unlinkErr) => {
+          if (unlinkErr) {
+            console.error(`Failed to remove file from: ${filePath}`, unlinkErr);
+            return reject(unlinkErr);
+          }
+
+          console.log(`Successfully removed file from: ${filePath}`);
+          resolve();
+        });
+      });
+    });
+  });
+
+  // Wait for all removal promises to complete
+  try {
+    await Promise.all(removalPromises);
+    console.log('File removed from all specified destinations');
+  } catch (err) {
+    console.error('Error removing file from one or more destinations', err);
+    throw new Error('Failed to remove file from all destinations');
+  }
+};
+
