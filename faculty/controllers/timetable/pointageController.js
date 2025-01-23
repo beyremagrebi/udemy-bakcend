@@ -101,7 +101,7 @@ const pause = async (req, res) => {
       const startTime = moment(lastTimeSansPause.startTime, "DD/MM/YYYY HH:mm:ss");
       const endTime = moment(lastTimeSansPause.endTime, "DD/MM/YYYY HH:mm:ss");
       const duration = moment.duration(endTime.diff(startTime));
-
+     
       // Format duration as HH:mm:ss
       lastTimeSansPause.duration = moment.utc(duration.asMilliseconds()).format("HH:mm:ss");
 

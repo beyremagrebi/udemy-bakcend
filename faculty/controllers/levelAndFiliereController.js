@@ -96,7 +96,6 @@ module.exports = {
           },
         },
       });
-  
       // Transform the data into the desired structure
       const response = levels?.map((level) => ({
         _id: level._id,
@@ -105,7 +104,8 @@ module.exports = {
           parcours.classes.map((classe) => ({
             _id: classe._id,
             name: classe.name,
-            resultat:classe.resultat,
+
+            resultat:classe?.resultat,
             levelId: level._id,
             parcour: { _id: parcours._id },
             students: classe?.students?.map((student) => ({
@@ -116,13 +116,12 @@ module.exports = {
           }))
         ),
       }));
-  
       res.status(200).json(response);
     } catch (error) {
       console.error(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
-  },  
+  },
   async getAllLevelsPagination(req, res) {
     const { scholarityConfigId } = req.params;
     const { domaineId, departementId, name, sousPeriodeId } = req.query;
