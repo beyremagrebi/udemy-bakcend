@@ -17,7 +17,8 @@ const {
   GetAllParcoursByFiltragePagination,
   GetPlanByUser,
   addFileToPlanEtude,
-  downloadPlanEtudeFile
+  downloadPlanEtudeFile,
+  downloadPlanEtudeFileForStudent
 } = require("../controllers/parcoursController")
 
 
@@ -38,5 +39,6 @@ rm.get("/get-parcours-by-filtrage-pagination/:scholarityConfigId",paginationMidd
 rm.get("/get-plan-by-user/:userId/:scholarityConfigId", GetPlanByUser)
 rm.put("/ADD-PlanEtude-Parcour",upload.single("file"),addFileToPlanEtude)
 rm.get("/Dowload-PlanEtude/:ParcourId",downloadPlanEtudeFile)
+rm.get("/Dowload-PlanEtude-ForStudent/:StudentId",downloadPlanEtudeFileForStudent)
 
 module.exports = rm

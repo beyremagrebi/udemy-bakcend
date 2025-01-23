@@ -20,7 +20,8 @@ const {
   getClassByStudents,
   assignStudentToClasses,
   addResultatToClass,
-  DowloadResultatClasse
+  DowloadResultatClasse,
+  DowloadResultatClasseForStudent
   
 } = require("../controllers/classeController")
 
@@ -44,4 +45,5 @@ rm.put("/assign-Student-to-Classes/:studentId",assignStudentToClasses)
 
 rm.put("/Add-Resultat-To-Classe/:classeId", upload.single("file"),addResultatToClass)
 rm.get("/Dowload-Resultat-Classe/:classeId",DowloadResultatClasse)
+rm.get("/Dowload-Resultat-Classe-ForStudent/:StudentId",DowloadResultatClasseForStudent)
 module.exports = rm
