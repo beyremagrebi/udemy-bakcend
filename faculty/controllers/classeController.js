@@ -11,6 +11,7 @@ const LevelAndFiliere = require("../models/Niveau");
 const Subject = require("../models/Subject");
 const fs = require('fs');
 const path = require('path');
+const { moveFile, removeFile } = require("../../utils/fileManager");
 module.exports = {
     /**
      * This method adds classes to the system.
@@ -974,93 +975,210 @@ module.exports = {
           });
         }
       }, 
-      async  addResultatToClass(req, res) {
-        const { classeId } = req.params;
-        const file = req.file;
-        const user = req.user; // Assuming the user object contains `entreprise`
+    //   async  addResultatToClass(req, res) {
+    //     const { classeId } = req.params;
+    //     const file = req.file;
+    //     const user = req.user; // Assuming the user object contains `entreprise`
     
-        try {
-            console.log(user  )
-            // Find the class by ID
-            const classe = await Classe.findById(classeId);
-            if (!classe) {
-                return res.status(404).json({ message: "Class not found." });
-            }
+    //     try {
+    //         console.log(user  )
+    //         // Find the class by ID
+    //         const classe = await Classe.findById(classeId);
+    //         if (!classe) {
+    //             return res.status(404).json({ message: "Class not found." });
+    //         }
     
-            // Check if the user has an associated enterprise
-            if (!user || !user.enterprise) {
-                return res.status(400).json({ message: "User does not have an associated enterprise." });
-            }
+    //         // Check if the user has an associated enterprise
+    //         if (!user || !user.enterprise) {
+    //             return res.status(400).json({ message: "User does not have an associated enterprise." });
+    //         }
     
-            // Construct the path for the ResultatClasse directory
-            const storagePath = path.join(
-                process.env.UPLOADS_FOLDER,
-                `entreprise-${user.enterprise}`,
-                "storage"
-            );
+    //         // Construct the path for the ResultatClasse directory
+    //         const storagePath = path.join(
+    //             process.env.UPLOADS_FOLDER,
+    //             `entreprise-${user.enterprise}`,
+    //             "storage"
+    //         );
     
-            const resultatClassePath = path.join(storagePath, `ResultatClasse-${classeId}`);
+    //         const resultatClassePath = path.join(storagePath, `ResultatClasse-${classeId}`);
     
-            // Create the `ResultatClasse-${classeId}` directory if it does not exist
-            if (!fs.existsSync(resultatClassePath)) {
-                fs.mkdirSync(resultatClassePath, { recursive: true });
-            }
+    //         // Create the `ResultatClasse-${classeId}` directory if it does not exist
+    //         if (!fs.existsSync(resultatClassePath)) {
+    //             fs.mkdirSync(resultatClassePath, { recursive: true });
+    //         }
     
-            // Get the filename and move the file to the new folder
-            const filename = path.basename(file.path);
-            const targetPath = path.join(resultatClassePath, filename);
+    //         // Get the filename and move the file to the new folder
+    //         const filename = path.basename(file.path);
+    //         const targetPath = path.join(resultatClassePath, filename);
     
-            // Move the file
-            fs.renameSync(file.path, targetPath);
+    //         // Move the file
+    //         fs.renameSync(file.path, targetPath);
     
-            // Save only the filename in the database
-            classe.resultat = path.join(`entreprise-${user.enterprise}`, "storage", `ResultatClasse-${classeId}`, filename);
+    //         // Save only the filename in the database
+    //         classe.resultat = path.join(`entreprise-${user.enterprise}`, "storage", `ResultatClasse-${classeId}`, filename);
     
-            // Save changes to the class
-            await classe.save();
+    //         // Save changes to the class
+    //         await classe.save();
     
-            // Respond with success
-            res.status(200).json({
-                message: "File added to Resultat for the provided Classe successfully.",
-                data: classe.resultat, // Path relative to uploads folder
-            });
-        } catch (error) {
-            console.error("Error updating Resultat:", error);
-            res.status(500).json({
-                message: "An error occurred while updating Resultat.",
-                error,
-            });
+    //         // Respond with success
+    //         res.status(200).json({
+    //             message: "File added to Resultat for the provided Classe successfully.",
+    //             data: classe.resultat, // Path relative to uploads folder
+    //         });
+    //     } catch (error) {
+    //         console.error("Error updating Resultat:", error);
+    //         res.status(500).json({
+    //             message: "An error occurred while updating Resultat.",
+    //             error,
+    //         });
+    //     }
+    // },
+ 
+    
+    async  addResultatToClass(req, res) {
+      const { classeId } = req.params;
+      const file = req.file;
+    
+      try {
+        console.log("classeId",classeId)
+        if (!file) {
+          return res.status(400).json({ message: "No file uploaded." });
         }
+    
+        const user = req.user; // Assuming req.user contains the authenticated user info
+    
+        if (!user || !user.enterprise) {
+          return res.status(400).json({ message: "User enterprise information is missing." });
+        }
+    
+        // Validate the classeId
+        if (!mongoose.Types.ObjectId.isValid(classeId)) {
+          return res.status(400).json({ error: "Invalid Classe ID format." });
+        }
+    
+        // Find the Classe record
+        const classe = await Classe.findById(classeId);
+        if (!classe) {
+          return res.status(404).json({ error: "Classe not found." });
+        }
+    
+        const resultatFolder = path.join(`Resultat-${classeId}`);
+    
+        // If there is an existing file in Resultat, schedule it for removal
+        if (classe.resultat) {
+          console.log("Existing Resultat File:", classe.resultat);
+          await removeFile(resultatFolder, classe.resultat, user);
+        }
+    
+        // Update the Resultat field with the new file name
+        classe.resultat = file.filename;
+        await classe.save();
+    
+        // Construct the source path for the uploaded file
+        const sourcePath = path.join(process.env.UPLOADS_FOLDER, file.filename);
+    
+        // Move the new file to the Resultat directory
+        await moveFile(sourcePath, resultatFolder, user, file.filename);
+    
+        res.status(200).json({
+          message: "File added to Resultat for the provided Classe successfully.",
+          data: classe,
+        });
+      } catch (error) {
+        console.error("Error updating Resultat:", error);
+        res.status(500).json({
+          message: "An error occurred while updating Resultat.",
+          error,
+        });
+      }
     },
+    
     async  DowloadResultatClasse(req, res) {
         const { classeId } = req.params;
-    
+      
         try {
-            const classe = await Classe.findById(classeId);
-            if (!classe || !classe.resultat) {
-                return res.status(404).json({ message: "No file found in Resultat." });
+          // Find the Classe record by classeId
+          const classe = await Classe.findById(classeId);
+          if (!classe || !classe.resultat) {
+            return res.status(404).json({ message: "No file found in Resultat." });
+          }
+      
+          // Construct the full file path for the Resultat file
+          const filePath = path.resolve(process.env.UPLOADS_FOLDER, `Resultat-${classeId}`, classe.resultat);
+      
+          // Check if the file exists
+          if (!fs.existsSync(filePath)) {
+            return res.status(404).json({ message: "File not found." });
+          }
+      
+          // Send the file as a download
+          return res.download(filePath, path.basename(filePath), (err) => {
+            if (err) {
+              console.error("Error sending file:", err);
+              return res.status(500).json({ message: "An error occurred while sending the file." });
             }
-    
-            const filePath = path.resolve(process.env.UPLOADS_FOLDER, classe.resultat);
-    
-            if (!fs.existsSync(filePath)) {
-                return res.status(404).json({ message: "File not found." });
-            }
-    
-            return res.download(filePath, path.basename(filePath), (err) => {
-                if (err) {
-                    console.error("Error sending file:", err);
-                    return res.status(500).json({ message: "An error occurred while sending the file." });
-                }
-            });
+          });
         } catch (error) {
-            console.error("Error downloading Resultat file:", error);
-            return res.status(500).json({
-                message: "An error occurred while downloading the file.",
-                error: error.message || error,
-            });
+          console.error("Error downloading Resultat file:", error);
+          return res.status(500).json({
+            message: "An error occurred while downloading the file.",
+            error: error.message || error,
+          });
         }
-    }
+      },
+      async  DowloadResultatClasse(req, res) {
+        try {
+          const { classeId } = req.params;
+          const user = req.user;
+      
+    
+          if (!mongoose.Types.ObjectId.isValid(classeId)) {
+            return res.status(400).json({ message: "Invalid Parcour ID format." });
+          }
+      
+          // Find the Parcour record
+          const classe = await Classe.findById(classeId);
+          if (!classe || !classe.resultat) {
+            return res.status(404).json({ message: "resultat file not found for the given Classe." });
+          }
+      
+          console.log("resultat file name:", classe.resultat);
+      
+          // Construct the file path dynamically
+          const parcourFolder = `Resultat-${classeId}`;
+          const basePath = path.join(
+            process.env.UPLOADS_FOLDER,
+            `enterprise-${user.enterprise}`,
+            "storage",
+            parcourFolder
+          );
+          const filePath = path.join(basePath, classe.resultat); // Append the file name
+      
+          console.log("Constructed file path:", filePath);
+      
+          // Check if the file exists
+          if (!fs.existsSync(filePath)) {
+            console.error("File does not exist:", filePath);
+            return res.status(404).json({
+              message: "File not found on the server. It may have been moved or deleted.",
+            });
+          }
+      
+          // Send the file for download
+          res.download(filePath, (err) => {
+            if (err) {
+              console.error("Error sending file:", err);
+              res.status(500).json({ message: "An error occurred while sending the file." });
+            }
+          });
+        } catch (error) {
+          console.error("Error downloading resultat file:", error);
+          res.status(500).json({
+            message: "An error occurred while downloading the file.",
+            error,
+          });
+        }
+      }
 
       
 };

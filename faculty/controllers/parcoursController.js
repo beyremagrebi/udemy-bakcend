@@ -9,6 +9,8 @@ const { comparerSansEspacesEtCases } = require("../../utils/nameCheck.js");
 const Filiere = require("../models/Filiere.js");
 const fs = require("fs");
 const path = require("path");
+const { moveFile, moveFileToMultipleDestinations, removeFileFromMultipleDestinations, removeFile } = require("../../utils/fileManager.js");
+const mongoose = require ('mongoose')
 module.exports = {
 
   async CreateParcours(req, res) {
@@ -766,23 +768,12 @@ module.exports = {
     }
   },
   async addFileToPlanEtude(req, res) {
-    let { ParcourIds } = req.body;  // Note: Let instead of const for ParcourIds so it can be reassigned
+    let { ParcourIds } = req.body;
     const file = req.file;
   
     try {
-      console.log(ParcourIds);
-  
       if (!file) {
         return res.status(400).json({ message: "No file uploaded." });
-      }
-  
-      // Check if ParcourIds is a string and parse it if necessary
-      if (typeof ParcourIds === "string") {
-        try {
-          ParcourIds = JSON.parse(ParcourIds);
-        } catch (err) {
-          return res.status(400).json({ message: "Invalid Parcour IDs format." });
-        }
       }
   
       // Ensure ParcourIds is an array
@@ -791,19 +782,49 @@ module.exports = {
       }
   
       const updatedParcours = [];
+      const destinations = [];
+   
+      const user = req.user; // Assuming req.user contains the authenticated user info
+  
+      if (!user || !user.enterprise) {
+        return res.status(400).json({ message: "User enterprise information is missing." });
+      }
+  
+      console.log(req.body);
+  
       for (const ParcourId of ParcourIds) {
-        const parcours = await Parcours.findById(ParcourId);
-        if (!parcours) {
-          console.warn(`Parcours with ID ${ParcourId} not found.`);
-          continue;
+        if (!mongoose.Types.ObjectId.isValid(ParcourId)) {
+          return res.status(400).json({ error: "Invalid Parcour ID format" });
         }
   
-        parcours.PlanEtude = file.path;
+        const parcours = await Parcours.findById(ParcourId);
+        if (!parcours) {
+          return res.status(400).json({ error: "Invalid Parcour ID format" });
+        }
   
-        // Save the updated Parcours document.
+        // Define the PlanEtude directory based on the enterprise of the user
+        const parcourFolder = path.join(`Plan-etude-${ParcourId}`);
+        destinations.push(parcourFolder);
+  
+        // If there is an existing file in PlanEtude, schedule it for removal
+        if (parcours.PlanEtude ) {
+          console.log(parcours.PlanEtude)
+          await removeFile(parcourFolder,parcours.PlanEtude,user)
+      
+        }
+      
+        // Update PlanEtude with the new file name
+        parcours.PlanEtude = file.filename;
         await parcours.save();
         updatedParcours.push(parcours);
       }
+  
+      const sourcePath = path.join(process.env.UPLOADS_FOLDER, file.filename);
+  
+
+  
+      // Move the new file to the destination folders
+      await moveFileToMultipleDestinations(sourcePath, destinations, user, file.filename);
   
       if (updatedParcours.length === 0) {
         return res.status(404).json({ message: "No Parcours found or updated." });
@@ -821,25 +842,49 @@ module.exports = {
       });
     }
   },
+  
 
-  async downloadPlanEtudeFile (req, res){
+  
+  async  downloadPlanEtudeFile(req, res) {
     try {
-      const { ParcourId } = req.params; 
+      const { ParcourId } = req.params;
+      const user = req.user;
   
+      // Validate ParcourId
+      if (!mongoose.Types.ObjectId.isValid(ParcourId)) {
+        return res.status(400).json({ message: "Invalid Parcour ID format." });
+      }
   
+      // Find the Parcour record
       const parcours = await Parcours.findById(ParcourId);
       if (!parcours || !parcours.PlanEtude) {
-        return res.status(404).json({ message: "File not found in PlanEtude." });
+        return res.status(404).json({ message: "PlanEtude file not found for the given Parcour." });
       }
   
-      const filePath = parcours.PlanEtude;
+      console.log("PlanEtude file name:", parcours.PlanEtude);
   
- 
+      // Construct the file path dynamically
+      const parcourFolder = `Plan-etude-${ParcourId}`;
+      const basePath = path.join(
+        process.env.UPLOADS_FOLDER,
+        `enterprise-${user.enterprise}`,
+        "storage",
+        parcourFolder
+      );
+      const filePath = path.join(basePath, parcours.PlanEtude); // Append the file name
+  
+      console.log("Constructed file path:", filePath);
+  
+      // Check if the file exists
       if (!fs.existsSync(filePath)) {
-        return res.status(404).json({ message: "File not found on the server." });
+        console.error("File does not exist:", filePath);
+        return res.status(404).json({
+          message: "File not found on the server. It may have been moved or deleted.",
+        });
       }
   
-      res.download(filePath, path.basename(filePath), (err) => {
+      // Send the file for download
+      res.download(filePath, (err) => {
         if (err) {
           console.error("Error sending file:", err);
           res.status(500).json({ message: "An error occurred while sending the file." });
@@ -847,9 +892,14 @@ module.exports = {
       });
     } catch (error) {
       console.error("Error downloading PlanEtude file:", error);
-      res.status(500).json({ message: "An error occurred while downloading the file.", error });
+      res.status(500).json({
+        message: "An error occurred while downloading the file.",
+        error,
+      });
     }
   }
+  
+  
 
 };
 ''
