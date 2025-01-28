@@ -1,9 +1,9 @@
 const mongoose = require('mongoose');
 
 const responseSchema = new mongoose.Schema({
-  exam: { 
+  assignment: { 
     type: mongoose.Types.ObjectId, 
-    ref: 'ExamCenter', 
+    ref: 'assignmentCenter', 
     required: true 
   },
   student: { 
@@ -11,13 +11,24 @@ const responseSchema = new mongoose.Schema({
     ref: 'User', 
     required: true 
   },
-  file: { 
-    type: String,
-    required: true 
-  },
+  responseMaterials: [
+    {
+      _id:false,
+      displayName: { type: String },
+      fileName: { type: String },
+    },
+  ],
   responseNumber: {
     type: String,
   },
+  result:{
+    type: mongoose.Types.ObjectId, 
+    ref: 'assignmentResultCenter', 
+  },
+  date:{
+    type:Date,
+    required:true
+  }
 }, { timestamps: true });
 
 
@@ -25,7 +36,7 @@ responseSchema.pre('save', async function (next) {
   const response = this;
   if (response.isNew && !response.responseNumber) {
     try {
-      const count = await mongoose.model('ResponseExamCenter').countDocuments({ exam: response.exam });
+      const count = await mongoose.model('assignmentResponseCenter').countDocuments({ exam: response.exam });
       response.responseNumber = 'EX' + String(count + 1).padStart(6, '0');
     } catch (error) {
       return next(error);
@@ -35,4 +46,4 @@ responseSchema.pre('save', async function (next) {
   next();
 });
 
-module.exports = mongoose.model('ResponseExamCenter', responseSchema, 'responsesExamsCenters',{ strict: false });
+module.exports = mongoose.model('assignmentResponseCenter', responseSchema, 'assignment_responses_centers',{ strict: false });
