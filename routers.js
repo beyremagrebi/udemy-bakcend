@@ -70,7 +70,6 @@ exports.routers = {
       require("./faculty/routes/timetable/timetableConfigRoutes").getRouter(),
     session: require("./faculty/routes/timetable/sessionRoutes").getRouter(),
     lesson: require("./faculty/routes/lessonRoutes.js").getRouter(),
-    assignment: require("./faculty/routes/assignmentRoutes.js").getRouter(),
     examType: require("./faculty/routes/examTypeRoutes.js").getRouter(),
     formule: require("./faculty/routes/formuleRoutes.js").getRouter(),
     moyenne: require("./faculty/routes/moyenneRoutes.js").getRouter(),
@@ -78,12 +77,12 @@ exports.routers = {
     parametreDadmission: require("./faculty/routes/parametreDadmissionRoutes.js").getRouter(),
     sharedSubject: require("./faculty/routes/sharedSubjectRoutes.js").getRouter(),
     Pointage: require("./faculty/routes/timetable/pointageRoutes.js").getRouter(),
-    exams: require('./faculty/routes/exams_result/examRoutes.js').getRouter(),
-    responseExam: require('./faculty/routes/exams_result/responseExamsRoutes.js').getRouter(),
-    resultExams: require('./faculty/routes/exams_result/resultRoutes.js').getRouter(),
-    assignment:require('./faculty/routes/assignments/assignmentRoutes.js').getRouter(),
-    assignmentResponse:require('./faculty/routes/assignments/assignmentResponseRoutes.js').getRouter(),
-    assignmentResult:require('./faculty/routes/assignments/assignmentResultsRoutes.js').getRouter(),
+    // exams: require('./faculty/routes/exams_result/examRoutes.js').getRouter(),
+    // responseExam: require('./faculty/routes/exams_result/responseExamsRoutes.js').getRouter(),
+    // resultExams: require('./faculty/routes/exams_result/resultRoutes.js').getRouter(),
+    assignment: require('./faculty/routes/assignments/assignmentRoutes.js').getRouter(),
+    assignmentResponse: require('./faculty/routes/assignments/assignmentResponseRoutes.js').getRouter(),
+    assignmentResult: require('./faculty/routes/assignments/assignmentResultsRoutes.js').getRouter(),
     PointageConfig: require("./faculty/routes/timetable/pointageConfigRoutes.js").getRouter(),
     emploiExam: require('./faculty/routes/emploiExamRoutes.js').getRouter(),
   },
@@ -109,11 +108,11 @@ exports.routers = {
       require("./training-center/routes/sharedSubject.js").getRouter(),
     payementSharedSubject:
       require("./training-center/routes/payementSharedSubjectRoutes.js").getRouter(),
-    exams: require('./training-center/routes/exams_result/examRoutes.js').getRouter(),
-    resultExams: require('./training-center/routes/exams_result/resultRoutes.js').getRouter()
-    assignment:require('./training-center/routes/assignment/assignmentRoutes.js').getRouter(),
-    assignmentResponse:require('./training-center/routes/assignment/assignmentResponseRoutes.js').getRouter(),
-    assignmentResult:require('./training-center/routes/assignment/assignmentResultRoutes.js').getRouter()
+    // exams: require('./training-center/routes/exams_result/examRoutes.js').getRouter(),
+    // resultExams: require('./training-center/routes/exams_result/resultRoutes.js').getRouter(),
+    assignment: require('./training-center/routes/assignment/assignmentRoutes.js').getRouter(),
+    assignmentResponse: require('./training-center/routes/assignment/assignmentResponseRoutes.js').getRouter(),
+    assignmentResult: require('./training-center/routes/assignment/assignmentResultRoutes.js').getRouter()
 
   },
 }

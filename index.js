@@ -168,9 +168,6 @@ app.use("/faculty", routers.faculty.parametreDadmission)
 app.use("/faculty", routers.faculty.sharedSubject);
 app.use("/faculty", routers.faculty.Pointage);
 app.use("/faculty", routers.faculty.PointageConfig)
-app.use("/faculty", routers.faculty.exams);
-app.use("/faculty", routers.faculty.responseExam);
-app.use("/faculty", routers.faculty.resultExams);
 app.use("/faculty", routers.faculty.emploiExam);
 app.use("/faculty", routers.faculty.assignment);
 app.use("/faculty", routers.faculty.assignmentResponse);
