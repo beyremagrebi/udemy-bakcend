@@ -1,7 +1,7 @@
 const Inscription = require("../../models/Inscription");
 const Facture= require("../../models/Facture");
 const User = require("../../models/User");
-const checkOverduePayments = async () => {
+const  checkOverduePayments = async () => {
   try {
     // Fetch invoices of type 'Inscription'
     const inscription = await Inscription.find().populate("recipient");
@@ -99,7 +99,7 @@ const checkOverduePayments = async () => {
         success: false,
         message: "You should pay for the following overdue unpaid purchases.",
         overduePurchases,
-
+        successPurchases,
       }
 
     } else {
