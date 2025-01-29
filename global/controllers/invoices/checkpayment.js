@@ -244,7 +244,7 @@ const getOverduePayments = async (req, res) => {
         await user.save();
         res.status(200).json({ status: false  , message: "User status updated to active" });
       } else {
-        res.status(200).json({ status: true, message: "User status is already active or user not found" });
+        res.status(200).json({ status: true, message: "User status is already active or user not found",successPurchases });
       }
     
   } catch (error) {
