@@ -56,11 +56,11 @@ const play = async (req, res) => {
      
     const pointage = new Pointage({
       userId: req.user._id,
-      arrivalTime: moment(new Date()).format("DD/MM/YYYY HH:mm:ss"),
+      arrivalTime: moment().format("DD/MM/YYYY HH:mm:ss"),
 
       listTimeSansPause: [
         {
-          startTime: moment(new Date()).format("DD/MM/YYYY HH:mm:ss"),
+          startTime: moment().format("DD/MM/YYYY HH:mm:ss"),
           endTime: null,
         },
       ],
@@ -95,7 +95,7 @@ const pause = async (req, res) => {
 
     if (lastTimeSansPause.endTime === null) {
       // Set the endTime to the current date and time
-      lastTimeSansPause.endTime = moment(new Date()).format("DD/MM/YYYY HH:mm:ss");
+      lastTimeSansPause.endTime = moment().format("DD/MM/YYYY HH:mm:ss");
 
       // Calculate the duration
       const startTime = moment(lastTimeSansPause.startTime, "DD/MM/YYYY HH:mm:ss");
@@ -107,14 +107,14 @@ const pause = async (req, res) => {
 
       // Add a new pause to the pauseTime array with the current start time
       pointage.pauseTime.push({
-        pauseStartTime: moment(new Date()).format("DD/MM/YYYY HH:mm:ss"),
+        pauseStartTime: moment().format("DD/MM/YYYY HH:mm:ss"),
         pauseEndTime: null,
       });
 
     } else {
       // Set the pauseEndTime for the last pause
       const lastPause = pointage.pauseTime[pointage.pauseTime.length - 1];
-      lastPause.pauseEndTime = moment(new Date()).format("DD/MM/YYYY HH:mm:ss");
+      lastPause.pauseEndTime = moment().format("DD/MM/YYYY HH:mm:ss");
 
       // Calculate the duration
       const startTime = moment(lastPause.pauseStartTime, "DD/MM/YYYY HH:mm:ss");
@@ -126,7 +126,7 @@ const pause = async (req, res) => {
 
       // Add a new pause with the current start time
       pointage.listTimeSansPause.push({
-        startTime: moment(new Date()).format("DD/MM/YYYY HH:mm:ss"),
+        startTime: moment().format("DD/MM/YYYY HH:mm:ss"),
         endTime: null
       });
     }
@@ -148,7 +148,7 @@ const pause = async (req, res) => {
 
     // Update the total time in the pointage record
     pointage.totalTime = moment.utc(totalTimeSansPause).format("HH:mm:ss");
-    pointage.endTime = moment(new Date()).format("DD/MM/YYYY HH:mm:ss");
+    pointage.endTime = moment().format("DD/MM/YYYY HH:mm:ss");
      
     const savedPointage = await pointage.save();
     res.status(201).json({
@@ -181,7 +181,7 @@ const stop = async (req, res) => {
       pointage.listTimeSansPause[pointage.listTimeSansPause.length - 1]
     if (lastTimeSansPause.endTime === null) {
       // Set the endTime to the current date and time
-      lastTimeSansPause.endTime = moment(new Date()).format(
+      lastTimeSansPause.endTime = moment().format(
         "DD/MM/YYYY HH:mm:ss"
       )
 
@@ -216,7 +216,7 @@ const stop = async (req, res) => {
       pointage.totalTime = moment.utc(totalTimeSansPause).format("HH:mm:ss")
     }
 
-    pointage.endTime = moment(new Date()).format("DD/MM/YYYY HH:mm:ss")
+    pointage.endTime = moment().format("DD/MM/YYYY HH:mm:ss")
     // Convert total time to seconds
     const compteurEnMillisecondes = totalTimeSansPause;
     const compteurEnSecondes = compteurEnMillisecondes / 1000;
