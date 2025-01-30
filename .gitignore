@@ -4,7 +4,7 @@
 /generate-fake/*.json
 /public/static/fonts/*.zip
 
-/utils/notifications/studiffy-server-key.json
+
 
 # Vercel
 .vercel
