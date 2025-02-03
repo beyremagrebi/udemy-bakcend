@@ -4,7 +4,7 @@ const User = require("../../global/models/User")
 const AttendanceInstructor = require("../models/timetable/AttendanceInstructor")
 
 module.exports = {
-   async createAttendance(req, res) {
+  async createAttendance(req, res) {
     const {
       classeId,
       subjectId,
@@ -26,6 +26,20 @@ module.exports = {
       // Validate scholarityConfigId
       if (!scholarityConfigId) {
         return res.status(400).json({ message: "scholarityConfigId is required" });
+      }
+  
+      // Check if attendance already exists for the given session details
+      const existingAttendance = await Attendance.findOne({
+        instructor: user._id,
+        classeId,
+        subjectId,
+        sessionDate,
+        startDate,
+        endDate,
+      });
+  
+      if (existingAttendance) {
+        return res.status(400).json({ message: "You have already marked attendance for this session." });
       }
   
       // Create a new Attendance record
@@ -89,6 +103,7 @@ module.exports = {
       });
     }
   },
+  
   
 
   async getAttendance(req, res) {
