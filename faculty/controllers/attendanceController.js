@@ -572,23 +572,32 @@ module.exports = {
   },
   async getAllSubjectEliminéByStudentId(req, res) {
     try {
-      const { studentId } = req.params; // Assuming studentId is passed as a URL parameter
+      const { studentId } = req.params;
   
-      // Find attendance records where the student is marked as eliminated
       const eliminatedSubjects = await Attendance.find({
         "students": { 
-          $elemMatch: { 
-            student: studentId, 
-            elimination: true 
-          } 
+          $elemMatch: { student: studentId, elimination: true }
         }
-      }).populate("instructor")
+      })
+      .populate("instructor")
       .populate({
         path: "subjectId",
-        populate: { path: "subject" },
-      })
-      
-      return res.status(200).json(eliminatedSubjects);
+        populate: { path: "subject" }
+      });
+  
+      // Remove duplicates based on subjectId
+      const uniqueSubjects = [];
+      const seenSubjects = new Set();
+  
+      for (const record of eliminatedSubjects) {
+        const subjectId = record.subjectId._id.toString();
+        if (!seenSubjects.has(subjectId)) {
+          seenSubjects.add(subjectId);
+          uniqueSubjects.push(record);
+        }
+      }
+  
+      return res.status(200).json(uniqueSubjects);
     } catch (error) {
       return res.status(500).json({
         message: "Error retrieving eliminated subjects",
@@ -596,6 +605,7 @@ module.exports = {
       });
     }
   }
+  
   
   
 }
