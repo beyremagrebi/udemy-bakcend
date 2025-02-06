@@ -1047,7 +1047,7 @@ module.exports = {
             const classeFolder = `Resultat-${classeId}`;
             const basePath = path.join(
                 process.env.UPLOADS_FOLDER,
-                `enterprise-${user.enterprise}`,
+                `enterprise-${user.facilityInfo.enterpriseId}`,
                 "storage",
                 classeFolder
             );
@@ -1102,7 +1102,7 @@ module.exports = {
             const classeFolder = `Resultat-${classeId}`;
             const basePath = path.join(
                 process.env.UPLOADS_FOLDER,
-                `enterprise-${user.enterprise}`,
+                `enterprise-${user.facilityInfo.enterpriseId}`,
                 "storage",
                 classeFolder
             );

@@ -869,7 +869,7 @@ module.exports = {
       const parcourFolder = `Plan-etude-${ParcourId}`;
       const basePath = path.join(
         process.env.UPLOADS_FOLDER,
-        `enterprise-${user.enterprise}`,
+        `enterprise-${user.facilityInfo.enterpriseId}`,
         "storage",
         parcourFolder
       );
@@ -932,7 +932,7 @@ module.exports = {
       const parcourFolder = `Plan-etude-${ParcourId}`;
       const basePath = path.join(
         process.env.UPLOADS_FOLDER,
-        `enterprise-${user.enterprise}`,
+        `enterprise-${user.facilityInfo.enterpriseId}`,
         "storage",
         parcourFolder
       );
