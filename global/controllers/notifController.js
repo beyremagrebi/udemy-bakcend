@@ -188,7 +188,8 @@ exports.pushNotificationToOneUser = async (req, res) => {
     const message = {
       android:{
         notification: {
-         channelId:channelId
+         channelId:channelId,
+         imageUrl:image,
         },
         
       },

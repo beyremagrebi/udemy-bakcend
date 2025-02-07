@@ -9,7 +9,7 @@ const { deleteFile } = require("../../utils/fileUtils")
 const Subject = require("../models/Subject.js")
 
 exports.getAllLessons = async (req, res) => {
-  return res.status(200).json(await Lesson.find())
+  return res.status(200).json(await Lesson.find().populate('SubjectTypeId'))
 }
 
 exports.getAllLessonsBySharedSubjectId = async (req, res) => {

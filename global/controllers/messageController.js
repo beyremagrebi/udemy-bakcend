@@ -124,7 +124,7 @@ exports.sendMessage = async (req, res) => {
           newNotif.save().catch(err => console.error("Error saving notification:", err));
   
           notifController.sendNotif(
-            "New message received",  
+            `${req.user.firstName} ${req.user.lastName}`,  
             message.text,            
             process.env.CHAT_CHANNEL_ID,
             token,

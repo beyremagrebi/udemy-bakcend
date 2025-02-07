@@ -16,6 +16,7 @@ const Licence = require("../models/Licence.js");
 const { v4: uuidv4 } = require("uuid");
 const Rules = require("../models/Rules.js");
 const { checkOverduePayments } = require("./invoices/checkpayment.js");
+const {sendNotif } = require("./notifController.js");
 
 
 const checkUserForTheFacilities = async (req, res) => {
@@ -713,6 +714,7 @@ const checkIsFirstLogin = async (req, res) => {
 
 const sendSignInVerification = async (req, res) => {
   const { email } = req.body
+  const {fcm} = req.query;
 
   try {
     // Lookup user by EMAIL
@@ -739,6 +741,8 @@ const sendSignInVerification = async (req, res) => {
     // };
     //
     // await sendEmail(emailOptions);
+
+    // await sendNotif('verfication otp',otp.toString(),process.env.STUDIFFY_CHANNEL_ID,fcm,'');
 
     return res.status(200).json({
       data: { otp },

@@ -558,7 +558,7 @@ module.exports = {
       .populate("classeId")
       .populate({
         path: "subjectId",
-        populate: { path: "subject" },
+        populate: { path: "subject" , },
       })
       .populate("students.student")
       
