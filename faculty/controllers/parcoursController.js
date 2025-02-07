@@ -446,7 +446,7 @@ module.exports = {
   async getOneParcours(req, res) {
     const { parcoursId } = req.params;
     try {
-      const parcours = await Parcours.findById(parcoursId);
+      const parcours = await Parcours.findById(parcoursId).populate("niveau");
       if (!parcours)
         return res.status(404).json({ message: "Parcours non trouvé" });
       res.status(200).json(parcours);
