@@ -467,15 +467,14 @@ const refreshAccessToken = (req, res) => {
           const response = await checkOverduePayments();
           console.log(response);
           if (!response.success && response.overduePurchases.length > 0) {
+            console.log("fail", response.overduePurchases)
             const overdueUser = response.overduePurchases.find(tranche => tranche.email === existingUser.email);
-
             if (overdueUser) {
               existingUser.etat = "desactive";
               await existingUser.save();
-              
+
               existingUser._doc.purchases = response.overduePurchases;
               if (existingUser.role === "responsable") {
-                // existingUser._doc.purchases = response.overduePurchases;
                 const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std?._id)));
                 for (const student of students) {
                   student.etat = "desactive";
@@ -489,7 +488,7 @@ const refreshAccessToken = (req, res) => {
 
           } else if (response.success && response.successPurchases.length > 0) {
             const overdueUser = response.successPurchases.find(tranche => tranche.email === existingUser.email);
-
+            console.log("succcess", overdueUser)
             if (overdueUser) {
               existingUser._doc.purchases = response.successPurchases;
             }
