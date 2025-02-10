@@ -61,3 +61,5 @@ rm.get("/getDevisByFacilityId/:facility",paginationMiddleware,getDevisByFacility
 rm.delete("/delete-Facture/:id",deleleteInscription)
 // rm.get("/getstudentByResponsable",GetStudentByResponsable)
 module.exports = rm
+
+

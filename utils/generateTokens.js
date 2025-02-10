@@ -5,7 +5,7 @@ const generateTokens = async (user) => {
   try {
     const payload = { ...user['_doc'] };
     delete payload['password'];
-    const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_KEY, { expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || '10s') });
+    const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_KEY, { expiresIn: (process.env.JWT_REFRESH_KEY_EXPIN || '30m') });
     const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_KEY);
 
     const userRefreshToken = await UserRefreshToken.findOne({ userId: user['_id'] });

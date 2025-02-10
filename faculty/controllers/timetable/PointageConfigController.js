@@ -49,8 +49,9 @@ exports.createPointageConfig = async (req, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
-  
+         console.log("updates",updates)
       const updatedConfig = await PointageConfig.findByIdAndUpdate(id, updates, { new: true });
+      console.log(updatedConfig) 
       if (!updatedConfig) {
         return res.status(404).json({ success: false, message: "Configuration not found." });
       }
