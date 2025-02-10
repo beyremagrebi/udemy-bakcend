@@ -77,7 +77,7 @@ const getFactureByIdMobile = async (req, res) => {
     return res.status(200).json({
       status: true,
       message: "Document retrieved successfully",
-      pdf_url: `http://192.168.1.188:4001/${documentPdf}`
+      pdf_url: `${process.env.SERVER_URL}${documentPdf}`
     });
 
   } catch (error) {
