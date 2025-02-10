@@ -289,56 +289,7 @@ exports.updateLesson = async (req, res) => {
   }
 },
 
-  /**
-   * This method retrieves all lessons in the system.
-   * @author kamel fardi
-   */
-  exports.getAllLessons = async (req, res) => {
-    const { subjectId, sharedSubjectId, classeId, instructorId } = req.query // Extracting query parametersÍ
 
-    const query = {}
-
-    try {
-      if (subjectId) {
-        query.subjectId = subjectId
-      }
-      if (sharedSubjectId) {
-        query.sharedSubjectId = sharedSubjectId
-      }
-
-      if (instructorId) {
-        query.instructorId = instructorId
-      }
-
-      if (classeId) {
-        query.classeId = classeId
-      }
-      // Finding all lessons associated with the provided scholarityConfigId and populating related fields
-      const lessons = await Lesson.find(query)
-        .populate({
-          path: "subjectId",
-          model: "SubjectCenter",
-        })
-        .populate({
-          path: "sharedSubjectId",
-          model: "SharedSubject",
-        })
-        .populate({
-          path: "instructorId",
-          model: "User",
-        })
-        .populate({
-          path: "classeId",
-          model: "ClasseCenter",
-        })
-
-      // Sending the retrieved lessons as a JSON response
-      res.status(200).json(lessons)
-    } catch (error) {
-      console.log(error) // Logging any errors that occur
-      res.status(500).json({ message: "Internal Server Error" }) // Sending a generic internal server error response
-    }
-  },
 
   exports.updateLesson = async (req, res) => {
     const { id } = req.params
