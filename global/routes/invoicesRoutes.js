@@ -2,7 +2,7 @@ const rm = new (require("../../utils/RouteManager"))()
 
 const createFacture = require("../controllers/invoices/createFacture")
 const createDevis = require("../controllers/invoices/createDevis")
-const { getFactureById, getFacturesByEnterpriseId, getFacturesByRecipientEmail, getFacturesByFacility, getFacturesByFacilityPagination } = require("../controllers/invoices/getFacture")
+const { getFactureById,getFactureByIdMobile, getFacturesByEnterpriseId, getFacturesByRecipientEmail, getFacturesByFacility, getFacturesByFacilityPagination } = require("../controllers/invoices/getFacture")
 const { getDevisById, getDevisByEnterpriseId, getDevisByRecipientEmail, getDevisByFacilityId } = require("../controllers/invoices/getDevis")
 // const { preInscToInsc } = require("../controllers/invoices/preInscToInsc.js")
 const { marquerCommePayer, marquerCommeAnnuler } = require("../controllers/invoices/marquerFacture")
@@ -18,6 +18,7 @@ rm.post("/create-facture", createFacture)
 
 // GET /api/get-facture-by-id/:id?type=<inscription|facture>&resType=<pdf|json>
 rm.get("/get-facture-by-id/:id", getFactureById)
+rm.get("/get-facture-url-by-id/:id", getFactureByIdMobile)
 // GET /api/get-factures-by-recipient-email?type=<facture|insc>&email=exemple@gmail.com
 rm.get("/get-factures-by-recipient-email", getFacturesByRecipientEmail)
 // rm.get ("/Modifier-Facture/:id",UpdateFacture)
@@ -60,3 +61,5 @@ rm.get("/getDevisByFacilityId/:facility",paginationMiddleware,getDevisByFacility
 rm.delete("/delete-Facture/:id",deleleteInscription)
 // rm.get("/getstudentByResponsable",GetStudentByResponsable)
 module.exports = rm
+
+

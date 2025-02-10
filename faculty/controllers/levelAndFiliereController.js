@@ -96,7 +96,6 @@ module.exports = {
           },
         },
       });
-  
       // Transform the data into the desired structure
       const response = levels?.map((level) => ({
         _id: level._id,
@@ -105,6 +104,50 @@ module.exports = {
           parcours.classes.map((classe) => ({
             _id: classe._id,
             name: classe.name,
+
+            resultat:classe?.resultat,
+            levelId: level._id,
+            parcour: { _id: parcours._id },
+            students: classe?.students?.map((student) => ({
+              _id: student._id,
+              firstName: student.firstName,
+              lastName: student.lastName,
+            })),
+          }))
+        ),
+      }));
+      res.status(200).json(response);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  async getAllLevelsAndClassesByPeriode(req, res) {
+    const { scholarityConfigId } = req.params;
+    const { periode } = req.query; // Récupérer la période depuis la requête
+  
+    try {
+      const levels = await LevelAndFiliere.find({ scholarityConfigId }).populate({
+        path: "parcours",
+        populate: {
+          path: "classes",
+          match: periode ? { periode } : {}, // Filtrer par période si elle est fournie
+          populate: {
+            path: "students",
+            select: "_id firstName lastName",
+          },
+        },
+      });
+  
+      // Transformer les données dans la structure souhaitée
+      const response = levels?.map((level) => ({
+        _id: level._id,
+        name: level.name,
+        classes: level?.parcours?.flatMap((parcours) =>
+          parcours.classes.map((classe) => ({
+            _id: classe._id,
+            name: classe.name,
+            resultat: classe?.resultat,
             levelId: level._id,
             parcour: { _id: parcours._id },
             students: classe?.students?.map((student) => ({
@@ -121,7 +164,8 @@ module.exports = {
       console.error(error);
       res.status(500).json({ message: "Internal Server Error" });
     }
-  },  
+  },
+    
   async getAllLevelsPagination(req, res) {
     const { scholarityConfigId } = req.params;
     const { domaineId, departementId, name, sousPeriodeId } = req.query;

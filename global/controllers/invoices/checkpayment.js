@@ -1,7 +1,7 @@
 const Inscription = require("../../models/Inscription");
 const Facture= require("../../models/Facture");
 const User = require("../../models/User");
-const checkOverduePayments = async () => {
+const  checkOverduePayments = async () => {
   try {
     // Fetch invoices of type 'Inscription'
     const inscription = await Inscription.find().populate("recipient");
@@ -99,7 +99,7 @@ const checkOverduePayments = async () => {
         success: false,
         message: "You should pay for the following overdue unpaid purchases.",
         overduePurchases,
-
+        successPurchases,
       }
 
     } else {
@@ -244,7 +244,7 @@ const getOverduePayments = async (req, res) => {
         await user.save();
         res.status(200).json({ status: false  , message: "User status updated to active" });
       } else {
-        res.status(200).json({ status: true, message: "User status is already active or user not found" });
+        res.status(200).json({ status: true, message: "User status is already active or user not found",successPurchases });
       }
     
   } catch (error) {

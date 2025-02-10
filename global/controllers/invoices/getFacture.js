@@ -3,6 +3,7 @@ const path = require('path');
 const mongoose = require('mongoose');
 const FactureModel = require('../../models/Facture');
 const Inscription = require('../../models/Inscription');
+const DevisModel = require('../../models/Devis')
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/get-facture-by-id/:id?type=<inscription|facture>&resType=<pdf|json>
 const getFactureById = async (req, res) => {
@@ -35,6 +36,55 @@ const getFactureById = async (req, res) => {
   }
 };
 
+const getFactureByIdMobile = async (req, res) => {
+  try {
+    const id = req.params.id;
+    const type = req.query.type;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: "Invalid facture ID" });
+    }
+
+    let dbModel;
+    switch (type) {
+      case 'inscription':
+        dbModel = Inscription;
+        break;
+      case 'facture':
+        dbModel = FactureModel;
+        break;
+      case 'devis':
+        dbModel = DevisModel;
+        break;
+      default:
+        return res.status(400).json({ message: "Invalid type parameter" });
+    }
+
+    const document = await dbModel.findById(id).populate("facilityId");
+
+    if (!document) {
+      return res.status(404).json({ message: `No document found with ID ${id}` });
+    }
+
+    // Generate PDF Path
+    const documentPdf = path.join(
+      `enterprise-${(req.user.role === "super-admin" || req.user.role === "commercial") ? "000000000000000000000000" : document.enterpriseId}`,
+      'invoices',
+      `${document.numeration}.pdf`
+    );
+
+    // Mobile-Friendly Response
+    return res.status(200).json({
+      status: true,
+      message: "Document retrieved successfully",
+      pdf_url: `http://192.168.1.188:4001/${documentPdf}`
+    });
+
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
 
 
 
@@ -243,4 +293,4 @@ const getFacturesByRecipientEmail = async (req, res) => {
   }
 };
 
-module.exports = { getFactureById, getFacturesByFacilityPagination, getFacturesByEnterpriseId, getFacturesByRecipientEmail, getFacturesByFacility };
+module.exports = { getFactureById, getFacturesByFacilityPagination, getFacturesByEnterpriseId, getFactureByIdMobile,getFacturesByRecipientEmail, getFacturesByFacility };

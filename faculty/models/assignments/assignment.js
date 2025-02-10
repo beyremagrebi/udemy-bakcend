@@ -1,10 +1,16 @@
 const mongoose = require('mongoose');
 
-const examSchema = new mongoose.Schema({
+const assignmentSchema = new mongoose.Schema({
+  title:{
+    type:String
+  },
+  description:{
+    type:String
+  },
   subject: { type: mongoose.Types.ObjectId, ref: 'SubjectFaculty', required: true },
   classe: { type: mongoose.Types.ObjectId, ref: 'ClasseFaculty', required: true },
   creator: { type: mongoose.Types.ObjectId, ref: 'User', required: true },
-  examType: {
+  assignmentType: {
     type: String,
     enum: ['quiz', 'file'],
     required: true
@@ -13,10 +19,15 @@ const examSchema = new mongoose.Schema({
     type: mongoose.Types.ObjectId,
     ref: 'QuizFaculty',
   },
-  files: [
+  assignmentMaterials: [
     {
-      type: String,
+      _id:false,
+      displayName: { type: String },
+      fileName: { type: String },
     },
+  ],
+  response_assignment:[
+    { type: mongoose.Types.ObjectId, ref: 'assignmentResponseFaculty'}
   ],
   date: {
     type: Date,
@@ -30,4 +41,4 @@ const examSchema = new mongoose.Schema({
   }
 },{ timestamps: true });
 
-module.exports = mongoose.model('ExamFaculty', examSchema,"examsFaculties",{ strict: false });
+module.exports = mongoose.model('assignmentFaculty', assignmentSchema,"assignments_faculties",{ strict: false });

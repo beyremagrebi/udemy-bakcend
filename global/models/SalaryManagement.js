@@ -33,6 +33,7 @@ const salaryManagementSchema = new mongoose.Schema({
   finalSalaries:
     {
       months: [
+
          {
           _id:false,
           month:{type:String},
@@ -40,6 +41,7 @@ const salaryManagementSchema = new mongoose.Schema({
           joursAbsence:{type:Number},
           joursPresence:{type:Number},
           isPaid:{type:Boolean, default:false},
+
         },
       ]
     },

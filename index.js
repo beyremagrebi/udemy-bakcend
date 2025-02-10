@@ -9,7 +9,7 @@ const app = express()
 const path = require("path")
 const fs = require("fs")
 
-const {populateDefaultHolidays} = require("./global/models/Holidays");
+const { populateDefaultHolidays } = require("./global/models/Holidays");
 
 // Start the cron jobs
 //cronJobs.scheduleCron()
@@ -130,8 +130,8 @@ app.use("/", routers.expenses)
 app.use("/", routers.chargeType)
 app.use("/", routers.salary)
 app.use("/instructor-plannings", routers.instructorPlanning),
-app.use(routers.chatNotification)
-app.use("/holidays",routers.holidays)
+  app.use(routers.chatNotification)
+app.use("/holidays", routers.holidays)
 
 ///---------------- FACULTY ROUTES ----------------///
 app.use("/faculty", routers.faculty.domaine)
@@ -166,11 +166,13 @@ app.use("/faculty", routers.faculty.moyenne)
 app.use("/faculty", routers.faculty.releverDeNote)
 app.use("/faculty", routers.faculty.parametreDadmission)
 app.use("/faculty", routers.faculty.sharedSubject);
-app.use("/faculty",routers.faculty.Pointage);
-app.use("/faculty",routers.faculty.PointageConfig)
-app.use("/faculty", routers.faculty.exams);
-app.use("/faculty", routers.faculty.responseExam);
-app.use("/faculty", routers.faculty.resultExams);
+app.use("/faculty", routers.faculty.Pointage);
+app.use("/faculty", routers.faculty.PointageConfig)
+app.use("/faculty", routers.faculty.emploiExam);
+app.use("/faculty", routers.faculty.assignment);
+app.use("/faculty", routers.faculty.assignmentResponse);
+app.use("/faculty", routers.faculty.assignmentResult);
+
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 app.use("/training-company", routers.trainingCenter.projet)
@@ -185,8 +187,9 @@ app.use("/training-company/timetables", routers.trainingCenter.timetable)
 app.use("/training-company/sessions", routers.trainingCenter.session)
 app.use("/training-company", routers.trainingCenter.sharedSubject)
 app.use("/training-company", routers.trainingCenter.payementSharedSubject)
-app.use("/training-company", routers.trainingCenter.exams)
-app.use("/training-company", routers.trainingCenter.resultExams)
+app.use("/training-company", routers.trainingCenter.assignment)
+app.use("/training-company", routers.trainingCenter.assignmentResponse)
+app.use("/training-company", routers.trainingCenter.assignmentResult)
 
 // -------- download Multer
 // Route to download file
@@ -213,7 +216,7 @@ mongoose
   .connect(process.env.DATA_BASE_URL)
   .then(() => {
     console.log("connection with database success...")
-    populateDefaultHolidays(); 
+    populateDefaultHolidays();
     app.listen(PORT, () =>
       console.log(`the application is running at port ${PORT}`)
     )

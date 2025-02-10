@@ -188,7 +188,8 @@ exports.pushNotificationToOneUser = async (req, res) => {
     const message = {
       android:{
         notification: {
-         channelId:channelId
+         channelId:channelId,
+         imageUrl:image,
         },
         
       },
@@ -243,7 +244,11 @@ exports.sendNotif = async (title,body,channelId,fcmToken,imageUrl) => {
       return;
     }
 
-    const image = process.env.SERVER_URL+imageUrl;
+    const serverUrl = process.env.SERVER_URL;
+    const formattedServerUrl = serverUrl.endsWith('/') ? serverUrl : serverUrl + '/';
+    const image = formattedServerUrl + imageUrl;
+    
+    console.log(image)
     const message = {
       android:{
         notification: {
