@@ -337,10 +337,7 @@ module.exports = {
       console.error("Error in GenerateLevelsByFiliereId:", error);
       return null;
     }
-  }
-
-
-  ,
+  },
   async getLevelByFiliere(req, res) {
     const { filiereId } = req.params;
     try {
