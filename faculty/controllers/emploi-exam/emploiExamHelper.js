@@ -114,7 +114,14 @@ class EmploiExamHelper {
     )
     return instructorIsBusy;
   }
-
+  async getEmploiExamByInstructor(instructorId) {
+    try {
+      const emploiExams = await EmploiExam.find({ instructor: instructorId }).populate("room subject");
+      return emploiExams;
+    } catch (error) {
+      throw new Error(error?.message || "Internal Server Error");
+    }
+  }
   async checkSessionAvailble(session) {
     try {
       const sessions = await EmploiExam.find(
