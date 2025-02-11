@@ -61,6 +61,15 @@ rm.get("/get-time-table-exam-by-level/:levelId", async (req, res) => {
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
+});
+rm.get("/get-emploi-exam/:instructorId", async (req,res) => {
+  const { instructorId } = req.params;
+  try {
+    const emploiExams = await EmploiExamController.getEmploiExamByInstructor(instructorId);
+    res.status(200).json(emploiExams);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
 })
 
 module.exports = rm;

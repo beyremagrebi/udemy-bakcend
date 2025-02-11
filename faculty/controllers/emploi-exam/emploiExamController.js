@@ -157,6 +157,14 @@ class EmploiExamController {
       throw new Error("Internal Server Error");
     }
   }
+  async getEmploiExamByInstructor(instructorId) {
+    try {
+      const emploiExam = await this.helper.getEmploiExamByInstructor(instructorId);
+      return emploiExam;
+    } catch (error) {
+      throw new Error(error?.message);
+    }
+  }
 }
 
 module.exports = new EmploiExamController();

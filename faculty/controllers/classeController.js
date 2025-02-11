@@ -1,17 +1,16 @@
-const Facility = require("../../global/models/Facility");
-const User = require("../../global/models/User");
-const { default: mongoose } = require("mongoose");
-const { UniversityScholarityConfig } = require("../../global/models/ScholarityConfig");
-const Classe = require("../models/Classe");
-const Parcours = require("../models/Parcours");
-const Periode = require("../models/Periode");
-const Teaching = require("../models/Teaching");
-const Filiere = require("../models/Filiere");
-const LevelAndFiliere = require("../models/Niveau");
-const Subject = require("../models/Subject");
-const fs = require('fs');
-const path = require('path');
-const { moveFile, removeFile } = require("../../utils/fileManager");
+const Facility = require("../../global/models/Facility")
+const User = require("../../global/models/User")
+const { default: mongoose } = require("mongoose")
+const {
+  UniversityScholarityConfig,
+} = require("../../global/models/ScholarityConfig")
+const Classe = require("../models/Classe")
+const Parcours = require("../models/Parcours")
+const Periode = require("../models/Periode")
+const Teaching = require("../models/Teaching")
+const Filiere = require("../models/Filiere")
+const LevelAndFiliere = require("../models/Niveau")
+const Subject = require("../models/Subject")
 
 module.exports = {
   /**
@@ -291,230 +290,233 @@ module.exports = {
       // Get total count for pagination info
       const totalClasses = await Classe.countDocuments(searchCriteria)
 
-            // Send paginated response with total pages and current page info
-            res.status(200).json({
-                data: classes || [], // Default to an empty array if no classes are found
-                totalPages: Math.ceil(totalClasses / limit),
-                currentPage: page,
-            });
-        } catch (error) {
-            console.error(error); // Log any errors
-            res.status(500).json({ message: 'Internal Server Error' }); // Generic internal server error response
-        }
-    },
-    // This method retrieves information about a specific class based on its ID.
-    async getOneClasse(req, res) {
-        const { id } = req.params
-        try {
-            const classe = await Classe.findById(id)
-          .populate({
-            path: "sousPeriodes.sousPeriodeId",
-          })
-          .populate({
-            path: "sousPeriodes.teachings",
-            populate: [
-              { path: "instructor" },
-              {
-                path: "subjectType",
-                populate: { path: "subject" },
-              },
-            ],
-          })
-          .populate({
-            path: "parcour",
-            populate: {
-              path: "niveau",
-            },
-          })
-          if (!classe) return res.status(404).json({ message: "Classe not found" }) // Handling if the class is not found
-          res.status(200).json(classe) // Sending the retrieved class as a JSON response
-        } catch (error) {
-          console.log(error) // Logging any errors that occur
-          res.status(500).json({ message: "Internal Server Error" }) // Sending a generic internal server error response
-        }
-      },
+      // Send paginated response with total pages and current page info
+      res.status(200).json({
+        data: classes || [], // Default to an empty array if no classes are found
+        totalPages: Math.ceil(totalClasses / limit),
+        currentPage: page,
+      })
+    } catch (error) {
+      console.error(error) // Log any errors
+      res.status(500).json({ message: "Internal Server Error" }) // Generic internal server error response
+    }
+  },
+  // This method retrieves information about a specific class based on its ID.
+  async getOneClasse(req, res) {
+    const { id } = req.params
+    try {
+        const classe = await Classe.findById(id)
+      .populate({
+        path: "sousPeriodes.sousPeriodeId",
+      })
+      .populate({
+        path: "sousPeriodes.teachings",
+        populate: [
+          { path: "instructor" },
+          {
+            path: "subjectType",
+            populate: { path: "subject" },
+          },
+        ],
+      })
+      .populate({
+        path: "parcour",
+        populate: {
+          path: "niveau",
+        },
+      })
 
-    /**
-     * This method updates information about a specific class.
-     * @author Med Aziz Guennichi
-     * @param {object} req
-     * @param {object} res
-     * @returns
-     */
-    async updateClasse(req, res) {
-        const { id } = req.params;
-      
-        try {
-          console.log("Request Body:", req.body);
-      
-          const classe = await Classe.findById(id);
-          if (!classe) return res.status(404).json({ message: "Classe not found" });
-      
-          if (req.body.name && req.body.name.trim() === "")
-            return res.status(400).json({ message: "Name is required" });
-      
-          if (req.body.speciality && req.body.speciality.trim() === "")
-            return res.status(400).json({ message: "Speciality is required" });
-      
-          const otherClasses = await Classe.find({
-            scholarityConfigId: classe.scholarityConfigId,
-            _id: { $ne: id },
-          });
-      
-          const duplicateName = otherClasses.find(
-            (cls) => cls.name.toLowerCase() === req.body.name?.toLowerCase()
-          );
-      
-          if (duplicateName)
-            return res.status(400).json({
-              message: `Le nom de la classe "${req.body.name}" existe déjà, merci de saisir un autre nom !`,
-            });
-      
-          if (
-            req.body.groupNumber !== undefined &&
-            (req.body.groupNumber < 1 || req.body.groupNumber > 10)
-          ) {
-            return res.status(400).json({
-              message: "Le nombre de groupes doit être compris entre 1 et 10.",
-            });
-          }
-      
-          // Update basic fields
-          classe.name = req.body.name || classe.name;
-          classe.speciality = req.body.speciality || classe.speciality;
-          classe.abilityMaximum =
-            req.body.abilityMaximum !== undefined
-              ? req.body.abilityMaximum
-              : classe.abilityMaximum;
-          classe.groupNumber =
-            req.body.groupNumber !== undefined
-              ? req.body.groupNumber
-              : classe.groupNumber;
-          classe.Time = req.body.Time || classe.Time;
-      
-          // Update sousPeriodes and teachings
-          if (req.body.sousPeriodes && req.body.sousPeriodes.length > 0) {
-            const newTeachings = [];
-            const updatedSousPeriodes = [];
-      
-            for (const sousPeriode of req.body.sousPeriodes) {
-              if (!sousPeriode.sousPeriodeId)
-                return res
-                  .status(400)
-                  .json({ message: "Sous Periode ID is required" });
-      
-              const teachings = [];
-              for (const teaching of sousPeriode.teachings) {
-                if (!teaching.instructor)
-                  return res.status(400).json({ message: "Instructor is required" });
-                if (!teaching.subjectType)
-                  return res
-                    .status(400)
-                    .json({ message: "Subject type is required" });
-      
-                const newTeaching = new Teaching({
-                  instructor: teaching.instructor,
-                  subjectType: teaching.subjectType,
-                });
-                await newTeaching.save();
-                teachings.push(newTeaching._id);
-              }
-      
-              updatedSousPeriodes.push({
-                sousPeriodeId: sousPeriode.sousPeriodeId,
-                teachings,
-              });
-              newTeachings.push(...teachings);
-            }
-      
-            // Update sousPeriodes in the class
-            classe.sousPeriodes = updatedSousPeriodes;
-            classe.teachings = newTeachings; // Flatten the teachings for backward compatibility
-          } else {
-            // If no sousPeriodes are provided, clear teachings and sousPeriodes
-            await Teaching.deleteMany({ _id: { $in: classe.teachings } });
-            classe.teachings = [];
-            classe.sousPeriodes = [];
-          }
-      
-          // Update parcour and periode if changed
-          if (req.body.parcour && req.body.parcour !== classe.parcour) {
-            const oldParcour = await Parcours.findById(classe.parcour);
-            if (oldParcour) {
-              oldParcour.classes.pull(classe._id);
-              await oldParcour.save();
-            }
-      
-            const newParcour = await Parcours.findById(req.body.parcour);
-            if (!newParcour)
-              return res.status(400).json({ message: "New Parcour not found" });
-      
-            const newPeriode = await Periode.findById(req.body.periode);
-            if (!newPeriode)
-              return res.status(404).json({ message: "Periode not found" });
-      
-            if (!newParcour.niveau)
+      if (!classe) return res.status(404).json({ message: "Classe not found" }) // Handling if the class is not found
+
+      res.status(200).json(classe) // Sending the retrieved class as a JSON response
+    } catch (error) {
+      console.log(error) // Logging any errors that occur
+      res.status(500).json({ message: "Internal Server Error" }) // Sending a generic internal server error response
+    }
+  },
+  /**
+   * This method updates information about a specific class.
+   * @author Med Aziz Guennichi
+   * @param {object} req
+   * @param {object} res
+   * @returns
+   */
+  async updateClasse(req, res) {
+    const { id } = req.params;
+  
+    try {
+      console.log("Request Body:", req.body);
+  
+      const classe = await Classe.findById(id);
+      if (!classe) return res.status(404).json({ message: "Classe not found" });
+  
+      if (req.body.name && req.body.name.trim() === "")
+        return res.status(400).json({ message: "Name is required" });
+  
+      if (req.body.speciality && req.body.speciality.trim() === "")
+        return res.status(400).json({ message: "Speciality is required" });
+  
+      const otherClasses = await Classe.find({
+        scholarityConfigId: classe.scholarityConfigId,
+        _id: { $ne: id },
+      });
+  
+      const duplicateName = otherClasses.find(
+        (cls) => cls.name.toLowerCase() === req.body.name?.toLowerCase()
+      );
+  
+      if (duplicateName)
+        return res.status(400).json({
+          message: `Le nom de la classe "${req.body.name}" existe déjà, merci de saisir un autre nom !`,
+        });
+  
+      if (
+        req.body.groupNumber !== undefined &&
+        (req.body.groupNumber < 1 || req.body.groupNumber > 10)
+      ) {
+        return res.status(400).json({
+          message: "Le nombre de groupes doit être compris entre 1 et 10.",
+        });
+      }
+  
+      // Update basic fields
+      classe.name = req.body.name || classe.name;
+      classe.speciality = req.body.speciality || classe.speciality;
+      classe.abilityMaximum =
+        req.body.abilityMaximum !== undefined
+          ? req.body.abilityMaximum
+          : classe.abilityMaximum;
+      classe.groupNumber =
+        req.body.groupNumber !== undefined
+          ? req.body.groupNumber
+          : classe.groupNumber;
+      classe.Time = req.body.Time || classe.Time;
+  
+      // Update sousPeriodes and teachings
+      if (req.body.sousPeriodes && req.body.sousPeriodes.length > 0) {
+        const newTeachings = [];
+        const updatedSousPeriodes = [];
+  
+        for (const sousPeriode of req.body.sousPeriodes) {
+          if (!sousPeriode.sousPeriodeId)
+            return res
+              .status(400)
+              .json({ message: "Sous Periode ID is required" });
+  
+          const teachings = [];
+          for (const teaching of sousPeriode.teachings) {
+            if (!teaching.instructor)
+              return res.status(400).json({ message: "Instructor is required" });
+            if (!teaching.subjectType)
               return res
                 .status(400)
-                .json({ message: "Level is required for the new Parcour" });
-      
-            newParcour.classes.push(classe._id);
-            await newParcour.save();
-            classe.parcour = newParcour._id;
+                .json({ message: "Subject type is required" });
+  
+            const newTeaching = new Teaching({
+              instructor: teaching.instructor,
+              subjectType: teaching.subjectType,
+            });
+            await newTeaching.save();
+            teachings.push(newTeaching._id);
           }
-      
-          // Save updated class
-          await classe.save();
-      
-          res.status(200).json({
-            message: "Classe updated successfully",
-            classe,
+  
+          updatedSousPeriodes.push({
+            sousPeriodeId: sousPeriode.sousPeriodeId,
+            teachings,
           });
-        } catch (error) {
-          console.error(error);
-          res.status(500).json({ message: "Internal Server Error" });
+          newTeachings.push(...teachings);
         }
-      },
+  
+        // Update sousPeriodes in the class
+        classe.sousPeriodes = updatedSousPeriodes;
+        classe.teachings = newTeachings; // Flatten the teachings for backward compatibility
+      } else {
+        // If no sousPeriodes are provided, clear teachings and sousPeriodes
+        await Teaching.deleteMany({ _id: { $in: classe.teachings } });
+        classe.teachings = [];
+        classe.sousPeriodes = [];
+      }
+  
+      // Update parcour and periode if changed
+      if (req.body.parcour && req.body.parcour !== classe.parcour) {
+        const oldParcour = await Parcours.findById(classe.parcour);
+        if (oldParcour) {
+          oldParcour.classes.pull(classe._id);
+          await oldParcour.save();
+        }
+  
+        const newParcour = await Parcours.findById(req.body.parcour);
+        if (!newParcour)
+          return res.status(400).json({ message: "New Parcour not found" });
+  
+        const newPeriode = await Periode.findById(req.body.periode);
+        if (!newPeriode)
+          return res.status(404).json({ message: "Periode not found" });
+  
+        if (!newParcour.niveau)
+          return res
+            .status(400)
+            .json({ message: "Level is required for the new Parcour" });
+  
+        newParcour.classes.push(classe._id);
+        await newParcour.save();
+        classe.parcour = newParcour._id;
+      }
+  
+      // Save updated class
+      await classe.save();
+  
+      res.status(200).json({
+        message: "Classe updated successfully",
+        classe,
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+  
+  
+  /**
+   * This method updates the students associated with a specific class.
+   * @author Med Aziz Guennichi
+   * @param {object} req
+   * @param {object} res
+   * @returns
+   */
+  async updateStudentInClasse(req, res) {
+    const { id } = req.params
+    const { studentsToAdd, studentsToDelete } = req.body 
+    try {
       
-    /**
-     * This method updates the students associated with a specific class.
-     * @author Med Aziz Guennichi
-     * @param {object} req
-     * @param {object} res
-     * @returns
-     */
-    async updateStudentInClasse(req, res) {
-        const { id } = req.params; // Extracting class ID from request parameters
-        const { studentsToAdd, studentsToDelete } = req.body; // Extracting students to add and delete from request body
-        try {
-            // Finding the class by its ID
-            const classe = await Classe.findById(id);
-            if (!classe) return res.status(404).json({ message: "Classe not found" }); // Handling if the class is not found
+      const classe = await Classe.findById(id)
+      if (!classe) return res.status(404).json({ message: "Classe not found" }) 
 
-            // Removing students from the class
-            if (studentsToDelete && studentsToDelete.length > 0) {
-                for (let studentId of studentsToDelete) {
-                    const student = await User.findById(studentId);
-                    if (student) {
-                        student.classe = null;
-                        await student.save();
-                        classe.students.pull(student._id);
-                        await classe.save();
-                    }
-                }
-            }
+      
+      if (studentsToDelete && studentsToDelete.length > 0) {
+        for (let studentId of studentsToDelete) {
+          const student = await User.findById(studentId)
+          if (student) {
+            student.classe = null
+            await student.save()
+            classe.students.pull(student._id)
+            await classe.save()
+          }
+        }
+      }
 
-            // Adding students to the class
-            if (studentsToAdd && studentsToAdd.length > 0) {
-                for (const studentId of studentsToAdd) {
-                    const student = await User.findById(studentId);
-                    if (!student) return res.status(404).json({ message: "Student not found" });
-                    student.classe = classe._id;
-                    await student.save();
-                    classe.students.push(student._id);
-                    await classe.save();
-                }
-            }
+     
+      if (studentsToAdd && studentsToAdd.length > 0) {
+        for (const studentId of studentsToAdd) {
+          const student = await User.findById(studentId)
+          if (!student)
+            return res.status(404).json({ message: "Student not found" })
+          student.classe = classe._id
+          await student.save()
+          classe.students.push(student._id)
+          await classe.save()
+        }
+      }
 
      
       res.status(200).json({ message: "Classe updated successfully", classe })
@@ -749,56 +751,68 @@ module.exports = {
     }
   },
 
-    async getClassesByRole(req, res) {
-        
-        const userId = req.user._id;
-        const { scholarityConfigId } = req.params;
-        try {
-            // Find the user by ID to determine their role
-            const user = await User.findById(userId);
-            if (!user) {
-                return res.status(404).json({ message: "User not found" });
-            }
+  async getClassesByRole(req, res) {
+    const userId = req.user._id
+    const { scholarityConfigId } = req.params
+    try {
+      // Find the user by ID to determine their role
+      const user = await User.findById(userId)
+      if (!user) {
+        return res.status(404).json({ message: "User not found" })
+      }
 
-            let classes = [];
-            if (user.role === 'student') {
-                // If the user is a student, find the class associated with the student
-                classes = await Classe.findOne({ students: userId, scholarityConfigId }).populate({
-                    path: "parcour",
-                    populate: [{ path: "niveau" }, { path: "speciality", populate: [{ path: "departement" }] }]
-                }).populate('periode students instructors');
+      let classes = []
+      if (user.role === "student") {
+        // If the user is a student, find the class associated with the student
+        classes = await Classe.findOne({ students: userId, scholarityConfigId })
+          .populate({
+            path: "parcour",
+            populate: [
+              { path: "niveau" },
+              { path: "speciality", populate: [{ path: "departement" }] },
+            ],
+          })
+          .populate("periode students instructors")
+      } else if (user.role === "instructor") {
+        // If the user is an instructor, find the classes associated with the instructor
+        classes = await Classe.find({ instructors: userId, scholarityConfigId })
+          .populate({
+            path: "parcour",
+            populate: [
+              { path: "niveau" },
+              { path: "speciality", populate: [{ path: "departement" }] },
+            ],
+          })
+          .populate("periode students instructors")
+      } else {
+        // If the user has an invalid role, return all classes
+        classes = await Classe.find({ scholarityConfigId })
+          .populate({
+            path: "parcour",
+            populate: [
+              { path: "niveau" },
+              { path: "speciality", populate: [{ path: "departement" }] },
+            ],
+          })
+          .populate("periode students instructors")
+      }
+      res.status(200).json(classes) // Sending the retrieved classes as a JSON response
+    } catch (error) {
+      console.log(error) // Logging any errors that occur
+      res.status(500).json({ message: "Internal Server Error" }) // Sending a generic internal server error response
+    }
+  },
+  async getClassesByRolePagination(req, res) {
+    const userId = req.user._id
+    const { scholarityConfigId } = req.params
+    const { page, limit } = req.pagination
+    let { name, parcourId, moduleId, subjectId, instructorId } = req.query
 
-            } else if (user.role === 'instructor') {
-                // If the user is an instructor, find the classes associated with the instructor
-                classes = await Classe.find({ instructors: userId, scholarityConfigId }).populate({
-                    path: "parcour",
-                    populate: [{ path: "niveau" }, { path: "speciality", populate: [{ path: "departement" }] }]
-                }).populate('periode students instructors');
-            } else {
-                // If the user has an invalid role, return all classes
-                classes = await Classe.find({ scholarityConfigId }).populate({
-                    path: "parcour",
-                    populate: [{ path: "niveau" }, { path: "speciality", populate: [{ path: "departement" }] }]
-                }).populate('periode students instructors');
-            }
-            res.status(200).json(classes); // Sending the retrieved classes as a JSON response
-        } catch (error) {
-            console.log(error); // Logging any errors that occur
-            res.status(500).json({ message: "Internal Server Error" }); // Sending a generic internal server error response
-        }
-    },
-    async getClassesByRolePagination(req, res) {
-        const userId = req.user._id;
-        const { scholarityConfigId } = req.params;
-        const { page, limit } = req.pagination;
-        let { name, parcourId, moduleId, subjectId, instructorId } = req.query;
-
-        try {
-
-            const user = await User.findById(userId);
-            if (!user) {
-                return res.status(404).json({ message: "User not found" });
-            }
+    try {
+      const user = await User.findById(userId)
+      if (!user) {
+        return res.status(404).json({ message: "User not found" })
+      }
 
       let searchCriteria = { scholarityConfigId }
 
@@ -944,262 +958,47 @@ module.exports = {
             .skip(skip)
             .limit(limit)
 
-
-                    totalClasses = await Classe.countDocuments(searchCriteria);
-                }
-
-            } else {
-                return res.status(403).json({ message: "Access Denied" });
-            }
-            res.status(200).json({
-                data: classes,
-                totalPages: Math.ceil(totalClasses / limit),
-                currentPage: page,
-            });
-
-        } catch (error) {
-            console.error(error);
-            res.status(500).json({ message: "Internal Server Error" });
+          totalClasses = await Classe.countDocuments(searchCriteria)
         }
-    },
-    async getClassByStudents(req, res) {
-        const { userId } = req.query; 
-        const { scholarityConfigId } = req.params; 
-        try {
-         
-            const searchCriteria = {
-                students: userId,
-                scholarityConfigId
-            };
-
-            const classes = await Classe.find(searchCriteria)
-                .populate({
-                    path: "parcour",
-                    populate: [
-                        { path: "niveau" },
-                        { path: "speciality", populate: [{ path: "departement" }] }
-                    ]
-                })
-                .populate('periode students instructors');
-
-            // Respond with the data
-            res.status(200).json(classes);
-
-        } catch (error) {
-            console.error(error);
-            res.status(500).json({ message: "Internal Server Error" });
-        }
-    },
-
-
-    async assignStudentToClasses(req, res) {
-        const { studentId } = req.params;
-        const { classIds } = req.body;
-        try {
-
-            if (!mongoose.Types.ObjectId.isValid(studentId)) {
-                return res.status(400).json({ message: "Invalid student ID" });
-            }
-
-            // Validate that the student exists
-            const student = await User.findById(studentId);
-            if (!student) {
-                return res.status(404).json({ message: "Student not found" });
-            }
-
-            const updatedClasses = [];
-            for (const classId of classIds) {
-                if (!mongoose.Types.ObjectId.isValid(classId)) {
-                    return res.status(400).json({ message: `Invalid class ID: ${classId}` });
-                }
-
-                const classe = await Classe.findById(classId);
-                if (!classe) {
-                    return res.status(404).json({ message: `Class not found: ${classId}` });
-                }
-
-                // Check if the student is already in the class
-                if (!classe.students.includes(studentId)) {
-                    classe.students.push(studentId);
-                    await classe.save();
-                }
-
-                // Collect the updated class ID
-                updatedClasses.push(classe._id);
-            }
-
-            student.classes = [...new Set([...student.classes, ...updatedClasses])];
-            await student.save();
-
-            return res.status(200).json({
-                message: "Student successfully assigned to classes",
-                student,
-            });
-        } catch (error) {
-            console.error("Error assigning student to classes:", error);
-            return res.status(500).json({
-                message: "An error occurred while assigning the student to classes",
-                error: error.message,
-            });
-        }
-    },
-   
-
-    async addResultatToClass(req, res) {
-        const { classeId } = req.params;
-        const file = req.file;
-
-        try {
-            console.log("classeId", classeId)
-            if (!file) {
-                return res.status(400).json({ message: "No file uploaded." });
-            }
-
-            const user = req.user; // Assuming req.user contains the authenticated user info
-
-            if (!user || !user.enterprise) {
-                return res.status(400).json({ message: "User enterprise information is missing." });
-            }
-
-            // Validate the classeId
-            if (!mongoose.Types.ObjectId.isValid(classeId)) {
-                return res.status(400).json({ error: "Invalid Classe ID format." });
-            }
-
-            // Find the Classe record
-            const classe = await Classe.findById(classeId);
-            if (!classe) {
-                return res.status(404).json({ error: "Classe not found." });
-            }
-
-            const resultatFolder = path.join(`Resultat-${classeId}`);
-
-            // If there is an existing file in Resultat, schedule it for removal
-            if (classe.resultat) {
-                console.log("Existing Resultat File:", classe.resultat);
-                await removeFile(resultatFolder, classe.resultat, user);
-            }
-
-            // Update the Resultat field with the new file name
-            classe.resultat = file.filename;
-            await classe.save();
-
-            // Construct the source path for the uploaded file
-            const sourcePath = path.join(process.env.UPLOADS_FOLDER, file.filename);
-
-            // Move the new file to the Resultat directory
-            await moveFile(sourcePath, resultatFolder, user, file.filename);
-
-            res.status(200).json({
-                message: "File added to Resultat for the provided Classe successfully.",
-                data: classe,
-            });
-        } catch (error) {
-            console.error("Error updating Resultat:", error);
-            res.status(500).json({
-                message: "An error occurred while updating Resultat.",
-                error,
-            });
-        }
-    },
-
-    async DowloadResultatClasse(req, res) {
-        const { classeId } = req.params;
-        const user = req.user ;
-        try {
-            // Find the Classe record by classeId
-            const classe = await Classe.findById(classeId);
-            if (!classe || !classe.resultat) {
-                return res.status(404).json({ message: "No file found in Resultat." });
-            }
-
-            const classeFolder = `Resultat-${classeId}`;
-            const basePath = path.join(
-                process.env.UPLOADS_FOLDER,
-                `enterprise-${user.facilityInfo.enterpriseId}`,
-                "storage",
-                classeFolder
-            );
-            const filePath = path.join(basePath, classe.resultat); // Append the file name
-
-            if (!fs.existsSync(filePath)) {
-                return res.status(404).json({ message: "File not found." });
-            }
-
-            // Send the file as a download
-            return res.download(filePath, path.basename(filePath), (err) => {
-                if (err) {
-                    console.error("Error sending file:", err);
-                    return res.status(500).json({ message: "An error occurred while sending the file." });
-                }
-            });
-        } catch (error) {
-            console.error("Error downloading Resultat file:", error);
-            return res.status(500).json({
-                message: "An error occurred while downloading the file.",
-                error: error.message || error,
-            });
-        }
-    },
-    async DowloadResultatClasseForStudent(req, res) {
-        try {
-
-
-            const { StudentId } = req.params;
-
-            const user = req.user;
-
-            if (!mongoose.Types.ObjectId.isValid(StudentId)) {
-                return res.status(400).json({ message: "Invalid StudentId ID format." });
-            }
-
-            const student = await User.findById(StudentId);
-            const classeId = student.classe._id
-            console.log(classeId)
-
-            if (!mongoose.Types.ObjectId.isValid(classeId)) {
-                return res.status(400).json({ message: "Invalid Parcour ID format." });
-            }
-
-            const classe = await Classe.findById(classeId);
-            if (!classe || !classe.resultat) {
-                return res.status(404).json({ message: "resultat file not found for the given Classe." });
-            }
-
-
-            // Construct the file path dynamically
-            const classeFolder = `Resultat-${classeId}`;
-            const basePath = path.join(
-                process.env.UPLOADS_FOLDER,
-                `enterprise-${user.facilityInfo.enterpriseId}`,
-                "storage",
-                classeFolder
-            );
-            const filePath = path.join(basePath, classe.resultat); // Append the file name
-
-
-            if (!fs.existsSync(filePath)) {
-                console.error("File does not exist:", filePath);
-                return res.status(404).json({
-                    message: "File not found on the server. It may have been moved or deleted.",
-                });
-            }
-
-            res.download(filePath, (err) => {
-                if (err) {
-                    console.error("Error sending file:", err);
-                    res.status(500).json({ message: "An error occurred while sending the file." });
-                }
-            });
-        } catch (error) {
-            console.error("Error downloading resultat file:", error);
-            res.status(500).json({
-                message: "An error occurred while downloading the file.",
-                error,
-            });
-        }
+      } else {
+        return res.status(403).json({ message: "Access Denied" })
+      }
+      res.status(200).json({
+        data: classes,
+        totalPages: Math.ceil(totalClasses / limit),
+        currentPage: page,
+      })
+    } catch (error) {
+      console.error(error)
+      res.status(500).json({ message: "Internal Server Error" })
     }
+  },
+  async getClassByStudents(req, res) {
+    const { userId } = req.query // The student's ID from the request
+    const { scholarityConfigId } = req.params // Scholarity Config ID for filtering
+    try {
+      // Define the base search criteria
+      const searchCriteria = {
+        students: userId,
+        scholarityConfigId,
+      }
 
+      // Fetch all classes without pagination
+      const classes = await Classe.find(searchCriteria)
+        .populate({
+          path: "parcour",
+          populate: [
+            { path: "niveau" },
+            { path: "speciality", populate: [{ path: "departement" }] },
+          ],
+        })
+        .populate("periode students instructors")
 
-};
-
+      // Respond with the data
+      res.status(200).json(classes)
+    } catch (error) {
+      console.error(error)
+      res.status(500).json({ message: "Internal Server Error" })
+    }
+  },
+}
