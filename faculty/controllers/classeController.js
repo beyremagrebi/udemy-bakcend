@@ -210,16 +210,12 @@ module.exports = {
           ],
         })
         .populate({
-          path: "teachings",
+          path: "sousPeriodes.teachings",
           populate: [
-            {
-              path: "instructor",
-            },
+            { path: "instructor" },
             {
               path: "subjectType",
-              populate: {
-                path: "subject",
-              },
+              populate: { path: "subject" },
             },
           ],
         })
