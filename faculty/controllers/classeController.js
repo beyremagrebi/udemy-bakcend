@@ -802,177 +802,105 @@ module.exports = {
       res.status(500).json({ message: "Internal Server Error" }) // Sending a generic internal server error response
     }
   },
-  async getClassesByRolePagination(req, res) {
-    const userId = req.user._id
-    const { scholarityConfigId } = req.params
-    const { page, limit } = req.pagination
-    let { name, parcourId, moduleId, subjectId, instructorId } = req.query
-
+  async getClassesByRolePagination (req, res)  {
+    const userId = req.user._id;
+    const { scholarityConfigId } = req.params;
+    const { page, limit } = req.pagination;
+    let { name, parcourId, moduleId, subjectId, instructorId } = req.query;
+  
     try {
-      const user = await User.findById(userId)
+      const user = await User.findById(userId);
       if (!user) {
-        return res.status(404).json({ message: "User not found" })
+        return res.status(404).json({ message: "User not found" });
       }
-
-      let searchCriteria = { scholarityConfigId }
-
+  
+      let searchCriteria = { scholarityConfigId };
+  
       if (name) {
-        searchCriteria = {
-          ...searchCriteria,
-          name: { $regex: `^.*${name}.*`, $options: "i" },
-        }
+        searchCriteria.name = { $regex: `^.*${name}.*`, $options: "i" };
       }
       if (parcourId) {
-        searchCriteria = {
-          ...searchCriteria,
-          parcour: parcourId,
+        searchCriteria.parcour = parcourId;
+      }
+  
+      // Récupération des `teachingIds` en fonction de `subjectId` et `instructorId`
+      let teachingIds = [];
+      if (subjectId || instructorId) {
+        const teachingQuery = {};
+        if (subjectId) {
+          teachingQuery.subjectType = subjectId;
+        }
+        if (instructorId) {
+          teachingQuery.instructor = instructorId;
+        }
+  
+        const teachings = await Teaching.find(teachingQuery).select("_id");
+        teachingIds = teachings.map((t) => t._id);
+  
+        if (teachingIds.length) {
+          searchCriteria["sousPeriodes.teachings"] = { $in: teachingIds };
         }
       }
-      if (subjectId) {
-        const teachingRecords = await Teaching.find().populate("subjectType")
-        const teachingIds = []
-        teachingRecords.forEach((record) => {
-          if (record.subjectType.subject == subjectId) {
-            teachingIds.push(record._id)
-          }
-        })
-        searchCriteria = { ...searchCriteria, teachings: { $in: teachingIds } }
-      }
-      if (instructorId) {
-        const teachingRecords = await Teaching.find()
-        const teachingIds = []
-        teachingRecords.forEach((record) => {
-          if (record.instructor == instructorId) {
-            teachingIds.push(record._id)
-          }
-        })
-        searchCriteria = { ...searchCriteria, teachings: { $in: teachingIds } }
-      }
-
+  
       // Pagination calculation
-      const skip = (page - 1) * limit
-
-      let classes = []
-      let totalClasses
-
+      const skip = (page - 1) * limit;
+  
+      let classes = [];
+      let totalClasses;
+  
       if (user.role === "student") {
-        classes = await Classe.find({ students: userId, ...searchCriteria })
-          .populate({
-            path: "parcour",
-            populate: [
-              { path: "niveau" },
-              { path: "speciality", populate: [{ path: "departement" }] },
-            ],
-          })
-          .populate("periode students instructors")
-          .skip(skip)
-          .limit(limit)
-
-        totalClasses = await Classe.countDocuments({
-          students: userId,
-          ...searchCriteria,
-        })
+        searchCriteria.students = userId;
       } else if (user.role === "instructor") {
-        const teachingRecords = await Teaching.find({
-          instructor: userId,
-        }).select("_id")
-        const teachingIds = teachingRecords.map((record) => record._id)
-
-        classes = await Classe.find({
-          $or: [
-            { instructors: userId }, // Classes where user is an instructor
-            { teachings: { $in: teachingIds } }, // Classes where user is linked in the teachings array
-          ],
-          ...searchCriteria,
-        })
-          .populate({
-            path: "parcour",
-            populate: [
-              { path: "niveau" },
-              { path: "speciality", populate: [{ path: "departement" }] },
-            ],
-          })
-          .populate("periode students instructors")
-          .skip(skip)
-          .limit(limit)
-
-        totalClasses = await Classe.countDocuments({
-          instructors: userId,
-          ...searchCriteria,
-        })
+        const instructorTeachings = await Teaching.find({ instructor: userId }).select("_id");
+        const instructorTeachingIds = instructorTeachings.map((t) => t._id);
+  
+        searchCriteria.$or = [
+          { instructors: userId },
+          { "sousPeriodes.teachings": { $in: instructorTeachingIds } }
+        ];
       } else if (user.role === "responsable") {
-        // If the user is responsible for certain students, find all classes of those students
-        const responsibleFor = user.responsableFor || []
-        classes = await Classe.find({
-          students: { $in: responsibleFor },
-          ...searchCriteria,
-        })
-          .populate({
-            path: "parcour",
-            populate: [
-              { path: "niveau" },
-              { path: "speciality", populate: [{ path: "departement" }] },
-            ],
-          })
-          .populate("periode students instructors")
-          .skip(skip)
-          .limit(limit)
-
-        totalClasses = await Classe.countDocuments({
-          students: { $in: responsibleFor },
-          ...searchCriteria,
-        })
+        const responsibleFor = user.responsableFor || [];
+        searchCriteria.students = { $in: responsibleFor };
       } else if (user.role === "company-admin" || user.role === "utilisateur") {
         if (moduleId) {
-          let parcours = []
           if (!mongoose.Types.ObjectId.isValid(moduleId)) {
-            return res.status(400).json({ message: "Invalid moduleId" })
+            return res.status(400).json({ message: "Invalid moduleId" });
           }
-          // Find all parcours that contain the specified moduleId
-          parcours = await Parcours.findOne({ modules: moduleId })
+          const parcours = await Parcours.findOne({ modules: moduleId }).select("_id");
           if (parcours) {
-            classes = await Classe.find({ parcour: parcours._id })
-              .populate({
-                path: "parcour",
-                populate: [
-                  { path: "niveau" },
-                  { path: "speciality", populate: [{ path: "departement" }] },
-                ],
-              })
-              .populate("periode students instructors")
-              .skip(skip)
-              .limit(limit)
+            searchCriteria.parcour = parcours._id;
           }
-
-          totalClasses = classes.length
-        } else {
-          classes = await Classe.find(searchCriteria)
-            .populate({
-              path: "parcour",
-              populate: [
-                { path: "niveau" },
-                { path: "speciality", populate: [{ path: "departement" }] },
-              ],
-            })
-            .populate("periode students instructors")
-            .skip(skip)
-            .limit(limit)
-
-          totalClasses = await Classe.countDocuments(searchCriteria)
         }
       } else {
-        return res.status(403).json({ message: "Access Denied" })
+        return res.status(403).json({ message: "Access Denied" });
       }
+  
+      // Récupération des classes avec pagination
+      classes = await Classe.find(searchCriteria)
+        .populate({
+          path: "parcour",
+          populate: [
+            { path: "niveau" },
+            { path: "speciality", populate: [{ path: "departement" }] },
+          ],
+        })
+        .populate("periode students instructors")
+        .skip(skip)
+        .limit(limit);
+  
+      totalClasses = await Classe.countDocuments(searchCriteria);
+  
       res.status(200).json({
         data: classes,
         totalPages: Math.ceil(totalClasses / limit),
         currentPage: page,
-      })
+      });
     } catch (error) {
-      console.error(error)
-      res.status(500).json({ message: "Internal Server Error" })
+      console.error(error);
+      res.status(500).json({ message: "Internal Server Error" });
     }
   },
+  
   async getClassByStudents(req, res) {
     const { userId } = req.query // The student's ID from the request
     const { scholarityConfigId } = req.params // Scholarity Config ID for filtering
