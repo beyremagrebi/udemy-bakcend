@@ -81,46 +81,44 @@ exports.deleteAll = function (req, res) {
     })
 }
 
-
 exports.affectSessionsAutomatically = async function (req, res) {
   try {
     const { sousperiode, timetableConfigId, dateDebut, dateFin, ScholarityConfigId, type } = req.body;
 
-    // Retrieve the timetable configuration
+    // Step 1: Retrieve timetable configuration
     const timetableConfig = await TimetableConfig.findById(timetableConfigId);
-    if (!timetableConfig)
-      return res.status(400).json({ message: "Timetable config not found" });
+    if (!timetableConfig) return res.status(400).json({ message: "Timetable config not found" });
 
-    // Ensure `sousperiode` is an array
+    // Step 2: Validate sousperiode as an array
     if (!Array.isArray(sousperiode)) {
       return res.status(400).json({ message: "sousperiode must be an array" });
     }
 
-    // Retrieve classes based on the provided ScholarityConfigId and sousPeriodes
-    let classList = await Classe.find({
+    // Step 3: Retrieve classes based on ScholarityConfigId and sousPeriodes
+    const classList = await Classe.find({
       scholarityConfigId: ScholarityConfigId,
-      "sousPeriodes.sousPeriodeId": { $in: sousperiode }, 
+      "sousPeriodes.sousPeriodeId": { $in: sousperiode },
       Time: timetableConfig.isNightClasses ? "Soir" : "Jour",
     });
 
     console.log("Classes found:", classList);
 
-    // Initialize an array to hold new Timetable objects
-    let timetableArray = [];
-
-    // Create a new MainPlanning document
+    // Step 4: Create a MainPlanning document
     const mainPlanning = new MainPlannig({
       ScholarityConfigId,
-      type: type,
+      type,
     });
+
     const savedMainPlanning = await mainPlanning.save();
 
-    // Create a Timetable for each class in the classList
-    for (const classModel of classList) {
-      for (const sousPeriode of classModel.sousPeriodes) {
-        if (!sousperiode.includes(String(sousPeriode.sousPeriodeId))) continue;
+    // Step 5: Generate timetables for each class and sousPeriode
+    const timetableArray = classList.reduce((acc, classModel) => {
+      const filteredSousPeriodes = classModel.sousPeriodes.filter(sousPeriode =>
+        sousperiode.includes(String(sousPeriode.sousPeriodeId))
+      );
 
-        const timetable = new Timetable({
+      filteredSousPeriodes.forEach(sousPeriode => {
+        acc.push(new Timetable({
           config: timetableConfig,
           sousPeriodeId: sousPeriode.sousPeriodeId,
           class: classModel,
@@ -128,85 +126,50 @@ exports.affectSessionsAutomatically = async function (req, res) {
           ScholarityConfigId,
           DateDebut: dateDebut,
           DateFin: dateFin,
-          mainPlanning: savedMainPlanning._id,
-        });
+          mainPlaning: savedMainPlanning._id,
+        }));
+      });
 
-        timetableArray.push(timetable);
-      }
-    }
+      return acc;
+    }, []);
 
-    // Insert all generated timetables into the database
+    // Step 6: Insert timetables and update MainPlanning
     const insertedTimeTables = await Timetable.insertMany(timetableArray);
-
-    // Update the MainPlanning document to reference the inserted timetables
-    savedMainPlanning.TimeTables.push(...insertedTimeTables.map((t) => t._id));
-    savedMainPlanning.config = timetableConfig._id;
+    savedMainPlanning.TimeTables.push(...insertedTimeTables.map(t => t._id));
     await savedMainPlanning.save();
 
-    // Update the TimetableConfig document to reference the MainPlanning
+    // Step 7: Update TimetableConfig to reference MainPlanning
     timetableConfig.MainPlanning.push(savedMainPlanning._id);
     await timetableConfig.save();
 
-    // Retrieve all timetables associated with the given ScholarityConfigId
+    // Step 8: Retrieve populated timetables
     const timetableList = await Timetable.find({
       ScholarityConfigId,
-      mainPlanning: savedMainPlanning._id,
+      mainPlaning: savedMainPlanning._id,
     }).populate({
       path: "class",
       populate: {
-        path: "sousPeriodes.sousPeriodeId",
+        path: "sousPeriodes",
         populate: {
           path: "teachings",
           populate: [
-            {
-              path: "subjectType",
-              populate: { path: "salles" },
-            },
-            {
-              path: "instructor",
-              populate: { path: "planning" },
-            },
+            { path: "subjectType", populate: { path: "subject" } },
+            { path: "instructor", populate: { path: "planning" } },
           ],
         },
       },
     });
 
-    // Prepare a list of available rooms (salles)
-    const salleList = [];
-    console.log("Timetable List:", timetableList);
+    // Step 9: Collect available rooms
+    const salleList = await getAvailableRooms(timetableList);
 
-    for (const timetableOne of timetableList) {
-      for (const sousPeriode of timetableOne.class.sousPeriodes) {
-        if (!sousperiode.includes(String(sousPeriode.sousPeriodeId))) continue;
-
-        for (const teaching of sousPeriode.teachings) {
-          console.log("Teaching:", teaching);
-
-          const subjectType = await SubjectType.findById(teaching.subjectType);
-          if (subjectType && subjectType.salles) {
-            salleList.push(...subjectType.salles);
-          }
-        }
-      }
-    }
-
-    // If the type is not 'auto', return the inserted timetables
+    // Step 10: Handle type and session generation
     if (type !== "auto") {
       return res.status(201).json({ insertedTimeTables });
     }
 
-    // Proceed with automatic timetable generation
-    console.log("Available Rooms:", salleList);
-
-    let timetableGenerator = new TimetableGenerator(
-      timetableList,
-      salleList,
-      timetableConfig,
-      savedMainPlanning
-    );
-
-    // Generate the sessions
-    let result = timetableGenerator.generateSessions();
+    const timetableGenerator = new TimetableGenerator(timetableList, salleList, timetableConfig, savedMainPlanning);
+    const result = timetableGenerator.generateSessions();
 
     if (result.success) {
       result.message = "Timetables created successfully";
@@ -214,39 +177,60 @@ exports.affectSessionsAutomatically = async function (req, res) {
       result.message = "Timetables created with errors";
     }
 
-    // Insert generated sessions into the database with mainPlanning reference
-    const sessionList = await Session.insertMany(
-      result.data.map((session) => ({
-        ...session,
-        mainPlanning: savedMainPlanning._id,
-      }))
-    );
-
-    // Create attendance records for each session
-    for (const session of sessionList) {
-      const sessionFind = await Session.findById(session._id).populate("room");
-
-      if (sessionFind && sessionFind.room) {
-        const attendance = new AttendanceInstructor({
-          session: sessionFind._id,
-          bloc: sessionFind.room.bloc,
-          salle: sessionFind.room._id,
-          status: [],
-          mainPlanning: savedMainPlanning._id,
-        });
-        await attendance.save();
-      }
-    }
+    // Step 11: Insert generated sessions and create attendance records
+    await processGeneratedSessions(result.data, savedMainPlanning);
 
     // Remove session data from the result object before sending the response
     delete result.data;
 
     return res.status(result.success ? 200 : 400).json(result);
+
   } catch (error) {
     console.error(error);
     return res.status(500).json({ message: error.message });
   }
 };
+
+// Helper function to collect available rooms
+async function getAvailableRooms(timetableList) {
+  const salleList = [];
+  for (const timetableOne of timetableList) {
+    for (const sousPeriode of timetableOne.class.sousPeriodes) {
+      for (const teaching of sousPeriode.teachings) {
+        const subjectType = await SubjectType.findById(teaching.subjectType);
+        if (subjectType && subjectType.salles) {
+          salleList.push(...subjectType.salles);
+        }
+      }
+    }
+  }
+  return salleList;
+}
+
+// Helper function to process generated sessions
+async function processGeneratedSessions(sessions, savedMainPlanning) {
+  const sessionList = await Session.insertMany(
+    sessions.map(session => ({
+      ...session,
+      mainPlaning: savedMainPlanning._id,
+    }))
+  );
+
+  for (const session of sessionList) {
+    const sessionFind = await Session.findById(session._id).populate("room");
+
+    if (sessionFind && sessionFind.room) {
+      const attendance = new AttendanceInstructor({
+        session: sessionFind._id,
+        bloc: sessionFind.room.bloc,
+        salle: sessionFind.room._id,
+        status: [],
+        mainPlaning: savedMainPlanning._id,
+      });
+      await attendance.save();
+    }
+  }
+}
 
 
 exports.getMainPlanningByConfigId = async (req, res) => {
