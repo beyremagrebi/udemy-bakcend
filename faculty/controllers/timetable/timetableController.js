@@ -83,21 +83,21 @@ exports.deleteAll = function (req, res) {
 
 exports.affectSessionsAutomatically = async function (req, res) {
   try {
-    const { sousperiode, timetableConfigId, dateDebut, dateFin, ScholarityConfigId, type } = req.body;
-
+    const { Mainsousperiode, timetableConfigId, dateDebut, dateFin, ScholarityConfigId, type } = req.body;
+console.log("Mainsousperiode",Mainsousperiode)
     // Step 1: Retrieve timetable configuration
     const timetableConfig = await TimetableConfig.findById(timetableConfigId);
     if (!timetableConfig) return res.status(400).json({ message: "Timetable config not found" });
 
     // Step 2: Validate sousperiode as an array
-    if (!Array.isArray(sousperiode)) {
+    if (!Array.isArray(Mainsousperiode)) {
       return res.status(400).json({ message: "sousperiode must be an array" });
     }
 
     // Step 3: Retrieve classes based on ScholarityConfigId and sousPeriodes
     const classList = await Classe.find({
       scholarityConfigId: ScholarityConfigId,
-      "sousPeriodes.sousPeriodeId": { $in: sousperiode },
+      "sousPeriodes.sousPeriodeId": { $in: Mainsousperiode },
       Time: timetableConfig.isNightClasses ? "Soir" : "Jour",
     });
 
@@ -114,7 +114,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
     // Step 5: Generate timetables for each class and sousPeriode
     const timetableArray = classList.reduce((acc, classModel) => {
       const filteredSousPeriodes = classModel.sousPeriodes.filter(sousPeriode =>
-        sousperiode.includes(String(sousPeriode.sousPeriodeId))
+        Mainsousperiode.includes(String(sousPeriode.sousPeriodeId))
       );
 
       filteredSousPeriodes.forEach(sousPeriode => {
@@ -145,12 +145,14 @@ exports.affectSessionsAutomatically = async function (req, res) {
     // Step 8: Retrieve populated timetables
     const timetableList = await Timetable.find({
       ScholarityConfigId,
+      sousPeriodeId: { $in: Mainsousperiode },
       mainPlaning: savedMainPlanning._id,
     }).populate({
       path: "class",
       populate: {
         path: "sousPeriodes",
         populate: {
+          match: { sousPeriodeId: { $in: Mainsousperiode } },  
           path: "teachings",
           populate: [
             { path: "subjectType", populate: { path: "subject" } },
@@ -159,7 +161,7 @@ exports.affectSessionsAutomatically = async function (req, res) {
         },
       },
     });
-
+    console.log("timetableList",timetableList)
     // Step 9: Collect available rooms
     const salleList = await getAvailableRooms(timetableList);
 
@@ -204,6 +206,7 @@ async function getAvailableRooms(timetableList) {
       }
     }
   }
+  console.log("salleList",salleList)
   return salleList;
 }
 
@@ -235,19 +238,21 @@ async function processGeneratedSessions(sessions, savedMainPlanning) {
 
 exports.getMainPlanningByConfigId = async (req, res) => {
   const { configId } = req.params
-
   try {
     const mainPlanning = await MainPlannig.find({
       ScholarityConfigId: configId,
-    }).populate("TimeTables")
-
+    }).populate({
+      path: "TimeTables",
+      populate: {
+          path: "config",
+      }
+  });
     return res.status(200).json(mainPlanning)
   } catch (error) {
     console.log(error)
     return res.status(500).json({ message: error.message })
   }
 }
-
 exports.getEmploiByMainPlannigID = async (req, res) => {
   const { PlannigId } = req.params
 
