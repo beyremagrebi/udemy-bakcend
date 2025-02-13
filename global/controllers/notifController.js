@@ -234,7 +234,7 @@ exports.deleteNotification = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" })
   }
 }
-exports.sendNotif = async (title,body,channelId,fcmToken,imageUrl) => {
+exports.sendNotif = async (title,body,channelId,fcmToken,imageUrl,data) => {
   try {
 
 
@@ -255,6 +255,9 @@ exports.sendNotif = async (title,body,channelId,fcmToken,imageUrl) => {
          channelId:channelId,
          imageUrl:image,
          
+        },
+        data: {
+          chatId: data,
         },
         
       },

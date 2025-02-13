@@ -128,7 +128,8 @@ exports.sendMessage = async (req, res) => {
             message.text,            
             process.env.CHAT_CHANNEL_ID,
             token,
-            `${req.user.imageUrl}`                
+            `${req.user.imageUrl}`,
+            chatId                
           );
         } else {
           console.warn(`No FCM token found for user with ID: ${user._id}`);
