@@ -1,4 +1,5 @@
 const rm = new (require("../../utils/RouteManager"))()
+const { upload } = require("../../middlewares/multer.js");
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
 const { GetPlan, GetPlanByParcours,GetPlanEtudeByUser } = require("../controllers/getPlan")
@@ -14,8 +15,12 @@ const {
   getClassesByParcour,
   getAllParcoursPagination,
   GetAllParcoursByFiltragePagination,
-  GetPlanByUser
+  GetPlanByUser,
+  addFileToPlanEtude,
+  downloadPlanEtudeFile,
+  downloadPlanEtudeFileForStudent
 } = require("../controllers/parcoursController")
+
 
 rm.post("/create-parcours", CreateParcours)
 rm.get("/all-parcours/:scholarityConfigId", getAllParcours)
@@ -32,5 +37,8 @@ rm.get("/get-classes-by-parcours/:parcoursId", getClassesByParcour)
 rm.get("/all-parcours-pagination/:scholarityConfigId", paginationMiddleware, getAllParcoursPagination)
 rm.get("/get-parcours-by-filtrage-pagination/:scholarityConfigId",paginationMiddleware, GetAllParcoursByFiltragePagination)
 rm.get("/get-plan-by-user/:userId/:scholarityConfigId", GetPlanByUser)
+rm.put("/ADD-PlanEtude-Parcour",upload.single("file"),addFileToPlanEtude)
+rm.get("/Dowload-PlanEtude/:ParcourId",downloadPlanEtudeFile)
+rm.get("/Dowload-PlanEtude-ForStudent/:StudentId",downloadPlanEtudeFileForStudent)
 
 module.exports = rm

@@ -1,4 +1,5 @@
 const rm = new (require("../../utils/RouteManager"))()
+const { upload } = require("../../middlewares/multer.js");
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
 
 const {
@@ -16,7 +17,11 @@ const {
   getClassesByRolePagination,
 
   getStudentsByClasseId,
-  getClassByStudents
+  getClassByStudents,
+  assignStudentToClasses,
+  addResultatToClass,
+  DowloadResultatClasse,
+  DowloadResultatClasseForStudent
   
 } = require("../controllers/classeController")
 
@@ -36,5 +41,9 @@ rm.get("/get-classes-by-Instructor/:scholarityConfigId", getClassesByRole)
 
 rm.get("/get-classes-by-role/:scholarityConfigId",paginationMiddleware, getClassesByRolePagination)
 rm.get("/all-classes-pagination/:scholarityConfigId", paginationMiddleware, getAllClassesPagination); 
+rm.put("/assign-Student-to-Classes/:studentId",assignStudentToClasses)
 
+rm.put("/Add-Resultat-To-Classe/:classeId", upload.single("file"),addResultatToClass)
+rm.get("/Dowload-Resultat-Classe/:classeId",DowloadResultatClasse)
+rm.get("/Dowload-Resultat-Classe-ForStudent/:StudentId",DowloadResultatClasseForStudent)
 module.exports = rm

@@ -60,7 +60,11 @@ const checkUserForTheFacilities = async (req, res) => {
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res) => {
   const { email, password, sessionId, facilityId } = req.body;
-  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }, { barcode: false }).populate("rule responsableFor")
+  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }, { barcode: false }).populate({
+    path: 'responsableFor',
+    select: '_id firstName lastName parcour classe'
+  })
+  .populate('rule');
   const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
 
 
@@ -430,7 +434,11 @@ const refreshAccessToken = (req, res) => {
           password: false,
           barcode: false,
           __v: false,
-        }).populate("rule responsableFor");
+        }).populate({
+          path: 'responsableFor',
+          select: 'id firstName lastName parcour classe'
+        })
+        .populate('rule');
         if (!existingUser) {
           // id does not exist in the database
           return res.status(401).json({
@@ -457,15 +465,16 @@ const refreshAccessToken = (req, res) => {
         }
         if (existingUser.role === "student" || existingUser.role === "responsable") {
           const response = await checkOverduePayments();
+          console.log(response);
           if (!response.success && response.overduePurchases.length > 0) {
+            console.log("fail", response.overduePurchases)
             const overdueUser = response.overduePurchases.find(tranche => tranche.email === existingUser.email);
-
             if (overdueUser) {
               existingUser.etat = "desactive";
               await existingUser.save();
 
+              existingUser._doc.purchases = response.overduePurchases;
               if (existingUser.role === "responsable") {
-                existingUser._doc.purchases = response.overduePurchases;
                 const students = await Promise.all(existingUser.responsableFor.map(std => User.findById(std?._id)));
                 for (const student of students) {
                   student.etat = "desactive";
@@ -479,7 +488,7 @@ const refreshAccessToken = (req, res) => {
 
           } else if (response.success && response.successPurchases.length > 0) {
             const overdueUser = response.successPurchases.find(tranche => tranche.email === existingUser.email);
-
+            console.log("succcess", overdueUser)
             if (overdueUser) {
               existingUser._doc.purchases = response.successPurchases;
             }
