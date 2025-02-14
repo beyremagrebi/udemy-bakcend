@@ -151,8 +151,8 @@ console.log("Mainsousperiode",Mainsousperiode)
       path: "class",
       populate: {
         path: "sousPeriodes",
+        match: { sousPeriodeId: { $in: Mainsousperiode } }, // Ensure only matching sousPeriodes are included
         populate: {
-          match: { sousPeriodeId: { $in: Mainsousperiode } },  
           path: "teachings",
           populate: [
             { path: "subjectType", populate: { path: "subject" } },
@@ -161,16 +161,44 @@ console.log("Mainsousperiode",Mainsousperiode)
         },
       },
     });
-    console.log("timetableList",timetableList)
+    const filteredTimetableList = timetableList.map((timetable) => {
+      // Convertir le document Mongoose en objet JavaScript propre
+      const timetableObject = timetable.toObject({ getters: true, virtuals: false });
+      const filteredClass = { ...timetableObject.class };
+      console.log("Filtrage des sousPériodes pour la classe :", filteredClass.name);
+      // Vérification de la structure de sousPeriodes
+      console.log("sousPeriodes avant filtrage :", filteredClass.sousPeriodes);
+      // Ajouter les teachings à chaque sousPeriode
+      filteredClass.sousPeriodes = filteredClass.sousPeriodes?.map((sousPeriode) => {
+        return {
+          ...sousPeriode,
+          teachings: sousPeriode.teachings || [], // Assurer que teachings existe
+        };
+      });
+      // Filtrer les sousPeriodes en fonction de MainSousPeriodes
+      filteredClass.sousPeriodes = filteredClass.sousPeriodes?.filter((sousPeriode) => {
+        console.log("ID de sousPeriode:", sousPeriode.sousPeriodeId, "Type de ID de sousPeriode:", typeof sousPeriode.sousPeriodeId);
+        console.log("ID dans Mainsousperiode:", Mainsousperiode, "Type de Mainsousperiode:", typeof Mainsousperiode);
+        // On compare les IDs en utilisant toString() pour être sûr que c'est une chaîne
+        return Mainsousperiode.includes(sousPeriode.sousPeriodeId.toString());
+      });
+      // Log des sousPériodes après filtrage
+      console.log("sousPeriodes après filtrage :", filteredClass.sousPeriodes);
+      // Si aucune sousPériode n'est trouvée, on log cette information
+      if (filteredClass.sousPeriodes.length === 0) {
+        console.log("Aucune sousPeriode correspondante trouvée pour cette classe.");
+      }
+      return { ...timetableObject, class: filteredClass };
+    });
     // Step 9: Collect available rooms
-    const salleList = await getAvailableRooms(timetableList);
+    const salleList = await getAvailableRooms(filteredTimetableList);
 
     // Step 10: Handle type and session generation
     if (type !== "auto") {
       return res.status(201).json({ insertedTimeTables });
     }
 
-    const timetableGenerator = new TimetableGenerator(timetableList, salleList, timetableConfig, savedMainPlanning);
+    const timetableGenerator = new TimetableGenerator(filteredTimetableList, salleList, timetableConfig, savedMainPlanning);
     const result = timetableGenerator.generateSessions();
 
     if (result.success) {
