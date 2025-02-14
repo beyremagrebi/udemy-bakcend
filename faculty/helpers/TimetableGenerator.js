@@ -42,29 +42,38 @@ class TimetableGenerator {
   generateSessions() {
     for (let timetable of this.timetables) {
       this.remainingSessions[timetable._id] = []
+    
+      // Check if sousPeriodes and teachings are defined before iterating
+        for (let sousPeriode of timetable.class.sousPeriodes) {
+         
+            for (let teaching of sousPeriode.teachings) {
+             
+                        console.log("teaching------------------",teaching)
+                        console.log("subjecttype-------------",teaching.subjectType)
+                        console.log("subject------------------",teaching.subjectType.subject)
 
-      for (let teaching of timetable?.class?.teachings ?? []) {
-
-        // Get the total number of sessions for the subject
-        let totalSessions = teaching.subjectType?.numberOfSessions
-
-        this.totalSessionsToAssign += totalSessions
-
-        this.remainingSessions[timetable._id].push({
-          remainingNumberOfSessions: totalSessions,
-          isPerFortnight: totalSessions % 1 !== 0,
-          instructor: teaching?.instructor,
-          subjectType: teaching.subjectType,
-          subject: teaching.subjectType?.subject,
-          workingDays: teaching?.instructor?.planning != null ?
-            teaching?.instructor?.planning.workingDays :
-            null,
-          didAssignSubjectPerDay: false,
-          hasSuccessiveSessions: teaching?.subjectType?.hasSuccessiveSessions,
-        })
-      }
-    }
-
+              // Get the total number of sessions for the subject
+              let totalSessions = teaching.subjectType?.numberOfSessions
+    
+              this.totalSessionsToAssign += totalSessions
+    
+              this.remainingSessions[timetable._id].push({
+                remainingNumberOfSessions: totalSessions,
+                isPerFortnight: totalSessions % 1 !== 0,
+                instructor: teaching?.instructor,
+                subjectType: teaching.subjectType,
+                subject: teaching.subjectType?.subject,
+                workingDays: teaching?.instructor?.planning != null ?
+                  teaching?.instructor?.planning.workingDays :
+                  null,
+                didAssignSubjectPerDay: false,
+                hasSuccessiveSessions: teaching?.subjectType?.hasSuccessiveSessions,
+              })
+            }
+          
+        }
+      } 
+    
     // Sort the remaining sessions
     for (let remainingSession in this.remainingSessions) {
       // Shuffle the remaining sessions
@@ -160,9 +169,9 @@ class TimetableGenerator {
           let session = {
             day: day,
             class: timetable.class,
-            room: selectedRoom,
-            subject: sessionToAssign?.subject,
-            subjectType: sessionToAssign.subjectType,
+            room: selectedRoom._id,
+            subject: sessionToAssign?.subject._id,
+            subjectType: sessionToAssign.subjectType._id,
             instructor: sessionToAssign?.instructor,
             startTime: dayTimeSlot.start,
             endTime: dayTimeSlot.end,
@@ -253,7 +262,7 @@ class TimetableGenerator {
                 week: "B",
                 color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
               }
-
+                         console.log("perFortnightSessionToAssign",perFortnightSessionToAssign)
               this.generatedSessions.push(perFortnightSessionToAssign)
 
               // Update remaining sessions
