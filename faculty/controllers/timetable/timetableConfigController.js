@@ -31,23 +31,36 @@ class TimetableConfigController extends BaseController {
   }
 
   create = async (req, res) => {
-    let body = req.body
+    let body = req.body;
 
-    if (!req.body?.ScholarityConfigId) {
-      return res.status(400).json(new ErrorResponse("Facility is required"))
+    if (!body?.ScholarityConfigId) {
+        return res.status(400).json(new ErrorResponse("Facility is required"));
+    }
+
+    // Validate morning and afternoon time constraints
+    if (body.morning?.endTime && body.afternoon?.startTime) {
+        if (body.afternoon.startTime !== body.morning.endTime) {
+            return res.status(400).json(new ErrorResponse("L'heure de début de l'après-midi doit être égale à l'heure de fin du matin."));
+        }
+    }
+
+    if (body.afternoon?.startTime && body.afternoon?.endTime) {
+        if (body.afternoon.endTime <= body.afternoon.startTime) {
+            return res.status(400).json(new ErrorResponse("L'heure de fin de l'après-midi doit être après l'heure de début."));
+        }
     }
 
     if (this.options.preSave) {
-      const error = await this.options.preSave(body)
-      if (error) return res.status(400).json(new ErrorResponse(error))
+        const error = await this.options.preSave(body);
+        if (error) return res.status(400).json(new ErrorResponse(error));
     }
 
-    const model = await new this.Model(req.body).save()
+    const model = await new this.Model(body).save();
 
-    if (this.options.postSave) await this.options.postSave(model)
+    if (this.options.postSave) await this.options.postSave(model);
 
-    return res.json(new SuccessResponse(model))
-  }
+    return res.json(new SuccessResponse(model));
+};
 
   timeRange = async (req, res) => {
     const { today } = req.query;
@@ -58,10 +71,7 @@ const formattedToday = daysOfWeek[moment(today, "DD/MM/YYYY").day()];
       console.log("formattedToday",formattedToday) 
 
       const timetableConfig = await TimetableConfig.findOne({ MainPlanning: id })
-      const workingDay = timetableConfig.workingDays.find(day => day.day === formattedToday);
-
-      console.log("timetableConfig",timetableConfig)
-      console.log("timetableConfig.workingDays[today]",workingDay)
+      const workingDay = timetableConfig?.workingDays.find(day => day?.day === formattedToday);
       const timeslots = TimetableHelper.calculateDayTimeSlots(workingDay, timetableConfig);
       console.log("timeslots",timeslots)
       return res.json(timeslots)

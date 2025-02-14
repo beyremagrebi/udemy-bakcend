@@ -16,6 +16,7 @@ const schema = new Schema({
   room: { type: Types.ObjectId, ref: "SalleFaculty" },
   mainPlaning: { type: Types.ObjectId, ref: "MainPlannig" },
   class:{ type: Types.ObjectId, ref: "ClasseFaculty" },
+  duree : {type:String}
 })
 
 schema.post("insertMany", async function(docs, next) {

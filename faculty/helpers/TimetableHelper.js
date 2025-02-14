@@ -38,8 +38,8 @@ exports.checkSessionAvailability = async (res, session) => {
 
 exports.calculateDayTimeSlots = (workingDay, timetableConfig) => {
   const timePlanning = {
-    morning: timetableConfig.morning,
-    afternoon: timetableConfig.afternoon,
+    morning: timetableConfig?.morning,
+    afternoon: timetableConfig?.afternoon,
   }
   const sessionDurationInMin = timetableConfig.sessionDurationInMin
   const pauseList = timetableConfig.pauseList
@@ -47,8 +47,8 @@ exports.calculateDayTimeSlots = (workingDay, timetableConfig) => {
   let times = []
 
 
-  const workingStartTime = workingDay.morning ? timePlanning.morning?.startTime : timePlanning.afternoon?.startTime
-  const workingEndTime = workingDay.afternoon ? timePlanning.afternoon?.endTime : timePlanning.morning?.endTime
+  const workingStartTime = workingDay?.morning ? timePlanning.morning?.startTime : timePlanning.afternoon?.startTime
+  const workingEndTime = workingDay?.afternoon ? timePlanning.afternoon?.endTime : timePlanning.morning?.endTime
 
   // Ensure valid times are parsed
   let startTime = parseTime(workingStartTime)
