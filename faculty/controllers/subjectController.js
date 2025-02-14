@@ -617,65 +617,78 @@ module.exports = {
       res.status(500).json({ message: 'Internal Server Error' });
     }
   },
-
   async getSubjectsByClassByRole(req, res) {
     const { classId, userId } = req.params;
+    const { sousPeriodeId } = req.query; // Récupérer sousPeriodeId depuis les paramètres de requête
 
     try {
-      // Fetch the user to get their role
-      const user = await User.findById(userId);
+        // Récupérer l'utilisateur pour vérifier son rôle
+        const user = await User.findById(userId);
 
-      if (!user) {
-        return res.status(404).json({ message: 'User not found' });
-      }
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
 
-      // Fetch the classe and populate teachings with related subjects and instructors
-      const classe = await Classe.findById(classId)
-        .populate({
-          path: 'teachings',
-          populate: {
-            path: 'instructor',
-          }
-        })
-        .populate({
-          path: 'teachings',
-          populate: {
-            path: 'subjectType',
-            populate: {
-              path: 'subject',
-              populate: {
-                path: 'types'
-              }
-            }
-          }
-        })
-        .exec();
+        // Récupérer la classe et peupler les enseignements avec les sujets et les instructeurs
+        const classe = await Classe.findById(classId)
+            .populate({
+                path: 'sousPeriodes.sousPeriodeId',
+            })
+            .populate({
+                path: 'sousPeriodes.teachings',
+                populate: [
+                    { path: 'instructor' },
+                    {
+                        path: 'subjectType',
+                        populate: {
+                          path: 'subject',
+                          populate: {
+                            path: 'types'
+                          }
+                        }
+                    },
+                ],
+            })
+            .exec();
 
-      if (!classe) {
-        return res.status(404).json({ message: 'Class not found' });
-      }
+        if (!classe) {
+            return res.status(404).json({ message: 'Class not found' });
+        }
 
-      let subjects;
+        // Trouver la sous-période spécifique
+        const sousPeriode = classe.sousPeriodes.find(
+            (sp) => sp.sousPeriodeId._id.toString() === sousPeriodeId
+        );
 
-      if (user.role === 'instructor') {
-        // Filter and extract subjects for the specific instructor
-        subjects = classe.teachings
-          .filter(teaching => teaching.instructor && teaching.instructor._id.equals(userId))
-          .map(teaching => teaching.subjectType.subject);
-      } else {
-        // Extract all subjects for non-instructor roles
-        subjects = classe.teachings.map(teaching => teaching.subjectType.subject);
-      }
+        if (!sousPeriode) {
+            return res.status(404).json({ message: 'Sous-période not found' });
+        }
 
-      // Remove duplicates
-      const uniqueSubjects = Array.from(new Map(subjects.map(subject => [subject._id.toString(), subject])).values());
+        let subjects = [];
 
-      return res.status(200).json(uniqueSubjects);
+        // Filtrer les enseignements en fonction du rôle de l'utilisateur
+        if (user.role === 'instructor') {
+            // Pour les instructeurs, retourner uniquement les sujets qu'ils enseignent
+            subjects = sousPeriode.teachings
+                .filter((teaching) => teaching.instructor && teaching.instructor._id.equals(userId))
+                .map((teaching) => teaching.subjectType.subject);
+        } else {
+            // Pour les autres rôles, retourner tous les sujets de la sous-période
+            subjects = sousPeriode.teachings.map((teaching) => teaching.subjectType.subject);
+        }
+
+        // Supprimer les doublons
+        const uniqueSubjects = Array.from(
+            new Map(subjects.map((subject) => [subject._id.toString(), subject])).values()
+        );
+
+        return res.status(200).json(uniqueSubjects);
     } catch (error) {
-      console.error('Error fetching subjects by class and role:', error.message);
-      return res.status(500).json({ message: 'Internal server error' });
+        console.error('Error fetching subjects by class and role:', error.message);
+        return res.status(500).json({ message: 'Internal server error' });
     }
-  },
+}
+,
 
 
 

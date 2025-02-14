@@ -59,7 +59,7 @@ exports.createMeetWithUsers = async (req, res) => {
     }));
 
     await Notification.insertMany(notificationsToCreate);
-    res.status(201).json({ message: "Meet created with users successfully", meet: meet });
+    res.status(201).json({ message: "Meet created with users successfully", meet: meet, notifications: notificationsToCreate });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Internal Server Error" });
@@ -129,7 +129,6 @@ exports.getUsersByUserRole = async (req, res) => {
     } else if (user.role === "instructor") {
       query.role = "student";
     }
-    console.log(query)
 
     const users = await User.find(query);
     res.status(200).json(users);
