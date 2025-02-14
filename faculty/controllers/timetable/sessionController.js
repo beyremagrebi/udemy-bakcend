@@ -241,6 +241,7 @@ exports.createOrUpdate = async function (req, res) {
   try {
     let session;
     let savedSession;
+   console.log(req.body)
     const planing = await Timetable.findById(timetable);
     if(!planing) return res.status(404).json({message:"Planing not found"});
 
