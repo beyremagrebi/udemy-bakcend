@@ -605,7 +605,7 @@ module.exports = {
       const seenSubjects = new Set();
   
       for (const record of eliminatedSubjects) {
-        const subjectId = record.subjectId._id.toString();
+        const subjectId = record?.subjectId?._id?.toString();
         if (!seenSubjects.has(subjectId)) {
           seenSubjects.add(subjectId);
           uniqueSubjects.push(record);
