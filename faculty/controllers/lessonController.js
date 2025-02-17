@@ -12,6 +12,18 @@ exports.getAllLessons = async (req, res) => {
   return res.status(200).json(await Lesson.find().populate('SubjectTypeId'))
 }
 
+exports.getBySubjectAndClass = async (req, res) => {
+  const { subjectId, classId } = req.query
+  try {
+    const lessons = await Lesson.find({ classeId: classId }).populate("SubjectTypeId");
+    const filtredLessons = lessons.filter(lesson => lesson.SubjectTypeId.subject == subjectId);
+    return res.status(200).json(filtredLessons);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
 exports.getAllLessonsBySharedSubjectId = async (req, res) => {
   const { sharedSubjectId } = req.query;
   return res.status(200).json(await Lesson.find({ sharedSubjectId }).populate("sharedSubjectId instructorId classeId"));
@@ -87,7 +99,8 @@ exports.getLessonsBySubjectTypePagination = async (req, res) => {
     // Retrieve lessons that have a SubjectTypeId in the list of subjectTypeIds
     const lessons = await Lesson.find({ SubjectTypeId: { $in: subjectTypeIds }, classeId: id })
       .skip((page - 1) * limit)
-      .limit(limit);
+      .limit(limit)
+      .populate("quizzes");
     const totalLessons = await Lesson.countDocuments({ SubjectTypeId: { $in: subjectTypeIds } });
 
     res.status(200).json({
@@ -126,13 +139,13 @@ exports.createLesson = async (req, res) => {
       if (!mongoose.Types.ObjectId.isValid(subjectId)) {
         return res.status(400).json({ error: "Invalid subjectId" });
       }
-      
+
       const subject = await Subject.findById(subjectId);
       if (!subject) {
         return res.status(400).json({ error: "Subject not found" });
       }
 
-      
+
 
       // Validate and retrieve the SubjectType documents
       const subjectTypeDocs = await SubjectType.find({
@@ -154,16 +167,16 @@ exports.createLesson = async (req, res) => {
         });
       }
       // Check if the lesson title already exists for this subject and class
-    const existingLessonTitles = new Set(
-      (await Lesson.find({
-        SubjectTypeId:matchingType._id,
-      })).map((lsn) => lsn.title.toLowerCase())
-    );
-    if (existingLessonTitles.has(lesson.title.toLowerCase())) {
-      return res.status(400).json({
-        message: `The lesson title '${lesson.title}' has already been used. Please choose another one!`,
-      });
-    }
+      const existingLessonTitles = new Set(
+        (await Lesson.find({
+          SubjectTypeId: matchingType._id,
+        })).map((lsn) => lsn.title.toLowerCase())
+      );
+      if (existingLessonTitles.has(lesson.title.toLowerCase())) {
+        return res.status(400).json({
+          message: `The lesson title '${lesson.title}' has already been used. Please choose another one!`,
+        });
+      }
     }
 
     if (subjectId) {
@@ -176,7 +189,7 @@ exports.createLesson = async (req, res) => {
         return res.status(400).json({ error: "Class not found" });
       }
     }
-    if(sharedSubjectId) {
+    if (sharedSubjectId) {
       const existingLessonTitles = new Set(
         (await Lesson.find({
           sharedSubjectId,
@@ -189,7 +202,7 @@ exports.createLesson = async (req, res) => {
       }
     }
 
-    
+
 
     // Create a new lesson
     const newLesson = new Lesson({
@@ -315,7 +328,7 @@ exports.deleteLesson = async (req, res) => {
   try {
     // Ensuring the user is an admin
     // if (user.role !== "admin" && user.role !== "company-admin" && user.role !== "utilisateur") return res.status(444).json({ message: "You are not allowed to make this action" }) // Ensuring the user is an admin
-    
+
     //find lesson by id
     const lessonToDelete = await Lesson.findById(id)
     if (!lessonToDelete) {

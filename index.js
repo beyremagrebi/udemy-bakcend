@@ -172,7 +172,8 @@ app.use("/faculty", routers.faculty.emploiExam);
 app.use("/faculty", routers.faculty.assignment);
 app.use("/faculty", routers.faculty.assignmentResponse);
 app.use("/faculty", routers.faculty.assignmentResult);
-
+app.use("/faculty", routers.faculty.quiz);
+app.use("/faculty", routers.faculty.result);
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 app.use("/training-company", routers.trainingCenter.projet)
