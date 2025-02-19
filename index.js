@@ -174,6 +174,7 @@ app.use("/faculty", routers.faculty.assignmentResponse);
 app.use("/faculty", routers.faculty.assignmentResult);
 app.use("/faculty", routers.faculty.quiz);
 app.use("/faculty", routers.faculty.result);
+app.use("/faculty", routers.faculty.payementSharedSubject);
 
 ///---------------- TRAINING-CENTER ROUTES ----------------///
 app.use("/training-company", routers.trainingCenter.projet)
