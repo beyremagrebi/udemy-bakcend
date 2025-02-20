@@ -49,9 +49,15 @@ const CenterFormationConfig = ScholarityConfig.discriminator('center', new Schem
   projet: [{ type: mongoose.Types.ObjectId, ref: "GestionProjetCenterFormation" }],
   sharedSubjects: [{ type: mongoose.Types.ObjectId, ref: "SharedSubject" }],
 }));
+const LyceeConfig = ScholarityConfig.discriminator('lycee', new Schema({
+
+}));
+
+
 
 module.exports = {
   ScholarityConfig,
   UniversityScholarityConfig,
-  CenterFormationConfig
+  CenterFormationConfig,
+  LyceeConfig
 };
