@@ -139,6 +139,16 @@ module.exports = async (req, res) => {
               newFacility.scholarityConfigId = scholarityConfig._id;
               await newFacility.save();
             }
+
+            if (facilityResult.type === "lycee") {
+              const scholarityConfig = new ScholarityConfigModels.LyceeConfig({
+                facilityId: facilityResult._id,
+                enterpriseId: enterprise._id,
+              });
+              await scholarityConfig.save();
+              newFacility.scholarityConfigId = scholarityConfig._id;
+              await newFacility.save();
+            }
             enterprise.facilities.push(newFacility._id);
             companyAdmin.ownedFacilities.push(newFacility._id);
           }
@@ -181,6 +191,15 @@ module.exports = async (req, res) => {
       }
       if (facilityResult.type === "centreDeFormation") {
         const scholarityConfig = new ScholarityConfigModels.CenterFormationConfig({
+          facilityId: facilityResult._id,
+          enterpriseId: enterprise._id,
+        });
+        await scholarityConfig.save();
+        facilityToAdd.scholarityConfigId = scholarityConfig._id;
+        await facilityToAdd.save();
+      }
+      if (facilityResult.type === "lycee") {
+        const scholarityConfig = new ScholarityConfigModels.LyceeConfig({
           facilityId: facilityResult._id,
           enterpriseId: enterprise._id,
         });
