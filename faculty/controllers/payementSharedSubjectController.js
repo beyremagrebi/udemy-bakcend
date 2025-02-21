@@ -2,7 +2,7 @@ const PayementSharedSubject = require("../models/PayementSharedSubject")
 const SharedSubject = require("../models/SharedSubject")
 
 exports.createPayement = async (req, res) => {
-  const { sharedSubjectId } = req.params
+  const { sharedSubjectId } = req.params;
   try {
     const user = req.user
     const sharedSubject = await SharedSubject.findById(sharedSubjectId)

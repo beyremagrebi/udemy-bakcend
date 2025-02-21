@@ -13,11 +13,10 @@ exports.getAllLessons = async (req, res) => {
 }
 
 exports.getBySubjectAndClass = async (req, res) => {
-  const { subjectId, classId } = req.query
+  const { subjectId } = req.query
   try {
-    const lessons = await Lesson.find({ classeId: classId }).populate("SubjectTypeId");
-    const filtredLessons = lessons.filter(lesson => lesson.SubjectTypeId.subject == subjectId);
-    return res.status(200).json(filtredLessons);
+    const lessons = await Lesson.find({ sharedSubjectId: subjectId }).populate("SubjectTypeId");
+    return res.status(200).json(lessons);
   } catch (error) {
     console.log(error);
     return res.status(500).json({ message: "Internal Server Error" });
@@ -26,7 +25,7 @@ exports.getBySubjectAndClass = async (req, res) => {
 
 exports.getAllLessonsBySharedSubjectId = async (req, res) => {
   const { sharedSubjectId } = req.query;
-  return res.status(200).json(await Lesson.find({ sharedSubjectId }).populate("sharedSubjectId instructorId classeId"));
+  return res.status(200).json(await Lesson.find({ sharedSubjectId }).populate("sharedSubjectId instructorId classeId quizzes"));
 }
 exports.getAllLessonsPagination = async (req, res) => {
   const { page, limit } = req.pagination

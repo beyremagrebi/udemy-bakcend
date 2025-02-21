@@ -10,8 +10,8 @@ const optionSchema = new Schema({
 // Define the Question schema
 const questionSchema = new Schema({
     question: { type: String, required: true },       // The question text
-    options: [optionSchema], 
-    isboolean : {type:Boolean}     ,                   // Array of answer options
+    options: [optionSchema],
+    isboolean: { type: Boolean },                   // Array of answer options
     explanation: { type: String }                     // Explanation for the question
 }, { _id: false });
 
@@ -26,6 +26,7 @@ const quizSchema = new Schema({
     totalAttempts: { type: Number, default: 0 },     // Total number of times the quiz has been attempted
     totalTimeTaken: { type: Number, default: 0 },    // Total time taken to complete the quiz in minutes
     successRate: { type: Number, default: 0 },       // Success rate of the quiz (percentage)
+    sharedSubject: { type: mongoose.Types.ObjectId, ref: "SharedSubjectFaculty" },
 }, { timestamps: true });
 
 const Quiz = mongoose.model("QuizFaculty", quizSchema, "QuizFaculties", { strict: false });

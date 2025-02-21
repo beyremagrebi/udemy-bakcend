@@ -19,7 +19,7 @@ const sanitizeOptions = {
 
 module.exports = {
     async createQuiz(req, res) {
-        const { title, subject, questionsData, totalAttempts, totalTimeTaken, successRate, lesson } = req.body;
+        const { title, subject, questionsData, totalAttempts, totalTimeTaken, successRate, lesson, sharedSubject } = req.body;
         const { scholarityConfigId } = req.query;
 
         try {
@@ -56,7 +56,8 @@ module.exports = {
             const quiz = new Quiz({
                 title,
                 instructor: user._id,
-                subject,
+                subject: subject || null,
+                sharedSubject: sharedSubject || null,
                 lesson: lesson || null, // Set lesson to null if not provided
                 scholarityConfigId,
                 questions,
@@ -123,6 +124,16 @@ module.exports = {
             return res.status(200).json(quizzes);
         } catch (error) {
             console.error(error);
+            return res.status(500).json({ error: 'Erreur interne du serveur' });
+        }
+    },
+    async getQuizzesBySharedSubject(req, res) {
+        const { sharedSubject } = req.params;
+        try {
+            const quizzes = await Quiz.find({ sharedSubject }).populate('instructor sharedSubject');
+            return res.status(200).json(quizzes);
+        } catch (error) {
+            console.log(error);
             return res.status(500).json({ error: 'Erreur interne du serveur' });
         }
     },
