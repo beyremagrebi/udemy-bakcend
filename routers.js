@@ -115,4 +115,9 @@ exports.routers = {
     assignmentResult: require('./training-center/routes/assignment/assignmentResultRoutes.js').getRouter()
 
   },
+        ///---------------- Lycee ROUTES ----------------///
+  lycee: {
+    PointageConfig: require('./Lycee/routes/timetable/pointageConfigRoutes.js').getRouter(),
+    Pointage: require('./Lycee/routes/timetable/pointageRoutes.js').getRouter()
+  },
 }
