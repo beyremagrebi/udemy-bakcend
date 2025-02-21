@@ -73,6 +73,7 @@ const submitQuizResult = async (req, res) => {
             percentage: isNaN(studentSuccessRate) ? 0 : studentSuccessRate,
             timeTaken: actualTimeTaken,
             subject: quiz.subject,
+            sharedSubject: quiz.sharedSubject,
             result,
             attempts: previousResults.length + 1,
             achieved,
@@ -165,7 +166,7 @@ const getResultsByQuizId = async (req, res) => {
         const results = await Result.find({
             quiz: quizId,
             student: studentId,
-        }).populate("student quiz subject")
+        }).populate("student quiz subject sharedSubject")
 
         if (!results.length) {
             return res
@@ -188,7 +189,7 @@ const getMostRecentResultByQuizId = async (req, res) => {
         // Fetch the most recent result for the specific quiz and student
         const result = await Result.findOne({ quiz: quizId, student: studentId })
             .sort({ createdAt: -1 }) // Sort by creation date in descending order
-            .populate("student quiz subject")
+            .populate("student quiz subject sharedSubject")
 
         if (!result) {
             return res

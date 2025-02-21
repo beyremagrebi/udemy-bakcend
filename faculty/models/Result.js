@@ -9,6 +9,7 @@ const resultSchema = new Schema({
     percentage: { type: Number, required: true },                                  // Success percentage
     timeTaken: { type: Number, required: true },                                   // Time taken to complete the quiz in minutes
     subject: { type: mongoose.Types.ObjectId, ref: 'SubjectFaculty' },              // Reference to the Subject
+    sharedSubject: { type: mongoose.Types.ObjectId, ref: "SharedSubjectFaculty" },
     result: { type: Array, default: [] },                                          // Detailed results of each question
     attempts: { type: Number, default: 0 },                                        // Number of attempts                          
     achieved: { type: String, default: '' },                                       // Achievement status (e.g., 'Pass' or 'Fail')
