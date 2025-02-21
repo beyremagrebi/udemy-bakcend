@@ -50,6 +50,24 @@ class TimetableConfigController extends BaseController {
         }
     }
 
+    // Vérifier que la dernière pause finit avant la fin de l'après-midi
+    if (body.pauseList?.length > 0 && body.afternoon?.endTime) {
+        let lastPause = body.pauseList[body.pauseList.length - 1];
+        if (lastPause.end >= body.afternoon.endTime) {
+            return res.status(400).json(new ErrorResponse("L'heure de fin de la dernière pause doit être inférieure à l'heure de fin de l'après-midi."));
+        }
+    }
+
+    // Vérifier les pauses en double
+    let pauseSet = new Set();
+    for (let pause of body.pauseList || []) {
+        let key = `${pause.start}-${pause.end}`;
+        if (pauseSet.has(key)) {
+            return res.status(400).json(new ErrorResponse("Les pauses en double ne sont pas autorisées."));
+        }
+        pauseSet.add(key);
+    }
+
     if (this.options.preSave) {
         const error = await this.options.preSave(body);
         if (error) return res.status(400).json(new ErrorResponse(error));
@@ -61,6 +79,7 @@ class TimetableConfigController extends BaseController {
 
     return res.json(new SuccessResponse(model));
 };
+
 
   timeRange = async (req, res) => {
     const { today } = req.query;
