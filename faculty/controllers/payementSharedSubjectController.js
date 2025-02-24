@@ -1,0 +1,167 @@
+const PayementSharedSubject = require("../models/PayementSharedSubject")
+const SharedSubject = require("../models/SharedSubject")
+
+exports.createPayement = async (req, res) => {
+  const { sharedSubjectId } = req.params;
+  try {
+    const user = req.user
+    const sharedSubject = await SharedSubject.findById(sharedSubjectId)
+    if (!sharedSubject) {
+      return res.status(404).json({ message: "Shared Subject not found" })
+    }
+    const payementFind = await PayementSharedSubject.findOne({ studentId: user._id, sharedSubjectId });
+    if (payementFind) {
+      return res.status(400).json({ message: "You have already made a payment for this shared subject" })
+    }
+    const payement = await PayementSharedSubject.create({
+      studentId: user._id,
+      sharedSubjectId,
+      payementType: req.body.payementType,
+      rib: req.body.rib,
+      files: req.body.files,
+      scholarityConfigId: sharedSubject.scholarityConfigId
+    })
+
+    res.status(201).json(payement)
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({ message: "Internal Server Error" })
+  }
+}
+
+exports.getPaymentsStudents = async (req, res) => {
+  const { page, limit } = req.pagination;
+  const user = req.user;
+  try {
+    if (user.role !== "student") return res.status(400).json({ message: "You are not allowed to make this action" });
+    const payments = await PayementSharedSubject.find({ studentId: user._id }).populate("sharedSubjectId").skip((page - 1) * limit).limit(limit);
+    res.status(200).json({
+      data: payments,
+      totalPages: Math.ceil(payments.length / limit),
+      currentPage: page,
+    })
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+
+exports.getPayementsInstructor = async (req, res) => {
+  const { page, limit } = req.pagination;
+  const user = req.user;
+
+  try {
+    if (user.role !== "instructor") {
+      return res.status(400).json({ message: "You are not allowed to make this action" });
+    }
+
+    // Fetch all payments and populate related documents
+    const allPayements = await PayementSharedSubject.find()
+      .populate("sharedSubjectId studentId");
+
+    // Filter payments in memory based on instructor
+    const filteredPayements = allPayements.filter(payement =>
+      payement.sharedSubjectId && payement.sharedSubjectId.instructor.equals(user._id)
+    );
+
+    // Paginate the filtered results
+    const startIndex = (page - 1) * limit;
+    const paginatedPayements = filteredPayements.slice(startIndex, startIndex + limit);
+    res.status(200).json({
+      data: paginatedPayements,
+      totalPages: Math.ceil(filteredPayements.length / limit),
+      currentPage: page,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+
+exports.getPayementsUtilisateur = async (req, res) => {
+  const { page, limit } = req.pagination;
+  const { scholarityConfigId } = req.params;
+  try {
+    // Fetch all payments and populate related documents
+    const allPayements = await PayementSharedSubject.find({ scholarityConfigId })
+      .populate("sharedSubjectId studentId");
+
+    // Paginate the filtered results
+    const startIndex = (page - 1) * limit;
+    const paginatedPayements = allPayements.slice(startIndex, startIndex + limit);
+    res.status(200).json({
+      data: paginatedPayements,
+      totalPages: Math.ceil(allPayements.length / limit),
+      currentPage: page,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+exports.getDataForInstructor = async (req, res) => {
+  const { page, limit } = req.pagination;
+  const user = req.user;
+
+  try {
+    const allSharedSubjects = await SharedSubject.find({ instructor: user._id });
+
+    // Collect sharedSubject data with their payements
+    const sharedSubjectsWithPayements = await Promise.all(
+      allSharedSubjects.map(async (sharedSubject) => {
+        const payements = await PayementSharedSubject.find({ sharedSubjectId: sharedSubject._id });
+        return { ...sharedSubject.toObject(), payements }; // Include payements without modifying the original schema
+      })
+    );
+
+    const startIndex = (page - 1) * limit;
+    const paginatedSharedSubjects = sharedSubjectsWithPayements.slice(startIndex, startIndex + limit);
+
+    res.status(200).json({
+      data: paginatedSharedSubjects,
+      totalPages: Math.ceil(sharedSubjectsWithPayements.length / limit),
+      currentPage: page,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+
+exports.markPayementAsPaid = async (req, res) => {
+  const { payementId } = req.params;
+  try {
+    const payement = await PayementSharedSubject.findById(payementId);
+    if (!payement) {
+      return res.status(404).json({ message: "Payement not found" });
+    }
+    payement.status = "paid";
+    await payement.save();
+    const sharedSubject = await SharedSubject.findById(payement.sharedSubjectId);
+    if (sharedSubject) {
+      sharedSubject.studentsPais.push(payement.studentId);
+      await sharedSubject.save();
+    }
+    res.status(200).json(payement);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+exports.deletePayment = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const payement = await PayementSharedSubject.findByIdAndDelete(id);
+    if (!payement) {
+      return res.status(404).json({ message: "Payement not found" });
+    }
+    res.status(200).json({ message: "Payement deleted successfully" });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+}

@@ -85,6 +85,9 @@ exports.routers = {
     assignmentResult: require('./faculty/routes/assignments/assignmentResultsRoutes.js').getRouter(),
     PointageConfig: require("./faculty/routes/timetable/pointageConfigRoutes.js").getRouter(),
     emploiExam: require('./faculty/routes/emploiExamRoutes.js').getRouter(),
+    quiz: require('./faculty/routes/quizRoutes.js').getRouter(),
+    result: require('./faculty/routes/resultRoutes.js').getRouter(),
+    payementSharedSubject: require('./faculty/routes/payementSharedSubjectRoutes.js').getRouter(),
   },
 
   ///---------------- TRAINING-CENTER ROUTES ----------------///
