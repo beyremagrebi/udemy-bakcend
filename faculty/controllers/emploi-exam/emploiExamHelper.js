@@ -77,7 +77,6 @@ class EmploiExamHelper {
     }
     return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
   }
-
   async checkLevelHasTimeTable(level) {
     let timeTableExam;
     timeTableExam = await TimeTableExam.findOne({ level: level._id });
