@@ -16,11 +16,13 @@ const {
   getSubjectsByClassByRole,
   getBlocBySubjectType,
   getInstructorBySubjectType,
+  getAllSubjectsByParcour,
 } = require("../controllers/subjectController")
 
 rm.get("/by-class/:class", getByClass)
 rm.post("/create-subject", addSubject)
 rm.get("/all-subjects/:scholarityConfigId", getAllSubjects)
+rm.get("/all-subjects-by-parcour/:scholarityConfigId/:parcourId", getAllSubjectsByParcour)
 rm.get("/subject-by-Instructor/:instructorId", getByInstructor)
 rm.get("/one-subject/:id", getOneSubject)
 rm.patch("/update-subject/:id", updateSubject)

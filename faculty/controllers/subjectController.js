@@ -161,11 +161,43 @@ module.exports = {
           path: "formule",
           populate: [{ path: "formules", populate: [{ path: "examType" }] }],
         });
+        console.log("Subjects:", subjects); // Log the results
       res.status(200).json(subjects);
     } catch (error) {
       res.status(500).json({ message: "Internal Server Error" });
     }
   },
+
+  async getAllSubjectsByParcour(req, res) {
+    const { scholarityConfigId, parcourId } = req.params;
+    try {
+      const subjects = await Subject.find({ scholarityConfigId })
+        .populate({
+          path: "module",
+          match: { parcour: parcourId },
+          populate: [{ path: "parcour", populate: { path: "niveau" } }]
+        })
+        .populate({
+          path: "types",
+          populate: [{ path: "salles" }, { path: "profs" }, { path: "subject" }]
+        })
+        .populate({
+          path: "formule",
+          populate: [{ path: "formules", populate: [{ path: "examType" }] }]
+        });
+
+      const filteredSubjects = subjects.filter(subject => subject.module !== null);
+
+      console.log("Subjects:", filteredSubjects);
+      res.status(200).json(filteredSubjects);
+    } catch (error) {
+      console.error("Error fetching subjects:", error);
+      res.status(500).json({ message: "Internal Server Error" });
+    }
+  },
+
+
+
 
   async getByInstructor(req, res) {
     res.status(200).json(
@@ -698,19 +730,19 @@ async getBlocBySubjectType(req, res) {
     const {id} = req.params;
 
     const subjectType = await SubjectType.findById(id)
-      .populate("subject profs avaibility bloc salles teaching") 
-  
+      .populate("subject profs avaibility bloc salles teaching")
+
 
     if (!subjectType) {
       return res.status(404).json({ message: "SubjectType not found" });
     }
 
     const bloc = await Bloc.findById(subjectType.bloc)
- 
 
-  
+
+
     return res.json({
-      bloc, 
+      bloc,
     });
   } catch (error) {
     console.error(error);
@@ -721,11 +753,11 @@ async getInstructorBySubjectType(req, res) {
   try {
     const {id} = req.params;
 
-   
+
     const subjectType = await SubjectType.findById(id)
     .populate({
-      path: "profs", 
-      select: "firstName lastName _id"  
+      path: "profs",
+      select: "firstName lastName _id"
     })
 
     if (!subjectType) {
@@ -735,7 +767,7 @@ async getInstructorBySubjectType(req, res) {
     const instructors = subjectType.profs;
 
     return res.json({
-      instructors, 
+      instructors,
     });
   } catch (error) {
     console.error(error);
