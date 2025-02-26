@@ -80,7 +80,7 @@ exports.getLessonsBySubjectType = async (req, res) => {
 
 exports.getLessonsBySubjectTypePagination = async (req, res) => {
   try {
-    const { subjectType } = req.query;
+    const { subjectType, subjectId } = req.query;
     const { id } = req.params;
     const { page, limit } = req.pagination;
 
@@ -89,14 +89,14 @@ exports.getLessonsBySubjectTypePagination = async (req, res) => {
     }
 
     // Retrieve all SubjectType documents matching the provided type
-    const subjectTypes = await SubjectType.find({ type: subjectType });
+    const subjectTypes = await SubjectType.find({ type: subjectType, subject: subjectId });
 
 
     // Extract SubjectType IDs
     const subjectTypeIds = subjectTypes.map(subjectTypeDoc => subjectTypeDoc._id);
 
     // Retrieve lessons that have a SubjectTypeId in the list of subjectTypeIds
-    const lessons = await Lesson.find({ SubjectTypeId: { $in: subjectTypeIds }, classeId: id })
+    const lessons = await Lesson.find({ SubjectTypeId: { $in: subjectTypeIds }, classeId: id, })
       .skip((page - 1) * limit)
       .limit(limit)
       .populate("quizzes");
