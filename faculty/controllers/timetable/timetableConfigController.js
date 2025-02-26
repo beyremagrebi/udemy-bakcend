@@ -87,7 +87,6 @@ class TimetableConfigController extends BaseController {
           const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const formattedToday = daysOfWeek[moment(today, "DD/MM/YYYY").day()];
       const { id } = req.params
-      console.log("formattedToday",formattedToday) 
 
       const timetableConfig = await TimetableConfig.findOne({ MainPlanning: id })
       const workingDay = timetableConfig?.workingDays.find(day => day?.day === formattedToday);

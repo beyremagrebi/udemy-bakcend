@@ -2,6 +2,8 @@ const Attendance = require ("../../../models/timetable/AttendanceInstructor")
 const AttendanceEtudiant = require ("../../../models/Attendance")
 const moment = require('moment');
 const Session = require("../../../models/timetable/Session");
+const DayEnum = require("../../../../enums/DayEnum");
+
 exports.createAttendance = async (req, res) => {
   try {
     const { data } = req.body;
@@ -207,55 +209,67 @@ exports.updateAttendanceSpecificStatus = async (req, res) => {
 
 
 
+
 exports.getInstructorSessions = async (req, res) => {
   try {
     const { mainPlaning, classeId, instructorId, date } = req.query;
+    
+    console.log("Date received:", date);
+    
+    // Ensure date is valid
+    if (!date) {
+      return res.status(400).json({ message: "Date is required" });
+    }
 
-    console.log("MainPlaning:", mainPlaning);
-
-
-    // Convert date to the day of the week
+    // Convert date to the exact day of the week (Monday, Tuesday, etc.)
     const dayOfWeek = moment(date).format('dddd');
-    console.log("Day of Week:", dayOfWeek);
+    console.log("Computed Day of Week:", dayOfWeek);
 
-    // Find attendance records based on the provided mainPlaning
-    const attendanceRecords = await Attendance.find({
-      mainPlaning
-    }).populate('session', '_id instructor');
+    // Ensure that dayOfWeek matches the enum format
+    if (!Object.values(DayEnum).includes(dayOfWeek)) {
+      return res.status(400).json({ message: "Invalid day of the week" });
+    }
 
-    // Filter attendance records for the specific instructor and date
+    // Find attendance records based on mainPlaning
+    const attendanceRecords = await Attendance.find({ mainPlaning }).populate('session', '_id instructor day');
+
+    // Filter attendance records for the specific instructor and matching day
     const validSessions = attendanceRecords.filter((record) => {
       return (
         record.session &&
-        record.session.instructor.toString() === instructorId
+        record.session.instructor.toString() === instructorId &&
+        record.session.day === dayOfWeek // Ensure the session's day matches
       );
     });
-   console.log("validSessions",validSessions)
-    // Extract session IDs and attendance IDs from valid attendance records
+
+    console.log("Filtered valid sessions:", validSessions.length);
+
+   
+
+    // Extract session IDs and map attendance records
     const sessionIds = validSessions.map((record) => record.session._id);
     const attendanceMap = validSessions.reduce((map, record) => {
-      map[record.session._id] = record._id; // Map session ID to attendance ID
+      map[record.session._id.toString()] = record._id;
       return map;
     }, {});
 
     console.log("Valid Session IDs:", sessionIds);
-  
-    // Query the sessions based on session IDs, class, instructor, and day
+
+    // Query sessions based on filtered session IDs
     const sessions = await Session.find({
       _id: { $in: sessionIds },
       class: classeId,
-      instructor: instructorId
+      instructor: instructorId,
     }).populate([
       { path: 'timetable', select: 'name' },
       { path: 'subject', select: 'name' },
       { path: 'room', select: 'name' },
       { path: 'subjectType', select: 'type' },
     ]);
-     console.log("sessions",sessions)
-    // Check if sessions exist
-    if (sessions.length === 0) {
-      return res.status(404).json({ message: 'No sessions found for the given criteria.' });
-    }
+
+    console.log("Sessions found:", sessions.length);
+
+ 
 
     // Attach attendanceInstructor ID to each session
     const response = sessions.map((session) => ({
@@ -265,7 +279,7 @@ exports.getInstructorSessions = async (req, res) => {
 
     res.status(200).json(response);
   } catch (error) {
-    console.error('Error fetching sessions:', error);
-    res.status(500).json({ message: 'Internal server error', error });
+    console.error("Error fetching sessions:", error);
+    res.status(500).json({ message: "Internal server error", error });
   }
 };
