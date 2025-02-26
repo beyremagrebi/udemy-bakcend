@@ -49,18 +49,25 @@ const CenterFormationConfig = ScholarityConfig.discriminator('center', new Schem
   projet: [{ type: mongoose.Types.ObjectId, ref: "GestionProjetCenterFormation" }],
   sharedSubjects: [{ type: mongoose.Types.ObjectId, ref: "SharedSubject" }],
 }));
+// Lycee Configuration Schema and Model
+
 const LyceeConfig = ScholarityConfig.discriminator('lycee', new Schema({
   pointage:[{ type: mongoose.Types.ObjectId, ref: "PointageLycee" }],
   pointageConfig: [{ type: mongoose.ObjectId, ref: "PointageConfigLycee" }],
   projet : [{type:mongoose.Types.ObjectId , ref :"GestionProjetLycee"}],
   tache : [{type:mongoose.Types.ObjectId , ref :"TacheLycee"}],
 }));
+// Lycee Configuration Schema and Model
 
+const CollegeConfig = ScholarityConfig.discriminator('college', new Schema({
+
+}));
 
 
 module.exports = {
   ScholarityConfig,
   UniversityScholarityConfig,
   CenterFormationConfig,
-  LyceeConfig
+  LyceeConfig,
+  CollegeConfig
 };

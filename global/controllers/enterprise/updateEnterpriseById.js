@@ -202,7 +202,16 @@ module.exports = async (req, res) => {
         const scholarityConfig = new ScholarityConfigModels.LyceeConfig({
           facilityId: facilityResult._id,
           enterpriseId: enterprise._id,
-        });
+        }); 
+        await scholarityConfig.save();
+        facilityToAdd.scholarityConfigId = scholarityConfig._id;
+        await facilityToAdd.save();
+      }
+      if (facilityResult.type === "college") { 
+        const scholarityConfig = new ScholarityConfigModels.LyceeConfig({
+          facilityId: facilityResult._id,
+          enterpriseId: enterprise._id,
+        }); 
         await scholarityConfig.save();
         facilityToAdd.scholarityConfigId = scholarityConfig._id;
         await facilityToAdd.save();
