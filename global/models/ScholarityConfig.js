@@ -52,6 +52,8 @@ const CenterFormationConfig = ScholarityConfig.discriminator('center', new Schem
 const LyceeConfig = ScholarityConfig.discriminator('lycee', new Schema({
   pointage:[{ type: mongoose.Types.ObjectId, ref: "PointageLycee" }],
   pointageConfig: [{ type: mongoose.ObjectId, ref: "PointageConfigLycee" }],
+  projet : [{type:mongoose.Types.ObjectId , ref :"GestionProjetLycee"}],
+  tache : [{type:mongoose.Types.ObjectId , ref :"TacheLycee"}],
 }));
 
 

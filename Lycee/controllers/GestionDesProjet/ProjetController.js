@@ -1,6 +1,6 @@
 const { default: mongoose } = require("mongoose");
 const Projet = require("../../../faculty/models/GestionDesProjet/Projet");
-const { UniversityScholarityConfig } = require('../../../global/models/ScholarityConfig');
+const { LyceeConfig } = require('../../../global/models/ScholarityConfig');
 
 exports.createProject = async (req, res) => {
   const { nom, description, responsable, collaborateursEmail } = req.body;
@@ -40,9 +40,9 @@ exports.createProject = async (req, res) => {
 
 
     // Update the UniversityScholarityConfig to include the newly created project
-    const config = await UniversityScholarityConfig.findById(scholarityConfigId);
+    const config = await LyceeConfig.findById(scholarityConfigId);
     if (!config) {
-      return res.status(404).send({ message: "UniversityScholarityConfig not found" });
+      return res.status(404).send({ message: "LyceeConfig not found" });
     }
 
     const savedProjet = await projet.save();
