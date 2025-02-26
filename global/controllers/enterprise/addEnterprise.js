@@ -162,7 +162,7 @@ module.exports = async (req, res) => {
         } 
         if (facilityResult.type === 'college') {
           //create scholarity config
-          const scholarityConfig = new ScholarityConfigModels.LyceeConfig({
+          const scholarityConfig = new ScholarityConfigModels.CollegeConfig({
             facilityId: facilityResult._id,
             enterpriseId: newEnterprise._id
           });

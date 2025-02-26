@@ -61,6 +61,9 @@ const LyceeConfig = ScholarityConfig.discriminator('lycee', new Schema({
 
 const CollegeConfig = ScholarityConfig.discriminator('college', new Schema({
 
+
+
+  
 }));
 
 
