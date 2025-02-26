@@ -196,6 +196,9 @@ app.use("/training-company", routers.trainingCenter.assignmentResult)
 ///---------------- LYCEE ROUTES ----------------///
 app.use("/lycee", routers.lycee.Pointage);
 app.use("/lycee", routers.lycee.PointageConfig)
+app.use("/lycee",routers.lycee.projet)
+app.use("/lycee",routers.lycee.tache)
+
 
 // -------- download Multer
 // Route to download file

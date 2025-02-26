@@ -214,7 +214,6 @@ exports.getInstructorSessions = async (req, res) => {
   try {
     const { mainPlaning, classeId, instructorId, date } = req.query;
     
-    console.log("Date received:", date);
     
     // Ensure date is valid
     if (!date) {
@@ -223,7 +222,6 @@ exports.getInstructorSessions = async (req, res) => {
 
     // Convert date to the exact day of the week (Monday, Tuesday, etc.)
     const dayOfWeek = moment(date).format('dddd');
-    console.log("Computed Day of Week:", dayOfWeek);
 
     // Ensure that dayOfWeek matches the enum format
     if (!Object.values(DayEnum).includes(dayOfWeek)) {
@@ -242,7 +240,6 @@ exports.getInstructorSessions = async (req, res) => {
       );
     });
 
-    console.log("Filtered valid sessions:", validSessions.length);
 
    
 
@@ -253,7 +250,6 @@ exports.getInstructorSessions = async (req, res) => {
       return map;
     }, {});
 
-    console.log("Valid Session IDs:", sessionIds);
 
     // Query sessions based on filtered session IDs
     const sessions = await Session.find({
