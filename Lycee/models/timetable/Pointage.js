@@ -36,21 +36,17 @@ const pointageSchema = new Schema(
     totalTime: {
       type: String,
     },
-       
+
      validation: {
       type: String,
       enum: ["Valide", "Non valide", ""],
       default: "",
-    }, 
+    },
     ScholarityConfigId : {type: Schema.Types.ObjectId, ref:"ScholarityConfig"},
-    
+
   },
   { timestamps: true, collection: "PointageLycee" }
 )
 
-const Pointage = mongoose.model(
-  "PointageLycee",
-  pointageSchema,
-  "PointageLycee"
-)
+const Pointage = mongoose.model("PointageLycee",pointageSchema,"PointageLycee")
 module.exports = Pointage
