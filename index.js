@@ -199,6 +199,9 @@ app.use("/lycee", routers.lycee.PointageConfig)
 app.use("/lycee",routers.lycee.projet)
 app.use("/lycee",routers.lycee.tache)
 
+///---------------- COLLEGE ROUTES ----------------///
+app.use("/college", routers.college.Pointage);
+app.use("/college", routers.college.PointageConfig)
 
 // -------- download Multer
 // Route to download file
