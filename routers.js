@@ -22,10 +22,6 @@ exports.routers = {
   KpiCompany: require("./global/routes/KpiCompanyRoutes.js").getRouter(),
   financier: require("./global/routes/financierRoutes.js").getRouter(),
   kpi: require("./global/routes/kpiRoutes.js").getRouter(),
-  tache:
-    require("./global/routes/CommercialCompany/tacheRoutes.js").getRouter(),
-  gestionProjet:
-    require("./global/routes/CommercialCompany/gestionProjetRoutes.js").getRouter(),
   settings: require("./global/routes/settingsRoutes").getRouter(),
   rules: require("./global/routes/rulesRoutes.js").getRouter(),
   files: require("./global/routes/filesRoutes.js").getRouter(),

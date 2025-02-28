@@ -80,7 +80,7 @@ exports.countAdmin = async (req, res) => {
                 select: 'users',  
                 populate: {
                     path: 'users',
-                    match: { role: 'admin' }  
+                    match: { role:'utilisateur' }  
                 }
             })
             .exec();
