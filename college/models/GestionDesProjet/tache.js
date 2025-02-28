@@ -1,7 +1,14 @@
 const mongoose = require("mongoose");
 
+const commentSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+  commentaire: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now },
+});
+
 const taskSchema = new mongoose.Schema(
   {
+    tacheNum : {type:String , require : true},
     nom: { type: String, required: true },
     description: { type: String, required: true },
     observateurs: [
@@ -15,11 +22,11 @@ const taskSchema = new mongoose.Schema(
     //   Admin et Editor 
     },
 
-    evaluation: {
-      type: String,
-      enum: ["Aucune", "Positive", "Négative"],
-      default: "Aucune",
-    },
+    // evaluation: {
+    //   type: String,
+    //   enum: ["Aucune", "Positive", "Négative"],
+    //   default: "Aucune",
+    // },
     fichiers: [{ type: String }],
     dateLimite: { type: String, required: true, trim: true },
     rappel: [{ type: String }],
@@ -36,13 +43,7 @@ const taskSchema = new mongoose.Schema(
     },
 
     commentaires: [
-      {
-        type: Object,
-        utilisateur: { type: String },
-        avatar: { type: String },
-        commentaire: { type: String, required: true },
-        createdAt: { type: Date, default: Date.now },
-      },
+      commentSchema
     ],
     createdAt: { type: Date, default: Date.now },
 
@@ -53,7 +54,7 @@ const taskSchema = new mongoose.Schema(
 
     projectId: { 
       type: mongoose.Types.ObjectId,
-      ref: "GestionProjet",
+      ref: "GestionProjetFaculty",
       required: true,
     }, 
   },
@@ -63,5 +64,5 @@ const taskSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const Tache = mongoose.model("Tache", taskSchema, "taches", { strict: false });
+const Tache = mongoose.model("TacheFaculty", taskSchema, "TachesFaculty", { strict: false });
 module.exports = Tache;

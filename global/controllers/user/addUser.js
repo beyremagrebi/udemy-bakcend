@@ -464,7 +464,7 @@ exports.addOneUser = async (req, res) => {
       return res.status(400).json({ message: "Invalid Code" });
     }
     // Check if parcour is required for student role
-    if (role === "student" && facility.type !== "centreDeFormation" && facility.type !== "lycee" && !parcour) {
+    if (role === "student" && facility.type !== "centreDeFormation" && facility.type !== "lycee" && facility.type !== "college"  && !parcour) {
       return res
         .status(400)
         .json({ message: "Parcour est obligatoire " });

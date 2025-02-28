@@ -8,7 +8,7 @@ const gestionProjetSchema = new mongoose.Schema(
     tachesId: [
       {
         type: mongoose.Types.ObjectId,
-        ref: "Tache"
+        ref: "TacheFaculty"
       },
     ],
     collaborateursEmail: [
@@ -20,15 +20,17 @@ const gestionProjetSchema = new mongoose.Schema(
     nbCollaborateurs: {
       type: Number,
     },
+    scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },
+
   },
   { timestamps: true }
 );
 
-// Middleware to update nbCollaborateurs before saving
-gestionProjetSchema.pre('save', function(next) {
-    this.nbCollaborateurs = this.collaborateursEmail.length + 1;
-    next();
-  });
+// // Middleware to update nbCollaborateurs before saving
+// gestionProjetSchema.pre('save', function(next) {
+//     this.nbCollaborateurs = this.collaborateursEmail.length + 1;
+//     next();
+//   });
 
-const GestionProjet = mongoose.model("GestionProjet", gestionProjetSchema, "gestionProjets", { strict: false });
-module.exports = GestionProjet;
+const Projet = mongoose.model("GestionProjetFaculty", gestionProjetSchema, "GestionProjetFaculties", { strict: false });
+module.exports = Projet;

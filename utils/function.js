@@ -1,7 +1,8 @@
 const mongoose = require ('mongoose')
 const moment = require ('moment')
 const Facture = require ('../global/models/Facture')
-const Financier = require ('../global/models/Financier')
+const Financier = require ('../global/models/Financier');
+const Expense = require('../global/models/expense');
 
 exports.calculeGainCompanyadminYearly = async (userId) => {
     try {
@@ -100,96 +101,88 @@ exports.calculeGainCompanyadminMonthly = async (userId) => {
 };
 
 
-exports.calculeChargesYearly = async (userId) => {
+exports.calculeChargesYearly = async (facilityId) => {
     try {
-        // Validate the user ID
-        if (!mongoose.Types.ObjectId.isValid(userId)) {
-            throw new Error("Invalid user ID");
+        // Validate the facility ID
+        if (!mongoose.Types.ObjectId.isValid(facilityId)) {
+            throw new Error("Invalid facility ID");
         }
 
-        // Define the start and end dates for the current year
-        const currentYearStart = moment().startOf('year');
-        const currentYearEnd = moment().endOf('year');
+        // Define the start and end dates for the current and previous years
+        const currentYearStart = moment().startOf('year').toDate();
+        const currentYearEnd = moment().endOf('year').toDate();
+        const previousYearStart = moment().subtract(1, 'year').startOf('year').toDate();
+        const previousYearEnd = moment().subtract(1, 'year').endOf('year').toDate();
 
-        // Define the start and end dates for the previous year
-        const previousYearStart = moment().subtract(1, 'year').startOf('year');
-        const previousYearEnd = moment().subtract(1, 'year').endOf('year');
-
-        // Query finances for the current year
-        const currentYearCharges = await Financier.find({
-            creerPar: userId,
-            createdAt: { $gte: currentYearStart.toDate(), $lte: currentYearEnd.toDate() }
+        // Query expenses for the current year
+        const currentYearExpenses = await Expense.find({
+            facilityId,
+            createdAt: { $gte: currentYearStart, $lte: currentYearEnd }
         });
 
-        // Query finances for the previous year
-        const previousYearCharges = await Financier.find({
-            creerPar: userId,
-            createdAt: { $gte: previousYearStart.toDate(), $lte: previousYearEnd.toDate() }
+        // Query expenses for the previous year
+        const previousYearExpenses = await Expense.find({
+            facilityId,
+            createdAt: { $gte: previousYearStart, $lte: previousYearEnd }
         });
 
-        // Calculate total charges for the current year
-        const totalChargesCurrentYear = currentYearCharges.reduce((acc, charge) => {
-            return acc + charge.valeur;
-        }, 0);
+        // Calculate total expenses for the current and previous years
+        const totalChargesCurrentYear = currentYearExpenses.reduce((acc, exp) => acc + exp.amount, 0);
+        const totalChargesPreviousYear = previousYearExpenses.reduce((acc, exp) => acc + exp.amount, 0);
 
-        // Calculate total charges for the previous year
-        const totalChargesPreviousYear = previousYearCharges.reduce((acc, charge) => {
-            return acc + charge.valeur;
-        }, 0);
-
-        return { totalChargesPreviousYear: totalChargesPreviousYear, totalChargesCurrentYear: totalChargesCurrentYear };
+        return { 
+            totalChargesPreviousYear, 
+            totalChargesCurrentYear 
+        };
     } catch (err) {
         throw new Error(err.message);
     }
 };
 
-exports.calculeChargesMonthly = async (userId) => {
+exports.calculeChargesMonthly = async (facilityId) => {
     try {
-        // Validate the user ID
-        if (!mongoose.Types.ObjectId.isValid(userId)) {
-            throw new Error("Invalid user ID");
+        // Validate the facility ID
+        if (!mongoose.Types.ObjectId.isValid(facilityId)) {
+            throw new Error("Invalid facility ID");
         }
 
-        // Define the start and end dates for the current month
-        const currentMonthStart = moment().startOf('month');
-        const currentMonthEnd = moment().endOf('month');
+        // Define the start and end dates for the current and previous months
+        const currentMonthStart = moment().startOf('month').toDate();
+        const currentMonthEnd = moment().endOf('month').toDate();
+        const previousMonthStart = moment().subtract(1, 'month').startOf('month').toDate();
+        const previousMonthEnd = moment().subtract(1, 'month').endOf('month').toDate();
 
-        // Define the start and end dates for the previous month
-        const previousMonthStart = moment().subtract(1, 'month').startOf('month');
-        const previousMonthEnd = moment().subtract(1, 'month').endOf('month');
-
-        // Query finances for the current month
-        const currentMonthCharges = await Financier.find({
-            creerPar: userId,
-            createdAt: { $gte: currentMonthStart.toDate(), $lte: currentMonthEnd.toDate() }
+        // Query expenses for the current and previous months
+        const currentMonthExpenses = await Expense.find({
+            facilityId,
+            createdAt: { $gte: currentMonthStart, $lte: currentMonthEnd }
         });
 
-        // Query finances for the previous month
-        const previousMonthCharges = await Financier.find({
-            creerPar: userId,
-            createdAt: { $gte: previousMonthStart.toDate(), $lte: previousMonthEnd.toDate() }
+        const previousMonthExpenses = await Expense.find({
+            facilityId,
+            createdAt: { $gte: previousMonthStart, $lte: previousMonthEnd }
         });
 
-        // Calculate total charges for the current month
-        const totalChargesCurrentMonth = currentMonthCharges.reduce((acc, charge) => {
-            return acc + charge.valeur;
-        }, 0);
+        // Calculate total expenses for the current and previous months
+        const totalChargesCurrentMonth = currentMonthExpenses.reduce((acc, exp) => acc + exp.amount, 0);
+        const totalChargesPreviousMonth = previousMonthExpenses.reduce((acc, exp) => acc + exp.amount, 0);
 
-        // Calculate total charges for the previous month
-        const totalChargesPreviousMonth = previousMonthCharges.reduce((acc, charge) => {
-            return acc + charge.valeur;
-        }, 0);
-
-        const percentageDifference = ((totalChargesCurrentMonth - totalChargesPreviousMonth) / totalChargesPreviousMonth) * 100;
+        // Calculate percentage difference
+        let percentageDifference = 0;
+        if (totalChargesPreviousMonth > 0) {
+            percentageDifference = ((totalChargesCurrentMonth - totalChargesPreviousMonth) / totalChargesPreviousMonth) * 100;
+        }
         const roundedPercentageDifference = percentageDifference.toFixed(2) + '%';
 
-
-        return { previousMonth: totalChargesPreviousMonth, currentMonth: totalChargesCurrentMonth , percentageDifferenceMonth : roundedPercentageDifference };
+        return { 
+            previousMonth: totalChargesPreviousMonth, 
+            currentMonth: totalChargesCurrentMonth, 
+            percentageDifferenceMonth: roundedPercentageDifference 
+        };
     } catch (err) {
         throw new Error(err.message);
     }
 };
-
 
 exports.calculAllGainDeCommercial = async (userId) => {
     try {
