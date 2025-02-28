@@ -57,13 +57,14 @@ const LyceeConfig = ScholarityConfig.discriminator('lycee', new Schema({
   projet : [{type:mongoose.Types.ObjectId , ref :"GestionProjetLycee"}],
   tache : [{type:mongoose.Types.ObjectId , ref :"TacheLycee"}],
 }));
-// Lycee Configuration Schema and Model
+// College Configuration Schema and Model
 
 const CollegeConfig = ScholarityConfig.discriminator('college', new Schema({
+  pointage:[{ type: mongoose.Types.ObjectId, ref: "PointageCollege" }],
+  pointageConfig: [{ type: mongoose.ObjectId, ref: "PointageConfigCollege" }],
 
 
 
-  
 }));
 
 

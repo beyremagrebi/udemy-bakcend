@@ -125,4 +125,8 @@ exports.routers = {
     projet : require ('./Lycee/routes/GestionDesProjet/ProjetLyceeRoutes.js').getRouter(),
     tache : require ('./Lycee/routes/GestionDesProjet/TacheLyceeRoutes.js').getRouter(),
   },
+  college: {
+    PointageConfig: require('./College/routes/timetable/pointageConfigRoutes.js').getRouter(),
+    Pointage: require('./College/routes/timetable/pointageRoutes.js').getRouter(),
+  },
 }

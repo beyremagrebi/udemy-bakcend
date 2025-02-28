@@ -1,5 +1,13 @@
 const PointageConfig = require("../../models/timetable/PointageConfig");
 
+  /**
+   * This method adds classes to the system.
+   * @author Khouloud ben hlel
+   * @param {object} req
+   * @param {object} res
+   * @returns
+   */
+
 module.exports = {
   async createPointageConfig(req, res) {
     try {
@@ -91,7 +99,6 @@ module.exports = {
         return res.status(404).json({ success: false, message: "Configuration not found." });
       }
 
-      // If the validation is set to "Valide", invalidate all other configurations with the same ScholarityConfigId
       if (validation === "Valide") {
         await PointageConfig.updateMany(
           { ScholarityConfigId: currentConfig.ScholarityConfigId, _id: { $ne: id } },
@@ -99,7 +106,6 @@ module.exports = {
         );
       }
 
-      // Update the validation status of the current configuration
       const updatedConfig = await PointageConfig.findByIdAndUpdate(
         id,
         { validate: validation },
