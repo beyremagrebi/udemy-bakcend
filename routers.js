@@ -131,15 +131,17 @@ exports.routers = {
   },
   ///---------------- College ROUTES ----------------///
   college: {
-    PointageConfig: require('./college/routes/timetable/pointageConfigRoutes.js').getRouter(),
-    Pointage: require('./college/routes/timetable/pointageRoutes.js').getRouter(),
-    periode: require('./college/routes/PlanDetude/parametre/periodeRoutes.js').getRouter(),
-    sousPeriode: require('./college/routes/PlanDetude/parametre/sousPeriodeRoutes.js').getRouter(),
-    bloc: require('./college/routes/PlanDetude/parametre/blocRoutes.js').getRouter(),
-    typeSalle: require('./college/routes/PlanDetude/parametre/typeSalleRoutes.js').getRouter(),
-    salle: require('./college/routes/PlanDetude/parametre/salleRoutes.js').getRouter(),
-    examType: require('./college/routes/PlanDetude/parametre/examTypeRoutes.js').getRouter(),
-    formule: require('./college/routes/PlanDetude/parametre/formuleRoutes.js').getRouter(),
+    PointageConfig: require('./College/routes/timetable/pointageConfigRoutes.js').getRouter(),
+    Pointage: require('./College/routes/timetable/pointageRoutes.js').getRouter(),
+
+    periode: require('./College/routes/PlanDetude/parametre/periodeRoutes.js').getRouter(),
+    sousPeriode: require('./College/routes/PlanDetude/parametre/sousPeriodeRoutes.js').getRouter(),
+    bloc: require('./College/routes/PlanDetude/parametre/blocRoutes.js').getRouter(),
+    typeSalle: require('./College/routes/PlanDetude/parametre/typeSalleRoutes.js').getRouter(),
+    salle: require('./College/routes/PlanDetude/parametre/salleRoutes.js').getRouter(),
+    examType: require('./College/routes/PlanDetude/parametre/examTypeRoutes.js').getRouter(),
+    formule: require('./College/routes/PlanDetude/parametre/formuleRoutes.js').getRouter(),
+
     projet : require ('./college/routes/GestionDesProjet/ProjetCollegeRoutes.js').getRouter(),
     tache : require ('./college/routes/GestionDesProjet/TacheCollegeRoutes.js').getRouter(),
 
