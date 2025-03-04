@@ -52,19 +52,30 @@ const CenterFormationConfig = ScholarityConfig.discriminator('center', new Schem
 // Lycee Configuration Schema and Model
 
 const LyceeConfig = ScholarityConfig.discriminator('lycee', new Schema({
-  pointage:[{ type: mongoose.Types.ObjectId, ref: "PointageLycee" }],
+  pointage: [{ type: mongoose.Types.ObjectId, ref: "PointageLycee" }],
   pointageConfig: [{ type: mongoose.ObjectId, ref: "PointageConfigLycee" }],
-  projet : [{type:mongoose.Types.ObjectId , ref :"GestionProjetLycee"}],
-  tache : [{type:mongoose.Types.ObjectId , ref :"TacheLycee"}],
+  projet: [{ type: mongoose.Types.ObjectId, ref: "GestionProjetLycee" }],
+  tache: [{ type: mongoose.Types.ObjectId, ref: "TacheLycee" }],
+  blocs: [{ type: mongoose.Types.ObjectId, ref: "BlocLycee" }],
+  examTypes: [{ type: mongoose.Types.ObjectId, ref: "ExamTypeLycee" }],
+  formules: [{ type: mongoose.Types.ObjectId, ref: "FormuleLycee" }],
+  periodes: [{ type: mongoose.Types.ObjectId, ref: "PeriodLycee" }],
+  salles: [{ type: mongoose.Types.ObjectId, ref: "SalleLycee" }],
+  sousPeriodes: [{ type: mongoose.Types.ObjectId, ref: "SousPeriodeLycee" }],
+  typeSalles: [{ type: mongoose.Types.ObjectId, ref: "TypeSalleLycee" }],
 }));
 // College Configuration Schema and Model
 
 const CollegeConfig = ScholarityConfig.discriminator('college', new Schema({
-  pointage:[{ type: mongoose.Types.ObjectId, ref: "PointageCollege" }],
+  pointage: [{ type: mongoose.Types.ObjectId, ref: "PointageCollege" }],
   pointageConfig: [{ type: mongoose.ObjectId, ref: "PointageConfigCollege" }],
-
-
-
+  blocs: [{ type: mongoose.Types.ObjectId, ref: "BlocCollege" }],
+  examTypes: [{ type: mongoose.Types.ObjectId, ref: "ExamTypeCollege" }],
+  formules: [{ type: mongoose.Types.ObjectId, ref: "FormuleCollege" }],
+  periodes: [{ type: mongoose.Types.ObjectId, ref: "PeriodCollege" }],
+  salles: [{ type: mongoose.Types.ObjectId, ref: "SalleCollege" }],
+  sousPeriodes: [{ type: mongoose.Types.ObjectId, ref: "SousPeriodeCollege" }],
+  typeSalles: [{ type: mongoose.Types.ObjectId, ref: "TypeSalleCollege" }],
 }));
 
 

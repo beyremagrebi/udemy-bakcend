@@ -114,15 +114,30 @@ exports.routers = {
     assignmentResult: require('./training-center/routes/assignment/assignmentResultRoutes.js').getRouter()
 
   },
-        ///---------------- Lycee ROUTES ----------------///
+  ///---------------- Lycee ROUTES ----------------///
   lycee: {
     PointageConfig: require('./Lycee/routes/timetable/pointageConfigRoutes.js').getRouter(),
     Pointage: require('./Lycee/routes/timetable/pointageRoutes.js').getRouter(),
-    projet : require ('./Lycee/routes/GestionDesProjet/ProjetLyceeRoutes.js').getRouter(),
-    tache : require ('./Lycee/routes/GestionDesProjet/TacheLyceeRoutes.js').getRouter(),
+    projet: require('./Lycee/routes/GestionDesProjet/ProjetLyceeRoutes.js').getRouter(),
+    tache: require('./Lycee/routes/GestionDesProjet/TacheLyceeRoutes.js').getRouter(),
+    periode: require('./Lycee/routes/PlanDetude/parametre/periodeRoutes.js').getRouter(),
+    sousPeriode: require('./Lycee/routes/PlanDetude/parametre/sousPeriodeRoutes.js').getRouter(),
+    bloc: require('./Lycee/routes/PlanDetude/parametre/blocRoutes.js').getRouter(),
+    typeSalle: require('./Lycee/routes/PlanDetude/parametre/typeSalleRoutes.js').getRouter(),
+    salle: require('./Lycee/routes/PlanDetude/parametre/salleRoutes.js').getRouter(),
+    examType: require('./Lycee/routes/PlanDetude/parametre/examTypeRoutes.js').getRouter(),
+    formule: require('./Lycee/routes/PlanDetude/parametre/formuleRoutes.js').getRouter(),
   },
+  ///---------------- College ROUTES ----------------///
   college: {
     PointageConfig: require('./College/routes/timetable/pointageConfigRoutes.js').getRouter(),
     Pointage: require('./College/routes/timetable/pointageRoutes.js').getRouter(),
+    periode: require('./College/routes/PlanDetude/parametre/periodeRoutes.js').getRouter(),
+    sousPeriode: require('./College/routes/PlanDetude/parametre/sousPeriodeRoutes.js').getRouter(),
+    bloc: require('./College/routes/PlanDetude/parametre/blocRoutes.js').getRouter(),
+    typeSalle: require('./College/routes/PlanDetude/parametre/typeSalleRoutes.js').getRouter(),
+    salle: require('./College/routes/PlanDetude/parametre/salleRoutes.js').getRouter(),
+    examType: require('./College/routes/PlanDetude/parametre/examTypeRoutes.js').getRouter(),
+    formule: require('./College/routes/PlanDetude/parametre/formuleRoutes.js').getRouter(),
   },
 }

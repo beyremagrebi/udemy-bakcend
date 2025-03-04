@@ -194,12 +194,26 @@ app.use("/training-company", routers.trainingCenter.assignmentResult)
 ///---------------- LYCEE ROUTES ----------------///
 app.use("/lycee", routers.lycee.Pointage);
 app.use("/lycee", routers.lycee.PointageConfig)
-app.use("/lycee",routers.lycee.projet)
-app.use("/lycee",routers.lycee.tache)
+app.use("/lycee", routers.lycee.projet)
+app.use("/lycee", routers.lycee.tache)
+app.use("/lycee", routers.lycee.periode);
+app.use("/lycee", routers.lycee.sousPeriode);
+app.use("/lycee", routers.lycee.bloc);
+app.use("/lycee", routers.lycee.typeSalle);
+app.use("/lycee", routers.lycee.salle);
+app.use("/lycee", routers.lycee.examType);
+app.use("/lycee", routers.lycee.formule);
 
 ///---------------- COLLEGE ROUTES ----------------///
 app.use("/college", routers.college.Pointage);
-app.use("/college", routers.college.PointageConfig)
+app.use("/college", routers.college.PointageConfig);
+app.use("/college", routers.college.periode);
+app.use("/college", routers.college.sousPeriode);
+app.use("/college", routers.college.bloc);
+app.use("/college", routers.college.typeSalle);
+app.use("/college", routers.college.salle);
+app.use("/college", routers.college.examType);
+app.use("/college", routers.college.formule);
 
 // -------- download Multer
 // Route to download file
