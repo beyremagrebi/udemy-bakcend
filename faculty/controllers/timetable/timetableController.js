@@ -271,10 +271,17 @@ exports.getMainPlanningByConfigId = async (req, res) => {
       ScholarityConfigId: configId,
     }).populate({
       path: "TimeTables",
-      populate: {
+      populate: [
+        {
           path: "config",
-      }
-  });
+        },
+        {
+          path: "class",
+          select: "name",
+        },
+      ],
+    });
+    
     return res.status(200).json(mainPlanning)
   } catch (error) {
     console.log(error)
