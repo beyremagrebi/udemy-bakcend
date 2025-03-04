@@ -128,6 +128,7 @@ exports.routers = {
     salle: require('./Lycee/routes/PlanDetude/parametre/salleRoutes.js').getRouter(),
     examType: require('./Lycee/routes/PlanDetude/parametre/examTypeRoutes.js').getRouter(),
     formule: require('./Lycee/routes/PlanDetude/parametre/formuleRoutes.js').getRouter(),
+    level: require('./Lycee/routes/PlanDetude/levelRoutes.js').getRouter(),
   },
   ///---------------- College ROUTES ----------------///
   college: {
@@ -141,9 +142,8 @@ exports.routers = {
     salle: require('./College/routes/PlanDetude/parametre/salleRoutes.js').getRouter(),
     examType: require('./College/routes/PlanDetude/parametre/examTypeRoutes.js').getRouter(),
     formule: require('./College/routes/PlanDetude/parametre/formuleRoutes.js').getRouter(),
-
-    projet : require ('./College/routes/GestionDesProjet/ProjetCollegeRoutes.js').getRouter(),
-    tache : require ('./College/routes/GestionDesProjet/TacheCollegeRoutes.js').getRouter(),
-
+    projet: require('./College/routes/GestionDesProjet/ProjetCollegeRoutes.js').getRouter(),
+    tache: require('./College/routes/GestionDesProjet/TacheCollegeRoutes.js').getRouter(),
+    level: require('./College/routes/PlanDetude/levelRoutes.js').getRouter(),
   },
 }

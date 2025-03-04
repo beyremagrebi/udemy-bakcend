@@ -203,6 +203,7 @@ app.use("/lycee", routers.lycee.typeSalle);
 app.use("/lycee", routers.lycee.salle);
 app.use("/lycee", routers.lycee.examType);
 app.use("/lycee", routers.lycee.formule);
+app.use("/lycee", routers.lycee.level);
 
 ///---------------- COLLEGE ROUTES ----------------///
 app.use("/college", routers.college.Pointage);
@@ -214,9 +215,9 @@ app.use("/college", routers.college.typeSalle);
 app.use("/college", routers.college.salle);
 app.use("/college", routers.college.examType);
 app.use("/college", routers.college.formule);
-app.use("/college",routers.lycee.projet)
-app.use("/college",routers.lycee.tache)
-
+app.use("/college", routers.lycee.projet)
+app.use("/college", routers.lycee.tache)
+app.use("/college", routers.college.level);
 
 // -------- download Multer
 // Route to download file
@@ -234,7 +235,7 @@ app.get("/download/:filename", (req, res) => {
     })
   } else {
     res.status(404).send("File not found")
-  } 
+  }
 })
 
 const PORT = process.env.PORT

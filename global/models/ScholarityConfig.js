@@ -63,6 +63,7 @@ const LyceeConfig = ScholarityConfig.discriminator('lycee', new Schema({
   salles: [{ type: mongoose.Types.ObjectId, ref: "SalleLycee" }],
   sousPeriodes: [{ type: mongoose.Types.ObjectId, ref: "SousPeriodeLycee" }],
   typeSalles: [{ type: mongoose.Types.ObjectId, ref: "TypeSalleLycee" }],
+  levels: [{ type: mongoose.Types.ObjectId, ref: "LevelLycee" }]
 }));
 // College Configuration Schema and Model
 
@@ -76,6 +77,7 @@ const CollegeConfig = ScholarityConfig.discriminator('college', new Schema({
   salles: [{ type: mongoose.Types.ObjectId, ref: "SalleCollege" }],
   sousPeriodes: [{ type: mongoose.Types.ObjectId, ref: "SousPeriodeCollege" }],
   typeSalles: [{ type: mongoose.Types.ObjectId, ref: "TypeSalleCollege" }],
+  levels: [{ type: mongoose.Types.ObjectId, ref: "LevelCollege" }]
 }));
 
 
