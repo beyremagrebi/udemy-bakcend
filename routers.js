@@ -142,8 +142,8 @@ exports.routers = {
     examType: require('./College/routes/PlanDetude/parametre/examTypeRoutes.js').getRouter(),
     formule: require('./College/routes/PlanDetude/parametre/formuleRoutes.js').getRouter(),
 
-    projet : require ('./college/routes/GestionDesProjet/ProjetCollegeRoutes.js').getRouter(),
-    tache : require ('./college/routes/GestionDesProjet/TacheCollegeRoutes.js').getRouter(),
+    projet : require ('./College/routes/GestionDesProjet/ProjetCollegeRoutes.js').getRouter(),
+    tache : require ('./College/routes/GestionDesProjet/TacheCollegeRoutes.js').getRouter(),
 
   },
 }
