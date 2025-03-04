@@ -214,6 +214,9 @@ app.use("/college", routers.college.typeSalle);
 app.use("/college", routers.college.salle);
 app.use("/college", routers.college.examType);
 app.use("/college", routers.college.formule);
+app.use("/college",routers.lycee.projet)
+app.use("/college",routers.lycee.tache)
+
 
 // -------- download Multer
 // Route to download file
@@ -231,7 +234,7 @@ app.get("/download/:filename", (req, res) => {
     })
   } else {
     res.status(404).send("File not found")
-  }
+  } 
 })
 
 const PORT = process.env.PORT
