@@ -115,6 +115,7 @@ exports.routers = {
 
   },
   ///---------------- Lycee ROUTES ----------------///
+
   lycee: {
     PointageConfig: require('./Lycee/routes/timetable/pointageConfigRoutes.js').getRouter(),
     Pointage: require('./Lycee/routes/timetable/pointageRoutes.js').getRouter(),
@@ -132,6 +133,7 @@ exports.routers = {
   college: {
     PointageConfig: require('./College/routes/timetable/pointageConfigRoutes.js').getRouter(),
     Pointage: require('./College/routes/timetable/pointageRoutes.js').getRouter(),
+
     periode: require('./College/routes/PlanDetude/parametre/periodeRoutes.js').getRouter(),
     sousPeriode: require('./College/routes/PlanDetude/parametre/sousPeriodeRoutes.js').getRouter(),
     bloc: require('./College/routes/PlanDetude/parametre/blocRoutes.js').getRouter(),
@@ -139,5 +141,9 @@ exports.routers = {
     salle: require('./College/routes/PlanDetude/parametre/salleRoutes.js').getRouter(),
     examType: require('./College/routes/PlanDetude/parametre/examTypeRoutes.js').getRouter(),
     formule: require('./College/routes/PlanDetude/parametre/formuleRoutes.js').getRouter(),
+
+    projet : require ('./college/routes/GestionDesProjet/ProjetCollegeRoutes.js').getRouter(),
+    tache : require ('./college/routes/GestionDesProjet/TacheCollegeRoutes.js').getRouter(),
+
   },
 }

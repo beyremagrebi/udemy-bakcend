@@ -54,7 +54,7 @@ const taskSchema = new mongoose.Schema(
 
     projectId: { 
       type: mongoose.Types.ObjectId,
-      ref: "GestionProjetFaculty",
+      ref: "GestionProjetCollege",
       required: true,
     }, 
   },
@@ -64,5 +64,5 @@ const taskSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const Tache = mongoose.model("TacheFaculty", taskSchema, "TachesFaculty", { strict: false });
+const Tache = mongoose.model("TacheCollege", taskSchema, "TachesColleges", { strict: false });
 module.exports = Tache;
