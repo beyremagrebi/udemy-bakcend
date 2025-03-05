@@ -63,7 +63,8 @@ const LyceeConfig = ScholarityConfig.discriminator('lycee', new Schema({
   salles: [{ type: mongoose.Types.ObjectId, ref: "SalleLycee" }],
   sousPeriodes: [{ type: mongoose.Types.ObjectId, ref: "SousPeriodeLycee" }],
   typeSalles: [{ type: mongoose.Types.ObjectId, ref: "TypeSalleLycee" }],
-  levels: [{ type: mongoose.Types.ObjectId, ref: "LevelLycee" }]
+  levels: [{ type: mongoose.Types.ObjectId, ref: "LevelLycee" }],
+  parcours: [{ type: mongoose.Types.ObjectId, ref: "ParcourLycee" }]
 }));
 // College Configuration Schema and Model
 

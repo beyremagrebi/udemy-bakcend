@@ -129,6 +129,7 @@ exports.routers = {
     examType: require('./Lycee/routes/PlanDetude/parametre/examTypeRoutes.js').getRouter(),
     formule: require('./Lycee/routes/PlanDetude/parametre/formuleRoutes.js').getRouter(),
     level: require('./Lycee/routes/PlanDetude/levelRoutes.js').getRouter(),
+    parcour: require('./Lycee/routes/PlanDetude/parcourRoutes.js').getRouter(),
   },
   ///---------------- College ROUTES ----------------///
   college: {
