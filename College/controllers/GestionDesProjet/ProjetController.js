@@ -1,12 +1,12 @@
 const { default: mongoose } = require("mongoose");
-const Projet = require("../../../faculty/models/GestionDesProjet/Projet");
-const { UniversityScholarityConfig } = require('../../../global/models/ScholarityConfig');
+const Projet = require("../../../College/models/GestionDesProjet/Projet");
+const { CollegeConfig } = require('../../../global/models/ScholarityConfig');
 
 exports.createProject = async (req, res) => {
   const { nom, description, responsable, collaborateursEmail } = req.body;
 
   try {
-
+ 
 
     const scholarityConfigId = req.query.scholarityConfigId;
     if (!scholarityConfigId) {
@@ -39,10 +39,10 @@ exports.createProject = async (req, res) => {
     }
 
 
-    // Update the UniversityScholarityConfig to include the newly created project
-    const config = await UniversityScholarityConfig.findById(scholarityConfigId);
+    // Update the CollegeConfig to include the newly created project
+    const config = await CollegeConfig.findById(scholarityConfigId);
     if (!config) {
-      return res.status(404).send({ message: "UniversityScholarityConfig not found" });
+      return res.status(404).send({ message: "CollegeConfig not found" });
     }
 
     const savedProjet = await projet.save();
@@ -286,6 +286,7 @@ exports.getProjectsPagination = async (req, res) => {
       currentPage: page,
     });
   } catch (err) {
+    console.log(err)
     res.status(500).send({
       message: err.message,
     });

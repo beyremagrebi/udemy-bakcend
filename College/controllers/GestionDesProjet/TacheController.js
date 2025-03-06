@@ -5,9 +5,9 @@ const Mailer = require("../../../utils/mailer");
 
 const moment = require("moment");
 const { default: mongoose } = require("mongoose");
-const Tache = require("../../../faculty/models/GestionDesProjet/tache");
+const Tache = require("../../../College/models/GestionDesProjet/tache");
 const User = require ("../../../global/models/User")
-const Projet = require("../../../faculty/models/GestionDesProjet/Projet");
+const Projet = require("../../../College/models/GestionDesProjet/Projet");
 // // Create a nodemailer transporter to send emails.
 // const transporter = nodemailer.createTransport({
 //   host: "smtp.proservices-training-company.com",
@@ -751,6 +751,7 @@ exports.getEmails = async (req, res) => {
 
     res.status(200).send({ emails: allEmails,  emailCompanyAdmin : emailsCompanyAdmin , emailsAdminEditor });
   } catch (error) {
+    console.log(error)
     res.status(500).send(error);
   }
 };

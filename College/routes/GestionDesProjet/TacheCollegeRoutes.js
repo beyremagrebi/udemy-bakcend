@@ -1,20 +1,9 @@
 const rm = new (require("../../../utils/RouteManager"))()
 
 const { upload } = require("../../../middlewares/multer")
+const paginationMiddleware = require("../../../middlewares/paginationMiddleware")
+const { createTache, getAllTasksByProjectID, deleteTask, updateTask, updateStatutTask, getComments, commentTask, getEmails, getUsersAvatarsAdminEditor, deleteComment, getTask } = require("../../controllers/GestionDesProjet/TacheController")
 
-const {
-  createTache,
-  deleteTask,
-  getTask,
-  updateTask,
-  updateStatutTask,
-  getComments,
-  commentTask,
-  deleteComment,
-  getEmails,
-  getAllTasksByProjectID,
-  getUsersAvatarsAdminEditor,
-} = require("../../controllers/GestionDesProjet/TacheController")
 
 rm.post("/create-tache-college/:projectId", upload.array("fichiers"), createTache)
 rm.get("/get-tachesByprojectID-college/:projectId", getAllTasksByProjectID)

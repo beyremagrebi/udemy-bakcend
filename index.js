@@ -216,8 +216,8 @@ app.use("/college", routers.college.typeSalle);
 app.use("/college", routers.college.salle);
 app.use("/college", routers.college.examType);
 app.use("/college", routers.college.formule);
-app.use("/college", routers.lycee.projet)
-app.use("/college", routers.lycee.tache)
+app.use("/college", routers.college.projet)
+app.use("/college", routers.college.tache)
 app.use("/college", routers.college.level);
 
 // -------- download Multer
