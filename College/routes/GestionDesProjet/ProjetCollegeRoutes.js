@@ -9,7 +9,7 @@ const {
   updateProject,
   getProjectsPagination,
   getTasksByProjectPaginationID,
-} = require("../../controllers/GestionDesProjet/ProjetController")
+} = require("../../../College/controllers/GestionDesProjet/ProjetController")
 const paginationMiddleware = require("../../../middlewares/paginationMiddleware")
 rm.post("/create-project-college", createProject)
 rm.get("/get-projects-college/:scholarityConfigId", getProjects)
