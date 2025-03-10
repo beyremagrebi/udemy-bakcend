@@ -553,7 +553,23 @@ module.exports = {
 
       // Query the SubjectType model to find subject types with the extracted IDs
       const subjectTypes = await SubjectType.find({ _id: { $in: subjectTypeIds } })
-        .populate("subject salles profs")
+      .populate({
+        path: "subject",
+       // Fetch subject name and types array
+        populate: {
+          path: "types",
+          select: "type", // Populate types and fetch only name
+        },
+      })
+      .populate({
+        path: "salles",
+        select: "name", // Fetch only salle name
+      })
+      .populate({
+        path: "profs",
+        select: "name", // Fetch only prof name
+      });
+    
 
       res.status(200).json(subjectTypes);
     } catch (error) {
