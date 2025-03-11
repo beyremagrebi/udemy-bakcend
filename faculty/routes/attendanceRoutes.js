@@ -14,7 +14,8 @@ const {
   getStudentsAbsence,
   updateElimintation,
   getAttendancesByStudent,
-  getAllSubjectEliminéByStudentId
+  getAllSubjectEliminéByStudentId,
+  getStudentAttendanceByID
 } = require("../controllers/attendanceController")
 
 rm.post("/create-attendance", createAttendance)
@@ -30,4 +31,6 @@ rm.get("/attendance/:classeId/:subjectId",getStudentsAbsence);
 rm.put('/attendance-elimination', updateElimintation);
 rm.get("/attendances/student/:studentId", getAttendancesByStudent);
 rm.get("/eliminated-subjects/:studentId", getAllSubjectEliminéByStudentId);
+
+rm.get("/getAttendanceBystudentId/:studentID",getStudentAttendanceByID);
 module.exports = rm

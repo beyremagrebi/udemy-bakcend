@@ -579,6 +579,7 @@ module.exports = {
       
       // Send response
       res.status(200).json(attendances);
+      console.log(attendances)
     } catch (error) {
       res
         .status(500)
@@ -619,7 +620,74 @@ module.exports = {
         error: error.message,
       });
     }
-  }
+  },
+
+
+  async getStudentAttendanceByID(req, res) {
+    try {
+        const { studentID } = req.params;
+
+        const attendanceRecords = await Attendance.find({
+            "students.student": studentID,
+        })
+        .populate({
+            path: "subjectId",
+            populate: {
+                path: "subject", // Populate the subject inside subjectId
+                model: "SubjectFaculty"
+            }
+        });
+
+        // console.log("attendanceRecords", attendanceRecords);
+
+        // if (!attendanceRecords || attendanceRecords.length === 0) {
+        //     return res.status(404).json({ message: "No attendance records found for this student." });
+        // }
+
+        // const attendanceBySubject = {};
+
+        // attendanceRecords.forEach((record) => {
+        //     const subjectName = record.subjectId?.subject?.name || record.subjectId?.name || "Unknown Subject";
+        //     const subjectType = record.subjectId.type || "Unknown Type"; // Default to "Unknown Type" if undefined
+
+        //     console.log("Subject Name:", subjectName, "Subject Type:", subjectType);
+
+        //     if (!subjectName || !subjectType) return;
+
+        //     // Initialize structure if not exists
+        //     if (!attendanceBySubject[subjectName]) {
+        //         attendanceBySubject[subjectName] = {};
+        //     }
+        //     if (!attendanceBySubject[subjectName][subjectType]) {
+        //         attendanceBySubject[subjectName][subjectType] = { presenceCount: 0, absenceCount: 0 };
+        //     }
+
+        //     // Find the student's attendance in the session
+        //     const studentAttendance = record.students.find(
+        //         (s) => s.student.toString() === studentID
+        //     );
+
+        //     if (studentAttendance) {
+        //         if (studentAttendance.presence === "present") {
+        //             attendanceBySubject[subjectName][subjectType].presenceCount++;
+        //         } else {
+        //             attendanceBySubject[subjectName][subjectType].absenceCount++;
+        //         }
+        //     }
+        // });
+
+        res.send(attendanceRecords );
+    } catch (error) {
+        console.error("Error fetching student attendance:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+
+  
+  
+
+
   
   
   
