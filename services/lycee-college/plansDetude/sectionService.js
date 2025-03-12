@@ -41,14 +41,18 @@ class SectionService {
         }
     }
     async getAllSections(req, res) {
-        const { scholarityConfigId } = req.params;
-        try {
-            const sections = await this.sectionModel.find({ scholarityConfigId });
-            res.status(200).json(sections);
-        } catch (error) {
-            console.log(error);
-            res.status(500).json({ message: 'Internal server error' });
-        }
+      const { scholarityConfigId } = req.params;
+      try {
+        const sections = await this.sectionModel
+          .find({ scholarityConfigId })
+          .populate("levels", "name") // Populate levels and only include the "name" field
+          .populate("parcours", "name"); // Populate parcours and only include the "name" field
+
+        res.status(200).json(sections);
+      } catch (error) {
+        console.log(error);
+        res.status(500).json({ message: "Internal server error" });
+      }
     }
     async getAllSectionsPagination(req, res) {
         const { scholarityConfigId } = req.params;

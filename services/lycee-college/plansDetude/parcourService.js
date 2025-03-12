@@ -63,22 +63,25 @@ class ParcourService {
         }
     }
     async getAllParcoursPagination(req, res) {
-        const { scholarityConfigId } = req.params;
-        const { page, limit } = req.pagination;
-        try {
-            const parcours = await this.parcourModel.find({ scholarityConfigId })
-                .skip((page - 1) * limit)
-                .limit(limit);
-            const totalLevels = await this.parcourModel.countDocuments({ scholarityConfigId });
-            res.status(200).json({
-                data: parcours,
-                totalPages: Math.ceil(totalLevels / limit),
-                currentPage: page,
-            })
-        } catch (error) {
-            console.error(error); // Log error to console
-            res.status(500).json({ message: "Internal Server Error" });
-        }
+      const { scholarityConfigId } = req.params;
+      const { page, limit } = req.pagination;
+      try {
+        const parcours = await this.parcourModel
+          .find({ scholarityConfigId })
+          .populate("levels") // Populate the levels field
+          .skip((page - 1) * limit)
+          .limit(limit);
+
+        const totalLevels = await this.parcourModel.countDocuments({ scholarityConfigId });
+        res.status(200).json({
+          data: parcours,
+          totalPages: Math.ceil(totalLevels / limit),
+          currentPage: page,
+        });
+      } catch (error) {
+        console.error(error); // Log error to console
+        res.status(500).json({ message: "Internal Server Error" });
+      }
     }
     async updateParcour(req, res) {
         const { id } = req.params;

@@ -6,7 +6,7 @@ rm.post("/create-section", createSection);
 rm.get("/all-sections/:scholarityConfigId", getAllSections);
 rm.get("/all-sections-pagination/:scholarityConfigId", paginationMiddleware, getAllSectionsPagination);
 rm.get("/get-one-section/:id", getOneSection);
-rm.get("/update-section/:id", updateSection);
+rm.patch("/update-section/:id", updateSection);
 rm.delete("/delete-section/:id", deleteSection);
 
 
