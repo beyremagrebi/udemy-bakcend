@@ -6,7 +6,7 @@ rm.post("/create-parcour", createParcour);
 rm.get("/all-parcours/:scholarityConfigId", getAllParcours);
 rm.get("/all-parcours-pagination/:scholarityConfigId", paginationMiddleware, getAllParcoursPagination);
 rm.get("/get-one-parcour/:id", getOneParcour);
-rm.get("/update-parcour/:id", updateParcour);
-rm.delete("/delete-parcour/:id", deleteParcour);
+rm.patch("/update-parcours/:id", updateParcour);
+rm.delete("/delete-parcours/:id", deleteParcour);
 
 module.exports = rm;
