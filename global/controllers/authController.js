@@ -754,7 +754,7 @@ const sendSignInVerification = async (req, res) => {
     // await sendNotif('verfication otp',otp.toString(),process.env.STUDIFFY_CHANNEL_ID,fcm,'');
 
     return res.status(200).json({
-      data: { otp },
+      data: { otp ,email },
       message: "Email sent successfully",
     })
   } catch (error) {
