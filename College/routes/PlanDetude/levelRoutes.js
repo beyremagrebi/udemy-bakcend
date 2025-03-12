@@ -6,7 +6,7 @@ rm.post("/create-level", addLevel);
 rm.get("/all-levels/:scholarityConfigId", getAllLevels);
 rm.get("/all-levels-pagination/:scholarityConfigId", paginationMiddleware, getAllLevelsPagination);
 rm.get("/get-one-level/:levelId", getOneLevel);
-rm.get("/update-level/:id", updateLevel);
+rm.put("/update-level/:id", updateLevel);
 rm.delete("/delete-level/:id", deleteLevel);
 
 module.exports = rm;
