@@ -42,7 +42,8 @@ const {
   getUsersByRolePagination,
   getInstructorByTypesPagination,
   getRoleByUser,
-  getAllUsersByFacilityPagination
+  getAllUsersByFacilityPagination,
+  getStudentsByResponsableId2
 } = require("../controllers/user/getAllUsers.js")
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js")
 const {
@@ -210,5 +211,6 @@ rm.post("/swap-account", controller.swapAccount)
 rm.get("/users/by-id", controller.getById)
 
 rm.get("/getRoleByUser/id", getRoleByUser)
+rm.get("/get-students-by-responsable/:responsableId",getStudentsByResponsableId2)
 
 module.exports = rm
