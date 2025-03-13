@@ -8,6 +8,4 @@ rm.get("/all-sections-pagination/:scholarityConfigId", paginationMiddleware, get
 rm.get("/get-one-section/:id", getOneSection);
 rm.patch("/update-section/:id", updateSection);
 rm.delete("/delete-section/:id", deleteSection);
-
-
 module.exports = rm;

@@ -206,6 +206,7 @@ app.use("/lycee", routers.lycee.formule);
 app.use("/lycee", routers.lycee.level);
 app.use("/lycee", routers.lycee.parcour);
 app.use("/lycee", routers.lycee.section);
+app.use("/lycee", routers.lycee.subject);
 
 ///---------------- COLLEGE ROUTES ----------------///
 app.use("/college", routers.college.Pointage);

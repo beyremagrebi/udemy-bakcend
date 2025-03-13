@@ -131,6 +131,7 @@ exports.routers = {
     level: require('./Lycee/routes/PlanDetude/levelRoutes.js').getRouter(),
     parcour: require('./Lycee/routes/PlanDetude/parcourRoutes.js').getRouter(),
     section: require('./Lycee/routes/PlanDetude/sectionRoutes.js').getRouter(),
+    subject: require('./Lycee/routes/PlanDetude/subjectRoutes.js').getRouter(),
   },
   ///---------------- College ROUTES ----------------///
   college: {
