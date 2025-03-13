@@ -890,7 +890,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
         .status(400)
         .json({ message: "CIN est obligatoire" });
     }
-    if (facility.type !== "centreDeFormation" && !parcour) {
+    if (facility.type !== "centreDeFormation" && facility.type !== "lycee" && facility.type !== "college"  && !parcour) {
       return res
         .status(400)
         .json({ message: "Parcour est obligatoire " });

@@ -617,6 +617,19 @@ exports.getStudentsByResponsableId = async (req, res) => {
       .json({ message: "Internal server error", error: error.message })
   }
 }
+exports.getStudentsByResponsableId2= async (req, res) => {
+  const { responsableId } = req.params
+  try {
+    const users = await User.find({ responsable: responsableId })
+    res.status(200).json(users)
+  } catch (error) {
+    console.log(error)
+    res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message })
+  }
+}
+
 
 exports.getUsersByClasseId = async (req, res) => {
   // get the users have status enAttente
