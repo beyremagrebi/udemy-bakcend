@@ -148,5 +148,6 @@ exports.routers = {
     projet: require('./College/routes/GestionDesProjet/ProjetCollegeRoutes.js').getRouter(),
     tache: require('./College/routes/GestionDesProjet/TacheCollegeRoutes.js').getRouter(),
     level: require('./College/routes/PlanDetude/levelRoutes.js').getRouter(),
+    subject: require('./College/routes/PlanDetude/subjectRoutes.js').getRouter(),
   },
 }

@@ -68,5 +68,5 @@ subjectSchema.pre("save", function (next) {
 });
 
 
-const Subject = mongoose.model("SubjectLycee", subjectSchema, "subjectLycees");
+const Subject = mongoose.model("SubjectLycee", subjectSchema, "subjectLycees", { strict: false });
 module.exports = Subject;

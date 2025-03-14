@@ -1,6 +1,6 @@
 const { createSubject, deleteSubject, getAllSubjects, getAllSubjectsPagination, getOneSubject, updateSubject } = require("../../controllers/PlansDetude/subjectController");
 const paginationMiddleware = require("../../../middlewares/paginationMiddleware");
-const rm = new (require("../../../utils/RouteManager"))(false); //todo change
+const rm = new (require("../../../utils/RouteManager"))();
 
 rm.post("/create-subject", createSubject);
 rm.get("/all-subjects/:scholarityConfigId", getAllSubjects);

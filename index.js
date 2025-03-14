@@ -221,6 +221,7 @@ app.use("/college", routers.college.formule);
 app.use("/college", routers.college.projet)
 app.use("/college", routers.college.tache)
 app.use("/college", routers.college.level);
+app.use("/college", routers.college.subject);
 
 // -------- download Multer
 // Route to download file

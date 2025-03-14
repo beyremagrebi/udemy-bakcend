@@ -1,4 +1,5 @@
 const { comparerSansEspacesEtCases } = require("../../../utils/nameCheck");
+const SubjectHelper = require("../../helper/subjectHelper");
 
 class SubjectService {
     constructor(subjectModel, subjectTypeModel, scholariteConfigModel, scholariteType, teachingModel) {
@@ -7,57 +8,26 @@ class SubjectService {
         this.scholariteConfigModel = scholariteConfigModel;
         this.scholariteType = scholariteType;
         this.teachingModel = teachingModel;
+        this.subjectHelper = new SubjectHelper(subjectModel, subjectTypeModel, scholariteConfigModel);
     }
 
     async addSubject(req, res) {
-        const { name, code, coefficient, categorie, types, formule, parcour, section } = req.body;
         try {
-            let scholarityConfigId;
-            if (!req.query.scholarityConfigId) return res.status(400).json({ message: 'scholarityConfigId is required' });
-            scholarityConfigId = req.query.scholarityConfigId;
-            const otherSubjectsCode = (await this.subjectModel.find({ scholarityConfigId })).map((sub) => sub.code);
-            const subjectsToInsert = [];
-            const isDublicated = comparerSansEspacesEtCases(code, otherSubjectsCode);
-            if (isDublicated) return res.status(400).json({ message: `Le code "${code}" existe dejà, merci de saisir un autre code !` });
-            const newSubject = new this.subjectModel({
-                name,
-                code,
-                coefficient,
-                categorie,
-                formule,
-                parcour,
-                sections: section,
-                scholarityConfigId
-            });
-            for (const subjectType of types) {
-                const newSubjectType = new this.subjectTypeModel({
-                    type: subjectType.type,
-                    numberOfSessions: subjectType.numberOfSessions,
-                    totalNumberOfSessions: subjectType.totalNumberOfSessions,
-                    timePreference: subjectType.timePreference,
-                    hasPerFortnightSessions: subjectType.hasPerFortnightSessions,
-                    hasSuccessiveSessions: subjectType.hasSuccessiveSessions,
-                    bloc: subjectType.bloc,
-                    salles: subjectType.salles,
-                    profs: subjectType.profs,
-                    subject: newSubject._id,
-                });
-                newSubject.types.push(newSubjectType._id);
-                await newSubjectType.save();
-            }
-            subjectsToInsert.push(newSubject);
-            const config = await this.scholariteConfigModel.findById(scholarityConfigId);
-            if (!config) return res.status(404).json({ message: "Scholarity config not found" });
-            const savedSubjects = await this.subjectModel.insertMany(subjectsToInsert);
-            config.subjects.push(...savedSubjects.map((sub) => sub._id));
-            await config.save();
+            const scholarityConfigId = await this.subjectHelper.validateScholarityConfigId(req.query.scholarityConfigId);
+            await this.subjectHelper.checkDuplicateCode(req.body.code, scholarityConfigId);
+
+            let newSubject = this.subjectHelper.createNewSubject(req.body, scholarityConfigId, this.scholariteType);
+            const typeIds = await this.subjectHelper.createSubjectTypes(req.body.types, newSubject._id);
+
+            newSubject.types.push(...typeIds);
+            const savedSubjects = await this.subjectModel.insertMany([newSubject]);
+
+            await this.subjectHelper.updateScholarityConfig(scholarityConfigId, savedSubjects);
+
             res.status(200).json({ message: 'Subject added successfully', subjects: savedSubjects });
         } catch (error) {
-            console.log(error);
-            if (error._message === "SubjectLycee validation failed") {
-                return res.status(400).json({ message: error.message });
-            }
-            res.status(500).json({ message: error.message || 'Internal server error' });
+            console.error(error);
+            res.status(error.message === "Scholarity config not found" ? 404 : 400).json({ message: error.message });
         }
     }
     async getOneSubject(req, res) {
