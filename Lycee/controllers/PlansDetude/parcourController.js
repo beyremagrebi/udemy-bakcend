@@ -25,3 +25,7 @@ exports.updateParcour = async (req, res) => {
 exports.deleteParcour = async (req, res) => {
     await ParcourService.deleteParcour(req, res);
 }
+
+exports.getLevelsByParcour = async (req, res) => {
+  await ParcourService.getLevelsByParcour(req, res);
+};
