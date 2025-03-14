@@ -8,3 +8,4 @@ exports.getAllSectionsPagination = async (req, res) => await SectionService.getA
 exports.getOneSection = async (req, res) => await SectionService.getOneSection(req, res);
 exports.updateSection = async (req, res) => await SectionService.updateSection(req, res);
 exports.deleteSection = async (req, res) => await SectionService.deleteSection(req, res);
+exports.getSectionsByLevel = async (req, res) => {await SectionService.getSectionsByLevel(req, res);};
