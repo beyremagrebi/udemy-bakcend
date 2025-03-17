@@ -107,6 +107,7 @@ class SubjectService {
                 const updateSubjectType = await this.#updateSubjectTypes(subject, req.body.types);
                 if (!updateSubjectType.success) return res.status(400).json({ message: updateSubjectType.message });
             }
+            if (req.body.level && req.body.level !== subject.level.toString()) subject.level = req.body.level;
             if (req.body.parcour && req.body.parcour !== subject.parcour.toString()) subject.parcour = req.body.parcour;
             if (req.body.categorie && req.body.categorie !== subject.categorie.toString()) {
                 subject.categorie = req.body.categorie;
