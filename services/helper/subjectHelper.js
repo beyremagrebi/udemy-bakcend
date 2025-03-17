@@ -25,7 +25,7 @@ class SubjectHelper {
         const { name, code, coefficient, categorie, formule, parcour, section, level } = data;
         return new this.subjectModel(
             scholariteType === "lycee"
-                ? { name, code, coefficient, categorie, formule, parcour, sections: section, scholarityConfigId }
+                ? { name, code, coefficient, categorie, formule, parcour, sections: section, scholarityConfigId, level }
                 : { name, code, coefficient, categorie, formule, scholarityConfigId, level }
         );
     }

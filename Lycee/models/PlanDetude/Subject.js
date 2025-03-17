@@ -11,6 +11,7 @@ const subjectSchema = new mongoose.Schema({
     types: [{ type: mongoose.Types.ObjectId, ref: "SubjectTypeLycee" }],
     formule: { type: mongoose.Types.ObjectId, ref: "FormuleLycee" },
     instructor: { type: mongoose.Types.ObjectId, ref: "User" },
+    level: { type: mongoose.Types.ObjectIdn, ref: "LevelLycee" },
     parcour: { type: mongoose.Types.ObjectId, ref: "ParcourLycee" },
     sections: {
         type: mongoose.Schema.Types.Mixed, // Allows both array and single value
