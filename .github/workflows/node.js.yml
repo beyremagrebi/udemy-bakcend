@@ -27,8 +27,8 @@ jobs:
       with:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
-    - run : cd packages/typescript-logics && npm run build 
     - run: npm install
+    - run : cd packages/typescript-logics && npm run build 
    # - run: mkdir -p /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/
    # - run: mkdir -p /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/
    # - run: cp -r /home/ubuntu/back/user-documents/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/ 
