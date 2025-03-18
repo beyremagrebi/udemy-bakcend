@@ -12,3 +12,19 @@ const classeService = new ClasseService({
 export const addClasse = async (req: Request, res: Response) => {
     return await classeService.createClasse(req, res);
 }
+
+export const getAllClasses = async (req: Request, res: Response) => {
+    return await classeService.getClasses(req, res);
+}
+
+export const getOneClasse = async (req: Request, res: Response) => {
+    return await classeService.getClasseById(req, res);
+}
+
+export const updateClasse = async (req: Request, res: Response) => {
+    return await classeService.updateClasse(req, res);
+}
+
+export const deleteClasse = async (req: Request, res: Response) => {
+    return await classeService.deleteClasse(req, res);
+}

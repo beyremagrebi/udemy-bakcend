@@ -1,6 +1,10 @@
-const { addClasse } = require("typescript-logics")
+const { addClasse, getAllClasses, deleteClasse, getOneClasse, updateClasse } = require("typescript-logics")
 const rm = new (require("../../../utils/RouteManager"))(false);
 
 rm.post("/add-classe", addClasse);
+rm.get("/all-classes/:scholarityConfigId", getAllClasses);
+rm.get("/one-classe/:id", getOneClasse);
+rm.patch("/update-classe/:id", updateClasse);
+rm.delete("/delete-classe/:id", deleteClasse);
 
 module.exports = rm;
