@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "module": "CommonJS",        // Use CommonJS for module resolution
+    "target": "ES6",             // Modern JavaScript
+    "outDir": "./dist",          // Output directory for compiled files
+    "esModuleInterop": true,     // Interop between ESModules and CommonJS
+    "skipLibCheck": true,        // Skip checking library files
+    "strict": true               // Enable strict type checking
+  },
+  "include": ["src/**/*"],       // Include all TypeScript files in src
+  "exclude": ["node_modules"]    // Exclude node_modules
+}
