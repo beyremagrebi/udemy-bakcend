@@ -1,4 +1,4 @@
-const { addClasse, getAllClasses, deleteClasse, getOneClasse, updateClasse } = require("typescript-logics")
+const { addClasse, deleteClasse, getAllClasses, getOneClasse, updateClasse } = require("typescript-logics");
 const rm = new (require("../../../utils/RouteManager"))(false);
 
 rm.post("/add-classe", addClasse);

@@ -4,6 +4,7 @@
     "target": "ES6",             // Modern JavaScript
     "outDir": "./dist",          // Output directory for compiled files
     "esModuleInterop": true,     // Interop between ESModules and CommonJS
+    "declaration": true, 
     "skipLibCheck": true,        // Skip checking library files
     "strict": true               // Enable strict type checking
   },

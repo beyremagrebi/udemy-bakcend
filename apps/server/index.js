@@ -9,6 +9,7 @@ const app = express()
 const path = require("path")
 const fs = require("fs")
 
+
 const { populateDefaultHolidays } = require("./global/models/Holidays");
 
 // Start the cron jobs
