@@ -1,5 +1,5 @@
 // src/college/helpers/ClasseHelper.ts
-import { Model, Types } from "mongoose";
+import mongoose, { Model, Types } from "mongoose";
 import { ClasseModelType } from "../services/types/classe.service.types";
 import { IClasseForm, ITeachingForm } from "../types/forms/classe.interface";
 import { TeachingDocument } from "../square/models/teaching.model";
@@ -78,14 +78,23 @@ export class ClasseHelper<T extends string> {
         classe.name = body.name;
         if ("parcour" in classe && body.parcour && body.parcour !== classe.parcour) classe.parcour = body.parcour;
         if ("section" in classe && body.section && body.section !== classe.section) classe.section = body.section;
-        if (body.teachings && body.teachings.length > 0) {
+
+        if (body.teachings && Array.isArray(body.teachings) && body.teachings.length > 0) {
             await this.deleteTeachings(classe.teachings);
-            await this.saveTeachings(body.teachings);
-            classe.teachings = body.teachings;
+
+            // Convert string IDs to ObjectIds
+            const teachings = body.teachings.map((teaching: ITeachingForm) => ({
+                instructor: new mongoose.Types.ObjectId(teaching.instructor),
+                subjectType: new mongoose.Types.ObjectId(teaching.subjectType)
+            }));
+
+            const savedTeachings = await this.saveTeachings(teachings);
+            classe.teachings = savedTeachings.map(id => new mongoose.Types.ObjectId(id));
         } else {
             await this.deleteTeachings(classe.teachings);
             classe.teachings = [];
         }
+
         if (body.periode && body.periode !== classe.periode) classe.periode = body.periode;
         classe.abilityMaximum = body.abilityMaximum || classe.abilityMaximum;
 
