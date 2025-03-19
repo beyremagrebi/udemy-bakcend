@@ -17,6 +17,10 @@ export const getAllClasses = async (req: Request, res: Response) => {
     return await classeService.getClasses(req, res);
 }
 
+export const getAllClassesPagination = async (req: Request, res: Response) => {
+    return await classeService.getAllClassesPagination(req, res);
+}
+
 export const getOneClasse = async (req: Request, res: Response) => {
     return await classeService.getClasseById(req, res);
 }

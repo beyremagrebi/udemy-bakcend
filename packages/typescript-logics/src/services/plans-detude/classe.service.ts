@@ -7,7 +7,7 @@ import { getTeachingModel } from "../../square/models/teaching.model";
 import { IClasseForm } from "../../types/forms/classe.interface";
 import { IClasseCollege } from "../../college/models/classe.model";
 import { IClasseLycee } from "../../lycee/models/classe.model";
-
+import { PaginationRequest } from "../../types/pagination";
 
 class ClasseService<T extends string> {
     private readonly classeHelper: ClasseHelper<T>;
@@ -89,6 +89,48 @@ class ClasseService<T extends string> {
         } catch (error) {
             console.log(error);
             return res.status(500).json({ message: "Internal Server Error" });
+        }
+    }
+
+    public async getAllClassesPagination(req: PaginationRequest, res: Response): Promise<Response<any>> {
+        const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
+        const page = req.pagination?.page ?? 1; // Default to page 1 if pagination is undefined
+        const limit = req.pagination?.limit ?? 10; // Default to 10 items per page if limit is undefined
+        try {
+            // Build the search criteria based on provided parameters
+            const searchCriteria = { scholarityConfigId };
+
+            // Find classes based on search criteria with pagination
+            const classes = await this.classeModel.find(searchCriteria)
+                .populate({
+                    path: 'parcour',
+                })
+                .populate({
+                    path: 'teachings',
+                    populate: [
+                        { path: 'instructor' },
+                        {
+                            path: 'subjectType',
+                            populate: { path: 'subject' },
+                        },
+                    ],
+                })
+                .populate('periode students instructors')
+                .skip((page - 1) * limit)
+                .limit(limit);
+
+            // Get total count for pagination info
+            const totalClasses = await this.classeModel.countDocuments(searchCriteria);
+
+            // Send paginated response with total pages and current page info
+            return res.status(200).json({
+                data: classes || [], // Default to an empty array if no classes are found
+                totalPages: Math.ceil(totalClasses / limit),
+                currentPage: page,
+            });
+        } catch (error) {
+            console.error(error); // Log any errors
+            return res.status(500).json({ message: 'Internal Server Error' }); // Generic internal server error response
         }
     }
 
