@@ -1,8 +1,8 @@
-declare module "typescript-logics" {
-    export const BaseClasse: any;
-    export function addClasse(): any;
-    export function getAllClasses(): any;
-    export function getOneClasse(): any;
-    export function updateClasse(): any;
-    export function deleteClasse(): any;
+import { Request, Response } from "express";
+declare module "typescript-logics/lycee/controllers/plans-detude/classe" {
+    export function addClasse(req: Request, res: Response): void;
+    export function getAllClasses(req: Request, res: Response): void;
+    export function getOneClasse(req: Request, res: Response): void;
+    export function updateClasse(req: Request, res: Response): void;
+    export function deleteClasse(req: Request, res: Response): void;
 }
