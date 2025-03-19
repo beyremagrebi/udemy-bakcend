@@ -22,8 +22,9 @@
         "import": "./dist/index.js",
         "require": "./dist/index.js"
       },
-      "./dist/lycee/controllers/plans-detude/classe.controller": {
-        "require": "./dist/lycee/controllers/plans-detude/classe.controller.js"
+      "./*": {
+        "import": "./dist/*",
+        "require": "./dist/*"
       }
     }
   }

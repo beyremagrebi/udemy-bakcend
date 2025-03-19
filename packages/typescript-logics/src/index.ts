@@ -1,2 +1,3 @@
 export * from "./base/classe";
-export * from "./lycee/controllers/plans-detude/classe.controller";
+export * from "./lycee/controllers/plans-detude/index";
+export * from "./college/controllers/plans-detude/index";

@@ -1,0 +1,30 @@
+import { Request, Response } from "express";
+import { CollegeConfig } from "square/global/models/ScholarityConfig";
+import ClasseService from "../../../services/plans-detude/classe.service";
+import { ClasseCollege } from "../../models/classe.model";
+
+const classeService = new ClasseService({
+    classeModel: ClasseCollege,
+    scholarityConfigModel: CollegeConfig,
+    scholarityConfigType: "college",
+});
+
+export const addClasse = async (req: Request, res: Response) => {
+    return await classeService.createClasse(req, res);
+}
+
+export const getAllClasses = async (req: Request, res: Response) => {
+    return await classeService.getClasses(req, res);
+}
+
+export const getOneClasse = async (req: Request, res: Response) => {
+    return await classeService.getClasseById(req, res);
+}
+
+export const updateClasse = async (req: Request, res: Response) => {
+    return await classeService.updateClasse(req, res);
+}
+
+export const deleteClasse = async (req: Request, res: Response) => {
+    return await classeService.deleteClasse(req, res);
+}
