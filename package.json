@@ -7,7 +7,8 @@
   ],
   "scripts": {
     "dev": "lerna run dev",
-    "start": "lerna run start"
+    "start": "lerna run start",
+    "build": "cd packages/typescript-logics && npm run build"
   },
   "dependencies": {},
   "devDependencies": {

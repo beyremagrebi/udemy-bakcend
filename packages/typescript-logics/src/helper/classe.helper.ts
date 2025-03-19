@@ -1,8 +1,10 @@
 // src/college/helpers/ClasseHelper.ts
-import { Model } from "mongoose";
+import mongoose, { Model, Types } from "mongoose";
 import { ClasseModelType } from "../services/types/classe.service.types";
 import { IClasseForm, ITeachingForm } from "../types/forms/classe.interface";
 import { TeachingDocument } from "../square/models/teaching.model";
+import { IClasseLycee } from "../lycee/models/classe.model";
+import { IClasseCollege } from "../college/models/classe.model";
 
 export class ClasseHelper<T extends string> {
     private readonly classeModel: Model<ClasseModelType<T>>;
@@ -20,6 +22,9 @@ export class ClasseHelper<T extends string> {
         return existingClasseName.has(classeName.toLowerCase());
     }
 
+    public async deleteTeachings(teachings: Types.ObjectId[]): Promise<void> {
+        await this.teachingModel.deleteMany({ _id: { $in: teachings } });
+    }
     public async saveTeachings(teachingData: ITeachingForm[]): Promise<string[]> {
         const teachings = [];
         for (const teaching of teachingData) {
@@ -49,5 +54,55 @@ export class ClasseHelper<T extends string> {
         });
 
         return newClasse.toObject() as unknown as IClasseForm;
+    }
+
+    private async checkDublicateClasseName(scholarityConfigId: string, classeName: string, classeId: string): Promise<{ success: boolean; message?: string }> {
+        try {
+            let duplicateNameFound = false; // Flag to track duplicate class names
+            // Finding other classes with the same scholarityConfigId to check for duplicate names
+            const otherClasses = await this.classeModel.find({ scholarityConfigId: scholarityConfigId });
+            otherClasses.forEach((cls) => {
+                if (cls.name.toLowerCase() === classeName.toLowerCase() && cls._id.toString() !== classeId) duplicateNameFound = true;
+            });
+            if (duplicateNameFound) return { success: false, message: `Le nom de la classe "${classeName}" existe dejà, merci de saisir un autre nom !` };
+            return { success: true };
+        } catch (error: any) {
+            return { success: false, message: error.message };
+        }
+    }
+    public async updateClasseName(scholarityConfigId: string, classeName: string, classeId: string): Promise<{ success: boolean; message?: string }> {
+        return this.checkDublicateClasseName(scholarityConfigId, classeName, classeId);
+    }
+
+    public async updateClasseProperties(classe: IClasseLycee | IClasseCollege, body: any): Promise<void> {
+        classe.name = body.name;
+        if ("parcour" in classe && body.parcour && body.parcour !== classe.parcour) classe.parcour = body.parcour;
+        if ("section" in classe && body.section && body.section !== classe.section) classe.section = body.section;
+
+        if (body.teachings && Array.isArray(body.teachings) && body.teachings.length > 0) {
+            await this.deleteTeachings(classe.teachings);
+
+            // Convert string IDs to ObjectIds
+            const teachings = body.teachings.map((teaching: ITeachingForm) => ({
+                instructor: new mongoose.Types.ObjectId(teaching.instructor),
+                subjectType: new mongoose.Types.ObjectId(teaching.subjectType)
+            }));
+
+            const savedTeachings = await this.saveTeachings(teachings);
+            classe.teachings = savedTeachings.map(id => new mongoose.Types.ObjectId(id));
+        } else {
+            await this.deleteTeachings(classe.teachings);
+            classe.teachings = [];
+        }
+
+        if (body.periode && body.periode !== classe.periode) classe.periode = body.periode;
+        classe.abilityMaximum = body.abilityMaximum || classe.abilityMaximum;
+
+        if (body.groupNumber !== undefined && (body.groupNumber < 1 || body.groupNumber > 10)) {
+            throw new Error("Le nombre de groupes doit être compris entre 1 et 10");
+        }
+
+        classe.groupNumber = body.groupNumber !== undefined ? body.groupNumber : classe.groupNumber;
+        await classe.save();
     }
 }

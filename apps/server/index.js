@@ -9,6 +9,7 @@ const app = express()
 const path = require("path")
 const fs = require("fs")
 
+
 const { populateDefaultHolidays } = require("./global/models/Holidays");
 
 // Start the cron jobs
@@ -223,6 +224,7 @@ app.use("/college", routers.college.projet)
 app.use("/college", routers.college.tache)
 app.use("/college", routers.college.level);
 app.use("/college", routers.college.subject);
+app.use("/college", routers.college.classe);
 
 // -------- download Multer
 // Route to download file
