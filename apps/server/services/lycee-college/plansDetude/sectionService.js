@@ -17,11 +17,11 @@ class SectionService {
             if (!Array.isArray(sections) || sections.length === 0) {
                 return res.status(400).json({ message: 'Veuillez insérer au moins une section' });
             }
-            // const otherSectionsNames = (await this.sectionModel.find({ scholarityConfigId })).map((section) => section.name);
+            const otherSectionsNames = (await this.sectionModel.find({ scholarityConfigId })).map((section) => section.name);
             const sectionsToInsert = [];
             for (const section of sections) {
-                // const isDublicated = comparerSansEspacesEtCases(section.name, otherSectionsNames);
-                // if (isDublicated) return res.status(400).json({ message: `Le nom de la section "${section.name}" existe dejà, merci de saisir un autre nom !` });
+                const isDublicated = comparerSansEspacesEtCases(section.name, otherSectionsNames);
+                if (isDublicated) return res.status(400).json({ message: `Le nom de la section "${section.name}" existe dejà, merci de saisir un autre nom !` });
                 const newSection = new this.sectionModel({
                     name: section.name,
                     levels: section.levels,
@@ -89,15 +89,15 @@ class SectionService {
         try {
             const section = await this.sectionModel.findById(id);
             if (!section) return res.status(404).json({ message: 'Section not found' });
-            // const otherSections = await this.sectionModel.find({ scholarityConfigId: section.scholarityConfigId });
-            // const isDublicateSectionNames = comparerSansEspacesEtCases(name, otherSections.map((s) => {
-            //     if (s._id.toString() !== id) {
-            //         return s.name;
-            //     }
-            // }));
-            // if (isDublicateSectionNames) {
-            //     return res.status(400).json({ message: `Le nom de la section "${name}" existe dejà, merci de saisir un autre nom !` });
-            // }
+            const otherSections = await this.sectionModel.find({ scholarityConfigId: section.scholarityConfigId });
+            const isDublicateSectionNames = comparerSansEspacesEtCases(name, otherSections.map((s) => {
+                if (s._id.toString() !== id) {
+                    return s.name;
+                }
+            }));
+            if (isDublicateSectionNames) {
+                return res.status(400).json({ message: `Le nom de la section "${name}" existe dejà, merci de saisir un autre nom !` });
+            }
             section.name = name;
             section.levels = levels;
             section.parcours = parcours;

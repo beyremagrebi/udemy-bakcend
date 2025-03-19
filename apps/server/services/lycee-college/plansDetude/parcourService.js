@@ -17,11 +17,11 @@ class ParcourService {
             if (!Array.isArray(parcours) || parcours.length === 0) {
                 return res.status(400).json({ message: 'Veuillez insérer au moins un bloc' });
             }
-            // const otherParcoursNames = (await this.parcourModel.find({ scholarityConfigId })).map((prc) => prc.name);
+            const otherParcoursNames = (await this.parcourModel.find({ scholarityConfigId })).map((prc) => prc.name);
             const parcoursToInsert = [];
             for (const parc of parcours) {
-                // const isDublicate = comparerSansEspacesEtCases(parc.name, otherParcoursNames);
-                // if (isDublicate) return res.status(400).json({ message: `Le nom du parcour "${parc.name}" existe dejà, merci de saisir un autre nom !` });
+                const isDublicate = comparerSansEspacesEtCases(parc.name, otherParcoursNames);
+                if (isDublicate) return res.status(400).json({ message: `Le nom du parcour "${parc.name}" existe dejà, merci de saisir un autre nom !` });
                 const newParcour = new this.parcourModel({
                     name: parc.name,
                     scholarityConfigId: scholarityConfigId,
@@ -92,15 +92,15 @@ class ParcourService {
             const config = await this.scholariteConfigModel.findById(parcour.scholarityConfigId);
             if (!config) return res.status(404).json({ message: "ScholarityConfig not found" });
 
-            // const otherParcours = await this.parcourModel.find({ scholarityConfigId: parcour.scholarityConfigId });
-            // const isDublicateParcourNames = comparerSansEspacesEtCases(req.body.name, otherParcours.map((l) => {
-            //     if (l._id.toString() !== id) {
-            //         return l.name;
-            //     }
-            // }));
-            // if (isDublicateParcourNames) {
-            //     return res.status(400).json({ message: `Le nom du parcour "${req.body.name}" existe dejà, merci de saisir un autre nom !` });
-            // }
+            const otherParcours = await this.parcourModel.find({ scholarityConfigId: parcour.scholarityConfigId });
+            const isDublicateParcourNames = comparerSansEspacesEtCases(req.body.name, otherParcours.map((l) => {
+                if (l._id.toString() !== id) {
+                    return l.name;
+                }
+            }));
+            if (isDublicateParcourNames) {
+                return res.status(400).json({ message: `Le nom du parcour "${req.body.name}" existe dejà, merci de saisir un autre nom !` });
+            }
             parcour.name = req.body.name;
             parcour.levels = req.body.levels
             await parcour.save();
