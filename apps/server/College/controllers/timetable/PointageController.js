@@ -54,6 +54,7 @@ module.exports = {
               message: "Pointage created successfully!",
               data: savedPointage,
             });
+            console.log(savedPointage);
           } catch (error) {
             res.status(500).json({
               message: "Error updating Pointage",
