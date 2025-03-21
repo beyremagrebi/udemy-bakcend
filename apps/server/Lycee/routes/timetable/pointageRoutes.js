@@ -1,12 +1,4 @@
-const { play,
-    stop,
-    pause,
-    getAllPointages,
-    getPointagesByUserId,
-    getLastPointagesByUserId,
-    updatePointageValidation,
-    createPointage,
-    } = require("../../controllers/timetable/PointageConfigController")
+const { play, stop, pause   ,createPointage,  updatePointageValidation,     getPointagesByUserId, getLastPointagesByUserId, getAllPointages,} = require("../../controllers/timetable/pointageController");
 
 const rm = new (require("../../../utils/RouteManager"))()
 
