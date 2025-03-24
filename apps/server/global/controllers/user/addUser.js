@@ -470,7 +470,7 @@ exports.addOneUser = async (req, res) => {
         .json({ message: "Parcour est obligatoire " });
     }
     // Check if cin is required for student role
-    if (role === "student" && !cin) {
+    if (role === "student" && !cin && facility.type !== "lycee" && facility.type !== "college") {
       return res.status(400).json({ message: "CIN est obligatoire" });
     }
     const uniqueNumber = await generateUniqueNumber();
