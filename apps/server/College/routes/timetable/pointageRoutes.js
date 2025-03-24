@@ -1,13 +1,8 @@
-const { play,
-  stop,
-  pause,
-  getAllPointages,
+const { play, pause, stop,  updatePointageValidation ,
+   getAllPointages,
   getPointagesByUserId,
   getLastPointagesByUserId,
-  updatePointageValidation,
-  createPointage,
-  } = require("../../controllers/timetable/PointageConfigController")
-
+  createPointage, } = require("../../controllers/timetable/pointageController");
 const rm = new (require("../../../utils/RouteManager"))()
 
 rm.post("/createPointage_College",createPointage);
