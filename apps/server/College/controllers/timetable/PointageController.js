@@ -31,7 +31,8 @@ module.exports = {
     },
 
     async  play (req,res){
-        try {
+      const {ScholarityConfigId} = req.body ;
+      try {
             const now = moment().tz('Africa/Tunis');
             const pointage = new Pointage({
               userId: req.user._id,
@@ -42,7 +43,7 @@ module.exports = {
                   endTime: null,
                 },
               ],
-              ScholarityConfigId: req.user.facility,
+              ScholarityConfigId,
             });
 
             console.log(pointage);
@@ -53,6 +54,7 @@ module.exports = {
               message: "Pointage created successfully!",
               data: savedPointage,
             });
+            console.log(savedPointage);
           } catch (error) {
             res.status(500).json({
               message: "Error updating Pointage",
@@ -134,7 +136,7 @@ module.exports = {
 
     async  stop (req,res){
         try {
-            const now = moment().tz('Africa/Tunis'); 
+            const now = moment().tz('Africa/Tunis');
             const pointage = await Pointage.findOne({ userId: req.user._id }).sort({ createdAt: -1 });
 
             if (!pointage) {
