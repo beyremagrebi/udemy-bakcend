@@ -105,4 +105,25 @@ export class ClasseHelper<T extends string> {
         classe.groupNumber = body.groupNumber !== undefined ? body.groupNumber : classe.groupNumber;
         await classe.save();
     }
+
+    public buildSearchCriteria(scholarityConfigId: string, name?: string): Record<string, any> {
+        let criteria: Record<string, any> = { scholarityConfigId };
+        if (name) {
+            criteria.name = { $regex: `^.*${name}.*`, $options: "i" };
+        }
+        return criteria;
+    }
+
+    public async fetchClasses(model: typeof this.classeModel, searchCriteria: any, pagination: any, userFilter?: any) {
+        return model.find({ ...searchCriteria, ...userFilter })
+            .populate({ path: 'subjects_instructors.subject', model: 'SubjectCenter' })
+            .populate({ path: 'subjects_instructors.instructor', model: 'User' })
+            .populate({ path: 'students', model: 'User' })
+            .skip((pagination.page - 1) * pagination.limit)
+            .limit(pagination.limit);
+    }
+
+    public async countTotalClasses(model: typeof this.classeModel, searchCriteria: any, userFilter?: any) {
+        return model.countDocuments({ ...searchCriteria, ...userFilter });
+    }
 }
