@@ -85,6 +85,7 @@ const CollegeConfig = ScholarityConfig.discriminator('college', new Schema({
   projet: [{ type: mongoose.Types.ObjectId, ref: "GestionProjetCollege" }],
   tache: [{ type: mongoose.Types.ObjectId, ref: "TacheCollege" }],
   subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectCollege" }],
+  classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseCollege" }],
 }));
 
 
