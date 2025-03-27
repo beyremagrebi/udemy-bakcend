@@ -133,6 +133,7 @@ exports.routers = {
     section: require('./Lycee/routes/PlanDetude/sectionRoutes.js').getRouter(),
     subject: require('./Lycee/routes/PlanDetude/subjectRoutes.js').getRouter(),
     classe: require('./Lycee/routes/PlanDetude/classeRoutes.js').getRouter(),
+    timetableConfig:require("./Lycee/routes/timetable/TimetableConfigRoutes.js").getRouter(),
 
   },
   ///---------------- College ROUTES ----------------///
