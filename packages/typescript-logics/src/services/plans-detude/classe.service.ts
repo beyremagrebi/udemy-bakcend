@@ -82,15 +82,24 @@ class ClasseService<T extends string> {
         }
     }
     public async getClasseById(req: Request, res: Response): Promise<Response<IClasseForm>> {
-        try {
-            const classe = await this.classeModel.findById(req.params.id);
-            if (!classe) return res.status(404).json({ message: "Classe not found" });
-            return res.status(200).json(classe);
-        } catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: "Internal Server Error" });
-        }
-    }
+      try {
+          const classe = await this.classeModel.findById(req.params.id).populate({
+              path: 'teachings',
+              populate: [
+                  { path: 'instructor' },
+                  {
+                      path: 'subjectType',
+                      populate: { path: 'subject' },
+                  },
+              ],
+          })
+          if (!classe) return res.status(404).json({ message: "Classe not found" });
+          return res.status(200).json(classe);
+      } catch (error) {
+          console.log(error);
+          return res.status(500).json({ message: "Internal Server Error" });
+      }
+  }
 
     public async getAllClassesPagination(req: PaginationRequest, res: Response): Promise<Response<any>> {
         const { scholarityConfigId } = req.params; // Extracting scholarityConfigId from request parameters
