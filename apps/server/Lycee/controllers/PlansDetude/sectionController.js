@@ -9,3 +9,4 @@ exports.getOneSection = async (req, res) => await SectionService.getOneSection(r
 exports.updateSection = async (req, res) => await SectionService.updateSection(req, res);
 exports.deleteSection = async (req, res) => await SectionService.deleteSection(req, res);
 exports.getSectionsByLevel = async (req, res) => {await SectionService.getSectionsByLevel(req, res);};
+exports.getSectionsByParcour = async (req, res) => {await SectionService.getSectionsByParcour(req, res);};

@@ -7,7 +7,7 @@ import { getTeachingModel } from "../../square/models/teaching.model";
 import { IClasseForm } from "../../types/forms/classe.interface";
 import { IClasseCollege } from "../../college/models/classe.model";
 import { IClasseLycee } from "../../lycee/models/classe.model";
-import { PaginationRequest } from "../../types/pagination";
+import { PaginationAndUserRequest, PaginationRequest } from "../../types/pagination";
 
 class ClasseService<T extends string> {
     private readonly classeHelper: ClasseHelper<T>;
@@ -167,6 +167,40 @@ class ClasseService<T extends string> {
         } catch (error) {
             console.log(error);
             return res.status(500).json({ message: "Internal Server Error" });
+        }
+    }
+    public async getClassesByRolePagination(req: PaginationAndUserRequest, res: Response): Promise<Response<any>> {
+        const user = req.user;
+        const pagination = req.pagination;
+        if (!pagination) {
+            return res.status(400).json({ message: "Pagination is required" });
+        }
+
+        const { scholarityConfigId } = req.params;
+        const { name } = req.query;
+        const searchCriteria = this.classeHelper.buildSearchCriteria(scholarityConfigId, name as string);
+
+        try {
+            let userFilter = {};
+            if (user?.role === 'instructor') {
+                userFilter = { 'subjects_instructors.instructor': user._id };
+            } else if (user?.role === 'student') {
+                userFilter = { students: user._id };
+            }
+
+            const [classes, totalClasses] = await Promise.all([
+                this.classeHelper.fetchClasses(this.classeModel, searchCriteria, pagination, userFilter),
+                this.classeHelper.countTotalClasses(this.classeModel, searchCriteria, userFilter)
+            ]);
+
+            return res.status(200).json({
+                data: classes,
+                totalPages: Math.ceil(totalClasses / pagination.limit),
+                currentPage: pagination.page,
+            });
+        } catch (error: any) {
+            console.error("Error fetching classes:", error);
+            return res.status(500).json({ message: error.message || "Internal Server Error" });
         }
     }
 }

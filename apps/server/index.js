@@ -209,6 +209,7 @@ app.use("/lycee", routers.lycee.parcour);
 app.use("/lycee", routers.lycee.section);
 app.use("/lycee", routers.lycee.subject);
 app.use("/lycee", routers.lycee.classe);
+app.use("/lycee/timetable-configs",routers.lycee.timetableConfig)
 
 ///---------------- COLLEGE ROUTES ----------------///
 app.use("/college", routers.college.Pointage);

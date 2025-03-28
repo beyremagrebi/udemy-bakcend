@@ -2,6 +2,7 @@ const { SuccessResponse, ErrorResponse } = require("./response")
 
 class BaseController {
   constructor(Model, options = {}) {
+    
     // Mongoose Model
     this.Model = Model
 
