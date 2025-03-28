@@ -10,7 +10,7 @@ export const createTimetableConfig = async (req: Request, res: Response) => {
 
 export const getByFacility = async (req: Request, res: Response) => {
   return await timetableConfigService.getByFacility(req, res);
-};
+}; 
 
 export const getById = async (req: Request, res: Response) => {
   return await timetableConfigService.getById(req, res);

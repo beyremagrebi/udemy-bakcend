@@ -70,7 +70,7 @@ class TimetableConfigService {
   }
 
   // Get timetable configuration by Facility (ScholarityConfigId)
-  async getByFacility(req: any, res: any): Promise<any> {
+  async getByFacility(req: Request, res: Response): Promise<any> {
     try {
       const facilityId = req.params.facilityId;
       const timetableConfigs = await TimetableConfig.find({ ScholarityConfigId: facilityId });
@@ -86,12 +86,9 @@ class TimetableConfigService {
   }
 
   // Get timetable configuration by ID
-  async getById(req: any, res: any): Promise<any> {
+  async getById(req: Request, res: Response): Promise<any> {
     try {
-      const id = req.params.id;
-      if (!Types.ObjectId.isValid(id)) {
-        return res.status(400).json({ message: 'Invalid ID format' });
-      }
+      const {id} = req.query ;
   
       const timetableConfig = await this.timetableConfigModel.findById(id);
     //   const timetableConfig = await this.timetableConfigModel.findById(id);
@@ -107,12 +104,49 @@ class TimetableConfigService {
   }
 
   // Update a timetable configuration by ID
-  async updateTimetableConfig(req: any, res: any): Promise<any> {
+  async updateTimetableConfig(req: Request, res: Response): Promise<any> {
     try {
-      const id = req.params.id;
-      const body = req.body;
+      const id = req.query;
+      const timetable :ITimetableConfig = req.body;
+      const existing = await TimetableConfig.findOne({ name: timetable.name });
+      if (existing) {
+        return res.status(400).json(new ErrorResponse("Ce nom existe déjà"));
+      }
 
-      const updatedConfig = await this.timetableConfigModel.findByIdAndUpdate(id, body, { new: true });
+
+      // Validate morning and afternoon time constraints
+      if (timetable.morning?.endTime && timetable.afternoon?.startTime) {
+        if (timetable.afternoon.startTime !== timetable.morning.endTime) {
+          return res.status(400).json(new ErrorResponse("L'heure de début de l'après-midi doit être égale à l'heure de fin du matin."));
+        }
+      }
+
+      // Validate afternoon end time is after start time
+      if (timetable.afternoon?.startTime && timetable.afternoon?.endTime) {
+        if (timetable.afternoon.endTime <= timetable.afternoon.startTime) {
+          return res.status(400).json(new ErrorResponse("L'heure de fin de l'après-midi doit être après l'heure de début."));
+        }
+      }
+
+      // Verify the last pause ends before the end of the afternoon
+      if (timetable.pauseList && timetable.pauseList.length > 0 && timetable.afternoon?.endTime) {
+        let lastPause = timetable.pauseList[timetable.pauseList.length - 1];
+        if (lastPause.end >= timetable.afternoon.endTime) {
+          return res.status(400).json(new ErrorResponse("L'heure de fin de la dernière pause doit être inférieure à l'heure de fin de l'après-midi."));
+        }
+      }
+      
+
+      // Check for duplicate pauses
+      let pauseSet = new Set();
+      for (let pause of timetable.pauseList || []) {
+        let key = `${pause.start}-${pause.end}`;
+        if (pauseSet.has(key)) {
+          return res.status(400).json(new ErrorResponse("Les pauses en double ne sont pas autorisées."));
+        }
+        pauseSet.add(key);
+      }
+      const updatedConfig = await this.timetableConfigModel.findByIdAndUpdate(id, timetable, { new: true });
 
       if (!updatedConfig) {
         return res.status(404).json({ message: 'Timetable configuration not found' });
@@ -125,7 +159,7 @@ class TimetableConfigService {
   }
 
   // Delete a timetable configuration by ID
-  async deleteTimetableConfig(req: any, res: any): Promise<any> {
+  async deleteTimetableConfig(req: Request, res: Response): Promise<any> {
     try {
       const id = req.params.id;
 
@@ -142,7 +176,7 @@ class TimetableConfigService {
   }
 
   // Delete all timetable configurations by ScholarityConfigId
-  async deleteAllTimetableConfigs(req: any, res: any): Promise<any> {
+  async deleteAllTimetableConfigs(req: Request, res: Response): Promise<any> {
     try {
       const scholarityConfigId = req.params.scholarityConfigId;
 
