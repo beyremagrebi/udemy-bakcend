@@ -139,6 +139,16 @@ class ParcourService {
             res.status(500).json({ message: "Internal Server Error" });
         }
     }
+    async getParcoursByLevel(req, res) {
+      try {
+          const { levelId } = req.params;
+          const parcours = await this.parcourModel.find({ levels: levelId });
+          res.status(200).json(parcours);
+      } catch (error) {
+          console.error(error);
+          res.status(500).json({ message: "Internal Server Error" });
+      }
+  }
 }
 
 module.exports = ParcourService;
