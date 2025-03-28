@@ -108,7 +108,15 @@ class TimetableConfigService {
     try {
       const id = req.query;
       const timetable :ITimetableConfig = req.body;
-      const existing = await TimetableConfig.findOne({ name: timetable.name });
+   
+      const config = await TimetableConfig.findById(id);
+      if (!config) {
+        return res.status(404).json({ message: "Timetable configuration not found" });
+      }
+      const existing = await TimetableConfig.findOne({ 
+        name: timetable.name, 
+        _id: { $ne: id } // Exclut l'ID actuel de la recherche
+      });
       if (existing) {
         return res.status(400).json(new ErrorResponse("Ce nom existe déjà"));
       }
