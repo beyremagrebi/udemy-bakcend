@@ -3,6 +3,7 @@ import { ClasseModelType, ScholarityConfigModelType } from "../types/classe.serv
 import { Request, Response } from "express";
 import { ClasseDetailsHelper } from "../../helper/classe.details.helper";
 import { getUserModel } from "../../square/models/user.model";
+import { PaginationAndUserRequest } from "../../types/pagination";
 class ClasseDetailsService<T extends string> {
     private readonly classeDetailsHelper: ClasseDetailsHelper<T>;
     private readonly scholarityConfigModel: Model<ScholarityConfigModelType<T>>;

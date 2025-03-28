@@ -269,17 +269,21 @@ exports.getMainPlanningByConfigId = async (req, res) => {
   try {
     const mainPlanning = await MainPlannig.find({
       ScholarityConfigId: configId,
-    }).populate({
+    })
+    .populate({
       path: "TimeTables",
       populate: [
-        {
-          path: "config",
-        },
-        {
-          path: "class",
-          select: "name",
-        },
+        { path: "config" },
+        { path: "class", select: "name" }
       ],
+    })
+    .populate({
+      path: "revious",
+      populate: {
+        path: "userId",
+        select: "_id"
+      },
+      select: "rate userId"
     });
     
     return res.status(200).json(mainPlanning)

@@ -6,3 +6,10 @@ export interface PaginationRequest extends Request {
         limit: number;
     };
 }
+
+export interface PaginationAndUserRequest extends PaginationRequest {
+    user?: {
+        _id: string;
+        role: string;
+    }
+}

@@ -75,34 +75,50 @@ export class ClasseHelper<T extends string> {
     }
 
     public async updateClasseProperties(classe: IClasseLycee | IClasseCollege, body: any): Promise<void> {
-        classe.name = body.name;
-        if ("parcour" in classe && body.parcour && body.parcour !== classe.parcour) classe.parcour = body.parcour;
-        if ("section" in classe && body.section && body.section !== classe.section) classe.section = body.section;
+      classe.name = body.name;
+      if ("parcour" in classe && body.parcour && body.parcour !== classe.parcour) classe.parcour = body.parcour;
+      if ("section" in classe && body.section && body.section !== classe.section) classe.section = body.section;
+      if ("level" in classe && body.level && body.level !== classe.level) classe.level = body.level;
+      if (body.teachings && Array.isArray(body.teachings) && body.teachings.length > 0) {
+          await this.deleteTeachings(classe.teachings);
+          // Convert string IDs to ObjectIds
+          const teachings = body.teachings.map((teaching: ITeachingForm) => ({
+              instructor: new mongoose.Types.ObjectId(teaching.instructor),
+              subjectType: new mongoose.Types.ObjectId(teaching.subjectType)
+          }));
+          const savedTeachings = await this.saveTeachings(teachings);
+          classe.teachings = savedTeachings.map(id => new mongoose.Types.ObjectId(id));
+      } else {
+          await this.deleteTeachings(classe.teachings);
+          classe.teachings = [];
+      }
+      if (body.periode && body.periode !== classe.periode) classe.periode = body.periode;
+      classe.abilityMaximum = body.abilityMaximum || classe.abilityMaximum;
+      if (body.groupNumber !== undefined && (body.groupNumber < 1 || body.groupNumber > 10)) {
+          throw new Error("Le nombre de groupes doit être compris entre 1 et 10");
+      }
+      classe.groupNumber = body.groupNumber !== undefined ? body.groupNumber : classe.groupNumber;
+      await classe.save();
+  }
 
-        if (body.teachings && Array.isArray(body.teachings) && body.teachings.length > 0) {
-            await this.deleteTeachings(classe.teachings);
-
-            // Convert string IDs to ObjectIds
-            const teachings = body.teachings.map((teaching: ITeachingForm) => ({
-                instructor: new mongoose.Types.ObjectId(teaching.instructor),
-                subjectType: new mongoose.Types.ObjectId(teaching.subjectType)
-            }));
-
-            const savedTeachings = await this.saveTeachings(teachings);
-            classe.teachings = savedTeachings.map(id => new mongoose.Types.ObjectId(id));
-        } else {
-            await this.deleteTeachings(classe.teachings);
-            classe.teachings = [];
+    public buildSearchCriteria(scholarityConfigId: string, name?: string): Record<string, any> {
+        let criteria: Record<string, any> = { scholarityConfigId };
+        if (name) {
+            criteria.name = { $regex: `^.*${name}.*`, $options: "i" };
         }
+        return criteria;
+    }
 
-        if (body.periode && body.periode !== classe.periode) classe.periode = body.periode;
-        classe.abilityMaximum = body.abilityMaximum || classe.abilityMaximum;
+    public async fetchClasses(model: typeof this.classeModel, searchCriteria: any, pagination: any, userFilter?: any) {
+        return model.find({ ...searchCriteria, ...userFilter })
+            .populate({ path: 'subjects_instructors.subject', model: 'SubjectCenter' })
+            .populate({ path: 'subjects_instructors.instructor', model: 'User' })
+            .populate({ path: 'students', model: 'User' })
+            .skip((pagination.page - 1) * pagination.limit)
+            .limit(pagination.limit);
+    }
 
-        if (body.groupNumber !== undefined && (body.groupNumber < 1 || body.groupNumber > 10)) {
-            throw new Error("Le nombre de groupes doit être compris entre 1 et 10");
-        }
-
-        classe.groupNumber = body.groupNumber !== undefined ? body.groupNumber : classe.groupNumber;
-        await classe.save();
+    public async countTotalClasses(model: typeof this.classeModel, searchCriteria: any, userFilter?: any) {
+        return model.countDocuments({ ...searchCriteria, ...userFilter });
     }
 }
