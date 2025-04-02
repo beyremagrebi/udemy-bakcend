@@ -165,8 +165,7 @@ class TimetableConfigService {
       return res.status(500).json({ message: `Error updating timetable configuration: ${error.message}` });
     }
   }
-
-  // Delete a timetable configuration by ID
+       // Delete a timetable configuration by ID
   async deleteTimetableConfig(req: Request, res: Response): Promise<any> {
     try {
       const id = req.params.id;
