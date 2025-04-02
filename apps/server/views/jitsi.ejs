@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jitsi Meeting</title>
+    <script src="https://meet.jit.si/external_api.js"></script>
+</head>
+<body style="margin:0; background-color: #000;">
+
+    <div id="meet" style="width: 100%; height: 100vh; overflow: hidden;"></div>
+
+    <script>
+        const domain = "<%= jitsiDomain %>";
+        const roomName = "<%= roomName %>";
+        const userRole = "<%= userRole %>"; // "student" or "instructor"
+        const userName = "<%= userName %>";
+        const userEmail = "<%= userEmail %>";
+
+        const instructorButtons = [
+            'camera', 'chat', 'closedcaptions', 'desktop', 'download', 'embedmeeting',
+            'etherpad', 'feedback', 'filmstrip', 'fullscreen', 'hangup', 'help', 
+            'highlight', 'linktosalesforce', 'livestreaming', 'microphone', 
+            'noisesuppression', 'participants-pane', 'profile', 'raisehand', 
+            'recording', 'security', 'select-background', 'settings', 'shareaudio', 
+            'sharedvideo', 'shortcuts', 'stats', 'tileview', 'toggle-camera', 
+            'videoquality', 'whiteboard'
+        ];
+
+        const studentButtons = [
+            'camera', 'chat', 'closedcaptions', 'desktop', 'download', 'embedmeeting',
+            'etherpad', 'feedback', 'filmstrip', 'fullscreen', 'hangup', 'help', 
+            'highlight', 'linktosalesforce', 'livestreaming', 'microphone', 
+            'noisesuppression', 'participants-pane', 'profile', 'raisehand', 
+            'security', 'select-background', 'settings', 'shareaudio', 'sharedvideo', 
+            'shortcuts', 'stats', 'tileview', 'toggle-camera', 'videoquality', 'whiteboard'
+        ];
+
+        const api = new JitsiMeetExternalAPI(domain, {
+            roomName: roomName,
+            parentNode: document.querySelector('#meet'),
+            configOverwrite: {
+                startWithAudioMuted: true,
+                disableModeratorIndicator: true,
+                startScreenSharing: true,
+                enableEmailInStats: false,
+                localRecording: {
+                    disable: false,
+                    notifyAllParticipants: false,
+                    disableSelfRecording: false
+                },
+                recordingService: {
+                    enabled: false,
+                    sharingEnabled: false,
+                    hideStorageWarning: false
+                },
+                toolbarButtons: userRole === "student" ? studentButtons : instructorButtons
+            },
+            interfaceConfigOverwrite: {
+                DISABLE_JOIN_LEAVE_NOTIFICATIONS: true,
+                APP_NAME: "Square"
+            },
+            userInfo: {
+                displayName: userName,
+                email: userEmail
+            }
+        });
+
+        api.executeCommand('displayName', userName);
+
+        api.on('videoConferenceJoined', () => {
+            console.log('Joined the conference');
+        });
+
+        api.on('readyToClose', () => {
+            window.location.href = "/";
+        });
+
+    </script>
+
+</body>
+</html>
