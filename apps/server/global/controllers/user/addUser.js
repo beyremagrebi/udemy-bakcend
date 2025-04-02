@@ -885,7 +885,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
     }
 
     // Check if cin and parcour are provided
-    if (!cin) {
+    if (!cin && facility.type !== "lycee" && facility.type !== "college") {
       return res
         .status(400)
         .json({ message: "CIN est obligatoire" });
