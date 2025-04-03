@@ -3,7 +3,7 @@ import { Request, Response } from "express";
 import { Model } from "mongoose";
 import { ClasseModelType, ScholarityConfigModelType } from "../types/classe.service.types";
 import { ClasseHelper } from "../../helper/classe.helper";
-import { getTeachingModel } from "../../square/models/teaching.model";
+import { getTeachingModel, TeachingDocument } from "../../square/models/teaching.model";
 import { IClasseForm } from "../../types/forms/classe.interface";
 import { IClasseCollege } from "../../college/models/classe.model";
 import { IClasseLycee } from "../../lycee/models/classe.model";
@@ -14,6 +14,7 @@ class ClasseService<T extends string> {
     private readonly scholarityConfigModel: Model<ScholarityConfigModelType<T>>;
     private readonly classeModel: Model<ClasseModelType<T>>;
     private readonly scholarityConfigType: T;
+    private readonly teachingModel: Model<TeachingDocument>;
 
     constructor({
         classeModel,
@@ -28,6 +29,7 @@ class ClasseService<T extends string> {
         this.classeHelper = new ClasseHelper<T>(classeModel, () => getTeachingModel(this.scholarityConfigType));
         this.classeModel = classeModel;
         this.scholarityConfigModel = scholarityConfigModel;
+        this.teachingModel = getTeachingModel(this.scholarityConfigType);
     }
     public async createClasse(
         req: Request,
@@ -188,21 +190,28 @@ class ClasseService<T extends string> {
         const { scholarityConfigId } = req.params;
         const { name } = req.query;
         const searchCriteria = this.classeHelper.buildSearchCriteria(scholarityConfigId, name as string);
-
+        console.log(user?.role);
         try {
             let userFilter = {};
             if (user?.role === 'instructor') {
-                userFilter = { instructors: user._id };
-                searchCriteria.$or = [
-                    { instructors: user },
-                    { "teachings.instructor": user._id }
-                ];
+                userFilter = {
+                    "teachings": {
+                        $in: await this.teachingModel.find({ instructor: user._id }).distinct('_id')
+                    }
+                };
             } else if (user?.role === 'student') {
                 userFilter = { students: user._id };
             }
 
             const [classes, totalClasses] = await Promise.all([
-                this.classeHelper.fetchClasses(this.classeModel, searchCriteria, pagination, userFilter),
+                this.classeHelper.fetchClasses(
+                    this.classeModel,
+                    searchCriteria,
+                    pagination,
+                    userFilter,
+                    user?.role,
+                    user?._id
+                ),
                 this.classeHelper.countTotalClasses(this.classeModel, searchCriteria, userFilter)
             ]);
 

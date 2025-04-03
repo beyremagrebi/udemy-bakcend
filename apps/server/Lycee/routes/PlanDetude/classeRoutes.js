@@ -1,6 +1,6 @@
 const { addClasse, deleteClasse, getAllClasses, getClassesByRolePagination, getAllClassesPagination, getOneClasse, updateClasse } = require("typescript-logics/lycee/controllers/plans-detude/classe.controller.js");
 const { updateStudentInClasse } = require("typescript-logics/lycee/controllers/plans-detude/classe.details.controller.js");
-const rm = new (require("../../../utils/RouteManager"))(false);
+const rm = new (require("../../../utils/RouteManager"))();
 const paginationMiddleware = require("../../../middlewares/paginationMiddleware");
 
 rm.post("/add-classe", addClasse);

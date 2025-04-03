@@ -109,13 +109,33 @@ export class ClasseHelper<T extends string> {
         return criteria;
     }
 
-    public async fetchClasses(model: typeof this.classeModel, searchCriteria: any, pagination: any, userFilter?: any) {
-        return model.find({ ...searchCriteria, ...userFilter })
+    public async fetchClasses(
+        model: typeof this.classeModel,
+        searchCriteria: any,
+        pagination: any,
+        userFilter?: any,
+        userRole?: string,
+        userId?: string
+    ) {
+        const query = { ...searchCriteria };
+
+        // Apply regular filters for students
+        if (userRole === 'student') {
+            Object.assign(query, userFilter);
+        }
+
+        let teachingsFilter = {};
+        if (userRole === 'instructor') {
+            teachingsFilter = { instructor: userId };
+        }
+
+        return model.find(query)
             .populate({
                 path: 'parcour',
             })
             .populate({
                 path: 'teachings',
+                match: teachingsFilter, // This filters teachings by instructor
                 populate: [
                     { path: 'instructor' },
                     {
@@ -126,7 +146,15 @@ export class ClasseHelper<T extends string> {
             })
             .populate('periode students instructors')
             .skip((pagination.page - 1) * pagination.limit)
-            .limit(pagination.limit);
+            .limit(pagination.limit)
+            .exec()
+            .then(classes => {
+                // For instructors, filter out classes that have no teachings after population
+                if (userRole === 'instructor') {
+                    return classes.filter(classe => classe.teachings.length > 0);
+                }
+                return classes;
+            });
     }
 
     public async countTotalClasses(model: typeof this.classeModel, searchCriteria: any, userFilter?: any) {
