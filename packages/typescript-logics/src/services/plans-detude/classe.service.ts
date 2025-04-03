@@ -194,7 +194,8 @@ class ClasseService<T extends string> {
             if (user?.role === 'instructor') {
                 userFilter = { instructors: user._id };
                 searchCriteria.$or = [
-                    { instructors: user._id },
+                    { instructors: user },
+                    { "teachings.instructor": user._id }
                 ];
             } else if (user?.role === 'student') {
                 userFilter = { students: user._id };
