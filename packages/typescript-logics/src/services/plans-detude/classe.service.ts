@@ -225,6 +225,74 @@ class ClasseService<T extends string> {
             return res.status(500).json({ message: error.message || "Internal Server Error" });
         }
     }
+    public async getClassesByLevel(
+      req: Request,
+      res: Response
+  ): Promise<Response<IClasseForm[]>> {
+      try {
+          const { levelId } = req.params;
+          if (!levelId) {
+              return res.status(400).json({ message: "levelId is required" });
+          }
+
+          // Base query for both college and lycee
+          const query = this.classeModel.find({ level: levelId });
+
+          // College-specific population
+          if (this.scholarityConfigType === 'college') {
+              query.populate('periode')
+                  .populate('level')
+                  .populate('students')
+                  .populate('instructors')
+                  .populate({
+                      path: 'teachings',
+                      populate: [
+                          { path: 'instructor' },
+                          {
+                              path: 'subjectType',
+                              populate: { path: 'subject' }
+                          }
+                      ]
+                  });
+          }
+          // Lycee-specific population
+          else {
+              query.populate('parcour')
+                  .populate('section')
+                  .populate('periode')
+                  .populate('level')
+                  .populate('students')
+                  .populate('instructors')
+                  .populate({
+                      path: 'teachings',
+                      populate: [
+                          { path: 'instructor' },
+                          {
+                              path: 'subjectType',
+                              populate: { path: 'subject' }
+                          }
+                      ]
+                  });
+          }
+
+          const classes = await query.exec();
+          return res.status(200).json(classes);
+
+      } catch (error: unknown) {
+          console.error('Error in getClassesByLevel:', error);
+
+          // Proper type checking for the error object
+          const errorMessage = error instanceof Error
+              ? error.message
+              : 'An unknown error occurred';
+
+          return res.status(500).json({
+              message: "Internal Server Error",
+              error: errorMessage,
+              configType: this.scholarityConfigType
+          });
+      }
+  }
 }
 
 export default ClasseService;
