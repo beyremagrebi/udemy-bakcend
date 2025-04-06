@@ -293,6 +293,46 @@ class ClasseService<T extends string> {
           });
       }
   }
+  public async getStudentsByClasse(
+    req: Request,
+    res: Response
+): Promise<Response<any>> {
+    try {
+        const { id } = req.params;
+        if (!id) {
+            return res.status(400).json({ message: "Class ID is required" });
+        }
+        const classe = await this.classeModel.findById(id)
+            .populate({
+                path: 'students',
+                select: '_id name email statusP',
+                options: { sort: { name: 1 } }
+            });
+
+        if (!classe) {
+            return res.status(404).json({ message: "Class not found" });
+        }
+
+        return res.status(200).json({
+            classId: classe._id,
+            className: classe.name,
+            students: classe.students || []
+        });
+
+    } catch (error: unknown) {
+        console.error("Error fetching students by class:", error);
+
+        const errorMessage = error instanceof Error
+            ? error.message
+            : "An unknown error occurred";
+
+        return res.status(500).json({
+            message: "Failed to fetch students",
+            error: errorMessage
+        });
+    }
+}
+
 }
 
 export default ClasseService;

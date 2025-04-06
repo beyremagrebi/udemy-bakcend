@@ -39,3 +39,7 @@ export const getClassesByRolePagination = async (req: Request, res: Response) =>
 export const getClassesByLevel = async (req: Request, res: Response) => {
   return await classeService.getClassesByLevel(req, res);
 }
+export const getStudentsByClasse = async (req: Request, res: Response) => {
+  return await classeService.getStudentsByClasse(req, res);
+}
+
