@@ -1,4 +1,4 @@
-const { getByFacilityCollege, createTimetableConfigCollege, updateTimetableConfigCollege, deleteTimetableConfigCollege, deleteAllTimetableConfigsCollege, getByIdCollege} = require("typescript-logics/college/controllers/timetable/TimetableConfig.controller.js")
+const { getByIdCollege, getByFacilityCollege, createTimetableConfigCollege, updateTimetableConfigCollege, deleteTimetableConfigCollege, deleteAllTimetableConfigsCollege } = require("typescript-logics/college/controllers/timetable/TimetableConfig.controller.js")
 const RouteManager = require("../../../utils/RouteManager")
 const rm = new RouteManager()
 
