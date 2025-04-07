@@ -33,5 +33,5 @@ jobs:
    # - run: mkdir -p /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/
    # - run: cp -r /home/ubuntu/back/user-documents/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/ 
    # - run: cp -r /home/ubuntu/back/files/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/
-    - run: cp /home/ubuntu/back/env /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/apps/server/.env
-    - run: sudo pm2 restart backend
+    - run: cp /home/ubuntu/demo-back/demo-runnerenv /home/ubuntu/demo-back/demo-runner/_work/square-backend/square-backend/apps/server/.env
+    - run: sudo pm2 restart demo-backend
