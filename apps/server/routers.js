@@ -141,7 +141,6 @@ exports.routers = {
   college: {
     PointageConfig: require('./College/routes/timetable/pointageConfigRoutes.js').getRouter(),
     Pointage: require('./College/routes/timetable/pointageRoutes.js').getRouter(),
-
     periode: require('./College/routes/PlanDetude/parametre/periodeRoutes.js').getRouter(),
     sousPeriode: require('./College/routes/PlanDetude/parametre/sousPeriodeRoutes.js').getRouter(),
     bloc: require('./College/routes/PlanDetude/parametre/blocRoutes.js').getRouter(),
