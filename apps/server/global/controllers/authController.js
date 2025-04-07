@@ -706,12 +706,11 @@ const checkIsFirstLogin = async (req, res) => {
     if (existingUser) {
       return res.status(200).json({
         userExist: true,
-        isFristLogin:existingUser.firstLogin ===0,
         hasPassword:
           existingUser.password !== "" && existingUser.password !== null,
       });
     } else {
-      return res.status(200).json({ userExist: false,     isFristLogin:existingUser.firstLogin ===0, hasPassword: false });
+      return res.status(200).json({ userExist: false, hasPassword: false });
     }
   } catch (error) {
     console.log(error);
