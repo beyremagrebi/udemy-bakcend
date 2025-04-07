@@ -2,11 +2,13 @@ import { Request, Response } from "express";
 import { LyceeConfig } from "square/global/models/ScholarityConfig";
 import ClasseService from "../../../services/plans-detude/classe.service";
 import { ClasseLycee } from "../../models/classe.model";
+import { UserModel } from "square/global/models/User";
 
 const classeService = new ClasseService({
     classeModel: ClasseLycee,
     scholarityConfigModel: LyceeConfig,
     scholarityConfigType: "lycee",
+    // userModel: UserModel as any,
 });
 
 export const addClasse = async (req: Request, res: Response) => {
@@ -42,4 +44,6 @@ export const getClassesByLevel = async (req: Request, res: Response) => {
 export const getStudentsByClasse = async (req: Request, res: Response) => {
   return await classeService.getStudentsByClasse(req, res);
 }
-
+export const getUsersByClasseId = async (req: Request, res: Response) => {
+  return await classeService.getUsersByClasseId(req, res);
+}
