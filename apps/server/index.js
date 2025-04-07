@@ -145,8 +145,9 @@ app.use("/", routers.expenses)
 app.use("/", routers.chargeType)
 app.use("/", routers.salary)
 app.use("/instructor-plannings", routers.instructorPlanning),
-  app.use(routers.chatNotification)
+app.use(routers.chatNotification)
 app.use("/holidays", routers.holidays)
+app.use(routers.deviceInfo)
 
 ///---------------- FACULTY ROUTES ----------------///
 app.use("/faculty", routers.faculty.domaine)
@@ -242,6 +243,7 @@ app.use("/college", routers.college.tache)
 app.use("/college", routers.college.level);
 app.use("/college", routers.college.subject);
 app.use("/college", routers.college.classe);
+app.use("/college/timetable-configs",routers.college.timetableConfig)
 
 // -------- download Multer
 // Route to download file

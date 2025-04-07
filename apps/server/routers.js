@@ -34,6 +34,7 @@ exports.routers = {
   instructorPlanning: require("./global/routes/instructorPlanningRoutes.js").getRouter(),
   chatNotification: require("./global/routes/chatNotificationRoutes.js").getRouter(),
   holidays: require('./global/routes/holidayRoutes.js').getRouter(),
+  deviceInfo:require('./global/routes/deviceInfoRoutes.js').getRouter(),
 
   ///---------------- FACULTY ROUTERS ----------------///
   faculty: {
@@ -153,5 +154,7 @@ exports.routers = {
     level: require('./College/routes/PlanDetude/levelRoutes.js').getRouter(),
     subject: require('./College/routes/PlanDetude/subjectRoutes.js').getRouter(),
     classe: require('./College/routes/PlanDetude/classeRoutes.js').getRouter(),
+    timetableConfig: require("./College/routes/timetable/timetableConfigRoutes.js").getRouter(),
+
   },
 }

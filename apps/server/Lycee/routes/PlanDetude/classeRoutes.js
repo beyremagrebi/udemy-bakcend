@@ -1,6 +1,6 @@
-const { addClasse, deleteClasse, getAllClasses, getClassesByRolePagination, getAllClassesPagination, getOneClasse, updateClasse } = require("typescript-logics/lycee/controllers/plans-detude/classe.controller.js");
+const { addClasse, deleteClasse, getAllClasses, getClassesByRolePagination, getAllClassesPagination, getOneClasse, updateClasse ,getClassesByLevel} = require("typescript-logics/lycee/controllers/plans-detude/classe.controller.js");
 const { updateStudentInClasse } = require("typescript-logics/lycee/controllers/plans-detude/classe.details.controller.js");
-const rm = new (require("../../../utils/RouteManager"))(false);
+const rm = new (require("../../../utils/RouteManager"))();
 const paginationMiddleware = require("../../../middlewares/paginationMiddleware");
 
 rm.post("/add-classe", addClasse);
@@ -10,8 +10,9 @@ rm.get("/one-classe/:id", getOneClasse);
 rm.get('/classes/byRole-pagination/:scholarityConfigId', paginationMiddleware, getClassesByRolePagination)
 rm.patch("/update-classe/:id", updateClasse);
 rm.delete("/delete-classe/:id", deleteClasse);
+rm.get("/classes/by-level/:levelId", getClassesByLevel);
 
-// details routes: 
+// details routes:
 rm.post("/add-students-to-classe/:classeId", updateStudentInClasse);
 
 module.exports = rm;
