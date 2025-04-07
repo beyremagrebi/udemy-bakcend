@@ -145,8 +145,9 @@ app.use("/", routers.expenses)
 app.use("/", routers.chargeType)
 app.use("/", routers.salary)
 app.use("/instructor-plannings", routers.instructorPlanning),
-  app.use(routers.chatNotification)
+app.use(routers.chatNotification)
 app.use("/holidays", routers.holidays)
+app.use(routers.deviceInfo)
 
 ///---------------- FACULTY ROUTES ----------------///
 app.use("/faculty", routers.faculty.domaine)
