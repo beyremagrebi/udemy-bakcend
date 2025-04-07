@@ -242,6 +242,7 @@ app.use("/college", routers.college.tache)
 app.use("/college", routers.college.level);
 app.use("/college", routers.college.subject);
 app.use("/college", routers.college.classe);
+app.use("/college/timetable-configs",routers.college.timetableConfig)
 
 // -------- download Multer
 // Route to download file

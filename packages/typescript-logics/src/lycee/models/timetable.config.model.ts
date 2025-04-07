@@ -1,5 +1,5 @@
 import mongoose, { Schema, model } from "mongoose";
-import { ITimetableConfig } from "../types/timetable.config.interface";
+import { ITimetableConfigLycee } from "../types/timetable.config.interface";
 
 
 export enum DayEnum {
@@ -11,7 +11,7 @@ export enum DayEnum {
     SATURDAY = "Saturday",
     SUNDAY = "Sunday",
   }
-const timetableSchema = new Schema<ITimetableConfig>({
+const timetableSchema = new Schema<ITimetableConfigLycee>({
   name: { type: String, required: true },
   isNightClasses: { type: Boolean, required: true, default: false },
   morning: {
@@ -43,6 +43,6 @@ const timetableSchema = new Schema<ITimetableConfig>({
   MainPlanning: [{ type: Schema.Types.ObjectId, ref: "MainPlannig" }],
 });
 
-const TimetableConfig = model<ITimetableConfig>("TimetableConfigLycee", timetableSchema, "L-timetable-configs");
+const TimetableConfigLycee = model<ITimetableConfigLycee>("TimetableConfigLycee", timetableSchema, "L-timetable-configs");
 
-export default TimetableConfig;
+export default TimetableConfigLycee;

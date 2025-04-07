@@ -153,5 +153,7 @@ exports.routers = {
     level: require('./College/routes/PlanDetude/levelRoutes.js').getRouter(),
     subject: require('./College/routes/PlanDetude/subjectRoutes.js').getRouter(),
     classe: require('./College/routes/PlanDetude/classeRoutes.js').getRouter(),
+    timetableConfig: require("./College/routes/timetable/timetableConfigRoutes.js").getRouter(),
+
   },
 }
