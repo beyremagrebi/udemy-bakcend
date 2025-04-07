@@ -6,7 +6,7 @@ on:
 jobs:
   build:
 
-    runs-on: staging
+    runs-on: demo-prod
 
     strategy:
       matrix:
