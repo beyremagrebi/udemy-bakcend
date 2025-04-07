@@ -57,7 +57,7 @@ module.exports = {
       });
   
 
-      const savedAttendance = await attendance.save();
+    const savedAttendance = await attendance.save();
     const studentDetails = await User.find({ '_id': { $in: students } });
 
     if (Array.isArray(studentDetails) && studentDetails.length > 0) {
@@ -79,7 +79,7 @@ module.exports = {
                 fromUser: req.user._id,
                 title: `Attendance for ${subjectId}`,
                 body: message.text,
-                screen: 'attendance',
+                screen: savedAttendance._id,
                 image: req.user.imageUrl,
                 type: 'Lesson',
               }
@@ -91,7 +91,7 @@ module.exports = {
               process.env.STUDIFFY_CHANNEL_ID,
               token,
               `${req.user.imageUrl}`,
-              sessionId
+              savedAttendance._id
             );
           } catch (err) {
             console.log("Error saving notification:", err);
