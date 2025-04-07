@@ -7,7 +7,6 @@ const schema = mongoose.Schema({
     timePreference: { type: String, enum: ["morning", "afternoon", null], default: null },
     hasPerFortnightSessions: { type: Boolean, default: null },
     hasSuccessiveSessions: { type: Boolean, default: null },
-
     // Relations
     bloc: { type: mongoose.Types.ObjectId, ref: "BlocLycee" },
     salles: [{ type: mongoose.Types.ObjectId, ref: "SalleLycee" }],

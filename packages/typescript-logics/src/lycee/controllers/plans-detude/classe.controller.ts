@@ -32,3 +32,10 @@ export const updateClasse = async (req: Request, res: Response) => {
 export const deleteClasse = async (req: Request, res: Response) => {
     return await classeService.deleteClasse(req, res);
 }
+
+export const getClassesByRolePagination = async (req: Request, res: Response) => {
+    return await classeService.getClassesByRolePagination(req, res);
+}
+export const getClassesByLevel = async (req: Request, res: Response) => {
+  return await classeService.getClassesByLevel(req, res);
+}

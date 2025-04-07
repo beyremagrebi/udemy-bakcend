@@ -66,6 +66,7 @@ declare module 'square/global/models/ScholarityConfig' {
         sections: Types.ObjectId[];
         subjects: Types.ObjectId[];
         classes: Types.ObjectId[];
+        timetableConfig : Types.ObjectId[] ;
     }
 
     interface CollegeConfig extends ScholarityConfig {

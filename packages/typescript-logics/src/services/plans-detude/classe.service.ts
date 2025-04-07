@@ -3,17 +3,18 @@ import { Request, Response } from "express";
 import { Model } from "mongoose";
 import { ClasseModelType, ScholarityConfigModelType } from "../types/classe.service.types";
 import { ClasseHelper } from "../../helper/classe.helper";
-import { getTeachingModel } from "../../square/models/teaching.model";
+import { getTeachingModel, TeachingDocument } from "../../square/models/teaching.model";
 import { IClasseForm } from "../../types/forms/classe.interface";
 import { IClasseCollege } from "../../college/models/classe.model";
 import { IClasseLycee } from "../../lycee/models/classe.model";
-import { PaginationRequest } from "../../types/pagination";
+import { PaginationAndUserRequest, PaginationRequest } from "../../types/pagination";
 
 class ClasseService<T extends string> {
     private readonly classeHelper: ClasseHelper<T>;
     private readonly scholarityConfigModel: Model<ScholarityConfigModelType<T>>;
     private readonly classeModel: Model<ClasseModelType<T>>;
     private readonly scholarityConfigType: T;
+    private readonly teachingModel: Model<TeachingDocument>;
 
     constructor({
         classeModel,
@@ -28,6 +29,7 @@ class ClasseService<T extends string> {
         this.classeHelper = new ClasseHelper<T>(classeModel, () => getTeachingModel(this.scholarityConfigType));
         this.classeModel = classeModel;
         this.scholarityConfigModel = scholarityConfigModel;
+        this.teachingModel = getTeachingModel(this.scholarityConfigType);
     }
     public async createClasse(
         req: Request,
@@ -83,7 +85,16 @@ class ClasseService<T extends string> {
     }
     public async getClasseById(req: Request, res: Response): Promise<Response<IClasseForm>> {
         try {
-            const classe = await this.classeModel.findById(req.params.id);
+            const classe = await this.classeModel.findById(req.params.id).populate({
+                path: 'teachings',
+                populate: [
+                    { path: 'instructor' },
+                    {
+                        path: 'subjectType',
+                        populate: { path: 'subject' },
+                    },
+                ],
+            })
             if (!classe) return res.status(404).json({ message: "Classe not found" });
             return res.status(200).json(classe);
         } catch (error) {
@@ -169,6 +180,119 @@ class ClasseService<T extends string> {
             return res.status(500).json({ message: "Internal Server Error" });
         }
     }
+    public async getClassesByRolePagination(req: PaginationAndUserRequest, res: Response): Promise<Response<any>> {
+        const user = req.user;
+        const pagination = req.pagination;
+        if (!pagination) {
+            return res.status(400).json({ message: "Pagination is required" });
+        }
+
+        const { scholarityConfigId } = req.params;
+        const { name } = req.query;
+        const searchCriteria = this.classeHelper.buildSearchCriteria(scholarityConfigId, name as string);
+        console.log(user?.role);
+        try {
+            let userFilter = {};
+            if (user?.role === 'instructor') {
+                userFilter = {
+                    "teachings": {
+                        $in: await this.teachingModel.find({ instructor: user._id }).distinct('_id')
+                    }
+                };
+            } else if (user?.role === 'student') {
+                userFilter = { students: user._id };
+            }
+
+            const [classes, totalClasses] = await Promise.all([
+                this.classeHelper.fetchClasses(
+                    this.classeModel,
+                    searchCriteria,
+                    pagination,
+                    userFilter,
+                    user?.role,
+                    user?._id
+                ),
+                this.classeHelper.countTotalClasses(this.classeModel, searchCriteria, userFilter)
+            ]);
+
+            return res.status(200).json({
+                data: classes,
+                totalPages: Math.ceil(totalClasses / pagination.limit),
+                currentPage: pagination.page,
+            });
+        } catch (error: any) {
+            console.error("Error fetching classes:", error);
+            return res.status(500).json({ message: error.message || "Internal Server Error" });
+        }
+    }
+    public async getClassesByLevel(
+      req: Request,
+      res: Response
+  ): Promise<Response<IClasseForm[]>> {
+      try {
+          const { levelId } = req.params;
+          if (!levelId) {
+              return res.status(400).json({ message: "levelId is required" });
+          }
+
+          // Base query for both college and lycee
+          const query = this.classeModel.find({ level: levelId });
+
+          // College-specific population
+          if (this.scholarityConfigType === 'college') {
+              query.populate('periode')
+                  .populate('level')
+                  .populate('students')
+                  .populate('instructors')
+                  .populate({
+                      path: 'teachings',
+                      populate: [
+                          { path: 'instructor' },
+                          {
+                              path: 'subjectType',
+                              populate: { path: 'subject' }
+                          }
+                      ]
+                  });
+          }
+          // Lycee-specific population
+          else {
+              query.populate('parcour')
+                  .populate('section')
+                  .populate('periode')
+                  .populate('level')
+                  .populate('students')
+                  .populate('instructors')
+                  .populate({
+                      path: 'teachings',
+                      populate: [
+                          { path: 'instructor' },
+                          {
+                              path: 'subjectType',
+                              populate: { path: 'subject' }
+                          }
+                      ]
+                  });
+          }
+
+          const classes = await query.exec();
+          return res.status(200).json(classes);
+
+      } catch (error: unknown) {
+          console.error('Error in getClassesByLevel:', error);
+
+          // Proper type checking for the error object
+          const errorMessage = error instanceof Error
+              ? error.message
+              : 'An unknown error occurred';
+
+          return res.status(500).json({
+              message: "Internal Server Error",
+              error: errorMessage,
+              configType: this.scholarityConfigType
+          });
+      }
+  }
 }
 
 export default ClasseService;

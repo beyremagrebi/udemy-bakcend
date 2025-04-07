@@ -10,7 +10,9 @@
     "start": "lerna run start",
     "build": "cd packages/typescript-logics && npm run build"
   },
-  "dependencies": {},
+  "dependencies": {
+    "root": "file:"
+  },
   "devDependencies": {
     "lerna": "^8.2.1"
   }

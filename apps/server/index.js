@@ -97,6 +97,22 @@ app.use("/world-countries-and-cities", (req, res) => {
 app.use("/common-currency", (req, res) => {
   res.status(200).json(require("./utils/Common-Currency.json"))
 })
+const JITSI_DOMAIN = 'https://meet.studiffy.com';
+app.set('view engine', 'ejs');
+
+app.get('/jitsi/:roomName', (req, res) => {
+  const { roomName } = req.params;
+  const { userRole, userName, userEmail } = req.query; // Get from frontend request
+
+  res.render('jitsi', {
+    jitsiDomain: 'meet.studiffy.com',
+    roomName,
+    userRole: userRole || "student",
+    userName: userName || "Guest",
+    userEmail: userEmail || ""
+  });
+});
+
 
 ///---------------- GLOBAL ROUTES ----------------///
 if (process.env.DEBUG_MODE === "true") app.use("/debug", routers.debug)
@@ -129,8 +145,9 @@ app.use("/", routers.expenses)
 app.use("/", routers.chargeType)
 app.use("/", routers.salary)
 app.use("/instructor-plannings", routers.instructorPlanning),
-  app.use(routers.chatNotification)
+app.use(routers.chatNotification)
 app.use("/holidays", routers.holidays)
+app.use(routers.deviceInfo)
 
 ///---------------- FACULTY ROUTES ----------------///
 app.use("/faculty", routers.faculty.domaine)
@@ -209,6 +226,7 @@ app.use("/lycee", routers.lycee.parcour);
 app.use("/lycee", routers.lycee.section);
 app.use("/lycee", routers.lycee.subject);
 app.use("/lycee", routers.lycee.classe);
+app.use("/lycee/timetable-configs", routers.lycee.timetableConfig)
 
 ///---------------- COLLEGE ROUTES ----------------///
 app.use("/college", routers.college.Pointage);
@@ -225,6 +243,7 @@ app.use("/college", routers.college.tache)
 app.use("/college", routers.college.level);
 app.use("/college", routers.college.subject);
 app.use("/college", routers.college.classe);
+app.use("/college/timetable-configs",routers.college.timetableConfig)
 
 // -------- download Multer
 // Route to download file

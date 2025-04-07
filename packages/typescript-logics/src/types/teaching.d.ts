@@ -39,3 +39,14 @@ declare module 'square/Lycee/models/PlanDetude/Teaching' {
     export { TeachingLycee, TeachingLyceeSchema, TeachingLyceeModel };
 
 }
+
+declare module 'square/global/models/User' {
+    import { Document, Schema, Model, Types } from 'mongoose';
+    interface IUser extends Document {
+        _id: Types.ObjectId;
+        classes: Types.ObjectId[];
+    }
+    const UserSchema: Schema<IUser>;
+    const UserModel: Model<IUser> = mongoose.model('User', UserSchema);
+    export { IUser, UserSchema, UserModel };
+}

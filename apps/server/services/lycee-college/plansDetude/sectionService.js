@@ -125,16 +125,28 @@ class SectionService {
             res.status(500).json({ message: 'Internal server error' });
         }
     }
+
     async getSectionsByLevel(req, res) {
-        const { levelId } = req.params;
-        try {
-            const sections = await this.sectionModel.find({ levels: levelId });
-            res.status(200).json(sections);
-        } catch (error) {
-            console.error(error);
-            res.status(500).json({ message: "Internal Server Error" });
-        }
-    }
+      try {
+          const { levelId } = req.params;
+          const sections = await this.sectionModel.find({ levels: levelId });
+          res.status(200).json(sections);
+      } catch (error) {
+          console.error(error);
+          res.status(500).json({ message: "Internal Server Error" });
+      }
+  }
+
+  async getSectionsByParcour(req, res) {
+      try {
+          const { parcourId } = req.params;
+          const sections = await this.sectionModel.find({ parcours: parcourId });
+          res.status(200).json(sections);
+      } catch (error) {
+          console.error(error);
+          res.status(500).json({ message: "Internal Server Error" });
+      }
+  }
 }
 
 module.exports = SectionService;

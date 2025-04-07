@@ -2,11 +2,11 @@ name: Node.js CI
 
 on:
   push:
-    branches: [ "clean-demo" ]
+    branches: [ "clean-staging" ]
 jobs:
   build:
 
-    runs-on: demo-prod
+    runs-on: staging
 
     strategy:
       matrix:
@@ -28,10 +28,10 @@ jobs:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
     - run: npm install
-    - run : cd packages/typescript-logics && npm run build 
+    - run : npm run build 
    # - run: mkdir -p /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/
    # - run: mkdir -p /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/
    # - run: cp -r /home/ubuntu/back/user-documents/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/uploads/lesson/ 
    # - run: cp -r /home/ubuntu/back/files/* /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/files/
-    - run: cp /home/ubuntu/demo-back/env /home/ubuntu/demo-back/demo-runner/_work/square-backend/square-backend/apps/server/.env
-    - run: sudo pm2 restart demo-backend
+    - run: cp /home/ubuntu/back/env /home/ubuntu/back/actions-runner/_work/square-backend/square-backend/apps/server/.env
+    - run: sudo pm2 restart backend

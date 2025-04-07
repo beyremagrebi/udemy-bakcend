@@ -78,31 +78,86 @@ export class ClasseHelper<T extends string> {
         classe.name = body.name;
         if ("parcour" in classe && body.parcour && body.parcour !== classe.parcour) classe.parcour = body.parcour;
         if ("section" in classe && body.section && body.section !== classe.section) classe.section = body.section;
-
+        if ("level" in classe && body.level && body.level !== classe.level) classe.level = body.level;
         if (body.teachings && Array.isArray(body.teachings) && body.teachings.length > 0) {
             await this.deleteTeachings(classe.teachings);
-
             // Convert string IDs to ObjectIds
             const teachings = body.teachings.map((teaching: ITeachingForm) => ({
                 instructor: new mongoose.Types.ObjectId(teaching.instructor),
                 subjectType: new mongoose.Types.ObjectId(teaching.subjectType)
             }));
-
             const savedTeachings = await this.saveTeachings(teachings);
             classe.teachings = savedTeachings.map(id => new mongoose.Types.ObjectId(id));
         } else {
             await this.deleteTeachings(classe.teachings);
             classe.teachings = [];
         }
-
         if (body.periode && body.periode !== classe.periode) classe.periode = body.periode;
         classe.abilityMaximum = body.abilityMaximum || classe.abilityMaximum;
-
         if (body.groupNumber !== undefined && (body.groupNumber < 1 || body.groupNumber > 10)) {
             throw new Error("Le nombre de groupes doit être compris entre 1 et 10");
         }
-
         classe.groupNumber = body.groupNumber !== undefined ? body.groupNumber : classe.groupNumber;
         await classe.save();
+    }
+
+    public buildSearchCriteria(scholarityConfigId: string, name?: string): Record<string, any> {
+        let criteria: Record<string, any> = { scholarityConfigId };
+        if (name) {
+            criteria.name = { $regex: `^.*${name}.*`, $options: "i" };
+        }
+        return criteria;
+    }
+
+    public async fetchClasses(
+        model: typeof this.classeModel,
+        searchCriteria: any,
+        pagination: any,
+        userFilter?: any,
+        userRole?: string,
+        userId?: string
+    ) {
+        const query = { ...searchCriteria };
+
+        // Apply regular filters for students
+        if (userRole === 'student') {
+            Object.assign(query, userFilter);
+        }
+
+        let teachingsFilter = {};
+        if (userRole === 'instructor') {
+            teachingsFilter = { instructor: userId };
+        }
+
+        return model.find(query)
+            .populate({
+                path: 'parcour',
+            })
+            .populate({
+                path: 'teachings',
+                match: teachingsFilter, // This filters teachings by instructor
+                populate: [
+                    { path: 'instructor' },
+                    {
+                        path: 'subjectType',
+                        populate: { path: 'subject' },
+                    },
+                ],
+            })
+            .populate('periode students instructors')
+            .skip((pagination.page - 1) * pagination.limit)
+            .limit(pagination.limit)
+            .exec()
+            .then(classes => {
+                // For instructors, filter out classes that have no teachings after population
+                if (userRole === 'instructor') {
+                    return classes.filter(classe => classe.teachings.length > 0);
+                }
+                return classes;
+            });
+    }
+
+    public async countTotalClasses(model: typeof this.classeModel, searchCriteria: any, userFilter?: any) {
+        return model.countDocuments({ ...searchCriteria, ...userFilter });
     }
 }
