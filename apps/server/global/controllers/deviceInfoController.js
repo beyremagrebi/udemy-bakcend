@@ -16,21 +16,20 @@ exports.saveOrCheckDeviceInfo = async (req, res) => {
     } = req.body;
 
     if (!email || !androidId) {
-      return res.status(400).json({ message: "Email and androidId are required." });
+      return res.status(400).json({ message: "Email et androidId sont requis." });
     }
 
     const user = await User.findOne({ email }); 
     if (!user) {
-      return res.status(404).json({ message: "User not found" });
+      return res.status(404).json({ message: "Utilisateur non trouvé." });
     }
-
 
     let existingDevice = await DeviceInfo.findOne({ email });
 
     if (existingDevice) {
       if (existingDevice.androidId !== androidId) {
         return res.status(403).json({
-          message: "Device mismatch. Login blocked.",
+          message: "Appareil non reconnu. Connexion bloquée.",
         });
       }
 
@@ -38,7 +37,7 @@ exports.saveOrCheckDeviceInfo = async (req, res) => {
       await existingDevice.save();
 
       return res.status(200).json({
-        message: "Device match. Login allowed.",
+        message: "Appareil reconnu. Connexion autorisée.",
         deviceInfo: existingDevice,
       });
     }
@@ -58,12 +57,13 @@ exports.saveOrCheckDeviceInfo = async (req, res) => {
     await newDevice.save();
 
     return res.status(201).json({
-      message: "New device registered. Login allowed.",
+      message: "Nouvel appareil enregistré. Connexion autorisée.",
       deviceInfo: newDevice,
     });
   } catch (error) {
     console.error("Error in saveOrCheckDeviceInfo:", error);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Erreur du serveur." });
   }
 };
+
 
