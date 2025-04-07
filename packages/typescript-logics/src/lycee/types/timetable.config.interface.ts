@@ -25,7 +25,7 @@ interface Pause {
   end: string;
 }
 
-export interface ITimetableConfig extends Document {
+export interface ITimetableConfigLycee extends Document {
   name: string;
   isNightClasses: boolean;
   morning: TimeSlot;
