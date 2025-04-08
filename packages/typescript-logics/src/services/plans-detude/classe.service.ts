@@ -8,6 +8,8 @@ import { IClasseForm } from "../../types/forms/classe.interface";
 import { IClasseCollege } from "../../college/models/classe.model";
 import { IClasseLycee } from "../../lycee/models/classe.model";
 import { PaginationAndUserRequest, PaginationRequest } from "../../types/pagination";
+import { getUserModel, UserDocument } from "../../square/models/user.model";
+import { Types } from "mongoose";
 
 class ClasseService<T extends string> {
     private readonly classeHelper: ClasseHelper<T>;
@@ -15,6 +17,7 @@ class ClasseService<T extends string> {
     private readonly classeModel: Model<ClasseModelType<T>>;
     private readonly scholarityConfigType: T;
     private readonly teachingModel: Model<TeachingDocument>;
+    private readonly userModel: Model<UserDocument>;
 
     constructor({
         classeModel,
@@ -24,12 +27,13 @@ class ClasseService<T extends string> {
         classeModel: Model<ClasseModelType<T>>;
         scholarityConfigModel: Model<ScholarityConfigModelType<T>>;
         scholarityConfigType: T;
-    }) {
+      }) {
         this.scholarityConfigType = scholarityConfigType;
         this.classeHelper = new ClasseHelper<T>(classeModel, () => getTeachingModel(this.scholarityConfigType));
         this.classeModel = classeModel;
         this.scholarityConfigModel = scholarityConfigModel;
         this.teachingModel = getTeachingModel(this.scholarityConfigType);
+        this.userModel = getUserModel();
     }
     public async createClasse(
         req: Request,
@@ -292,7 +296,99 @@ class ClasseService<T extends string> {
               configType: this.scholarityConfigType
           });
       }
-  }
+    }
+    public async getStudentsByClasse(
+        req: Request,
+        res: Response
+    ): Promise<Response<any>> {
+        try {
+            const { id } = req.params;
+            if (!id) {
+                return res.status(400).json({ message: "Class ID is required" });
+            }
+            const classe = await this.classeModel.findById(id)
+                .populate({
+                    path: 'students',
+                    select: '_id firstName lastName email etat',
+                    options: { sort: { firstName: 1 } }
+                });
+
+            if (!classe) {
+                return res.status(404).json({ message: "Class not found" });
+            }
+
+            return res.status(200).json({
+                classId: classe._id,
+                className: classe.name,
+                students: classe.students || []
+            });
+
+        } catch (error: unknown) {
+            console.error("Error fetching students by class:", error);
+
+            const errorMessage = error instanceof Error
+                ? error.message
+                : "An unknown error occurred";
+
+            return res.status(500).json({
+                message: "Failed to fetch students",
+                error: errorMessage
+            });
+        }
+    }
+
+    public async getUsersByClasseId(req: Request, res: Response): Promise<Response<any>> {
+      try {
+          const { facilityId, classeId } = req.params;
+          if (!facilityId || !classeId) {
+              return res.status(400).json({
+                  message: "Both facilityId and classeId are required"
+              });
+          }
+          const classe = await this.classeModel.findById(classeId)
+              .populate({
+                  path: 'students',
+                  select: '_id firstName lastName email imageUrl statusP',
+                  match: { statusP: 'active' }
+              });
+
+          if (!classe) {
+              return res.status(404).json({
+                  message: "Class not found"
+              });
+          }
+          console.log(facilityId);
+          const studentsWithoutClasse = await this.userModel.find({
+            facility: new Types.ObjectId(facilityId),
+              classe: { $ne: classeId },
+              role: 'student',
+              etat: 'active'
+          })
+          .select('_id firstName lastName email imageUrl etat')
+          .sort({ firstName: 1 });
+
+          return res.status(200).json({
+              success: true,
+              data: {
+                  studentsInClass: classe.students,
+                  studentsWithoutClass: studentsWithoutClasse
+              }
+          });
+
+      } catch (error: unknown) {
+          console.error("Error in getUsersByClasseId:", error);
+
+          const errorMessage = error instanceof Error
+              ? error.message
+              : "An unknown error occurred";
+
+          return res.status(500).json({
+              success: false,
+              message: "Failed to fetch users by class ID",
+              error: errorMessage
+          });
+      }
+    }
 }
 
 export default ClasseService;
