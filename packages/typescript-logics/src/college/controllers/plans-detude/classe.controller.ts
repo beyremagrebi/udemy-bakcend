@@ -2,13 +2,11 @@ import { Request, Response } from "express";
 import { CollegeConfig } from "square/global/models/ScholarityConfig";
 import ClasseService from "../../../services/plans-detude/classe.service";
 import { ClasseCollege } from "../../models/classe.model";
-import { UserModel } from "square/global/models/User";
 
 const classeService = new ClasseService({
     classeModel: ClasseCollege,
     scholarityConfigModel: CollegeConfig,
     scholarityConfigType: "college",
-    //userModel: UserModel as any,
 });
 
 export const addClasse = async (req: Request, res: Response) => {

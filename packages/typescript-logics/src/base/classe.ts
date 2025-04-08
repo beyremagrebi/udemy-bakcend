@@ -2,6 +2,7 @@ import { Types, Document } from "mongoose";
 
 // Define a base interface for shared fields
 export interface IBaseClasse extends Document {
+  _id: Types.ObjectId;
     name: string;
     abilityMaximum?: number;
     students: Types.ObjectId[];

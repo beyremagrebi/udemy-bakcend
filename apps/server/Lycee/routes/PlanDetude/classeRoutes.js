@@ -15,6 +15,6 @@ rm.get("/classes/:id/students", getStudentsByClasse);
 rm.get("/get-students/:facilityId/class/:classeId", getUsersByClasseId);
 
 // details routes:
-rm.post("/add-students-to-classe/:classeId", updateStudentInClasse);
+rm.patch("/add-students-to-classe/:classeId", updateStudentInClasse);
 
 module.exports = rm;
