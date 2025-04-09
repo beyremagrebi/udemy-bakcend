@@ -1,5 +1,5 @@
 import mongoose, { Model } from "mongoose";
-import { SubjectTypeLycee } from "square/College/models/PlanDetude/parametre/subjecttype";
+import { SubjectTypeLycee } from "../../lycee/types/timetable.interface";
 
 
 export type SubjecttypeDocument = SubjectTypeLycee;

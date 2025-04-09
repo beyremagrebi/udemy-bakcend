@@ -1,4 +1,6 @@
-import { Types } from "mongoose";
+// session.ts
+import { Document, Types } from "mongoose";
+import { IClasse } from "./timetable.interface";
 
 export enum DayEnum {
   MONDAY = "Lundi",
@@ -10,7 +12,7 @@ export enum DayEnum {
   SUNDAY = "Dimanche",
 }
 
-export interface ISession extends Document {
+export interface Session extends Document {
   _id?: Types.ObjectId;
   startTime: string;
   endTime: string;
@@ -24,6 +26,6 @@ export interface ISession extends Document {
   instructor: Types.ObjectId;
   room: Types.ObjectId;
   mainPlaning: Types.ObjectId;
-  class: Types.ObjectId;
+  class: IClasse;
   duree?: string;
 }
