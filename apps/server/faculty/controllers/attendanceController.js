@@ -56,10 +56,11 @@ module.exports = {
         scholarityConfigId,
       });
   
+      const savedAttendance = await attendance.save();
+      const studentIds = students.map(s => s.student);
+      const studentDetails = await User.find({ _id: { $in: studentIds } });
 
-    const savedAttendance = await attendance.save();
-    const studentDetails = await User.find({ '_id': { $in: students } });
-
+      
     if (Array.isArray(studentDetails) && studentDetails.length > 0) {
       studentDetails.forEach(async (student) => {
         const token = student.fcmToken;

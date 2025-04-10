@@ -1,29 +1,39 @@
 import { Request, Response } from "express";
-import timetableconfigService from "../../../services/timetable/timetableconfig.service";
+import TimetableConfigService from "../../../services/timetable/timetableconfig.service";
+import TimetableConfigLycee from "../../models/timetable.config.model";
 
-// Initialize the TimetableConfigService
-const timetableConfigService = timetableconfigService;
+// Initialize TimetableConfigService for "lycee"
+const timetableConfigService = new TimetableConfigService({
+  TimetableConfigModel: TimetableConfigLycee,
+  scholarityConfigType: "lycee",
+});
 
-export const createTimetableConfig = async (req: Request, res: Response) => {
+// Create a new timetable config
+export const createTimetableConfiglycee = async (req: Request, res: Response) => {
   return await timetableConfigService.createTimetableConfig(req, res);
 };
 
-export const getByFacility = async (req: Request, res: Response) => {
+// Get timetable config by facility
+export const getByFacilitylycee = async (req: Request, res: Response) => {
   return await timetableConfigService.getByFacility(req, res);
-}; 
+};
 
-export const getById = async (req: Request, res: Response) => {
+// Get timetable config by ID
+export const getByIdlycee = async (req: Request, res: Response) => {
   return await timetableConfigService.getById(req, res);
 };
 
-export const updateTimetableConfig = async (req: Request, res: Response) => {
+// Update a timetable config
+export const updateTimetableConfiglycee = async (req: Request, res: Response) => {
   return await timetableConfigService.updateTimetableConfig(req, res);
 };
 
-export const deleteTimetableConfig = async (req: Request, res: Response) => {
+// Delete a timetable config by ID
+export const deleteTimetableConfiglycee = async (req: Request, res: Response) => {
   return await timetableConfigService.deleteTimetableConfig(req, res);
 };
 
-export const deleteAllTimetableConfigs = async (req: Request, res: Response) => {
+// Delete all timetable configs
+export const deleteAllTimetableConfigslycee = async (req: Request, res: Response) => {
   return await timetableConfigService.deleteAllTimetableConfigs(req, res);
 };
