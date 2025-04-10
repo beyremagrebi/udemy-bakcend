@@ -204,9 +204,29 @@ const getMostRecentResultByQuizId = async (req, res) => {
     }
 }
 
+
+const getResultsByStudent = async (req, res) => {
+  try {
+      const studentId = req.user._id // Assuming user is authenticated and user info is attached to the request
+
+      const results = await Result.find({ student: studentId }).populate(
+          "student quiz subject sharedSubject"
+      )
+
+
+
+      return res.status(200).json(results)
+  } catch (error) {
+      console.error("Error fetching results by student:", error)
+      return res.status(500).json({ error: "Erreur interne du serveur" })
+  }
+}
+
+
 module.exports = {
     submitQuizResult,
     startQuiz,
     getResultsByQuizId,
     getMostRecentResultByQuizId,
+    getResultsByStudent
 }
