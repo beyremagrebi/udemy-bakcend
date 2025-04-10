@@ -10,6 +10,8 @@ const fs = require('fs');
 const Parcours = require("../../../faculty/models/Parcours");
 const UserRefreshToken = require("../../models/UserRefreshToken");
 const Facility = require("../../models/Facility");
+const DeviceInfo = require('../../models/devceInfo');
+const { sendNotif } = require("../notifController");
 
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id
 /**
@@ -358,6 +360,18 @@ exports.revokeUser = async (req, res) => {
     const userRefreshToken = await UserRefreshToken.findOne({ userId: user._id });
     if (userRefreshToken) {
       await userRefreshToken.deleteOne();
+    }
+    const deviceInfo = DeviceInfo.findOne({email});
+    if(deviceInfo){
+      await deviceInfo.deleteOne();
+      sendNotif(
+        'Session Expired',
+        'Your session has expired. Please log in again.',
+        process.env.EXPIRED_CHANNEL_ID,
+        user.fcmToken,
+        '',
+        ''
+      );
     }
     user.firstLogin = 0;
     await user.save();
