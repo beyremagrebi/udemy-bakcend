@@ -56,10 +56,11 @@ module.exports = {
         scholarityConfigId,
       });
   
-
       const savedAttendance = await attendance.save();
       const studentIds = students.map(s => s.student);
       const studentDetails = await User.find({ _id: { $in: studentIds } });
+
+      
     if (Array.isArray(studentDetails) && studentDetails.length > 0) {
       studentDetails.forEach(async (student) => {
         const token = student.fcmToken;
@@ -79,7 +80,7 @@ module.exports = {
                 fromUser: req.user._id,
                 title: `Attendance for ${subjectId}`,
                 body: message.text,
-                screen: 'attendance',
+                screen: savedAttendance._id,
                 image: req.user.imageUrl,
                 type: 'Lesson',
               }
@@ -91,7 +92,7 @@ module.exports = {
               process.env.STUDIFFY_CHANNEL_ID,
               token,
               `${req.user.imageUrl}`,
-              sessionId
+              savedAttendance._id
             );
           } catch (err) {
             console.log("Error saving notification:", err);
