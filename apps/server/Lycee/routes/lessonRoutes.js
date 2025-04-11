@@ -1,8 +1,6 @@
-const rm = new (require("../../utils/RouteManager.js"))()
+const rm = new (require("../../utils/RouteManager.js"))();
+const { getLessonsBySubjectTypePagination,createLesson } = require("typescript-logics/lycee/controllers/matiere/lesson.controller.js");
 
-const { getLessonsBySubjectTypePagination } = require("typescript-logics/lycee/controllers/plans-detude");
-const paginationMiddleware = require("../../../middlewares/paginationMiddleware");
-
-rm.get("/by-subject-type-pagination/:id", paginationMiddleware, getLessonsBySubjectTypePagination)
-
-module.exports = rm
+rm.get("/by-subject-type-pagination/:id", getLessonsBySubjectTypePagination);
+rm.post("/create-lesson", createLesson)
+module.exports = rm;

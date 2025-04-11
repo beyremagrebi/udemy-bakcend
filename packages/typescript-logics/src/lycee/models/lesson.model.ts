@@ -52,9 +52,9 @@ const lessonLyceeSchema = new Schema<ILessonLycee>(
 );
 
 const LessonLycee = model<ILessonLycee>(
-  "LessonFac",
+  "LessonLycee",
   lessonLyceeSchema,
-  "LessonFacs"
+  "LessonLycee"
 );
 
 export default LessonLycee;

@@ -1,8 +1,18 @@
 import { Request, Response } from "express";
 import { LessonService } from "../../../services/matiere/lesson.service";
+import { ClasseLycee } from "../../models/classe.model";
+import { LyceeConfig } from "square/global/models/ScholarityConfig";
 
-const lessonService = new LessonService();
+const lessonService = new LessonService({
+  classeModel: ClasseLycee,
+  scholarityConfigModel: LyceeConfig,
+  scholarityConfigType: "lycee",
+});
+
 export const getLessonsBySubjectTypePagination = async (req: Request, res: Response) => {
   return await lessonService.getLessonsBySubjectTypePagination(req, res);
-}
+};
 
+export const createLesson = async (req: Request, res: Response) => {
+  return await lessonService.createLesson(req, res);
+};
