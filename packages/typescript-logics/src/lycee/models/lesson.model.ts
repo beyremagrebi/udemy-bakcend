@@ -9,7 +9,7 @@ interface ILessonLycee extends Document {
   title: string;
   description?: string;
   studyMaterials: IStudyMaterial[];
-  SubjectTypeId: Types.ObjectId;
+  SubjectTypeId: Types.ObjectId[];
   instructorId: Types.ObjectId;
   classeId: Types.ObjectId;
   sharedSubjectId: Types.ObjectId;
@@ -35,7 +35,7 @@ const lessonLyceeSchema = new Schema<ILessonLycee>(
         fileName: { type: String },
       },
     ],
-    SubjectTypeId: { type: Schema.Types.ObjectId, ref: "SubjectTypeLycee" },
+    SubjectTypeId: [{ type: Schema.Types.ObjectId, ref: "SubjectTypeLycee" }],
     instructorId: { type: Schema.Types.ObjectId, ref: "User" },
     classeId: { type: Schema.Types.ObjectId, ref: "ClasseLycee" },
     sharedSubjectId: { type: Schema.Types.ObjectId, ref: "SharedSubjectLycee" },
