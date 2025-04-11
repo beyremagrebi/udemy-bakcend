@@ -1,4 +1,4 @@
 export {
-  //getLessonsBySubjectTypePagination as getLessonsBySubjectTypeCollegePagination,
+  getLessonsBySubjectTypePagination as getLessonsBySubjectTypeCollegePagination,
   createLesson as createLessonCollege,
 } from "./lesson.controller";

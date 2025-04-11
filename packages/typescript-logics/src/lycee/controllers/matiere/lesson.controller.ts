@@ -9,10 +9,13 @@ const lessonService = new LessonService({
   scholarityConfigType: "lycee",
 });
 
-// export const getLessonsBySubjectTypePagination = async (req: Request, res: Response) => {
-//   return await lessonService.getLessonsBySubjectTypePagination(req, res);
-// };
+export const getLessonsBySubjectTypePagination = async (req: Request, res: Response) => {
+  return await lessonService.getLessonsBySubjectTypePagination(req, res);
+};
 
 export const createLesson = async (req: Request, res: Response) => {
   return await lessonService.createLesson(req, res);
+};
+export const updateLesson = async (req: Request, res: Response) => {
+  return await lessonService.updateLesson(req, res);
 };

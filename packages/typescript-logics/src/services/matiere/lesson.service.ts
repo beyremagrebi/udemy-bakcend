@@ -172,48 +172,145 @@ export class LessonService<T extends string = string> {
         });
     }
 }
+public async getLessonsBySubjectTypePagination(req: Request, res: Response): Promise<Response> {
+  try {
+    const { subjectType, subjectId } = req.query;
 
-  // public async getLessonsBySubjectTypePagination(
-  //   req: PaginationRequest,
-  //   res: Response
-  // ): Promise<Response> {
-  //   try {
-  //     const { subjectType, subjectId } = req.query;
-  //     const { id } = req.params;
-  //     const page = req.pagination?.page || 1;
-  //     const limit = req.pagination?.limit || 10;
+    if (!subjectId) {
+      return res.status(400).json({ error: "SubjectId query parameter is required" });
+    }
+    const { id } = req.params;
+    const { page = 1, limit = 10 } = req.query as { page?: string; limit?: string };
 
-  //     if (!subjectType) {
-  //       return res.status(400).json({ message: "SubjectType query parameter is required", savedLesson: [] });
-  //     }
+    const subjectTypes = await this.subjectTypeModel.find({
+      type: { $regex: new RegExp(`^${subjectType}$`, "i") },
+      subject: new Types.ObjectId(subjectId as string)
+    });
+    console.log("subjectTypes", subjectTypes);
+    if (subjectTypes.length === 0) {
+      return res.status(404).json({ error: "No subject types found for the given criteria" });
+    }
 
-  //     const SubjectType = getSubjectTypeModel(scholarityType || this.scholarityConfigType);
-  //     const SubjectType = getSubjectTypeModel(scholarityType);
-  //     const subjectTypes = await SubjectType.find({ type: subjectType, subject: subjectId });
-  //     const subjectTypeIds = subjectTypes.map((subjectTypeDoc: SubjectTypeDocument) => subjectTypeDoc._id);
+    // Extract SubjectType IDs
+    const subjectTypeIds = subjectTypes.map(subjectTypeDoc => subjectTypeDoc._id);
 
-  //     const lessons = await LessonLycee.find({ SubjectTypeId: { $in: subjectTypeIds }, classeId: id })
-  //       .skip((page - 1) * limit)
-  //       .limit(limit)
+    // Retrieve lessons that have a SubjectTypeId in the list of subjectTypeIds
+    const lessons = await LessonLycee.find({
+      SubjectTypeId: { $in: subjectTypeIds },
+      classeId: id
+    })
+      .skip((Number(page) - 1) * Number(limit))
+      .limit(Number(limit));
 
-  //     const totalLessons = await LessonLycee.countDocuments({ SubjectTypeId: { $in: subjectTypeIds } });
+    const totalLessons = await LessonLycee.countDocuments({
+      SubjectTypeId: { $in: subjectTypeIds },
+      classeId: id
+    });
 
-  //     return res.status(200).json({
-  //       message: "Lessons fetched successfully",
-  //       savedLesson: lessons,
-  //       totalPages: Math.ceil(totalLessons / limit),
-  //       currentPage: page,
-  //     });
-  //   } catch (error) {
-  //     console.error("Error fetching lessons by SubjectType:", error);
-  //     return res.status(500).json({
-  //       message: "An error occurred while fetching lessons by SubjectType.",
-  //       savedLesson: [],
-  //     });
-  //   }
-  // }
+    return res.status(200).json({
+      data: lessons,
+      totalPages: Math.ceil(totalLessons / Number(limit)),
+      currentPage: Number(page),
+    });
+  } catch (error) {
+    console.error("Error fetching lessons by SubjectType:", error);
+    return res.status(500).json({
+      error: "An error occurred while fetching lessons by SubjectType."
+    });
+  }
 }
-function deleteFile(fileName: any) {
+
+public async updateLesson(req: Request, res: Response): Promise<Response> {
+  const { lessonId } = req.params;
+
+  // Validate lessonId format
+  if (!lessonId || !mongoose.Types.ObjectId.isValid(lessonId)) {
+    return res.status(400).json({ error: "Invalid or missing lesson ID format" });
+  }
+  const { title, description, studyMaterials, meetCode } = req.body;
+  const user = req.user;
+
+  try {
+    if (
+      user?.role !== "admin" &&
+      user?.role !== "company-admin" &&
+      user?.role !== "utilisateur" &&
+      user?.role !== "instructor"
+    ) {
+      return res.status(403).json({ error: "You are not allowed to make this action" });
+    }
+
+    // Validate required fields
+    if (!title) return res.status(400).json({ error: "Title is required" });
+
+    // Validate lesson exists
+    const lessonToUpdate = await LessonLycee.findById(lessonId);
+    if (!lessonToUpdate) return res.status(404).json({ error: "Lesson not found" });
+console.log("lessonToUpdate", lessonToUpdate);
+    // Check for duplicate lesson titles
+    if (lessonToUpdate.title !== title) {
+      const existingLessonName = new Set(
+        (await LessonLycee.find()).map((lsn) => lsn.title.toLowerCase())
+      );
+
+      if (existingLessonName.has(title.toLowerCase())) {
+        return res.status(400).json({
+          message: `The lesson title '${title}' has already been used. Please choose another one!`,
+        });
+      }
+    }
+
+    // Update lesson
+    lessonToUpdate.title = title;
+    lessonToUpdate.description = description || lessonToUpdate.description;
+    lessonToUpdate.studyMaterials = studyMaterials || lessonToUpdate.studyMaterials;
+    lessonToUpdate.meetCode = meetCode || lessonToUpdate.meetCode;
+    lessonToUpdate.updatedAt = new Date();
+
+    const updatedLesson = await lessonToUpdate.save();
+
+    return res.status(200).json({
+      message: "Lesson updated successfully",
+      updatedLesson,
+    });
+  } catch (error) {
+    console.error("Error updating lesson:", error);
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error instanceof Error ? error.message : "Unknown error",
+      ...(process.env.NODE_ENV === "development" && {
+        stack: error instanceof Error ? error.stack : undefined,
+      }),
+    });
+  }
+}
+public async deleteLesson(req: Request, res: Response): Promise<Response> {
+  const { lessonId } = req.params;
+
+  try {
+    // Validate lesson exists
+    const lesson = await LessonLycee.findById(lessonId);
+    if (!lesson) return res.status(404).json({ error: "Lesson not found" });
+
+    // Delete lesson
+    await LessonLycee.findByIdAndDelete(lessonId);
+
+    return res.status(200).json({
+      message: "Lesson deleted successfully",
+    });
+  } catch (error) {
+    console.error("Error deleting lesson:", error);
+    return res.status(500).json({
+      message: "Internal server error",
+      error: error instanceof Error ? error.message : "Unknown error",
+      ...(process.env.NODE_ENV === 'development' && {
+        stack: error instanceof Error ? error.stack : undefined
+      })
+    });
+  }
+}
+private deleteFile(fileName: any): void {
   throw new Error("Function not implemented.");
+}
 }
 
