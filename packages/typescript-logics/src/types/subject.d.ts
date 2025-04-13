@@ -1,3 +1,9 @@
+/**
+ * @author khouloud ben hlel
+ * @param req
+ * @param res
+ * @returns
+ */
 declare module 'square/Lycee/models/PlanDetude/Subject' {
   import { Document, Schema, Model, Types } from 'mongoose';
 
@@ -25,6 +31,12 @@ declare module 'square/Lycee/models/PlanDetude/Subject' {
   export { SubjectLycee, SubjectLyceeSchema, SubjectLyceeModel };
 }
 
+/**
+ * @author khouloud ben hlel
+ * @param req
+ * @param res
+ * @returns
+ */
 declare module 'square/College/models/PlanDetude/Subject' {
   import { Document, Schema, Model, Types } from 'mongoose';
 

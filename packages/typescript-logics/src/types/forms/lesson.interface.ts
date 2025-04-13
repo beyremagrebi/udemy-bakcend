@@ -1,3 +1,9 @@
+/**
+ * @author khouloud ben hlel
+ * @param req
+ * @param res
+ * @returns
+ */
 export interface ILessonForm {
   titre: string;
   description: string;

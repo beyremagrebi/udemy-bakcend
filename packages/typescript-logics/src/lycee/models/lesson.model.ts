@@ -1,3 +1,9 @@
+/**
+ * @author khouloud ben hlel
+ * @param req
+ * @param res
+ * @returns
+ */
 import { Schema, model, Types, Document } from "mongoose";
 
 interface IStudyMaterial {

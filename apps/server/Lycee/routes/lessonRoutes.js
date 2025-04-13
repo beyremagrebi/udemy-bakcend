@@ -1,8 +1,13 @@
 const rm = new (require("../../utils/RouteManager.js"))();
-const {getLessonsBySubjectTypePagination, createLesson ,updateLesson} = require("typescript-logics/lycee/controllers/matiere/lesson.controller.js");
+const {getLessonsBySubjectTypePagination, createLesson ,updateLesson,deleteLesson,lockUnlockLesson,deleteFilesOfLesson,updateStudyMaterial} = require("typescript-logics/lycee/controllers/matiere/lesson.controller.js");
 
  rm.get("/by-subject-type-pagination/:id", getLessonsBySubjectTypePagination);
 rm.post("/create-lesson", createLesson)
 rm.patch("/update-lesson/:id", updateLesson)
+rm.delete("/delete-lesson/:id", deleteLesson)
+rm.patch("/lock-unlock-lesson/:id",lockUnlockLesson)
+rm.delete("/delete-files-from-lesson/:id", deleteFilesOfLesson)
+rm.put('/update-study-material', updateStudyMaterial)
+
 
 module.exports = rm;

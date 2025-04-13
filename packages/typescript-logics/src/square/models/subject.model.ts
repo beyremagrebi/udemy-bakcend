@@ -1,6 +1,11 @@
 import mongoose, { Model } from "mongoose";
 import { SubjectLycee } from "square/Lycee/models/PlanDetude/Subject";
-
+/**
+ * @author khouloud ben hlel
+ * @param req
+ * @param res
+ * @returns
+ */
 export type SubjectDocument = SubjectLycee;
 
 export const getSubjectModel = (scholarityType: string): Model<SubjectDocument> => {

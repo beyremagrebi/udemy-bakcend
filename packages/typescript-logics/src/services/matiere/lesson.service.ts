@@ -1,3 +1,9 @@
+/**
+ * @author khouloud ben hlel
+ * @param req
+ * @param res
+ * @returns
+ */
 import { Request, Response } from "express";
 import mongoose, { Model, Types } from "mongoose";
 import { getSubjectTypeModel, SubjectTypeDocument } from "../../square/models/subjectType.model";
@@ -51,8 +57,17 @@ export class LessonService<T extends string = string> {
     const { title, description, studyMaterials, subjectId, classeId, instructorId } = req.body;
     const { subjectType } = req.query;
     const scholarityConfigId = req.query.scholarityConfigId as string;
+    const user = req.user;
 
     try {
+      if (
+      user?.role !== "admin" &&
+      user?.role !== "company-admin" &&
+      user?.role !== "utilisateur" &&
+      user?.role !== "instructor"
+    ) {
+      return res.status(403).json({ error: "You are not allowed to make this action" });
+    }
         // Validate required fields
         if (!title) return res.status(400).json({ error: "Title is required" });
         if (!subjectId) return res.status(400).json({ error: "Subject ID is required" });
@@ -221,16 +236,12 @@ public async getLessonsBySubjectTypePagination(req: Request, res: Response): Pro
 }
 
 public async updateLesson(req: Request, res: Response): Promise<Response> {
-  const { lessonId } = req.params;
-
-  // Validate lessonId format
-  if (!lessonId || !mongoose.Types.ObjectId.isValid(lessonId)) {
-    return res.status(400).json({ error: "Invalid or missing lesson ID format" });
-  }
-  const { title, description, studyMaterials, meetCode } = req.body;
+  const { id } = req.params;
   const user = req.user;
+  const lesson = req.body;
 
   try {
+    // Ensuring the user has the appropriate role
     if (
       user?.role !== "admin" &&
       user?.role !== "company-admin" &&
@@ -240,35 +251,48 @@ public async updateLesson(req: Request, res: Response): Promise<Response> {
       return res.status(403).json({ error: "You are not allowed to make this action" });
     }
 
-    // Validate required fields
-    if (!title) return res.status(400).json({ error: "Title is required" });
+    // Find lesson by ID
+    const lessonToUpdate = await LessonLycee.findById(id);
+    if (!lessonToUpdate) {
+      return res.status(404).json({ error: "Lesson not found" });
+    }
 
-    // Validate lesson exists
-    const lessonToUpdate = await LessonLycee.findById(lessonId);
-    if (!lessonToUpdate) return res.status(404).json({ error: "Lesson not found" });
-console.log("lessonToUpdate", lessonToUpdate);
+    // Validate title
+    if (!lesson.title) {
+      return res.status(400).json({ error: "Title is required" });
+    }
+
     // Check for duplicate lesson titles
-    if (lessonToUpdate.title !== title) {
+    if (lessonToUpdate.title !== lesson.title) {
       const existingLessonName = new Set(
         (await LessonLycee.find()).map((lsn) => lsn.title.toLowerCase())
       );
 
-      if (existingLessonName.has(title.toLowerCase())) {
+      if (existingLessonName.has(lesson.title.toLowerCase())) {
         return res.status(400).json({
-          message: `The lesson title '${title}' has already been used. Please choose another one!`,
+          message: `The lesson title '${lesson.title}' has already been used. Please choose another one!`,
         });
       }
     }
 
-    // Update lesson
-    lessonToUpdate.title = title;
-    lessonToUpdate.description = description || lessonToUpdate.description;
-    lessonToUpdate.studyMaterials = studyMaterials || lessonToUpdate.studyMaterials;
-    lessonToUpdate.meetCode = meetCode || lessonToUpdate.meetCode;
-    lessonToUpdate.updatedAt = new Date();
+    // Update the lesson with the provided data
+    const updatedLesson = await LessonLycee.findByIdAndUpdate(
+      id,
+      {
+        title: lesson.title,
+        description: lesson.description,
+        studyMaterials: lesson.studyMaterials,
+        meetCode: lesson.meetCode,
+        updatedAt: new Date(),
+      },
+      { new: true }
+    );
 
-    const updatedLesson = await lessonToUpdate.save();
+    if (!updatedLesson) {
+      return res.status(404).json({ error: "Lesson not found after update" });
+    }
 
+    // Return the updated lesson
     return res.status(200).json({
       message: "Lesson updated successfully",
       updatedLesson,
@@ -285,32 +309,159 @@ console.log("lessonToUpdate", lessonToUpdate);
   }
 }
 public async deleteLesson(req: Request, res: Response): Promise<Response> {
-  const { lessonId } = req.params;
-
+  const { id } = req.params;
+  const user = req.user;
+console.log("user", user);
+  console.log("id", id);
   try {
-    // Validate lesson exists
-    const lesson = await LessonLycee.findById(lessonId);
-    if (!lesson) return res.status(404).json({ error: "Lesson not found" });
+    // Ensuring the user has the appropriate role
+    if (
+      user?.role !== "admin" &&
+      user?.role !== "company-admin" &&
+      user?.role !== "utilisateur" &&
+      user?.role !== "instructor"
+    ) {
+      return res.status(403).json({ error: "You are not allowed to make this action" });
+    }
 
-    // Delete lesson
-    await LessonLycee.findByIdAndDelete(lessonId);
+    // Find lesson by ID
+    const lessonToDelete = await LessonLycee.findById(id);
+    if (!lessonToDelete) {
+      return res.status(404).json({ error: "Lesson not found" });
+    }
 
-    return res.status(200).json({
-      message: "Lesson deleted successfully",
-    });
+    // Deleting the lesson support files
+    for (const file of lessonToDelete.studyMaterials) {
+      if (file.fileName) {
+        this.deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file.fileName}`);
+      }
+    }
+
+    // Deleting the lesson from the database
+    await LessonLycee.findByIdAndDelete(id);
+
+    // Sending success response
+    return res.status(200).json({ message: "Lesson deleted successfully" });
   } catch (error) {
     console.error("Error deleting lesson:", error);
     return res.status(500).json({
       message: "Internal server error",
       error: error instanceof Error ? error.message : "Unknown error",
-      ...(process.env.NODE_ENV === 'development' && {
-        stack: error instanceof Error ? error.stack : undefined
-      })
+      ...(process.env.NODE_ENV === "development" && {
+        stack: error instanceof Error ? error.stack : undefined,
+      }),
     });
   }
 }
 private deleteFile(fileName: any): void {
   throw new Error("Function not implemented.");
+}
+public async lockUnlockLesson(req: Request, res: Response): Promise<Response> {
+  const { id } = req.params;
+
+  try {
+    // Attempt to find the lesson by its ID
+    const lesson = await LessonLycee.findById(id);
+
+    // If the lesson doesn't exist, return a 404 error
+    if (!lesson) {
+      return res.status(404).json({ message: "Lesson not found" });
+    }
+
+    // Toggle the lock status of the lesson
+    lesson.isLocked = !lesson.isLocked;
+
+    // Save the updated lesson
+    const updatedLesson = await lesson.save();
+
+    // Respond with a success message and the updated lesson
+    return res.status(200).json({
+      message: "Lesson updated successfully",
+      updatedLesson,
+    });
+  } catch (error) {
+    console.error("Error toggling lesson lock status:", error);
+
+    // Respond with a 500 status code and an appropriate error message
+    return res.status(500).json({
+      message: "Internal Server Error",
+      error: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+}
+public async deleteFilesOfLesson(req: Request, res: Response): Promise<Response> {
+  const { id } = req.params;
+  let { filesToDelete } = req.query;
+
+  if (!Array.isArray(filesToDelete)) {
+    filesToDelete = filesToDelete ? [filesToDelete] : [];
+  }
+
+  try {
+    // Find lesson by ID
+    const lessonToUpdate = await LessonLycee.findById(id);
+
+    if (!lessonToUpdate) {
+      return res.status(404).json({ message: "Lesson not found" });
+    }
+
+    // Deleting the files
+    for (const fileName of filesToDelete) {
+      const studyMaterial = lessonToUpdate.studyMaterials.find(
+        (e) => e.fileName === fileName
+      );
+
+      if (studyMaterial) {
+        // Remove the study material from the lesson
+        lessonToUpdate.studyMaterials = lessonToUpdate.studyMaterials.filter(
+          (e) => e.fileName !== fileName
+        );
+
+        this.deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${fileName}`);
+      } else {
+        return res.status(200).json({ message: "File not found" });
+      }
+    }
+
+    // Save the lesson
+    const savedLesson = await lessonToUpdate.save();
+
+    // Sending success response
+    return res
+      .status(200)
+      .json({ message: "File(s) deleted successfully", savedLesson });
+  } catch (error) {
+    console.error("Error deleting files of lesson:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+}
+public async updateStudyMaterial(req: Request, res: Response): Promise<Response> {
+  const { lessonId, studyMaterial } = req.body;
+
+  try {
+    // Find lesson by ID and update the specific studyMaterial item
+    const lessonToUpdate = await LessonLycee.findOneAndUpdate(
+      {
+        _id: lessonId,
+        "studyMaterials._id": studyMaterial._id,
+      },
+      {
+        $set: {
+          "studyMaterials.$.displayName": studyMaterial.displayName,
+        },
+      },
+      { new: true } // To return the updated document
+    );
+
+    if (!lessonToUpdate) {
+      return res.status(404).json({ message: "Lesson or studyMaterial not found" });
+    }
+
+    return res.json({ lesson: lessonToUpdate });
+  } catch (error) {
+    console.error("Error updating study material:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
 }
 }
 

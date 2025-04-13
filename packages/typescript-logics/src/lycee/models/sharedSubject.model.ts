@@ -1,5 +1,10 @@
 import { Schema, model, Types, Document } from "mongoose";
-
+/**
+ * @author khouloud ben hlel
+ * @param req
+ * @param res
+ * @returns
+ */
 interface ISharedSubjectLycee extends Document {
   originalSubject: Types.ObjectId;
   name: string;

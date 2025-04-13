@@ -1,4 +1,9 @@
-// for the lycee
+/**
+ * @author khouloud ben hlel
+ * @param req
+ * @param res
+ * @returns
+ */
 declare module 'square/Lycee/models/PlanDetude/SubjectType' {
   import { Schema, model, Document, Types } from "mongoose";
 
@@ -44,11 +49,16 @@ declare module 'square/Lycee/models/PlanDetude/SubjectType' {
   export const SubjectTypeLycee = model<ISubjectTypeLycee>(
     "SubjectTypeLycee",
     SubjectTypeLyceeSchema,
-    "subjecttypelycees" 
+    "subjecttypelycees"
   );
 }
 
-// for the college
+/**
+ * @author khouloud ben hlel
+ * @param req
+ * @param res
+ * @returns
+ */
 declare module 'square/college/models/PlanDetude/SubjectType' {
   import { Document, Schema, Model, Types } from "mongoose";
   import mongoose from "mongoose";
