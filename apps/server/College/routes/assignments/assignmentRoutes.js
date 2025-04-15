@@ -1,6 +1,6 @@
 const rm = new (require('../../../utils/RouteManager'))()
 
-const {getAllAssignmentByClass,addNewAssignmentsToClass,deleteAssignment,updateAssignment}=  require("typescript-logics/lycee/controllers/");
+const {getAllAssignmentByClass,addNewAssignmentsToClass,deleteAssignment,updateAssignment}=  require("typescript-logics/lycee/controllers/assignment/assignment.controller.js");
 
 
 const {upload} = require('../../../middlewares/multer');

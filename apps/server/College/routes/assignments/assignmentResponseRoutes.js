@@ -1,5 +1,5 @@
 const rm = new (require('../../../utils/RouteManager'))()
-const {addResponseAssignment,getResponseAssignment,getAllResponseByassignment,deleteResponse} = require("typescript-logics/lycee/controllers/");
+const {addResponseAssignment,getResponseAssignment,getAllResponseByassignment,deleteResponse} = require("typescript-logics/lycee/controllers/assignment/assignment_responce.controller.js");
 
 const {upload} = require('../../../middlewares/multer')
 rm.post('/assignment-depot/:assignmentId',upload.any(),addResponseAssignment)
