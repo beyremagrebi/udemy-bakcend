@@ -296,6 +296,21 @@ export class SessionService<T extends string> {
       return res.status(500).json({ message: "Error processing session.", error });
     }
   }
+
+  async deleteSession(req: Request, res: Response): Promise<any> {
+    try {
+      const session = await this.sessionModel.findByIdAndDelete(req.params.id);
+  
+      if (!session) {
+        return res.status(404).json({ message: "Session not found" });
+      }
+  
+      res.json({ message: "Session deleted successfully", data: session });
+    } catch (error) {
+      console.error("Error deleting session:", error);
+      res.status(500).json({ message: "Error deleting session", error });
+    }
+  }
   
   
 }

@@ -34,6 +34,9 @@ export const getEmploiByMainPlannigLycee = async (req: Request, res: Response) =
   export const createOrUpdateLycee = async (req: Request, res: Response) => {
     return await sessionService.createOrUpdate(req, res);
   };
+  export const deleteSessionLycee = async (req: Request, res: Response) => {
+    return await sessionService.deleteSession(req, res);
+  };
 
 
   
