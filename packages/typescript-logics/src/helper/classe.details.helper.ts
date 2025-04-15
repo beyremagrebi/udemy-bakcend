@@ -47,7 +47,9 @@ export class ClasseDetailsHelper<T extends string> {
 
     public async updateStudentInClasse(classeId: string, studentsToAdd: string[], studentsToDelete: string[]): Promise<{ message?: string; success: boolean }> {
         try {
+            console.log(classeId);
             const classe = await this.getClasseById(classeId);
+            console.log("Classe found:", classe);
             if (!classe) return { success: false, message: "Classe not found" };
 
             const studentIds = [...studentsToAdd, ...studentsToDelete];

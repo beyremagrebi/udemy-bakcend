@@ -46,9 +46,7 @@ const {
   getStudentsByResponsableId2
 } = require("../controllers/user/getAllUsers.js")
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js")
-const {
-  updateFcmTokenOfUser,
-} = require("../controllers/user/updateFcmToken.js")
+
 
 const controller = require("../controllers/user/userController.js")
 const { revokeAllUsers } = require("../controllers/user/updateUser.js")
@@ -203,8 +201,7 @@ rm.get(
 rm.patch("/revoke-user", revokeUser)
 rm.patch("/revoke-all-users", revokeAllUsers)
 
-// FCM UPDATES FOR NOTIFICATION
-rm.patch("/update-fcm-token/:userId", updateFcmTokenOfUser)
+
 rm.patch("/update-student-responsable", updateStudentsResponsable)
 
 rm.post("/swap-account", controller.swapAccount)

@@ -97,6 +97,22 @@ app.use("/world-countries-and-cities", (req, res) => {
 app.use("/common-currency", (req, res) => {
   res.status(200).json(require("./utils/Common-Currency.json"))
 })
+const JITSI_DOMAIN = 'https://meet.studiffy.com';
+app.set('view engine', 'ejs');
+
+app.get('/jitsi/:roomName', (req, res) => {
+  const { roomName } = req.params;
+  const { userRole, userName, userEmail } = req.query; // Get from frontend request
+
+  res.render('jitsi', {
+    jitsiDomain: 'meet.studiffy.com',
+    roomName,
+    userRole: userRole || "student",
+    userName: userName || "Guest",
+    userEmail: userEmail || ""
+  });
+});
+
 
 ///---------------- GLOBAL ROUTES ----------------///
 if (process.env.DEBUG_MODE === "true") app.use("/debug", routers.debug)
@@ -129,8 +145,9 @@ app.use("/", routers.expenses)
 app.use("/", routers.chargeType)
 app.use("/", routers.salary)
 app.use("/instructor-plannings", routers.instructorPlanning),
-  app.use(routers.chatNotification)
+app.use(routers.chatNotification)
 app.use("/holidays", routers.holidays)
+app.use(routers.deviceInfo)
 
 ///---------------- FACULTY ROUTES ----------------///
 app.use("/faculty", routers.faculty.domaine)

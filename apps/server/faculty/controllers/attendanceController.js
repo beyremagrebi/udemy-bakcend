@@ -2,6 +2,8 @@ const Attendance = require("../models/Attendance")
 const { UniversityScholarityConfig } = require("../../global/models/ScholarityConfig")
 const User = require("../../global/models/User")
 const AttendanceInstructor = require("../models/timetable/AttendanceInstructor")
+const Notification = require("../../global/models/Notification")
+const { sendNotif } = require("../../global/controllers/notifController")
 
 module.exports = {
   async createAttendance(req, res) {
@@ -54,10 +56,55 @@ module.exports = {
         scholarityConfigId,
       });
   
-      // Save the attendance record to the database
       const savedAttendance = await attendance.save();
+      const studentIds = students.map(s => s.student);
+      const studentDetails = await User.find({ _id: { $in: studentIds } });
+
+      
+    if (Array.isArray(studentDetails) && studentDetails.length > 0) {
+      studentDetails.forEach(async (student) => {
+        const token = student.fcmToken;
+        
+        if (token) {
+
+          const message = {
+            text: `Attendance for ${subjectId} class on ${sessionDate} has been recorded.`,
+            description: `Dear ${student.firstName}, your attendance has been marked as ${student.presence}.`,
+            roomId: sessionId,
+          };
+
+          try {
+            const newNotif = new Notification(
+              {
+                userId: student._id,
+                fromUser: req.user._id,
+                title: `Attendance for ${subjectId}`,
+                body: message.text,
+                screen: savedAttendance._id,
+                image: req.user.imageUrl,
+                type: 'Lesson',
+              }
+            );
+            await newNotif.save();
+            sendNotif(
+              `${req.user.firstName} ${req.user.lastName}`,
+              message.text,
+              process.env.STUDIFFY_CHANNEL_ID,
+              token,
+              `${req.user.imageUrl}`,
+              savedAttendance._id
+            );
+          } catch (err) {
+            console.log("Error saving notification:", err);
+          }
+        } else {
+          console.log(`No FCM token found for student with ID: ${student._id}`);
+        }
+      });
+    } else {
+      console.log("No students found to send notifications to.");
+    }
   
-      // Associate the attendance with the corresponding UniversityScholarityConfig
       const config = await UniversityScholarityConfig.findById(scholarityConfigId);
       if (!config) {
         return res.status(404).json({ message: "Scholarity configuration not found" });

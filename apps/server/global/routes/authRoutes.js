@@ -15,6 +15,9 @@ const {
   customLoginForUsersWithSameEmail
 } = require("../controllers/authController.js");
 const { resetPasswordVerification: resetPasswordWithLink } = require("../controllers/user/updateUser.js");
+const {
+  updateFcmTokenOfUser,
+} = require("../controllers/user/updateFcmToken.js")
 
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 rm.post("/login", login)
@@ -42,6 +45,8 @@ rm.post("/send-sign-in-verification-otp", sendSignInVerification)
 
 rm.post("/set-password-and-login", setPasswordAndLogin)
 rm.put("/create-password/:activation_Token", resetPasswordWithLink)
+// FCM UPDATES FOR NOTIFICATION
+rm.patch("/update-fcm-token/:userId", updateFcmTokenOfUser)
 
 
 module.exports = rm
