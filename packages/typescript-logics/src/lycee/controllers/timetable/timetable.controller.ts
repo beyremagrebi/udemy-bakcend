@@ -7,7 +7,8 @@ import { TimetableModel } from "../../models/timetable.model";
 import { TimetableConfigGlolbal } from "../../../types/timetableConfig";
 import { getAvailableRooms, processGeneratedSessions } from "../Helper/timetableHelper";
 import timetableGenerator from "../Helper/timetableGenerator";
-
+import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
+import { Iperiode } from "../../types/timetable.interface";
 
 interface AffectSessionsRequest extends Request {
   body: {
@@ -21,7 +22,7 @@ interface AffectSessionsRequest extends Request {
 }
 
 
-export const affectSessionsAutomatically = async (req: AffectSessionsRequest, res: Response) => {
+export const affectSessionsAutomaticallyLycee = async (req: AffectSessionsRequest, res: Response) => {
   try {
     const { periode, timetableConfigId, dateDebut, dateFin, ScholarityConfigId, type } = req.body;
 
@@ -35,48 +36,71 @@ export const affectSessionsAutomatically = async (req: AffectSessionsRequest, re
       return res.status(400).json({ message: "periode must be an array" });
     }
 
-    // 2. Get Class List
+    // Convert periode strings to ObjectIds for querying
+    const periodeObjectIds = periode.map(id => new Types.ObjectId(id));
+
+    // 2. Get Class List with populated periode
     const classList = await ClasseLycee.find({
       scholarityConfigId: ScholarityConfigId,
-      periode: { $in: periode.map(id => new Types.ObjectId(id)) },
-      Time: timetableConfig.isNightClasses ? "Soir" : "Jour",
-    });
+    })
+
+
+    console.log(`Found ${classList.length} classes matching criteria`);
+
+   
 
     // 3. Save Main Planning
     const mainPlanning = new MainPlanningModel({ ScholarityConfigId, type });
     const savedMainPlanning = await mainPlanning.save();
 
-    // 4. Map Classes to Periods
-    const timetableMap = new Map<string, { class: typeof classList[number]; periode: any[] }>();
+    // 4. Map Classes to Periods - FIXED VERSION
+    const timetableMap = new Map<string, { class: typeof classList[number]; periode: Types.ObjectId[] }>();
 
     classList.forEach((classModel) => {
-      const filteredPeriode = classModel.periode.filter(sp =>
-        periode.includes(String(sp?.periode?._id ?? sp?.sousPeriodeId))
-      );
-      if (filteredPeriode.length > 0) {
-        timetableMap.set(classModel._id.toString(), {
+      let classPeriodeId;
+    
+      // Check if periode is populated (object with _id) or just an ID
+      if (classModel.periode && typeof classModel.periode === 'object' && '_id' in classModel.periode) {
+        classPeriodeId = classModel.periode._id;
+      } else {
+        classPeriodeId = classModel.periode;
+      }
+    
+      // If it's still undefined, skip this class
+      if (!classPeriodeId) return;
+    
+      // Now safely convert to string and compare
+      if (periode.includes(classPeriodeId.toString())) {
+        timetableMap.set(classModel.id.toString(), {
           class: classModel,
-          periode: filteredPeriode,
+          periode: [new Types.ObjectId(classPeriodeId)]
         });
       }
     });
 
+    console.log("Mapped timetables:", timetableMap.size);
+
     // 5. Create Empty Timetables
-    const timetableArray = Array.from(timetableMap.values()).map(({ class: classModel, periode }) => {
-      return new TimetableModel({
+    const timetableArray = Array.from(timetableMap.values()).map(({ class: classModel }) => {
+      return {
         config: timetableConfig._id,
-        sousPeriodeId: periode[0].sousPeriodeId,
         class: classModel._id,
+        periode: periode, // Array of ObjectIds
         sessions: [],
         ScholarityConfigId,
         DateDebut: dateDebut,
         DateFin: dateFin,
         mainPlaning: savedMainPlanning._id,
-      });
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
     });
 
-    const insertedTimeTables = await TimetableModel.insertMany(timetableArray);
+    console.log("Timetables to create:", timetableArray);
 
+    // Insert timetables
+    const insertedTimeTables = await TimetableModel.insertMany(timetableArray);
+    console.log(`Inserted ${insertedTimeTables.length} timetables`);
     // 6. Update Planning & Config
     savedMainPlanning.TimeTables.push(...insertedTimeTables.map(t => t._id));
     await savedMainPlanning.save();
@@ -85,55 +109,46 @@ export const affectSessionsAutomatically = async (req: AffectSessionsRequest, re
       timetableConfig.MainPlanning = [];
     }
     
-    // Push the new MainPlanning ID into the array
     timetableConfig.MainPlanning.push(savedMainPlanning._id);
-    
-    // Save the updated timetableConfig document
     await timetableConfig.save();
 
     // 7. Populate all required Timetables
     const timetableList = await TimetableModel.find({
       ScholarityConfigId,
-      sousPeriodeId: { $in: periode },
       mainPlaning: savedMainPlanning._id,
-    }).populate({
+    })
+    .populate({
       path: "class",
-      populate: {
-        path: "periode",
-        match: { sousPeriodeId: { $in: periode } },
-        populate: {
+      populate: [
+        {
+          path: "periode",
+        },
+        {
           path: "teachings",
           populate: [
             { path: "subjectType", populate: { path: "subject" } },
             { path: "instructor", populate: { path: "planning" } },
           ],
         },
-      },
-    });
+      ],
+    })
 
     // 8. Filter the timetable data
     const filteredTimetableList = timetableList.map(timetable => {
       const timetableObj = timetable.toObject();
       const filteredClass = { ...timetableObj.class };
 
-      filteredClass.periode = filteredClass.periode
-        ?.map(sp => ({
-          ...sp,
-          teachings: sp.teachings || [],
-        }))
-        ?.filter(sp => periode.includes(sp.sousPeriodeId.toString()));
-
-      if (filteredClass.periode?.length > 0) {
-        filteredClass.periode = [filteredClass.periode[0]];
-      }
+    
+      
 
       return { ...timetableObj, class: filteredClass };
     });
 
     // 9. Get available rooms
-    const salleList = await getAvailableRooms(filteredTimetableList);
+    let salleList: any = await getAvailableRooms(filteredTimetableList);
 
-    // 10. Stop here if not auto mode
+    console.log("salleList",salleList)
+
     if (type !== "auto") {
       return res.status(201).json({ insertedTimeTables });
     }
@@ -142,22 +157,67 @@ export const affectSessionsAutomatically = async (req: AffectSessionsRequest, re
     const timetableGeneratorr = new timetableGenerator(
       filteredTimetableList,
       salleList,
-      timetableConfig,
+      timetableConfig as any,
       savedMainPlanning
     );
+    
 
-    const result = timetableGenerator.generateSessions();
+    const result = timetableGeneratorr.generateSessions();
+            processGeneratedSessions(result.data, savedMainPlanning); 
     result.message = result.success
       ? "Timetables created successfully"
       : "Timetables created with errors";
 
-    await processGeneratedSessions(result.data, savedMainPlanning);
+   
+      await processGeneratedSessions(result.data, savedMainPlanning);
+   
 
-    delete result.data;
     return res.status(result.success ? 200 : 400).json(result);
 
   } catch (error: any) {
     console.error(error);
+    return res.status(500).json({ message: error.message });
+  }
+};
+export const getByClass = async (req: Request, res: Response) => {
+  TimetableModel.find({ class: req.query.class, validUntil: { $gte: new Date() } })
+    .populate("class config")
+    .populate("class")
+    .then(function (timetable) {
+      res.json(timetable)
+    })
+    .catch(function (err) {
+      res.send(err)
+    })
+}
+
+export const getMainPlanningByConfigId = async (req: Request, res: Response) => {
+  const { configId } = req.params;
+
+
+  try {
+    const mainPlanning = await MainPlanningModel.find({
+      ScholarityConfigId: configId,
+    })
+      .populate({
+        path: "TimeTables",
+        populate: [
+          { path: "config" },
+          { path: "class", select: "name" },
+        ],
+      })
+      .populate({
+        path: "revious",
+        populate: {
+          path: "userId",
+          select: "_id",
+        },
+        select: "rate userId",
+      });
+
+    return res.status(200).json(mainPlanning);
+  } catch (error: any) {
+    console.error("Error in getMainPlanningByConfigId:", error);
     return res.status(500).json({ message: error.message });
   }
 };

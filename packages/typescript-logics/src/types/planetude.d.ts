@@ -28,3 +28,6 @@ declare module 'square/lycee/models/PlanDetude/periode' {
 
 }
 
+
+
+

@@ -21,12 +21,13 @@ export interface Timetable {
 }
 
 
-export interface periode {
+export interface Iperiode {
+      id: Types.ObjectId;
      name: { type: String },
      startDate: { type: String },
      endDate: { type: String },
      scholarityConfigId: Types.ObjectId,
-     classes: Types.ObjectId[]
+     classes: Types.ObjectId[],
 
 }
 
@@ -35,7 +36,7 @@ export interface IClasse extends Document {
     name: string;
     parcour: Types.ObjectId;
     abilityMaximum: number;
-    periode: periode;
+    periode: Iperiode;
     level: Types.ObjectId;
     section: Types.ObjectId;
     students: Types.ObjectId[];
@@ -46,7 +47,7 @@ export interface IClasse extends Document {
     avaibility: Types.ObjectId[];
 }
 export interface SubjectTypeLycee extends Document {
-  id: Types.ObjectId;
+  _id: Types.ObjectId;
   type?: string;
   numberOfSessions: number;
   totalNumberOfSessions: number;
@@ -54,11 +55,12 @@ export interface SubjectTypeLycee extends Document {
   hasPerFortnightSessions: boolean | null;
   hasSuccessiveSessions: boolean | null;
   bloc?: Types.ObjectId;
-  salles?: ISalleLycee[];
+  salles?: SalleLycee[];
   subject: Types.ObjectId;
   profs?: Types.ObjectId[];
 }
 export interface teaching extends Document {
+  _id:Types.ObjectId;
   instructor: User ;
   subjectType: SubjectTypeLycee;
   createdAt: Date;
@@ -101,7 +103,8 @@ export interface MinimalSession {
 }
 
 
-  interface SalleLycee extends Document {
+  export interface SalleLycee extends Document {
+    id :Types.ObjectId;
       name: string;
       code: string;
       capacity?: number;

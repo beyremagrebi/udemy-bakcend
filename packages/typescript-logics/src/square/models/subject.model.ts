@@ -1,9 +1,8 @@
 import mongoose, { Model } from "mongoose";
-import { ISubjectLycee } from "square/lycee/models/PlanDetude/subjecttype";
 
+import {SubjectTypeLyceee} from "square/lycee/models/PlanDetude/SubjectType"
 
-
-export type SubjectDocument = ISubjectLycee ;
+export type SubjectDocument = SubjectTypeLyceee ;
 
 export const getSubjectTypeModel = (scholarityType: string): Model<SubjectDocument> => {
     if (scholarityType === "lycee") {

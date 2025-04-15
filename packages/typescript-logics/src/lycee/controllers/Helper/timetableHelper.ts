@@ -1,10 +1,10 @@
 import { Request, Response } from 'express';
-import { Timetable } from '../../types/timetable.interface';
+import { SalleLycee, SubjectTypeLycee, Timetable } from '../../types/timetable.interface';
 import { Session } from '../../types/session.interface';
 import { MainPlanning as IMainPlanning } from '../../types/mainplanning.interface';
-import { SessionModel } from '../../models/session.model';
-import { getSubjectTypeModel } from '../../../square/models/subjecttype.model';
+import { SessionModelLycee } from '../../models/session.model';
 import { ISalleLycee } from 'square/lycee/models/PlanDetude/parametre/Salle';
+import { getSubjectTypeModel } from '../../../square/models/subjecttype.model';
 
 interface TimetableConfig {
   morning: { startTime: string, endTime: string };
@@ -21,7 +21,7 @@ interface WorkingDay {
 
 export async function checkSessionAvailability (res: Response, session: any): Promise<boolean> {
   try {
-    const sessions = await SessionModel.find({ _id: { $ne: session?._id } })
+    const sessions = await SessionModelLycee.find({ _id: { $ne: session?._id } })
       .populate('room instructor'); // Only populate when necessary
 
     // Check if room is busy
@@ -126,34 +126,45 @@ export function parseTime(timeStr: string): number {
 }
 
 // ✅ Fixed: Get available rooms from timetables
-export async function getAvailableRooms(timetableList: Timetable[]): Promise<string[]> {
-  const salleList: string[] = [];  // Now it's a string array
-
+export async function getAvailableRooms(timetableList: Timetable[]): Promise<SalleLycee[]> {
+  const salleList: SalleLycee[] = [];
+  
   for (const timetableOne of timetableList) {
+  
+    // Loop through all the teachings in the class
     for (const teaching of timetableOne.class.teachings) {
-
-      const subjectType = await getSubjectTypeModel('lycee').findById(teaching.subjectType.id);
-      if (subjectType && subjectType.salles) {
-        // Assuming each SalleLycee has a 'name' property that is a string
-        salleList.push(...subjectType.salles.map(salle => salle.name));  // Extract the name property
-      }
+  
+      // Ensure we have a valid subjectType._id
+      if (teaching.subjectType && teaching.subjectType._id) {
+        
+        const subjectType = teaching.subjectType
+        
+        
+        // If subjectType is found and it has a 'salles' property, add them to salleList
+        if (subjectType && subjectType.salles) {
+          // Assuming subjectType.salles is an array of ObjectId or SalleLycee objects
+          salleList.push(...subjectType.salles);
+        } 
+      } 
     }
   }
 
+  console.log("salleList", salleList);
   return salleList;
 }
 
 // ✅ Fixed: Async declaration and proper typing
 export async function processGeneratedSessions(sessions: Session[], savedMainPlanning: IMainPlanning) {
-  const sessionList = await SessionModel.insertMany(
+  console.log("sessions",sessions)
+  const sessionList = await SessionModelLycee.insertMany(
     sessions.map((session) => ({
       ...session,
       mainPlaning: savedMainPlanning._id,
     }))
   );
-
+  console.log("sessionList",sessionList)
   for (const session of sessionList) {
-    const sessionFind = await SessionModel.findById(session._id).populate('room');
+    const sessionFind = await SessionModelLycee.findById(session._id).populate('room');
 
     // Optional attendance logic
     // if (sessionFind && sessionFind.room) {

@@ -10,7 +10,7 @@ import { DayEnum } from "../../types/timetable.config.interface";
 import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
   
   // Automatic timetable generation algorithm class
-
+ 
   export default class timetableGenerator {
     timetables: Timetable[];
     rooms: ISalleLycee[];
@@ -53,52 +53,60 @@ import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
   
   
     generateSessions() {
-      for (let i = 0; i < this.timetables.length; i++) {
-        const timetable = this.timetables[i];
-        
-        if (!this.remainingSessions[i]) {
-          this.remainingSessions[i] = [];
-        }
-      
-        // Access 'periode' properly
-        for (let teaching of timetable.class.teachings) {
-          let totalSessions = teaching.subjectType.numberOfSessions;
-          this.totalSessionsToAssign += totalSessions;
-          this.remainingSessions[i].push({
-            remainingNumberOfSessions: totalSessions,
-            isPerFortnight: totalSessions % 1 !== 0,
-            instructor: teaching?.instructor,
-            subjectType: teaching.subjectType,
-            subject: teaching.subjectType?.subject,
-            workingDays: teaching?.instructor?.planning?.workingDays || null,
-            didAssignSubjectPerDay: false,
-            hasSuccessiveSessions: teaching?.subjectType?.hasSuccessiveSessions,
-          });
-        }
+      // Iterate over each timetable
+      for (let timetable of this.timetables) {
+          // Ensure `remainingSessions` is properly initialized as an array for each timetable
+          if (!this.remainingSessions[timetable._id as any]) {
+              this.remainingSessions[timetable._id as any] = [];
+          }
+  
+          // Iterate over each teaching within the timetable's class
+          for (let teaching of timetable.class.teachings) {
+              // Get the total number of sessions for the subject
+              let totalSessions = teaching.subjectType.numberOfSessions;
+              this.totalSessionsToAssign += totalSessions;
+  
+              // Push session details into `remainingSessions` for this timetable
+              this.remainingSessions[timetable._id as any].push({
+                  remainingNumberOfSessions: totalSessions,
+                  isPerFortnight: totalSessions % 1 !== 0,  // Check if sessions are per fortnight
+                  instructor: teaching?.instructor,
+                  subjectType: teaching.subjectType,
+                  subject: teaching.subjectType?.subject,
+                  workingDays: teaching?.instructor?.planning?.workingDays || null,
+                  didAssignSubjectPerDay: false,
+                  hasSuccessiveSessions: teaching?.subjectType?.hasSuccessiveSessions,
+              });
+          }
       }
-    
-      
-      // Randomly sort the sessions before starting the assignment process
+  
+  
+      // Randomly shuffle the sessions in each timetable before assignment
       for (let remainingSession in this.remainingSessions) {
+     
           this.remainingSessions[remainingSession].sort(() => Math.random() - 0.5);
       }
   
+      // Assign sessions to working days (General 5 days per week)
       for (let workingDay of this.workingDays) {
-        const dayTimeSlotList = calculateDayTimeSlots(workingDay as any , this.timetableConfig as any);
-        if (this.consoleDebug) console.log("- Day " + workingDay?.day + " -- Available time slots : " + dayTimeSlotList.length);
+          const dayTimeSlotList = calculateDayTimeSlots(workingDay as any, this.timetableConfig as any);
+          if (this.consoleDebug) console.log("- Day " + workingDay?.day + " -- Available time slots : " + dayTimeSlotList.length);
   
+          // Reset `didAssignSubjectPerDay` for all sessions in `remainingSessions`
           for (let remainingSession in this.remainingSessions) {
               for (let session of this.remainingSessions[remainingSession]) {
                   session.didAssignSubjectPerDay = false;
               }
           }
   
+          // Assign sessions to available time slots
           for (let dayTimeSlot of dayTimeSlotList) {
-              this.generateSession(workingDay?.day, dayTimeSlot, dayTimeSlotList);
+            console.log()
+            this.generateSession(workingDay?.day, dayTimeSlot, dayTimeSlotList);
           }
       }
   
-      // Sum up remaining sessions
+      // Sum up remaining sessions and calculate the remaining number of sessions
       for (let timetable of this.timetables) {
           if (this.remainingSessions[timetable._id as any].length > 0) {
               for (let session of this.remainingSessions[timetable._id as any]) {
@@ -106,7 +114,8 @@ import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
               }
           }
       }
-  
+      console.log("Looping through remainingSessions for timetable", this.remainingSessions);
+          console.log("this.generatedSessionsthis.generatedSessions",this.generatedSessions)
       return {
           success: this.remainingSessionsCount === 0,
           message: "There are unassigned sessions",
@@ -116,6 +125,7 @@ import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
           data: this.generatedSessions,
       };
   }
+  
   generateSession(day:DayEnum , dayTimeSlot : any, dayTimeSlotList : any)  {
     if (this.consoleDebug) console.log("--- Time slot " + dayTimeSlot.start)
       
@@ -130,6 +140,7 @@ import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
             day, dayTimeSlot.start, dayTimeSlot.end,
             sessionToAssign, remainingRooms, dayTimeSlotList, assignedInstructors,
           )
+          console.log("******///////////////*******/result",result)
   
           this.errors.instructorNotAvailableDay += result.errors?.instructorNotAvailableDay
           this.errors.instructorNotAvailableTime += result.errors?.instructorNotAvailableTime
@@ -137,9 +148,11 @@ import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
           this.errors.sessionAlreadyAssigned += result.errors.sessionAlreadyAssigned
           this.errors.instructorAlreadyAssigned += result.errors?.instructorAlreadyAssigned
           this.errors.sessionIsSuccessive += result.errors.sessionIsSuccessive
-  
-          if (result.errorCount === 0) {
+                  console.log("result.errorCount",result.errorCount)
+        
             let selectedRoom: ISalleLycee = this.getRandomRoom(remainingRooms, sessionToAssign.subjectType)
+            console.log("selectedRoom",selectedRoom)
+
   
             let session = {
               day: day,
@@ -156,7 +169,7 @@ import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
               week: sessionToAssign.isPerFortnight ? "A" : null,
               color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
             }
-  
+              console.log("---------****************--------------------------------------generated session",session)
             // if (this.consoleDebug) this.logSession(session)
   
             this.generatedSessions.push(session)
@@ -187,6 +200,7 @@ import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
                   week: "",
                   color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
                 }
+                console.log("successiveSessionToAssignsuccessiveSessionToAssignsuccessiveSessionToAssignsuccessiveSessionToAssign",successiveSessionToAssign)
   
                 this.generatedSessions.push(successiveSessionToAssign)
                 successiveSession.remainingNumberOfSessions--
@@ -201,7 +215,9 @@ import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
               )
               if (perFortnightSession && perFortnightSession.remainingNumberOfSessions > 0) {
                 let perFortnightSessionToAssign: MinimalSession = {
-                  day, class: timetable.class, room: selectedRoom,
+                  day,
+                   class: timetable.class, 
+                   room: selectedRoom,
                   subject: perFortnightSession?.subject,
                   subjectType: perFortnightSession.subjectType,
                   instructor: perFortnightSession?.instructor,
@@ -230,62 +246,89 @@ import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
             }
   
             break
-          }
+          
         }
       }
     }
   
-    checkSessionCanBeAssigned(day: DayEnum, startTime: any, endTime: any, sessionToAssign: any, remainingRooms: any[], sessionTimesList: TimeSlot[], assignedInstructors: any[]) {
-      let errors = {
-          instructorNotAvailableDay: 0,
-          instructorNotAvailableTime: 0,
-          noRoomsAvailable: 0,
-          sessionAlreadyAssigned: 0,
-          instructorAlreadyAssigned: 0,
-          sessionIsSuccessive: 0,
+     checkSessionCanBeAssigned(
+      day: DayEnum,
+      startTime: any,
+      endTime: any,
+      sessionToAssign: any,
+      remainingRooms: any[],
+      sessionTimesList: TimeSlot[],
+      assignedInstructors: any[]
+    ) {
+      const errors = {
+        instructorNotAvailableDay: 0,
+        instructorNotAvailableTime: 0,
+        noRoomsAvailable: 0,
+        sessionAlreadyAssigned: 0,
+        instructorAlreadyAssigned: 0,
+        sessionIsSuccessive: 0,
       };
+    
       let errorCount = 0;
-  
+    
+      // 1. Check for available rooms
       if (remainingRooms.length === 0) {
-          errors.noRoomsAvailable++;
+        errors.noRoomsAvailable++;
+        errorCount++;
+      }
+    
+      // 2. Check instructor availability by day and time
+      if (sessionToAssign?.workingDays && Array.isArray(sessionToAssign.workingDays)) {
+        const availableDay = sessionToAssign.workingDays.find(
+          (wd: WorkingDay) => wd.day === day
+        );
+    
+        if (!availableDay) {
+          errors.instructorNotAvailableDay++;
           errorCount++;
-      }
-  
-      if (sessionToAssign.workingDays) {
-          // Explicitly typing 'wd' as WorkingDay
-          let availableDay = sessionToAssign.workingDays.find((wd: WorkingDay) => wd.day === day);
-          if (!availableDay) {
-              errors.instructorNotAvailableDay++;
-              errorCount++;
-          } else {
-              // Explicitly typing 'slot' as TimeSlot
-              let isTimeAvailable = availableDay.slots.some((slot: TimeSlot) =>
-                  startTime >= slot.startTime && endTime <= slot.endTime
-              );
-              if (!isTimeAvailable) {
-                  errors.instructorNotAvailableTime++;
-                  errorCount++;
-              }
+        } else {
+          const isTimeAvailable =
+            Array.isArray(availableDay.slots) &&
+            availableDay.slots.some(
+              (slot: TimeSlot) =>
+                startTime >= slot.startTime && endTime <= slot.endTime
+            );
+    
+          if (!isTimeAvailable) {
+            errors.instructorNotAvailableTime++;
+            errorCount++;
           }
+        }
       }
-  
-      if (assignedInstructors.includes(sessionToAssign.instructor)) {
-          errors.instructorAlreadyAssigned++;
+    
+      // 3. Check if the instructor is already assigned to another session
+      if (
+        Array.isArray(assignedInstructors) &&
+        assignedInstructors.some(
+          (instr: any) =>
+            instr?._id?.toString() === sessionToAssign?.instructor?._id?.toString()
+        )
+      ) {
+        errors.instructorAlreadyAssigned++;
+        errorCount++;
+      }
+    
+      // 4. Check for successive session at the end of the day
+      if (sessionToAssign?.hasSuccessiveSessions && Array.isArray(sessionTimesList)) {
+        const index = sessionTimesList.findIndex(
+          (slot: TimeSlot) => slot.startTime === startTime && slot.endTime === endTime
+        );
+    
+        const isLastSlot = index === sessionTimesList.length - 1;
+        if (isLastSlot) {
+          errors.sessionIsSuccessive++;
           errorCount++;
+        }
       }
-  
-      if (sessionToAssign.hasSuccessiveSessions) {
-          let index = sessionTimesList.findIndex((slot: TimeSlot) => slot.startTime === startTime && slot.endTime === endTime);
-          let isLastSlot = index === sessionTimesList.length - 1;
-          if (isLastSlot) {
-              errors.sessionIsSuccessive++;
-              errorCount++;
-          }
-      }
-  
+    
       return { errorCount, errors };
-  }
-  
+    }
+    
   
     getRandomRoom(rooms:ISalleLycee[], subjectType:SubjectTypeLycee) {
       // You can add filtering logic here (e.g. based on room type)

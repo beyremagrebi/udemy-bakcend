@@ -4,7 +4,7 @@ import { Timetable } from "../types/timetable.interface";
 const timetableSchema = new Schema<Timetable>(
   {
     config: { type: Schema.Types.ObjectId, ref: "TimetableConfigLycee" },
-    class: { type: Schema.Types.ObjectId, ref: "ClasseLycee" },
+    class: { type: Schema.Types.ObjectId, ref: 'ClasseLycee', required: true },
     sessions: [{ type: Schema.Types.ObjectId, ref: "SessionLycee" }],
     periode: { type: Schema.Types.ObjectId, ref: "PeriodLycee" },
     ScholarityConfigId: { type: Schema.Types.ObjectId, ref: "ScholarityConfig" },
