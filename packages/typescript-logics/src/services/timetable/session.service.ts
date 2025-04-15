@@ -1,4 +1,4 @@
-import { Model } from 'mongoose';
+import mongoose, { Model } from 'mongoose';
 import { Request, Response } from 'express';
 import { TimetableConfigGlolbal } from '../../types/timetableConfig';
 import { ITimetableConfigModelType } from '../types/timetableconfig.service.types';
@@ -82,7 +82,10 @@ export class SessionService<T extends string> {
   async getByTimetable(req: Request, res: Response): Promise<any> {
     const { timetable, mainPlaning } = req.query
   
-    const resultTimetable = await TimetableModel.find({ _id: timetable, DateFin: { $gte: new Date() }, mainPlaning: mainPlaning })
+
+
+    const resultTimetable = await TimetableModel.find({ _id: timetable, mainPlaning: mainPlaning })
+           console.log("resultTimetable",resultTimetable)
     if (resultTimetable.length === 1) {
         this.sessionModel.find({ timetable: resultTimetable[0] }).populate("subject subjectType instructor class room")
         .populate({
