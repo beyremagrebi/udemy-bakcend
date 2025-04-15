@@ -13,6 +13,8 @@ import { ILessonForm } from "../../types/forms/lesson.interface";
 import { getSubjectModel, SubjectDocument } from "../../square/models/subject.model";
 import { ClasseModelType, ScholarityConfigModelType } from "../../services/types/classe.service.types";
 import { PaginationRequest } from "../../types/pagination";
+import fs from 'fs';
+import path from 'path';
 
 // Extend the Request interface to include the user property
 declare global {
@@ -311,17 +313,16 @@ public async updateLesson(req: Request, res: Response): Promise<Response> {
 public async deleteLesson(req: Request, res: Response): Promise<Response> {
   const { id } = req.params;
   const user = req.user;
-console.log("user", user);
-  console.log("id", id);
+
   try {
-    // Ensuring the user has the appropriate role
+    // Validate user permissions
     if (
       user?.role !== "admin" &&
       user?.role !== "company-admin" &&
       user?.role !== "utilisateur" &&
       user?.role !== "instructor"
     ) {
-      return res.status(403).json({ error: "You are not allowed to make this action" });
+      return res.status(403).json({ error: "You are not allowed to perform this action" });
     }
 
     // Find lesson by ID
@@ -330,32 +331,65 @@ console.log("user", user);
       return res.status(404).json({ error: "Lesson not found" });
     }
 
-    // Deleting the lesson support files
-    for (const file of lessonToDelete.studyMaterials) {
-      if (file.fileName) {
-        this.deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${file.fileName}`);
+    // Delete associated files
+    if (lessonToDelete.studyMaterials && lessonToDelete.studyMaterials.length > 0) {
+      const uploadsDir = process.env.UPLOADS_FOLDER || path.join(__dirname, '..', '..', 'uploads');
+      
+      for (const file of lessonToDelete.studyMaterials) {
+        if (file.fileName) {
+          const fullPath = path.join(uploadsDir, 'lesson', file.fileName);
+          try {
+            await this.deleteFile(fullPath);
+          } catch (error) {
+            console.error(`Error deleting file ${file.fileName}:`, error);
+            // Continue with deletion even if file deletion fails
+          }
+        }
       }
     }
 
-    // Deleting the lesson from the database
+    // Delete the lesson from database
     await LessonLycee.findByIdAndDelete(id);
 
-    // Sending success response
-    return res.status(200).json({ message: "Lesson deleted successfully" });
+    return res.status(200).json({ 
+      message: "Lesson deleted successfully",
+      deletedLessonId: id
+    });
+
   } catch (error) {
     console.error("Error deleting lesson:", error);
     return res.status(500).json({
       message: "Internal server error",
       error: error instanceof Error ? error.message : "Unknown error",
-      ...(process.env.NODE_ENV === "development" && {
-        stack: error instanceof Error ? error.stack : undefined,
-      }),
+      ...(process.env.NODE_ENV === 'development' && {
+        stack: error instanceof Error ? error.stack : undefined
+      })
     });
   }
 }
-private deleteFile(fileName: any): void {
-  throw new Error("Function not implemented.");
+
+private async deleteFile(filePath: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    // Check if file exists before trying to delete
+    fs.access(filePath, fs.constants.F_OK, (err) => {
+      if (err) {
+        console.log("File doesn't exist, skipping deletion:", filePath);
+        return resolve();
+      }
+
+      fs.unlink(filePath, (err) => {
+        if (err) {
+          console.error("Failed to delete file:", filePath, err);
+          reject(err);
+        } else {
+          console.log("Successfully deleted file:", filePath);
+          resolve();
+        }
+      });
+    });
+  });
 }
+
 public async lockUnlockLesson(req: Request, res: Response): Promise<Response> {
   const { id } = req.params;
 
@@ -394,19 +428,20 @@ public async deleteFilesOfLesson(req: Request, res: Response): Promise<Response>
   let { filesToDelete } = req.query;
 
   if (!Array.isArray(filesToDelete)) {
-    filesToDelete = filesToDelete ? [filesToDelete] : [];
+    filesToDelete = filesToDelete ? [filesToDelete as string] : [];
   }
 
   try {
     // Find lesson by ID
     const lessonToUpdate = await LessonLycee.findById(id);
-
     if (!lessonToUpdate) {
       return res.status(404).json({ message: "Lesson not found" });
     }
 
+    const uploadsDir = process.env.UPLOADS_FOLDER || path.join(__dirname, '..', '..', 'uploads');
+
     // Deleting the files
-    for (const fileName of filesToDelete) {
+    for (const fileName of filesToDelete as string[]) {
       const studyMaterial = lessonToUpdate.studyMaterials.find(
         (e) => e.fileName === fileName
       );
@@ -417,22 +452,31 @@ public async deleteFilesOfLesson(req: Request, res: Response): Promise<Response>
           (e) => e.fileName !== fileName
         );
 
-        this.deleteFile(`${process.env.UPLOADS_FOLDER}/lesson/${fileName}`);
+        const fullPath = path.join(uploadsDir, 'lesson', fileName);
+        try {
+          await this.deleteFile(fullPath);
+        } catch (error) {
+          console.error(`Error deleting file ${fileName}:`, error);
+          // Continue with other files even if one fails
+        }
       } else {
-        return res.status(200).json({ message: "File not found" });
+        return res.status(404).json({ message: `File ${fileName} not found` });
       }
     }
 
     // Save the lesson
     const savedLesson = await lessonToUpdate.save();
 
-    // Sending success response
-    return res
-      .status(200)
-      .json({ message: "File(s) deleted successfully", savedLesson });
+    return res.status(200).json({ 
+      message: "File(s) deleted successfully", 
+      savedLesson 
+    });
   } catch (error) {
     console.error("Error deleting files of lesson:", error);
-    return res.status(500).json({ message: "Internal Server Error" });
+    return res.status(500).json({ 
+      message: "Internal Server Error",
+      error: error instanceof Error ? error.message : "Unknown error" 
+    });
   }
 }
 public async updateStudyMaterial(req: Request, res: Response): Promise<Response> {

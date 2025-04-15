@@ -62,8 +62,9 @@ export class AssignmentService<T extends string = string> {
 
   public async getAllAssignmentByClass(req: Request, res: Response): Promise<Response> {
     try {
+      console.log('Received request for:', req.originalUrl); // Add this
       const { classId } = req.params;
-
+      console.log('Fetching assignments for class:', classId); 
       if (!mongoose.Types.ObjectId.isValid(classId)) {
         return res.status(400).json({ error: 'Invalid class ID format' });
       }

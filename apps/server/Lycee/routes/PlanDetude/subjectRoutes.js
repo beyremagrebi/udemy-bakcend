@@ -1,4 +1,4 @@
-const { createSubject, deleteSubject, getAllSubjects, getAllSubjectsPagination, getOneSubject, updateSubject } = require("../../controllers/PlansDetude/subjectController");
+const { deleteSubject, getAllSubjects, getAllSubjectsPagination, getOneSubject, updateSubject, createSubject } = require("../../controllers/PlansDetude/subjectController");
 const paginationMiddleware = require("../../../middlewares/paginationMiddleware");
 const rm = new (require("../../../utils/RouteManager"))(false);
 

@@ -228,6 +228,9 @@ app.use("/lycee", routers.lycee.subject);
 app.use("/lycee", routers.lycee.classe);
 app.use("/lycee/timetable-configs", routers.lycee.timetableConfig)
 app.use("/lycee", routers.lycee.lesson)
+app.use("/lycee/assignments", routers.lycee.assignment)
+app.use("/lycee", routers.lycee.assignmentResponse);
+
 ///---------------- COLLEGE ROUTES ----------------///
 app.use("/college", routers.college.Pointage);
 app.use("/college", routers.college.PointageConfig);
@@ -245,6 +248,9 @@ app.use("/college", routers.college.subject);
 app.use("/college", routers.college.classe);
 app.use("/college/timetable-configs",routers.college.timetableConfig)
 app.use("/college", routers.college.lesson)
+app.use("/college/assignments", routers.college.assignment)
+app.use("/college", routers.college.assignmentResponse);
+
 // -------- download Multer
 // Route to download file
 app.get("/download/:filename", (req, res) => {
