@@ -228,6 +228,8 @@ app.use("/lycee", routers.lycee.subject);
 app.use("/lycee", routers.lycee.classe);
 app.use("/lycee/timetable-configs",routers.lycee.timetableConfig)
 app.use("/lycee/timetables", routers.lycee.timetable)
+app.use("/faculty/sessions", routers.faculty.session)
+
 ///---------------- COLLEGE ROUTES ----------------///
 app.use("/college", routers.college.Pointage);
 app.use("/college", routers.college.PointageConfig);
