@@ -9,7 +9,22 @@ const sessionService = new SessionService({
 });
 
 // Create a new timetable config
-export const getMainPlanningByConfigIdD = async (req: Request, res: Response) => {
+export const getMainPlanningByConfigIdLycee = async (req: Request, res: Response) => {
   return await sessionService.getMainPlanningByConfigId(req, res);
 };
+
+export const getEmploiByMainPlannigLycee = async (req: Request, res: Response) => {
+    return await sessionService.getEmploiByMainPlannigID(req, res);
+  };
+  export const getByTimetableLycee = async (req: Request, res: Response) => {
+    return await sessionService.getByTimetable(req, res);
+  };
+  
+
+
+
+
+
+
+
 

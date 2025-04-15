@@ -6,6 +6,8 @@ import { ISessionModelType } from '../types/session.service.types';
 import { MainPlanningModel } from '../../lycee/models/mainplanning.model';
 import { ParamsDictionary } from 'express-serve-static-core';
 import { ParsedQs } from 'qs';
+import { TimetableModel } from '../../lycee/models/timetable.model';
+import { SessionModelLycee } from '../../lycee/models/session.model';
 
 interface Params {
   configId: string;
@@ -57,6 +59,55 @@ export class SessionService<T extends string> {
       return res.status(500).json({
         message: `Error fetching timetable configurations: ${error.message}`,
       });
+    }
+  }
+  async getEmploiByMainPlannigID(req: Request, res: Response): Promise<Response> {
+    const { PlannigId } = req.params
+  
+    try {
+      const mainPlannig = await MainPlanningModel.findById(PlannigId).populate({
+        path: "TimeTables",
+        populate: {
+          path: "class",
+        },
+      })
+      return res.status(200).json(mainPlannig)
+    } catch (error: any) {
+        console.error('Error fetching main planning:', error);
+        return res.status(500).json({
+          message: `Error fetching timetable configurations: ${error.message}`,
+        });
+      }
+  }
+  async getByTimetable(req: Request, res: Response): Promise<any> {
+    const { timetable, mainPlaning } = req.query
+  
+    const resultTimetable = await TimetableModel.find({ _id: timetable, DateFin: { $gte: new Date() }, mainPlaning: mainPlaning })
+    if (resultTimetable.length === 1) {
+        this.sessionModel.find({ timetable: resultTimetable[0] }).populate("subject subjectType instructor class room")
+        .populate({
+          path: "timetable",
+          populate: {
+            path: "config",
+          },
+        })
+        .populate({
+          path: "subjectType",
+          populate: {
+            path: "subject",
+          },
+        })
+        .then(function (session) {
+          res.json(session)
+        })
+        .catch(function (error) {
+          console.log(error)
+          return res.status(400).json(error)
+        })
+    } else if (resultTimetable.length > 1) {
+      return res.status(400).json({ message: "Multiple timetables were found" })
+    } else {
+      return res.status(400).json({ message: "Timetable not found" })
     }
   }
 }
