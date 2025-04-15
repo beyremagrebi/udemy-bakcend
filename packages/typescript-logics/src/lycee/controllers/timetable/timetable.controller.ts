@@ -143,7 +143,7 @@ export const affectSessionsAutomaticallyLycee = async (req: AffectSessionsReques
 
       return { ...timetableObj, class: filteredClass };
     });
-
+           console.log("filteredTimetableList",filteredTimetableList)
     // 9. Get available rooms
     let salleList: any = await getAvailableRooms(filteredTimetableList);
 
@@ -163,7 +163,6 @@ export const affectSessionsAutomaticallyLycee = async (req: AffectSessionsReques
     
 
     const result = timetableGeneratorr.generateSessions();
-            processGeneratedSessions(result.data, savedMainPlanning); 
     result.message = result.success
       ? "Timetables created successfully"
       : "Timetables created with errors";

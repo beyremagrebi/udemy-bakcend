@@ -19,11 +19,28 @@ export const getEmploiByMainPlannigLycee = async (req: Request, res: Response) =
   export const getByTimetableLycee = async (req: Request, res: Response) => {
     return await sessionService.getByTimetable(req, res);
   };
+  export const deleteMainPlannigLycee = async (req: Request, res: Response) => {
+    return await sessionService.deleteMainPlannig(req, res);
+  };
+  export const updateTimetableDatesByMainPlanningLycee = async (req: Request, res: Response) => {
+    return await sessionService.updateTimetableDatesByMainPlanning(req, res);
+  };
+  export const getValidatedMainPlannigsLycee = async (req: Request, res: Response) => {
+    return await sessionService.getValidatedMainPlannigs(req, res);
+  };
+  export const updateValidateLycee = async (req: Request, res: Response) => {
+    return await sessionService.updateValidate(req, res);
+  };
+  export const createOrUpdateLycee = async (req: Request, res: Response) => {
+    return await sessionService.createOrUpdate(req, res);
+  };
+
+
+  
+  
   
 
-
-
-
+  
 
 
 
