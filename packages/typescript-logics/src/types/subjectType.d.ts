@@ -4,7 +4,7 @@
  * @param res
  * @returns
  */
-declare module 'square/Lycee/models/PlanDetude/SubjectType' {
+declare module 'square/lycee/models/PlanDetude/SubjectType' {
   import { Schema, model, Document, Types } from "mongoose";
 
   interface ISubjectTypeLycee extends Document {

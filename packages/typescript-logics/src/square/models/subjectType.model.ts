@@ -1,5 +1,5 @@
 import mongoose, { Model } from "mongoose";
-import { SubjectTypeLycee } from "square/Lycee/models/PlanDetude/SubjectType";
+import { SubjectTypeLycee } from "square/lycee/models/PlanDetude/SubjectType";
 /**
  * @author khouloud ben hlel
  * @param req
