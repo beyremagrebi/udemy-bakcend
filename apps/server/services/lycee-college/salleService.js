@@ -1,12 +1,13 @@
 const { comparerSansEspacesEtCases } = require("../../utils/nameCheck");
 
 class SalleService {
-    constructor(salleModel, scholariteConfigModel, typeSalleModel, blocModel, scholariteType) {
+    constructor(salleModel, scholariteConfigModel, typeSalleModel, blocModel, scholariteType,SubjectTypeModel) {
         this.salleModel = salleModel;
         this.scholariteConfigModel = scholariteConfigModel;
         this.typeSalleModel = typeSalleModel;
         this.blocModel = blocModel;
         this.scholariteType = scholariteType;
+        this.SubjectTypeModel=SubjectTypeModel
     }
     async createSalle(req, res) {
         const salles = req.body;
@@ -264,6 +265,31 @@ class SalleService {
             res.status(500).json({ message: "Internal Server Error" });
         }
     }
+    async getSallesBySubjectType(req, res) {
+        try {
+          const { subjectTypeId } = req.params;
+    
+          // Find the subject type by ID and populate the salles with bloc information
+          const subjectType = await SubjectTypeModel.findById(subjectTypeId).populate({
+            path: 'salles',
+            populate: {
+              path: 'bloc',
+            },
+          });
+    
+    
+          // If subject type not found, return 404 error
+          if (!subjectType) {
+            return res.status(404).json({ message: 'Subject type not found' });
+          }
+    
+          // Return the salles associated with the subject type
+          res.status(200).json(subjectType.salles);
+        } catch (error) {
+          // Return 500 error for internal server error
+          res.status(500).json({ message: 'Internal server error' });
+        }
+      }
 }
 
 module.exports = SalleService;

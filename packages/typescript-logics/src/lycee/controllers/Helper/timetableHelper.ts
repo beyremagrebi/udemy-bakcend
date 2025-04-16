@@ -5,13 +5,8 @@ import { MainPlanning as IMainPlanning } from '../../types/mainplanning.interfac
 import { SessionModelLycee } from '../../models/session.model';
 import { ISalleLycee } from 'square/lycee/models/PlanDetude/parametre/Salle';
 import { getSubjectTypeModel } from '../../../square/models/subjecttype.model';
+import { TimetableConfigGlolbal } from '../../../types/timetableConfig';
 
-interface TimetableConfig {
-  morning: { startTime: string, endTime: string };
-  afternoon: { startTime: string, endTime: string };
-  sessionDurationInMin: number;
-  pauseList: { start: string; end: string }[];
-}
 
 interface WorkingDay {
   morning: boolean;
@@ -39,7 +34,7 @@ export async function checkSessionAvailability (res: Response, session: any): Pr
     }
 
     // Check if instructor is busy
-    const instructorIsBusy = sessions.some(
+    const instructorIsBusy = sessions.some( 
       (s) =>
         s?.instructor?._id.toString() === session?.instructor?._id.toString() &&
         s?.day === session?.day &&
@@ -60,7 +55,7 @@ export async function checkSessionAvailability (res: Response, session: any): Pr
   }
 }
 
-export function calculateDayTimeSlots(workingDay: WorkingDay, timetableConfig: TimetableConfig): any[] {
+export function calculateDayTimeSlots(workingDay: WorkingDay, timetableConfig: TimetableConfigGlolbal): any[] {
   const timePlanning = {
     morning: timetableConfig.morning,
     afternoon: timetableConfig.afternoon,
@@ -70,17 +65,17 @@ export function calculateDayTimeSlots(workingDay: WorkingDay, timetableConfig: T
 
   const times: { start: string; end: string }[] = [];
 
-  const workingStartTime = workingDay.morning ? timePlanning.morning.startTime : timePlanning.afternoon.startTime;
-  const workingEndTime = workingDay.afternoon ? timePlanning.afternoon.endTime : timePlanning.morning.endTime;
+  const workingStartTime = workingDay.morning ? timePlanning.morning.startTime : timePlanning.afternoon?.startTime;
+  const workingEndTime = workingDay.morning ? timePlanning.morning.endTime : timePlanning.afternoon?.endTime;
 
-  let startTime = parseTime(workingStartTime);
-  const endTime = parseTime(workingEndTime);
+  let startTime = parseTime(workingStartTime as string);
+  let endTime = parseTime(workingEndTime as string);
 
   while (startTime + sessionDurationInMin <= endTime) {
     let sessionEndTime = startTime + sessionDurationInMin;
 
     // Check if the current session time overlaps with a pause
-    if (isDuringPause(pauseList, startTime, sessionEndTime)) {
+    if (pauseList && isDuringPause(pauseList, startTime, sessionEndTime)) {
       for (const pause of pauseList) {
         const pauseStart = parseTime(pause.start);
         const pauseEnd = parseTime(pause.end);
@@ -90,6 +85,7 @@ export function calculateDayTimeSlots(workingDay: WorkingDay, timetableConfig: T
           break;
         }
       }
+    
     } else {
       times.push({
         start: formatTime(startTime),
@@ -111,7 +107,11 @@ export function formatTime(inputMinutes: number): string {
 }
 
 // Utility: Check if time range overlaps with a pause
-export function isDuringPause(pauseList: { start: string; end: string }[], startTime: number, endTime: number): boolean {
+export function isDuringPause(
+  pauseList: { start: string; end: string }[],
+  startTime: number,
+  endTime: number
+): boolean {
   return pauseList.some((pause) => {
     const pauseStart = parseTime(pause.start);
     const pauseEnd = parseTime(pause.end);
@@ -121,7 +121,16 @@ export function isDuringPause(pauseList: { start: string; end: string }[], start
 
 // Utility: Parse hh:mm string into minutes
 export function parseTime(timeStr: string): number {
+  if (typeof timeStr !== 'string' || !timeStr.includes(':')) {
+    throw new Error('Invalid time format, expected HH:MM');
+  }
+
   const [hours, minutes] = timeStr.split(':').map(Number);
+
+  if (isNaN(hours) || isNaN(minutes)) {
+    throw new Error('Invalid time values, hours or minutes are not numbers');
+  }
+
   return hours * 60 + minutes;
 }
 
