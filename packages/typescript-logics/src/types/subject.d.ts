@@ -1,6 +1,6 @@
 import { ISalleLycee } from 'square/lycee/models/PlanDetude/parametre/Salle';
 
-declare module 'square/lycee/models/PlanDetude/subjecttype' {
+declare module 'square/lycee/models/PlanDetude/subject' {
     import { Document, Schema, Model, Types } from 'mongoose';
 
     // Base Teaching schema interface
