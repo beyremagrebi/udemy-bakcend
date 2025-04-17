@@ -71,12 +71,10 @@ export const getEmploiByMainPlannigLycee = async (req: Request, res: Response) =
   export const getPlaningActuelByInstructorIDLycee = async (req: Request, res: Response) => {
     return await sessionService.getPlaningActuelByInstructorID(req, res);
   };
-  
-  
 
-  
-    
-
+  export const getByInstructorLycee = async (req: Request, res: Response) => {
+    return await sessionService.getByInstructor(req, res);
+  };
 
 
 

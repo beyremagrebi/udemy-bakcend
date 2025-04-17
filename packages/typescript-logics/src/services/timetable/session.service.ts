@@ -393,8 +393,49 @@ export class SessionService<T extends string> {
           error,
         });
       }
-    };
-
+    };async getByInstructor(req: Request, res: Response): Promise<any> {
+      try {
+        const { instructor, mainPlaning } = req.query;
+    
+     
+        // Fetch all sessions for the given instructor
+        const sessions = await this.sessionModel
+          .find({ instructor })
+          .populate("subject subjectType instructor class room timetable")
+          .populate({
+            path: "timetable",
+            populate: {
+              path: "config",
+            },
+          })
+          .populate({
+            path: "subjectType",
+            populate: { path: "subject" },
+          });
+    
+        const mainPlaningId = new mongoose.Types.ObjectId(mainPlaning as string);
+    
+        // Filter sessions by valid date and matching mainPlaning
+        const filteredSessions = sessions.filter((session) => {
+          const timetable = session.timetable as any; // You can type this better if you have interfaces
+    
+          return (
+            timetable &&
+            new Date(timetable.DateFin) >= new Date() &&
+            timetable.mainPlaning?.toString() === mainPlaningId.toString()
+          );
+        });
+    
+        if (filteredSessions.length > 0) {
+          return res.json(filteredSessions);
+        } else {
+          return res.status(404).json({ message: "No valid sessions found for this instructor" });
+        }
+      } catch (error) {
+        console.error("Error fetching sessions by instructor:", error);
+        return res.status(500).json({ message: "Server error", error });
+      }
+    }
     
     
     
