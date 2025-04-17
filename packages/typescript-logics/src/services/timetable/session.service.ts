@@ -182,32 +182,7 @@ export class SessionService<T extends string> {
       return res.status(500).json({ error: "Failed to update timetables" });
     }
   };
-  async getValidatedMainPlannigs(req: Request, res: Response): Promise<any> {
 
-    const { scholarityConfigId } = req.params; 
-  
-    try {
-      const validatedMainPlannigs = await MainPlanningModel.find({ 
-        ScholarityConfigId: scholarityConfigId, 
-        validate: true 
-      })
-      .populate({
-        path: "TimeTables",
-        populate: [
-          { path: "config", model: "TimetableConfigLycee",},
-          { path: "class", model: "ClasseLycee",select:"name"},
-          { path: "sessions", model: "SessionLycee" }
-        ]
-      });
-      
-  
-  
-      res.json({ data: validatedMainPlannigs });
-    } catch (error) {
-      console.error('Error fetching validated MainPlannigs:', error);
-      res.status(500).json({ message: 'Error fetching validated MainPlannigs', error });
-    }
-  };
   async updateValidate(req: Request, res: Response): Promise<any> {
 
     const { id } = req.params; 
@@ -373,6 +348,56 @@ export class SessionService<T extends string> {
         res.status(500).json({ message: "Erreur serveur", error });
       }
     };
+    async getPlaningActuelByInstructorID(req: Request, res: Response): Promise<any> {
+      try {
+        const { instructor } = req.params;
+    
+        // Get the current main planning
+        const mainPlannig = await MainPlanningModel.findOne({ validate: true });
+        if (!mainPlannig) {
+          return res.status(404).json({ message: "No validated planning found." });
+        }
+    
+        // Get all sessions for this instructor
+        const sessions = await this.sessionModel.find({ instructor })
+          .populate("subject subjectType instructor class room")
+          .populate({
+            path: "subjectType",
+            populate: { path: "subject" },
+          })
+          .populate({
+            path: "timetable",
+            populate: { path: "config" },
+          });
+    
+        // Filter sessions that belong to the current validated planning and haven't finished
+        const filteredSessions = sessions.filter(session => {
+          const timetable = session.timetable as any; // or as Timetable if you have the interface
+          return (
+            timetable &&
+            timetable.DateFin >= new Date() &&
+            timetable.mainPlaning?.toString() === mainPlannig?._id.toString()
+          );
+        });
+    
+        return res.json({
+          mainPlannig,
+          timetables: mainPlannig.TimeTables,
+          sessions: filteredSessions,
+        });
+    
+      } catch (error) {
+        console.error("Error fetching sessions for instructor:", error);
+        return res.status(500).json({
+          message: "An error occurred while fetching sessions.",
+          error,
+        });
+      }
+    };
+
+    
+    
+    
   
 }
 
