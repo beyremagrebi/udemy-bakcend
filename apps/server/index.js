@@ -252,8 +252,8 @@ app.use("/college/timetable-configs",routers.college.timetableConfig)
 app.use("/college", routers.college.lesson)
 app.use("/college/assignments", routers.college.assignment)
 app.use("/college", routers.college.assignmentResponse);
-app.use("/college/timetables", routers.college.timetable)
-app.use("/college/sessions", routers.college.session)
+//app.use("/college/timetables", routers.college.timetable)
+//app.use("/college/sessions", routers.college.session)
 
 // -------- download Multer
 // Route to download file
