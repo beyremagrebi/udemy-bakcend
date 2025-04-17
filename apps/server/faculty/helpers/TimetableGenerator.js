@@ -352,8 +352,15 @@ class TimetableGenerator {
     }
 
     // Check if the instructor is not already assigned to a session at the same time
-    if (assignedInstructors.indexOf(sessionToAssign?.instructor) !== -1) {
-      isInstructorAlreadyAssigned = true
+    // if (assignedInstructors.indexOf(sessionToAssign?.instructor) !== -1) {
+    //   isInstructorAlreadyAssigned = true
+    // }
+    if (
+      assignedInstructors.some(
+        inst => inst?._id?.toString() === sessionToAssign?.instructor?._id?.toString()
+      )
+    ) {
+      isInstructorAlreadyAssigned = true;
     }
 
     // Successive sessions should not be assigned if it's the last session of the day

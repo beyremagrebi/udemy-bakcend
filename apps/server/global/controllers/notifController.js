@@ -253,7 +253,7 @@ exports.sendNotif = async (title,body,channelId,fcmToken,imageUrl,data) => {
       android:{
         notification: {
          channelId:channelId,
-         imageUrl:image,
+         ...(imageUrl ? { imageUrl: image } : {}), 
          
         },
         data: {

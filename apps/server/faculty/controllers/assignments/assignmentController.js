@@ -4,7 +4,9 @@ const AssignmentFaculty = require('../../models/assignments/assignment')
 const mongoose = require('mongoose');
 const { moveFile, removeFile } = require('../../../utils/fileManager');
 const path = require('path');
-
+const User = require('../../../global/models/User');
+const Notification = require('../../../global/models/Notification');
+const { sendNotif } = require('../../../global/controllers/notifController');
 exports.getAllAssignmentByClass = async (req, res) => {
   try {
     const { classId } = req.params;
@@ -130,6 +132,54 @@ exports.addNewAssignmentsToClass = async (req, res) => {
     }
 
     const savedassignment = await newassignment.save();
+    const students = await User.find({
+      classe: classId,
+      role: "student",
+    });
+
+    if (Array.isArray(students) && students.length > 0) {
+      students.forEach(async (student) => {
+        const token = student.fcmToken;
+
+        if (token) {
+          const message = {
+            text: `A new assignment titled "${data.title}" for the subject ${data.subjectId} has been assigned to your class.`,
+            description: `Dear ${student.firstName}, a new assignment has been posted. Please check it on your dashboard.`,
+            roomId: savedassignment._id, 
+          };
+
+          try {
+            const newNotif = new Notification(
+              {
+                userId: student._id,
+                fromUser: req.user._id,
+                title: `New Assignment: ${data.title}`,
+                body: message.text,
+                screen: savedassignment._id,
+                image: req.user.imageUrl,
+                type: 'Assignment',
+              }
+            );
+            await newNotif.save();
+            sendNotif(
+              `${req.user.firstName} ${req.user.lastName}`,
+              message.text,
+              process.env.STUDIFFY_CHANNEL_ID,
+              token,
+              `${req.user.imageUrl}`,
+              savedassignment._id
+            );
+          } catch (err) {
+            console.log("Error saving notification:", err);
+          }
+        } else {
+          console.log(`No FCM token found for student with ID: ${student._id}`);
+        }
+      });
+    } else {
+      console.log("No students found to send notifications to.");
+    }
+
     return res.status(200).send(savedassignment);
 
   } catch (err) {
@@ -137,6 +187,7 @@ exports.addNewAssignmentsToClass = async (req, res) => {
     return res.status(500).send('Internal Server Error', err.message);
   }
 };
+
 
 exports.deleteAssignment = async (req, res) => {
   try {

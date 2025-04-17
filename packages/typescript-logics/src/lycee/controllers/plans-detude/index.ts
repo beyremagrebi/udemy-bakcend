@@ -5,3 +5,6 @@ export {
     getOneClasse as getOneLyceeClasse,
     updateClasse as updateLyceeClasse,
 } from "./classe.controller";
+export{
+    getSubjectsByClassByRole as getSubjectsByClassByRoleLycee
+} from "./classe.details.controller"
