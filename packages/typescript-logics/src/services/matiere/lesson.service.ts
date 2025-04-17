@@ -6,7 +6,6 @@
  */
 import { Request, Response } from "express";
 import mongoose, { Model, Types } from "mongoose";
-import { getSubjectTypeModel, SubjectTypeDocument } from "../../square/models/subjectType.model";
 import { getUserModel, UserDocument } from "../../square/models/user.model";
 import LessonLycee from "../../lycee/models/lesson.model";
 import { ILessonForm } from "../../types/forms/lesson.interface";
@@ -15,6 +14,7 @@ import { ClasseModelType, ScholarityConfigModelType } from "../../services/types
 import { PaginationRequest } from "../../types/pagination";
 import fs from 'fs';
 import path from 'path';
+import { getSubjectTypeModel, SubjectTypeDocument } from "../../square/models/subjectType.model";
 
 // Extend the Request interface to include the user property
 declare global {

@@ -4,7 +4,6 @@ import { Session } from '../../types/session.interface';
 import { MainPlanning as IMainPlanning } from '../../types/mainplanning.interface';
 import { SessionModelLycee } from '../../models/session.model';
 import { ISalleLycee } from 'square/lycee/models/PlanDetude/parametre/Salle';
-import { getSubjectTypeModel } from '../../../square/models/subjecttype.model';
 import { TimetableConfigGlolbal } from '../../../types/timetableConfig';
 
 
