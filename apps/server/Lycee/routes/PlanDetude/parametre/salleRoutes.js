@@ -6,7 +6,8 @@ const {
     getOneSalle,
     updateSalle,
     deleteSalle,
-    getAllSallePagination
+    getAllSallePagination,
+    getSallesBySubjectTypee
 } = require("../../../controllers/PlansDetude/parametre/salleController");
 
 rm.post("/create-salle", createSalle)
@@ -15,5 +16,7 @@ rm.get("/all-salles-pagination/:scholarityConfigId", paginationMiddleware, getAl
 rm.get("/get-one-salle/:type-salleId", getOneSalle)
 rm.put("/update-salle/:id", updateSalle)
 rm.delete("/delete-salle/:id", deleteSalle)
+rm.get("/salles-by-subject-type/:subjectTypeId", getSallesBySubjectTypee)
+
 
 module.exports = rm

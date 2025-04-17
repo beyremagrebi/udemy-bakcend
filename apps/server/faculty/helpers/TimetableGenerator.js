@@ -152,7 +152,6 @@ class TimetableGenerator {
           day, dayTimeSlot.start, dayTimeSlot.end,
           sessionToAssign, remainingRooms, dayTimeSlotList, assignedInstructors,
         )
-
         // Add the errors to the total errors count
         this.errors.instructorNotAvailableDay += result.errors?.instructorNotAvailableDay
         this.errors.instructorNotAvailableTime += result.errors?.instructorNotAvailableTime

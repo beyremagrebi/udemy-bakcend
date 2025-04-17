@@ -12,3 +12,6 @@ const classeDetailsService = new ClasseDetailsService({
 export const updateStudentInClasse = async (req: Request, res: Response) => {
     return await classeDetailsService.updateStudentInClasse(req, res);
 }
+export const getSubjectsByClassByRole =async (req: Request, res: Response) => {
+    return await classeDetailsService.getSubjectsByClassByRole(req, res);
+}

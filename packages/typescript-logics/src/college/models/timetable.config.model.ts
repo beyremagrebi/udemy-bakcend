@@ -1,4 +1,4 @@
-import mongoose, { Schema, model } from "mongoose";
+import mongoose, { Schema, model, models } from "mongoose";
 import { ITimetableConfigCollege } from "../types/timetable.config.interface";
 
 
@@ -43,6 +43,7 @@ const timetableSchema = new Schema<ITimetableConfigCollege>({
   MainPlanning: [{ type: Schema.Types.ObjectId, ref: "MainPlannig" }],
 });
 
-const TimetableConfigCollege = model<ITimetableConfigCollege>("TimetableConfigCollege", timetableSchema, "C-timetable-configs");
+const TimetableConfigCollege =
+  models.TimetableConfigCollege || model<ITimetableConfigCollege>("TimetableConfigCollege", timetableSchema, "C-timetable-configs");
 
 export default TimetableConfigCollege;

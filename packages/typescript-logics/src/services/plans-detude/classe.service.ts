@@ -1,4 +1,4 @@
-// src/college/services/ClasseService.ts
+ // src/college/services/ClasseService.ts
 import { Request, Response } from "express";
 import { Model } from "mongoose";
 import { ClasseModelType, ScholarityConfigModelType } from "../types/classe.service.types";

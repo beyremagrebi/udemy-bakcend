@@ -135,6 +135,11 @@ exports.routers = {
     subject: require('./Lycee/routes/PlanDetude/subjectRoutes.js').getRouter(),
     classe: require('./Lycee/routes/PlanDetude/classeRoutes.js').getRouter(),
     timetableConfig:require("./Lycee/routes/timetable/TimetableConfigRoutes.js").getRouter(),
+    lesson: require("./Lycee/routes/lessonRoutes.js").getRouter(),
+    assignment: require('./Lycee/routes/assignments/assignmentRoutes.js').getRouter(),
+    assignmentResponse: require('./Lycee/routes/assignments/assignmentResponseRoutes.js').getRouter(),
+    timetable:require("./Lycee/routes/timetable/TimetableRoutes.js").getRouter(),
+    session: require("./Lycee/routes/timetable/sessionRoutes.js").getRouter(),
 
   },
   ///---------------- College ROUTES ----------------///
@@ -154,6 +159,12 @@ exports.routers = {
     subject: require('./College/routes/PlanDetude/subjectRoutes.js').getRouter(),
     classe: require('./College/routes/PlanDetude/classeRoutes.js').getRouter(),
     timetableConfig: require("./College/routes/timetable/timetableConfigRoutes.js").getRouter(),
+    lesson: require("./College/routes/lessonRoutes.js").getRouter(),
+    assignment: require('./College/routes/assignments/assignmentRoutes.js').getRouter(),
+    assignmentResponse: require('./College/routes/assignments/assignmentResponseRoutes.js').getRouter(),
+    timetable:require("./College/routes/timetable/TimetableRoutes.js").getRouter(),
+    session: require("./College/routes/timetable/sessionRoutes.js").getRouter(),
+
 
   },
 }

@@ -26,6 +26,57 @@ class ClasseDetailsService<T extends string> {
             return res.status(500).json({ message: error.message });
         }
     }
+    public async getSubjectsByClassByRole(req: Request, res: Response): Promise<Response | void> {
+      const { classId, userId } = req.params;
+      try {
+        const user = await getUserModel().findById(userId);
+
+        if (!user) {
+          return res.status(404).json({ message: 'User not found' });
+        }
+
+        const classe = await this.classeModel.findById(classId)
+          .populate({
+            path: 'teachings',
+            populate: [
+              { path: 'instructor' },
+              {
+                path: 'subjectType',
+                populate: {
+                  path: 'subject',
+                  populate: {
+                    path: 'types'
+                  }
+                }
+              },
+            ],
+          })
+          .exec();
+
+        if (!classe) {
+          return res.status(404).json({ message: 'Class not found' });
+        }
+
+        let subjects: any[] = [];
+        if ((user.toObject() as any).role === 'instructor') {
+          subjects = classe.teachings
+            .filter((teaching: any) => teaching.instructor && teaching.instructor._id.equals(userId))
+            .map((teaching: any) => teaching.subjectType.subject);
+        } else {
+          subjects = classe.teachings.map((teaching: any) => teaching.subjectType.subject);
+        }
+
+        const uniqueSubjects = Array.from(
+          new Map(subjects.map((subject: any) => [subject._id.toString(), subject])).values()
+        );
+
+        return res.status(200).json(uniqueSubjects);
+      } catch (error: any) {
+        console.error('Error fetching subjects by class and role:', error.message);
+        return res.status(500).json({ message: 'Internal server error' });
+      }
+    }
+    
 }
 
 export default ClasseDetailsService;

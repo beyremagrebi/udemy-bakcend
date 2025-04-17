@@ -4,10 +4,11 @@
     "target": "ES6",             // Modern JavaScript
     "outDir": "./dist",          // Output directory for compiled files
     "esModuleInterop": true,     // Interop between ESModules and CommonJS
-    "declaration": true, 
+    "declaration": true,         // Generate .d.ts declaration files
     "skipLibCheck": true,        // Skip checking library files
-    "strict": true               // Enable strict type checking
+    "strict": true,              // Enable strict type checking
+    "typeRoots": ["node_modules/@types", "types"]  // Add custom types directory
   },
-  "include": ["src/**/*"],       // Include all TypeScript files in src
+  "include": ["src/**/*", "types/**/*"],  // Include both src and types folder
   "exclude": ["node_modules"]    // Exclude node_modules
 }
