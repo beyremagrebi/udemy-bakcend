@@ -1,37 +1,46 @@
 import mongoose, { Model } from 'mongoose';
 import { Request, Response } from 'express';
-
-import { MainPlanningModel } from '../../lycee/models/mainplanning.model';
-
-import { TimetableModel } from '../../lycee/models/timetable.model';
 import { checkSessionAvailability } from '../../lycee/controllers/Helper/timetableHelper';
 import { getSalleModel } from '../../square/models/salle.model';
-import { ISessionModelType } from '../types/session.service.types';
-
-
+import { IMainPlanningModelType, ISessionModelType, TimetableModelType } from '../types/session.service.types';
+import { ClasseModelType } from '../types/classe.service.types';
 
 export class SessionService<T extends string> {
  
   private readonly sessionModel: Model<ISessionModelType<T>>;
+  private readonly classeModel: Model<ClasseModelType<T>>;
+  private readonly timetableModel: Model<TimetableModelType<T>>;
+  private readonly mainPlanningModel: Model<IMainPlanningModelType<T>>;
+
   private readonly scholarityConfigType: T;
 
   constructor({
     SessionModel,
     scholarityConfigType,
+    ClasseModel,
+    TimetableModel,
+    MainPlanningModel,
   }: {
     SessionModel: Model<ISessionModelType<T>>;
+    ClasseModel: Model<ClasseModelType<T>>;
+    TimetableModel: Model<TimetableModelType<T>>;
+    MainPlanningModel: Model<IMainPlanningModelType<T>>;
+
     scholarityConfigType: T;
   }) {
     this.scholarityConfigType = scholarityConfigType;
     this.sessionModel = SessionModel;
-  }
+    this.classeModel = ClasseModel ;
+    this.timetableModel=TimetableModel;
+    this.mainPlanningModel= MainPlanningModel;
+    }
 
 
   async getMainPlanningByConfigId(req: Request, res: Response): Promise<Response> {
     const { configId } = req.params;
 
     try {
-      const mainPlanning = await MainPlanningModel.find({
+      const mainPlanning = await this.mainPlanningModel.find({
         ScholarityConfigId: configId,
       })
         .populate({
@@ -62,7 +71,7 @@ export class SessionService<T extends string> {
     const { PlannigId } = req.params
   
     try {
-      const mainPlannig = await MainPlanningModel.findById(PlannigId).populate({
+      const mainPlannig = await this.mainPlanningModel.findById(PlannigId).populate({
         path: "TimeTables",
         populate: {
           path: "class",
@@ -80,7 +89,7 @@ export class SessionService<T extends string> {
     try {
       const { timetable, mainPlaning } = req.query;
   
-      const resultTimetable = await TimetableModel.find({
+      const resultTimetable = await this.timetableModel.find({
         _id: timetable,
         mainPlaning: mainPlaning,
       });
@@ -121,7 +130,7 @@ export class SessionService<T extends string> {
   
     try {
       // Step 1: Find the MainPlannig to delete
-      const mainPlannig = await MainPlanningModel.findById(mainPlannigId);
+      const mainPlannig = await this.mainPlanningModel.findById(mainPlannigId);
   
       if (!mainPlannig) {
         return res.status(404).json({ error: "MainPlannig not found." });
@@ -131,9 +140,9 @@ export class SessionService<T extends string> {
   
       await this.sessionModel.deleteMany({ timetable: { $in: timetableIds } });
   
-      await TimetableModel.deleteMany({ _id: { $in: timetableIds } });
+      await this.timetableModel.deleteMany({ _id: { $in: timetableIds } });
   
-      await MainPlanningModel.findByIdAndDelete(mainPlannigId);
+      await this.mainPlanningModel.findByIdAndDelete(mainPlannigId);
   
       return res.json({ message: "MainPlannig and related Timetables and Sessions deleted successfully." });
     } catch (error) {
@@ -148,13 +157,13 @@ export class SessionService<T extends string> {
   
     try {
       // Check if MainPlannig exists
-      const mainPlanning = await MainPlanningModel.findById(mainPlanningId);
+      const mainPlanning = await this.mainPlanningModel.findById(mainPlanningId);
       if (!mainPlanning) {
         return res.status(404).json({ error: "MainPlannig not found" });
       }
   
       // Update DateDebut and DateFin for all associated Timetables
-      await TimetableModel.updateMany(
+      await this.timetableModel.updateMany(
         { mainPlaning: mainPlanningId },
         {
           ...(DateDebut && { DateDebut }),
@@ -162,8 +171,8 @@ export class SessionService<T extends string> {
         }
       );
   
-      // Fetch updated Timetables to return them in the response
-      const updatedTimetables = await TimetableModel.find({ mainPlaning: mainPlanningId });
+      // Fetch updated Timetables  nto return them in the response
+      const updatedTimetables = await this.timetableModel.find({ mainPlaning: mainPlanningId });
   
       return res.json({
         message: "Timetables updated successfully",
@@ -174,56 +183,31 @@ export class SessionService<T extends string> {
       return res.status(500).json({ error: "Failed to update timetables" });
     }
   };
-  async getValidatedMainPlannigs(req: Request, res: Response): Promise<any> {
 
-    const { scholarityConfigId } = req.params; 
-  
-    try {
-      const validatedMainPlannigs = await MainPlanningModel.find({ 
-        ScholarityConfigId: scholarityConfigId, 
-        validate: true 
-      })
-      .populate({
-        path: "TimeTables",
-        populate: [
-          { path: "config", model: "TimetableConfigLycee",},
-          { path: "class", model: "ClasseLycee",select:"name"},
-          { path: "sessions", model: "SessionLycee" }
-        ]
-      });
-      
-  
-  
-      res.json({ data: validatedMainPlannigs });
-    } catch (error) {
-      console.error('Error fetching validated MainPlannigs:', error);
-      res.status(500).json({ message: 'Error fetching validated MainPlannigs', error });
-    }
-  };
   async updateValidate(req: Request, res: Response): Promise<any> {
 
     const { id } = req.params; 
     const { validate } = req.body; 
   
     try {
-      const currentMainPlannig = await MainPlanningModel.findById(id);
+      const currentMainPlannig = await this.mainPlanningModel.findById(id);
   
       if (!currentMainPlannig) {
         return res.status(404).json({ message: 'MainPlannig not found.' });
       }
   
       if (validate === true) {
-        const existingValidated = await MainPlanningModel.findOne({
+        const existingValidated = await this.mainPlanningModel.findOne({
           config: currentMainPlannig.config,
           validate: true,
         });
   
         if (existingValidated && existingValidated._id.toString() !== id) {
-          await MainPlanningModel.findByIdAndUpdate(existingValidated._id, { validate: false });
+          await this.mainPlanningModel.findByIdAndUpdate(existingValidated._id, { validate: false });
         }
       }
   
-      const updatedMainPlannig = await MainPlanningModel.findByIdAndUpdate(
+      const updatedMainPlannig = await this.mainPlanningModel.findByIdAndUpdate(
         id,
         { validate },
         { new: true }
@@ -243,7 +227,7 @@ export class SessionService<T extends string> {
   
       console.log(req.body);
   
-      const planing = await TimetableModel.findById(timetable);
+      const planing = await this.timetableModel.findById(timetable);
       if (!planing) return res.status(404).json({ message: "Planing not found" });
   
       if (req.query.id) {
@@ -306,7 +290,156 @@ export class SessionService<T extends string> {
       res.status(500).json({ message: "Error deleting session", error });
     }
   }
-  
+  async getPlaningActuelByStudent(req: Request, res: Response): Promise<any> {
+
+      try {
+        const { studentId } = req.params;
+        const { mainplannig } = req.query;
+    
+        if (!mongoose.Types.ObjectId.isValid(studentId) || !mainplannig) {
+          res.status(400).json({ message: "Invalid studentId or missing mainplannig" });
+          return;
+        }
+    
+        // Step 1: Find all classes where this student belongs
+        const classes = await this.classeModel.find({ students: studentId });
+    
+        if (!classes || classes.length === 0) {
+          res.status(404).json({ message: "Aucune classe trouvée pour cet étudiant." });
+          return;
+        }
+    
+        const classIds = classes.map((cls) => cls._id);
+    
+        // Step 2: Find all timetables matching these classes and the main planning
+        const timetables = await this.timetableModel.find({
+          class: { $in: classIds },
+          mainPlaning: new mongoose.Types.ObjectId(mainplannig as string),
+        });
+    
+        if (!timetables || timetables.length === 0) {
+          res.status(404).json({ message: "Aucun planning trouvé pour cet étudiant." });
+          return;
+        }
+    
+        const timetableIds = timetables.map((t) => t._id);
+    
+        // Step 3: Find sessions for those timetables
+        const sessions = await this.sessionModel.find({ timetable: { $in: timetableIds } })
+          .populate("subject subjectType instructor class room")
+          .populate({
+            path: "subjectType",
+            populate: { path: "subject" },
+          })
+          .populate({
+            path: "timetable",
+            populate: [
+              { path: "config" },
+              { path: "class", select: "name" },
+            ],
+          });
+    
+        // Optional: filter out sessions with missing timetable
+        const filteredSessions = sessions.filter((session) => session.timetable);
+    
+        res.json({ filteredSessions });
+    
+      } catch (error) {
+        console.error("Error fetching planning:", error);
+        res.status(500).json({ message: "Erreur serveur", error });
+      }
+    };
+    async getPlaningActuelByInstructorID(req: Request, res: Response): Promise<any> {
+      try {
+        const { instructor } = req.params;
+    
+        // Get the current main planning
+        const mainPlannig = await this.mainPlanningModel.findOne({ validate: true });
+        if (!mainPlannig) {
+          return null ;
+        }
+    
+        // Get all sessions for this instructor
+        const sessions = await this.sessionModel.find({ instructor })
+          .populate("subject subjectType instructor class room")
+          .populate({
+            path: "subjectType",
+            populate: { path: "subject" },
+          })
+          .populate({
+            path: "timetable",
+            populate: { path: "config" },
+          });
+    
+        // Filter sessions that belong to the current validated planning and haven't finished
+        const filteredSessions = sessions.filter(session => {
+          const timetable = session.timetable as any; // or as Timetable if you have the interface
+          return (
+            timetable &&
+            timetable.DateFin >= new Date() &&
+            timetable.mainPlaning?.toString() === mainPlannig?._id.toString()
+          );
+        });
+    
+        return res.json({
+          mainPlannig,
+          timetables: mainPlannig.TimeTables,
+          sessions: filteredSessions,
+        });
+    
+      } catch (error) {
+        console.error("Error fetching sessions for instructor:", error);
+        return res.status(500).json({
+          message: "An error occurred while fetching sessions.",
+          error,
+        });
+      }
+    };async getByInstructor(req: Request, res: Response): Promise<any> {
+      try {
+        const { instructor, mainPlaning } = req.query;
+    
+     
+        // Fetch all sessions for the given instructor
+        const sessions = await this.sessionModel
+          .find({ instructor })
+          .populate("subject subjectType instructor class room timetable")
+          .populate({
+            path: "timetable",
+            populate: {
+              path: "config",
+            },
+          })
+          .populate({
+            path: "subjectType",
+            populate: { path: "subject" },
+          });
+    
+        const mainPlaningId = new mongoose.Types.ObjectId(mainPlaning as string);
+    
+        // Filter sessions by valid date and matching mainPlaning
+        const filteredSessions = sessions.filter((session) => {
+          const timetable = session.timetable as any; // You can type this better if you have interfaces
+    
+          return (
+            timetable &&
+            new Date(timetable.DateFin) >= new Date() &&
+            timetable.mainPlaning?.toString() === mainPlaningId.toString()
+          );
+        });
+    
+        if (filteredSessions.length > 0) {
+          return res.json(filteredSessions);
+        } else {
+          return res.status(404).json({ message: "No valid sessions found for this instructor" });
+        }
+      } catch (error) {
+        console.error("Error fetching sessions by instructor:", error);
+        return res.status(500).json({ message: "Server error", error });
+      }
+    }
+    
+    
+    
   
 }
 

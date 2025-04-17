@@ -1,10 +1,9 @@
-import { Schema, model, Types, CallbackError } from "mongoose";
-import { TimetableModel } from "./timetable.model";
-import { Session } from "../types/session.interface";
+import { Schema, model, Types, CallbackError, models } from "mongoose";
+import { ISessionLycee } from "../types/session.interface";
 import { DayEnum } from "./timetable.config.model";
 
 // Define session schema
-const sessionSchema = new Schema<Session>(
+const sessionSchema = new Schema<ISessionLycee>(
   {
     startTime: { type: String, required: true },
     endTime: { type: String, required: true },
@@ -63,4 +62,4 @@ const sessionSchema = new Schema<Session>(
 // });
 
 // Export model
-export const SessionModelLycee = model<Session>("SessionLycee", sessionSchema, "l-sessions");
+export const SessionModelLycee =models.SessionLycee || model<ISessionLycee>("SessionLycee", sessionSchema, "l-sessions");

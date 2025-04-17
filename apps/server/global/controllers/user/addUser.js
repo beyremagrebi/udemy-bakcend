@@ -982,7 +982,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
     deleteFiles(filesPaths);
 
     // return a 500 internal server error with a message
-    res.status(400).json({ message: "Internal Server Error" });
+    res.status(400).json({ message: "Internal Server Error" ,error});
   }
 };
 

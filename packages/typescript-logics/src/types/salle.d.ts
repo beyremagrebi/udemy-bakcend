@@ -14,3 +14,22 @@ declare module 'square/lycee/models/PlanDetude/parametre/Salle' {
   }
 
 
+  declare module 'square/College/models/PlanDetude/parametre/Salle' {
+    import { Document, Schema, Model, Types } from 'mongoose';
+  
+     interface ISalleCollege extends Document {
+      name: string;
+      code: string;
+      capacity?: number;
+      typeSalle?: Types.ObjectId;
+      bloc?: Types.ObjectId;
+      scholarityConfigId?: Types.ObjectId;
+    }
+  
+    export { ISalleCollege };
+  }
+
+
+
+
+

@@ -12,7 +12,7 @@ export enum DayEnum {
   SUNDAY = "Dimanche",
 }
 
-export interface Session extends Document {
+export interface ISessionLycee extends Document {
   _id?: Types.ObjectId;
   startTime: string;
   endTime: string;

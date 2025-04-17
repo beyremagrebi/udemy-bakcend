@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 
-  export interface MainPlanning extends Document {
+  export interface IMainPlanningLycee extends Document {
   _id?: Types.ObjectId; // Make sure _id is defined as ObjectId
   ScholarityConfigId: Types.ObjectId;
   config: Types.ObjectId;

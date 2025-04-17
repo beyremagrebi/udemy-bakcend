@@ -162,6 +162,8 @@ exports.routers = {
     lesson: require("./College/routes/lessonRoutes.js").getRouter(),
     assignment: require('./College/routes/assignments/assignmentRoutes.js').getRouter(),
     assignmentResponse: require('./College/routes/assignments/assignmentResponseRoutes.js').getRouter(),
+    timetable:require("./College/routes/timetable/TimetableRoutes.js").getRouter(),
+    session: require("./College/routes/timetable/sessionRoutes.js").getRouter(),
 
 
   },

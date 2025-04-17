@@ -1,10 +1,9 @@
 import { Request, Response } from 'express';
-import { SalleLycee, SubjectTypeLycee, Timetable } from '../../types/timetable.interface';
-import { Session } from '../../types/session.interface';
-import { MainPlanning as IMainPlanning } from '../../types/mainplanning.interface';
+import { SalleLycee, ITimetableLycee } from '../../types/timetable.interface';
+import {IMainPlanningLycee } from '../../types/mainplanning.interface';
 import { SessionModelLycee } from '../../models/session.model';
-import { ISalleLycee } from 'square/lycee/models/PlanDetude/parametre/Salle';
 import { TimetableConfigGlolbal } from '../../../types/timetableConfig';
+import { ISessionLycee } from '../../types/session.interface';
 
 
 interface WorkingDay {
@@ -134,7 +133,7 @@ export function parseTime(timeStr: string): number {
 }
 
 // ✅ Fixed: Get available rooms from timetables
-export async function getAvailableRooms(timetableList: Timetable[]): Promise<SalleLycee[]> {
+export async function getAvailableRooms(timetableList: ITimetableLycee[]): Promise<SalleLycee[]> {
   const salleList: SalleLycee[] = [];
   
   for (const timetableOne of timetableList) {
@@ -162,7 +161,7 @@ export async function getAvailableRooms(timetableList: Timetable[]): Promise<Sal
 }
 
 // ✅ Fixed: Async declaration and proper typing
-export async function processGeneratedSessions(sessions: Session[], savedMainPlanning: IMainPlanning) {
+export async function processGeneratedSessions(sessions: ISessionLycee[], savedMainPlanning: IMainPlanningLycee) {
   console.log("sessions",sessions)
   const sessionList = await SessionModelLycee.insertMany(
     sessions.map((session) => ({
