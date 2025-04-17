@@ -1,5 +1,5 @@
-const {affectSessionsAutomaticallyCollege} = require("typescript-logics/College/controllers/timetable/timetable.controller.js")
 const { deleteMainPlannigCollege, updateTimetableDatesByMainPlanningCollege, getValidatedMainPlannigsCollege, updateValidateCollege } = require("typescript-logics/College/controllers/timetable/session.controller.js")
+const {affectSessionsAutomaticallyCollege} = require("typescript-logics/College/controllers/timetable/timetable.controller.js")
 
 const RouteManager = require("../../../utils/RouteManager")
 const rm = new RouteManager()
