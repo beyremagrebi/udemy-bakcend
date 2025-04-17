@@ -1,7 +1,6 @@
 import { Request, Response } from "express";
 import { Types } from "mongoose";
 import { ClasseLycee } from "../../models/classe.model";
-import { MainPlanningModel } from "../../models/mainplanning.model";
 import TimetableConfigLycee from "../../models/timetable.config.model";
 import { TimetableLycee } from "../../models/timetable.model";
 import { TimetableConfigGlolbal } from "../../../types/timetableConfig";
@@ -9,6 +8,7 @@ import { getAvailableRooms, processGeneratedSessions } from "../Helper/timetable
 import timetableGenerator from "../Helper/timetableGenerator";
 import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
 import { Iperiode } from "../../types/timetable.interface";
+import { MainPlanningLycee } from "../../models/mainplanning.model";
 
 interface AffectSessionsRequest extends Request {
   body: {
@@ -50,7 +50,7 @@ export const affectSessionsAutomaticallyLycee = async (req: AffectSessionsReques
    
 
     // 3. Save Main Planning
-    const mainPlanning = new MainPlanningModel({ ScholarityConfigId, type });
+    const mainPlanning = new MainPlanningLycee({ ScholarityConfigId, type });
     const savedMainPlanning = await mainPlanning.save();
 
     // 4. Map Classes to Periods - FIXED VERSION
@@ -195,7 +195,7 @@ export const getMainPlanningByConfigId = async (req: Request, res: Response) => 
 
 
   try {
-    const mainPlanning = await MainPlanningModel.find({
+    const mainPlanning = await MainPlanningLycee.find({
       ScholarityConfigId: configId,
     })
       .populate({

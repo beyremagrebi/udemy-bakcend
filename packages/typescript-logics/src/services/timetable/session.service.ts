@@ -1,45 +1,46 @@
 import mongoose, { Model } from 'mongoose';
 import { Request, Response } from 'express';
-
-import { MainPlanningModel } from '../../lycee/models/mainplanning.model';
-
 import { checkSessionAvailability } from '../../lycee/controllers/Helper/timetableHelper';
 import { getSalleModel } from '../../square/models/salle.model';
-import { ISessionModelType, TimetableModelType } from '../types/session.service.types';
+import { IMainPlanningModelType, ISessionModelType, TimetableModelType } from '../types/session.service.types';
 import { ClasseModelType } from '../types/classe.service.types';
-
-
 
 export class SessionService<T extends string> {
  
   private readonly sessionModel: Model<ISessionModelType<T>>;
   private readonly classeModel: Model<ClasseModelType<T>>;
   private readonly timetableModel: Model<TimetableModelType<T>>;
+  private readonly mainPlanningModel: Model<IMainPlanningModelType<T>>;
+
   private readonly scholarityConfigType: T;
 
   constructor({
     SessionModel,
     scholarityConfigType,
     ClasseModel,
-    TimetableModel
+    TimetableModel,
+    MainPlanningModel,
   }: {
     SessionModel: Model<ISessionModelType<T>>;
     ClasseModel: Model<ClasseModelType<T>>;
     TimetableModel: Model<TimetableModelType<T>>;
+    MainPlanningModel: Model<IMainPlanningModelType<T>>;
+
     scholarityConfigType: T;
   }) {
     this.scholarityConfigType = scholarityConfigType;
     this.sessionModel = SessionModel;
     this.classeModel = ClasseModel ;
-    this.timetableModel=TimetableModel
-  }
+    this.timetableModel=TimetableModel;
+    this.mainPlanningModel= MainPlanningModel;
+    }
 
 
   async getMainPlanningByConfigId(req: Request, res: Response): Promise<Response> {
     const { configId } = req.params;
 
     try {
-      const mainPlanning = await MainPlanningModel.find({
+      const mainPlanning = await this.mainPlanningModel.find({
         ScholarityConfigId: configId,
       })
         .populate({
@@ -70,7 +71,7 @@ export class SessionService<T extends string> {
     const { PlannigId } = req.params
   
     try {
-      const mainPlannig = await MainPlanningModel.findById(PlannigId).populate({
+      const mainPlannig = await this.mainPlanningModel.findById(PlannigId).populate({
         path: "TimeTables",
         populate: {
           path: "class",
@@ -129,7 +130,7 @@ export class SessionService<T extends string> {
   
     try {
       // Step 1: Find the MainPlannig to delete
-      const mainPlannig = await MainPlanningModel.findById(mainPlannigId);
+      const mainPlannig = await this.mainPlanningModel.findById(mainPlannigId);
   
       if (!mainPlannig) {
         return res.status(404).json({ error: "MainPlannig not found." });
@@ -141,7 +142,7 @@ export class SessionService<T extends string> {
   
       await this.timetableModel.deleteMany({ _id: { $in: timetableIds } });
   
-      await MainPlanningModel.findByIdAndDelete(mainPlannigId);
+      await this.mainPlanningModel.findByIdAndDelete(mainPlannigId);
   
       return res.json({ message: "MainPlannig and related Timetables and Sessions deleted successfully." });
     } catch (error) {
@@ -156,7 +157,7 @@ export class SessionService<T extends string> {
   
     try {
       // Check if MainPlannig exists
-      const mainPlanning = await MainPlanningModel.findById(mainPlanningId);
+      const mainPlanning = await this.mainPlanningModel.findById(mainPlanningId);
       if (!mainPlanning) {
         return res.status(404).json({ error: "MainPlannig not found" });
       }
@@ -189,24 +190,24 @@ export class SessionService<T extends string> {
     const { validate } = req.body; 
   
     try {
-      const currentMainPlannig = await MainPlanningModel.findById(id);
+      const currentMainPlannig = await this.mainPlanningModel.findById(id);
   
       if (!currentMainPlannig) {
         return res.status(404).json({ message: 'MainPlannig not found.' });
       }
   
       if (validate === true) {
-        const existingValidated = await MainPlanningModel.findOne({
+        const existingValidated = await this.mainPlanningModel.findOne({
           config: currentMainPlannig.config,
           validate: true,
         });
   
         if (existingValidated && existingValidated._id.toString() !== id) {
-          await MainPlanningModel.findByIdAndUpdate(existingValidated._id, { validate: false });
+          await this.mainPlanningModel.findByIdAndUpdate(existingValidated._id, { validate: false });
         }
       }
   
-      const updatedMainPlannig = await MainPlanningModel.findByIdAndUpdate(
+      const updatedMainPlannig = await this.mainPlanningModel.findByIdAndUpdate(
         id,
         { validate },
         { new: true }
@@ -353,7 +354,7 @@ export class SessionService<T extends string> {
         const { instructor } = req.params;
     
         // Get the current main planning
-        const mainPlannig = await MainPlanningModel.findOne({ validate: true });
+        const mainPlannig = await this.mainPlanningModel.findOne({ validate: true });
         if (!mainPlannig) {
           return res.status(404).json({ message: "No validated planning found." });
         }

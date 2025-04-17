@@ -1,7 +1,7 @@
 import { Schema, model, Types, Document } from "mongoose";
-import { MainPlanning } from "../types/mainplanning.interface";
+import { IMainPlanningLycee } from "../types/mainplanning.interface";
 
-const mainPlanningSchema = new Schema<MainPlanning>(
+const mainPlanningSchema = new Schema<IMainPlanningLycee>(
   {
     ScholarityConfigId: { type: Schema.Types.ObjectId, ref: "ScholarityConfig" },
     config: { type: Schema.Types.ObjectId, ref: "TimetableConfigLycee" },
@@ -14,7 +14,7 @@ const mainPlanningSchema = new Schema<MainPlanning>(
   { timestamps: true } // Optional, if you want to track creation and update times.
 );
 
-export const MainPlanningModel = model<MainPlanning>(
+export const MainPlanningLycee = model<IMainPlanningLycee>(
   "MainPlannigLycee",
   mainPlanningSchema,
   "l-main-Plannig"

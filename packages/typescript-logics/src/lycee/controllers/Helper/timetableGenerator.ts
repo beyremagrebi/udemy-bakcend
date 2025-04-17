@@ -3,11 +3,10 @@
 
   import { MinimalSession, SubjectTypeLycee, Timetable, WorkingDay } from "../../types/timetable.interface";
   import { TimeSlot, TimetableConfigGlolbal } from "../../../types/timetableConfig";
-import { MainPlanning } from "../../types/mainplanning.interface";
 import { calculateDayTimeSlots, parseTime } from "./timetableHelper";
-import { Session } from "../../types/session.interface";
-import { DayEnum, ITimetableConfigLycee } from "../../types/timetable.config.interface";
+import { DayEnum } from "../../types/timetable.config.interface";
 import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
+import { IMainPlanningLycee } from "../../types/mainplanning.interface";
   
   // Automatic timetable generation algorithm class
  
@@ -17,7 +16,7 @@ import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
     timetableConfig: TimetableConfigGlolbal;
     workingDays: WorkingDay[]; // Updated to WorkingDay[] instead of TimetableConfigGlolbal[]
     timePlanning: { morning: TimeSlot; afternoon?: TimeSlot }; // Change string to TimeSlot
-    savedMainPlaning: MainPlanning;
+    savedMainPlaning: IMainPlanningLycee;
   
     consoleDebug = true;
     generatedSession: any[] = [];
@@ -38,7 +37,7 @@ import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
       timetables: Timetable[],
       rooms: ISalleLycee[],
       timetableConfig: TimetableConfigGlolbal,
-      savedMainPlaning: MainPlanning
+      savedMainPlaning: IMainPlanningLycee
     ) {
       this.timetables = timetables;
       this.rooms = rooms;
@@ -370,11 +369,15 @@ import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
     if (sessionToAssign.didAssignSubjectPerDay) {
       isSessionAlreadyAssigned = true
     }
-
-    // Check if the instructor is not already assigned to a session at the same time
-    if (assignedInstructors.indexOf(sessionToAssign?.instructor) !== -1) {
-      isInstructorAlreadyAssigned = true
+    if (
+      assignedInstructors.some(
+        inst => inst?.toString() === sessionToAssign?.instructor
+      )
+    ) {
+      isInstructorAlreadyAssigned = true;
     }
+    // Check if the instructor is not already assigned to a session at the same time
+   
 
     // Successive sessions should not be assigned if it's the last session of the day
    

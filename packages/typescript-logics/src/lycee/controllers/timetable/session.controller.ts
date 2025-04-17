@@ -3,14 +3,16 @@ import SessionService from "../../../services/timetable/session.service";
 import {SessionModelLycee } from "../../models/session.model";
 import { ClasseLycee } from "../../models/classe.model";
 import { TimetableLycee } from "../../models/timetable.model";
-import { MainPlanningModel } from "../../models/mainplanning.model";
+import { MainPlanningLycee } from "../../models/mainplanning.model";
 
 // Initialize TimetableConfigService for "lycee"
 const sessionService = new SessionService({
   SessionModel: SessionModelLycee,
   scholarityConfigType: "lycee",
   ClasseModel:ClasseLycee,
-  TimetableModel:TimetableLycee
+  TimetableModel:TimetableLycee,
+  MainPlanningModel: MainPlanningLycee
+  
 });
 
 // Create a new timetable config
@@ -34,7 +36,7 @@ export const getEmploiByMainPlannigLycee = async (req: Request, res: Response) =
     const { scholarityConfigId } = req.params; 
     
     try {
-      const validatedMainPlannigs = await MainPlanningModel.find({ 
+      const validatedMainPlannigs = await MainPlanningLycee.find({ 
         ScholarityConfigId: scholarityConfigId, 
         validate: true 
       })
