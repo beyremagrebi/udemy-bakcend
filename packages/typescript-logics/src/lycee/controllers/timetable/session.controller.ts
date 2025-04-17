@@ -1,11 +1,15 @@
 import { Request, Response } from "express";
 import SessionService from "../../../services/timetable/session.service";
 import {SessionModelLycee } from "../../models/session.model";
+import { ClasseLycee } from "../../models/classe.model";
+import { TimetableLycee } from "../../models/timetable.model";
 
 // Initialize TimetableConfigService for "lycee"
 const sessionService = new SessionService({
   SessionModel: SessionModelLycee,
   scholarityConfigType: "lycee",
+  ClasseModel:ClasseLycee,
+  TimetableModel:TimetableLycee
 });
 
 // Create a new timetable config

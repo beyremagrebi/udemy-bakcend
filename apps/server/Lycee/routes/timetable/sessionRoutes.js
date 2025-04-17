@@ -6,5 +6,7 @@ rm.get("/get-by-timetable", getByTimetableLycee)
 rm.delete("/delete/:id", deleteSessionLycee)
 rm.patch("/create-or-update", createOrUpdateLycee)
 rm.post("/", createOrUpdateLycee)
+// rm.get("/get-by-PlaningActuelByStudent/:studentId",controller.getPlaningActuelByStudent)
+
 
 module.exports = rm

@@ -3,7 +3,7 @@ import { Types } from "mongoose";
 import { ClasseLycee } from "../../models/classe.model";
 import { MainPlanningModel } from "../../models/mainplanning.model";
 import TimetableConfigLycee from "../../models/timetable.config.model";
-import { TimetableModel } from "../../models/timetable.model";
+import { TimetableLycee } from "../../models/timetable.model";
 import { TimetableConfigGlolbal } from "../../../types/timetableConfig";
 import { getAvailableRooms, processGeneratedSessions } from "../Helper/timetableHelper";
 import timetableGenerator from "../Helper/timetableGenerator";
@@ -99,7 +99,7 @@ export const affectSessionsAutomaticallyLycee = async (req: AffectSessionsReques
     console.log("Timetables to create:", timetableArray);
 
     // Insert timetables
-    const insertedTimeTables = await TimetableModel.insertMany(timetableArray);
+    const insertedTimeTables = await TimetableLycee.insertMany(timetableArray);
     console.log(`Inserted ${insertedTimeTables.length} timetables`);
     // 6. Update Planning & Config
     savedMainPlanning.TimeTables.push(...insertedTimeTables.map(t => t._id));
@@ -113,7 +113,7 @@ export const affectSessionsAutomaticallyLycee = async (req: AffectSessionsReques
     await timetableConfig.save();
 
     // 7. Populate all required Timetables
-    const timetableList = await TimetableModel.find({
+    const timetableList = await TimetableLycee.find({
       ScholarityConfigId,
       mainPlaning: savedMainPlanning._id,
     })
@@ -179,7 +179,7 @@ export const affectSessionsAutomaticallyLycee = async (req: AffectSessionsReques
   }
 };
 export const getByClass = async (req: Request, res: Response) => {
-  TimetableModel.find({ class: req.query.class, validUntil: { $gte: new Date() } })
+  TimetableLycee.find({ class: req.query.class, validUntil: { $gte: new Date() } })
     .populate("class config")
     .populate("class")
     .then(function (timetable) {

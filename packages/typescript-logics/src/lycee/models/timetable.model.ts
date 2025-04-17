@@ -15,4 +15,4 @@ const timetableSchema = new Schema<Timetable>(
   { timestamps: true }
 );
 
-export const TimetableModel = model<Timetable>("TimetableLycee", timetableSchema, "l-timetables");
+export const TimetableLycee = model<Timetable>("TimetableLycee", timetableSchema, "l-timetables");

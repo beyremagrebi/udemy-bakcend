@@ -1,5 +1,4 @@
 import { Schema, model, Types, CallbackError } from "mongoose";
-import { TimetableModel } from "./timetable.model";
 import { Session } from "../types/session.interface";
 import { DayEnum } from "./timetable.config.model";
 

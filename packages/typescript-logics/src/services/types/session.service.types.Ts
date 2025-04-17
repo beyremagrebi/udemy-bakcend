@@ -1,7 +1,8 @@
 import { Document, Types } from "mongoose";
-import { ITimetableConfigCollege } from "../../college/types/timetable.config.interface";
-import { ITimetableConfigLycee } from "../../lycee/types/timetable.config.interface";
-import {Session} from "../../lycee/types/session.interface"
+import { Session } from "../../lycee/types/session.interface";
+import { Timetable } from "../../lycee/types/timetable.interface";
+
 // This utility type maps "lycee" or "college" string literals to their respective interfaces
 
-export type ISessionModelType<T extends string> = T extends "lycee" ? Session : never;
+export type ISessionModelType<T extends string> = T extends "lycee" ?  Session: Session;
+export type TimetableModelType<T extends string> = T extends "lycee" ? Timetable : Timetable ;
