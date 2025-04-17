@@ -1,5 +1,6 @@
 const RouteManager = require("../../../utils/RouteManager")
-const { getByIdCollege, getByFacilityCollege, createTimetableConfigCollege, updateTimetableConfigCollege, deleteTimetableConfigCollege, deleteAllTimetableConfigsCollege } = require("typescript-logics/college/controllers/timetable/timetableConfig.controller.js")
+const {getByIdCollege, getByFacilityCollege, createTimetableConfigCollege, updateTimetableConfigCollege, deleteTimetableConfigCollege, deleteAllTimetableConfigsCollege } = require("typescript-logics/college/controllers/timetable/timetableConfig.controller.js")
+const { getEmploiByMainPlannigCollege, getMainPlanningByConfigIdCollege } = require("typescript-logics/college/controllers/timetable/session.controller.js")
 
 const rm = new RouteManager()
 
@@ -10,4 +11,6 @@ rm.post("/", createTimetableConfigCollege)
 rm.put("/", updateTimetableConfigCollege)
 rm.delete("/delete/:id", deleteTimetableConfigCollege)
 rm.delete("/all/:scholarityConfigId", deleteAllTimetableConfigsCollege)
+rm.get("/get-MainPlannig-ConfigId/:configId",getMainPlanningByConfigIdCollege)
+rm.get("/get-EmploiDetemps/:PlannigId",getEmploiByMainPlannigCollege)
 module.exports = rm

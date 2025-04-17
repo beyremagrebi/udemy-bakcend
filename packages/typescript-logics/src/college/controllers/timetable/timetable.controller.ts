@@ -42,8 +42,9 @@ export const affectSessionsAutomaticallyCollege = async (req: AffectSessionsRequ
       scholarityConfigId: ScholarityConfigId,
     })
 
+    
 
-    console.log(`Found ${classList.length} classes matching criteria`);
+
 
    
 
@@ -94,11 +95,9 @@ export const affectSessionsAutomaticallyCollege = async (req: AffectSessionsRequ
       };
     });
 
-    console.log("Timetables to create:", timetableArray);
 
     // Insert timetables
     const insertedTimeTables = await TimetableCollege.insertMany(timetableArray);
-    console.log(`Inserted ${insertedTimeTables.length} timetables`);
     // 6. Update Planning & Config
     savedMainPlanning.TimeTables.push(...insertedTimeTables.map(t => t._id));
     await savedMainPlanning.save();
@@ -141,11 +140,9 @@ export const affectSessionsAutomaticallyCollege = async (req: AffectSessionsRequ
 
       return { ...timetableObj, class: filteredClass };
     });
-           console.log("filteredTimetableList",filteredTimetableList)
     // 9. Get available rooms
     let salleList: any = await getAvailableRooms(filteredTimetableList);
 
-    console.log("salleList",salleList)
 
     if (type !== "auto") {
       return res.status(201).json({ insertedTimeTables });

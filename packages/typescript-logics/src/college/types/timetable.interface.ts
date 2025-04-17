@@ -2,7 +2,6 @@ import { Types } from "mongoose";
 import { TimetableConfigGlolbal } from "../../types/timetableConfig";
 
 import { DayEnum } from "./timetable.config.interface";
-import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
 import { ISessionCollege } from "./session.interface";
 
 export interface ITimetableCollege {
@@ -54,7 +53,7 @@ export interface SubjectTypeCollege extends Document {
   hasPerFortnightSessions: boolean | null;
   hasSuccessiveSessions: boolean | null;
   bloc?: Types.ObjectId;
-  salles?: SalleCollege[];
+  salles?: ISalleCollege[];
   subject: Types.ObjectId;
   profs?: Types.ObjectId[];
 }
@@ -88,7 +87,7 @@ export interface  User extends Document {
 export interface MinimalSession {
   day: DayEnum;
   class: IClasse;
-  room: ISalleLycee;
+  room: ISalleCollege;
   subject: any;
   subjectType: any;
   instructor: any;
@@ -102,8 +101,8 @@ export interface MinimalSession {
 }
 
 
-  export interface SalleCollege extends Document {
-    id :Types.ObjectId;
+  export interface ISalleCollege extends Document {
+      _id :Types.ObjectId;
       name: string;
       code: string;
       capacity?: number;

@@ -1,10 +1,11 @@
-import { ObjectId, Types } from "mongoose";
+import { Types } from "mongoose";
 import { TimetableConfigGlolbal } from "../../types/timetableConfig";
-import { TeachingLycee } from "square/Lycee/models/PlanDetude/Teaching";
-import { SalleDoccument } from "../../square/models/salle.model";
+
 import { DayEnum } from "./timetable.config.interface";
 import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
 import { ISessionLycee } from "./session.interface";
+import { SubjectCollege } from "square/College/models/PlanDetude/Subject";
+import { ISalleCollege } from "square/College/models/PlanDetude/parametre/Salle";
 
 export interface ITimetableLycee {
   _id?: Types.ObjectId;
@@ -89,9 +90,9 @@ export interface  User extends Document {
 export interface MinimalSession {
   day: DayEnum;
   class: IClasse;
-  room: ISalleLycee;
-  subject: any;
-  subjectType: any;
+  room: ISalleCollege;
+  subject: SubjectCollege;
+  subjectType: SubjectCollege;
   instructor: any;
   startTime: any;
   endTime: any;

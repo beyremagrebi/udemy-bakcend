@@ -2,8 +2,8 @@ import { Request, Response } from 'express';
 import { TimetableConfigGlolbal } from '../../../types/timetableConfig';
 import { ISessionCollege } from '../../types/session.interface';
 import { IMainPlanningCollege } from '../../types/mainplanning.interface';
+import { ISalleCollege, ITimetableCollege } from '../../types/timetable.interface';
 import { SessionModelCollege } from '../../models/session.model';
-import { ITimetableCollege, SalleCollege } from '../../types/timetable.interface';
 
 
 interface WorkingDay {
@@ -133,14 +133,13 @@ export function parseTime(timeStr: string): number {
 }
 
 // ✅ Fixed: Get available rooms from timetables
-export async function getAvailableRooms(timetableList: ITimetableCollege[]): Promise<SalleCollege[]> {
-  const salleList: SalleCollege[] = [];
+export async function getAvailableRooms(timetableList: ITimetableCollege[]): Promise<ISalleCollege[]> {
+  const salleList: ISalleCollege[] = [];
   
   for (const timetableOne of timetableList) {
-  
+    console.log("timetableOne",timetableOne)
     // Loop through all the teachings in the class
     for (const teaching of timetableOne.class.teachings) {
-  
       // Ensure we have a valid subjectType._id
       if (teaching.subjectType && teaching.subjectType._id) {
         
@@ -152,24 +151,23 @@ export async function getAvailableRooms(timetableList: ITimetableCollege[]): Pro
           // Assuming subjectType.salles is an array of ObjectId or SalleLycee objects
           salleList.push(...subjectType.salles);
         } 
-      } 
+      } else {
+        console.warn(`teachings not found or not iterable in timetableOne.class`, timetableOne.class);
+      }
     }
   }
 
-  console.log("salleList", salleList);
   return salleList;
 }
 
 // ✅ Fixed: Async declaration and proper typing
 export async function processGeneratedSessions(sessions: ISessionCollege[], savedMainPlanning: IMainPlanningCollege) {
-  console.log("sessions",sessions)
   const sessionList = await SessionModelCollege.insertMany(
     sessions.map((session) => ({
       ...session,
       mainPlaning: savedMainPlanning._id,
     }))
   );
-  console.log("sessionList",sessionList)
   for (const session of sessionList) {
     const sessionFind = await SessionModelCollege.findById(session._id).populate('room');
 

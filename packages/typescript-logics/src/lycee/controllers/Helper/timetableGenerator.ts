@@ -459,7 +459,7 @@ import { IMainPlanningLycee } from "../../types/mainplanning.interface";
             "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx Not affected :",
         "|day|" + session?.day + "| -",
         "|subj|" + session?.subject?.name + "| -",
-        "|type|" + session?.subjectType?.type + "| -",
+        "|type|" + session?.subjectType?.types + "| -",
         "|instr|" + session?.instructor?.lastName + "| -",
         "|room|" + session.room?.name + "|",
       )

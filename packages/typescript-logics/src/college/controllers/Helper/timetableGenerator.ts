@@ -1,7 +1,7 @@
 
 
 
-  import { ITimetableCollege, MinimalSession, SalleCollege, WorkingDay } from "../../types/timetable.interface";
+  import { ITimetableCollege, MinimalSession, WorkingDay } from "../../types/timetable.interface";
   import { TimeSlot, TimetableConfigGlolbal } from "../../../types/timetableConfig";
 import { calculateDayTimeSlots, parseTime } from "./timetableHelper";
 import { DayEnum } from "../../types/timetable.config.interface";
@@ -153,20 +153,21 @@ import { ISalleCollege } from "square/College/models/PlanDetude/parametre/Salle"
       let remainingRooms = this.rooms
   
       // Reset the assigned instructors since we are starting a new time slot
-      let assignedInstructors = []
-  
+      let assignedInstructors: string[] = []
+   
       // Timetable loop (1 timetable per class)
       for (let timetable of this.timetables) {
         if (this.consoleDebug) console.log("-------------------- Timetable " + timetable.class.name)
-  
+    
         // Assign 1 session for the current time slot (or 2 if the session is per fortnight)
         for (let sessionToAssign of this.remainingSessions[timetable._id as any]) {
-  
+                  console.log("sessionToAssignsessionToAssignsessionToAssignsessionToAssignsessionToAssignsessionToAssignsessionToAssignsessionToAssign",sessionToAssign)
           // Check if the session can be assigned to this time slot
           const result = this.checkSessionCanBeAssigned(
             day, dayTimeSlot.start, dayTimeSlot.end,
             sessionToAssign, remainingRooms, dayTimeSlotList, assignedInstructors,
           )
+          
   
           // Add the errors to the total errors count
           this.errors.instructorNotAvailableDay += result.errors?.instructorNotAvailableDay
@@ -310,8 +311,8 @@ import { ISalleCollege } from "square/College/models/PlanDetude/parametre/Salle"
     start : string,
     end : string,
     sessionToAssign: any,
-    availableRooms: ISalleLycee[],
     remainingRooms : any ,
+    dayTimeSlotList : any ,
     assignedInstructors: string[]
   ) {
     let errorMessages = []
@@ -371,6 +372,11 @@ import { ISalleCollege } from "square/College/models/PlanDetude/parametre/Salle"
     if (sessionToAssign.didAssignSubjectPerDay) {
       isSessionAlreadyAssigned = true
     }
+    if (sessionToAssign.didAssignSubjectPerDay) {
+      isSessionAlreadyAssigned = true
+    }
+  
+
     if (
       assignedInstructors.some(
         inst => inst?.toString() === sessionToAssign?.instructor
@@ -378,6 +384,21 @@ import { ISalleCollege } from "square/College/models/PlanDetude/parametre/Salle"
     ) {
       isInstructorAlreadyAssigned = true;
     }
+    if (
+      sessionToAssign.hasSuccessiveSessions &&
+      sessionToAssign.remainingNumberOfSessions > 1 &&
+      dayTimeSlotList.length > 0
+    ) {
+      const lastEnd = dayTimeSlotList[dayTimeSlotList.length - 1].end
+      const endMin = parseTime(end)
+      const lastEndMin = parseTime(lastEnd)
+      if (endMin === lastEndMin) {
+        isSessionSuccessiveAndInEnd = true
+      } 
+    }
+    const instrId = sessionToAssign.instructor.toString()
+
+    console.log("isInstructorAlreadyAssigned",isInstructorAlreadyAssigned)
     // Check if the instructor is not already assigned to a session at the same time
    
 
