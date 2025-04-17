@@ -1,19 +1,14 @@
 import mongoose, { Model } from 'mongoose';
 import { Request, Response } from 'express';
-import { TimetableConfigGlolbal } from '../../types/timetableConfig';
-import { ITimetableConfigModelType } from '../types/timetableconfig.service.types';
-import { ISessionModelType } from '../types/session.service.types';
+
 import { MainPlanningModel } from '../../lycee/models/mainplanning.model';
-import { ParamsDictionary } from 'express-serve-static-core';
-import { ParsedQs } from 'qs';
+
 import { TimetableModel } from '../../lycee/models/timetable.model';
-import { SessionModelLycee } from '../../lycee/models/session.model';
 import { checkSessionAvailability } from '../../lycee/controllers/Helper/timetableHelper';
 import { getSalleModel } from '../../square/models/salle.model';
+import { ISessionModelType } from '../types/session.service.types';
 
-interface Params {
-  configId: string;
-}
+
 
 export class SessionService<T extends string> {
  
