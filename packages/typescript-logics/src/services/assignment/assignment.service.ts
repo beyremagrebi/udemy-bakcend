@@ -12,11 +12,15 @@ import fs from "fs";
 import parseDate from "../../helper/handleFormat.helper";
 import { IAssignmentForm } from "../../types/forms/assignments/assignment.interface";
 import { ClasseModelType } from "../../services/types/classe.service.types";
+import { Multer } from "multer"; 
 
 declare global {
   namespace Express {
     interface Request {
       user?: { _id: string; role: string };
+    }
+    export interface Multer {
+      File: Express.Multer.File;
     }
   }
 }
@@ -154,7 +158,7 @@ export class AssignmentService<T extends string = string> {
         assignmentMaterials: [] as IAssignmentMaterial[],
       };
 
-      if (!req.files || !Array.isArray(req.files)) {
+      if (!req.files  || !Array.isArray(req.files)) {
         return res.status(400).json({ error: "No files uploaded" });
       }
 
