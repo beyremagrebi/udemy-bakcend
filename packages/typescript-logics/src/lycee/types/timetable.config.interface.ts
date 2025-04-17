@@ -16,8 +16,8 @@ interface TimeSlot {
 
 interface WorkingDay {
   day: DayEnum;
-  morning?: boolean;
-  afternoon?: boolean;
+  morning?: TimeSlot;
+  afternoon?: TimeSlot;
 }
 
 interface Pause {
@@ -26,6 +26,7 @@ interface Pause {
 }
 
 export interface ITimetableConfigLycee extends Document {
+  _id?: Types.ObjectId;
   name: string;
   isNightClasses: boolean;
   morning: TimeSlot;

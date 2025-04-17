@@ -138,6 +138,8 @@ exports.routers = {
     lesson: require("./Lycee/routes/lessonRoutes.js").getRouter(),
     assignment: require('./Lycee/routes/assignments/assignmentRoutes.js').getRouter(),
     assignmentResponse: require('./Lycee/routes/assignments/assignmentResponseRoutes.js').getRouter(),
+    timetable:require("./Lycee/routes/timetable/TimetableRoutes.js").getRouter(),
+    session: require("./Lycee/routes/timetable/sessionRoutes.js").getRouter(),
 
   },
   ///---------------- College ROUTES ----------------///

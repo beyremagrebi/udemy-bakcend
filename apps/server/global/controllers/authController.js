@@ -76,7 +76,7 @@ const login = async (req, res) => {
   }
   if (!existingUser) {
     // email does not exist in the database
-    return res.status(401).json({
+    return res.status(400).json({
       message: "les informations d'identification invalides",
     });
   }
@@ -117,14 +117,14 @@ const login = async (req, res) => {
       }
     }
     if (!isValidPassword) {
-      return res.status(401).json({
+      return res.status(400).json({
         message: "les informations d'identification invalides",
       });
     }
   } else {
     // verify password with bcrypt...
     if (!(await bcrypt.compare(password, existingUser["password"]))) {
-      return res.status(401).json({
+      return res.status(400).json({
         message: "les informations d'identification invalides",
       });
     }
@@ -711,7 +711,7 @@ const checkIsFirstLogin = async (req, res) => {
           existingUser.password !== "" && existingUser.password !== null,
       });
     } else {
-      return res.status(200).json({ userExist: false,     isFristLogin:existingUser.firstLogin ===0, hasPassword: false });
+      return res.status(200).json({ userExist: false,     isFristLogin:false, hasPassword: false });
     }
   } catch (error) {
     console.log(error);

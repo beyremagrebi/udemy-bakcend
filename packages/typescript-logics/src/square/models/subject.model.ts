@@ -14,3 +14,5 @@ export const getSubjectModel = (scholarityType: string): Model<SubjectDocument> 
     }
     return mongoose.connection.model<SubjectDocument>("SubjectCollege", new mongoose.Schema({}, { strict: false }), "subjectColleges");
 };
+
+

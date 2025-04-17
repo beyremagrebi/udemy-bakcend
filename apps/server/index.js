@@ -226,10 +226,12 @@ app.use("/lycee", routers.lycee.parcour);
 app.use("/lycee", routers.lycee.section);
 app.use("/lycee", routers.lycee.subject);
 app.use("/lycee", routers.lycee.classe);
-app.use("/lycee/timetable-configs", routers.lycee.timetableConfig)
 app.use("/lycee", routers.lycee.lesson)
 app.use("/lycee/assignments", routers.lycee.assignment)
 app.use("/lycee", routers.lycee.assignmentResponse);
+app.use("/lycee/timetable-configs",routers.lycee.timetableConfig)
+app.use("/lycee/timetables", routers.lycee.timetable)
+app.use("/lycee/sessions", routers.lycee.session)
 
 ///---------------- COLLEGE ROUTES ----------------///
 app.use("/college", routers.college.Pointage);

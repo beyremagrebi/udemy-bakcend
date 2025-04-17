@@ -72,9 +72,7 @@ class TimetableConfigService<T extends string> {
       const facilityId = req.params.facilityId;
       const timetableConfigs = await this.timetableConfigModel.find({ ScholarityConfigId: facilityId });
 
-      if (!timetableConfigs || timetableConfigs.length === 0) {
-        return res.status(404).json({ message: 'No timetable configurations found for this facility' });
-      }
+   
 
       return res.status(200).json(timetableConfigs);
     } catch (error: any) {

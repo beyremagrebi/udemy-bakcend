@@ -1,7 +1,8 @@
 const { LyceeConfig } = require('../../../../global/models/ScholarityConfig');
 const Bloc = require('../../../models/PlanDetude/parametre/Bloc');
 const Salle = require('../../../models/PlanDetude/parametre/Salle');
-const BlocService = new (require("../../../../services/lycee-college/blocService"))(Bloc, LyceeConfig, Salle, "lycee");
+const SubjectType = require('../../../models/PlanDetude/SubjectType');
+const BlocService = new (require("../../../../services/lycee-college/blocService"))(Bloc, LyceeConfig, Salle,SubjectType, "lycee");
 
 
 exports.addBloc = async (req, res) => {
@@ -30,4 +31,10 @@ exports.deleteBloc = async (req, res) => {
 
 exports.getSallesByBloc = async (req, res) => {
     await BlocService.getSallesByBloc(req, res);
+}
+exports.getBlocBySubjectType = async (req, res) => {
+    await BlocService.getBlocBySubjectType(req, res);
+}
+exports.getInstructorBySubjectType = async (req, res) => {
+    await BlocService.getInstructorBySubjectType(req, res);
 }

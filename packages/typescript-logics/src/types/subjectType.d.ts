@@ -1,9 +1,3 @@
-/**
- * @author khouloud ben hlel
- * @param req
- * @param res
- * @returns
- */
 declare module 'square/lycee/models/PlanDetude/SubjectType' {
   import { Schema, model, Document, Types } from "mongoose";
 
