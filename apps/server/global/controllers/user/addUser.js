@@ -803,6 +803,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
       // Validate facility ID
       if (!req.query.facilityId) {
         deleteFiles(filesPaths);
+      //hello
         return res.status(400).json({ message: "Please specify a facilityId" });
       }
 
