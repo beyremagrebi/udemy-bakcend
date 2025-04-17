@@ -3,11 +3,9 @@ import { Types } from "mongoose";
 import { ClasseLycee } from "../../models/classe.model";
 import TimetableConfigLycee from "../../models/timetable.config.model";
 import { TimetableLycee } from "../../models/timetable.model";
-import { TimetableConfigGlolbal } from "../../../types/timetableConfig";
 import { getAvailableRooms, processGeneratedSessions } from "../Helper/timetableHelper";
 import timetableGenerator from "../Helper/timetableGenerator";
-import { ISalleLycee } from "square/lycee/models/PlanDetude/parametre/Salle";
-import { Iperiode } from "../../types/timetable.interface";
+
 import { MainPlanningLycee } from "../../models/mainplanning.model";
 
 interface AffectSessionsRequest extends Request {
@@ -190,7 +188,7 @@ export const getByClass = async (req: Request, res: Response) => {
     })
 }
 
-export const getMainPlanningByConfigId = async (req: Request, res: Response) => {
+export const getMainPlanningByConfigIdLycee = async (req: Request, res: Response) => {
   const { configId } = req.params;
 
 

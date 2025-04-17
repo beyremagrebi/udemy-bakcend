@@ -356,7 +356,7 @@ export class SessionService<T extends string> {
         // Get the current main planning
         const mainPlannig = await this.mainPlanningModel.findOne({ validate: true });
         if (!mainPlannig) {
-          return res.status(404).json({ message: "No validated planning found." });
+          return null ;
         }
     
         // Get all sessions for this instructor

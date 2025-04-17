@@ -1,7 +1,7 @@
-import mongoose, { Schema, model } from "mongoose";
-import { Timetable } from "../types/timetable.interface";
+import mongoose, { Schema, model, models } from "mongoose";
+import { ITimetableLycee } from "../types/timetable.interface";
 
-const timetableSchema = new Schema<Timetable>(
+const timetableSchema = new Schema<ITimetableLycee>(
   {
     config: { type: Schema.Types.ObjectId, ref: "TimetableConfigLycee" },
     class: { type: Schema.Types.ObjectId, ref: 'ClasseLycee', required: true },
@@ -15,4 +15,4 @@ const timetableSchema = new Schema<Timetable>(
   { timestamps: true }
 );
 
-export const TimetableLycee = model<Timetable>("TimetableLycee", timetableSchema, "l-timetables");
+export const TimetableLycee =models.TimetableLycee || model<ITimetableLycee>("TimetableLycee", timetableSchema, "C-timetables");

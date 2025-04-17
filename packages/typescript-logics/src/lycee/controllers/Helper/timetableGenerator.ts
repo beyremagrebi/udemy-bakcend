@@ -1,7 +1,7 @@
 
 
 
-  import { MinimalSession, SubjectTypeLycee, Timetable, WorkingDay } from "../../types/timetable.interface";
+  import { MinimalSession, SubjectTypeLycee, ITimetableLycee, WorkingDay } from "../../types/timetable.interface";
   import { TimeSlot, TimetableConfigGlolbal } from "../../../types/timetableConfig";
 import { calculateDayTimeSlots, parseTime } from "./timetableHelper";
 import { DayEnum } from "../../types/timetable.config.interface";
@@ -11,7 +11,7 @@ import { IMainPlanningLycee } from "../../types/mainplanning.interface";
   // Automatic timetable generation algorithm class
  
   export default class timetableGenerator {
-    timetables: Timetable[];
+    timetables: ITimetableLycee[];
     rooms: ISalleLycee[];
     timetableConfig: TimetableConfigGlolbal;
     workingDays: WorkingDay[]; // Updated to WorkingDay[] instead of TimetableConfigGlolbal[]
@@ -34,7 +34,7 @@ import { IMainPlanningLycee } from "../../types/mainplanning.interface";
     };
   
     constructor(
-      timetables: Timetable[],
+      timetables: ITimetableLycee[],
       rooms: ISalleLycee[],
       timetableConfig: TimetableConfigGlolbal,
       savedMainPlaning: IMainPlanningLycee
