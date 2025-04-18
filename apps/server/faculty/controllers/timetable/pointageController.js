@@ -53,6 +53,8 @@ const updatePointageValidation = async (req, res) => {
 
 
 const play = async (req, res) => {
+  const {ScholarityConfigId} = req.body ;
+
   try {
     const now = moment().tz('Africa/Tunis'); // Use Tunisia time zone
     const pointage = new Pointage({
@@ -64,7 +66,7 @@ const play = async (req, res) => {
           endTime: null,
         },
       ],
-      ScholarityConfigId: req.user.facility,
+      ScholarityConfigId,
     });
 
     console.log(pointage);
