@@ -6,6 +6,7 @@ import { TimetableCollege } from "../../models/timetable.model";
 import { MainPlanningCollege } from "../../models/mainplanning.model";
 import { getSalleModel } from "../../../square/models/salle.model";
 import { checkSessionAvailability } from "../Helper/timetableHelper";
+import { ReviouCollege } from "../../models/revious.model";
 
 // Initialize TimetableConfigService for "lycee"
 const sessionService = new SessionService({
@@ -13,7 +14,8 @@ const sessionService = new SessionService({
   scholarityConfigType: "College",
   ClasseModel:ClasseCollege,
   TimetableModel:TimetableCollege,
-  MainPlanningModel: MainPlanningCollege
+  MainPlanningModel: MainPlanningCollege,
+  ReviouModel : ReviouCollege
   
 });
 
@@ -133,6 +135,10 @@ export const getEmploiByMainPlannigCollege = async (req: Request, res: Response)
   export const getByInstructorCollege= async (req: Request, res: Response) => {
     return await sessionService.getByInstructor(req, res);
   };
+    export const voteMainPlaningCollege = async (req: Request, res: Response) => {
+      return await sessionService.voteMainPlaning(req, res);
+    };
+  
 
 
 

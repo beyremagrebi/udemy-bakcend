@@ -12,46 +12,33 @@ interface WorkingDay {
 }
 
 
-export async function checkSessionAvailability (res: Response, session: any): Promise<boolean> {
+export async function checkSessionAvailability(session: any): Promise<{ roomBusy: boolean; instructorBusy: boolean }> {
   try {
-    const sessions = await SessionModelLycee.find({ _id: { $ne: session?._id },mainPlaning: session?.mainPlaning })
-      .populate('room instructor'); // Only populate when necessary
+    const sessions = await SessionModelLycee.find({ _id: { $ne: session?._id }, mainPlaning: session?.mainPlaning });
 
-    // Check if room is busy
-    const roomIsBusy = sessions.some(
+    const roomBusy = sessions.some(
       (s) =>
-        s?.room?._id.toString() === session?.room?._id.toString() &&
+        s?.room?.toString() === session?.room?.toString() &&
         s?.day === session?.day &&
         s?.startTime === session?.startTime &&
         s?.endTime === session?.endTime
     );
 
-    if (roomIsBusy) {
-      res.status(400).json({ message: 'The chosen room is not available at this time',roomIsBusy });
-      return false;
-    }
-
-    // Check if instructor is busy
-    const instructorIsBusy = sessions.some( 
+    const instructorBusy = sessions.some(
       (s) =>
-        s?.instructor?._id.toString() === session?.instructor?._id.toString() &&
+        s?.instructor?.toString() === session?.instructor?.toString() &&
         s?.day === session?.day &&
         s?.startTime === session?.startTime &&
         s?.endTime === session?.endTime
     );
 
-    if (instructorIsBusy) {
-      res.status(400).json({ message: 'The chosen instructor is not available at this time' });
-      return false;
-    }
-
-    return true;
-  } catch (Errors) {
-
-    res.status(500).json({ message: `An Error occurred while checking availability` });
-    return false;
+    return { roomBusy, instructorBusy };
+  } catch (error) {
+    console.error("Error during session availability check:", error);
+    throw new Error("Availability check failed");
   }
 }
+
 
 export function calculateDayTimeSlots(workingDay: WorkingDay, timetableConfig: TimetableConfigGlolbal): any[] {
   const timePlanning = {

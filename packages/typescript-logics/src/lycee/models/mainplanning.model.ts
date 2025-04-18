@@ -7,7 +7,7 @@ const mainPlanningLyceeSchema = new Schema<IMainPlanningLycee>(
     config: { type: Schema.Types.ObjectId, ref: "TimetableConfigLycee" },
     TimeTables: [{ type: Types.ObjectId, ref: "TimetableLycee" }],
     validate: { type: Boolean, default: false },
-    revious: [{ type: Types.ObjectId, ref: "Reviou" }],
+    revious: [{ type: Types.ObjectId, ref: "ReviouLycee" }],
     vote: { type: Number },
     type: { type: String, enum: ["auto", "manuelle"] },
   },

@@ -6,6 +6,7 @@ import { TimetableLycee } from "../../models/timetable.model";
 import { MainPlanningLycee } from "../../models/mainplanning.model";
 import { getSalleModel } from "../../../square/models/salle.model";
 import { checkSessionAvailability } from "../Helper/timetableHelper";
+import { ReviouLycee } from "../../models/revious.model";
 
 // Initialize TimetableConfigService for "lycee"
 const sessionService = new SessionService({
@@ -13,7 +14,9 @@ const sessionService = new SessionService({
   scholarityConfigType: "lycee",
   ClasseModel:ClasseLycee,
   TimetableModel:TimetableLycee,
-  MainPlanningModel: MainPlanningLycee
+  MainPlanningModel: MainPlanningLycee,
+  ReviouModel :ReviouLycee
+
   
 });
 
@@ -72,32 +75,38 @@ export const getEmploiByMainPlannigLycee = async (req: Request, res: Response) =
             console.log(req.body);
         
             const planing = await TimetableLycee.findById(timetable);
-            console.log("planing",planing)
+           
             if (!planing) return res.status(404).json({ message: "Planing not found" });
         
             if (req.query.id) {
               session = await SessionModelLycee.findById(req.query.id);
               if (!session) return res.status(404).json({ message: "Session not found" });
-        
+            
               session.set(req.body);
               await session.save();
-        
-              if (!(await checkSessionAvailability(res, session))) {
-                return;
-              }
+            
+              const { roomBusy, instructorBusy } = await checkSessionAvailability(session);
+            
+              if (roomBusy) return res.status(400).json({ message: "The chosen room is not available at this time" });
+              if (instructorBusy) return res.status(400).json({ message: "The chosen instructor is not available at this time" });
+            
             } else {
               const newSession = new SessionModelLycee(req.body);
               savedSession = await newSession.save();
-        
-              // Push session ID to the timetable
-              (planing.sessions as any ).push(savedSession._id);
+              planing.sessions.push(savedSession._id);
               await planing.save();
-        
-              if (!(await checkSessionAvailability(res, savedSession))) {
+            
+              const { roomBusy, instructorBusy } = await checkSessionAvailability(savedSession);
+            
+              if (roomBusy || instructorBusy) {
                 await savedSession.deleteOne(); // Rollback
-                return;
+                return res.status(400).json({
+                  message: roomBusy
+                    ? "The chosen room is not available at this time"
+                    : "The chosen instructor is not available at this time"
+                });
               }
-        
+            
               const ROOOM = await getSalleModel("lycee").findById(req.body.room);
               console.log("Room info:", ROOOM);
             }
@@ -134,6 +143,11 @@ export const getEmploiByMainPlannigLycee = async (req: Request, res: Response) =
   export const getByInstructorLycee = async (req: Request, res: Response) => {
     return await sessionService.getByInstructor(req, res);
   };
+
+  export const voteMainPlaningLycee = async (req: Request, res: Response) => {
+    return await sessionService.voteMainPlaning(req, res);
+  };
+
 
 
 
