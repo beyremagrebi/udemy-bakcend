@@ -174,131 +174,135 @@ import { IMainPlanningLycee } from "../../types/mainplanning.interface";
           this.errors.instructorAlreadyAssigned += result.errors?.instructorAlreadyAssigned
           this.errors.sessionIsSuccessive += result.errors.sessionIsSuccessive
   
-          if (result.errorCount === 0) {
-  
-            // Get a random room to assign to the session
-            let selectedRoom = this.getRandomRoom(remainingRooms,sessionToAssign.subjectType)
-  
-            let session = {
-              day: day,
-              class: timetable.class,
-              room: selectedRoom._id,
-              subject: sessionToAssign?.subject._id,
-              subjectType: sessionToAssign.subjectType._id,
-              instructor: sessionToAssign?.instructor,
-              startTime: dayTimeSlot.start,
-              endTime: dayTimeSlot.end,
-              timetable: timetable._id,
-              mainPlaning : this.savedMainPlaning._id ,
-              isPerFortnight: sessionToAssign.isPerFortnight,
-              week: sessionToAssign.isPerFortnight ? "A" : null,
-              color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
-            }
-  
-            if (this.consoleDebug) this.logSession(session as MinimalSession, true)
-  
-            this.generatedSessions.push(session)
-  
-            /* --- Start updating the remaining sessions parameters --- */
-            if (sessionToAssign.isPerFortnight) {
-              sessionToAssign.remainingNumberOfSessions -= 0.5
-            } else {
-              sessionToAssign.remainingNumberOfSessions--
-            }
-  
-            sessionToAssign.didAssignSubjectPerDay = true
-            assignedInstructors.push(sessionToAssign?.instructor)
-            remainingRooms = remainingRooms.filter(r => r !== selectedRoom)
-  
-            /* --- Finished updating the remaining sessions parameters --- */
-  
-            // If the session has
-            if (sessionToAssign?.hasSuccessiveSessions) {
-              sessionToAssign.didAssignSubjectPerDay = false
-  
-              const successiveSession = this.remainingSessions[timetable._id as any].filter(
-                s => s?.hasSuccessiveSessions && s !== sessionToAssign,
-              )[0]
-  
-              if (successiveSession && successiveSession.remainingNumberOfSessions > 0) {
-                let successiveSessionToAssign = {
-                  day: day,
-                  class: timetable.class,
-                  room: selectedRoom,
-                  subject: successiveSession?.subject,
-                  subjectType: successiveSession?.subjectType,
-                  instructor: successiveSession?.instructor,
-                  startTime: dayTimeSlot.start,
-                  endTime: dayTimeSlot.end,
-                  timetable: timetable._id,
-                  isPerFortnight: sessionToAssign.isPerFortnight,
-                  mainPlaning : this.savedMainPlaning._id ,
-                  week: null,
-                  color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
-                }
-  
-                this.generatedSessions.push(successiveSessionToAssign)
-  
-                // Update remaining sessions
-                successiveSession.remainingNumberOfSessions--
-  
-                if (this.consoleDebug) this.logSession(successiveSessionToAssign as any,true)
-  
-                this.remainingSessions[timetable._id as any] = this.remainingSessions[timetable._id as any].filter(
-                  s => s !== successiveSession,
-                )
-              }
-            }
-  
-            // If the session is per fortnight, assign another session
-            // at the same time slot
-            if (sessionToAssign.isPerFortnight) {
-  
-              // Lookup for another per fortnight session
-              const perFortnightSession = this.remainingSessions[timetable._id as any].filter(
-                s => s.isPerFortnight && s !== sessionToAssign,
-              )[0]
-  
-              if (perFortnightSession && perFortnightSession.remainingNumberOfSessions > 0) {
-                let perFortnightSessionToAssign = {
-                  day: day,
-                  class: timetable.class,
-                  room: selectedRoom,
-                  subject: perFortnightSession?.subject,
-                  subjectType: perFortnightSession.subjectType,
-                  instructor: perFortnightSession?.instructor,
-                  startTime: dayTimeSlot.start,
-                  endTime: dayTimeSlot.end,
-                  timetable: timetable._id,
-                  mainPlaning : this.savedMainPlaning._id ,
-                  isPerFortnight: sessionToAssign.isPerFortnight,
-                  week: "B",
-                  color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
-                }
-                           console.log("perFortnightSessionToAssign",perFortnightSessionToAssign)
-                this.generatedSessions.push(perFortnightSessionToAssign)
-  
-                // Update remaining sessions
-                perFortnightSession.remainingNumberOfSessions -= 0.5
-  
-                if (this.consoleDebug) this.logSession(perFortnightSessionToAssign as any , true)
-  
-                this.remainingSessions[timetable._id as any] = this.remainingSessions[timetable._id as any].filter(
-                  s => s !== perFortnightSession,
-                )
-              }
-            }
-  
-            // Remove the session from the remaining sessions list
-            if (sessionToAssign.remainingNumberOfSessions <= 0) {
-              this.remainingSessions[timetable._id as any] = this.remainingSessions[timetable._id as any].filter(
-                s => s !== sessionToAssign,
-              )
-            }
-  
-            break
+         if (result.errorCount === 0) {
+          
+                    // Get a random room to assign to the session
+                    let selectedRoom = this.getRandomRoom(remainingRooms,sessionToAssign.subjectType)
+          
+                    let session = {
+                      day: day,
+                      class: timetable.class,
+                      room: selectedRoom._id,
+                      subject: sessionToAssign?.subject._id,
+                      subjectType: sessionToAssign.subjectType._id,
+                      instructor: sessionToAssign?.instructor,
+                      startTime: dayTimeSlot.start,
+                      endTime: dayTimeSlot.end,
+                      timetable: timetable._id,
+                      mainPlaning : this.savedMainPlaning._id ,
+                      isPerFortnight: sessionToAssign.isPerFortnight,
+                      week: sessionToAssign.isPerFortnight ? "A" : null,
+                      color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
+                    }
+          
+                    if (this.consoleDebug) this.logSession(session as MinimalSession, true)
+                      console.log("session",session)
+          this.generatedSessions.push(session)
+        
+          /* --- Start updating the remaining sessions parameters --- */
+          if (sessionToAssign.isPerFortnight) {
+            sessionToAssign.remainingNumberOfSessions -= 0.5
+          } else {
+            sessionToAssign.remainingNumberOfSessions--
           }
-        }
+        
+          sessionToAssign.didAssignSubjectPerDay = true
+          // ***** THIS IS THE LINE TO FIX *****
+          const instructorId = sessionToAssign?.instructor?._id?.toString() || sessionToAssign?.instructor?.toString();
+                    if (instructorId) { // Only add if instructorId is valid/exists
+                        assignedInstructors.push(instructorId);
+                    }  remainingRooms = remainingRooms.filter(r => r !== selectedRoom)
+          
+                    /* --- Finished updating the remaining sessions parameters --- */
+          
+                    // If the session has
+                    if (sessionToAssign?.hasSuccessiveSessions) {
+                      sessionToAssign.didAssignSubjectPerDay = false
+          
+                      const successiveSession = this.remainingSessions[timetable._id as any].filter(
+                        s => s?.hasSuccessiveSessions && s !== sessionToAssign,
+                      )[0]
+          
+                      if (successiveSession && successiveSession.remainingNumberOfSessions > 0) {
+                        let successiveSessionToAssign = {
+                          day: day,
+                          class: timetable.class,
+                          room: selectedRoom,
+                          subject: successiveSession?.subject,
+                          subjectType: successiveSession?.subjectType,
+                          instructor: successiveSession?.instructor,
+                          startTime: dayTimeSlot.start,
+                          endTime: dayTimeSlot.end,
+                          timetable: timetable._id,
+                          isPerFortnight: sessionToAssign.isPerFortnight,
+                          mainPlaning : this.savedMainPlaning._id ,
+                          week: null,
+                          color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
+                        }
+          
+                        this.generatedSessions.push(successiveSessionToAssign)
+          
+                        // Update remaining sessions
+                        successiveSession.remainingNumberOfSessions--
+          
+                        if (this.consoleDebug) this.logSession(successiveSessionToAssign as any,true)
+          
+                        this.remainingSessions[timetable._id as any] = this.remainingSessions[timetable._id as any].filter(
+                          s => s !== successiveSession,
+                        )
+                      }
+                    }
+          
+                    // If the session is per fortnight, assign another session
+                    // at the same time slot
+                    if (sessionToAssign.isPerFortnight) {
+          
+                      // Lookup for another per fortnight session
+                      const perFortnightSession = this.remainingSessions[timetable._id as any].filter(
+                        s => s.isPerFortnight && s !== sessionToAssign,
+                      )[0]
+                      console.log("perFortnightSession",perFortnightSession)
+          
+                      if (perFortnightSession && perFortnightSession.remainingNumberOfSessions > 0) {
+                        let perFortnightSessionToAssign = {
+                          day: day,
+                          class: timetable.class,
+                          room: selectedRoom,
+                          subject: perFortnightSession?.subject,
+                          subjectType: perFortnightSession.subjectType,
+                          instructor: perFortnightSession?.instructor,
+                          startTime: dayTimeSlot.start,
+                          endTime: dayTimeSlot.end,
+                          timetable: timetable._id,
+                          mainPlaning : this.savedMainPlaning._id ,
+                          isPerFortnight: sessionToAssign.isPerFortnight,
+                          week: "B",
+                          color: ["success", "info", "warning", "danger"][Math.floor(Math.random() * 4)],
+                        }
+                                  //  console.log("perFortnightSessionToAssign",perFortnightSessionToAssign)
+                        this.generatedSessions.push(perFortnightSessionToAssign)
+          
+                        // Update remaining sessions
+                        perFortnightSession.remainingNumberOfSessions -= 0.5
+          
+                        if (this.consoleDebug) this.logSession(perFortnightSessionToAssign as any , true)
+          
+                        this.remainingSessions[timetable._id as any] = this.remainingSessions[timetable._id as any].filter(
+                          s => s !== perFortnightSession,
+                        )
+                      }
+                    }
+          
+                    // Remove the session from the remaining sessions list
+                    if (sessionToAssign.remainingNumberOfSessions <= 0) {
+                      this.remainingSessions[timetable._id as any] = this.remainingSessions[timetable._id as any].filter(
+                        s => s !== sessionToAssign,
+                      )
+                    }
+          
+                    break
+                  }
+                }
       }
     }
   
@@ -420,9 +424,9 @@ import { IMainPlanningLycee } from "../../types/mainplanning.interface";
     }
 
     if (errorMessages.length > 0) {
-      if (this.consoleDebug) this.logSession(sessionToAssign, false)
+      if (this.consoleDebug) this.logSession(sessionToAssign, false) // <--- Called here
       console.log("################################################", errorMessages)
-    }
+   }
 
     return {
       errorCount: errorMessages.length,

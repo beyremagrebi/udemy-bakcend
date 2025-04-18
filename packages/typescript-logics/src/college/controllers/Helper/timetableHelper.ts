@@ -137,7 +137,7 @@ export async function getAvailableRooms(timetableList: ITimetableCollege[]): Pro
   const salleList: ISalleCollege[] = [];
   
   for (const timetableOne of timetableList) {
-    console.log("timetableOne",timetableOne)
+    // console.log("timetableOne",timetableOne)
     // Loop through all the teachings in the class
     for (const teaching of timetableOne.class.teachings) {
       // Ensure we have a valid subjectType._id
