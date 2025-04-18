@@ -127,8 +127,9 @@ const userSchema = new Schema(
 )
 
 userSchema.pre('save', function (next) {
-  if (!this.referralCode) {
-    this.referralCode = uuidv4();
+  if (!this.uniqueNumber) {
+    this.uniqueNumber = uuidv4();
+    
   }
   next();
 })
