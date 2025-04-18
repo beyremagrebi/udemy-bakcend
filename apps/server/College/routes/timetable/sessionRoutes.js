@@ -1,5 +1,5 @@
 const rm = new (require("../../../utils/RouteManager"))()
-const { getByTimetableCollege, deleteSessionCollegee, createOrUpdateCollege, getPlaningActuelByStudentCollege, getPlaningActuelByInstructorIDCollege, getByInstructorCrequire("typescript-logics/College/controllers/timetable/session.controller.js")
+const { getByTimetableCollege, deleteSessionCollegee,getByInstructorCollege, createOrUpdateCollege, getPlaningActuelByStudentCollege, getPlaningActuelByInstructorIDCollege, } = require("typescript-logics/college/controllers/timetable/session.controller.js")
 
 rm.get("/get-by-timetable", getByTimetableCollege)
 rm.delete("/delete/:id", deleteSessionCollegee)
