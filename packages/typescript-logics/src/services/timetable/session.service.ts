@@ -219,62 +219,7 @@ export class SessionService<T extends string> {
       res.status(500).json({ message: 'Error updating validate field.', error });
     }
   };
-  async createOrUpdate(req: Request, res: Response): Promise<any> {
-    const { timetable } = req.body;
-    try {
-      let session;
-      let savedSession;
   
-      console.log(req.body);
-  
-      const planing = await this.timetableModel.findById(timetable);
-      if (!planing) return res.status(404).json({ message: "Planing not found" });
-  
-      if (req.query.id) {
-        session = await this.sessionModel.findById(req.query.id);
-        if (!session) return res.status(404).json({ message: "Session not found" });
-  
-        session.set(req.body);
-        await session.save();
-  
-        if (!(await checkSessionAvailability(res, session))) {
-          return;
-        }
-      } else {
-        const newSession = new this.sessionModel(req.body);
-        savedSession = await newSession.save();
-  
-        // Push session ID to the timetable
-        (planing.sessions as any ).push(savedSession._id);
-        await planing.save();
-  
-        if (!(await checkSessionAvailability(res, savedSession))) {
-          await savedSession.deleteOne(); // Rollback
-          return;
-        }
-  
-        const ROOOM = await getSalleModel("lycee").findById(req.body.room);
-        console.log("Room info:", ROOOM);
-      }
-  
-      const populatedSession = await this.sessionModel.populate(
-        session ?? savedSession,
-        [
-          { path: "subject" },
-          { path: "subjectType" },
-          { path: "instructor" },
-          { path: "class" },
-          { path: "room" },
-        ]
-      );
-  
-      return res.json({ data: populatedSession });
-  
-    } catch (error) {
-      console.error("Error in createOrUpdate:", error);
-      return res.status(500).json({ message: "Error processing session.", error });
-    }
-  }
 
   async deleteSession(req: Request, res: Response): Promise<any> {
     try {

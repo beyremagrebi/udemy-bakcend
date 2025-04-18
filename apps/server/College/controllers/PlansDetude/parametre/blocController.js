@@ -1,7 +1,8 @@
 const { CollegeConfig } = require('../../../../global/models/ScholarityConfig');
 const Bloc = require('../../../models/PlanDetude/parametre/Bloc');
 const Salle = require('../../../models/PlanDetude/parametre/Salle');
-const BlocService = new (require("../../../../services/lycee-college/blocService"))(Bloc, CollegeConfig, Salle, "college");
+const SubjectType = require('../../../models/PlanDetude/SubjectType');
+const BlocService = new (require("../../../../services/lycee-college/blocService"))(Bloc, CollegeConfig, Salle,SubjectType, "college");
 
 
 exports.addBloc = async (req, res) => {

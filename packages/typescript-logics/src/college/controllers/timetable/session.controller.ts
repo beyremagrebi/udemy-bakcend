@@ -4,6 +4,8 @@ import { ClasseCollege } from "../../models/classe.model";
 import { SessionModelCollege } from "../../models/session.model";
 import { TimetableCollege } from "../../models/timetable.model";
 import { MainPlanningCollege } from "../../models/mainplanning.model";
+import { getSalleModel } from "../../../square/models/salle.model";
+import { checkSessionAvailability } from "../Helper/timetableHelper";
 
 // Initialize TimetableConfigService for "lycee"
 const sessionService = new SessionService({
@@ -62,8 +64,62 @@ export const getEmploiByMainPlannigCollege = async (req: Request, res: Response)
     return await sessionService.updateValidate(req, res);
   };
   export const createOrUpdateCollege = async (req: Request, res: Response) => {
-    return await sessionService.createOrUpdate(req, res);
-  };
+       const { timetable } = req.body;
+       try {
+         let session;
+         let savedSession;
+     
+         console.log(req.body);
+     
+         const planing = await TimetableCollege.findById(timetable);
+         if (!planing) return res.status(404).json({ message: "Planing not found" });
+     
+         if (req.query.id) {
+           session = await SessionModelCollege.findById(req.query.id);
+           if (!session) return res.status(404).json({ message: "Session not found" });
+     
+           session.set(req.body);
+           await session.save();
+     
+           if (!(await checkSessionAvailability(res, session))) {
+             return;
+           }
+         } else {
+           const newSession = new SessionModelCollege(req.body);
+           savedSession = await newSession.save();
+     
+           // Push session ID to the timetable
+           (planing.sessions as any ).push(savedSession._id);
+           await planing.save();
+     
+           if (!(await checkSessionAvailability(res, savedSession))) {
+             await savedSession.deleteOne(); // Rollback
+             return;
+           }
+     
+           const ROOOM = await getSalleModel("college").findById(req.body.room);
+           console.log("Room info:", ROOOM);
+         }
+     
+         const populatedSession = await SessionModelCollege.populate(
+           session ?? savedSession,
+           [
+             { path: "subject" },
+             { path: "subjectType" },
+             { path: "instructor" },
+             { path: "class" },
+             { path: "room" },
+           ]
+         );
+     
+         return res.json({ data: populatedSession });
+     
+       } catch (error) {
+         console.error("Error in createOrUpdate:", error);
+         return res.status(500).json({ message: "Error processing session.", error });
+       }
+     };
+  
   export const deleteSessionCollegee = async (req: Request, res: Response) => {
     return await sessionService.deleteSession(req, res);
   };

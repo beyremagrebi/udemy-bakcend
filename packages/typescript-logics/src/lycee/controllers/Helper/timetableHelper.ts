@@ -14,7 +14,7 @@ interface WorkingDay {
 
 export async function checkSessionAvailability (res: Response, session: any): Promise<boolean> {
   try {
-    const sessions = await SessionModelLycee.find({ _id: { $ne: session?._id } })
+    const sessions = await SessionModelLycee.find({ _id: { $ne: session?._id },mainPlaning: session?.mainPlaning })
       .populate('room instructor'); // Only populate when necessary
 
     // Check if room is busy
@@ -27,7 +27,7 @@ export async function checkSessionAvailability (res: Response, session: any): Pr
     );
 
     if (roomIsBusy) {
-      res.status(400).json({ message: 'The chosen room is not available at this time' });
+      res.status(400).json({ message: 'The chosen room is not available at this time',roomIsBusy });
       return false;
     }
 
