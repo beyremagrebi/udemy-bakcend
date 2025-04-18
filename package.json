@@ -11,6 +11,7 @@
     "build": "cd packages/typescript-logics && npm run build"
   },
   "dependencies": {
+    "bwip-js": "^4.5.3",
     "root": "file:"
   },
   "devDependencies": {

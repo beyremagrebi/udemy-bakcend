@@ -803,6 +803,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
       // Validate facility ID
       if (!req.query.facilityId) {
         deleteFiles(filesPaths);
+      //hello
         return res.status(400).json({ message: "Please specify a facilityId" });
       }
 
@@ -982,7 +983,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
     deleteFiles(filesPaths);
 
     // return a 500 internal server error with a message
-    res.status(400).json({ message: "Internal Server Error" });
+    res.status(400).json({ message: "Internal Server Error" ,error});
   }
 };
 

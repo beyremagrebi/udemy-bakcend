@@ -1,5 +1,6 @@
 const mongoose = require("mongoose")
 const Schema = mongoose.Schema
+const { v4: uuidv4 } = require("uuid");
 
 const userSchema = new Schema(
   {
@@ -124,6 +125,13 @@ const userSchema = new Schema(
   },
   { timestamps: true }
 )
+
+userSchema.pre('save', function (next) {
+  if (!this.referralCode) {
+    this.referralCode = uuidv4();
+  }
+  next();
+})
 
 /* userSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
   try {

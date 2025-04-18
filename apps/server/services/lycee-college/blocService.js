@@ -1,11 +1,12 @@
 const { comparerSansEspacesEtCases } = require("../../utils/nameCheck");
 
 class BlocService {
-    constructor(blocModel, scholariteConfigModel, salleModel, scholariteType) {
+    constructor(blocModel, scholariteConfigModel, salleModel,SubjectTypeModel, scholariteType,) {
         this.blocModel = blocModel;
         this.scholariteConfigModel = scholariteConfigModel;
         this.salleModel = salleModel;
         this.scholariteType = scholariteType;
+        this.SubjectTypeModel = SubjectTypeModel ;
     }
 
     async createBloc(req, res) {
@@ -198,6 +199,56 @@ class BlocService {
             // Return an error message as a JSON response with a status code of 500
             res.status(500).json({ message: 'Internal server error' });
         }
+    }
+    async getBlocBySubjectType(req, res) {
+    
+      try {
+        const {id} = req.params;
+    
+        const subjectType = await this.SubjectTypeModel.findById(id)
+          .populate("bloc")
+    
+    
+        if (!subjectType) {
+          return res.status(404).json({ message: "SubjectType not found" });
+        }
+    
+        const bloc = await this.blocModel.findById(subjectType.bloc)
+    
+    
+    
+        return res.json({
+          bloc,
+        });
+      } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: "Something went wrong", error: error.message });
+      }
+    }
+    async getInstructorBySubjectType(req, res) {
+      try {
+        const {id} = req.params;
+    
+    
+        const subjectType = await this.SubjectTypeModel.findById(id)
+        .populate({
+          path: "profs",
+          select: "firstName lastName _id"
+        })
+    
+        if (!subjectType) {
+          return res.status(404).json({ message: "SubjectType not found" });
+        }
+    
+        const instructors = subjectType.profs;
+    
+        return res.json({
+          instructors,
+        });
+      } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: "Something went wrong", error: error.message });
+      }
     }
 
 }

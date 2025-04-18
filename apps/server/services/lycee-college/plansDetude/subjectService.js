@@ -1,6 +1,6 @@
+const User = require("../../../global/models/User");
 const { comparerSansEspacesEtCases } = require("../../../utils/nameCheck");
 const SubjectHelper = require("../../helper/subjectHelper");
-
 class SubjectService {
     constructor(subjectModel, subjectTypeModel, scholariteConfigModel, scholariteType, teachingModel) {
         this.subjectModel = subjectModel;
@@ -213,6 +213,7 @@ class SubjectService {
             res.status(500).json({ message: 'Internal server error' });
         }
     }
+  
 }
 
 module.exports = SubjectService;

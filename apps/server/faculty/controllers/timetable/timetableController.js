@@ -272,7 +272,7 @@ exports.getMainPlanningByConfigId = async (req, res) => {
     })
     .populate({
       path: "TimeTables",
-      populate: [
+      populate: [ 
         { path: "config" },
         { path: "class", select: "name" }
       ],
