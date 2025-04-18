@@ -31,3 +31,9 @@ exports.deleteBloc = async (req, res) => {
 exports.getSallesByBloc = async (req, res) => {
     await BlocService.getSallesByBloc(req, res);
 }
+exports.getBlocBySubjectType = async (req, res) => {
+    await BlocService.getBlocBySubjectType(req, res);
+}
+exports.getInstructorBySubjectType = async (req, res) => {
+    await BlocService.getInstructorBySubjectType(req, res);
+}

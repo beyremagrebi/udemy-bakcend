@@ -435,17 +435,8 @@ import { ISalleCollege } from "square/College/models/PlanDetude/parametre/Salle"
       }
     
       if (errorMessages.length > 0) {
-        if (this.consoleDebug) {
-          console.log(
-             "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx Check Failed:",
-             "|Target Day|" + day + "|",               // Log the day being checked
-             "|Target Time|" + start + "-" + end + "|", // Log the time slot being checked
-             "|Subj|" + sessionToAssign?.subject?.name + "|",
-             "|Type|" + sessionToAssign?.subjectType?.type + "|",
-             "|Instr|" + sessionToAssign?.instructor?.lastName + "|",
-             "|Reason(s)| " + errorMessages.join('; ') 
-          )
-     }
+        if (this.consoleDebug) this.logSession(sessionToAssign, false) // <--- Called here
+        console.log("################################################", errorMessages)
      }
       return {
         errorCount: errorMessages.length,

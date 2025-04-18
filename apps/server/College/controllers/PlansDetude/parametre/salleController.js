@@ -28,3 +28,7 @@ exports.updateSalle = async (req, res) => {
 exports.deleteSalle = async (req, res) => {
     await SalleService.deleteSalle(req, res);
 }
+
+exports.getSallesBySubjectTypee = async (req, res) => {
+    await SalleService.getSallesBySubjectType(req, res);
+}
