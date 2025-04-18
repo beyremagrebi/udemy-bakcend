@@ -121,28 +121,12 @@ const userSchema = new Schema(
     // which pages or buttons he can the user accesss in. role = "utilisateur"
     rule: { type: mongoose.Types.ObjectId, ref: "Rule" },
     barcode: { type: String }, // Field for storing Base64 encoded barcode
-    uniqueNumber: { type: Number, unique: true },
   },
   { timestamps: true }
 )
 
-userSchema.pre('save', async function (next) {
-  try {
-    if (!this.referralCode) {
-      this.referralCode = uuidv4();
-    }
 
-    // Generate uniqueNumber only if not already set
-    if (this.isNew && !this.uniqueNumber) {
-      let lastUser = await this.constructor.findOne({}).sort({ uniqueNumber: -1 }).select('uniqueNumber');
-      this.uniqueNumber = lastUser ? lastUser.uniqueNumber + 1 : 1;
-    }
 
-    next();
-  } catch (error) {
-    next(error);
-  }
-});
 /* userSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
   try {
     await mongoose.model("Planing").deleteMany({ _id: { $in: this.planings } });
