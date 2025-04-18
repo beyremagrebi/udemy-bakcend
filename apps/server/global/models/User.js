@@ -121,11 +121,21 @@ const userSchema = new Schema(
     // which pages or buttons he can the user accesss in. role = "utilisateur"
     rule: { type: mongoose.Types.ObjectId, ref: "Rule" },
     barcode: { type: String }, // Field for storing Base64 encoded barcode
-  },
+    uniqueNumber: {
+      type: Number,
+      unique: true,
+      sparse: true, // this is the key
+    }  },
   { timestamps: true }
 )
 
-
+userSchema.pre('save', function (next) {
+  if (!this.referralCode) {
+    this.referralCode = uuidv4();
+    
+  }
+  next();
+})
 
 /* userSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
   try {
