@@ -126,20 +126,23 @@ const userSchema = new Schema(
   { timestamps: true }
 )
 
-  userSchema.pre('save', async function (next) {
-      if (!this.referralCode) {
-        this.referralCode = uuidv4();
-      }
-  
-      // Generate uniqueNumber only if not already set
-      if (this.isNew && !this.uniqueNumber) {
-        let lastUser = await this.constructor.findOne({}).sort({ uniqueNumber: -1 }).select('uniqueNumber');
-        this.uniqueNumber = lastUser ? lastUser.uniqueNumber + 1 : 1;
-      }
-  
-      next();
-})
+userSchema.pre('save', async function (next) {
+  try {
+    if (!this.referralCode) {
+      this.referralCode = uuidv4();
+    }
 
+    // Generate uniqueNumber only if not already set
+    if (this.isNew && !this.uniqueNumber) {
+      let lastUser = await this.constructor.findOne({}).sort({ uniqueNumber: -1 }).select('uniqueNumber');
+      this.uniqueNumber = lastUser ? lastUser.uniqueNumber + 1 : 1;
+    }
+
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 /* userSchema.pre("deleteOne", { document: true, query: false }, async function (next) {
   try {
     await mongoose.model("Planing").deleteMany({ _id: { $in: this.planings } });
