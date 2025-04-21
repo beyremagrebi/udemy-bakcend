@@ -1,6 +1,7 @@
 const Result = require("../models/Result")
 const Quiz = require("../models/Quiz")
 const Lesson = require("../models/Lesson")
+const Classe = require("../models/Classe")
 
 const submitQuizResult = async (req, res) => {
   try {
@@ -221,10 +222,97 @@ const getResultsByStudent = async (req, res) => {
       return res.status(500).json({ error: "Erreur interne du serveur" })
   }
 }
+const getStudentsQuizzes = async (req, res) => {
+  const { subject } = req.query;
+
+  try {
+    const classId = req.params.classId;
+
+    // Fetch the class with students and subjects
+    const classe = await Classe.findById(classId)
+      .populate('students')
+      .populate('subjects_instructors.subject');
+
+    if (!classe) {
+      return res.status(404).json({ message: 'Class not found' });
+    }
+
+    // Fetch all quizzes for the subjects in the class
+    const quizzes = await Quiz.find({ subject });
+
+    // Fetch all results for the students in the class
+    const studentIds = classe.students.map(student => student._id);
+    const results = await Result.find({ student: { $in: studentIds } });
+
+    // Prepare the response
+    const response = classe.students.map(student => {
+      const studentResults = results.filter(result => result.student.equals(student._id));
+
+      // Group results by quiz ID
+      const resultsByQuiz = studentResults.reduce((acc, result) => {
+        if (!acc[result.quiz]) {
+          acc[result.quiz] = [];
+        }
+        acc[result.quiz].push(result);
+        return acc;
+      }, {});
+
+      // Calculate completed and incomplete quizzes
+      const completedQuizzes = quizzes.filter(quiz => {
+        const quizResults = resultsByQuiz[quiz._id] || [];
+        return quizResults.some(result => result.achieved === 'Réussi');
+      });
+
+      const incompleteQuizzes = quizzes.filter(quiz => {
+        const quizResults = resultsByQuiz[quiz._id] || [];
+        return quizResults.length === 0 || !quizResults.some(result => result.achieved === 'Réussi');
+      });
+
+      return {
+        studentId: student._id,
+        studentName: student.firstName + ' ' + student.lastName,
+        quizzes: quizzes.map(quiz => {
+          const quizResults = resultsByQuiz[quiz._id] || [];
+
+          // Find the successful result (Réussi)
+          const successfulResult = quizResults.find(result => result.achieved === 'Réussi');
+
+          // If no successful result, find the result with the highest percentage
+          const bestResult = successfulResult || quizResults.reduce((best, current) => {
+            return (current.percentage > (best?.percentage || 0)) ? current : best;
+          }, null);
+          console.log("quiz result", quizResults);
+          // Calculate total attempts for the quiz
+          const totalAttempts = quizResults[quizResults.length - 1]?.attempts;
+
+          return {
+            quizId: quiz._id,
+            quizTitle: quiz.title,
+            completed: !!bestResult, // Quiz is completed if there's any result
+            bestResult: bestResult ? {
+              percentage: bestResult.percentage, // Percentage of the best result
+              timeTaken: bestResult.timeTaken, // Time taken for the best attempt
+              result: bestResult.achieved, // Result status (e.g., 'Réussi' or 'Échoué')
+            } : null,
+            totalAttempts: totalAttempts, // Total number of attempts for the quiz
+          };
+        }),
+        completedQuizzesCount: completedQuizzes.length, // Length of completed quizzes
+        incompleteQuizzesCount: incompleteQuizzes.length, // Length of incomplete quizzes
+      };
+    });
+
+    res.status(200).json(response);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching students and quizzes', error: error.message });
+  }
+};
+
 module.exports = {
   submitQuizResult,
   startQuiz,
   getResultsByQuizId,
   getMostRecentResultByQuizId,
-  getResultsByStudent
+  getResultsByStudent,
+  getStudentsQuizzes
 }
