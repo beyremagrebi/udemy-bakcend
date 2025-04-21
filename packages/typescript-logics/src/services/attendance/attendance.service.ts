@@ -2,38 +2,17 @@ import { Request, Response } from "express";
 import { Model, Document, Types } from "mongoose";
 import { UserDocument, getUserModel } from "../../square/models/user.model";
 import { PaginationAndUserRequest } from "../../types/pagination";
-import { NotificationModel } from "square/global/models/Notification";
-import { UniversityScholarityConfig } from "square/global/models/ScholarityConfig";
+//import { NotificationModel } from "square/global/models/Notification";
+import { ScholarityConfig, UniversityScholarityConfig } from "square/global/models/ScholarityConfig";
 import admin from 'firebase-admin';
 import path from 'path';
 import fs from 'fs';
+import AttendanceInstructorLycee from "../../lycee/models/attendanceInstructor.model";
+import { IAttendanceForm, IAttendanceStudent } from "../../types/forms/attendance.interface";
+import { ScholarityConfigModelType } from "../types/attendance.service.types";
 
-interface AttendanceStudent {
-  student: Types.ObjectId;
-  presence: "present" | "absent";
-  elimination: boolean;
-}
 
-interface AttendanceDocument<T extends string = string> extends Document {
-  instructor: Types.ObjectId;
-  classeId: Types.ObjectId;
-  subjectId: Types.ObjectId;
-  sessionDate: string;
-  startDate: string;
-  endDate: string;
-  students: AttendanceStudent[];
-  scholarityConfigId?: Types.ObjectId;
-}
 
-interface AttendanceInstructorStatus {
-  presence: string;
-  exactTime: string;
-  validate: string;
-}
-
-interface AttendanceInstructorDocument extends Document {
-  status: AttendanceInstructorStatus[];
-}
 
 // Firebase initialization
 const initializeFirebase = (() => {
@@ -112,9 +91,9 @@ const sendNotif = async (
 };
 
 export class AttendanceService<T extends string = string> {
-  private readonly attendanceModel: Model<AttendanceDocument<T>>;
+  private readonly attendanceModel: Model<IAttendanceForm<T>>;
   private readonly userModel: Model<UserDocument>;
-  private readonly scholarityConfigModel: Model<UniversityScholarityConfig>;
+  private readonly scholarityConfigModel: Model<ScholarityConfigModelType<T>>;
   private readonly scholarityConfigType: T;
 
   constructor({
@@ -122,9 +101,9 @@ export class AttendanceService<T extends string = string> {
     scholarityConfigType,
     scholarityConfigModel, 
   }: {
-    attendanceModel: Model<AttendanceDocument<T>>;
+    attendanceModel: Model<IAttendanceForm<T>>;
     scholarityConfigType: T;
-    scholarityConfigModel: Model<UniversityScholarityConfig>;
+    scholarityConfigModel: Model<ScholarityConfigModelType<T>>;
   }) {
     this.attendanceModel = attendanceModel;
     this.userModel = getUserModel();
@@ -200,7 +179,7 @@ export class AttendanceService<T extends string = string> {
             };
 
             try {
-              const newNotif = new NotificationModel({
+             /*  const newNotif = new NotificationModel({
                 userId: student._id,
                 fromUser: user._id,
                 title: `Attendance for ${subjectId}`,
@@ -209,7 +188,7 @@ export class AttendanceService<T extends string = string> {
                 image: user.imageUrl,
                 type: 'Lesson',
               });
-              await newNotif.save();
+              await newNotif.save(); */
               
               await sendNotif(
                 `${user.firstName} ${user.lastName}`,
@@ -235,14 +214,14 @@ export class AttendanceService<T extends string = string> {
         return res.status(404).json({ message: "Scholarity configuration not found" });
       }
       
-      if (!Array.isArray(config.attendances)) {
+     /*  if (!Array.isArray(config.attendances)) {
         config.attendances = [];
       }
       config.attendances.push(savedAttendance._id);
       await config.save();
-
+ */
       // Update the AttendanceInstructor's status
-      const instructorAttendance = await AttendanceInstructor.findById(attendanceId);
+      const instructorAttendance = await AttendanceInstructorLycee.findById(attendanceId);
       if (!instructorAttendance) {
         return res.status(404).json({ message: "AttendanceInstructor record not found" });
       }
@@ -366,7 +345,7 @@ export class AttendanceService<T extends string = string> {
         return res.status(404).json({ message: "Attendance not found" });
       }
 
-      const updateData: Partial<AttendanceDocument> = {};
+      const updateData: Partial<IAttendanceForm> = {};
       if (classeId) updateData.classeId = classeId;
       if (subjectId) updateData.subjectId = subjectId;
       if (sessionDate) updateData.sessionDate = sessionDate;
@@ -403,7 +382,7 @@ export class AttendanceService<T extends string = string> {
       const scholarityConfigId = attendance.scholarityConfigId;
       await attendance.deleteOne();
 
-      if (scholarityConfigId) {
+    /*   if (scholarityConfigId) {
         const config = await this.scholarityConfigModel.findById(scholarityConfigId);
         if (config && Array.isArray(config.attendances)) {
           config.attendances = config.attendances.filter(
@@ -411,7 +390,7 @@ export class AttendanceService<T extends string = string> {
           );
           await config.save();
         }
-      }
+      } */
 
       return res.status(200).json({ 
         message: "Attendance deleted" 
@@ -518,4 +497,90 @@ export class AttendanceService<T extends string = string> {
       });
     }
   }
+
+  public async getAttendanceByClassePagination(req: PaginationAndUserRequest, res: Response): Promise<Response> {
+    const { classId, scholarityConfigId } = req.params;
+    const { page = 1, limit = 10 } = req.pagination || {};
+
+    if (!req.user || !req.user._id) {
+        return res.status(401).json({ message: "User not authenticated" });
+    }
+
+    let userId: Types.ObjectId;
+    try {
+        userId = new Types.ObjectId(req.user._id.toString());
+    } catch (error) {
+        return res.status(400).json({ message: "Invalid user ID format" });
+    }
+
+    try {
+        const user = await this.userModel.findById(userId);
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        let query: any = { 
+            classeId: classId, 
+            scholarityConfigId 
+        };
+
+        if (user.role === "instructor") {
+            query.instructor = userId;
+        } else if (user.role === "student") {
+            query["students.student"] = userId;
+        } else if (user.role === "responsable") {
+            const responsibleFor = user.responsableFor || [];
+            query["students.student"] = { $in: responsibleFor };
+        }
+
+        const attendances = await this.attendanceModel.find(query)
+            .populate("instructor")
+            .populate("classeId")
+            .populate({
+                path: "subjectId",
+                populate: { path: "subject" },
+            })
+            .populate("students.student")
+            .skip((page - 1) * limit)
+            .limit(limit);
+
+        const totalAttendances = await this.attendanceModel.countDocuments(query);
+
+        let results: any[] = [];
+        
+        if (user.role === "student") {
+            results = attendances.map((attendance) => {
+                const doc = attendance.toObject();
+                doc.students = doc.students.filter((s: any) => 
+                    s.student._id.toString() === userId.toString()
+                );
+                return doc;
+            });
+        } else if (user.role === "responsable") {
+            const responsibleFor = user.responsableFor || [];
+            const responsibleIds = responsibleFor.map((id: any) => id.toString());
+            
+            results = attendances.map((attendance) => {
+                const doc = attendance.toObject();
+                doc.students = doc.students.filter((s: any) =>
+                    responsibleIds.includes(s.student._id.toString())
+                );
+                return doc;
+            }).filter((doc) => doc.students.length > 0);
+        } else {
+            results = attendances.map(a => a.toObject());
+        }
+
+        return res.status(200).json({
+            data: results,
+            totalPages: Math.ceil(totalAttendances / limit),
+            currentPage: page,
+        });
+    } catch (error: any) {
+        return res.status(500).json({
+            message: "Internal Server Error",
+            error: error.message,
+        });
+    }
+}
 }
