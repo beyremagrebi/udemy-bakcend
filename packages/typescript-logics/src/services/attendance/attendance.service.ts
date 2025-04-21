@@ -1,46 +1,180 @@
 import { Request, Response } from "express";
-import mongoose, { Model, Types } from "mongoose";
-import { getUserModel, UserDocument } from "../../square/models/user.model";
-import { PaginationAndUserRequest, PaginationRequest } from "../../types/pagination";
+import { Model, Document, Types } from "mongoose";
+import { UserDocument, getUserModel } from "../../square/models/user.model";
+import { PaginationAndUserRequest } from "../../types/pagination";
 import { NotificationModel } from "square/global/models/Notification";
-import { Attendance } from "../types/attendance.service.types";
-import  { UniversityScholarityConfig }  from "square/global/models/ScholarityConfig";
+import { UniversityScholarityConfig } from "square/global/models/ScholarityConfig";
+import admin from 'firebase-admin';
+import path from 'path';
+import fs from 'fs';
 
+interface AttendanceStudent {
+  student: Types.ObjectId;
+  presence: "present" | "absent";
+  elimination: boolean;
+}
 
-declare global {
-    namespace Express {
-      interface Request {
-        user?: { _id: string; role: string };
-        pagination?: PaginationRequest;
-      }
+interface AttendanceDocument<T extends string = string> extends Document {
+  instructor: Types.ObjectId;
+  classeId: Types.ObjectId;
+  subjectId: Types.ObjectId;
+  sessionDate: string;
+  startDate: string;
+  endDate: string;
+  students: AttendanceStudent[];
+  scholarityConfigId?: Types.ObjectId;
+}
+
+interface AttendanceInstructorStatus {
+  presence: string;
+  exactTime: string;
+  validate: string;
+}
+
+interface AttendanceInstructorDocument extends Document {
+  status: AttendanceInstructorStatus[];
+}
+
+// Firebase initialization
+const initializeFirebase = (() => {
+  let firebaseAdminInstance: typeof admin | null = null;
+
+  return (): typeof admin => {
+    if (firebaseAdminInstance) {
+      return firebaseAdminInstance;
     }
+
+    const serviceAccountPath = path.join(__dirname, 'studiffy-server-key.json');
+
+    if (!fs.existsSync(serviceAccountPath)) {
+      throw new Error(`Service account JSON file not found at: ${serviceAccountPath}`);
+    }
+
+    try {
+      admin.initializeApp({
+        credential: admin.credential.cert(require(serviceAccountPath)),
+      });
+      firebaseAdminInstance = admin;
+    } catch (error: any) {
+      throw new Error(`Error initializing Firebase: ${error.message}`);
+    }
+
+    return firebaseAdminInstance;
+  };
+})();
+
+const getAdmin = (): typeof admin => initializeFirebase();
+
+const sendNotif = async (
+  title: string,
+  body: string,
+  channelId: string,
+  fcmToken: string,
+  imageUrl?: string,
+  data?: any
+): Promise<void> => {
+  try {
+    const admin = getAdmin();
+
+    if (!fcmToken || typeof fcmToken !== 'string' || fcmToken.trim().length === 0) {
+      return;
+    }
+
+    const serverUrl = process.env.SERVER_URL;
+    const formattedServerUrl = serverUrl?.endsWith('/') ? serverUrl : serverUrl + '/';
+    const image = imageUrl ? formattedServerUrl + imageUrl : undefined;
+    
+    const message: admin.messaging.Message = {
+      android: {
+        notification: {
+          channelId: channelId,
+          ...(imageUrl ? { imageUrl: image } : {}), 
+        },
+        data: {
+          chatId: data,
+        },
+      },
+      notification: {
+        title: title,
+        body: body,
+      },
+      token: fcmToken,
+    };
+
+    try {
+      await admin.messaging().send(message);
+    } catch (error) {
+      console.error('Error sending message:', error);
+    }
+  } catch (e) {
+    console.error('Error in pushNotificationToOneUser:', e);
   }
-  
+};
 
 export class AttendanceService<T extends string = string> {
-    private readonly attendanceModel: Model<Attendance<T>>
-    private readonly userModel: Model<UserDocument>;
-    private readonly scholarityConfigModel: Model<UniversityScholarityConfig>;
-    private readonly scholarityConfigType: T;
-  
-    constructor({
-      attendanceModel,
-      scholarityConfigType,
-      scholarityConfigModel, 
-    }: {
-      attendanceModel: Model<Attendance<T>>
-      scholarityConfigType: T;
-      scholarityConfigModel: Model<UniversityScholarityConfig>;
-    }) {
-      this.attendanceModel = attendanceModel;
-      this.userModel = getUserModel();
-      this.scholarityConfigType = scholarityConfigType;
-      this.scholarityConfigModel = scholarityConfigModel;
-      
-    }
-  
-    public async createAttendance(req: Request, res: Response): Promise<Response> {
-      const {
+  private readonly attendanceModel: Model<AttendanceDocument<T>>;
+  private readonly userModel: Model<UserDocument>;
+  private readonly scholarityConfigModel: Model<UniversityScholarityConfig>;
+  private readonly scholarityConfigType: T;
+
+  constructor({
+    attendanceModel,
+    scholarityConfigType,
+    scholarityConfigModel, 
+  }: {
+    attendanceModel: Model<AttendanceDocument<T>>;
+    scholarityConfigType: T;
+    scholarityConfigModel: Model<UniversityScholarityConfig>;
+  }) {
+    this.attendanceModel = attendanceModel;
+    this.userModel = getUserModel();
+    this.scholarityConfigType = scholarityConfigType;
+    this.scholarityConfigModel = scholarityConfigModel;
+  }
+
+  public async createAttendance(req: Request, res: Response): Promise<Response> {
+    const {
+      classeId,
+      subjectId,
+      sessionDate,
+      startDate,
+      endDate,
+      students,
+      scholarityConfigId,
+      attendanceId,
+      sessionId,
+    } = req.body;
+
+    try {
+      const user = req.user as UserDocument;
+      if (!user) {
+        return res.status(401).json({ message: "Unauthorized action" });
+      }
+
+      // Validate scholarityConfigId
+      if (!scholarityConfigId) {
+        return res.status(400).json({ message: "scholarityConfigId is required" });
+      }
+
+      // Check if attendance already exists for the given session details
+      const existingAttendance = await this.attendanceModel.findOne({
+        instructor: user._id,
+        classeId,
+        subjectId,
+        sessionDate,
+        startDate,
+        endDate,
+      });
+
+      if (existingAttendance) {
+        return res.status(400).json({ 
+          message: "You have already marked attendance for this session." 
+        });
+      }
+
+      // Create a new Attendance record
+      const attendance = new this.attendanceModel({
+        instructor: user._id,
         classeId,
         subjectId,
         sessionDate,
@@ -48,67 +182,38 @@ export class AttendanceService<T extends string = string> {
         endDate,
         students,
         scholarityConfigId,
-        attendanceId,
-        sessionId,
-      } = req.body;
-  
-      try {
-        const user = req.user;
-        if (!user) {
-          return res.status(401).json({ message: "Unauthorized action" });
-        }
-  
-        if (!scholarityConfigId) {
-          return res.status(400).json({ message: "scholarityConfigId is required" });
-        }
-  
-        const existingAttendance = await this.attendanceModel.findOne({
-          instructor: user._id,
-          classeId,
-          subjectId,
-          sessionDate,
-          startDate,
-          endDate,
-        });
-  
-        if (existingAttendance) {
-          return res.status(400).json({ message: "You have already marked attendance for this session." });
-        }
-  
-        const attendance = new this.attendanceModel({
-          instructor: user._id,
-          classeId,
-          subjectId,
-          sessionDate,
-          startDate,
-          endDate,
-          students,
-          scholarityConfigId,
-        });
-  
-        const savedAttendance = await attendance.save();
-        const studentIds = students.map((s: any) => s.student);
-        const studentDetails = await this.userModel.find({ _id: { $in: studentIds } });
-  
-        if (Array.isArray(studentDetails) && studentDetails.length > 0) {
-          await Promise.all(studentDetails.map(async (student) => {
-            const token = student.fcmToken;
-            if (!token) return;
-  
+      });
+
+      const savedAttendance = await attendance.save();
+      const studentIds = students.map((s: any) => s.student);
+      const studentDetails = await this.userModel.find({ _id: { $in: studentIds } });
+
+      if (Array.isArray(studentDetails) && studentDetails.length > 0) {
+        studentDetails.forEach(async (student) => {
+          const token = student.fcmToken;
+          
+          if (token) {
+            const message = {
+              text: `Attendance for ${subjectId} class on ${sessionDate} has been recorded.`,
+              description: `Dear ${student.firstName}, your attendance has been marked as ${student.presence}.`,
+              roomId: sessionId,
+            };
+
             try {
               const newNotif = new NotificationModel({
                 userId: student._id,
                 fromUser: user._id,
                 title: `Attendance for ${subjectId}`,
-                body: `Attendance for ${subjectId} class on ${sessionDate} has been recorded.`,
+                body: message.text,
                 screen: savedAttendance._id,
                 image: user.imageUrl,
                 type: 'Lesson',
               });
               await newNotif.save();
+              
               await sendNotif(
                 `${user.firstName} ${user.lastName}`,
-                `Attendance for ${subjectId} class on ${sessionDate} has been recorded.`,
+                message.text,
                 process.env.STUDIFFY_CHANNEL_ID!,
                 token,
                 user.imageUrl,
@@ -117,259 +222,300 @@ export class AttendanceService<T extends string = string> {
             } catch (err) {
               console.log("Error saving notification:", err);
             }
-          }));
-        }
-  
-        const config = await this.scholarityConfigModel.findById(scholarityConfigId);
-        if (!config) {
-          return res.status(404).json({ message: "Scholarity configuration not found" });
-        }
-        config.attendances.push(savedAttendance._id);
-        await config.save();
-  
-        const instructorAttendance = await AttendanceInstructor.findById(attendanceId);
-        if (!instructorAttendance) {
-          return res.status(404).json({ message: "AttendanceInstructor record not found" });
-        }
-  
-        const existingStatus = instructorAttendance.status.find(
-          (status: any) => status.exactTime === sessionDate
-        );
-  
-        if (!existingStatus || !existingStatus.presence) {
-          if (!existingStatus) {
-            instructorAttendance.status.push({
-              presence: "Present",
-              exactTime: sessionDate,
-              validate: "",
-            });
           } else {
-            existingStatus.presence = "Present";
+            console.log(`No FCM token found for student with ID: ${student._id}`);
           }
-          await instructorAttendance.save();
+        });
+      } else {
+        console.log("No students found to send notifications to.");
+      }
+
+      const config = await this.scholarityConfigModel.findById(scholarityConfigId);
+      if (!config) {
+        return res.status(404).json({ message: "Scholarity configuration not found" });
+      }
+      
+      if (!Array.isArray(config.attendances)) {
+        config.attendances = [];
+      }
+      config.attendances.push(savedAttendance._id);
+      await config.save();
+
+      // Update the AttendanceInstructor's status
+      const instructorAttendance = await AttendanceInstructor.findById(attendanceId);
+      if (!instructorAttendance) {
+        return res.status(404).json({ message: "AttendanceInstructor record not found" });
+      }
+
+      // Add a new status entry
+      const existingStatus = instructorAttendance.status.find(
+        (status: any) => status.exactTime === sessionDate
+      );
+
+      if (!existingStatus || !existingStatus.presence) {
+        if (!existingStatus) {
+          instructorAttendance.status.push({
+            presence: "Present",
+            exactTime: sessionDate,
+            validate: "", // Default value
+          });
+        } else {
+          existingStatus.presence = "Present";
         }
+
+        await instructorAttendance.save();
+      }
+
+      return res.status(200).json({
+        message: "Attendance recorded successfully",
+        savedAttendance,
+        instructorAttendance,
+      });
+    } catch (error: any) {
+      console.error("Error creating attendance:", error);
+      return res.status(500).json({
+        message: "Internal Server Error",
+        error: error.message,
+      });
+    }
+  }
+  public async getAttendance(req: Request, res: Response): Promise<Response> {
+    const { attendanceId } = req.params;
+    try {
+      const attendance = await this.attendanceModel.findById(attendanceId)
+        .populate("instructor")
+        .populate("classeId")
+        .populate({
+          path: "subjectId",
+          populate: { path: "subject" },
+        })
+        .populate("students.student");
+
+      if (!attendance) {
+        return res.status(404).json({ message: "Attendance not found" });
+      }
+      return res.status(200).json(attendance);
+    } catch (error: any) {
+      return res.status(500).json({
+        message: "Internal Server Error",
+        error: error.message,
+      });
+    }
+  }
+  public async getAllAttendances(req: Request, res: Response): Promise<Response> {
+    const { scholarityConfigId } = req.params;
+    try {
+      const attendances = await this.attendanceModel.find({ scholarityConfigId })
+        .populate("instructor")
+        .populate("classeId")
+        .populate({
+          path: "subjectId",
+          populate: { path: "subject" },
+        })
+        .populate("students.student");
+
+      return res.status(200).json(attendances);
+    } catch (error: any) {
+      return res.status(500).json({
+        message: "Internal Server Error",
+        error: error.message,
+      });
+    }
+  }
   
-        return res.status(200).json({
-          message: "Attendance recorded successfully",
-          savedAttendance,
-          instructorAttendance,
-        });
-      } catch (error: any) {
-        console.error("Error creating attendance:", error);
-        return res.status(500).json({
-          message: "Internal Server Error",
-          error: error.message,
-        });
-      }
+  public async getAllAttendancesPagination(req: PaginationAndUserRequest, res: Response): Promise<Response> {
+    const { scholarityConfigId } = req.params;
+    const { page = 1, limit = 10 } = req.pagination || {};
+
+    try {
+      const attendances = await this.attendanceModel.find({ scholarityConfigId })
+        .populate("instructor")
+        .populate("classeId")
+        .populate({
+          path: "subjectId",
+          populate: { path: "subject" },
+        })
+        .populate("students.student")
+        .skip((page - 1) * limit)
+        .limit(limit);
+
+      const totalAttendances = await this.attendanceModel.countDocuments({
+        scholarityConfigId,
+      });
+
+      return res.status(200).json({
+        data: attendances,
+        totalPages: Math.ceil(totalAttendances / limit),
+        currentPage: page,
+      });
+    } catch (error: any) {
+      return res.status(500).json({
+        message: "Internal Server Error",
+        error: error.message,
+      });
     }
-    public async getAttendance(req: Request, res: Response): Promise<Response> {
-        const { attendanceId } = req.params;
-        try {
-          const attendance = await this.attendanceModel.findById(attendanceId)
-            .populate("instructor")
-            .populate("classeId")
-            .populate({
-              path: "subjectId",
-              populate: { path: "subject" },
-            })
-            .populate("students.student");
-    
-          if (!attendance) {
-            return res.status(404).json({ message: "Attendance record not found" });
-          }
-          return res.status(200).json(attendance);
-        } catch (error: any) {
-          return res.status(500).json({
-            message: "Internal Server Error",
-            error: error.message,
-          });
-        }
+  }
+  
+  public async updateAttendance(req: Request, res: Response): Promise<Response> {
+    const { attendanceId } = req.params;
+    const { classeId, subjectId, sessionDate, startDate, endDate, students } = req.body;
+
+    try {
+      const attendance = await this.attendanceModel.findById(attendanceId);
+      if (!attendance) {
+        return res.status(404).json({ message: "Attendance not found" });
       }
-      public async getAllAttendances(req: Request, res: Response): Promise<Response> {
-        const { scholarityConfigId } = req.params;
-        try {
-          const attendances = await this.attendanceModel.find({ scholarityConfigId })
-            .populate("instructor")
-            .populate("classeId")
-            .populate({
-              path: "subjectId",
-              populate: { path: "subject" },
-            })
-            .populate("students.student");
-    
-          return res.status(200).json(attendances);
-        } catch (error: any) {
-          return res.status(500).json({
-            message: "Internal Server Error",
-            error: error.message,
-          });
-        }
+
+      const updateData: Partial<AttendanceDocument> = {};
+      if (classeId) updateData.classeId = classeId;
+      if (subjectId) updateData.subjectId = subjectId;
+      if (sessionDate) updateData.sessionDate = sessionDate;
+      if (startDate) updateData.startDate = startDate;
+      if (endDate) updateData.endDate = endDate;
+      if (students) updateData.students = students;
+
+      const updatedAttendance = await this.attendanceModel.findByIdAndUpdate(
+        attendanceId,
+        updateData,
+        { new: true }
+      );
+
+      return res.status(200).json({ 
+        message: "Attendance updated", 
+        updatedAttendance 
+      });
+    } catch (error: any) {
+      return res.status(500).json({
+        message: "Internal Server Error",
+        error: error.message,
+      });
+    }
+  }
+
+  public async deleteAttendance(req: Request, res: Response): Promise<Response> {
+    const { attendanceId } = req.params;
+    try {
+      const attendance = await this.attendanceModel.findById(attendanceId);
+      if (!attendance) {
+        return res.status(404).json({ message: "Attendance not found" });
       }
-      public async getAllAttendancesPagination(req: PaginationAndUserRequest, res: Response): Promise<Response> {
-        const { scholarityConfigId } = req.params;
-        const { page = 1, limit = 10 } = req.pagination || {};
-    
-        try {
-          const attendances = await this.attendanceModel.find({ scholarityConfigId })
-            .populate("instructor")
-            .populate("classeId")
-            .populate({
-              path: "subjectId",
-              populate: { path: "subject" },
-            })
-            .populate("students.student")
-            .skip((page - 1) * limit)
-            .limit(limit);
-    
-          const totalAttendances = await this.attendanceModel.countDocuments({
-            scholarityConfigId,
-          });
-    
-          return res.status(200).json({
-            data: attendances,
-            totalPages: Math.ceil(totalAttendances / limit),
-            currentPage: page,
-          });
-        } catch (error: any) {
-          return res.status(500).json({
-            message: "Internal Server Error",
-            error: error.message,
-          });
-        }
-      }
-      public async updateAttendance(req: Request, res: Response): Promise<Response> {
-        const { attendanceId } = req.params;
-        const { classeId, subjectId, sessionDate, startDate, endDate, students } = req.body;
-    
-        try {
-          const attendance = await this.attendanceModel.findById(attendanceId);
-          if (!attendance) {
-            return res.status(404).json({ message: "Attendance record not found" });
-          }
-    
-          attendance.classeId = classeId || attendance.classeId;
-          attendance.subjectId = subjectId || attendance.subjectId;
-          attendance.sessionDate = sessionDate || attendance.sessionDate;
-          attendance.startDate = startDate || attendance.startDate;
-          attendance.endDate = endDate || attendance.endDate;
-          attendance.students = students || attendance.students;
-    
-          const updatedAttendance = await attendance.save();
-          return res.status(200).json({ 
-            message: "Attendance updated successfully", 
-            updatedAttendance 
-          });
-        } catch (error: any) {
-          return res.status(500).json({
-            message: "Internal Server Error",
-            error: error.message,
-          });
-        }
-      }
-      public async deleteAttendance(req: Request, res: Response): Promise<Response> {
-        const { attendanceId } = req.params;
-        try {
-          const attendance = await this.attendanceModel.findById(attendanceId);
-          if (!attendance) {
-            return res.status(404).json({ message: "Attendance record not found" });
-          }
-    
-          await attendance.deleteOne();
-    
-          const config = await this.scholarityConfigModel.findById(
-            attendance.scholarityConfigId
+
+      const scholarityConfigId = attendance.scholarityConfigId;
+      await attendance.deleteOne();
+
+      if (scholarityConfigId) {
+        const config = await this.scholarityConfigModel.findById(scholarityConfigId);
+        if (config && Array.isArray(config.attendances)) {
+          config.attendances = config.attendances.filter(
+            (id: Types.ObjectId) => !id.equals(attendance._id)
           );
-          if (config) {
-            config.attendances.pull(attendance._id);
-            await config.save();
-          }
-    
-          return res.status(200).json({ 
-            message: "Attendance record deleted successfully" 
-          });
-        } catch (error: any) {
-          return res.status(500).json({
-            message: "Internal Server Error",
-            error: error.message,
-          });
+          await config.save();
         }
       }
-      public async getStudentsByAttendance(req: Request, res: Response): Promise<Response> {
-        const { attendanceId } = req.params;
-        try {
-          const attendance = await this.attendanceModel.findById(attendanceId)
-            .populate("students.student");
-    
-          if (!attendance) {
-            return res.status(404).json({ message: "Attendance record not found" });
-          }
-          return res.status(200).json(attendance.students);
-        } catch (error: any) {
-          return res.status(500).json({
-            message: "Internal server error",
-            error: error.message,
-          });
-        }
-      }
-      public async getAttendanceByClasse(req: Request, res: Response): Promise<Response> {
-        const { classId, scholarityConfigId } = req.params;
-        const userId = req.user?._id;
-    
-        try {
-          const user = await this.userModel.findById(userId);
-          if (!user) {
-            return res.status(404).json({ message: "User not found" });
-          }
-    
-          let attendances;
-          let query: any = { 
-            classeId: classId, 
-            scholarityConfigId 
-          };
-    
-          if (user.role === "instructor") {
-            query.instructor = user._id;
-          } else if (user.role === "student") {
-            query["students.student"] = user._id;
-          } else if (user.role === "responsable") {
-            const responsibleFor = user.responsableFor || [];
-            query["students.student"] = { $in: responsibleFor };
-          }
-    
-          attendances = await this.attendanceModel.find(query)
-            .populate("instructor")
-            .populate("classeId")
-            .populate({
-              path: "subjectId",
-              populate: { path: "subject" },
-            })
-            .populate("students.student");
-    
-          if (user.role === "student") {
-            attendances = attendances.map((attendance) => ({
-              ...attendance.toObject(),
-              students: attendance.students.filter((s: any) => 
-                s.student._id.equals(user._id)
-              )
-            }));
-          } else if (user.role === "responsable") {
-            const responsibleFor = user.responsableFor || [];
-            attendances = attendances
-              .map((attendance) => ({
-                ...attendance.toObject(),
-                students: attendance.students.filter((s: any) =>
-                  responsibleFor.includes(s.student._id.toString())
-                )
-              }))
-              .filter((attendance) => attendance.students.length > 0);
-          }
-    
-          return res.status(200).json(attendances);
-        } catch (error: any) {
-          return res.status(500).json({
-            message: "Internal Server Error",
-            error: error.message,
-          });
-        }
-      }
+
+      return res.status(200).json({ 
+        message: "Attendance deleted" 
+      });
+    } catch (error: any) {
+      return res.status(500).json({
+        message: "Internal Server Error",
+        error: error.message,
+      });
     }
+  }
+  public async getStudentsByAttendance(req: Request, res: Response): Promise<Response> {
+    const { attendanceId } = req.params;
+    try {
+      const attendance = await this.attendanceModel.findById(attendanceId)
+        .populate("students.student");
+
+      if (!attendance) {
+        return res.status(404).json({ message: "Attendance record not found" });
+      }
+      
+      const students = attendance.get('students');
+      return res.status(200).json(students);
+    } catch (error: any) {
+      return res.status(500).json({
+        message: "Internal server error",
+        error: error.message,
+      });
+    }
+  }
+  
+  public async getAttendanceByClasse(req: Request, res: Response): Promise<Response> {
+    const { classId, scholarityConfigId } = req.params;
+    
+    if (!req.user || !req.user._id) {
+      return res.status(401).json({ message: "User not authenticated" });
+    }
+    
+    const userId = req.user._id instanceof Types.ObjectId 
+      ? req.user._id 
+      : new Types.ObjectId(String(req.user._id));
+
+    try {
+      const user = await this.userModel.findById(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      let query: any = { 
+        classeId: classId, 
+        scholarityConfigId 
+      };
+
+      if (user.role === "instructor") {
+        query.instructor = userId;
+      } else if (user.role === "student") {
+        query["students.student"] = userId;
+      } else if (user.role === "responsable") {
+        const responsibleFor = user.responsableFor || [];
+        query["students.student"] = { $in: responsibleFor };
+      }
+
+      const attendances = await this.attendanceModel.find(query)
+        .populate("instructor")
+        .populate("classeId")
+        .populate({
+          path: "subjectId",
+          populate: { path: "subject" },
+        })
+        .populate("students.student");
+
+      let results: any[] = [];
+      
+      if (user.role === "student") {
+        results = attendances.map((attendance) => {
+          const doc = attendance.toObject();
+          doc.students = doc.students.filter((s: any) => 
+            s.student._id.toString() === userId.toString()
+          );
+          return doc;
+        });
+      } else if (user.role === "responsable") {
+        const responsibleFor = user.responsableFor || [];
+        const responsibleIds = responsibleFor.map((id: any) => 
+          typeof id === 'string' ? id : id.toString()
+        );
+        
+        results = attendances.map((attendance) => {
+          const doc = attendance.toObject();
+          doc.students = doc.students.filter((s: any) =>
+            responsibleIds.includes(s.student._id.toString())
+          );
+          return doc;
+        }).filter((doc) => doc.students.length > 0);
+      } else {
+        results = attendances.map(a => a.toObject());
+      }
+
+      return res.status(200).json(results);
+    } catch (error: any) {
+      return res.status(500).json({
+        message: "Internal Server Error",
+        error: error.message,
+      });
+    }
+  }
+}

@@ -52,6 +52,7 @@ declare module 'square/global/models/User' {
         imageUrl?: string;
         fcmToken?: string;
         responsableFor?: Types.ObjectId[];
+        presence?: "present" | "absent";
     }
     const UserSchema: Schema<IUser>;
     const UserModel: Model<IUser> = mongoose.model('User', UserSchema);

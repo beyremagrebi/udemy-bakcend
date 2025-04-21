@@ -20,7 +20,8 @@ import { getSubjectTypeModel, SubjectTypeDocument } from "../../square/models/su
 declare global {
   namespace Express {
     interface Request {
-      user?: { _id: string; role: string };
+      //user?: { _id: string; role: string };
+        user?: UserDocument; 
     }
   }
 }
