@@ -1,3 +1,4 @@
+const { getAllAttendancebyBlocCollege, updateAttendanceCollege, updateAttendanceSpecificStatusCollege } = require("typescript-logics/college/controllers/timetable/session.controller.js");
 const { play, pause, stop, updatePointageValidation,
   getAllPointages,
   getPointagesByUserId,
@@ -16,5 +17,11 @@ rm.get("/get-pointages-by-user-id_College/:userId", getPointagesByUserId);
 rm.get("/get-last-pointage-by-user-id_College", getLastPointagesByUserId);
 
 rm.put("/update-pointage-validation_College/:id", updatePointageValidation);
+// rm.put('/attendance/:attendanceId',updateAttendance);
+rm.get('/getAllAttendance/:blocId',getAllAttendancebyBlocCollege)
+// rm.put('/updateAttendanceSpecificStatus/:attendanceId/:statusId',updateAttendanceSpecificStatus)
+// rm.get('/attendance-ByClasseId/:classeId',getAttendanceByClasseId)
+rm.put('/attendance/:attendanceId',updateAttendanceCollege);
+rm.put('/updateAttendanceSpecificStatus/:attendanceId/:statusId',updateAttendanceSpecificStatusCollege)
 
 module.exports = rm

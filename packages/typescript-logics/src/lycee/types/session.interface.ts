@@ -1,6 +1,8 @@
 // session.ts
 import { Document, Types } from "mongoose";
-import { IClasse } from "./timetable.interface";
+import { IClasse, User } from "./timetable.interface";
+import { ISubjectType } from "./subjectType.interface";
+import { SubjectLycee } from "square/Lycee/models/PlanDetude/Subject";
 
 export enum DayEnum {
   MONDAY = "Lundi",
@@ -21,9 +23,9 @@ export interface ISessionLycee extends Document {
   week?: "A" | "B" | null;
   color?: "success" | "info" | "warning" | "danger";
   timetable: Types.ObjectId;
-  subject: Types.ObjectId;
-  subjectType: Types.ObjectId;
-  instructor: Types.ObjectId;
+  subject: SubjectLycee;
+  subjectType: ISubjectType;
+  instructor: User;
   room: Types.ObjectId;
   mainPlaning: Types.ObjectId;
   class: IClasse;

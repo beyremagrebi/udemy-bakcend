@@ -2,8 +2,9 @@ import { Request, Response } from 'express';
 import { SalleLycee, ITimetableLycee } from '../../types/timetable.interface';
 import {IMainPlanningLycee } from '../../types/mainplanning.interface';
 import { SessionModelLycee } from '../../models/session.model';
-import { TimetableConfigGlolbal } from '../../../types/timetableConfig';
+import { TimeSlot, TimetableConfigGlolbal } from '../../../types/timetableConfig';
 import { ISessionLycee } from '../../types/session.interface';
+import { AttendanceInstructorLycee } from '../../models/attendanceInstructor.model';
 
 
 interface WorkingDay {
@@ -119,24 +120,19 @@ export function parseTime(timeStr: string): number {
   return hours * 60 + minutes;
 }
 
-// ✅ Fixed: Get available rooms from timetables
 export async function getAvailableRooms(timetableList: ITimetableLycee[]): Promise<SalleLycee[]> {
   const salleList: SalleLycee[] = [];
   
   for (const timetableOne of timetableList) {
   
-    // Loop through all the teachings in the class
     for (const teaching of timetableOne.class.teachings) {
   
-      // Ensure we have a valid subjectType._id
       if (teaching.subjectType && teaching.subjectType._id) {
         
         const subjectType = teaching.subjectType
         
         
-        // If subjectType is found and it has a 'salles' property, add them to salleList
         if (subjectType && subjectType.salles) {
-          // Assuming subjectType.salles is an array of ObjectId or SalleLycee objects
           salleList.push(...subjectType.salles);
         } 
       } 
@@ -147,9 +143,7 @@ export async function getAvailableRooms(timetableList: ITimetableLycee[]): Promi
   return salleList;
 }
 
-// ✅ Fixed: Async declaration and proper typing
 export async function processGeneratedSessions(sessions: ISessionLycee[], savedMainPlanning: IMainPlanningLycee) {
-  console.log("sessions",sessions)
   const sessionList = await SessionModelLycee.insertMany(
     sessions.map((session) => ({
       ...session,
@@ -160,17 +154,16 @@ export async function processGeneratedSessions(sessions: ISessionLycee[], savedM
   for (const session of sessionList) {
     const sessionFind = await SessionModelLycee.findById(session._id).populate('room');
 
-    // Optional attendance logic
-    // if (sessionFind && sessionFind.room) {
-    //   const attendance = new AttendanceInstructor({
-    //     session: sessionFind._id,
-    //     bloc: sessionFind.room.bloc,
-    //     salle: sessionFind.room._id,
-    //     status: [],
-    //     mainPlaning: savedMainPlanning._id,
-    //   });
-    //   await attendance.save();
-    // }
-  }
 
+    if (sessionFind && sessionFind.room) {
+      const attendance = new AttendanceInstructorLycee({
+        session: sessionFind._id,
+        bloc: sessionFind.room.bloc,
+        salle: sessionFind.room._id,
+        status: [],
+        mainPlaning: savedMainPlanning._id,
+      });
+      await attendance.save();
+    }
+  }
 }

@@ -1,8 +1,9 @@
 import mongoose, { Model, Types } from 'mongoose';
 import { Request, Response } from 'express';
-import { IMainPlanningModelType, IreviouModelType, ISessionModelType, TimetableModelType } from '../types/session.service.types';
+import { IAttendanceModelType, IMainPlanningModelType, IreviouModelType, ISessionModelType, TimetableModelType } from '../types/session.service.types';
 import { ClasseModelType } from '../types/classe.service.types';
-
+import { AttendanceInstructorLycee } from '../../lycee/models/attendanceInstructor.model';
+import moment from 'moment';
 export class SessionService<T extends string> {
  
   private readonly sessionModel: Model<ISessionModelType<T>>;
@@ -10,6 +11,8 @@ export class SessionService<T extends string> {
   private readonly timetableModel: Model<TimetableModelType<T>>;
   private readonly mainPlanningModel: Model<IMainPlanningModelType<T>>;
   private readonly reviouModel: Model<IreviouModelType<T>>;
+  private readonly attendanceModel: Model<IAttendanceModelType<T>>;
+  
 
   private readonly scholarityConfigType: T;
 
@@ -19,13 +22,17 @@ export class SessionService<T extends string> {
     ClasseModel,
     TimetableModel,
     MainPlanningModel,
-    ReviouModel
+    ReviouModel,
+    AttendanceModel
   }: {
     SessionModel: Model<ISessionModelType<T>>;
     ClasseModel: Model<ClasseModelType<T>>;
     TimetableModel: Model<TimetableModelType<T>>;
     MainPlanningModel: Model<IMainPlanningModelType<T>>;
     ReviouModel : Model<IreviouModelType<T>> ;
+    AttendanceModel : Model<IAttendanceModelType<T>> ;
+
+    
 
     scholarityConfigType: T;
   }) {
@@ -35,6 +42,7 @@ export class SessionService<T extends string> {
     this.timetableModel=TimetableModel;
     this.mainPlanningModel= MainPlanningModel;
     this.reviouModel = ReviouModel ;
+    this.attendanceModel = AttendanceModel ;
     }
 
 
@@ -448,11 +456,167 @@ export class SessionService<T extends string> {
               error: error instanceof Error ? error.message : "Unknown error",
           });
       }
+  };
+  async getAllAttendancebyBloc(req: Request, res: Response): Promise<Response> {    
+    try {
+        const { date, startTimeRange, endTimeRange, mainPlaning } = req.query;
+        const { blocId } = req.params;
+
+    
+
+        const inputDate = moment(date as string, 'DD/MM/YYYY').startOf('day');
+        const startTimeFilter = moment(startTimeRange as string, 'HH:mm');
+        const endTimeFilter = moment(endTimeRange as string, 'HH:mm');
+
+        const attendances = await this.attendanceModel.find({ 
+            mainPlaning: mainPlaning, 
+            bloc: blocId 
+        })
+        .populate({
+            path: 'session',
+            populate: [
+                { path: 'subject' },
+                { path: 'instructor' },
+                { path: 'class' }
+            ]
+        })
+        .populate('bloc')
+        .populate('salle');
+
+        const inputDayOfWeek = inputDate.format('dddd').toLowerCase(); 
+
+        const filteredAttendances = attendances.filter(attendance => {
+            if (!attendance.session) return false;
+
+            const sessionStartTime = moment(attendance.session.startTime , 'HH:mm');
+            const sessionEndTime = moment(attendance.session.endTime, 'HH:mm');
+            const sessionDay = attendance.session.day?.toLowerCase();
+
+            return (
+                sessionDay === inputDayOfWeek &&
+                (
+                    (sessionStartTime.isSameOrAfter(startTimeFilter) && sessionStartTime.isBefore(endTimeFilter)) ||
+                    (sessionEndTime.isAfter(startTimeFilter) && sessionEndTime.isSameOrBefore(endTimeFilter)) ||
+                    (sessionStartTime.isBefore(startTimeFilter) && sessionEndTime.isAfter(endTimeFilter))
+                )
+            );
+        });
+
+        const finalAttendance = filteredAttendances.map(attendance => {
+            const statusForDate = attendance.status.filter(statu => {
+                const statuDate = moment(statu.exactTime, 'DD/MM/YYYY');
+                return statuDate.isValid() && statuDate.isSame(inputDate, 'day');
+            });
+
+            return {
+                attendanceId: attendance._id,
+                sessionId: attendance.session?._id || null,
+                blocName: attendance.bloc?.name || 'Unknown Bloc',
+                salleName: attendance.salle?.name || 'Unknown Salle',
+                status: statusForDate.length > 0 ? statusForDate : undefined,
+                sessionDetails: attendance.session ? {
+                    startTime: attendance.session.startTime,
+                    endTime: attendance.session.endTime,
+                    day: attendance.session.day,
+                    subjectName: attendance.session.subject?.name || 'Unknown Subject',
+                    instructorName: attendance.session.instructor
+                        ? `${attendance.session.instructor.firstName} ${attendance.session.instructor.lastName}`
+                        : 'Unknown Instructor',
+                    className: attendance.session.class?.name || 'Unknown Class'
+                } : null
+            };
+        });
+
+        return res.status(200).json(finalAttendance);
+    } catch (error) {
+      console.error("Error in createOrUpdate:", error);
+      return res.status(500).json({ message: "Error processing session.", error });
+    }
   }
+
+  async updateAttendanceSpecificStatus(req: Request, res: Response): Promise<Response> {    
+    try {
+      const { attendanceId, statusId } = req.params; 
+      const { presence, validate, exactTime } = req.body; 
+  
+      // Find the attendance record by its ID
+      const attendance = await this.attendanceModel.findById(attendanceId);
+  
+      if (!attendance) {
+        return res.status(404).json({
+          message: 'Attendance record not found'
+        });
+      }
+  
+      // const status = attendance.status.id(statusId);
+      const status = attendance.status.find(s => s._id.equals(statusId));
+
+      
+      if (!status) {
+        return res.status(404).json({
+          message: 'Status not found'
+        });
+      }
+  
+      if (presence) status.presence = presence;
+      if (validate) status.validate = validate;
+  
+      status.exactTime = exactTime; 
+  
+    
+      await attendance.save();
+  
+      return res.status(200).json({
+        message: 'Attendance status updated successfully',
+        attendance
+      });
+    } catch (error) {
+      console.error("Error in createOrUpdate:", error);
+      return res.status(500).json({ message: "Error processing session.", error });
+    }
+  };
+  async updateAttendance(req: Request, res: Response): Promise<Response> {    
+
+    try {
+      const { attendanceId } = req.params;
+      const { status } = req.body; 
+  
+      const attendance = await this.attendanceModel.findById(attendanceId);
+  
+      if (!attendance) {
+        return res.status(404).json({
+          message: 'Attendance record not found'
+        });
+      }
+  
+  
+      const newStatus:any  = {
+        presence: status.presence, 
+        exactTime: status.exactTime
+      };
+  
+      attendance.status.push(newStatus);
+  
+      await attendance.save();
+  
+      return res.status(200).json({
+        message: 'Attendance updated successfully',
+        attendance
+      });
+    }  catch (error) {
+      console.error("Error in createOrUpdate:", error);
+      return res.status(500).json({ message: "Error processing session.", error });
+    }
+  };
+  
+  
+}
+
+  
     
     
   
-}
+
 
 
 export default SessionService;

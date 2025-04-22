@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const sharedSubjectSchema = new mongoose.Schema({
-  originalSubject: { type: mongoose.Types.ObjectId, ref: "SubjectFaculty" },
+  originalSubject: { type: mongoose.Types.ObjectId, ref: "SubjectFacul0y" },
   name: { type: String, required: true },
   instructor: { type: mongoose.Types.ObjectId, ref: "User" }, // Single reference to instructor
   scholarityConfigId: { type: mongoose.Types.ObjectId, ref: "ScholarityConfig" },

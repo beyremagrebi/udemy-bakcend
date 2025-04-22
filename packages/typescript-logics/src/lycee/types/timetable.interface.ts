@@ -69,6 +69,8 @@ export interface teaching extends Document {
 }
  
 export interface  User extends Document {
+          lastName: any;
+          firstName(firstName: any): unknown;
 
           _id: Types.ObjectId;
           classes: Types.ObjectId[];
