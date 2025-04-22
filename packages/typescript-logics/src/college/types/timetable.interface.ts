@@ -85,11 +85,12 @@ export interface  User extends Document {
 
 
 export interface MinimalSession {
+  originalTeachingId: any;
   day: DayEnum;
   class: IClasse;
   room: ISalleCollege;
-  subject: any;
-  subjectType: any;
+  subject: SubjectCollege;
+  subjectType: SubjectTypeCollege;
   instructor: any;
   startTime: any;
   endTime: any;
@@ -111,3 +112,20 @@ export interface MinimalSession {
       scholarityConfigId?: Types.ObjectId;
     }
 
+
+    export interface SubjectCollege extends Document {
+        name: string;
+        code: string;
+        coefficient: number;
+        categorie: "Matiere" | "Optional";
+        icon?: number; // Material icon / Example: 0xe55a
+        color?: string; // HTML Color code / Example: AABBCC
+        scholarityConfigId?: Types.ObjectId;
+        types: SubjectTypeCollege[];
+        formule?: Types.ObjectId;
+        instructor?: Types.ObjectId;
+        level?: Types.ObjectId;
+        parcour?: Types.ObjectId;
+        sections: Types.ObjectId | Types.ObjectId[];
+      }
+    

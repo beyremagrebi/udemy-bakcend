@@ -1,8 +1,6 @@
-import mongoose, { Model } from 'mongoose';
+import mongoose, { Model, Types } from 'mongoose';
 import { Request, Response } from 'express';
-import { checkSessionAvailability } from '../../lycee/controllers/Helper/timetableHelper';
-import { getSalleModel } from '../../square/models/salle.model';
-import { IMainPlanningModelType, ISessionModelType, TimetableModelType } from '../types/session.service.types';
+import { IMainPlanningModelType, IreviouModelType, ISessionModelType, TimetableModelType } from '../types/session.service.types';
 import { ClasseModelType } from '../types/classe.service.types';
 
 export class SessionService<T extends string> {
@@ -11,6 +9,7 @@ export class SessionService<T extends string> {
   private readonly classeModel: Model<ClasseModelType<T>>;
   private readonly timetableModel: Model<TimetableModelType<T>>;
   private readonly mainPlanningModel: Model<IMainPlanningModelType<T>>;
+  private readonly reviouModel: Model<IreviouModelType<T>>;
 
   private readonly scholarityConfigType: T;
 
@@ -20,11 +19,13 @@ export class SessionService<T extends string> {
     ClasseModel,
     TimetableModel,
     MainPlanningModel,
+    ReviouModel
   }: {
     SessionModel: Model<ISessionModelType<T>>;
     ClasseModel: Model<ClasseModelType<T>>;
     TimetableModel: Model<TimetableModelType<T>>;
     MainPlanningModel: Model<IMainPlanningModelType<T>>;
+    ReviouModel : Model<IreviouModelType<T>> ;
 
     scholarityConfigType: T;
   }) {
@@ -33,6 +34,7 @@ export class SessionService<T extends string> {
     this.classeModel = ClasseModel ;
     this.timetableModel=TimetableModel;
     this.mainPlanningModel= MainPlanningModel;
+    this.reviouModel = ReviouModel ;
     }
 
 
@@ -219,62 +221,7 @@ export class SessionService<T extends string> {
       res.status(500).json({ message: 'Error updating validate field.', error });
     }
   };
-  async createOrUpdate(req: Request, res: Response): Promise<any> {
-    const { timetable } = req.body;
-    try {
-      let session;
-      let savedSession;
   
-      console.log(req.body);
-  
-      const planing = await this.timetableModel.findById(timetable);
-      if (!planing) return res.status(404).json({ message: "Planing not found" });
-  
-      if (req.query.id) {
-        session = await this.sessionModel.findById(req.query.id);
-        if (!session) return res.status(404).json({ message: "Session not found" });
-  
-        session.set(req.body);
-        await session.save();
-  
-        if (!(await checkSessionAvailability(res, session))) {
-          return;
-        }
-      } else {
-        const newSession = new this.sessionModel(req.body);
-        savedSession = await newSession.save();
-  
-        // Push session ID to the timetable
-        (planing.sessions as any ).push(savedSession._id);
-        await planing.save();
-  
-        if (!(await checkSessionAvailability(res, savedSession))) {
-          await savedSession.deleteOne(); // Rollback
-          return;
-        }
-  
-        const ROOOM = await getSalleModel("lycee").findById(req.body.room);
-        console.log("Room info:", ROOOM);
-      }
-  
-      const populatedSession = await this.sessionModel.populate(
-        session ?? savedSession,
-        [
-          { path: "subject" },
-          { path: "subjectType" },
-          { path: "instructor" },
-          { path: "class" },
-          { path: "room" },
-        ]
-      );
-  
-      return res.json({ data: populatedSession });
-  
-    } catch (error) {
-      console.error("Error in createOrUpdate:", error);
-      return res.status(500).json({ message: "Error processing session.", error });
-    }
-  }
 
   async deleteSession(req: Request, res: Response): Promise<any> {
     try {
@@ -394,7 +341,8 @@ export class SessionService<T extends string> {
           error,
         });
       }
-    };async getByInstructor(req: Request, res: Response): Promise<any> {
+    };
+    async getByInstructor(req: Request, res: Response): Promise<any> {
       try {
         const { instructor, mainPlaning } = req.query;
     
@@ -437,7 +385,70 @@ export class SessionService<T extends string> {
         return res.status(500).json({ message: "Server error", error });
       }
     }
-    
+
+
+    async voteMainPlaning(req: Request, res: Response): Promise<Response> {
+      const user = req.user; // Assuming user has _id
+      const { vote, mainPlaningId } = req.body as { 
+          vote: number; 
+          mainPlaningId: string 
+      };
+  
+      if (!user?._id) {
+          return res.status(401).json({ message: "Unauthorized" });
+      }
+  
+      if (typeof vote !== 'number' || vote < 1 || vote > 5) {
+          return res.status(400).json({ message: "Invalid vote value" });
+      }
+  
+      try {
+          const mainPlaning = await this.mainPlanningModel.findById(mainPlaningId);
+          if (!mainPlaning) {
+              return res.status(404).json({ message: "Main Planning not found" });
+          }
+  
+          // Check if the user has already voted
+          let userVote = await this.reviouModel.findOne({
+              mainPlaning: mainPlaning._id,
+              userId: user._id,
+          });
+  
+          if (userVote) {
+              // Update the existing vote
+              userVote.rate = vote;
+              await userVote.save();
+          } else {
+              // Create a new vote
+              userVote = new this.reviouModel({
+                  mainPlaning: mainPlaning._id,
+                  rate: vote,
+                  userId: user._id,
+              });
+              const savedReviouw = await userVote.save();
+  
+              // Add the new vote reference to the mainPlaning
+              if (!mainPlaning.revious) {
+                  mainPlaning.revious = [];
+              }
+              mainPlaning.revious.push(savedReviouw._id);
+          }
+  
+          // Recalculate the average vote
+          const revious = await this.reviouModel.find({ mainPlaning: mainPlaning._id });
+          const avgVote =revious.reduce((sum, rev) => sum + rev.rate!, 0) / revious.length 
+        mainPlaning.vote = avgVote;
+          await mainPlaning.save();
+  
+          return res.status(200).json(mainPlaning);
+      } catch (error) {
+          console.error("Error in voteMainPlaning:", error);
+          return res.status(500).json({
+              message: "An error occurred while processing your vote.",
+              error: error instanceof Error ? error.message : "Unknown error",
+          });
+      }
+  }
     
     
   

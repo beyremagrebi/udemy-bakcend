@@ -308,6 +308,7 @@ exports.getEmploiByMainPlannigID = async (req, res) => {
     return res.status(500).json({ message: error.message })
   }
 }
+
 exports.voteMainPlaning = async (req, res) => {
   const user = req.user
   const { vote, mainPlaningId } = req.body
