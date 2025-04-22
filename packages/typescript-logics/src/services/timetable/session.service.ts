@@ -626,7 +626,7 @@ export class SessionService<T extends string> {
         return (
           record.session &&
           record.session.instructor.toString() === instructorId &&
-          record.session.day === dayOfWeek // Ensure the session's day matches
+          record.session.day === dayOfWeek 
         );
       });
   
@@ -662,6 +662,7 @@ export class SessionService<T extends string> {
       return res.status(500).json({ message: "Internal server error", error });
     }
   };
+
   
   
 }
