@@ -208,6 +208,7 @@ app.use("/training-company", routers.trainingCenter.payementSharedSubject)
 app.use("/training-company", routers.trainingCenter.assignment)
 app.use("/training-company", routers.trainingCenter.assignmentResponse)
 app.use("/training-company", routers.trainingCenter.assignmentResult)
+app.use("/training-company", routers.trainingCenter.EmploiCentre)
 
 ///---------------- LYCEE ROUTES ----------------///
 app.use("/lycee", routers.lycee.Pointage);

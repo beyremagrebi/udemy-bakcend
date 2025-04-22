@@ -112,7 +112,8 @@ exports.routers = {
     // resultExams: require('./training-center/routes/exams_result/resultRoutes.js').getRouter(),
     assignment: require('./training-center/routes/assignment/assignmentRoutes.js').getRouter(),
     assignmentResponse: require('./training-center/routes/assignment/assignmentResponseRoutes.js').getRouter(),
-    assignmentResult: require('./training-center/routes/assignment/assignmentResultRoutes.js').getRouter()
+    assignmentResult: require('./training-center/routes/assignment/assignmentResultRoutes.js').getRouter(),
+    EmploiCentre:require("./training-center/routes/EmploiCentreRoutes.js").getRouter(),
 
   },
   ///---------------- Lycee ROUTES ----------------///
