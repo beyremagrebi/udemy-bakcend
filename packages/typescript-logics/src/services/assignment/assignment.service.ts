@@ -13,11 +13,13 @@ import parseDate from "../../helper/handleFormat.helper";
 import { IAssignmentForm } from "../../types/forms/assignments/assignment.interface";
 import { ClasseModelType } from "../../services/types/classe.service.types";
 import { Multer } from "multer"; 
+import { UserDocument } from "../../square/models/user.model";
 
 declare global {
   namespace Express {
     interface Request {
-      user?: { _id: string; role: string };
+      //user?: { _id: string; role: string };
+        user?: UserDocument; 
     }
     export interface Multer {
       File: Express.Multer.File;
@@ -45,6 +47,12 @@ interface IAssignmentBase extends Document {
   updatedAt?: Date;
 }
 
+// Helper interface for file operations
+interface FileOperationUserContext {
+  enterprise?: string;
+  facility?: string;
+}
+
 export class AssignmentService<T extends string = string> {
   private readonly classeModel: Model<ClasseModelType<T>>;
   private readonly assignmentModel: Model<IAssignmentBase>;
@@ -66,7 +74,7 @@ export class AssignmentService<T extends string = string> {
 
   public async getAllAssignmentByClass(req: Request, res: Response): Promise<Response> {
     try {
-      console.log('Received request for:', req.originalUrl); // Add this
+      console.log('Received request for:', req.originalUrl);
       const { classId } = req.params;
       console.log('Fetching assignments for class:', classId); 
       if (!mongoose.Types.ObjectId.isValid(classId)) {
@@ -147,30 +155,40 @@ export class AssignmentService<T extends string = string> {
         return res.status(400).json({ error: "The date must be in the future." });
       }
 
+      // Convert req.user._id to string before creating an ObjectId
+      const userId = req.user._id instanceof mongoose.Types.ObjectId
+        ? req.user._id
+        : new mongoose.Types.ObjectId(String(req.user._id));
+
       const newAssignmentData = {
         classe: new mongoose.Types.ObjectId(classId),
         title: data.title,
         description: data.description,
-        subject: new mongoose.Types.ObjectId(data.subjectId),
-        creator: new mongoose.Types.ObjectId(req.user._id),
+        subject: new mongoose.Types.ObjectId(data.subjectId.toString()),
+        creator: userId,
         assignmentType: data.assignmentType || "file",
         date: assignmentDate,
         assignmentMaterials: [] as IAssignmentMaterial[],
       };
 
-      if (!req.files  || !Array.isArray(req.files)) {
+      if (!req.files || !Array.isArray(req.files)) {
         return res.status(400).json({ error: "No files uploaded" });
       }
 
       const assignmentFolder = path.join("assignment");
       const files = req.files as Express.Multer.File[];
 
+      // Create a properly typed user context for file operations
+      const userContext: FileOperationUserContext = {
+        facility: req.user.facility ? req.user.facility.toString() : undefined
+      };
+
       for (const file of files) {
         const sourcePath = path.join(process.env.UPLOADS_FOLDER || "", file.filename);
         await this.moveFile(
           sourcePath,
           assignmentFolder,
-          { enterprise: undefined, facility: undefined, ...req.user },
+          userContext,
           file.filename
         );
 
@@ -201,16 +219,26 @@ export class AssignmentService<T extends string = string> {
         return res.status(404).json({ error: "Assignment not found" });
       }
 
-      if (req.user?._id !== assignment.creator.toString() && req.user?.role !== "admin") {
+      // Convert both ObjectIds to strings for comparison
+      const userId = req.user?._id ? req.user._id.toString() : "";
+      const creatorId = assignment.creator.toString();
+
+      if (userId !== creatorId && req.user?.role !== "admin") {
         return res.status(403).json({ error: "You do not have permission to delete this assignment" });
       }
 
       const assignmentFolder = path.join("assignment");
+      
+      // Create a properly typed user context for file operations
+      const userContext: FileOperationUserContext = {
+        facility: req.user?.facility ? req.user.facility.toString() : undefined
+      };
+      
       for (const assignmentFile of assignment.assignmentMaterials) {
         await this.removeFile(
           assignmentFolder,
           assignmentFile.fileName,
-          { enterprise: undefined, facility: undefined, ...req.user }
+          userContext
         );
       }
 
@@ -240,7 +268,11 @@ export class AssignmentService<T extends string = string> {
         return res.status(404).json({ error: "Assignment not found" });
       }
 
-      if (req.user._id !== existingAssignment.creator.toString()) {
+      // Convert both ObjectIds to strings for comparison
+      const userId = req.user._id.toString();
+      const creatorId = existingAssignment.creator.toString();
+
+      if (userId !== creatorId) {
         return res.status(403).json({ error: "You can only update your own assignments" });
       }
 
@@ -261,12 +293,17 @@ export class AssignmentService<T extends string = string> {
       if (req.files && Array.isArray(req.files)) {
         const assignmentFolder = path.join("assignment");
 
+        // Create a properly typed user context for file operations
+        const userContext: FileOperationUserContext = {
+          facility: req.user.facility ? req.user.facility.toString() : undefined
+        };
+
         // Remove existing files
         for (const assignmentFile of existingAssignment.assignmentMaterials) {
           await this.removeFile(
             assignmentFolder,
             assignmentFile.fileName,
-            { enterprise: undefined, facility: undefined, ...req.user }
+            userContext
           );
         }
 
@@ -278,7 +315,7 @@ export class AssignmentService<T extends string = string> {
           await this.moveFile(
             sourcePath,
             assignmentFolder,
-            { enterprise: undefined, facility: undefined, ...req.user },
+            userContext,
             file.filename
           );
 
@@ -297,25 +334,30 @@ export class AssignmentService<T extends string = string> {
     }
   }
 
-  private async getEnterprisePath(user: { enterprise?: string; facility?: string }): Promise<string> {
+  private async getEnterprisePath(user: FileOperationUserContext): Promise<string> {
     let enterpriseId: string;
 
     if (user.enterprise) {
       enterpriseId = user.enterprise;
-    } else {
+    } else if (user.facility) {
       const facility = await this.classeModel.findById(user.facility);
       if (!facility) throw new Error("Facility not found");
 
-      enterpriseId = (facility as any).enterpriseId;
+      const enterpriseIdValue = (facility as any).enterpriseId;
+      enterpriseId = typeof enterpriseIdValue === 'object' ? 
+        enterpriseIdValue.toString() : 
+        String(enterpriseIdValue);
+    } else {
+      throw new Error("Neither enterprise nor facility provided");
     }
 
-    return path.join(process.env.UPLOADS_FOLDER || "", "enterprise-" + enterpriseId.toString(), "storage");
+    return path.join(process.env.UPLOADS_FOLDER || "", "enterprise-" + enterpriseId, "storage");
   }
 
   private async moveFile(
     sourcePath: string,
     folder: string,
-    user: { enterprise?: string; facility?: string },
+    user: FileOperationUserContext,
     fileName: string
   ): Promise<void> {
     const uploadDestination = await this.getEnterprisePath(user);
@@ -338,7 +380,7 @@ export class AssignmentService<T extends string = string> {
   private async removeFile(
     folder: string,
     fileName: string,
-    user: { enterprise?: string; facility?: string }
+    user: FileOperationUserContext
   ): Promise<void> {
     const uploadDestination = await this.getEnterprisePath(user);
     const filePath = path.join(uploadDestination, folder, fileName);

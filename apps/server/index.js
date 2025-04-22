@@ -208,6 +208,7 @@ app.use("/training-company", routers.trainingCenter.payementSharedSubject)
 app.use("/training-company", routers.trainingCenter.assignment)
 app.use("/training-company", routers.trainingCenter.assignmentResponse)
 app.use("/training-company", routers.trainingCenter.assignmentResult)
+app.use("/training-company", routers.trainingCenter.EmploiCentre)
 
 ///---------------- LYCEE ROUTES ----------------///
 app.use("/lycee", routers.lycee.Pointage);
@@ -232,6 +233,7 @@ app.use("/lycee", routers.lycee.assignmentResponse);
 app.use("/lycee/timetable-configs",routers.lycee.timetableConfig)
 app.use("/lycee/timetables", routers.lycee.timetable)
 app.use("/lycee/sessions", routers.lycee.session)
+app.use("/lycee", routers.lycee.attendance)
 
 ///---------------- COLLEGE ROUTES ----------------///
 app.use("/college", routers.college.Pointage);
@@ -254,6 +256,8 @@ app.use("/college/assignments", routers.college.assignment)
 app.use("/college", routers.college.assignmentResponse);
 app.use("/college/timetables", routers.college.timetable)
 app.use("/college/sessions", routers.college.session)
+app.use("/college", routers.college.attendance)
+
 
 // -------- download Multer
 // Route to download file

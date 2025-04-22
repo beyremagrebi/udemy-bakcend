@@ -112,7 +112,8 @@ exports.routers = {
     // resultExams: require('./training-center/routes/exams_result/resultRoutes.js').getRouter(),
     assignment: require('./training-center/routes/assignment/assignmentRoutes.js').getRouter(),
     assignmentResponse: require('./training-center/routes/assignment/assignmentResponseRoutes.js').getRouter(),
-    assignmentResult: require('./training-center/routes/assignment/assignmentResultRoutes.js').getRouter()
+    assignmentResult: require('./training-center/routes/assignment/assignmentResultRoutes.js').getRouter(),
+    EmploiCentre:require("./training-center/routes/EmploiCentreRoutes.js").getRouter(),
 
   },
   ///---------------- Lycee ROUTES ----------------///
@@ -140,6 +141,7 @@ exports.routers = {
     assignmentResponse: require('./Lycee/routes/assignments/assignmentResponseRoutes.js').getRouter(),
     timetable:require("./Lycee/routes/timetable/TimetableRoutes.js").getRouter(),
     session: require("./Lycee/routes/timetable/sessionRoutes.js").getRouter(),
+    attendance: require("./Lycee/routes/attendance/attendanceRoutes.js").getRouter(),
 
   },
   ///---------------- College ROUTES ----------------///
@@ -164,6 +166,7 @@ exports.routers = {
     assignmentResponse: require('./College/routes/assignments/assignmentResponseRoutes.js').getRouter(),
     timetable:require("./College/routes/timetable/TimetableRoutes.js").getRouter(),
     session: require("./College/routes/timetable/sessionRoutes.js").getRouter(),
+    attendance: require("./College/routes/attendance/attendanceRoutes.js").getRouter(),
 
 
   },
