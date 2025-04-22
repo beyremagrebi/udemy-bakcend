@@ -18,6 +18,7 @@ declare module 'square/lycee/models/PlanDetude/parametre/Salle' {
     import { Document, Schema, Model, Types } from 'mongoose';
   
      interface ISalleCollege extends Document {
+      type: any;
       name: string;
       code: string;
       capacity?: number;

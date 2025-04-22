@@ -14,11 +14,12 @@ import { ClasseModelType } from "../../services/types/classe.service.types";
 import { AssignmentModelType } from "../../services/types/assigmnment/assignments.service.types";
 import { AssignmentResponceModelType, ScholarityConfigModelType } from "../../services/types/assigmnment/assignment_responce.service.types";
 import { IAssignmentResponse } from "../../types/forms/assignments/assignments_response.interface";
+import { UserDocument } from "../../square/models/user.model";
 
 declare global {
   namespace Express {
     interface Request {
-      user?: { _id: string; role: string };
+        user?: UserDocument; 
     }
   }
 }
@@ -168,45 +169,45 @@ export class ResponseAssignmentService<T extends string = string> {
       return res.status(500).send("Internal Server Error");
     }
   }
-
   public async deleteResponse(req: Request, res: Response): Promise<Response> {
     try {
-      const { responseId } = req.params;
+        const { responseId } = req.params;
 
-      if (!mongoose.Types.ObjectId.isValid(responseId)) {
-        return res.status(400).json({ error: "Invalid response ID format" });
-      }
-
-      const response = await this.responseAssignmentModel.findById(responseId) as unknown as AssignmentResponseDocument;
-      if (!response) {
-        return res.status(404).json({ error: "Response not found" });
-      }
-
-      if (
-        req.user?._id !== response.student.toString() &&
-        req.user?.role !== "admin"
-      ) {
-        return res.status(403).json({ error: "You do not have permission to delete this response" });
-      }
-
-      const responseFolder = path.join("assignment-response", response.assignment.toString());
-      if (response.responseMaterials) {
-        for (const file of response.responseMaterials) {
-          await this.removeFile(responseFolder, file.fileName, { enterprise: undefined, facility: undefined });
+        if (!mongoose.Types.ObjectId.isValid(responseId)) {
+            return res.status(400).json({ error: "Invalid response ID format" });
         }
-      }
 
-      await this.assignmentModel.findByIdAndUpdate(response.assignment, {
-        $pull: { response_assignment: response._id },
-      });
-      await this.responseAssignmentModel.findByIdAndDelete(responseId);
+        const response = await this.responseAssignmentModel.findById(responseId) as unknown as AssignmentResponseDocument;
+        if (!response) {
+            return res.status(404).json({ error: "Response not found" });
+        }
 
-      return res.status(200).json({ message: "Response deleted successfully" });
+        // Convert both IDs to strings for comparison
+        const userId = req.user?._id?.toString();
+        const responseStudentId = response.student.toString();
+
+        if (userId !== responseStudentId && req.user?.role !== "admin") {
+            return res.status(403).json({ error: "You do not have permission to delete this response" });
+        }
+
+        const responseFolder = path.join("assignment-response", response.assignment.toString());
+        if (response.responseMaterials) {
+            for (const file of response.responseMaterials) {
+                await this.removeFile(responseFolder, file.fileName, { enterprise: undefined, facility: undefined });
+            }
+        }
+
+        await this.assignmentModel.findByIdAndUpdate(response.assignment, {
+            $pull: { response_assignment: response._id },
+        });
+        await this.responseAssignmentModel.findByIdAndDelete(responseId);
+
+        return res.status(200).json({ message: "Response deleted successfully" });
     } catch (err) {
-      console.error("Error while deleting response:", err);
-      return res.status(500).json({ error: "Internal Server Error", message: (err as Error).message });
+        console.error("Error while deleting response:", err);
+        return res.status(500).json({ error: "Internal Server Error", message: (err as Error).message });
     }
-  }
+}
 
   private async moveFile(sourcePath: string, folder: string, user: { enterprise?: string; facility?: string }, fileName: string): Promise<void> {
     const uploadDestination = process.env.UPLOADS_FOLDER || "";

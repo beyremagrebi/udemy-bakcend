@@ -140,6 +140,7 @@ exports.routers = {
     assignmentResponse: require('./Lycee/routes/assignments/assignmentResponseRoutes.js').getRouter(),
     timetable:require("./Lycee/routes/timetable/TimetableRoutes.js").getRouter(),
     session: require("./Lycee/routes/timetable/sessionRoutes.js").getRouter(),
+    attendance: require("./Lycee/routes/attendance/attendanceRoutes.js").getRouter(),
 
   },
   ///---------------- College ROUTES ----------------///
@@ -162,8 +163,9 @@ exports.routers = {
     lesson: require("./College/routes/lessonRoutes.js").getRouter(),
     assignment: require('./College/routes/assignments/assignmentRoutes.js').getRouter(),
     assignmentResponse: require('./College/routes/assignments/assignmentResponseRoutes.js').getRouter(),
-    //timetable:require("./College/routes/timetable/TimetableRoutes.js").getRouter(),
-    //session: require("./College/routes/timetable/sessionRoutes.js").getRouter(),
+    timetable:require("./College/routes/timetable/TimetableRoutes.js").getRouter(),
+    session: require("./College/routes/timetable/sessionRoutes.js").getRouter(),
+    attendance: require("./College/routes/attendance/attendanceRoutes.js").getRouter(),
 
 
   },

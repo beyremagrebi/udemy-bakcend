@@ -15,4 +15,5 @@ rm.put("/updateValidate/:id",updateValidateCollege)
 
 
 
+
 module.exports = rm

@@ -6,6 +6,7 @@ import { Document, Types } from "mongoose";
  * @returns
  */
 export interface ISubjectType  extends Document {
+    requiredRoomType: any;
 
     type: string;
     numberOfSessions: number;

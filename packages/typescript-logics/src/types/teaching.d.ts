@@ -45,7 +45,14 @@ declare module 'square/global/models/User' {
     interface IUser extends Document {
         _id: Types.ObjectId;
         classes: Types.ObjectId[];
-        facility : Types.ObjectId;
+        facility: Types.ObjectId;
+        role: string;
+        firstName: string;
+        lastName: string;
+        imageUrl?: string;
+        fcmToken?: string;
+        responsableFor?: Types.ObjectId[];
+        presence?: "present" | "absent";
     }
     const UserSchema: Schema<IUser>;
     const UserModel: Model<IUser> = mongoose.model('User', UserSchema);

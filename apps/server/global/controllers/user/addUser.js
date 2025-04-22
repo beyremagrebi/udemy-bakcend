@@ -907,6 +907,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
       responsable: responsable._id,
       password: "",
       plainPassword: "",
+      uniqueNumber,
       files:
         files && files["files"] && files["files"].map((file) => file.filename),
       imageUrl:

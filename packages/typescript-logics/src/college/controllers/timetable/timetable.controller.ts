@@ -40,6 +40,7 @@ export const affectSessionsAutomaticallyCollege = async (req: AffectSessionsRequ
     // 2. Get Class List with populated periode
     const classList = await ClasseCollege.find({
       scholarityConfigId: ScholarityConfigId,
+      periode
     })
 
     
@@ -77,7 +78,7 @@ export const affectSessionsAutomaticallyCollege = async (req: AffectSessionsRequ
       }
     });
 
-    console.log("Mapped timetables:", timetableMap.size);
+    // console.log("Mapped timetables:", timetableMap.size);
 
     // 5. Create Empty Timetables
     const timetableArray = Array.from(timetableMap.values()).map(({ class: classModel }) => {
