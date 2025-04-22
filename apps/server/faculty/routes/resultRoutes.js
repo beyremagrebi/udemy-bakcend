@@ -5,7 +5,8 @@ const {
     startQuiz,
     getResultsByQuizId,
     getMostRecentResultByQuizId,
-    getResultsByStudent
+    getResultsByStudent,
+    getStudentsQuizzes
 } = require("../controllers/resultController")
 
 // Route for submitting quiz result
@@ -17,5 +18,5 @@ rm.post("/start-quiz/:quizId", startQuiz)
 rm.get("/quiz/results/:quizId", getResultsByQuizId)
 rm.get("/quiz/result/:quizId", getMostRecentResultByQuizId)
 rm.get("/quiz/results-by-students", getResultsByStudent)
-
+rm.get("/students/quizzes/:classId", getStudentsQuizzes)
 module.exports = rm
