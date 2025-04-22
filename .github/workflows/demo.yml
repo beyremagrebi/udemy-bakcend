@@ -2,11 +2,11 @@ name: Node.js CI
 
 on:
   push:
-    branches: [ "clean-demo" ]
+    branches: [ "clean-staging" ]
 jobs:
   build:
 
-    runs-on: demo-prod
+    runs-on: staging
 
     strategy:
       matrix:
