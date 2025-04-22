@@ -7,9 +7,9 @@ import { ScholarityConfig, UniversityScholarityConfig } from "square/global/mode
 import admin from 'firebase-admin';
 import path from 'path';
 import fs from 'fs';
-import AttendanceInstructorLycee from "../../lycee/models/attendanceInstructor.model";
 import { IAttendanceForm, IAttendanceStudent } from "../../types/forms/attendance.interface";
 import { ScholarityConfigModelType } from "../types/attendance.service.types";
+import { AttendanceInstructorLycee } from "../../lycee/models/attendanceInstructor.model";
 
 
 
@@ -231,19 +231,19 @@ export class AttendanceService<T extends string = string> {
         (status: any) => status.exactTime === sessionDate
       );
 
-      if (!existingStatus || !existingStatus.presence) {
-        if (!existingStatus) {
-          instructorAttendance.status.push({
-            presence: "Present",
-            exactTime: sessionDate,
-            validate: "", // Default value
-          });
-        } else {
-          existingStatus.presence = "Present";
-        }
+      // if (!existingStatus || !existingStatus.presence) {
+      //   if (!existingStatus) {
+      //     instructorAttendance.status.push({
+      //       presence: "Present",
+      //       exactTime: sessionDate,
+      //       validate: "", // Default value
+      //     });
+      //   } else {
+      //     existingStatus.presence = "Present";
+      //   }
 
-        await instructorAttendance.save();
-      }
+      //   await instructorAttendance.save();
+      // }
 
       return res.status(200).json({
         message: "Attendance recorded successfully",
