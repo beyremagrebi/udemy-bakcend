@@ -57,3 +57,6 @@ const formattedToday = daysOfWeek[moment(today as any , "DD/MM/YYYY").day()];
     return res.status(400).json(error)
   }
 }
+
+
+

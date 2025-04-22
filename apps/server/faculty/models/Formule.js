@@ -12,6 +12,7 @@ const formuleSchema = new mongoose.Schema({
       pourcentage: { type: Number }
     }
   ]
+   
 });
 const Formule = mongoose.model("FormuleFaculty", formuleSchema, "formuleFaculties", { strict: false });
 module.exports = Formule;

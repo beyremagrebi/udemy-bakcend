@@ -168,6 +168,10 @@ export const getEmploiByMainPlannigLycee = async (req: Request, res: Response) =
   export const updateAttendanceLycee = async (req: Request, res: Response) => {
     return await sessionService.updateAttendance(req, res);
   };
+   export const getInstructorSessionsLycee = async (req: Request, res: Response) => {
+        return await sessionService.getInstructorSessions(req, res);
+      };
+      
   
   
   

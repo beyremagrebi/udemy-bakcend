@@ -159,6 +159,11 @@ export const getEmploiByMainPlannigCollege = async (req: Request, res: Response)
     export const updateAttendanceCollege = async (req: Request, res: Response) => {
       return await sessionService.updateAttendance(req, res);
     };
+
+    export const getInstructorSessionsCollege = async (req: Request, res: Response) => {
+      return await sessionService.getInstructorSessions(req, res);
+    };
+    
     
   
    

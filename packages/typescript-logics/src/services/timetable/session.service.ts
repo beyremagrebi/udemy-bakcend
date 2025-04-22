@@ -608,6 +608,60 @@ export class SessionService<T extends string> {
       return res.status(500).json({ message: "Error processing session.", error });
     }
   };
+  async getInstructorSessions(req: Request, res: Response): Promise<Response> {    
+    try {
+      const { mainPlaning, classeId, instructorId, date } = req.query;
+      
+      if (!date) {
+        return res.status(400).json({ message: "Date is required" });
+      }
+  
+      const dayOfWeek = moment(date as string).format('dddd');
+
+
+  
+      const attendanceRecords = await this.attendanceModel.find({ mainPlaning }).populate('session', '_id instructor day');
+  
+      const validSessions = attendanceRecords.filter((record) => {
+        return (
+          record.session &&
+          record.session.instructor.toString() === instructorId &&
+          record.session.day === dayOfWeek // Ensure the session's day matches
+        );
+      });
+  
+      const sessionIds = validSessions.map((record) => record.session!._id);
+      const attendanceMap: { [key: string]: Types.ObjectId } = validSessions.reduce((map: { [key: string]: Types.ObjectId }, record) => {
+        if (record.session) {
+          map[record.session._id ? record.session._id.toString() : ""] = record._id;
+        }
+        return map;
+      }, {});
+  
+      const sessions = await this.sessionModel.find({
+        _id: { $in: sessionIds },
+        class: classeId,
+        instructor: instructorId,
+      }).populate([
+        { path: 'timetable', select: 'name' },
+        { path: 'subject', select: 'name' },
+        { path: 'room', select: 'name' },
+        { path: 'subjectType', select: 'type' },
+      ]);
+  
+      console.log("Sessions found:", sessions.length);
+  
+      const response = sessions.map((session) => ({
+        ...session.toObject(),
+        attendanceInstructorId: attendanceMap[session._id.toString()],
+      }));
+  
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error("Error fetching sessions:", error);
+      return res.status(500).json({ message: "Internal server error", error });
+    }
+  };
   
   
 }
