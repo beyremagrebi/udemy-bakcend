@@ -5,8 +5,11 @@ import { ClasseLycee } from "../../models/classe.model";
 import { TimetableLycee } from "../../models/timetable.model";
 import { MainPlanningLycee } from "../../models/mainplanning.model";
 import { getSalleModel } from "../../../square/models/salle.model";
-import { checkSessionAvailability } from "../Helper/timetableHelper";
+import { calculateDayTimeSlots, checkSessionAvailability } from "../Helper/timetableHelper";
 import { ReviouLycee } from "../../models/revious.model";
+import { AttendanceInstructorLycee } from "../../models/attendanceInstructor.model";
+import moment from "moment";
+import TimetableConfigLycee from "../../models/timetable.config.model";
 
 // Initialize TimetableConfigService for "lycee"
 const sessionService = new SessionService({
@@ -15,7 +18,8 @@ const sessionService = new SessionService({
   ClasseModel:ClasseLycee,
   TimetableModel:TimetableLycee,
   MainPlanningModel: MainPlanningLycee,
-  ReviouModel :ReviouLycee
+  ReviouModel :ReviouLycee,
+  AttendanceModel : AttendanceInstructorLycee 
 
   
 });
@@ -109,6 +113,14 @@ export const getEmploiByMainPlannigLycee = async (req: Request, res: Response) =
             
               const ROOOM = await getSalleModel("lycee").findById(req.body.room);
               console.log("Room info:", ROOOM);
+                  const attendance = new AttendanceInstructorLycee({
+                          session: savedSession._id,
+                          bloc:ROOOM!.bloc,
+                          salle: ROOOM!._id,
+                          mainPlaning: req.body.mainPlannig,
+                          status: [],
+                        });
+                        await attendance.save();
             }
         
             const populatedSession = await SessionModelLycee.populate(
@@ -147,6 +159,24 @@ export const getEmploiByMainPlannigLycee = async (req: Request, res: Response) =
   export const voteMainPlaningLycee = async (req: Request, res: Response) => {
     return await sessionService.voteMainPlaning(req, res);
   };
+  export const getAllAttendancebyBlocLycee = async (req: Request, res: Response) => {
+    return await sessionService.getAllAttendancebyBloc(req, res);
+  };
+  export const updateAttendanceSpecificStatusLycee = async (req: Request, res: Response) => {
+    return await sessionService.updateAttendanceSpecificStatus(req, res);
+  };
+  export const updateAttendanceLycee = async (req: Request, res: Response) => {
+    return await sessionService.updateAttendance(req, res);
+  };
+   export const getInstructorSessionsLycee = async (req: Request, res: Response) => {
+        return await sessionService.getInstructorSessions(req, res);
+      };
+      
+  
+  
+  
+  
+
 
 
 

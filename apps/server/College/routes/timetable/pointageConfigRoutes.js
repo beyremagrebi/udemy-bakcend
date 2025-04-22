@@ -1,3 +1,4 @@
+const { getInstructorSessionsCollege } = require("typescript-logics/college/controllers/timetable/session.controller.js");
 const { createPointageConfig,
   getAllPointageConfigs,
   getPointageConfigById,
@@ -15,6 +16,7 @@ rm.get('/get-Pointage-Config-byId_College/:id',getPointageConfigById);
 rm.put('/update-Pointage-Config_College/:id',updatePointageConfig);
 rm.put('/update-Validate-Pointage-Config_College/:id',updateValidationPointageConfig);
 rm.delete('/Delete-Pointage-Config_College/:id',deletePointageConfig);
+rm.get("/getInstructorSessions",getInstructorSessionsCollege)
 
 rm.get("/get-Validate-Pointage-Config_College",getValidatePointage);
 

@@ -4,6 +4,7 @@ import { ISessionCollege } from '../../types/session.interface';
 import { IMainPlanningCollege } from '../../types/mainplanning.interface';
 import { ISalleCollege, ITimetableCollege } from '../../types/timetable.interface';
 import { SessionModelCollege } from '../../models/session.model';
+import { AttendanceInstructorCollege } from '../../models/attendanceInstrcutor.model';
 
 
 interface WorkingDay {
@@ -171,17 +172,16 @@ export async function processGeneratedSessions(sessions: ISessionCollege[], save
   for (const session of sessionList) {
     const sessionFind = await SessionModelCollege.findById(session._id).populate('room');
 
-    // Optional attendance logic
-    // if (sessionFind && sessionFind.room) {
-    //   const attendance = new AttendanceInstructor({
-    //     session: sessionFind._id,
-    //     bloc: sessionFind.room.bloc,
-    //     salle: sessionFind.room._id,
-    //     status: [],
-    //     mainPlaning: savedMainPlanning._id,
-    //   });
-    //   await attendance.save();
-    // }
+    if (sessionFind && sessionFind.room) {
+      const attendance = new AttendanceInstructorCollege({
+        session: sessionFind._id,
+        bloc: sessionFind.room.bloc,
+        salle: sessionFind.room._id,
+        status: [],
+        mainPlaning: savedMainPlanning._id,
+      });
+      await attendance.save();
+    }
   }
 
 }
