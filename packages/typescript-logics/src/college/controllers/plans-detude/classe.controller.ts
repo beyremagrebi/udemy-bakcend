@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { CollegeConfig } from "square/global/models/ScholarityConfig";
 import ClasseService from "../../../services/plans-detude/classe.service";
 import { ClasseCollege } from "../../models/classe.model";
+import { PaginationAndUserRequest } from "../../../types/pagination";
 
 const classeService = new ClasseService({
     classeModel: ClasseCollege,
@@ -33,7 +34,7 @@ export const deleteClasse = async (req: Request, res: Response) => {
     return await classeService.deleteClasse(req, res);
 }
 
-export const getClassesByRolePagination = async (req: Request, res: Response) => {
+export const getClassesByRolePagination = async (req: PaginationAndUserRequest, res: Response) => {
     return await classeService.getClassesByRolePagination(req, res);
 }
 export const getClassesByLevel = async (req: Request, res: Response) => {
