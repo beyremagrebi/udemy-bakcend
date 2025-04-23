@@ -12,6 +12,9 @@ import { getUserModel, UserDocument } from "../../square/models/user.model";
 import { Types } from "mongoose";
 import { TeachingCollege } from "square/College/models/PlanDetude/Teaching";
 import { TeachingLycee } from "square/Lycee/models/PlanDetude/Teaching";
+import { SubjectTypeLycee } from "square/lycee/models/PlanDetude/SubjectType";
+import { SubjectTypeCollegeModel } from "square/college/models/PlanDetude/SubjectType";
+import { ISubjectType } from "../../types/forms/subjectType.interface";
 
 class ClasseService<T extends string> {
     private readonly classeHelper: ClasseHelper<T>;
@@ -187,29 +190,29 @@ class ClasseService<T extends string> {
         }
     }
     
-    public async getClassesByRolePagination(req: Request, res: Response): Promise<Response<any>> {
-        const user = req.user;
-        //const pagination = req.pagination;
-        /* if (!pagination) {
-            return res.status(400).json({ message: "Pagination is required" });
-        } */
 
+    public async getClassesByRolePagination(req: PaginationAndUserRequest, res: Response): Promise<Response<any>> {
+        const user = req.user;
+        const pagination = req.pagination;
+        if (!pagination) {
+            return res.status(400).json({ message: "Pagination is required" });
+        }
         const { scholarityConfigId } = req.params;
         const { name } = req.query;
         const searchCriteria = this.classeHelper.buildSearchCriteria(scholarityConfigId, name as string);
-        console.log(user?.role);
         try {
             let userFilter = {};
             if (user?.role === 'instructor') {
+                const teachingIds = await this.teachingModel.find({ instructor: user._id }).distinct('_id');
                 userFilter = {
-                    "teachings": {
-                        $in: await this.teachingModel.find({ instructor: user._id }).distinct('_id')
-                    }
+                    $or: [
+                        { instructors: user._id },
+                        { teachings: { $in: teachingIds } }
+                    ]
                 };
             } else if (user?.role === 'student') {
                 userFilter = { students: user._id };
             }
-
             const [classes, totalClasses] = await Promise.all([
                 this.classeHelper.fetchClasses(
                     this.classeModel,
@@ -219,9 +222,12 @@ class ClasseService<T extends string> {
                     user?.role,
                     user?._id
                 ),
-                this.classeHelper.countTotalClasses(this.classeModel, searchCriteria, userFilter)
+                this.classeHelper.countTotalClasses(
+                    this.classeModel,
+                    searchCriteria,
+                    userFilter
+                )
             ]);
-
             return res.status(200).json({
                 data: classes,
                 totalPages: Math.ceil(totalClasses / pagination.limit),
@@ -232,6 +238,7 @@ class ClasseService<T extends string> {
             return res.status(500).json({ message: error.message || "Internal Server Error" });
         }
     }
+    
     public async getClassesByLevel(
       req: Request,
       res: Response
@@ -341,124 +348,109 @@ class ClasseService<T extends string> {
     }
 
     public async getUsersByClasseId(req: Request, res: Response): Promise<Response<any>> {
-      try {
-          const { facilityId, classeId } = req.params;
-          if (!facilityId || !classeId) {
-              return res.status(400).json({
-                  message: "Both facilityId and classeId are required"
-              });
-          }
-          const classe = await this.classeModel.findById(classeId)
-              .populate({
-                  path: 'students',
-                  select: '_id firstName lastName email imageUrl statusP',
-                  match: { statusP: 'active' }
-              });
-
-          if (!classe) {
-              return res.status(404).json({
-                  message: "Class not found"
-              });
-          }
-          console.log(facilityId);
-          const studentsWithoutClasse = await this.userModel.find({
-            facility: new Types.ObjectId(facilityId),
-              classe: { $ne: classeId },
-              role: 'student',
-              etat: 'active'
-          })
-          .select('_id firstName lastName email imageUrl etat')
-          .sort({ firstName: 1 });
-
-          return res.status(200).json({
-              success: true,
-              data: {
-                  studentsInClass: classe.students,
-                  studentsWithoutClass: studentsWithoutClasse
-              }
-          });
-
-      } catch (error: unknown) {
-          console.error("Error in getUsersByClasseId:", error);
-
-          const errorMessage = error instanceof Error
-              ? error.message
-              : "An unknown error occurred";
-
-          return res.status(500).json({
-              success: false,
-              message: "Failed to fetch users by class ID",
-              error: errorMessage
-          });
-      }
-    }
-    public async getSubjectTypesByClassAndInstructor(req: Request, res: Response) {
         try {
-            const { classId, instructorId, type } = req.params;  
-        
-            if (!Types.ObjectId.isValid(classId) || !Types.ObjectId.isValid(instructorId)) {
-                return res.status(400).json({ message: "Invalid classId or instructorId" });
+            const { facilityId, classeId } = req.params;
+            if (!facilityId || !classeId) {
+                return res.status(400).json({
+                    message: "Both facilityId and classeId are required"
+                });
             }
+            const classe = await this.classeModel.findById(classeId)
+                .populate({
+                    path: 'students',
+                    select: '_id firstName lastName email imageUrl statusP',
+                    match: { statusP: 'active' }
+                });
+  
+            if (!classe) {
+                return res.status(404).json({
+                    message: "Class not found"
+                });
+            }
+            console.log(facilityId);
+            const studentsWithoutClasse = await this.userModel.find({
+              facility: new Types.ObjectId(facilityId),
+                classe: { $ne: classeId },
+                role: 'student',
+                etat: 'active'
+            })
+            .select('_id firstName lastName email imageUrl etat')
+            .sort({ firstName: 1 });
+  
+            return res.status(200).json({
+                success: true,
+                data: {
+                    studentsInClass: classe.students,
+                    studentsWithoutClass: studentsWithoutClasse
+                }
+            });
+  
+        } catch (error: unknown) {
+            console.error("Error in getUsersByClasseId:", error);
+  
+            const errorMessage = error instanceof Error
+                ? error.message
+                : "An unknown error occurred";
+  
+            return res.status(500).json({
+                success: false,
+                message: "Failed to fetch users by class ID",
+                error: errorMessage
+            });
+        }
+      }
+
+
+    public async getSubjectTypesByClassAndInstructor(
+        req: Request,
+        res: Response
+    ): Promise<Response<any>> {
+        try {
+            const { classId, instructorId } = req.params;
     
-            let classe;
-            let teachings;
+            // Define the type for populated teaching
+            type PopulatedTeaching = {
+                instructor: UserDocument;
+                subjectType: ISubjectType; 
+                _id: Types.ObjectId;
+            };
     
-            if (type === 'college') {
-                classe = await this.classeModel.findById(classId).populate({
-                    path: "teachings",
-                    match: { instructor: instructorId }, 
-                    populate: {
-                        path: "subjectType",
-                        populate: {
-                            path: "subject",
-                        },
-                    },
+            // Find the class and populate the necessary fields
+            const classe = await this.classeModel.findById(classId)
+                .populate<{ teachings: PopulatedTeaching[] }>({
+                    path: 'teachings',
+                    populate: [
+                        { path: 'instructor' },
+                        {
+                            path: 'subjectType',
+                            populate: { 
+                                path: 'subject',
+                                populate: {
+                                    path: 'types'
+                                }
+                            }
+                        }
+                    ]
                 });
     
-                if (!classe) {
-                    return res.status(404).json({ message: "Classe not found" });
-                }
-    
-                teachings = classe.teachings as unknown as (TeachingCollege & {
-                    subjectType: any;  
-                })[];
-            } else if (type === 'lycee') {
-                classe = await this.classeModel.findById(classId).populate({
-                    path: "teachings",
-                    match: { instructor: instructorId }, 
-                    populate: {
-                        path: "subjectType",
-                        populate: {
-                            path: "subject",
-                        },
-                    },
-                });
-    
-                if (!classe) {
-                    return res.status(404).json({ message: "Classe not found" });
-                }
-    
-                teachings = classe.teachings as unknown as (TeachingLycee & {
-                    subjectType: any; 
-                })[];
-            } else {
-                return res.status(400).json({ message: "Invalid type, must be 'college' or 'lycee'" });
+            if (!classe) {
+                return res.status(404).json({ message: 'Class not found' });
             }
     
-            // Fix the filter by explicitly checking for truthiness
-            const subjectTypes = teachings
-                .filter((teaching): teaching is (TeachingCollege | TeachingLycee) & { subjectType: any } => 
-                    !!teaching.subjectType
-                )
-                .map(teaching => teaching.subjectType);
+            // Filter teachings to only include those with the specified instructor
+            const instructorTeachings = classe.teachings.filter(teaching => 
+                teaching.instructor._id.toString() === instructorId
+            );
+    
+            // Extract the subjectTypes from the filtered teachings
+            const subjectTypes = instructorTeachings.map(teaching => teaching.subjectType);
     
             return res.status(200).json(subjectTypes);
         } catch (error) {
-            console.error("Error in getSubjectTypesByClassAndInstructor:", error);
-            return res.status(500).json({ message: "Internal Server Error" });
+            console.error(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
-    
 }
 
 export default ClasseService;
