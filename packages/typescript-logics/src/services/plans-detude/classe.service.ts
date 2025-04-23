@@ -10,6 +10,8 @@ import { IClasseLycee } from "../../lycee/models/classe.model";
 import { PaginationAndUserRequest, PaginationRequest } from "../../types/pagination";
 import { getUserModel, UserDocument } from "../../square/models/user.model";
 import { Types } from "mongoose";
+import { TeachingCollege } from "square/College/models/PlanDetude/Teaching";
+import { TeachingLycee } from "square/Lycee/models/PlanDetude/Teaching";
 
 class ClasseService<T extends string> {
     private readonly classeHelper: ClasseHelper<T>;
@@ -184,12 +186,13 @@ class ClasseService<T extends string> {
             return res.status(500).json({ message: "Internal Server Error" });
         }
     }
-    public async getClassesByRolePagination(req: PaginationAndUserRequest, res: Response): Promise<Response<any>> {
+    
+    public async getClassesByRolePagination(req: Request, res: Response): Promise<Response<any>> {
         const user = req.user;
-        const pagination = req.pagination;
-        if (!pagination) {
+        //const pagination = req.pagination;
+        /* if (!pagination) {
             return res.status(400).json({ message: "Pagination is required" });
-        }
+        } */
 
         const { scholarityConfigId } = req.params;
         const { name } = req.query;
@@ -389,6 +392,73 @@ class ClasseService<T extends string> {
           });
       }
     }
+    public async getSubjectTypesByClassAndInstructor(req: Request, res: Response) {
+        try {
+            const { classId, instructorId, type } = req.params;  
+        
+            if (!Types.ObjectId.isValid(classId) || !Types.ObjectId.isValid(instructorId)) {
+                return res.status(400).json({ message: "Invalid classId or instructorId" });
+            }
+    
+            let classe;
+            let teachings;
+    
+            if (type === 'college') {
+                classe = await this.classeModel.findById(classId).populate({
+                    path: "teachings",
+                    match: { instructor: instructorId }, 
+                    populate: {
+                        path: "subjectType",
+                        populate: {
+                            path: "subject",
+                        },
+                    },
+                });
+    
+                if (!classe) {
+                    return res.status(404).json({ message: "Classe not found" });
+                }
+    
+                teachings = classe.teachings as unknown as (TeachingCollege & {
+                    subjectType: any;  
+                })[];
+            } else if (type === 'lycee') {
+                classe = await this.classeModel.findById(classId).populate({
+                    path: "teachings",
+                    match: { instructor: instructorId }, 
+                    populate: {
+                        path: "subjectType",
+                        populate: {
+                            path: "subject",
+                        },
+                    },
+                });
+    
+                if (!classe) {
+                    return res.status(404).json({ message: "Classe not found" });
+                }
+    
+                teachings = classe.teachings as unknown as (TeachingLycee & {
+                    subjectType: any; 
+                })[];
+            } else {
+                return res.status(400).json({ message: "Invalid type, must be 'college' or 'lycee'" });
+            }
+    
+            // Fix the filter by explicitly checking for truthiness
+            const subjectTypes = teachings
+                .filter((teaching): teaching is (TeachingCollege | TeachingLycee) & { subjectType: any } => 
+                    !!teaching.subjectType
+                )
+                .map(teaching => teaching.subjectType);
+    
+            return res.status(200).json(subjectTypes);
+        } catch (error) {
+            console.error("Error in getSubjectTypesByClassAndInstructor:", error);
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
+    }
+    
 }
 
 export default ClasseService;
