@@ -907,7 +907,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
       responsable: responsable._id,
       password: "",
       plainPassword: "",
-      uniqueNumber,
+      //uniqueNumber,
       files:
         files && files["files"] && files["files"].map((file) => file.filename),
       imageUrl:
@@ -915,7 +915,6 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
           ? path.join(path.basename(req.files.imageUrl[0].filename))
           : "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg",
     };
-
     // Save new user to db
     const savedUser = await User.create(newUser);
 
