@@ -46,3 +46,6 @@ export const getStudentsByClasse = async (req: Request, res: Response) => {
 export const getUsersByClasseId = async (req: Request, res: Response) => {
   return await classeService.getUsersByClasseId(req, res);
 }
+export const getSubjectTypesByClassAndInstructor = async (req: Request, res: Response) => {
+  return await classeService.getSubjectTypesByClassAndInstructor(req, res);
+}
