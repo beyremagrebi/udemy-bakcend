@@ -58,7 +58,7 @@ const AttendanceCollegeSchema = new Schema<IAttendanceCollege>(
     students: [AttendanceStudentSchema],
     scholarityConfigId: {
       type: Schema.Types.ObjectId,
-      ref: "ScholarityConfigCollege",
+      ref: "ScholarityConfig",
     },
   },
   { strict: false, timestamps: true }
