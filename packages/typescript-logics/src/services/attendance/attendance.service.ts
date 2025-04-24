@@ -10,7 +10,7 @@ import fs from 'fs';
 import { IAttendanceForm, IAttendanceStudent } from "../../types/forms/attendance.interface";
 import { ScholarityConfigModelType } from "../types/attendance.service.types";
 import { AttendanceInstructorLycee } from "../../lycee/models/attendanceInstructor.model";
-
+import { AttendanceInstructorCollege } from "../../college/models/attendanceInstrcutor.model";
 
 
 
@@ -95,20 +95,30 @@ export class AttendanceService<T extends string = string> {
   private readonly userModel: Model<UserDocument>;
   private readonly scholarityConfigModel: Model<ScholarityConfigModelType<T>>;
   private readonly scholarityConfigType: T;
+  private readonly facilityType: 'lycee' | 'college'; 
 
   constructor({
     attendanceModel,
     scholarityConfigType,
     scholarityConfigModel, 
+    facilityType = 'lycee', 
   }: {
     attendanceModel: Model<IAttendanceForm<T>>;
     scholarityConfigType: T;
     scholarityConfigModel: Model<ScholarityConfigModelType<T>>;
+    facilityType?: 'lycee' | 'college';
   }) {
     this.attendanceModel = attendanceModel;
     this.userModel = getUserModel();
     this.scholarityConfigType = scholarityConfigType;
     this.scholarityConfigModel = scholarityConfigModel;
+    this.facilityType = facilityType;
+  }
+
+  private getInstructorAttendanceModel() {
+    return this.facilityType === 'lycee' 
+      ? AttendanceInstructorLycee 
+      : AttendanceInstructorCollege;
   }
 
   public async createAttendance(req: Request, res: Response): Promise<Response> {
@@ -178,18 +188,7 @@ export class AttendanceService<T extends string = string> {
               roomId: sessionId,
             };
 
-            try {
-             /*  const newNotif = new NotificationModel({
-                userId: student._id,
-                fromUser: user._id,
-                title: `Attendance for ${subjectId}`,
-                body: message.text,
-                screen: savedAttendance._id,
-                image: user.imageUrl,
-                type: 'Lesson',
-              });
-              await newNotif.save(); */
-              
+            try {              
               await sendNotif(
                 `${user.firstName} ${user.lastName}`,
                 message.text,
@@ -214,14 +213,10 @@ export class AttendanceService<T extends string = string> {
         return res.status(404).json({ message: "Scholarity configuration not found" });
       }
       
-     /*  if (!Array.isArray(config.attendances)) {
-        config.attendances = [];
-      }
-      config.attendances.push(savedAttendance._id);
-      await config.save();
- */
       // Update the AttendanceInstructor's status
-      const instructorAttendance = await AttendanceInstructorLycee.findById(attendanceId);
+      /* const InstructorAttendanceModel = this.getInstructorAttendanceModel();
+      const instructorAttendance = await InstructorAttendanceModel.findById(attendanceId); */
+      const instructorAttendance = await (this.getInstructorAttendanceModel() as typeof AttendanceInstructorLycee).findById(attendanceId);
       if (!instructorAttendance) {
         return res.status(404).json({ message: "AttendanceInstructor record not found" });
       }
@@ -231,19 +226,18 @@ export class AttendanceService<T extends string = string> {
         (status: any) => status.exactTime === sessionDate
       );
 
-      // if (!existingStatus || !existingStatus.presence) {
-      //   if (!existingStatus) {
-      //     instructorAttendance.status.push({
-      //       presence: "Present",
-      //       exactTime: sessionDate,
-      //       validate: "", // Default value
-      //     });
-      //   } else {
-      //     existingStatus.presence = "Present";
-      //   }
-
-      //   await instructorAttendance.save();
-      // }
+      if (!existingStatus) {
+        instructorAttendance.status.push({
+         _id: new Types.ObjectId(),
+          presence: "Present",
+          exactTime: sessionDate,
+          validate: "",
+        });
+        await instructorAttendance.save();
+      } else if (existingStatus.presence === "Neutre") {
+        existingStatus.presence = "Present";
+        await instructorAttendance.save();
+      }
 
       return res.status(200).json({
         message: "Attendance recorded successfully",
