@@ -67,6 +67,9 @@ export class AssignmentService<T extends string = string> {
     assignmentModel: Model<IAssignmentBase>;
     scholarityConfigType: T;
   }) {
+    console.log('Initializing AssignmentService with:');
+    console.log('classeModel:', classeModel?.modelName); 
+    console.log('assignmentModel:', assignmentModel?.modelName); 
     this.scholarityConfigType = scholarityConfigType;
     this.classeModel = classeModel;
     this.assignmentModel = assignmentModel;
@@ -127,85 +130,91 @@ export class AssignmentService<T extends string = string> {
 
   public async addNewAssignmentsToClass(req: Request, res: Response): Promise<Response> {
     try {
-      const { classId } = req.params;
-      const data: Partial<IAssignmentForm> = req.body;
+        const { classId } = req.params;
+        const { assignmentType } = req.query;
+        const data: Partial<IAssignmentForm> = req.body;
 
-      if (req.user?.role !== "instructor") {
-        return res.status(403).json({ error: "You are not authorized for this action" });
-      }
+        // Authorization check
+        if (req.user?.role !== "instructor") {
+            return res.status(403).json({ error: "You are not authorized for this action" });
+        }
 
-      if (!mongoose.Types.ObjectId.isValid(classId)) {
-        return res.status(400).json({ error: "Invalid class ID format" });
-      }
+        // Validation
+        if (!mongoose.Types.ObjectId.isValid(classId)) {
+            return res.status(400).json({ error: "Invalid class ID format" });
+        }
 
-      if (!data.subjectId || !req.user?._id) {
-        return res.status(400).json({ error: "Missing required fields: subjectId and creatorId." });
-      }
+        if (!["file"].includes(assignmentType as string)) {
+            return res.status(400).json({ error: "Invalid assignmentType. Must be \"file\"." });
+        }
 
-      if (!data.date) {
-        return res.status(400).json({ error: "Date is required." });
-      }
+        if (!data.subjectId || !req.user?._id) {
+            return res.status(400).json({ error: "Missing required fields: subjectId and creatorId." });
+        }
 
-      const assignmentDate = parseDate(data.date.toString());
-      if (!assignmentDate) {
-        return res.status(400).json({ error: "Invalid date format. Please provide a valid date." });
-      }
+        if (!data.date) {
+            return res.status(400).json({ error: "Date is required." });
+        }
 
-      if (assignmentDate <= new Date()) {
-        return res.status(400).json({ error: "The date must be in the future." });
-      }
+        const assignmentDate = parseDate(data.date.toString());
+        if (!assignmentDate) {
+            return res.status(400).json({ error: "Invalid date format. Please provide a valid date." });
+        }
 
-      // Convert req.user._id to string before creating an ObjectId
-      const userId = req.user._id instanceof mongoose.Types.ObjectId
-        ? req.user._id
-        : new mongoose.Types.ObjectId(String(req.user._id));
+        if (assignmentDate <= new Date()) {
+            return res.status(400).json({ error: "The date must be in the future." });
+        }
 
-      const newAssignmentData = {
-        classe: new mongoose.Types.ObjectId(classId),
-        title: data.title,
-        description: data.description,
-        subject: new mongoose.Types.ObjectId(data.subjectId.toString()),
-        creator: userId,
-        assignmentType: data.assignmentType || "file",
-        date: assignmentDate,
-        assignmentMaterials: [] as IAssignmentMaterial[],
-      };
+        // Prepare assignment data
+        const newAssignmentData = {
+            classe: new mongoose.Types.ObjectId(classId),
+            title: data.title,
+            description: data.description,
+            subject: new mongoose.Types.ObjectId(data.subjectId.toString()),
+            creator: req.user._id,
+            assignmentType: assignmentType as "file",
+            date: assignmentDate,
+            assignmentMaterials: [] as IAssignmentMaterial[],
+        };
 
-      if (!req.files || !Array.isArray(req.files)) {
-        return res.status(400).json({ error: "No files uploaded" });
-      }
+        // File handling
+        if (assignmentType === 'file') {
+            if (!req.files || !Array.isArray(req.files) || req.files.length === 0) {
+                return res.status(400).json({ error: "No files uploaded" });
+            }
 
-      const assignmentFolder = path.join("assignment");
-      const files = req.files as Express.Multer.File[];
+            const files = req.files as Express.Multer.File[];
+            const uploadBasePath = process.env.UPLOADS_FOLDER || "uploads";
+            const assignmentFolder = path.join(uploadBasePath, "assignments");
 
-      // Create a properly typed user context for file operations
-      const userContext: FileOperationUserContext = {
-        facility: req.user.facility ? req.user.facility.toString() : undefined
-      };
+            // Ensure directory exists
+            if (!fs.existsSync(assignmentFolder)) {
+                fs.mkdirSync(assignmentFolder, { recursive: true });
+            }
 
-      for (const file of files) {
-        const sourcePath = path.join(process.env.UPLOADS_FOLDER || "", file.filename);
-        await this.moveFile(
-          sourcePath,
-          assignmentFolder,
-          userContext,
-          file.filename
-        );
+            for (const file of files) {
+                const sourcePath = path.join(uploadBasePath, file.filename);
+                const destinationPath = path.join(assignmentFolder, file.filename);
 
-        newAssignmentData.assignmentMaterials.push({
-          displayName: file.originalname,
-          fileName: file.filename,
-        });
-      }
+                // Move file to permanent location
+                await fs.promises.rename(sourcePath, destinationPath);
 
-      const savedAssignment = await this.assignmentModel.create(newAssignmentData);
-      return res.status(201).json(savedAssignment);
+                newAssignmentData.assignmentMaterials.push({
+                    displayName: file.originalname,
+                    fileName: file.filename,
+                });
+            }
+        }
+
+        // Save assignment
+        const savedAssignment = await this.assignmentModel.create(newAssignmentData);
+        return res.status(201).json(savedAssignment);
+
     } catch (err) {
-      console.error("Error while adding new assignment:", err);
-      return res.status(500).json({ error: "Internal Server Error" });
+        console.error("Error while adding new assignment:", err);
+        return res.status(500).json({ error: "Internal Server Error" });
     }
-  }
-
+}
   public async deleteAssignment(req: Request, res: Response): Promise<Response> {
     try {
       const { assignmentId } = req.params;
@@ -238,7 +247,7 @@ export class AssignmentService<T extends string = string> {
         await this.removeFile(
           assignmentFolder,
           assignmentFile.fileName,
-          userContext
+          //userContext
         );
       }
 
@@ -303,7 +312,7 @@ export class AssignmentService<T extends string = string> {
           await this.removeFile(
             assignmentFolder,
             assignmentFile.fileName,
-            userContext
+            //userContext
           );
         }
 
@@ -315,7 +324,7 @@ export class AssignmentService<T extends string = string> {
           await this.moveFile(
             sourcePath,
             assignmentFolder,
-            userContext,
+            //userContext,
             file.filename
           );
 
@@ -334,66 +343,87 @@ export class AssignmentService<T extends string = string> {
     }
   }
 
-  private async getEnterprisePath(user: FileOperationUserContext): Promise<string> {
-    let enterpriseId: string;
-
+/*   private async getEnterprisePath(user: FileOperationUserContext): Promise<string> {
+    // Enhanced logging
+    console.log("getEnterprisePath - classeModel available:", !!this.classeModel);
+    console.log("User context:", user);
+    
+    // 1. Try to get enterprise ID from user first (this doesn't need classeModel)
     if (user.enterprise) {
-      enterpriseId = user.enterprise;
-    } else if (user.facility) {
-      const facility = await this.classeModel.findById(user.facility);
-      if (!facility) throw new Error("Facility not found");
-
-      const enterpriseIdValue = (facility as any).enterpriseId;
-      enterpriseId = typeof enterpriseIdValue === 'object' ? 
-        enterpriseIdValue.toString() : 
-        String(enterpriseIdValue);
-    } else {
-      throw new Error("Neither enterprise nor facility provided");
+        return path.join(process.env.UPLOADS_FOLDER || "", "enterprise-" + user.enterprise, "storage");
     }
 
-    return path.join(process.env.UPLOADS_FOLDER || "", "enterprise-" + enterpriseId, "storage");
-  }
+    // 2. Fall back to default path if classeModel is missing or user.facility is missing
+    if (!this.classeModel || !user.facility) {
+        console.warn("Using default path because: classeModel:", !!this.classeModel, "facility:", !!user.facility);
+        // Use some default folder for now
+        return path.join(process.env.UPLOADS_FOLDER || "", "default-storage");
+    }
+    
+    // 3. Try using the facility lookup
+    try {
+        const facility = await this.classeModel.findById(user.facility).lean();
+        if (!facility) {
+            console.warn(`Facility ${user.facility} not found, using default path`);
+            return path.join(process.env.UPLOADS_FOLDER || "", "default-storage");
+        }
 
-  private async moveFile(
-    sourcePath: string,
-    folder: string,
-    user: FileOperationUserContext,
-    fileName: string
-  ): Promise<void> {
-    const uploadDestination = await this.getEnterprisePath(user);
-    const destinationFolder = path.join(uploadDestination, folder);
+        const enterpriseId = (facility as any).enterpriseId?.toString() || 
+                          (facility as any).enterprise?._id?.toString();
 
-    if (!fs.existsSync(destinationFolder)) {
+        if (!enterpriseId) {
+            console.warn("No enterprise reference found in facility, using default path");
+            return path.join(process.env.UPLOADS_FOLDER || "", "default-storage");
+        }
+
+        return path.join(process.env.UPLOADS_FOLDER || "", "enterprise-" + enterpriseId, "storage");
+    } catch (err) {
+        console.error("Error in getEnterprisePath:", err);
+        // Fall back to default path in case of any error
+        return path.join(process.env.UPLOADS_FOLDER || "", "default-storage");
+    }
+} */
+
+private async moveFile(
+  sourcePath: string,
+  folder: string,
+  fileName: string
+): Promise<void> {
+  const uploadBasePath = process.env.UPLOADS_FOLDER || "uploads";
+  const destinationFolder = path.join(uploadBasePath, folder);
+
+  if (!fs.existsSync(destinationFolder)) {
       fs.mkdirSync(destinationFolder, { recursive: true });
-    }
-
-    const destinationPath = path.join(destinationFolder, fileName);
-
-    return new Promise((resolve, reject) => {
-      fs.rename(sourcePath, destinationPath, (err) => {
-        if (err) return reject(err);
-        resolve();
-      });
-    });
   }
 
-  private async removeFile(
-    folder: string,
-    fileName: string,
-    user: FileOperationUserContext
-  ): Promise<void> {
-    const uploadDestination = await this.getEnterprisePath(user);
-    const filePath = path.join(uploadDestination, folder, fileName);
+  const destinationPath = path.join(destinationFolder, fileName);
 
-    return new Promise((resolve, reject) => {
-      fs.access(filePath, fs.constants.F_OK, (err) => {
-        if (err) return resolve();
-
-        fs.unlink(filePath, (unlinkErr) => {
-          if (unlinkErr) return reject(unlinkErr);
-          resolve();
-        });
-      });
-    });
-  }
+  return fs.promises.rename(sourcePath, destinationPath);
 }
+
+private async removeFile(
+  folder: string,
+  fileName: string
+): Promise<void> {
+  // Define the base path for uploads, defaulting to "uploads" if not set in environment variables
+  const uploadBasePath = process.env.UPLOADS_FOLDER || "uploads";
+  // Construct the full file path using the base path, folder, and file name
+  const filePath = path.join(uploadBasePath, folder, fileName);
+
+  try {
+    // Check if the file exists
+    await fs.promises.access(filePath, fs.constants.F_OK);
+    // Remove the file
+    await fs.promises.unlink(filePath);
+  } catch (err: unknown) {
+    // If an error occurs and it's not a "file not found" error, throw the error
+    if (
+      err &&
+      typeof err === 'object' &&
+      'code' in err &&
+      (err as NodeJS.ErrnoException).code !== 'ENOENT'
+    ) {
+      throw err;
+    }
+  }
+}}

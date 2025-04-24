@@ -155,20 +155,27 @@ export class ResponseAssignmentService<T extends string = string> {
   public async getAllResponsesByAssignment(req: Request, res: Response): Promise<Response> {
     try {
       const { assignmentId } = req.params;
+  
+      if (!mongoose.Types.ObjectId.isValid(assignmentId)) {
+        return res.status(400).json({ error: "Invalid assignment ID format" });
+      }
+  
       const responses = await this.responseAssignmentModel
         .find({ assignment: assignmentId })
         .populate("assignment")
         .populate("result");
-
+  
       if (!responses || responses.length === 0) {
-        return res.status(200).send([]);
+        return res.status(200).json([]);
       }
-      return res.status(200).send(responses);
+  
+      return res.status(200).json(responses);
     } catch (err) {
       console.error("Error fetching all responses by assignment:", err);
-      return res.status(500).send("Internal Server Error");
+      return res.status(500).json({ error: "Internal Server Error", message: (err as Error).message });
     }
   }
+  
   public async deleteResponse(req: Request, res: Response): Promise<Response> {
     try {
         const { responseId } = req.params;
