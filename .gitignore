@@ -4,6 +4,10 @@ node_modules/
 packages/*/dist/
 dist/
 uploads/
+<<<<<<< Updated upstream
 enterprise-680763250cebb1523bbaf5e4/
 assignments/
 assignment/
+=======
+enterprise-680a0f6c85febfccf890ba2d/
+>>>>>>> Stashed changes

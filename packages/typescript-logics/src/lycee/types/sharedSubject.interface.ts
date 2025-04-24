@@ -1,17 +1,16 @@
 import {Document , Types} from "mongoose";
-/**
- * @author khouloud ben hlel
- * @param req
- * @param res
- * @returns
- */
-export interface ISharedSubject extends Document {
-  originalSubject: Types.ObjectId[];
+
+
+
+export interface ISharedSubjectLycee extends Document {
+  originalSubject: Types.ObjectId;
   name: string;
-  instructor: Types.ObjectId[];
-  scholarityConfigId:Types.ObjectId[];
+  instructor: Types.ObjectId;
+  scholarityConfigId: Types.ObjectId;
   sharedWithClasses: Types.ObjectId[];
-  isPaid:  boolean | false;
-  price:  number | 1;
+  isPaid: boolean;
+  price: number;
   studentsPais: Types.ObjectId[];
+  createdAt?: Date;
+  updatedAt?: Date;
 }
