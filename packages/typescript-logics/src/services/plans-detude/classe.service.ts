@@ -34,7 +34,11 @@ class ClasseService<T extends string> {
         scholarityConfigType: T;
       }) {
         this.scholarityConfigType = scholarityConfigType;
-        this.classeHelper = new ClasseHelper<T>(classeModel, () => getTeachingModel(this.scholarityConfigType));
+        this.classeHelper = new ClasseHelper<T>(
+            classeModel,
+            () => getTeachingModel(this.scholarityConfigType),
+            this.scholarityConfigType 
+        );
         this.classeModel = classeModel;
         this.scholarityConfigModel = scholarityConfigModel;
         this.teachingModel = getTeachingModel(this.scholarityConfigType);

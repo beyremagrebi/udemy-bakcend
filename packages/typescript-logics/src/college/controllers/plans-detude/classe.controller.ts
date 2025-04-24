@@ -5,9 +5,9 @@ import { ClasseCollege } from "../../models/classe.model";
 import { PaginationAndUserRequest } from "../../../types/pagination";
 
 const classeService = new ClasseService({
-    classeModel: ClasseCollege,
-    scholarityConfigModel: CollegeConfig,
-    scholarityConfigType: "college",
+  classeModel: ClasseCollege,
+  scholarityConfigModel: CollegeConfig, 
+  scholarityConfigType: "college" 
 });
 
 export const addClasse = async (req: Request, res: Response) => {
