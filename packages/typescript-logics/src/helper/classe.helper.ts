@@ -123,13 +123,13 @@ export class ClasseHelper<T extends string> {
         userId?: string
     ) {
         const query = { ...searchCriteria, ...userFilter };
-    
+        
         // For instructors, handle teaching filtering
         let teachingsFilter = {};
         if (userRole === 'instructor') {
             teachingsFilter = { instructor: userId };
         }
-    
+
         // Base population options
         const populationOptions: any[] = [
             {
@@ -147,18 +147,19 @@ export class ClasseHelper<T extends string> {
             { path: 'students' },
             { path: 'instructors' }
         ];
-    
+
         // Add parcour only for lycee
         if (this.scholarityConfigType === 'lycee') {
             populationOptions.push({ path: 'parcour' });
         }
-    
+
         return model.find(query)
             .populate(populationOptions)
             .skip((pagination.page - 1) * pagination.limit)
             .limit(pagination.limit)
             .exec();
     }
+
 
     public async countTotalClasses(model: typeof this.classeModel, searchCriteria: any, userFilter?: any) {
         return model.countDocuments({ ...searchCriteria, ...userFilter });

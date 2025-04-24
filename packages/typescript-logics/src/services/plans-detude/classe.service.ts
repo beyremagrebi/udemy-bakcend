@@ -204,19 +204,21 @@ class ClasseService<T extends string> {
         const { scholarityConfigId } = req.params;
         const { name } = req.query;
         const searchCriteria = this.classeHelper.buildSearchCriteria(scholarityConfigId, name as string);
+        
         try {
             let userFilter = {};
             if (user?.role === 'instructor') {
                 const teachingIds = await this.teachingModel.find({ instructor: user._id }).distinct('_id');
                 userFilter = {
                     $or: [
-                        { instructors: user._id },          
-                        { teachings: { $in: teachingIds } } 
+                        { instructors: user._id },
+                        { teachings: { $in: teachingIds } }
                     ]
                 };
             } else if (user?.role === 'student') {
                 userFilter = { students: user._id };
             }
+    
             const [classes, totalClasses] = await Promise.all([
                 this.classeHelper.fetchClasses(
                     this.classeModel,
@@ -224,7 +226,7 @@ class ClasseService<T extends string> {
                     pagination,
                     userFilter,
                     user?.role,
-                    user?._id
+                    user?._id.toString()
                 ),
                 this.classeHelper.countTotalClasses(
                     this.classeModel,
@@ -232,6 +234,7 @@ class ClasseService<T extends string> {
                     userFilter
                 )
             ]);
+    
             return res.status(200).json({
                 data: classes,
                 totalPages: Math.ceil(totalClasses / pagination.limit),
