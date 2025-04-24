@@ -157,13 +157,7 @@ export class ClasseHelper<T extends string> {
             .populate(populationOptions)
             .skip((pagination.page - 1) * pagination.limit)
             .limit(pagination.limit)
-            .exec()
-            .then(classes => {
-                if (userRole === 'instructor') {
-                    return classes.filter(classe => classe.teachings.length > 0);
-                }
-                return classes;
-            });
+            .exec();
     }
 
     public async countTotalClasses(model: typeof this.classeModel, searchCriteria: any, userFilter?: any) {

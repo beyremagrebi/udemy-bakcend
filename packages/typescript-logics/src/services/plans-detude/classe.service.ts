@@ -210,8 +210,8 @@ class ClasseService<T extends string> {
                 const teachingIds = await this.teachingModel.find({ instructor: user._id }).distinct('_id');
                 userFilter = {
                     $or: [
-                        { instructors: user._id },
-                        { teachings: { $in: teachingIds } }
+                        { instructors: user._id },          
+                        { teachings: { $in: teachingIds } } 
                     ]
                 };
             } else if (user?.role === 'student') {
