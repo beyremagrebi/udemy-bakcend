@@ -1,8 +1,8 @@
-import { Request, Response } from "express";
-import { ResponseAssignmentService } from "../../../services/assignment/responseAssignement.service";
-import  AssignmentCollege  from "../../models/assignments/assignment";
-import  AssignmentResponseCollege  from "../../models/assignments/assignments_response";
-import { Model } from "mongoose";
+import { Request, Response } from 'express';
+import { Model } from 'mongoose';
+import { ResponseAssignmentService } from '../../../services/assignment/responseAssignement.service';
+import AssignmentCollege from '../../models/assignments/assignment';
+import AssignmentResponseCollege from '../../models/assignments/assignments_response';
 
 /**
  * @author khouloud ben hlel
@@ -10,12 +10,11 @@ import { Model } from "mongoose";
  * @param res
  * @returns
  */
-const responseAssignmentService = new ResponseAssignmentService<"college">({
+const responseAssignmentService = new ResponseAssignmentService<'college'>({
   assignmentModel: AssignmentCollege as unknown as Model<any>, // Type assertion
   responseAssignmentModel: AssignmentResponseCollege as unknown as Model<any>,
-  scholarityConfigType: "college"
+  scholarityConfigType: 'college',
 });
-
 
 export const addResponseAssignment = async (req: Request, res: Response) => {
   return await responseAssignmentService.addResponseAssignment(req, res);

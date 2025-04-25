@@ -1,13 +1,12 @@
-
 declare module 'square/Lycee/models/PlanDetude/Subject' {
-  import { Document, Schema, Model, Types } from 'mongoose';
+  import { Document, Model, Schema, Types } from 'mongoose';
 
   interface SubjectLycee extends Document {
     _id: Types.ObjectId;
     name: string;
     code: string;
     coefficient: number;
-    categorie: "Matiere" | "Optional";
+    categorie: 'Matiere' | 'Optional';
     icon?: number; // Material icon / Example: 0xe55a
     color?: string; // HTML Color code / Example: AABBCC
     scholarityConfigId?: Types.ObjectId;
@@ -21,9 +20,14 @@ declare module 'square/Lycee/models/PlanDetude/Subject' {
 
   const SubjectLyceeSchema: Schema<SubjectLycee>;
 
-  const SubjectLyceeModel: Model<SubjectLycee> = mongoose.model('SubjectLycee', SubjectLyceeSchema, 'subjectLycees', { strict: false });
+  const SubjectLyceeModel: Model<SubjectLycee> = mongoose.model(
+    'SubjectLycee',
+    SubjectLyceeSchema,
+    'subjectLycees',
+    { strict: false },
+  );
 
-  export { SubjectLycee, SubjectLyceeSchema, SubjectLyceeModel };
+  export { SubjectLycee, SubjectLyceeModel, SubjectLyceeSchema };
 }
 
 /**
@@ -33,13 +37,13 @@ declare module 'square/Lycee/models/PlanDetude/Subject' {
  * @returns
  */
 declare module 'square/College/models/PlanDetude/Subject' {
-  import { Document, Schema, Model, Types } from 'mongoose';
+  import { Document, Model, Schema, Types } from 'mongoose';
 
   interface SubjectCollege extends Document {
     name: string;
     code: string;
     coefficient: number;
-    categorie: "Matiere" | "Optional";
+    categorie: 'Matiere' | 'Optional';
     icon?: number; // Material icon / Example: 0xe55a
     color?: string; // HTML Color code / Example: AABBCC
     scholarityConfigId?: Types.ObjectId;
@@ -53,11 +57,12 @@ declare module 'square/College/models/PlanDetude/Subject' {
 
   const SubjectCollegeSchema: Schema<SubjectCollege>;
 
-  const SubjectCollegeModel: Model<SubjectCollege> = mongoose.model('SubjectCollege', SubjectCollegeSchema, 'subjectColleges', { strict: false });
+  const SubjectCollegeModel: Model<SubjectCollege> = mongoose.model(
+    'SubjectCollege',
+    SubjectCollegeSchema,
+    'subjectColleges',
+    { strict: false },
+  );
 
-  export { SubjectCollege, SubjectCollegeSchema, SubjectCollegeModel };
+  export { SubjectCollege, SubjectCollegeModel, SubjectCollegeSchema };
 }
-
-
-
-

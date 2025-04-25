@@ -1,11 +1,11 @@
 declare module 'square/lycee/models/PlanDetude/SubjectType' {
-  import { Schema, model, Document, Types } from "mongoose";
+  import { Document, model, Schema, Types } from 'mongoose';
 
   interface ISubjectTypeLycee extends Document {
     type: string;
     numberOfSessions: number;
     totalNumberOfSessions: number;
-    timePreference: "morning" | "afternoon" | null;
+    timePreference: 'morning' | 'afternoon' | null;
     hasPerFortnightSessions: boolean | null;
     hasSuccessiveSessions: boolean | null;
     bloc: Types.ObjectId;
@@ -22,28 +22,28 @@ declare module 'square/lycee/models/PlanDetude/SubjectType' {
       totalNumberOfSessions: { type: Number, default: 1 },
       timePreference: {
         type: String,
-        enum: ["morning", "afternoon", null],
+        enum: ['morning', 'afternoon', null],
         default: null,
       },
       hasPerFortnightSessions: { type: Boolean, default: null },
       hasSuccessiveSessions: { type: Boolean, default: null },
-      bloc: { type: Schema.Types.ObjectId, ref: "BlocLycee" },
-      salles: [{ type: Schema.Types.ObjectId, ref: "SalleLycee" }],
-      subject: { type: Schema.Types.ObjectId, ref: "SubjectLycee" },
-      profs: [{ type: Schema.Types.ObjectId, ref: "User" }],
+      bloc: { type: Schema.Types.ObjectId, ref: 'BlocLycee' },
+      salles: [{ type: Schema.Types.ObjectId, ref: 'SalleLycee' }],
+      subject: { type: Schema.Types.ObjectId, ref: 'SubjectLycee' },
+      profs: [{ type: Schema.Types.ObjectId, ref: 'User' }],
       scholarityConfig: {
         type: Schema.Types.ObjectId,
-        ref: "ScholarityConfigLycee",
+        ref: 'ScholarityConfigLycee',
         required: true,
       },
     },
-    { timestamps: true }
+    { timestamps: true },
   );
 
   export const SubjectTypeLycee = model<ISubjectTypeLycee>(
-    "SubjectTypeLycee",
+    'SubjectTypeLycee',
     SubjectTypeLyceeSchema,
-    "subjecttypelycees"
+    'subjecttypelycees',
   );
 }
 
@@ -54,14 +54,13 @@ declare module 'square/lycee/models/PlanDetude/SubjectType' {
  * @returns
  */
 declare module 'square/college/models/PlanDetude/SubjectType' {
-  import { Document, Schema, Model, Types } from "mongoose";
-  import mongoose from "mongoose";
+  import mongoose, { Document, Model, Schema, Types } from 'mongoose';
 
   interface ISubjectTypeCollege extends Document {
     type: string;
     numberOfSessions: number;
     totalNumberOfSessions: number;
-    timePreference: "morning" | "afternoon" | null;
+    timePreference: 'morning' | 'afternoon' | null;
     hasPerFortnightSessions: boolean | null;
     hasSuccessiveSessions: boolean | null;
     bloc: Types.ObjectId;
@@ -77,23 +76,23 @@ declare module 'square/college/models/PlanDetude/SubjectType' {
       totalNumberOfSessions: { type: Number, default: 1 },
       timePreference: {
         type: String,
-        enum: ["morning", "afternoon", null],
+        enum: ['morning', 'afternoon', null],
         default: null,
       },
       hasPerFortnightSessions: { type: Boolean, default: null },
       hasSuccessiveSessions: { type: Boolean, default: null },
-      bloc: { type: Schema.Types.ObjectId, ref: "BlocCollege" },
-      salles: [{ type: Schema.Types.ObjectId, ref: "SalleCollege" }],
-      subject: { type: Schema.Types.ObjectId, ref: "SubjectCollege" },
-      profs: [{ type: Schema.Types.ObjectId, ref: "User" }],
+      bloc: { type: Schema.Types.ObjectId, ref: 'BlocCollege' },
+      salles: [{ type: Schema.Types.ObjectId, ref: 'SalleCollege' }],
+      subject: { type: Schema.Types.ObjectId, ref: 'SubjectCollege' },
+      profs: [{ type: Schema.Types.ObjectId, ref: 'User' }],
     },
-    { timestamps: true }
+    { timestamps: true },
   );
 
   const SubjectTypeCollegeModel: Model<ISubjectTypeCollege> = mongoose.model(
-    "SubjectTypeCollege",
-    SubjectTypeCollegeSchema
+    'SubjectTypeCollege',
+    SubjectTypeCollegeSchema,
   );
 
-  export { SubjectTypeCollegeSchema, SubjectTypeCollegeModel };
+  export { SubjectTypeCollegeModel, SubjectTypeCollegeSchema };
 }

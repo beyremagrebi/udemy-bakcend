@@ -1,8 +1,8 @@
-import { Document, Types } from "mongoose";
+import { Document, Types } from 'mongoose';
 
 export interface IAttendanceStudent {
   student: Types.ObjectId;
-  presence: "present" | "absent";
+  presence: 'present' | 'absent';
   elimination: boolean;
 }
 

@@ -1,4 +1,4 @@
-import { Schema, model, Types, Document } from "mongoose";
+import { Document, model, Schema, Types } from 'mongoose';
 
 interface IStudyMaterial {
   displayName: string;
@@ -35,10 +35,10 @@ const lessonCollegeSchema = new Schema<ILessonCollege>(
         fileName: { type: String },
       },
     ],
-    SubjectTypeId: { type: Schema.Types.ObjectId, ref: "SubjectTypeLycee" },
-    instructorId: { type: Schema.Types.ObjectId, ref: "User" },
-    classeId: { type: Schema.Types.ObjectId, ref: "ClasseLycee" },
-    sharedSubjectId: { type: Schema.Types.ObjectId, ref: "SharedSubjectLycee" },
+    SubjectTypeId: { type: Schema.Types.ObjectId, ref: 'SubjectTypeLycee' },
+    instructorId: { type: Schema.Types.ObjectId, ref: 'User' },
+    classeId: { type: Schema.Types.ObjectId, ref: 'ClasseLycee' },
+    sharedSubjectId: { type: Schema.Types.ObjectId, ref: 'SharedSubjectLycee' },
     //quizzes: [{ type: Types.ObjectId, ref: "QuizFaculty" }],
     meetCode: {
       type: String,
@@ -48,13 +48,13 @@ const lessonCollegeSchema = new Schema<ILessonCollege>(
       default: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const LessonCollege = model<ILessonCollege>(
-  "LessonCollege",
+  'LessonCollege',
   lessonCollegeSchema,
-  "LessonCollege"
+  'LessonCollege',
 );
 
 export default LessonCollege;

@@ -5,30 +5,30 @@
  * @returns
  */
 
-import { Request, Response } from "express";
-import mongoose, { Model, Document } from "mongoose";
-import path from "path";
-import fs from "fs";
-import { IAssignmentForm } from "../../types/forms/assignments/assignment.interface";
-import { ClasseModelType } from "../../services/types/classe.service.types";
-import { AssignmentModelType } from "../../services/types/assigmnment/assignments.service.types";
-import { AssignmentResponceModelType, ScholarityConfigModelType } from "../../services/types/assigmnment/assignment_responce.service.types";
-import { IAssignmentResponse } from "../../types/forms/assignments/assignments_response.interface";
-import { UserDocument } from "../../square/models/user.model";
+import { Request, Response } from 'express';
+import fs from 'fs';
+import mongoose, { Document, Model } from 'mongoose';
+import path from 'path';
+import { AssignmentResponceModelType } from '../../services/types/assigmnment/assignment_responce.service.types';
+import { AssignmentModelType } from '../../services/types/assigmnment/assignments.service.types';
+import { UserDocument } from '../../square/models/user.model';
+import { IAssignmentForm } from '../../types/forms/assignments/assignment.interface';
+import { IAssignmentResponse } from '../../types/forms/assignments/assignments_response.interface';
 
 declare global {
   namespace Express {
     interface Request {
-        user?: UserDocument; 
+      user?: UserDocument;
     }
   }
 }
 
 // Create a type that combines IAssignmentResponse with Mongoose Document properties
-type AssignmentResponseDocument = IAssignmentResponse & Document & {
-  _id: mongoose.Types.ObjectId;
-  save(): Promise<AssignmentResponseDocument>;
-};
+type AssignmentResponseDocument = IAssignmentResponse &
+  Document & {
+    _id: mongoose.Types.ObjectId;
+    save(): Promise<AssignmentResponseDocument>;
+  };
 
 export class ResponseAssignmentService<T extends string = string> {
   private readonly assignmentModel: Model<AssignmentModelType<T>>;
@@ -49,24 +49,34 @@ export class ResponseAssignmentService<T extends string = string> {
     this.responseAssignmentModel = responseAssignmentModel;
   }
 
-  public async addResponseAssignment(req: Request, res: Response): Promise<Response> {
+  public async addResponseAssignment(
+    req: Request,
+    res: Response,
+  ): Promise<Response> {
     try {
       const { assignmentId } = req.params;
 
       if (!mongoose.Types.ObjectId.isValid(assignmentId)) {
-        return res.status(400).json({ error: "Invalid assignment ID format" });
+        return res.status(400).json({ error: 'Invalid assignment ID format' });
       }
 
-      const assignment = await this.assignmentModel.findById(assignmentId).lean() as IAssignmentForm;
+      const assignment = (await this.assignmentModel
+        .findById(assignmentId)
+        .lean()) as IAssignmentForm;
       if (!assignment) {
-        return res.status(404).json({ error: "Assignment not found" });
+        return res.status(404).json({ error: 'Assignment not found' });
       }
 
       const currentDate = new Date();
       const assignmentDate = new Date(assignment.date);
 
       if (assignmentDate <= currentDate) {
-        return res.status(400).json({ error: "The assignment deadline has passed. No more submissions allowed." });
+        return res
+          .status(400)
+          .json({
+            error:
+              'The assignment deadline has passed. No more submissions allowed.',
+          });
       }
 
       let existingResponse = await this.responseAssignmentModel.findOne({
@@ -74,23 +84,38 @@ export class ResponseAssignmentService<T extends string = string> {
         assignment: assignmentId,
       });
 
-      const responseFolder = path.join("assignment-response", assignmentId.toString());
+      const responseFolder = path.join(
+        'assignment-response',
+        assignmentId.toString(),
+      );
 
       if (existingResponse) {
         // Cast to our combined type
-        const existingResponseDoc = existingResponse as unknown as AssignmentResponseDocument;
+        const existingResponseDoc =
+          existingResponse as unknown as AssignmentResponseDocument;
 
         if (existingResponseDoc.responseMaterials) {
           for (const responseFile of existingResponseDoc.responseMaterials) {
-            await this.removeFile(responseFolder, responseFile.fileName, { enterprise: undefined, facility: undefined });
+            await this.removeFile(responseFolder, responseFile.fileName, {
+              enterprise: undefined,
+              facility: undefined,
+            });
           }
           existingResponseDoc.responseMaterials = [];
         }
 
         if (req.files && Array.isArray(req.files)) {
           for (const file of req.files as Express.Multer.File[]) {
-            const sourcePath = path.join(process.env.UPLOADS_FOLDER || "", file.filename);
-            await this.moveFile(sourcePath, responseFolder, { enterprise: undefined, facility: undefined }, file.filename);
+            const sourcePath = path.join(
+              process.env.UPLOADS_FOLDER || '',
+              file.filename,
+            );
+            await this.moveFile(
+              sourcePath,
+              responseFolder,
+              { enterprise: undefined, facility: undefined },
+              file.filename,
+            );
             existingResponseDoc.responseMaterials.push({
               displayName: file.originalname,
               fileName: file.filename,
@@ -115,8 +140,16 @@ export class ResponseAssignmentService<T extends string = string> {
 
       if (req.files && Array.isArray(req.files)) {
         for (const file of req.files as Express.Multer.File[]) {
-          const sourcePath = path.join(process.env.UPLOADS_FOLDER || "", file.filename);
-          await this.moveFile(sourcePath, responseFolder, { enterprise: undefined, facility: undefined }, file.filename);
+          const sourcePath = path.join(
+            process.env.UPLOADS_FOLDER || '',
+            file.filename,
+          );
+          await this.moveFile(
+            sourcePath,
+            responseFolder,
+            { enterprise: undefined, facility: undefined },
+            file.filename,
+          );
           newResponse.responseMaterials.push({
             displayName: file.originalname,
             fileName: file.filename,
@@ -130,12 +163,17 @@ export class ResponseAssignmentService<T extends string = string> {
       });
       return res.status(200).json(savedResponse);
     } catch (err) {
-      console.error("Error while adding/updating assignment response:", err);
-      return res.status(500).json({ error: "Internal Server Error", message: (err as Error).message });
+      console.error('Error while adding/updating assignment response:', err);
+      return res
+        .status(500)
+        .json({ error: 'Internal Server Error', message: (err as Error).message });
     }
   }
 
-  public async getResponseAssignment(req: Request, res: Response): Promise<Response> {
+  public async getResponseAssignment(
+    req: Request,
+    res: Response,
+  ): Promise<Response> {
     try {
       const responseAssignment = await this.responseAssignmentModel.findOne({
         student: req.user?._id,
@@ -147,79 +185,103 @@ export class ResponseAssignmentService<T extends string = string> {
 
       return res.status(200).send(responseAssignment);
     } catch (err) {
-      console.error("Error fetching response assignment:", err);
+      console.error('Error fetching response assignment:', err);
       return res.status(500).send(err);
     }
   }
 
-  public async getAllResponsesByAssignment(req: Request, res: Response): Promise<Response> {
+  public async getAllResponsesByAssignment(
+    req: Request,
+    res: Response,
+  ): Promise<Response> {
     try {
       const { assignmentId } = req.params;
-  
+
       if (!mongoose.Types.ObjectId.isValid(assignmentId)) {
-        return res.status(400).json({ error: "Invalid assignment ID format" });
+        return res.status(400).json({ error: 'Invalid assignment ID format' });
       }
-  
+
       const responses = await this.responseAssignmentModel
         .find({ assignment: assignmentId })
-        .populate("assignment")
-        .populate("result");
-  
+        .populate('assignment')
+        .populate('result');
+
       if (!responses || responses.length === 0) {
         return res.status(200).json([]);
       }
-  
+
       return res.status(200).json(responses);
     } catch (err) {
-      console.error("Error fetching all responses by assignment:", err);
-      return res.status(500).json({ error: "Internal Server Error", message: (err as Error).message });
+      console.error('Error fetching all responses by assignment:', err);
+      return res
+        .status(500)
+        .json({ error: 'Internal Server Error', message: (err as Error).message });
     }
   }
-  
+
   public async deleteResponse(req: Request, res: Response): Promise<Response> {
     try {
-        const { responseId } = req.params;
+      const { responseId } = req.params;
 
-        if (!mongoose.Types.ObjectId.isValid(responseId)) {
-            return res.status(400).json({ error: "Invalid response ID format" });
+      if (!mongoose.Types.ObjectId.isValid(responseId)) {
+        return res.status(400).json({ error: 'Invalid response ID format' });
+      }
+
+      const response = (await this.responseAssignmentModel.findById(
+        responseId,
+      )) as unknown as AssignmentResponseDocument;
+      if (!response) {
+        return res.status(404).json({ error: 'Response not found' });
+      }
+
+      // Convert both IDs to strings for comparison
+      const userId = req.user?._id?.toString();
+      const responseStudentId = response.student.toString();
+
+      if (userId !== responseStudentId && req.user?.role !== 'admin') {
+        return res
+          .status(403)
+          .json({ error: 'You do not have permission to delete this response' });
+      }
+
+      const responseFolder = path.join(
+        'assignment-response',
+        response.assignment.toString(),
+      );
+      if (response.responseMaterials) {
+        for (const file of response.responseMaterials) {
+          await this.removeFile(responseFolder, file.fileName, {
+            enterprise: undefined,
+            facility: undefined,
+          });
         }
+      }
 
-        const response = await this.responseAssignmentModel.findById(responseId) as unknown as AssignmentResponseDocument;
-        if (!response) {
-            return res.status(404).json({ error: "Response not found" });
-        }
+      await this.assignmentModel.findByIdAndUpdate(response.assignment, {
+        $pull: { response_assignment: response._id },
+      });
+      await this.responseAssignmentModel.findByIdAndDelete(responseId);
 
-        // Convert both IDs to strings for comparison
-        const userId = req.user?._id?.toString();
-        const responseStudentId = response.student.toString();
-
-        if (userId !== responseStudentId && req.user?.role !== "admin") {
-            return res.status(403).json({ error: "You do not have permission to delete this response" });
-        }
-
-        const responseFolder = path.join("assignment-response", response.assignment.toString());
-        if (response.responseMaterials) {
-            for (const file of response.responseMaterials) {
-                await this.removeFile(responseFolder, file.fileName, { enterprise: undefined, facility: undefined });
-            }
-        }
-
-        await this.assignmentModel.findByIdAndUpdate(response.assignment, {
-            $pull: { response_assignment: response._id },
-        });
-        await this.responseAssignmentModel.findByIdAndDelete(responseId);
-
-        return res.status(200).json({ message: "Response deleted successfully" });
+      return res.status(200).json({ message: 'Response deleted successfully' });
     } catch (err) {
-        console.error("Error while deleting response:", err);
-        return res.status(500).json({ error: "Internal Server Error", message: (err as Error).message });
+      console.error('Error while deleting response:', err);
+      return res
+        .status(500)
+        .json({ error: 'Internal Server Error', message: (err as Error).message });
     }
-}
+  }
 
-  private async moveFile(sourcePath: string, folder: string, user: { enterprise?: string; facility?: string }, fileName: string): Promise<void> {
-    const uploadDestination = process.env.UPLOADS_FOLDER || "";
+  private async moveFile(
+    sourcePath: string,
+    folder: string,
+    user: { enterprise?: string; facility?: string },
+    fileName: string,
+  ): Promise<void> {
+    const uploadDestination = process.env.UPLOADS_FOLDER || '';
 
-    const destinationFolder = folder ? path.join(uploadDestination, folder) : uploadDestination;
+    const destinationFolder = folder
+      ? path.join(uploadDestination, folder)
+      : uploadDestination;
 
     if (!fs.existsSync(destinationFolder)) {
       fs.mkdirSync(destinationFolder, { recursive: true });
@@ -235,10 +297,16 @@ export class ResponseAssignmentService<T extends string = string> {
     });
   }
 
-  private async removeFile(folder: string, fileName: string, user: { enterprise?: string; facility?: string }): Promise<void> {
-    const uploadDestination = process.env.UPLOADS_FOLDER || "";
+  private async removeFile(
+    folder: string,
+    fileName: string,
+    user: { enterprise?: string; facility?: string },
+  ): Promise<void> {
+    const uploadDestination = process.env.UPLOADS_FOLDER || '';
 
-    const filePath = folder ? path.join(uploadDestination, folder, fileName) : path.join(uploadDestination, fileName);
+    const filePath = folder
+      ? path.join(uploadDestination, folder, fileName)
+      : path.join(uploadDestination, fileName);
 
     return new Promise((resolve, reject) => {
       fs.access(filePath, fs.constants.F_OK, (err) => {

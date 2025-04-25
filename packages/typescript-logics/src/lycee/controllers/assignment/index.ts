@@ -5,19 +5,18 @@
  * @returns
  */
 export {
-  getAllAssignmentByClass as getAllAssignmentByClassLycee,
   addNewAssignmentsToClass as addNewAssignmentsToClassLycee,
-  updateAssignment as updateAssignmentLycee,
   deleteAssignment as deleteAssignmentLycee,
-
-} from "./assignment.controller";
+  getAllAssignmentByClass as getAllAssignmentByClassLycee,
+  updateAssignment as updateAssignmentLycee,
+} from './assignment.controller';
 
 export {
   addResponseAssignment as addResponseAssignmentLycee,
-  getResponseAssignment as getResponseAssignmentLycee
-} from "./assignment_responce.controller";
+  getResponseAssignment as getResponseAssignmentLycee,
+} from './assignment_responce.controller';
 
 export {
   addResultForAssignment as addResultForAssignmentLycee,
   getResultForAssignment as getResultForAssignmentLycee,
-} from "./assignment_result.controller";
+} from './assignment_result.controller';

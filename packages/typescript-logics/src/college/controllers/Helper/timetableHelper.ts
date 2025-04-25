@@ -1,22 +1,24 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { TimetableConfigGlolbal } from '../../../types/timetableConfig';
-import { ISessionCollege } from '../../types/session.interface';
-import { IMainPlanningCollege } from '../../types/mainplanning.interface';
-import { ISalleCollege, ITimetableCollege } from '../../types/timetable.interface';
-import { SessionModelCollege } from '../../models/session.model';
 import { AttendanceInstructorCollege } from '../../models/attendanceInstrcutor.model';
-
+import { SessionModelCollege } from '../../models/session.model';
+import { IMainPlanningCollege } from '../../types/mainplanning.interface';
+import { ISessionCollege } from '../../types/session.interface';
+import { ISalleCollege, ITimetableCollege } from '../../types/timetable.interface';
 
 interface WorkingDay {
   morning: boolean;
   afternoon: boolean;
 }
 
-
-export async function checkSessionAvailability (res: Response, session: any): Promise<boolean> {
+export async function checkSessionAvailability(
+  res: Response,
+  session: any,
+): Promise<boolean> {
   try {
-    const sessions = await SessionModelCollege.find({ _id: { $ne: session?._id } })
-      .populate('room instructor'); // Only populate when necessary
+    const sessions = await SessionModelCollege.find({
+      _id: { $ne: session?._id },
+    }).populate('room instructor'); // Only populate when necessary
 
     // Check if room is busy
     const roomIsBusy = sessions.some(
@@ -24,37 +26,45 @@ export async function checkSessionAvailability (res: Response, session: any): Pr
         s?.room?._id.toString() === session?.room?._id.toString() &&
         s?.day === session?.day &&
         s?.startTime === session?.startTime &&
-        s?.endTime === session?.endTime
+        s?.endTime === session?.endTime,
     );
 
     if (roomIsBusy) {
-      res.status(400).json({ message: 'The chosen room is not available at this time' });
+      res
+        .status(400)
+        .json({ message: 'The chosen room is not available at this time' });
       return false;
     }
 
     // Check if instructor is busy
-    const instructorIsBusy = sessions.some( 
+    const instructorIsBusy = sessions.some(
       (s) =>
         s?.instructor?._id.toString() === session?.instructor?._id.toString() &&
         s?.day === session?.day &&
         s?.startTime === session?.startTime &&
-        s?.endTime === session?.endTime
+        s?.endTime === session?.endTime,
     );
 
     if (instructorIsBusy) {
-      res.status(400).json({ message: 'The chosen instructor is not available at this time' });
+      res
+        .status(400)
+        .json({ message: 'The chosen instructor is not available at this time' });
       return false;
     }
 
     return true;
   } catch (Errors) {
-
-    res.status(500).json({ message: `An Error occurred while checking availability` });
+    res
+      .status(500)
+      .json({ message: `An Error occurred while checking availability` });
     return false;
   }
 }
 
-export function calculateDayTimeSlots(workingDay: WorkingDay, timetableConfig: TimetableConfigGlolbal): any[] {
+export function calculateDayTimeSlots(
+  workingDay: WorkingDay,
+  timetableConfig: TimetableConfigGlolbal,
+): any[] {
   const timePlanning = {
     morning: timetableConfig.morning,
     afternoon: timetableConfig.afternoon,
@@ -64,8 +74,12 @@ export function calculateDayTimeSlots(workingDay: WorkingDay, timetableConfig: T
 
   const times: { start: string; end: string }[] = [];
 
-  const workingStartTime = workingDay.morning ? timePlanning.morning.startTime : timePlanning.afternoon?.startTime;
-  const workingEndTime = workingDay.morning ? timePlanning.morning.endTime : timePlanning.afternoon?.endTime;
+  const workingStartTime = workingDay.morning
+    ? timePlanning.morning.startTime
+    : timePlanning.afternoon?.startTime;
+  const workingEndTime = workingDay.morning
+    ? timePlanning.morning.endTime
+    : timePlanning.afternoon?.endTime;
 
   let startTime = parseTime(workingStartTime as string);
   let endTime = parseTime(workingEndTime as string);
@@ -84,7 +98,6 @@ export function calculateDayTimeSlots(workingDay: WorkingDay, timetableConfig: T
           break;
         }
       }
-    
     } else {
       times.push({
         start: formatTime(startTime),
@@ -97,7 +110,6 @@ export function calculateDayTimeSlots(workingDay: WorkingDay, timetableConfig: T
   return times;
 }
 
-
 // Utility: Format minutes into hh:mm
 export function formatTime(inputMinutes: number): string {
   const hours = Math.floor(inputMinutes / 60);
@@ -109,7 +121,7 @@ export function formatTime(inputMinutes: number): string {
 export function isDuringPause(
   pauseList: { start: string; end: string }[],
   startTime: number,
-  endTime: number
+  endTime: number,
 ): boolean {
   return pauseList.some((pause) => {
     const pauseStart = parseTime(pause.start);
@@ -134,26 +146,29 @@ export function parseTime(timeStr: string): number {
 }
 
 // ✅ Fixed: Get available rooms from timetables
-export async function getAvailableRooms(timetableList: ITimetableCollege[]): Promise<ISalleCollege[]> {
+export async function getAvailableRooms(
+  timetableList: ITimetableCollege[],
+): Promise<ISalleCollege[]> {
   const salleList: ISalleCollege[] = [];
-  
+
   for (const timetableOne of timetableList) {
     // console.log("timetableOne",timetableOne)
     // Loop through all the teachings in the class
     for (const teaching of timetableOne.class.teachings) {
       // Ensure we have a valid subjectType._id
       if (teaching.subjectType && teaching.subjectType._id) {
-        
-        const subjectType = teaching.subjectType
-        
-        
+        const subjectType = teaching.subjectType;
+
         // If subjectType is found and it has a 'salles' property, add them to salleList
         if (subjectType && subjectType.salles) {
           // Assuming subjectType.salles is an array of ObjectId or SalleLycee objects
           salleList.push(...subjectType.salles);
-        } 
+        }
       } else {
-        console.warn(`teachings not found or not iterable in timetableOne.class`, timetableOne.class);
+        console.warn(
+          `teachings not found or not iterable in timetableOne.class`,
+          timetableOne.class,
+        );
       }
     }
   }
@@ -162,15 +177,20 @@ export async function getAvailableRooms(timetableList: ITimetableCollege[]): Pro
 }
 
 // ✅ Fixed: Async declaration and proper typing
-export async function processGeneratedSessions(sessions: ISessionCollege[], savedMainPlanning: IMainPlanningCollege) {
+export async function processGeneratedSessions(
+  sessions: ISessionCollege[],
+  savedMainPlanning: IMainPlanningCollege,
+) {
   const sessionList = await SessionModelCollege.insertMany(
     sessions.map((session) => ({
       ...session,
       mainPlaning: savedMainPlanning._id,
-    }))
+    })),
   );
   for (const session of sessionList) {
-    const sessionFind = await SessionModelCollege.findById(session._id).populate('room');
+    const sessionFind = await SessionModelCollege.findById(session._id).populate(
+      'room',
+    );
 
     if (sessionFind && sessionFind.room) {
       const attendance = new AttendanceInstructorCollege({
@@ -183,5 +203,4 @@ export async function processGeneratedSessions(sessions: ISessionCollege[], save
       await attendance.save();
     }
   }
-
 }

@@ -1,8 +1,8 @@
-import { Schema, model, Types, Document } from "mongoose";
+import { Document, model, Schema, Types } from 'mongoose';
 
 interface IAttendanceStudent {
   student: Types.ObjectId;
-  presence: "present" | "absent";
+  presence: 'present' | 'absent';
   elimination: boolean;
 }
 
@@ -18,14 +18,14 @@ interface IAttendanceLycee extends Document {
 }
 
 const AttendanceStudentSchema = new Schema({
-  student: { 
-    type: Schema.Types.ObjectId, 
-    ref: "User", 
-    required: true 
+  student: {
+    type: Schema.Types.ObjectId,
+    ref: 'User',
+    required: true,
   },
   presence: {
     type: String,
-    enum: ["present", "absent"],
+    enum: ['present', 'absent'],
     required: true,
   },
   elimination: {
@@ -37,19 +37,19 @@ const AttendanceStudentSchema = new Schema({
 
 const AttendanceLyceeSchema = new Schema<IAttendanceLycee>(
   {
-    instructor: { 
-      type: Schema.Types.ObjectId, 
-      ref: "User", 
-      required: true 
+    instructor: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
     },
     classeId: {
       type: Schema.Types.ObjectId,
-      ref: "ClasseLycee",
+      ref: 'ClasseLycee',
       required: true,
     },
     subjectId: {
       type: Schema.Types.ObjectId,
-      ref: "SubjectTypeLycee",
+      ref: 'SubjectTypeLycee',
       required: true,
     },
     sessionDate: { type: String, required: true },
@@ -58,16 +58,16 @@ const AttendanceLyceeSchema = new Schema<IAttendanceLycee>(
     students: [AttendanceStudentSchema],
     scholarityConfigId: {
       type: Schema.Types.ObjectId,
-      ref: "ScholarityConfig",
+      ref: 'ScholarityConfig',
     },
   },
-  { strict: false, timestamps: true }
+  { strict: false, timestamps: true },
 );
 
 const AttendanceLycee = model<IAttendanceLycee>(
-  "AttendanceLycee",
+  'AttendanceLycee',
   AttendanceLyceeSchema,
-  "AttendanceLycee"
+  'AttendanceLycee',
 );
 
 export default AttendanceLycee;

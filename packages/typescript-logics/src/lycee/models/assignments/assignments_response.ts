@@ -1,4 +1,4 @@
-import { Schema, model, Types, models,Document } from "mongoose";
+import { Document, Schema, Types, model, models } from 'mongoose';
 
 interface IResponseMaterial {
   displayName: string;
@@ -20,12 +20,12 @@ const assignmentResponseLyceeSchema = new Schema<IAssignmentResponseLycee>(
   {
     assignment: {
       type: Schema.Types.ObjectId,
-      ref: "assignmentCenterLycee",
+      ref: 'assignmentCenterLycee',
       required: true,
     },
     student: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
     },
     responseMaterials: [
@@ -40,24 +40,24 @@ const assignmentResponseLyceeSchema = new Schema<IAssignmentResponseLycee>(
     },
     result: {
       type: Schema.Types.ObjectId,
-      ref: "assignmentResultCenterLycee",
+      ref: 'assignmentResultCenterLycee',
     },
     date: {
       type: Date,
       required: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-assignmentResponseLyceeSchema.pre("save", async function (next) {
+assignmentResponseLyceeSchema.pre('save', async function (next) {
   const response = this as IAssignmentResponseLycee;
   if (response.isNew && !response.responseNumber) {
     try {
       const count = await model<IAssignmentResponseLycee>(
-        "assignmentResponseCenterLycee"
+        'assignmentResponseCenterLycee',
       ).countDocuments({ assignment: response.assignment });
-      response.responseNumber = "EX" + String(count + 1).padStart(6, "0");
+      response.responseNumber = 'EX' + String(count + 1).padStart(6, '0');
     } catch (error) {
       return next(error as Error);
     }
@@ -65,10 +65,12 @@ assignmentResponseLyceeSchema.pre("save", async function (next) {
   next();
 });
 
-const AssignmentResponseLycee = models?.AssignmentResponseLycee || model<IAssignmentResponseLycee>(
-  "assignmentResponseCenterLycee",
-  assignmentResponseLyceeSchema,
-  "assignment_responses_centersLycee"
-);
+const AssignmentResponseLycee =
+  models?.AssignmentResponseLycee ||
+  model<IAssignmentResponseLycee>(
+    'assignmentResponseCenterLycee',
+    assignmentResponseLyceeSchema,
+    'assignment_responses_centersLycee',
+  );
 
 export default AssignmentResponseLycee;

@@ -1,13 +1,12 @@
-import { Schema, model, Types, Document } from "mongoose";
+import { Document, Types } from 'mongoose';
 
+interface IAttendanceStatusLycee {
+  presence: 'Present' | 'Absent' | 'Absent Justifié' | 'Neutre';
+  exactTime: string;
+  validate: 'Valide' | 'Non valide' | '';
+}
 
-interface IAttendanceStatusLycee  {
-    presence: 'Present' | 'Absent' | 'Absent Justifié' | 'Neutre';
-    exactTime: string;
-    validate: 'Valide' | 'Non valide' | '';
-  }
-
-export  interface IAttendanceInstructorLycee extends Document {
+export interface IAttendanceInstructorLycee extends Document {
   mainPlaning: Types.ObjectId;
   session: Types.ObjectId;
   bloc: Types.ObjectId;

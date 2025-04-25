@@ -1,4 +1,4 @@
-import { Schema, model, Types, Document } from "mongoose";
+import { Document, model, Schema, Types } from 'mongoose';
 
 interface IAssignmentMaterial {
   displayName: string;
@@ -11,7 +11,7 @@ interface IAssignmentCollege extends Document {
   subject: Types.ObjectId;
   classe: Types.ObjectId;
   creator: Types.ObjectId;
-  assignmentType: "quiz" | "file";
+  assignmentType: 'quiz' | 'file';
   quiz?: Types.ObjectId;
   assignmentMaterials: IAssignmentMaterial[];
   response_assignment: Types.ObjectId[];
@@ -31,27 +31,27 @@ const assignmentCollegeSchema = new Schema<IAssignmentCollege>(
     },
     subject: {
       type: Schema.Types.ObjectId,
-      ref: "SubjectCenter",
+      ref: 'SubjectCenter',
       required: true,
     },
     classe: {
       type: Schema.Types.ObjectId,
-      ref: "ClasseCenter",
+      ref: 'ClasseCenter',
       required: true,
     },
     creator: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
     },
     assignmentType: {
       type: String,
-      enum: ["quiz", "file"],
+      enum: ['quiz', 'file'],
       required: true,
     },
     quiz: {
       type: Schema.Types.ObjectId,
-      ref: "QuizCenter",
+      ref: 'QuizCenter',
     },
     assignmentMaterials: [
       {
@@ -61,7 +61,7 @@ const assignmentCollegeSchema = new Schema<IAssignmentCollege>(
       },
     ],
     response_assignment: [
-      { type: Schema.Types.ObjectId, ref: "assignmentResponseCenter" },
+      { type: Schema.Types.ObjectId, ref: 'assignmentResponseCenter' },
     ],
     date: {
       type: Date,
@@ -70,17 +70,17 @@ const assignmentCollegeSchema = new Schema<IAssignmentCollege>(
         validator: function (value: Date) {
           return value > new Date();
         },
-        message: "The date must be in the future.",
+        message: 'The date must be in the future.',
       },
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const AssignmentCollege = model<IAssignmentCollege>(
-  "assignmentCenterCollege",
+  'assignmentCenterCollege',
   assignmentCollegeSchema,
-  "assignments_centersCollege"
+  'assignments_centersCollege',
 );
 
 export default AssignmentCollege;

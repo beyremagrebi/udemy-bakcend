@@ -6,7 +6,7 @@ const config = {
     printWidth: 100,
     singleQuote: true,
     trailingComma: "all",
-    plugins: ["prettier-plugin-tailwindcss", "prettier-plugin-organize-imports"],
+    plugins: ["prettier-plugin-organize-imports"],
     overrides: [
         {
             files: ["src/**/*.{js,ts,tsx}"],

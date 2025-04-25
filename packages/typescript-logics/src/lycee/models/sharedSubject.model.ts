@@ -1,4 +1,4 @@
-import { Schema, model, Types, Document } from "mongoose";
+import { Document, model, Schema, Types } from 'mongoose';
 /**
  * @author khouloud ben hlel
  * @param req
@@ -20,22 +20,22 @@ interface ISharedSubjectLycee extends Document {
 
 const sharedSubjectLyceeSchema = new Schema<ISharedSubjectLycee>(
   {
-    originalSubject: { type: Schema.Types.ObjectId, ref: "SubjectFaculty" },
+    originalSubject: { type: Schema.Types.ObjectId, ref: 'SubjectFaculty' },
     name: { type: String, required: true },
-    instructor: { type: Schema.Types.ObjectId, ref: "User" },
-    scholarityConfigId: { type: Schema.Types.ObjectId, ref: "ScholarityConfig" },
-    sharedWithClasses: [{ type: Schema.Types.ObjectId, ref: "ClasseFaculty" }],
+    instructor: { type: Schema.Types.ObjectId, ref: 'User' },
+    scholarityConfigId: { type: Schema.Types.ObjectId, ref: 'ScholarityConfig' },
+    sharedWithClasses: [{ type: Schema.Types.ObjectId, ref: 'ClasseFaculty' }],
     isPaid: { type: Boolean, default: false },
     price: { type: Number, default: 1 },
-    studentsPais: [{ type: Schema.Types.ObjectId, ref: "User" }],
+    studentsPais: [{ type: Schema.Types.ObjectId, ref: 'User' }],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const SharedSubject = model<ISharedSubjectLycee>(
-  "SharedSubjectLycee",
+  'SharedSubjectLycee',
   sharedSubjectLyceeSchema,
-  "sharedSubjectLycee"
+  'sharedSubjectLycee',
 );
 
 export default SharedSubject;
