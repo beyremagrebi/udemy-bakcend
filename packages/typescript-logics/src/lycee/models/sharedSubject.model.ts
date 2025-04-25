@@ -1,9 +1,9 @@
-import { Schema, model, Types, Document } from "mongoose";
+import { Schema, model, Types, Document, models } from "mongoose";
 import { ISharedSubjectLycee } from "../types/sharedSubject.interface";
 
 
 
-const sharedSubjectLyceeSchema = new Schema<ISharedSubjectLycee>(
+const sharedSubjectSchema = new Schema<ISharedSubjectLycee>(
   {
     originalSubject: { type: Schema.Types.ObjectId, ref: "SubjectLycee" },
     name: { type: String, required: true },
@@ -17,10 +17,4 @@ const sharedSubjectLyceeSchema = new Schema<ISharedSubjectLycee>(
   { timestamps: true }
 );
 
-const SharedSubjectLycee = model<ISharedSubjectLycee>(
-  "SharedSubjectLycee",
-  sharedSubjectLyceeSchema,
-  "l-Shared-subjects"
-);
-
-export default SharedSubjectLycee;
+export const SharedSubjectLycee =models.SessionLycee || model<ISharedSubjectLycee>("SharedSubjectLycee", sharedSubjectSchema, "l-Shared-subjects");

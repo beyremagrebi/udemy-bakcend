@@ -236,6 +236,8 @@ app.use("/lycee/sessions", routers.lycee.session)
 app.use("/lycee", routers.lycee.attendance)
 app.use("/lycee", routers.lycee.payementSharedSubject);
 app.use("/lycee", routers.lycee.sharedSubject);
+// app.use("/lycee", routers.lycee.quiz);
+
 
 
 
@@ -261,6 +263,8 @@ app.use("/college", routers.college.assignmentResponse);
 app.use("/college/timetables", routers.college.timetable)
 app.use("/college/sessions", routers.college.session)
 app.use("/college", routers.college.attendance)
+app.use("/college", routers.college.quiz);
+
 // app.use("/lycee", routers.lycee.payementSharedSubject);
 // app.use("/lycee", routers.lycee.sharedSubject);
 

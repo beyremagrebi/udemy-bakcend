@@ -46,7 +46,6 @@ declare module 'square/global/models/ScholarityConfig' {
         quizzes: Types.ObjectId[];
         results: Types.ObjectId[];
         projet: Types.ObjectId[];
-        sharedSubjects: Types.ObjectId[];
     }
 
     interface LyceeConfig extends ScholarityConfig {
@@ -67,6 +66,8 @@ declare module 'square/global/models/ScholarityConfig' {
         subjects: Types.ObjectId[];
         classes: Types.ObjectId[];
         timetableConfig : Types.ObjectId[] ;
+        quizzes: Types.ObjectId[];
+        sharedSubjects: Types.ObjectId[];
     }
 
     interface CollegeConfig extends ScholarityConfig {
@@ -84,6 +85,10 @@ declare module 'square/global/models/ScholarityConfig' {
         tache: Types.ObjectId[];
         subjects: Types.ObjectId[];
         classes: Types.ObjectId[];
+        quizzes: Types.ObjectId[];
+        sharedSubjects: Types.ObjectId[];
+
+
     }
 
     // Models

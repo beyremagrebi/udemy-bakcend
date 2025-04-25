@@ -16,5 +16,4 @@ const reviouLyceeSchema = new Schema<IreviouLycee>(
   },
 );
 
-export const ReviouLycee =
-  models.ReviouLycee || model<IreviouLycee>("ReviouLycee", reviouLyceeSchema, "L-Revious");
+export const ReviouLycee = models.ReviouLycee || model<IreviouLycee>("ReviouLycee", reviouLyceeSchema, "L-Revious");

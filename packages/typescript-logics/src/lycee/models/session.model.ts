@@ -62,4 +62,4 @@ const sessionSchema = new Schema<ISessionLycee>(
 // });
 
 // Export model
-export const SessionModelLycee =models.SessionLycee || model<ISessionLycee>("SessionLycee", sessionSchema, "l-sessions");
+export const SessionModelLycee =models.SessionModelLycee || model<ISessionLycee>("SessionLycee", sessionSchema, "l-sessions");

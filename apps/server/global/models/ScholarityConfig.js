@@ -68,6 +68,10 @@ const LyceeConfig = ScholarityConfig.discriminator('lycee', new Schema({
   sections: [{ type: mongoose.Types.ObjectId, ref: "SectionLycee" }],
   subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectLycee" }],
   classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseLycee" }],
+  quizzes: [{ type: mongoose.Types.ObjectId, ref: "QuizLycee" }],
+  sharedSubjects: [{ type: mongoose.Types.ObjectId, ref: "SharedSubjectLycee" }],
+
+
 }));
 // College Configuration Schema and Model
 
@@ -86,6 +90,10 @@ const CollegeConfig = ScholarityConfig.discriminator('college', new Schema({
   tache: [{ type: mongoose.Types.ObjectId, ref: "TacheCollege" }],
   subjects: [{ type: mongoose.Types.ObjectId, ref: "SubjectCollege" }],
   classes: [{ type: mongoose.Types.ObjectId, ref: "ClasseCollege" }],
+  quizzes: [{ type: mongoose.Types.ObjectId, ref: "QuizCollege" }],
+  sharedSubjects: [{ type: mongoose.Types.ObjectId, ref: "SharedSubjectCollege" }],
+
+
 }));
 
 

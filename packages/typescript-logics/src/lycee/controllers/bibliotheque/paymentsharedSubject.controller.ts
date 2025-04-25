@@ -1,9 +1,9 @@
 import e, { Request, Response } from "express";
 import { ClasseLycee } from "../../models/classe.model";
-import SharedSubjectLycee from "../../models/sharedSubject.model";
 import { LyceeConfig } from "square/global/models/ScholarityConfig";
 import PaymentSharedSubjectService from "../../../services/bibliotheque/paymentSharedSubject.service";
 import PayementSharedSubjectLycee from "../../models/paymentSharedSubject.model";
+import { SharedSubjectLycee } from "../../models/sharedSubject.model";
 
 const paymentsharedSubjectService = new PaymentSharedSubjectService({
   ScholarityConfigType: "lycee",

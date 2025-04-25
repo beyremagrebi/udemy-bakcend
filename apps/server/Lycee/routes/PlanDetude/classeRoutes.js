@@ -4,7 +4,7 @@ const rm = new (require("../../../utils/RouteManager"))();
 const paginationMiddleware = require("../../../middlewares/paginationMiddleware");
 
 rm.post("/add-classe", addClasse);
-rm.get("/all-classes/:scholarityConfigId", getAllClasses);
+rm.get("/get-all-classes/:scholarityConfigId", getAllClasses);
 rm.get("/all-classes-pagination/:scholarityConfigId", paginationMiddleware, getAllClassesPagination);
 rm.get("/one-classe/:id", getOneClasse);
 rm.get('/classes/byRole-pagination/:scholarityConfigId', paginationMiddleware, getClassesByRolePagination)

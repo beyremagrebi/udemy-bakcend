@@ -1,5 +1,5 @@
 
-import { Schema, model, Types } from "mongoose";
+import { Schema, model, models } from "mongoose";
 import { IPaymentSharedSubjectCollege } from "../types/paymentSharedSubject.interface";
 
 
@@ -16,10 +16,7 @@ const paymentSharedSubjectSchema = new Schema<IPaymentSharedSubjectCollege>({
     scholarityConfigId: { type: Schema.Types.ObjectId, ref: "ScholarityConfig" }
   });
   
-  const PayementSharedSubjectCollege = model<IPaymentSharedSubjectCollege>(
-    "PayementSharedSubjectCollege",
-    paymentSharedSubjectSchema,
-    "C-Payements-shared-subjects"
-  );
+
+export const PayementSharedSubjectCollege =models.QuizCollege || model<IPaymentSharedSubjectCollege>("PayementSharedSubjectCollege", paymentSharedSubjectSchema, "C-Payements-shared-subjects");
+
   
-  export default PayementSharedSubjectCollege;
