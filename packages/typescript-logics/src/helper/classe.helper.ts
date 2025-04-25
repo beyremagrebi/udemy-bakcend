@@ -9,10 +9,16 @@ import { IClasseCollege } from "../college/models/classe.model";
 export class ClasseHelper<T extends string> {
     private readonly classeModel: Model<ClasseModelType<T>>;
     private readonly teachingModel: Model<TeachingDocument>;
+    private readonly scholarityConfigType: T; 
 
-    constructor(classeModel: Model<ClasseModelType<T>>, getTeachingModel: () => Model<TeachingDocument>) {
+    constructor(
+        classeModel: Model<ClasseModelType<T>>, 
+        getTeachingModel: () => Model<TeachingDocument>,
+        scholarityConfigType: T // Add this parameter
+    ) {
         this.classeModel = classeModel;
         this.teachingModel = getTeachingModel();
+        this.scholarityConfigType = scholarityConfigType; // Initialize it
     }
 
     public async validateClasseExistence(scholarityConfigId: string, classeName: string): Promise<boolean> {
@@ -108,34 +114,27 @@ export class ClasseHelper<T extends string> {
         }
         return criteria;
     }
-
     public async fetchClasses(
-        model: typeof this.classeModel,
-        searchCriteria: any,
-        pagination: any,
+        model: Model<ClasseModelType<T>>,
+        searchCriteria: Record<string, any>,
+        pagination: { page: number; limit: number },
         userFilter?: any,
         userRole?: string,
         userId?: string
     ) {
-        const query = { ...searchCriteria };
-
-        // Apply regular filters for students
-        if (userRole === 'student') {
-            Object.assign(query, userFilter);
-        }
-
+        const query = { ...searchCriteria, ...userFilter };
+        
+        // For instructors, handle teaching filtering
         let teachingsFilter = {};
         if (userRole === 'instructor') {
             teachingsFilter = { instructor: userId };
         }
 
-        return model.find(query)
-            .populate({
-                path: 'parcour',
-            })
-            .populate({
+        // Base population options
+        const populationOptions: any[] = [
+            {
                 path: 'teachings',
-                match: teachingsFilter, // This filters teachings by instructor
+                match: teachingsFilter,
                 populate: [
                     { path: 'instructor' },
                     {
@@ -143,19 +142,24 @@ export class ClasseHelper<T extends string> {
                         populate: { path: 'subject' },
                     },
                 ],
-            })
-            .populate('periode students instructors')
+            },
+            { path: 'periode' },
+            { path: 'students' },
+            { path: 'instructors' }
+        ];
+
+        // Add parcour only for lycee
+        if (this.scholarityConfigType === 'lycee') {
+            populationOptions.push({ path: 'parcour' });
+        }
+
+        return model.find(query)
+            .populate(populationOptions)
             .skip((pagination.page - 1) * pagination.limit)
             .limit(pagination.limit)
-            .exec()
-            .then(classes => {
-                // For instructors, filter out classes that have no teachings after population
-                if (userRole === 'instructor') {
-                    return classes.filter(classe => classe.teachings.length > 0);
-                }
-                return classes;
-            });
+            .exec();
     }
+
 
     public async countTotalClasses(model: typeof this.classeModel, searchCriteria: any, userFilter?: any) {
         return model.countDocuments({ ...searchCriteria, ...userFilter });
