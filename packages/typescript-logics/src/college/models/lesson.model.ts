@@ -5,7 +5,7 @@ interface IStudyMaterial {
   fileName: string;
 }
 
-interface ILessonCollege extends Document {
+export interface ILessonCollege extends Document {
   title: string;
   description?: string;
   studyMaterials: IStudyMaterial[];
