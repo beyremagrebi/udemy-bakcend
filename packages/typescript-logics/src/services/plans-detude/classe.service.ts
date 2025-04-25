@@ -69,21 +69,17 @@ class ClasseService<T extends string> {
           classe.name,
         );
         if (isClassExist)
-          return res
-            .status(400)
-            .json({
-              message: `Le nom de la classe "${classe.name}" existe déjà, merci de saisir un autre nom !`,
-            });
+          return res.status(400).json({
+            message: `Le nom de la classe "${classe.name}" existe déjà, merci de saisir un autre nom !`,
+          });
 
         if (
           classe.groupNumber &&
           (classe.groupNumber < 1 || classe.groupNumber > 10)
         )
-          return res
-            .status(400)
-            .json({
-              message: 'Le nombre de groupes doit être compris entre 1 et 10',
-            });
+          return res.status(400).json({
+            message: 'Le nombre de groupes doit être compris entre 1 et 10',
+          });
 
         const teachings = await this.classeHelper.saveTeachings(classe.teachings);
 

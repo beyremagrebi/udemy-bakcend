@@ -1,10 +1,3 @@
-/**
- * @author khouloud ben hlel
- * @param req
- * @param res
- * @returns
- */
-
 import { Request, Response } from 'express';
 import mongoose, { Model, Types } from 'mongoose';
 import { AssignmentResponceModelType } from '../../services/types/assigmnment/assignment_responce.service.types';

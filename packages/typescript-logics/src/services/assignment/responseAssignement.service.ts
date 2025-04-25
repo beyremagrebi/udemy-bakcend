@@ -1,10 +1,3 @@
-/**
- * @author khouloud ben hlel
- * @param req
- * @param res
- * @returns
- */
-
 import { Request, Response } from 'express';
 import fs from 'fs';
 import mongoose, { Document, Model } from 'mongoose';
@@ -15,13 +8,6 @@ import { UserDocument } from '../../square/models/user.model';
 import { IAssignmentForm } from '../../types/forms/assignments/assignment.interface';
 import { IAssignmentResponse } from '../../types/forms/assignments/assignments_response.interface';
 
-declare global {
-  namespace Express {
-    interface Request {
-      user?: UserDocument;
-    }
-  }
-}
 
 // Create a type that combines IAssignmentResponse with Mongoose Document properties
 type AssignmentResponseDocument = IAssignmentResponse &
@@ -71,12 +57,9 @@ export class ResponseAssignmentService<T extends string = string> {
       const assignmentDate = new Date(assignment.date);
 
       if (assignmentDate <= currentDate) {
-        return res
-          .status(400)
-          .json({
-            error:
-              'The assignment deadline has passed. No more submissions allowed.',
-          });
+        return res.status(400).json({
+          error: 'The assignment deadline has passed. No more submissions allowed.',
+        });
       }
 
       let existingResponse = await this.responseAssignmentModel.findOne({

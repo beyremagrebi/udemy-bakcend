@@ -1,7 +1,7 @@
-
 import { Document, model, Schema, Types } from 'mongoose';
 
 interface IStudyMaterial {
+  _id: Types.ObjectId; 
   displayName: string;
   fileName: string;
 }
@@ -32,6 +32,7 @@ const lessonLyceeSchema = new Schema<ILessonLycee>(
     },
     studyMaterials: [
       {
+        _id: { type: Schema.Types.ObjectId, auto: true },
         displayName: { type: String },
         fileName: { type: String },
       },

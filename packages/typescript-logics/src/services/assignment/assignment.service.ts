@@ -1,22 +1,14 @@
 import { Request, Response } from 'express';
 import fs from 'fs';
-import { Multer } from 'multer';
 import mongoose, { Document, Model, Types } from 'mongoose';
+import { Multer } from 'multer';
 import path from 'path';
 import parseDate from '../../helper/handleFormat.helper';
 import { ClasseModelType } from '../../services/types/classe.service.types';
 import { UserDocument } from '../../square/models/user.model';
 import { IAssignmentForm } from '../../types/forms/assignments/assignment.interface';
 
-declare global {
-  namespace Express {
-    interface Request {
-      //user?: { _id: string; role: string };
-      user?: UserDocument;
-      files?: { [fieldname: string]: Express.Multer.File[] } | Express.Multer.File[];
-    }
-  }
-}
+
 
 interface IAssignmentMaterial {
   displayName: string;
