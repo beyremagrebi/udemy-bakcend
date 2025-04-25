@@ -1,17 +1,17 @@
 // session.ts
-import { Document, Types } from "mongoose";
-import { IClasse, User } from "./timetable.interface";
-import { ISubjectType } from "./subjectType.interface";
-import { SubjectLycee } from "square/Lycee/models/PlanDetude/Subject";
+import { Document, Types } from 'mongoose';
+import { SubjectLycee } from 'square/Lycee/models/PlanDetude/Subject';
+import { ISubjectType } from './subjectType.interface';
+import { IClasse, User } from './timetable.interface';
 
 export enum DayEnum {
-  MONDAY = "Lundi",
-  TUESDAY = "Mardi",
-  WEDNESDAY = "Mercredi",
-  THURSDAY = "Jeudi",
-  FRIDAY = "Vendredi",
-  SATURDAY = "Samedi",
-  SUNDAY = "Dimanche",
+  MONDAY = 'Lundi',
+  TUESDAY = 'Mardi',
+  WEDNESDAY = 'Mercredi',
+  THURSDAY = 'Jeudi',
+  FRIDAY = 'Vendredi',
+  SATURDAY = 'Samedi',
+  SUNDAY = 'Dimanche',
 }
 
 export interface ISessionLycee extends Document {
@@ -20,8 +20,8 @@ export interface ISessionLycee extends Document {
   endTime: string;
   day?: DayEnum;
   isPerFortnight?: boolean;
-  week?: "A" | "B" | null;
-  color?: "success" | "info" | "warning" | "danger";
+  week?: 'A' | 'B' | null;
+  color?: 'success' | 'info' | 'warning' | 'danger';
   timetable: Types.ObjectId;
   subject: SubjectLycee;
   subjectType: ISubjectType;

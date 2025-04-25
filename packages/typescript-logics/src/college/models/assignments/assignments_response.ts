@@ -1,4 +1,4 @@
-import { Schema, model, Types, Document } from "mongoose";
+import { Document, model, Schema, Types } from 'mongoose';
 
 interface IResponseMaterial {
   displayName: string;
@@ -20,12 +20,12 @@ const assignmentResponseCollegeSchema = new Schema<IAssignmentResponseCollege>(
   {
     assignment: {
       type: Schema.Types.ObjectId,
-      ref: "assignmentCenterCollege",
+      ref: 'assignmentCenterCollege',
       required: true,
     },
     student: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
     },
     responseMaterials: [
@@ -40,24 +40,24 @@ const assignmentResponseCollegeSchema = new Schema<IAssignmentResponseCollege>(
     },
     result: {
       type: Schema.Types.ObjectId,
-      ref: "assignmentResultCenterCollege",
+      ref: 'assignmentResultCenterCollege',
     },
     date: {
       type: Date,
       required: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-assignmentResponseCollegeSchema.pre("save", async function (next) {
+assignmentResponseCollegeSchema.pre('save', async function (next) {
   const response = this as IAssignmentResponseCollege;
   if (response.isNew && !response.responseNumber) {
     try {
       const count = await model<IAssignmentResponseCollege>(
-        "assignmentResponseCenterCollege"
+        'assignmentResponseCenterCollege',
       ).countDocuments({ assignment: response.assignment });
-      response.responseNumber = "EX" + String(count + 1).padStart(6, "0");
+      response.responseNumber = 'EX' + String(count + 1).padStart(6, '0');
     } catch (error) {
       return next(error as Error);
     }
@@ -66,9 +66,9 @@ assignmentResponseCollegeSchema.pre("save", async function (next) {
 });
 
 const AssignmentResponseCollege = model<IAssignmentResponseCollege>(
-  "assignmentResponseCenterCollege",
+  'assignmentResponseCenterCollege',
   assignmentResponseCollegeSchema,
-  "assignment_responses_centersCollege"
+  'assignment_responses_centersCollege',
 );
 
 export default AssignmentResponseCollege;

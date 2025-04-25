@@ -1,6 +1,6 @@
 import mongoose, { Model } from 'mongoose';
 
-import { ClasseModelType, ScholarityConfigModelType } from '../types/classe.service.types';
+import {ScholarityConfigModelType } from '../types/classe.service.types';
 import { SharedSubjectModelTypee } from '../types/bibliotheque.types';
 import { Request, Response } from 'express'; // Missing Express types
 
@@ -35,52 +35,55 @@ export class SharedSubjectService<T extends string> {
     }
 
 
-   async createSharedSubject(req: Request, res: Response): Promise<Response> {
- 
-     const { name, instructor, sharedWithClasses, isPaid, price } = req.body;
-     const scholarityConfigId = req.query.scholarityConfigId;
-     if (!scholarityConfigId) {
-         return res.status(400).json({ message: 'scholarityConfigId is required' });
-     }
-     const user = req.user;
-     if (!user) {
-         return res.status(403).json({ message: 'Vous n\'êtes pas autorisé' });
-     }
-     if (!name) {
-         return res.status(400).json({ message: 'Name is required' });
-     }
-     const existingSharedSubject = await this.sharedSubjectModel.findOne({ name });
-     if (existingSharedSubject) {
-         return res.status(400).json({ message: `Le nom de la matière "${name}" existe déjà, merci de saisir un autre nom !` });
-     }
- 
+    async createSharedSubject(req: Request, res: Response): Promise<Response> {
+        const { name, instructor, sharedWithClasses, isPaid, price } = req.body;
+        const scholarityConfigId = req.query.scholarityConfigId;
+        if (!scholarityConfigId) {
+            return res.status(400).json({ message: 'scholarityConfigId is required' });
+        }
+        const user = req.user;
+        if (!user) {
+            return res.status(403).json({ message: 'Vous n\'êtes pas autorisé' });
+        }
+        if (!name) {
+            return res.status(400).json({ message: 'Name is required' });
+        }
+        const existingSharedSubject = await this.sharedSubjectModel.findOne({ name });
+        if (existingSharedSubject) {
+            return res.status(400).json({ message: `Le nom de la matière "${name}" existe déjà, merci de saisir un autre nom !` });
+        }
     
-     const newSharedSubject = new this.sharedSubjectModel({
-         name,
-         instructor,
-         scholarityConfigId,
-         sharedWithClasses: sharedWithClasses || [],
-         isPaid: isPaid || false, // Default to free if not specified
-         price: isPaid ? price || 1 : 1, // Set price only if the subject is paid
-     });
- 
-     try {
-        
-         const [savedSharedSubject, savedConfig] = await Promise.all([
-             newSharedSubject.save(),
-             this.scholarityConfigModel.findByIdAndUpdate(scholarityConfigId, { $push: { sharedSubjects: newSharedSubject._id } }, { new: true }),
-         ]);
- 
-         if (!savedSharedSubject || !savedConfig) {
-             return res.status(500).json({ message: 'Failed to save the shared subject' });
-         }
- 
-         return res.status(200).json({ message: 'Shared subject created successfully', savedSharedSubject });
-     } catch (error) {
-        console.error("Error fetching sessions:", error);
-        return res.status(500).json({ message: "Internal server error", error });
-      }
- };
+        const newSharedSubject = new this.sharedSubjectModel({
+            name,
+            instructor,
+            scholarityConfigId,
+            sharedWithClasses: sharedWithClasses || [],
+            isPaid: isPaid || false, // Default to free if not specified
+            price: isPaid ? price || 1 : 1, // Set price only if the subject is paid
+        });
+    
+        try {
+            const savedSharedSubject = await newSharedSubject.save();
+            if (!savedSharedSubject) {
+                return res.status(500).json({ message: 'Failed to save the shared subject' });
+            }
+    
+            const savedConfig = await this.scholarityConfigModel.findByIdAndUpdate(
+                scholarityConfigId,
+                { $push: { sharedSubjects: savedSharedSubject._id } },
+                { new: true }
+            );
+    
+            if (!savedConfig) {
+                return res.status(500).json({ message: 'Failed to update the scholarity config' });
+            }
+    
+            return res.status(200).json({ message: 'Shared subject created successfully', savedSharedSubject });
+        } catch (error) {
+            console.error("Error fetching sessions:", error);
+            return res.status(500).json({ message: "Internal server error", error });
+        }
+    };
  async getOneSharedSubject(req: Request, res: Response): Promise<Response> {
     const { id } = req.params;
 
@@ -104,15 +107,11 @@ export class SharedSubjectService<T extends string> {
         }
         
         return res.status(200).json(sharedSubject);
-    } catch (error) {
-        if (error instanceof mongoose.Error.CastError) {
-            return res.status(400).json({ message: 'Invalid ID' });
+    }  catch (error) {
+            console.error("Error fetching sessions:", error);
+            return res.status(500).json({ message: "Internal server error", error });
         }
-
-        const message = error instanceof Error ? error.message : 'Internal server error';
-        return res.status(500).json({ message });
-    }
-};
+    };
 
 async getAllSharedSubjects(req: Request, res: Response): Promise<Response> {
     const { scholarityConfigId } = req.params;
@@ -128,12 +127,8 @@ async getAllSharedSubjects(req: Request, res: Response): Promise<Response> {
         // find() always returns an array (empty if no matches), so no need for null check
         return res.status(200).json(sharedSubjects);
     } catch (error) {
-        if (error instanceof mongoose.Error.CastError) {
-            return res.status(400).json({ message: 'Invalid ID' });
-        }
-
-        const message = error instanceof Error ? error.message : 'Internal server error';
-        return res.status(500).json({ message });
+        console.error("Error fetching sessions:", error);
+        return res.status(500).json({ message: "Internal server error", error });
     }
 };
 
@@ -167,13 +162,10 @@ async updateSharedSubject(req: Request, res: Response): Promise<Response> {
 
         return res.status(200).json(sharedSubject);
     } catch (error) {
-        if (error instanceof mongoose.Error.CastError) {
-            return res.status(400).json({ message: 'Invalid ID' });
-        }
-        const message = error instanceof Error ? error.message : 'Internal server error';
-        return res.status(500).json({ message });
+        console.error("Error fetching sessions:", error);
+        return res.status(500).json({ message: "Internal server error", error });
     }
-}
+};
 
 async deleteSharedSubject(req: Request, res: Response): Promise<Response> {
     const { id } = req.params;
@@ -190,13 +182,10 @@ async deleteSharedSubject(req: Request, res: Response): Promise<Response> {
 
         return res.status(200).json({ message: 'Shared subject deleted successfully' });
     } catch (error) {
-        if (error instanceof mongoose.Error.CastError) {
-            return res.status(400).json({ message: 'Invalid ID' });
-        }
-        const message = error instanceof Error ? error.message : 'Internal server error';
-        return res.status(500).json({ message });
+        console.error("Error fetching sessions:", error);
+        return res.status(500).json({ message: "Internal server error", error });
     }
-}
+};
 
 async getSharedSubjectsByIsPaid(req: Request, res: Response): Promise<Response> {
     const { isPaid, scholarityConfigId } = req.query;
@@ -217,13 +206,10 @@ async getSharedSubjectsByIsPaid(req: Request, res: Response): Promise<Response> 
 
         return res.status(200).json(sharedSubjects);
     } catch (error) {
-        if (error instanceof mongoose.Error.CastError) {
-            return res.status(400).json({ message: 'Invalid ID format' });
-        }
-        const message = error instanceof Error ? error.message : 'Internal server error';
-        return res.status(500).json({ message });
+        console.error("Error fetching sessions:", error);
+        return res.status(500).json({ message: "Internal server error", error });
     }
-}
+};
   
 }
 

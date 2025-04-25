@@ -1,12 +1,10 @@
-import mongoose, { Schema, model } from "mongoose";
-import { IAttendanceInstructorLycee } from "../types/attendanceInstructor.interface";
-
-
+import { Schema, model } from 'mongoose';
+import { IAttendanceInstructorLycee } from '../types/attendanceInstructor.interface';
 
 const attendanceInstructorSchema = new Schema<IAttendanceInstructorLycee>({
   mainPlaning: {
     type: Schema.Types.ObjectId,
-    ref: "MainPlannigLycee",
+    ref: 'MainPlannigLycee',
     required: true,
   },
   session: {
@@ -24,22 +22,28 @@ const attendanceInstructorSchema = new Schema<IAttendanceInstructorLycee>({
     ref: 'SalleLycee',
     required: true,
   },
-  status: [{
-    presence: {
-    type: String,
-    enum: ['Present', 'Absent', 'Absent Justifié', 'Neutre'],
-    default: 'Neutre',
-  },
-  exactTime: {
-    type: String,
-    required: true,
-  },
-  validate: {
-    type: String,
-    enum: ['Valide', 'Non valide', ''],
-    default: '',
-  },
-}],
+  status: [
+    {
+      presence: {
+        type: String,
+        enum: ['Present', 'Absent', 'Absent Justifié', 'Neutre'],
+        default: 'Neutre',
+      },
+      exactTime: {
+        type: String,
+        required: true,
+      },
+      validate: {
+        type: String,
+        enum: ['Valide', 'Non valide', ''],
+        default: '',
+      },
+    },
+  ],
 });
 
-export const AttendanceInstructorLycee = model<IAttendanceInstructorLycee>("AttendanceInstructorLycee",attendanceInstructorSchema,"l-attendance");
+export const AttendanceInstructorLycee = model<IAttendanceInstructorLycee>(
+  'AttendanceInstructorLycee',
+  attendanceInstructorSchema,
+  'l-attendance',
+);

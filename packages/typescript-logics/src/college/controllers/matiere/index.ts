@@ -5,12 +5,11 @@
  * @returns
  */
 export {
-  getLessonsBySubjectTypePagination as getLessonsBySubjectTypeCollegePagination,
   createLesson as createLessonCollege,
-  updateLesson as updateLessonCollege,
-  deleteLesson as deleteLessonCollege,
-  lockUnlockLesson as lockUnlockLessonCollege,
   deleteFilesOfLesson as deleteFilesOfLessonCollege,
+  deleteLesson as deleteLessonCollege,
+  getLessonsBySubjectTypePagination as getLessonsBySubjectTypeCollegePagination,
+  lockUnlockLesson as lockUnlockLessonCollege,
+  updateLesson as updateLessonCollege,
   updateStudyMaterial as updateStudyMaterialCollege,
-
-} from "./lesson.controller";
+} from './lesson.controller';

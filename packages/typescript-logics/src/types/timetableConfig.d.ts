@@ -1,7 +1,7 @@
 // src/types/timetable.config.dto.ts
 
-import { Types } from "mongoose";
-import { DayEnum } from "./timetable.config.interface";
+import { Types } from 'mongoose';
+import { DayEnum } from './timetable.config.interface';
 
 export interface TimeSlot {
   startTime: string;

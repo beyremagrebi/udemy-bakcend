@@ -91,13 +91,12 @@ export class PaymentSharedSubjectService<T extends string> {
             return res.status(403).json({ message: "Access forbidden" });
         }
 
-        const [payments, total] = await Promise.all([
-            this.paymentSharedSubjectModel.find({ studentId: user._id })
-                .populate("sharedSubjectId")
-                .skip((page - 1) * limit)
-                .limit(limit),
-            this.paymentSharedSubjectModel.countDocuments({ studentId: user._id })
-        ]);
+        const payments = await this.paymentSharedSubjectModel.find({ studentId: user._id })
+            .populate("sharedSubjectId")
+            .skip((page - 1) * limit)
+            .limit(limit);
+
+        const total = await this.paymentSharedSubjectModel.countDocuments({ studentId: user._id });
 
         return res.status(200).json({
             data: payments,
@@ -111,102 +110,100 @@ export class PaymentSharedSubjectService<T extends string> {
     }
 }
 async getPayementsInstructor(req: PaginationRequest, res: Response): Promise<Response> {
-  const page = req.pagination?.page ?? 1; 
-  const limit = req.pagination?.limit ?? 10; 
-  const user = req.user;
+    const page = req.pagination?.page ?? 1; 
+    const limit = req.pagination?.limit ?? 10; 
+    const user = req.user;
 
-  try {
-      if (!user) {
-          return res.status(403).json({ message: "Authentication required" });
-      }
-      if (user.role !== "instructor") {
-          return res.status(403).json({ message: "Access forbidden" });
-      }
+    try {
+        if (!user) {
+            return res.status(403).json({ message: "Authentication required" });
+        }
+        if (user.role !== "instructor") {
+            return res.status(403).json({ message: "Access forbidden" });
+        }
 
-      const [results, total] = await Promise.all([
-        this.paymentSharedSubjectModel.find()
+        const results = await this.paymentSharedSubjectModel.find()
             .populate<{ sharedSubjectId: { instructor: Types.ObjectId } }>("sharedSubjectId")
             .skip((page - 1) * limit)
-            .limit(limit),
-          this.paymentSharedSubjectModel.countDocuments({
-              "sharedSubjectId.instructor": user._id
-          })
-      ]);
+            .limit(limit);
 
-      const filteredPayments = results.filter(p => 
-        p.sharedSubjectId && 
-        p.sharedSubjectId.instructor.equals(user._id)
-    );
-      return res.status(200).json({
-          data: filteredPayments,
-          totalPages: Math.ceil(total / limit),
-          currentPage: page,
-      });
-  } catch (error) {
-      console.error("Instructor payments error:", error);
-      const message = error instanceof Error ? error.message : "Internal Server Error";
-      return res.status(500).json({ message });
-  }
+        const total = await this.paymentSharedSubjectModel.countDocuments({
+            "sharedSubjectId.instructor": user._id
+        });
+
+        const filteredPayments = results.filter(p => 
+            p.sharedSubjectId && 
+            p.sharedSubjectId.instructor.equals(user._id)
+        );
+
+        return res.status(200).json({
+            data: filteredPayments,
+            totalPages: Math.ceil(total / limit),
+            currentPage: page,
+        });
+    } catch (error) {
+        console.error("Instructor payments error:", error);
+        const message = error instanceof Error ? error.message : "Internal Server Error";
+        return res.status(500).json({ message });
+    }
 };
   
 async getPayementsUtilisateur(req: PaginationRequest, res: Response): Promise<Response> {
-  const page = req.pagination?.page ?? 1;
-  const limit = req.pagination?.limit ?? 10;
-  const { scholarityConfigId } = req.params;
-  
-  try {
-      const [payments, total] = await Promise.all([
-          this.paymentSharedSubjectModel.find({ scholarityConfigId })
-              .populate("sharedSubjectId studentId")
-              .skip((page - 1) * limit)
-              .limit(limit),
-          this.paymentSharedSubjectModel.countDocuments({ scholarityConfigId })
-      ]);
+    const page = req.pagination?.page ?? 1;
+    const limit = req.pagination?.limit ?? 10;
+    const { scholarityConfigId } = req.params;
+    
+    try {
+        const payments = await this.paymentSharedSubjectModel.find({ scholarityConfigId })
+            .populate("sharedSubjectId studentId")
+            .skip((page - 1) * limit)
+            .limit(limit);
 
-      return res.status(200).json({
-          data: payments,
-          totalPages: Math.ceil(total / limit),
-          currentPage: page,
-      });
-  } catch (error) {
-      console.error("Utilisateur payments error:", error);
-      const message = error instanceof Error ? error.message : "Internal Server Error";
-      return res.status(500).json({ message });
-  }
+        const total = await this.paymentSharedSubjectModel.countDocuments({ scholarityConfigId });
+
+        return res.status(200).json({
+            data: payments,
+            totalPages: Math.ceil(total / limit),
+            currentPage: page,
+        });
+    } catch (error) {
+        console.error("Utilisateur payments error:", error);
+        const message = error instanceof Error ? error.message : "Internal Server Error";
+        return res.status(500).json({ message });
+    }
 };
 async getDataForInstructor(req: PaginationRequest, res: Response): Promise<Response> {
-  const page = req.pagination?.page ?? 1; 
-  const limit = req.pagination?.limit ?? 10; 
-  const user = req.user;
+    const page = req.pagination?.page ?? 1; 
+    const limit = req.pagination?.limit ?? 10; 
+    const user = req.user;
 
-  try {
-      if (!user) {
-          return res.status(403).json({ message: "Authentication required" });
-      }
+    try {
+        if (!user) {
+            return res.status(403).json({ message: "Authentication required" });
+        }
 
-      const allSharedSubjects = await this.sharedSubjectModel.find({ instructor: user._id });
+        const allSharedSubjects = await this.sharedSubjectModel.find({ instructor: user._id });
 
-      // Collect sharedSubject data with their payements
-      const sharedSubjectsWithPayements = await Promise.all(
-          allSharedSubjects.map(async (sharedSubject) => {
-              const payements = await this.paymentSharedSubjectModel.find({ sharedSubjectId: sharedSubject._id });
-              return { ...sharedSubject.toObject(), payements };
-          })
-      );
+        // Collect sharedSubject data with their payements
+        const sharedSubjectsWithPayements = [];
+        for (const sharedSubject of allSharedSubjects) {
+            const payements = await this.paymentSharedSubjectModel.find({ sharedSubjectId: sharedSubject._id });
+            sharedSubjectsWithPayements.push({ ...sharedSubject.toObject(), payements });
+        }
 
-      const startIndex = (page - 1) * limit;
-      const paginatedSharedSubjects = sharedSubjectsWithPayements.slice(startIndex, startIndex + limit);
+        const startIndex = (page - 1) * limit;
+        const paginatedSharedSubjects = sharedSubjectsWithPayements.slice(startIndex, startIndex + limit);
 
-      return res.status(200).json({
-          data: paginatedSharedSubjects,
-          totalPages: Math.ceil(sharedSubjectsWithPayements.length / limit),
-          currentPage: page,
-      });
-  } catch (error) {
-      console.error(error);
-      const message = error instanceof Error ? error.message : "Internal Server Error";
-      return res.status(500).json({ message });
-  }
+        return res.status(200).json({
+            data: paginatedSharedSubjects,
+            totalPages: Math.ceil(sharedSubjectsWithPayements.length / limit),
+            currentPage: page,
+        });
+    } catch (error) {
+        console.error(error);
+        const message = error instanceof Error ? error.message : "Internal Server Error";
+        return res.status(500).json({ message });
+    }
 };
   
 async markPayementAsPaid(req: Request, res: Response): Promise<Response> {

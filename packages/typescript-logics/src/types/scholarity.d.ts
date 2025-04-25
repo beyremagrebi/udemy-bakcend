@@ -1,43 +1,42 @@
-
 declare module 'square/global/models/ScholarityConfig' {
-    import { Document, Schema, Model, Types } from 'mongoose';
+  import { Document, Model, Types } from 'mongoose';
 
-    // Base ScholarityConfig schema interface
-    interface ScholarityConfig extends Document {
-        facilityId: Types.ObjectId;
-        enterpriseId: Types.ObjectId;
-        createdAt: Date;
-        updatedAt: Date;
-    }
+  // Base ScholarityConfig schema interface
+  interface ScholarityConfig extends Document {
+    facilityId: Types.ObjectId;
+    enterpriseId: Types.ObjectId;
+    createdAt: Date;
+    updatedAt: Date;
+  }
 
-    // Discriminators
-    interface UniversityScholarityConfig extends ScholarityConfig {
-        domaines: Types.ObjectId[];
-        departements: Types.ObjectId[];
-        formations: Types.ObjectId[];
-        filieres: Types.ObjectId[];
-        niveaux: Types.ObjectId[];
-        parcours: Types.ObjectId[];
-        specialities: Types.ObjectId[];
-        troncs: Types.ObjectId[];
-        sousPeriodes: Types.ObjectId[];
-        periodes: Types.ObjectId[];
-        modules: Types.ObjectId[];
-        subjects: Types.ObjectId[];
-        classes: Types.ObjectId[];
-        typeSalles: Types.ObjectId[];
-        blocs: Types.ObjectId[];
-        salles: Types.ObjectId[];
-        attendances: Types.ObjectId[];
-        projet: Types.ObjectId[];
-        examTypes: Types.ObjectId[];
-        formules: Types.ObjectId[];
-        releverDeNotes: Types.ObjectId[];
-        parametreDadmission: Types.ObjectId[];
-        quizzes: Types.ObjectId[];
-        results: Types.ObjectId[];
-        sharedSubjects: Types.ObjectId[];
-    }
+  // Discriminators
+  interface UniversityScholarityConfig extends ScholarityConfig {
+    domaines: Types.ObjectId[];
+    departements: Types.ObjectId[];
+    formations: Types.ObjectId[];
+    filieres: Types.ObjectId[];
+    niveaux: Types.ObjectId[];
+    parcours: Types.ObjectId[];
+    specialities: Types.ObjectId[];
+    troncs: Types.ObjectId[];
+    sousPeriodes: Types.ObjectId[];
+    periodes: Types.ObjectId[];
+    modules: Types.ObjectId[];
+    subjects: Types.ObjectId[];
+    classes: Types.ObjectId[];
+    typeSalles: Types.ObjectId[];
+    blocs: Types.ObjectId[];
+    salles: Types.ObjectId[];
+    attendances: Types.ObjectId[];
+    projet: Types.ObjectId[];
+    examTypes: Types.ObjectId[];
+    formules: Types.ObjectId[];
+    releverDeNotes: Types.ObjectId[];
+    parametreDadmission: Types.ObjectId[];
+    quizzes: Types.ObjectId[];
+    results: Types.ObjectId[];
+    sharedSubjects: Types.ObjectId[];
+  }
 
     interface CenterFormationConfig extends ScholarityConfig {
         subjects: Types.ObjectId[];
@@ -91,18 +90,19 @@ declare module 'square/global/models/ScholarityConfig' {
 
     }
 
-    // Models
-    const ScholarityConfig: Model<ScholarityConfig>;
-    const UniversityScholarityConfig: Model<UniversityScholarityConfig>;
-    const CenterFormationConfig: Model<CenterFormationConfig>;
-    const LyceeConfig: Model<LyceeConfig>;
-    const CollegeConfig: Model<CollegeConfig>;
 
-    export {
-        ScholarityConfig,
-        UniversityScholarityConfig,
-        CenterFormationConfig,
-        LyceeConfig,
-        CollegeConfig
-    };
+  // Models
+  const ScholarityConfig: Model<ScholarityConfig>;
+  const UniversityScholarityConfig: Model<UniversityScholarityConfig>;
+  const CenterFormationConfig: Model<CenterFormationConfig>;
+  const LyceeConfig: Model<LyceeConfig>;
+  const CollegeConfig: Model<CollegeConfig>;
+
+  export {
+    CenterFormationConfig,
+    CollegeConfig,
+    LyceeConfig,
+    ScholarityConfig,
+    UniversityScholarityConfig,
+  };
 }

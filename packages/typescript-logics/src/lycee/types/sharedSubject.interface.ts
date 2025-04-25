@@ -14,3 +14,4 @@ export interface ISharedSubjectLycee extends Document {
   createdAt?: Date;
   updatedAt?: Date;
 }
+

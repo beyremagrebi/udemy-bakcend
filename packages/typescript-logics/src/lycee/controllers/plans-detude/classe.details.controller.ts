@@ -1,17 +1,17 @@
-import { LyceeConfig } from "square/global/models/ScholarityConfig";
-import ClasseDetailsService from "../../../services/plans-detude/classe.details.service";
-import { ClasseLycee } from "../../models/classe.model";
-import { Request, Response } from "express";
+import { Request, Response } from 'express';
+import { LyceeConfig } from 'square/global/models/ScholarityConfig';
+import ClasseDetailsService from '../../../services/plans-detude/classe.details.service';
+import { ClasseLycee } from '../../models/classe.model';
 
 const classeDetailsService = new ClasseDetailsService({
-    classeModel: ClasseLycee,
-    scholarityConfigModel: LyceeConfig,
-    scholarityConfigType: "lycee",
+  classeModel: ClasseLycee,
+  scholarityConfigModel: LyceeConfig,
+  scholarityConfigType: 'lycee',
 });
 
 export const updateStudentInClasse = async (req: Request, res: Response) => {
-    return await classeDetailsService.updateStudentInClasse(req, res);
-}
-export const getSubjectsByClassByRole =async (req: Request, res: Response) => {
-    return await classeDetailsService.getSubjectsByClassByRole(req, res);
-}
+  return await classeDetailsService.updateStudentInClasse(req, res);
+};
+export const getSubjectsByClassByRole = async (req: Request, res: Response) => {
+  return await classeDetailsService.getSubjectsByClassByRole(req, res);
+};

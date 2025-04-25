@@ -22,7 +22,8 @@ function parseDate(dateString: string): Date | null {
   }
 
   // European DateTime Format (e.g., 31-12-2023 15:30 or 31/12/2023 15:30)
-  const europeanDateTimeFormat = /^(\d{2})[-/](\d{2})[-/](\d{4}) (\d{2}):(\d{2})(?::(\d{2}))?$/;
+  const europeanDateTimeFormat =
+    /^(\d{2})[-/](\d{2})[-/](\d{4}) (\d{2}):(\d{2})(?::(\d{2}))?$/;
   const matchEuroDateTime = dateString.match(europeanDateTimeFormat);
   if (matchEuroDateTime) {
     const isoDate = `${matchEuroDateTime[3]}-${matchEuroDateTime[2]}-${matchEuroDateTime[1]}T${matchEuroDateTime[4]}:${matchEuroDateTime[5]}:${matchEuroDateTime[6] || '00'}.000Z`;

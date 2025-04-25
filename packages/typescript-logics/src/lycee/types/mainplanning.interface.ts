@@ -1,6 +1,6 @@
-import { Types } from "mongoose";
+import { Types } from 'mongoose';
 
-  export interface IMainPlanningLycee extends Document {
+export interface IMainPlanningLycee extends Document {
   _id?: Types.ObjectId; // Make sure _id is defined as ObjectId
   ScholarityConfigId: Types.ObjectId;
   config: Types.ObjectId;
@@ -8,5 +8,5 @@ import { Types } from "mongoose";
   validate?: boolean;
   revious?: Types.ObjectId[];
   vote?: number;
-  type?: "auto" | "manuelle";
+  type?: 'auto' | 'manuelle';
 }

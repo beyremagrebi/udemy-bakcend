@@ -1,15 +1,15 @@
-import { Types } from "mongoose";
-import { TimetableConfigGlolbal } from "../../types/timetableConfig";
+import { Types } from 'mongoose';
+import { TimetableConfigGlolbal } from '../../types/timetableConfig';
 
-import { DayEnum } from "./timetable.config.interface";
-import { ISessionCollege } from "./session.interface";
+import { ISessionCollege } from './session.interface';
+import { DayEnum } from './timetable.config.interface';
 
 export interface ITimetableCollege {
   _id?: Types.ObjectId;
   config: TimetableConfigGlolbal;
   class: IClasse;
-  periode:Types.ObjectId;
-  sessions: ISessionCollege ;
+  periode: Types.ObjectId;
+  sessions: ISessionCollege;
   ScholarityConfigId: Types.ObjectId;
   DateDebut: Date;
   DateFin: Date;
@@ -18,31 +18,29 @@ export interface ITimetableCollege {
   updatedAt?: Date;
 }
 
-
 export interface Iperiode {
-      id: Types.ObjectId;
-     name: { type: String },
-     startDate: { type: String },
-     endDate: { type: String },
-     scholarityConfigId: Types.ObjectId,
-     classes: Types.ObjectId[],
-
+  id: Types.ObjectId;
+  name: { type: String };
+  startDate: { type: String };
+  endDate: { type: String };
+  scholarityConfigId: Types.ObjectId;
+  classes: Types.ObjectId[];
 }
 
 export interface IClasse extends Document {
-    id: Types.ObjectId;
-    name: string;
-    parcour: Types.ObjectId;
-    abilityMaximum: number;
-    periode: Iperiode;
-    level: Types.ObjectId;
-    section: Types.ObjectId;
-    students: Types.ObjectId[];
-    scholarityConfigId: Types.ObjectId;
-    teachings: teaching[];
-    instructors: Types.ObjectId[];
-    groupNumber: number;
-    avaibility: Types.ObjectId[];
+  id: Types.ObjectId;
+  name: string;
+  parcour: Types.ObjectId;
+  abilityMaximum: number;
+  periode: Iperiode;
+  level: Types.ObjectId;
+  section: Types.ObjectId;
+  students: Types.ObjectId[];
+  scholarityConfigId: Types.ObjectId;
+  teachings: teaching[];
+  instructors: Types.ObjectId[];
+  groupNumber: number;
+  avaibility: Types.ObjectId[];
 }
 export interface SubjectTypeCollege extends Document {
   _id: Types.ObjectId;
@@ -58,33 +56,31 @@ export interface SubjectTypeCollege extends Document {
   profs?: Types.ObjectId[];
 }
 export interface teaching extends Document {
-  _id:Types.ObjectId;
-  instructor: User ;
+  _id: Types.ObjectId;
+  instructor: User;
   subjectType: SubjectTypeCollege;
   createdAt: Date;
   updatedAt: Date;
 }
- 
-export interface  User extends Document {
-          lastName: any;
-          firstName: any;
 
-          _id: Types.ObjectId;
-          classes: Types.ObjectId[];
-          planning : planning
-      }
+export interface User extends Document {
+  lastName: any;
+  firstName: any;
 
-      export interface planning extends Document {
-        workingDays : WorkingDay
-      }
+  _id: Types.ObjectId;
+  classes: Types.ObjectId[];
+  planning: planning;
+}
 
+export interface planning extends Document {
+  workingDays: WorkingDay;
+}
 
- export interface WorkingDay {
+export interface WorkingDay {
   day: DayEnum;
   morning?: boolean;
   afternoon?: boolean;
 }
-
 
 export interface MinimalSession {
   originalTeachingId: any;
@@ -103,31 +99,28 @@ export interface MinimalSession {
   color: string;
 }
 
+export interface ISalleCollege extends Document {
+  _id: Types.ObjectId;
+  name: string;
+  code: string;
+  capacity?: number;
+  typeSalle?: Types.ObjectId;
+  bloc?: Types.ObjectId;
+  scholarityConfigId?: Types.ObjectId;
+}
 
-  export interface ISalleCollege extends Document {
-      _id :Types.ObjectId;
-      name: string;
-      code: string;
-      capacity?: number;
-      typeSalle?: Types.ObjectId;
-      bloc?: Types.ObjectId;
-      scholarityConfigId?: Types.ObjectId;
-    }
-
-
-    export interface SubjectCollege extends Document {
-        name: string;
-        code: string;
-        coefficient: number;
-        categorie: "Matiere" | "Optional";
-        icon?: number; // Material icon / Example: 0xe55a
-        color?: string; // HTML Color code / Example: AABBCC
-        scholarityConfigId?: Types.ObjectId;
-        types: SubjectTypeCollege[];
-        formule?: Types.ObjectId;
-        instructor?: Types.ObjectId;
-        level?: Types.ObjectId;
-        parcour?: Types.ObjectId;
-        sections: Types.ObjectId | Types.ObjectId[];
-      }
-    
+export interface SubjectCollege extends Document {
+  name: string;
+  code: string;
+  coefficient: number;
+  categorie: 'Matiere' | 'Optional';
+  icon?: number; // Material icon / Example: 0xe55a
+  color?: string; // HTML Color code / Example: AABBCC
+  scholarityConfigId?: Types.ObjectId;
+  types: SubjectTypeCollege[];
+  formule?: Types.ObjectId;
+  instructor?: Types.ObjectId;
+  level?: Types.ObjectId;
+  parcour?: Types.ObjectId;
+  sections: Types.ObjectId | Types.ObjectId[];
+}

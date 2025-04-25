@@ -13,7 +13,7 @@ const paymentSharedSubjectSchema = new Schema<IPaymentSharedSubjectCollege>({
     rib: { type: String },
     files: [{ type: String }],
     status: { type: String, default: "pending", enum: ["pending", "paid"] },
-    scholarityConfigId: { type: Schema.Types.ObjectId, ref: "ScholarityConfig" }
+    scholarityConfigId: { type: Schema.Types.ObjectId   },
   });
   
 

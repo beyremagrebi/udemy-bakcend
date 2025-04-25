@@ -5,15 +5,14 @@
  * @returns
  */
 export interface ISubjectType {
-    type: string;
-    numberOfSessions: number;
-    totalNumberOfSessions: number;
-    timePreference: "morning" | "afternoon" | null;
-    hasPerFortnightSessions: boolean | null;
-    hasSuccessiveSessions: boolean | null;
-    bloc: string;
-    salles: string[];
-    subject: string;
-    profs: string[];
-
+  type: string;
+  numberOfSessions: number;
+  totalNumberOfSessions: number;
+  timePreference: 'morning' | 'afternoon' | null;
+  hasPerFortnightSessions: boolean | null;
+  hasSuccessiveSessions: boolean | null;
+  bloc: string;
+  salles: string[];
+  subject: string;
+  profs: string[];
 }

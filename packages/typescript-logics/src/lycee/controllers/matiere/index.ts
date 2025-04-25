@@ -5,11 +5,11 @@
  * @returns
  */
 export {
-  getLessonsBySubjectTypePagination as getLessonsBySubjectTypeLyceePagination,
   createLesson as createLessonLycee,
-  updateLesson as updateLessonLycee,
-  deleteLesson as deleteLessonLycee,
-  lockUnlockLesson as lockUnlockLessonLycee,
   deleteFilesOfLesson as deleteFilesOfLessonLycee,
+  deleteLesson as deleteLessonLycee,
+  getLessonsBySubjectTypePagination as getLessonsBySubjectTypeLyceePagination,
+  lockUnlockLesson as lockUnlockLessonLycee,
+  updateLesson as updateLessonLycee,
   updateStudyMaterial as updateStudyMaterialLycee,
-} from "./lesson.controller";
+} from './lesson.controller';

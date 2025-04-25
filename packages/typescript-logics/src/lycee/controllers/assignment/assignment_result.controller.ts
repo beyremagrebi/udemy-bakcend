@@ -1,10 +1,10 @@
-import { Request, Response } from "express";
-import mongoose, { Model } from "mongoose";
-import { ResultAssignmentService } from "../../../services/assignment/resultAssignment.service";
-import AssignmentResultLycee from "../../models/assignments/assignment_result";
-import AssignmentResponseLycee from "../../models/assignments/assignments_response";
-import { AssignmentResultModelType } from "../../../services/types/assigmnment/assignment_result.service.types";
-import { AssignmentResponceModelType } from "../../../services/types/assigmnment/assignment_responce.service.types";
+import { Request, Response } from 'express';
+import { Model } from 'mongoose';
+import { ResultAssignmentService } from '../../../services/assignment/resultAssignment.service';
+import { AssignmentResponceModelType } from '../../../services/types/assigmnment/assignment_responce.service.types';
+import { AssignmentResultModelType } from '../../../services/types/assigmnment/assignment_result.service.types';
+import AssignmentResultLycee from '../../models/assignments/assignment_result';
+import AssignmentResponseLycee from '../../models/assignments/assignments_response';
 
 /**
  * @author khouloud ben hlel
@@ -13,10 +13,14 @@ import { AssignmentResponceModelType } from "../../../services/types/assigmnment
  * @returns
  */
 
-const assignmentResultService = new ResultAssignmentService<"lycee">({
-  resultModel: AssignmentResultLycee as unknown as Model<AssignmentResultModelType<"lycee">>,
-  responseAssignmentModel: AssignmentResponseLycee as Model<AssignmentResponceModelType<"lycee">>,
-  scholarityConfigType: "lycee"
+const assignmentResultService = new ResultAssignmentService<'lycee'>({
+  resultModel: AssignmentResultLycee as unknown as Model<
+    AssignmentResultModelType<'lycee'>
+  >,
+  responseAssignmentModel: AssignmentResponseLycee as Model<
+    AssignmentResponceModelType<'lycee'>
+  >,
+  scholarityConfigType: 'lycee',
 });
 
 export const addResultForAssignment = async (req: Request, res: Response) => {
