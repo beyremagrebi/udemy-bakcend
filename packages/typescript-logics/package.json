@@ -16,7 +16,9 @@
         "typescript": "^4.4.3"
     },
     "dependencies": {
-        "express": "^5.0.0-beta.3"
+        "@eslint/compat": "^1.2.8",
+        "express": "^5.0.0-beta.3",
+        "prettier": "^3.5.3"
     },
     "exports": {
         ".": {
