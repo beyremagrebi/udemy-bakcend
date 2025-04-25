@@ -2,13 +2,10 @@ import { Request, Response } from 'express';
 import { CollegeConfig } from 'square/global/models/ScholarityConfig';
 import { LessonService } from '../../../services/matiere/lesson.service';
 import { ClasseCollege } from '../../models/classe.model';
-/**
- * @author khouloud ben hlel
- * @param req
- * @param res
- * @returns
- */
+import { LessonCollege } from '../../models/lesson.model';
+
 const lessonService = new LessonService({
+  lessonModel: LessonCollege,
   classeModel: ClasseCollege,
   scholarityConfigModel: CollegeConfig,
   scholarityConfigType: 'college',

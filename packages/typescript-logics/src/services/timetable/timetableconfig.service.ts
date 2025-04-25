@@ -108,11 +108,9 @@ class TimetableConfigService<T extends string> {
 
       return res.status(200).json(timetableConfigs);
     } catch (error: any) {
-      return res
-        .status(500)
-        .json({
-          message: `Error fetching timetable configurations: ${error.message}`,
-        });
+      return res.status(500).json({
+        message: `Error fetching timetable configurations: ${error.message}`,
+      });
     }
   }
 
@@ -129,11 +127,9 @@ class TimetableConfigService<T extends string> {
 
       return res.status(200).json(timetableConfig);
     } catch (error: any) {
-      return res
-        .status(500)
-        .json({
-          message: `Error fetching timetable configuration by ID: ${error.message}`,
-        });
+      return res.status(500).json({
+        message: `Error fetching timetable configuration by ID: ${error.message}`,
+      });
     }
   }
 
@@ -169,11 +165,9 @@ class TimetableConfigService<T extends string> {
 
       return res.status(200).json(updatedConfig);
     } catch (error: any) {
-      return res
-        .status(500)
-        .json({
-          message: `Error updating timetable configuration: ${error.message}`,
-        });
+      return res.status(500).json({
+        message: `Error updating timetable configuration: ${error.message}`,
+      });
     }
   }
 
@@ -192,11 +186,9 @@ class TimetableConfigService<T extends string> {
         .status(200)
         .json({ message: 'Timetable configuration deleted successfully' });
     } catch (error: any) {
-      return res
-        .status(500)
-        .json({
-          message: `Error deleting timetable configuration: ${error.message}`,
-        });
+      return res.status(500).json({
+        message: `Error deleting timetable configuration: ${error.message}`,
+      });
     }
   }
 
@@ -208,23 +200,19 @@ class TimetableConfigService<T extends string> {
       });
 
       if (deletedConfigs.deletedCount === 0) {
-        return res
-          .status(404)
-          .json({
-            message:
-              'No timetable configurations found for the given ScholarityConfigId',
-          });
+        return res.status(404).json({
+          message:
+            'No timetable configurations found for the given ScholarityConfigId',
+        });
       }
 
       return res
         .status(200)
         .json({ message: 'All timetable configurations deleted successfully' });
     } catch (error: any) {
-      return res
-        .status(500)
-        .json({
-          message: `Error deleting timetable configurations: ${error.message}`,
-        });
+      return res.status(500).json({
+        message: `Error deleting timetable configurations: ${error.message}`,
+      });
     }
   }
 }

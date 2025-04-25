@@ -1,6 +1,7 @@
 import { Document, model, Schema, Types } from 'mongoose';
 
 interface IStudyMaterial {
+  _id: Types.ObjectId; 
   displayName: string;
   fileName: string;
 }
@@ -31,6 +32,7 @@ const lessonCollegeSchema = new Schema<ILessonCollege>(
     },
     studyMaterials: [
       {
+        _id: { type: Schema.Types.ObjectId, auto: true },
         displayName: { type: String },
         fileName: { type: String },
       },
@@ -51,10 +53,7 @@ const lessonCollegeSchema = new Schema<ILessonCollege>(
   { timestamps: true },
 );
 
-const LessonCollege = model<ILessonCollege>(
+export const LessonCollege = model<ILessonCollege>(
   'LessonCollege',
   lessonCollegeSchema,
-  'LessonCollege',
 );
-
-export default LessonCollege;
