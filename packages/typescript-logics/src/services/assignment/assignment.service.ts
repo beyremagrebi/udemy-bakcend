@@ -1,12 +1,6 @@
-/**
- * @author khouloud ben hlel
- * @param req
- * @param res
- * @returns
- */
-
 import { Request, Response } from 'express';
 import fs from 'fs';
+import { Multer } from 'multer';
 import mongoose, { Document, Model, Types } from 'mongoose';
 import path from 'path';
 import parseDate from '../../helper/handleFormat.helper';
@@ -19,9 +13,7 @@ declare global {
     interface Request {
       //user?: { _id: string; role: string };
       user?: UserDocument;
-    }
-    export interface Multer {
-      File: Express.Multer.File;
+      files?: { [fieldname: string]: Express.Multer.File[] } | Express.Multer.File[];
     }
   }
 }

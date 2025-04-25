@@ -1,9 +1,4 @@
-/**
- * @author khouloud ben hlel
- * @param req
- * @param res
- * @returns
- */
+
 import { Document, model, Schema, Types } from 'mongoose';
 
 interface IStudyMaterial {
@@ -11,7 +6,7 @@ interface IStudyMaterial {
   fileName: string;
 }
 
-interface ILessonLycee extends Document {
+export interface ILessonLycee extends Document {
   title: string;
   description?: string;
   studyMaterials: IStudyMaterial[];
@@ -57,10 +52,4 @@ const lessonLyceeSchema = new Schema<ILessonLycee>(
   { timestamps: true },
 );
 
-const LessonLycee = model<ILessonLycee>(
-  'LessonLycee',
-  lessonLyceeSchema,
-  'LessonLycee',
-);
-
-export default LessonLycee;
+export const LessonLycee = model<ILessonLycee>('LessonLycee', lessonLyceeSchema);
