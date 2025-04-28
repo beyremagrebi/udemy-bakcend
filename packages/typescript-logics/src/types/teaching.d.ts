@@ -46,6 +46,7 @@ declare module 'square/global/models/User' {
   interface IUser extends Document {
     _id: Types.ObjectId;
     classes: Types.ObjectId[];
+    classe?: Types.ObjectId; 
     facility: Types.ObjectId;
     role: string;
     firstName: string;

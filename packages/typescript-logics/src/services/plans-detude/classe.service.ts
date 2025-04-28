@@ -414,13 +414,9 @@ class ClasseService<T extends string> {
   ): Promise<Response<any>> {
     try {
       const { facilityId, classeId } = req.params;
-      console.log(
-        `Fetching students for facility ${facilityId} and class ${classeId}`,
-      );
 
       const classeExists = await this.classeModel.exists({ _id: classeId });
       if (!classeExists) {
-        console.log('Class not found');
         return res.status(404).json({ success: false, message: 'Class not found' });
       }
 
@@ -428,19 +424,21 @@ class ClasseService<T extends string> {
         .findById(classeId)
         .populate({
           path: 'students',
-          select: '_id firstName lastName email imageUrl statusP',
-          match: { statusP: 'active' },
+          select: '_id firstName lastName email imageUrl etat',
+          match: { etat: 'active' },
         })
         .lean();
+
       if (!populatedClass) {
-        console.log('Class not found after populate');
         return res.status(404).json({ success: false, message: 'Class not found' });
       }
+
+      const classObjectId = new Types.ObjectId(classeId);
 
       const studentsWithoutClasse = await this.userModel
         .find({
           facility: new Types.ObjectId(facilityId),
-          classe: { $ne: classeId },
+          classe: { $ne: classObjectId },
           role: 'student',
           etat: 'active',
         })
@@ -448,14 +446,17 @@ class ClasseService<T extends string> {
         .sort({ firstName: 1 })
         .lean();
 
-      console.log('Students in class:', populatedClass.students);
-      console.log('Students without class:', studentsWithoutClasse);
+      // Ensure no duplicates between studentsInClass and studentsWithoutClass
+      const studentsInClass = populatedClass.students || [];
+      const uniqueStudentsWithoutClass = studentsWithoutClasse.filter(
+        (student) => !studentsInClass.some((s) => s._id.toString() === student._id.toString())
+      );
 
       return res.status(200).json({
         success: true,
         data: {
-          studentsInClass: populatedClass.students || [],
-          studentsWithoutClass: studentsWithoutClasse,
+          studentsInClass,
+          studentsWithoutClass: uniqueStudentsWithoutClass,
         },
       });
     } catch (error) {
