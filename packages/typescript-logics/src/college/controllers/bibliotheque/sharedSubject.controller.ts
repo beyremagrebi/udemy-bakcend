@@ -12,6 +12,7 @@ const sharedSubjectService = new SharedSubjectService({
 });
 
 export const createSharedSubjectCollege = async (req: Request, res: Response) => {
+  console.log("college");
   return await sharedSubjectService.createSharedSubject(req, res);
 };
 export const getOneSharedSubjectCollege = async (req: Request, res: Response) => {
