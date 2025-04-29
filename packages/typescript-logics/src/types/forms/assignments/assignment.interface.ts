@@ -11,7 +11,7 @@ export interface IAssignmentForm {
   subjectId: string;
   classeId: string;
   creatorId: string;
-  assignmentType: "quiz" | "file";
+  assignmentType: 'quiz' | 'file';
   quizId?: string;
   responseAssignmentIds: string[];
   date: Date;

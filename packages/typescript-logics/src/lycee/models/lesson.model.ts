@@ -1,17 +1,12 @@
-/**
- * @author khouloud ben hlel
- * @param req
- * @param res
- * @returns
- */
-import { Schema, model, Types, Document } from "mongoose";
+import { Document, model, Schema, Types } from 'mongoose';
 
 interface IStudyMaterial {
+  _id: Types.ObjectId; 
   displayName: string;
   fileName: string;
 }
 
-interface ILessonLycee extends Document {
+export interface ILessonLycee extends Document {
   title: string;
   description?: string;
   studyMaterials: IStudyMaterial[];
@@ -19,7 +14,7 @@ interface ILessonLycee extends Document {
   instructorId: Types.ObjectId;
   classeId: Types.ObjectId;
   sharedSubjectId: Types.ObjectId;
-  //quizzes: Types.ObjectId[];
+  quizzes: Types.ObjectId[];
   meetCode?: string;
   isLocked: boolean;
   createdAt?: Date;
@@ -37,15 +32,16 @@ const lessonLyceeSchema = new Schema<ILessonLycee>(
     },
     studyMaterials: [
       {
+        _id: { type: Schema.Types.ObjectId, auto: true },
         displayName: { type: String },
         fileName: { type: String },
       },
     ],
-    SubjectTypeId: [{ type: Schema.Types.ObjectId, ref: "SubjectTypeLycee" }],
-    instructorId: { type: Schema.Types.ObjectId, ref: "User" },
-    classeId: { type: Schema.Types.ObjectId, ref: "ClasseLycee" },
-    sharedSubjectId: { type: Schema.Types.ObjectId, ref: "SharedSubjectLycee" },
-    //quizzes: [{ type: Types.ObjectId, ref: "QuizFaculty" }],
+    SubjectTypeId: [{ type: Schema.Types.ObjectId, ref: 'SubjectTypeLycee' }],
+    instructorId: { type: Schema.Types.ObjectId, ref: 'User' },
+    classeId: { type: Schema.Types.ObjectId, ref: 'ClasseLycee' },
+    sharedSubjectId: { type: Schema.Types.ObjectId, ref: 'SharedSubjectLycee' },
+    quizzes: [{ type: Types.ObjectId, ref: "QuizLycee" }],
     meetCode: {
       type: String,
     },
@@ -54,13 +50,13 @@ const lessonLyceeSchema = new Schema<ILessonLycee>(
       default: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-const LessonLycee = model<ILessonLycee>(
-  "LessonLycee",
-  lessonLyceeSchema,
-  "LessonLycee"
-);
+export const LessonLycee = model<ILessonLycee>('LessonLycee', lessonLyceeSchema);
 
-export default LessonLycee;
+
+
+
+
+

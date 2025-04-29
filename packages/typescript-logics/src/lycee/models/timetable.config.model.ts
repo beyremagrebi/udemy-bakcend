@@ -1,16 +1,15 @@
-import mongoose, { Schema, model, models } from "mongoose";
-import { ITimetableConfigLycee } from "../types/timetable.config.interface";
-
+import { Schema, model, models } from 'mongoose';
+import { ITimetableConfigLycee } from '../types/timetable.config.interface';
 
 export enum DayEnum {
-    MONDAY = "Monday",
-    TUESDAY = "Tuesday",
-    WEDNESDAY = "Wednesday",
-    THURSDAY = "Thursday",
-    FRIDAY = "Friday",
-    SATURDAY = "Saturday",
-    SUNDAY = "Sunday",
-  }
+  MONDAY = 'Monday',
+  TUESDAY = 'Tuesday',
+  WEDNESDAY = 'Wednesday',
+  THURSDAY = 'Thursday',
+  FRIDAY = 'Friday',
+  SATURDAY = 'Saturday',
+  SUNDAY = 'Sunday',
+}
 const timetableSchema = new Schema<ITimetableConfigLycee>({
   name: { type: String, required: true },
   isNightClasses: { type: Boolean, required: true, default: false },
@@ -32,18 +31,23 @@ const timetableSchema = new Schema<ITimetableConfigLycee>({
   pauseList: {
     type: [{ start: String, end: String }],
     default: [
-      { start: "10:00", end: "10:05" },
-      { start: "11:35", end: "12:15" },
-      { start: "13:45", end: "13:50" },
-      { start: "15:20", end: "15:25" },
+      { start: '10:00', end: '10:05' },
+      { start: '11:35', end: '12:15' },
+      { start: '13:45', end: '13:50' },
+      { start: '15:20', end: '15:25' },
     ],
   },
   sessionDurationInMin: { type: Number, default: 60 },
-  ScholarityConfigId: { type: Schema.Types.ObjectId, ref: "ScholarityConfig" },
-  MainPlanning: [{ type: Schema.Types.ObjectId, ref: "MainPlannig" }],
+  ScholarityConfigId: { type: Schema.Types.ObjectId, ref: 'ScholarityConfig' },
+  MainPlanning: [{ type: Schema.Types.ObjectId, ref: 'MainPlannig' }],
 });
 
 const TimetableConfigLycee =
-  models.TimetableConfigLycee || model<ITimetableConfigLycee>("TimetableConfigLycee", timetableSchema, "L-timetable-configs");
+  models.TimetableConfigLycee ||
+  model<ITimetableConfigLycee>(
+    'TimetableConfigLycee',
+    timetableSchema,
+    'L-timetable-configs',
+  );
 
 export default TimetableConfigLycee;

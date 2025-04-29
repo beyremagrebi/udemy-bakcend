@@ -1,4 +1,4 @@
-import { Schema, model, Types, Document } from "mongoose";
+import { Document, model, Schema, Types } from 'mongoose';
 
 interface IAssignmentResultCollege extends Document {
   response: Types.ObjectId;
@@ -14,17 +14,17 @@ const assignmentResultCollegeSchema = new Schema<IAssignmentResultCollege>(
   {
     response: {
       type: Schema.Types.ObjectId,
-      ref: "assignmentResponseCenter",
+      ref: 'assignmentResponseCenter',
       required: true,
     },
     student: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
     },
     instructor: {
       type: Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
       required: true,
     },
     note: {
@@ -36,13 +36,13 @@ const assignmentResultCollegeSchema = new Schema<IAssignmentResultCollege>(
       type: String,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const AssignmentResultCollege = model<IAssignmentResultCollege>(
-  "assignmentResultCenterCollege",
+  'assignmentResultCenterCollege',
   assignmentResultCollegeSchema,
-  "assignment_results_centersCollege"
+  'assignment_results_centersCollege',
 );
 
 export default AssignmentResultCollege;

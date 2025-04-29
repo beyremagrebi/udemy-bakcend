@@ -10,5 +10,5 @@
     "typeRoots": ["node_modules/@types", "types"]  // Add custom types directory
   },
   "include": ["src/**/*", "types/**/*"],  // Include both src and types folder
-  "exclude": ["node_modules"]    // Exclude node_modules
+  "exclude": ["node_modules", "dist", "./dist"]    // Exclude node_modules
 }

@@ -1,20 +1,20 @@
-import { Request, Response } from "express";
-import { LessonService } from "../../../services/matiere/lesson.service";
-import { ClasseCollege } from "../../models/classe.model";
-import { CollegeConfig } from "square/global/models/ScholarityConfig";
-/**
- * @author khouloud ben hlel
- * @param req
- * @param res
- * @returns
- */
+import { Request, Response } from 'express';
+import { CollegeConfig } from 'square/global/models/ScholarityConfig';
+import { LessonService } from '../../../services/matiere/lesson.service';
+import { ClasseCollege } from '../../models/classe.model';
+import { LessonCollege } from '../../models/lesson.model';
+
 const lessonService = new LessonService({
+  lessonModel: LessonCollege,
   classeModel: ClasseCollege,
   scholarityConfigModel: CollegeConfig,
-  scholarityConfigType: "college",
+  scholarityConfigType: 'college',
 });
 
-export const getLessonsBySubjectTypePagination = async (req: Request, res: Response) => {
+export const getLessonsBySubjectTypePagination = async (
+  req: Request,
+  res: Response,
+) => {
   return await lessonService.getLessonsBySubjectTypePagination(req, res);
 };
 

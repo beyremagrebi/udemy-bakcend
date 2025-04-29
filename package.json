@@ -12,9 +12,11 @@
   },
   "dependencies": {
     "bwip-js": "^4.5.3",
+    "dotenv": "^16.5.0",
     "root": "file:"
   },
   "devDependencies": {
+    "@types/multer": "^1.4.12",
     "lerna": "^8.2.1"
   }
 }

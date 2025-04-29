@@ -1,20 +1,20 @@
-import { Request, Response } from "express";
-import { LessonService } from "../../../services/matiere/lesson.service";
-import { ClasseLycee } from "../../models/classe.model";
-import { LyceeConfig } from "square/global/models/ScholarityConfig";
-/**
- * @author khouloud ben hlel
- * @param req
- * @param res
- * @returns
- */
+import { Request, Response } from 'express';
+import { LyceeConfig } from 'square/global/models/ScholarityConfig';
+import { LessonService } from '../../../services/matiere/lesson.service';
+import { ClasseLycee } from '../../models/classe.model';
+import { LessonLycee } from '../../models/lesson.model';
+
 const lessonService = new LessonService({
+  lessonModel: LessonLycee,
   classeModel: ClasseLycee,
   scholarityConfigModel: LyceeConfig,
-  scholarityConfigType: "lycee",
+  scholarityConfigType: 'lycee',
 });
 
-export const getLessonsBySubjectTypePagination = async (req: Request, res: Response) => {
+export const getLessonsBySubjectTypePagination = async (
+  req: Request,
+  res: Response,
+) => {
   return await lessonService.getLessonsBySubjectTypePagination(req, res);
 };
 
@@ -36,6 +36,6 @@ export const deleteFilesOfLesson = async (req: Request, res: Response) => {
 export const updateStudyMaterial = async (req: Request, res: Response) => {
   return await lessonService.updateStudyMaterial(req, res);
 };
-
-
-
+export const getAllLessonsBySharedSubjectIdLycee = async (req: Request, res: Response) => {
+  return await lessonService.getAllLessonsBySharedSubjectId(req, res);
+};

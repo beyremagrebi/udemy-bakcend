@@ -1,7 +1,7 @@
-import { Request, Response } from "express";
-import { ResponseAssignmentService } from "../../../services/assignment/responseAssignement.service";
-import  AssignmentLycee  from "../../models/assignments/assignment";
-import  AssignmentResponseLycee  from "../../models/assignments/assignments_response";
+import { Request, Response } from 'express';
+import { ResponseAssignmentService } from '../../../services/assignment/responseAssignement.service';
+import AssignmentLycee from '../../models/assignments/assignment';
+import AssignmentResponseLycee from '../../models/assignments/assignments_response';
 
 /**
  * @author khouloud ben hlel
@@ -12,7 +12,7 @@ import  AssignmentResponseLycee  from "../../models/assignments/assignments_resp
 const responseAssignmentService = new ResponseAssignmentService({
   assignmentModel: AssignmentLycee,
   responseAssignmentModel: AssignmentResponseLycee,
-  scholarityConfigType: "lycee" // Add the scholarityConfigType parameter
+  scholarityConfigType: 'lycee', // Add the scholarityConfigType parameter
 });
 
 export const addResponseAssignment = async (req: Request, res: Response) => {

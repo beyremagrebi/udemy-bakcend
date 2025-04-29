@@ -1,13 +1,13 @@
-import { Document, Types } from "mongoose";
+import { Document, Types } from 'mongoose';
 // import { DayEnum } from "../../../enums/DayEnum";
 export enum DayEnum {
-  MONDAY = "Monday",
-  TUESDAY = "Tuesday",
-  WEDNESDAY = "Wednesday",
-  THURSDAY = "Thursday",
-  FRIDAY = "Friday",
-  SATURDAY = "Saturday",
-  SUNDAY = "Sunday",
+  MONDAY = 'Monday',
+  TUESDAY = 'Tuesday',
+  WEDNESDAY = 'Wednesday',
+  THURSDAY = 'Thursday',
+  FRIDAY = 'Friday',
+  SATURDAY = 'Saturday',
+  SUNDAY = 'Sunday',
 }
 interface TimeSlot {
   startTime: string;

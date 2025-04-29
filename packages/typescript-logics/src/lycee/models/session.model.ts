@@ -1,6 +1,6 @@
-import { Schema, model, Types, CallbackError, models } from "mongoose";
-import { ISessionLycee } from "../types/session.interface";
-import { DayEnum } from "./timetable.config.model";
+import { model, models, Schema } from 'mongoose';
+import { ISessionLycee } from '../types/session.interface';
+import { DayEnum } from './timetable.config.model';
 
 // Define session schema
 const sessionSchema = new Schema<ISessionLycee>(
@@ -9,18 +9,22 @@ const sessionSchema = new Schema<ISessionLycee>(
     endTime: { type: String, required: true },
     day: { type: String, enum: Object.values(DayEnum), required: true },
     isPerFortnight: { type: Boolean, default: false },
-    week: { type: String},
-    color: { type: String, enum: ["success", "info", "warning", "danger"] },
-    timetable: { type: Schema.Types.ObjectId, ref: "TimetableLycee", required: true },
-    subject: { type: Schema.Types.ObjectId, ref: "SubjectLycee" },
-    subjectType: { type: Schema.Types.ObjectId, ref: "SubjectTypeLycee" },
-    instructor: { type: Schema.Types.ObjectId, ref: "User" },
-    room: { type: Schema.Types.ObjectId, ref: "SalleLycee" },
-    mainPlaning: { type: Schema.Types.ObjectId, ref: "MainPlannigLycee" },
-    class: { type: Schema.Types.ObjectId, ref: "ClasseLycee" },
+    week: { type: String },
+    color: { type: String, enum: ['success', 'info', 'warning', 'danger'] },
+    timetable: {
+      type: Schema.Types.ObjectId,
+      ref: 'TimetableLycee',
+      required: true,
+    },
+    subject: { type: Schema.Types.ObjectId, ref: 'SubjectLycee' },
+    subjectType: { type: Schema.Types.ObjectId, ref: 'SubjectTypeLycee' },
+    instructor: { type: Schema.Types.ObjectId, ref: 'User' },
+    room: { type: Schema.Types.ObjectId, ref: 'SalleLycee' },
+    mainPlaning: { type: Schema.Types.ObjectId, ref: 'MainPlannigLycee' },
+    class: { type: Schema.Types.ObjectId, ref: 'ClasseLycee' },
     duree: { type: String },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // Middleware for insertMany
@@ -49,10 +53,10 @@ const sessionSchema = new Schema<ISessionLycee>(
 //           $addToSet: {
 //             sessions: { $each: sessionsByTimetable[timetableId] },
 //           },
-//         } as any, 
+//         } as any,
 //       },
 //     }));
-    
+
 //     await TimetableModel.bulkWrite(bulkOps);
 //     next();
 //   } catch (error) {
@@ -62,4 +66,4 @@ const sessionSchema = new Schema<ISessionLycee>(
 // });
 
 // Export model
-export const SessionModelLycee =models.SessionLycee || model<ISessionLycee>("SessionLycee", sessionSchema, "l-sessions");
+export const SessionModelLycee = models.SessionModelLycee || model<ISessionLycee>("SessionLycee", sessionSchema, "l-sessions");

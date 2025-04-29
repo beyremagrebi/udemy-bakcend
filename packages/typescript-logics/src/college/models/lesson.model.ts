@@ -1,11 +1,12 @@
-import { Schema, model, Types, Document } from "mongoose";
+import { Document, model, Schema, Types } from 'mongoose';
 
 interface IStudyMaterial {
+  _id: Types.ObjectId; 
   displayName: string;
   fileName: string;
 }
 
-interface ILessonCollege extends Document {
+export interface ILessonCollege extends Document {
   title: string;
   description?: string;
   studyMaterials: IStudyMaterial[];
@@ -13,7 +14,7 @@ interface ILessonCollege extends Document {
   instructorId: Types.ObjectId;
   classeId: Types.ObjectId;
   sharedSubjectId: Types.ObjectId;
-  //quizzes: Types.ObjectId[];
+  quizzes: Types.ObjectId[];
   meetCode?: string;
   isLocked: boolean;
   createdAt?: Date;
@@ -31,14 +32,15 @@ const lessonCollegeSchema = new Schema<ILessonCollege>(
     },
     studyMaterials: [
       {
+        _id: { type: Schema.Types.ObjectId, auto: true },
         displayName: { type: String },
         fileName: { type: String },
       },
     ],
-    SubjectTypeId: { type: Schema.Types.ObjectId, ref: "SubjectTypeLycee" },
-    instructorId: { type: Schema.Types.ObjectId, ref: "User" },
-    classeId: { type: Schema.Types.ObjectId, ref: "ClasseLycee" },
-    sharedSubjectId: { type: Schema.Types.ObjectId, ref: "SharedSubjectLycee" },
+    SubjectTypeId: { type: Schema.Types.ObjectId, ref: 'SubjectTypeLycee' },
+    instructorId: { type: Schema.Types.ObjectId, ref: 'User' },
+    classeId: { type: Schema.Types.ObjectId, ref: 'ClasseLycee' },
+    sharedSubjectId: { type: Schema.Types.ObjectId, ref: 'SharedSubjectLycee' },
     //quizzes: [{ type: Types.ObjectId, ref: "QuizFaculty" }],
     meetCode: {
       type: String,
@@ -48,13 +50,10 @@ const lessonCollegeSchema = new Schema<ILessonCollege>(
       default: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-const LessonCollege = model<ILessonCollege>(
-  "LessonCollege",
+export const LessonCollege = model<ILessonCollege>(
+  'LessonCollege',
   lessonCollegeSchema,
-  "LessonCollege"
 );
-
-export default LessonCollege;
