@@ -43,6 +43,25 @@ export const getQuizzesBySubjectCollege = async (req: Request, res: Response) =>
   return await quizService.getQuizzesBySubject(req, res); 
 }
 
+export const submitQuizResultCollege = async (req: Request, res: Response) => {
+  return await quizService.submitQuizResult(req, res);
+}
+
+export const startQuizCollege = async (req: Request, res: Response) => {
+  return await quizService.startQuiz(req, res); 
+}
+export const getResultsByQuizIdCollege = async (req: Request, res: Response) => {
+  return await quizService.getResultsByQuizId(req, res); 
+}
+
+export const getMostRecentResultByQuizIdCollege = async (req: Request, res: Response) => {
+  return await quizService.getMostRecentResultByQuizId(req, res); 
+}
+export const getResultsByStudentCollege = async (req: Request, res: Response) => {
+  return await quizService.getResultsByStudent(req, res); 
+}
+
+
 
 
 

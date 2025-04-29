@@ -49,11 +49,10 @@ export class LessonService<T extends string = string> {
   }
 
   public async createLesson(req: Request, res: Response): Promise<Response> {
-    const { title, description, studyMaterials, subjectId, classeId, instructorId } =
-      req.body;
-    const { subjectType } = req.query;
+    const { title, description, studyMaterials, subjectId, classeId, instructorId } = req.body;
+    const { subjectType, sharedSubjectId } = req.query;
     const user = req.user;
-
+  
     try {
       if (
         !['admin', 'company-admin', 'utilisateur', 'instructor'].includes(
@@ -64,77 +63,83 @@ export class LessonService<T extends string = string> {
           .status(403)
           .json({ error: 'You are not allowed to make this action' });
       }
-
-      if (!title || !subjectId || !classeId) {
+  
+      if (!title) {
         return res
           .status(400)
-          .json({ error: 'Title, Subject ID, and Class ID are required' });
+          .json({ error: 'Title is required' });
       }
-
-      const subject = await this.subjectModel.findById(subjectId);
-      if (!subject) return res.status(404).json({ error: 'Subject not found' });
-
-      const subjectTypeIds = (subject.types || []).map((type) =>
-        type instanceof Types.ObjectId ? type : new Types.ObjectId(type),
-      );
-
-      const subjectTypes = await this.subjectTypeModel.find({
-        _id: { $in: subjectTypeIds },
-      });
-      if (subjectTypes.length === 0) {
-        return res
-          .status(404)
-          .json({ error: 'No subject types found for this subject' });
-      }
-
-      const matchingType = subjectType
-        ? subjectTypes.find(
-            (typeDoc) =>
-              String(
-                (typeDoc.toObject() as SubjectTypeDocument & { type: string }).type,
-              ).toLowerCase() === String(subjectType).toLowerCase(),
-          ) || null
-        : subjectTypes[0];
-
-      if (!matchingType) {
-        return res.status(400).json({
-          error: `Subject type '${subjectType}' not found for this subject`,
-          availableTypes: subjectTypes.map(
-            (t) => (t.toObject() as SubjectTypeDocument & { type: string }).type,
-          ),
+  
+      let matchingType = null;
+      if (subjectId) {
+        const subject = await this.subjectModel.findById(subjectId);
+        if (!subject) return res.status(404).json({ error: 'Subject not found' });
+  
+        const subjectTypeIds = (subject.types || []).map((type) =>
+          type instanceof Types.ObjectId ? type : new Types.ObjectId(type),
+        );
+  
+        const subjectTypes = await this.subjectTypeModel.find({
+          _id: { $in: subjectTypeIds },
         });
+        if (subjectTypes.length === 0) {
+          return res
+            .status(404)
+            .json({ error: 'No subject types found for this subject' });
+        }
+  
+        matchingType = subjectType
+          ? subjectTypes.find(
+              (typeDoc) =>
+                String(
+                  (typeDoc.toObject() as SubjectTypeDocument & { type: string }).type,
+                ).toLowerCase() === String(subjectType).toLowerCase(),
+            ) || null
+          : subjectTypes[0];
+  
+        if (!matchingType) {
+          return res.status(400).json({
+            error: `Subject type '${subjectType}' not found for this subject`,
+            availableTypes: subjectTypes.map(
+              (t) => (t.toObject() as SubjectTypeDocument & { type: string }).type,
+            ),
+          });
+        }
       }
-
-      const classe = await this.classeModel.findById(classeId);
-      if (!classe) return res.status(404).json({ error: 'Class not found' });
-
+  
+      let classe = null;
+      if (classeId) {
+        classe = await this.classeModel.findById(classeId);
+        if (!classe) return res.status(404).json({ error: 'Class not found' });
+      }
+  
       const existingLesson = await this.lessonModel.findOne({
-        SubjectTypeId: matchingType._id,
-        classeId: classe._id,
+        SubjectTypeId: matchingType?._id,
+        classeId: classe?._id,
         title: { $regex: new RegExp(`^${title}$`, 'i') },
       });
-
+  
       if (existingLesson) {
         return res.status(400).json({
           message: `The lesson title '${title}' already exists for this subject and class`,
         });
       }
-
+  
       const newLesson = new this.lessonModel({
         title,
         description: description || '',
         studyMaterials: studyMaterials || [],
-        SubjectTypeId: matchingType._id,
+        SubjectTypeId: matchingType?._id,
         instructorId: instructorId || req.user?._id,
-        classeId: classe._id,
+        classeId: classe?._id,
+        sharedSubjectId: sharedSubjectId || null,
         isLocked: true,
-        quizzes: [],
         createdAt: new Date(),
         updatedAt: new Date(),
       });
-
+  
       const savedLesson = await newLesson.save();
-
+  
       return res.status(201).json({
         message: 'Lesson added successfully',
         savedLesson,

@@ -265,7 +265,10 @@ app.use("/college", routers.college.assignmentResponse);
 app.use("/college/timetables", routers.college.timetable)
 app.use("/college/sessions", routers.college.session)
 app.use("/college", routers.college.attendance)
+app.use("/college", routers.college.payementSharedSubject);
+app.use("/college", routers.college.sharedSubject);
 app.use("/college", routers.college.quiz);
+app.use("/college", routers.college.result);
 
 // app.use("/lycee", routers.lycee.payementSharedSubject);
 // app.use("/lycee", routers.lycee.sharedSubject);
