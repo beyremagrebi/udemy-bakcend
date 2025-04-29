@@ -494,5 +494,10 @@ export class LessonService<T extends string = string> {
       return res.status(500).json({ message: "Internal Server Error" });
     }
   }
+  public async getAllLessonsBySharedSubjectId(req: Request, res: Response): Promise<Response> {
+
+    const { sharedSubjectId } = req.query;
+    return res.status(200).json(await this.lessonModel.find({ sharedSubjectId }).populate("sharedSubjectId instructorId classeId quizzes"));
+  }
 
 }

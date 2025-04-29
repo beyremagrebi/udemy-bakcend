@@ -36,3 +36,6 @@ export const deleteFilesOfLesson = async (req: Request, res: Response) => {
 export const updateStudyMaterial = async (req: Request, res: Response) => {
   return await lessonService.updateStudyMaterial(req, res);
 };
+export const getAllLessonsBySharedSubjectIdLycee = async (req: Request, res: Response) => {
+  return await lessonService.getAllLessonsBySharedSubjectId(req, res);
+};
