@@ -498,8 +498,8 @@ export class LessonService<T extends string = string> {
     const { sharedSubjectId } = req.query;
   
     try {
-      const lessons = await this.lessonModel.find({sharedSubjectId}).populate("sharedSubjectId instructorId classeId quizzes");
-  
+      const lessons = await this.lessonModel.find({ sharedSubjectId }).populate("sharedSubjectId instructorId classeId quizzes");
+           console.log("lessons",lessons)
       return res.status(200).json(lessons);
     } catch (error) {
       console.error('Error fetching lessons:', error);
