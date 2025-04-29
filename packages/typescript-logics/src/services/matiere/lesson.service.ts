@@ -495,9 +495,19 @@ export class LessonService<T extends string = string> {
     }
   }
   public async getAllLessonsBySharedSubjectId(req: Request, res: Response): Promise<Response> {
-
     const { sharedSubjectId } = req.query;
-    return res.status(200).json(await this.lessonModel.find({ sharedSubjectId }).populate("sharedSubjectId instructorId classeId quizzes"));
+  
+    try {
+      const lessons = await this.lessonModel.find({sharedSubjectId}).populate("sharedSubjectId instructorId classeId quizzes");
+  
+      return res.status(200).json(lessons);
+    } catch (error) {
+      console.error('Error fetching lessons:', error);
+      return res.status(500).json({
+        message: 'Internal server error',
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
+    }
   }
 
 }
