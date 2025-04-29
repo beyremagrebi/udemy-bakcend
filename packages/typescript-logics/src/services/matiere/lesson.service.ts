@@ -124,7 +124,7 @@ export class LessonService<T extends string = string> {
           message: `The lesson title '${title}' already exists for this subject and class`,
         });
       }
-  
+      console.log("sharedSubjectId",sharedSubjectId)
       const newLesson = new this.lessonModel({
         title,
         description: description || '',
@@ -132,7 +132,7 @@ export class LessonService<T extends string = string> {
         SubjectTypeId: matchingType?._id,
         instructorId: instructorId || req.user?._id,
         classeId: classe?._id,
-        sharedSubjectId: sharedSubjectId || null,
+        sharedSubjectId: sharedSubjectId,
         isLocked: true,
         createdAt: new Date(),
         updatedAt: new Date(),
