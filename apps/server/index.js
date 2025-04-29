@@ -270,9 +270,6 @@ app.use("/college", routers.college.sharedSubject);
 app.use("/college", routers.college.quiz);
 app.use("/college", routers.college.result);
 
-// app.use("/lycee", routers.lycee.payementSharedSubject);
-// app.use("/lycee", routers.lycee.sharedSubject);
-
 
 // -------- download Multer
 // Route to download file

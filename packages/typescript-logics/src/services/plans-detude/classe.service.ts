@@ -116,6 +116,7 @@ class ClasseService<T extends string> {
       const classes = await this.classeModel.find({
         scholarityConfigId: req.params.scholarityConfigId,
       });
+      console.log("classes",classes)
       return res.status(200).json(classes);
     } catch (error) {
       console.log(error);
