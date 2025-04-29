@@ -49,8 +49,8 @@ export class LessonService<T extends string = string> {
   }
 
   public async createLesson(req: Request, res: Response): Promise<Response> {
-    const { title, description, studyMaterials, subjectId, classeId, instructorId } = req.body;
-    const { subjectType, sharedSubjectId } = req.query;
+    const { title, description, studyMaterials, subjectId, classeId, instructorId,sharedSubjectId} = req.body;
+    const { subjectType } = req.query;
     const user = req.user;
   
     try {
