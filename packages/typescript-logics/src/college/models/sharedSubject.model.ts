@@ -17,4 +17,4 @@ const sharedSubjectSchema = new Schema<ISharedSubjectCollege>(
   { timestamps: true }
 );
 
-export const SharedSubjectCollege =models.SessionLycee || model<ISharedSubjectCollege>("SharedSubjectCollege", sharedSubjectSchema, "C-Shared-subjects");
+export const SharedSubjectCollege =models.SharedSubjectCollege || model<ISharedSubjectCollege>("SharedSubjectCollege", sharedSubjectSchema, "C-Shared-subjects");
