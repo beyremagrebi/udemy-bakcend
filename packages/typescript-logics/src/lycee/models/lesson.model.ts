@@ -14,7 +14,7 @@ export interface ILessonLycee extends Document {
   instructorId: Types.ObjectId;
   classeId: Types.ObjectId;
   sharedSubjectId: Types.ObjectId;
-  //quizzes: Types.ObjectId[];
+  quizzes: Types.ObjectId[];
   meetCode?: string;
   isLocked: boolean;
   createdAt?: Date;
@@ -41,7 +41,7 @@ const lessonLyceeSchema = new Schema<ILessonLycee>(
     instructorId: { type: Schema.Types.ObjectId, ref: 'User' },
     classeId: { type: Schema.Types.ObjectId, ref: 'ClasseLycee' },
     sharedSubjectId: { type: Schema.Types.ObjectId, ref: 'SharedSubjectLycee' },
-    //quizzes: [{ type: Types.ObjectId, ref: "QuizFaculty" }],
+    quizzes: [{ type: Types.ObjectId, ref: "QuizLycee" }],
     meetCode: {
       type: String,
     },
@@ -54,3 +54,9 @@ const lessonLyceeSchema = new Schema<ILessonLycee>(
 );
 
 export const LessonLycee = model<ILessonLycee>('LessonLycee', lessonLyceeSchema);
+
+
+
+
+
+

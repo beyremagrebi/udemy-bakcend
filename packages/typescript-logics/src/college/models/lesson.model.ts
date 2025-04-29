@@ -14,7 +14,7 @@ export interface ILessonCollege extends Document {
   instructorId: Types.ObjectId;
   classeId: Types.ObjectId;
   sharedSubjectId: Types.ObjectId;
-  //quizzes: Types.ObjectId[];
+  quizzes: Types.ObjectId[];
   meetCode?: string;
   isLocked: boolean;
   createdAt?: Date;

@@ -144,7 +144,8 @@ exports.routers = {
     attendance: require("./Lycee/routes/attendance/attendanceRoutes.js").getRouter(),
     sharedSubject: require("./Lycee/routes/sharedSubjectRoutes.js").getRouter(),
     payementSharedSubject: require('./Lycee/routes/payementSharedSubjectRoutes.js').getRouter(),
-    // quiz: require('./Lycee/routes/quizRoutes.js').getRouter(),
+    quiz: require('./Lycee/routes/quizRoutes.js').getRouter(),
+    result: require('./Lycee/routes/resultRoutes.js').getRouter(),
 
 
 

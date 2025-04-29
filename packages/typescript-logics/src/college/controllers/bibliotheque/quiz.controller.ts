@@ -4,6 +4,9 @@ import { QuizCollege } from "../../models/quiz.model";
 import { Request, Response } from "express";
 import { SharedSubjectCollege } from "../../models/sharedSubject.model";
 import { PayementSharedSubjectCollege } from "../../models/paymentSharedSubject.model";
+import { LessonCollege } from "../../models/lesson.model";
+import { QuizLycee } from "../../../lycee/models/quiz.model";
+import ResultCollege from "../../models/result.model";
 
 const quizService = new QuizService({
   ScholarityConfigType: "college",
@@ -11,7 +14,9 @@ const quizService = new QuizService({
   SharedSubjectModel:SharedSubjectCollege,
   ScholarityConfigModel: ClasseCollege ,
   PaymentSharedSubjectModel : PayementSharedSubjectCollege,
-  QuizModel:QuizCollege
+  QuizModel:QuizCollege,
+  LessionModel:LessonCollege,
+  QuizresultModel : ResultCollege ,
 
 });
 

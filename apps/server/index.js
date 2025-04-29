@@ -236,7 +236,9 @@ app.use("/lycee/sessions", routers.lycee.session)
 app.use("/lycee", routers.lycee.attendance)
 app.use("/lycee", routers.lycee.payementSharedSubject);
 app.use("/lycee", routers.lycee.sharedSubject);
-// app.use("/lycee", routers.lycee.quiz);
+app.use("/lycee", routers.lycee.quiz);
+app.use("/lycee", routers.lycee.result);
+
 
 
 
