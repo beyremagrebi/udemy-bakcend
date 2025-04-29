@@ -213,7 +213,7 @@ exports.createLesson = async (req, res) => {
       classeId,
       meetCode: lesson.meetCode,
       isLocked: lesson.isLocked,
-      sharedSubjectId,
+      sharedSubjectId,  
     });
 
     // Save the lesson to the database

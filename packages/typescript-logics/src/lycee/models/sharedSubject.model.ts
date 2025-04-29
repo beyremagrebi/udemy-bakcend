@@ -1,41 +1,20 @@
-import { Document, model, Schema, Types } from 'mongoose';
-/**
- * @author khouloud ben hlel
- * @param req
- * @param res
- * @returns
- */
-interface ISharedSubjectLycee extends Document {
-  originalSubject: Types.ObjectId;
-  name: string;
-  instructor: Types.ObjectId;
-  scholarityConfigId: Types.ObjectId;
-  sharedWithClasses: Types.ObjectId[];
-  isPaid: boolean;
-  price: number;
-  studentsPais: Types.ObjectId[];
-  createdAt?: Date;
-  updatedAt?: Date;
-}
+import { Schema, model,models } from "mongoose";
+import { ISharedSubjectLycee } from "../types/sharedSubject.interface";
 
-const sharedSubjectLyceeSchema = new Schema<ISharedSubjectLycee>(
+
+
+const sharedSubjectSchema = new Schema<ISharedSubjectLycee>(
   {
-    originalSubject: { type: Schema.Types.ObjectId, ref: 'SubjectFaculty' },
+    originalSubject: { type: Schema.Types.ObjectId, ref: "SubjectLycee" },
     name: { type: String, required: true },
-    instructor: { type: Schema.Types.ObjectId, ref: 'User' },
-    scholarityConfigId: { type: Schema.Types.ObjectId, ref: 'ScholarityConfig' },
-    sharedWithClasses: [{ type: Schema.Types.ObjectId, ref: 'ClasseFaculty' }],
+    instructor: { type: Schema.Types.ObjectId, ref: "User" },
+    scholarityConfigId: { type: Schema.Types.ObjectId, ref: "ScholarityConfig" },
+    sharedWithClasses: [{ type: Schema.Types.ObjectId, ref: "ClasseLycee" }],
     isPaid: { type: Boolean, default: false },
     price: { type: Number, default: 1 },
-    studentsPais: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    studentsPais: [{ type: Schema.Types.ObjectId, ref: "User" }],
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
-const SharedSubject = model<ISharedSubjectLycee>(
-  'SharedSubjectLycee',
-  sharedSubjectLyceeSchema,
-  'sharedSubjectLycee',
-);
-
-export default SharedSubject;
+export const SharedSubjectLycee = models.SharedSubjectLycee || model<ISharedSubjectLycee>("SharedSubjectLycee", sharedSubjectSchema, "l-Shared-subjects");

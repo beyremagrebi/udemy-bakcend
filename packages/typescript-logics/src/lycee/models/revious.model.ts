@@ -9,6 +9,7 @@ const reviouLyceeSchema = new Schema<IreviouLycee>({
   mainPlaning: { type: Schema.Types.ObjectId, ref: 'MainPlanningLycee' },
 });
 
+
 export const ReviouLycee =
   models.ReviouLycee ||
   model<IreviouLycee>('ReviouLycee', reviouLyceeSchema, 'L-Revious');

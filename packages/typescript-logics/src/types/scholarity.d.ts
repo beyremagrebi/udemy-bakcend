@@ -38,52 +38,58 @@ declare module 'square/global/models/ScholarityConfig' {
     sharedSubjects: Types.ObjectId[];
   }
 
-  interface CenterFormationConfig extends ScholarityConfig {
-    subjects: Types.ObjectId[];
-    classes: Types.ObjectId[];
-    attendances: Types.ObjectId[];
-    quizzes: Types.ObjectId[];
-    results: Types.ObjectId[];
-    projet: Types.ObjectId[];
-    sharedSubjects: Types.ObjectId[];
-  }
+    interface CenterFormationConfig extends ScholarityConfig {
+        subjects: Types.ObjectId[];
+        classes: Types.ObjectId[];
+        attendances: Types.ObjectId[];
+        quizzes: Types.ObjectId[];
+        results: Types.ObjectId[];
+        projet: Types.ObjectId[];
+    }
 
-  interface LyceeConfig extends ScholarityConfig {
-    pointage: Types.ObjectId[];
-    pointageConfig: Types.ObjectId[];
-    projet: Types.ObjectId[];
-    tache: Types.ObjectId[];
-    blocs: Types.ObjectId[];
-    examTypes: Types.ObjectId[];
-    formules: Types.ObjectId[];
-    periodes: Types.ObjectId[];
-    salles: Types.ObjectId[];
-    sousPeriodes: Types.ObjectId[];
-    typeSalles: Types.ObjectId[];
-    levels: Types.ObjectId[];
-    parcours: Types.ObjectId[];
-    sections: Types.ObjectId[];
-    subjects: Types.ObjectId[];
-    classes: Types.ObjectId[];
-    timetableConfig: Types.ObjectId[];
-  }
+    interface LyceeConfig extends ScholarityConfig {
+        pointage: Types.ObjectId[];
+        pointageConfig: Types.ObjectId[];
+        projet: Types.ObjectId[];
+        tache: Types.ObjectId[];
+        blocs: Types.ObjectId[];
+        examTypes: Types.ObjectId[];
+        formules: Types.ObjectId[];
+        periodes: Types.ObjectId[];
+        salles: Types.ObjectId[];
+        sousPeriodes: Types.ObjectId[];
+        typeSalles: Types.ObjectId[];
+        levels: Types.ObjectId[];
+        parcours: Types.ObjectId[];
+        sections: Types.ObjectId[];
+        subjects: Types.ObjectId[];
+        classes: Types.ObjectId[];
+        timetableConfig : Types.ObjectId[] ;
+        quizzes: Types.ObjectId[];
+        sharedSubjects: Types.ObjectId[];
+    }
 
-  interface CollegeConfig extends ScholarityConfig {
-    pointage: Types.ObjectId[];
-    pointageConfig: Types.ObjectId[];
-    blocs: Types.ObjectId[];
-    examTypes: Types.ObjectId[];
-    formules: Types.ObjectId[];
-    periodes: Types.ObjectId[];
-    salles: Types.ObjectId[];
-    sousPeriodes: Types.ObjectId[];
-    typeSalles: Types.ObjectId[];
-    levels: Types.ObjectId[];
-    projet: Types.ObjectId[];
-    tache: Types.ObjectId[];
-    subjects: Types.ObjectId[];
-    classes: Types.ObjectId[];
-  }
+    interface CollegeConfig extends ScholarityConfig {
+        pointage: Types.ObjectId[];
+        pointageConfig: Types.ObjectId[];
+        blocs: Types.ObjectId[];
+        examTypes: Types.ObjectId[];
+        formules: Types.ObjectId[];
+        periodes: Types.ObjectId[];
+        salles: Types.ObjectId[];
+        sousPeriodes: Types.ObjectId[];
+        typeSalles: Types.ObjectId[];
+        levels: Types.ObjectId[];
+        projet: Types.ObjectId[];
+        tache: Types.ObjectId[];
+        subjects: Types.ObjectId[];
+        classes: Types.ObjectId[];
+        quizzes: Types.ObjectId[];
+        sharedSubjects: Types.ObjectId[];
+
+
+    }
+
 
   // Models
   const ScholarityConfig: Model<ScholarityConfig>;

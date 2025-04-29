@@ -22,9 +22,9 @@ const classeLyceeSchema = new Schema<IClasseLycee>({
   teachings: [{ type: Schema.Types.ObjectId, ref: 'TeachingLycee' }],
   instructors: [{ type: Schema.Types.ObjectId, ref: 'User' }],
   groupNumber: { type: Number },
-  avaibility: [{ type: Schema.Types.ObjectId, ref: 'SessionFaculty' }],
+  avaibility: [{ type: Schema.Types.ObjectId, ref: 'SessionLycee' }],
 });
 
 // Export the model
 export const ClasseLycee =
-  models?.ClasseLycee || model<IClasseLycee>('ClasseLycee', classeLyceeSchema);
+  models?.ClasseLycee || model<IClasseLycee>('ClasseLycee', classeLyceeSchema,"classelycees");
