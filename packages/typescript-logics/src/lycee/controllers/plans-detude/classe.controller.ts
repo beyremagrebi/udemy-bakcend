@@ -55,3 +55,9 @@ export const getSubjectTypesByClassAndInstructor = async (
 ) => {
   return await classeService.getSubjectTypesByClassAndInstructor(req, res);
 };
+export const getStudentsWithoutClasse = async (
+  req: Request,
+  res: Response,
+)=> {
+  return await classeService.getStudentsWithoutClasse(req, res);
+}

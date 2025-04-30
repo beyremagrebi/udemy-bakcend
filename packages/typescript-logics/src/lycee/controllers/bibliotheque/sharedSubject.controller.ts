@@ -1,5 +1,4 @@
 import { Request, Response } from "express";
-import { ClasseLycee } from "../../models/classe.model";
 import SharedSubjectService from "../../../services/bibliotheque/sharedSubject.service";
 import { LyceeConfig } from "square/global/models/ScholarityConfig";
 import { SharedSubjectLycee } from "../../models/sharedSubject.model";
