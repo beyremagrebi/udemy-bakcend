@@ -5,7 +5,6 @@ import { Multer } from 'multer';
 import path from 'path';
 import parseDate from '../../helper/handleFormat.helper';
 import { ClasseModelType } from '../../services/types/classe.service.types';
-import { UserDocument } from '../../square/models/user.model';
 import { IAssignmentForm } from '../../types/forms/assignments/assignment.interface';
 
 
@@ -245,7 +244,6 @@ export class AssignmentService<T extends string = string> {
         await this.removeFile(
           assignmentFolder,
           assignmentFile.fileName,
-          //userContext
         );
       }
 

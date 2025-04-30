@@ -415,7 +415,7 @@ class ClasseService<T extends string> {
   ): Promise<Response<any>> {
     try {
       const { facilityId, classeId } = req.params;
-
+      
       const classeExists = await this.classeModel.exists({ _id: classeId });
       if (!classeExists) {
         return res.status(404).json({ success: false, message: 'Class not found' });
@@ -521,6 +521,29 @@ class ClasseService<T extends string> {
     } catch (error) {
       console.error(error);
       return res.status(500).json({ message: 'Internal Server Error' });
+    }
+  }
+  public async getStudentsWithoutClasse(
+    req: Request,
+    res: Response,
+  ): Promise<Response | void> {
+    try {
+      const { scholarityConfigId } = req.params;
+  
+      const students = await this.userModel.find({ role: 'student' });
+  
+      const classes = await this.classeModel.find({ scholarityConfig: scholarityConfigId });
+  
+      const assignedStudentIds = new Set<string>();
+      classes.forEach(classe => {
+        classe.students.forEach(studentId => assignedStudentIds.add(studentId.toString()));
+      });
+  
+      const studentsWithoutClasse = students.filter(student => !assignedStudentIds.has(student._id.toString()));
+  
+      return res.status(200).json(studentsWithoutClasse);
+    } catch (error) {
+      return res.status(500).json({ message: "Internal server error", error });
     }
   }
 }
