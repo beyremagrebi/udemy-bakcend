@@ -38,29 +38,39 @@ class ClasseDetailsService<T extends string> {
   ): Promise<Response | void> {
     try {
       const { classeId, studentsToAdd, studentsToDelete } = req.body;
-
+  
       if (!classeId) {
         return res.status(400).json({ success: false, message: 'Class ID is required' });
       }
-
+  
       if (!Array.isArray(studentsToAdd) || !Array.isArray(studentsToDelete)) {
         return res.status(400).json({ success: false, message: 'Invalid payload format' });
       }
-
+  
       const classe = await this.classeModel.findById(classeId);
       if (!classe) {
         return res.status(404).json({ success: false, message: 'Class not found' });
       }
-
+  
+        console.log("this.scholarityConfigType",this.scholarityConfigType)
+      const isCollege = this.scholarityConfigType === 'college';
+          
       // Add students to class and update their 'classe' field
       if (studentsToAdd.length > 0) {
-        await this.userModel.updateMany(
-          { _id: { $in: studentsToAdd } },
-          { $set: { classe: classeId } } // Set user's classe field
-        );
-        classe.students.push(...studentsToAdd.map(student => new Types.ObjectId(student)));
+        for (const studentId of studentsToAdd) {
+          const student = await this.userModel.findById(studentId);
+          if (student) {
+            if (isCollege && student.classe) {
+              // If it's a college and the student is already in a class, skip
+              continue;
+            }
+            student.classe = classeId;
+            await student.save();
+            classe.students.push(new Types.ObjectId(studentId));
+          }
+        }
       }
-
+  
       // Remove students from class and clear their 'classe' field
       if (studentsToDelete.length > 0) {
         await this.userModel.updateMany(
@@ -71,7 +81,7 @@ class ClasseDetailsService<T extends string> {
           id => !studentsToDelete.includes(id.toString())
         );
       }
-
+  
       await classe.save();
       return res.status(200).json({ success: true, message: 'Students updated successfully' });
     } catch (error) {
@@ -141,6 +151,7 @@ teaching.instructor &&               teaching.instructor._id.equals(userId),
       return res.status(500).json({ message: 'Internal server error' });
     }
   }
+
 }
 
 export default ClasseDetailsService;

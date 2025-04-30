@@ -4,7 +4,6 @@ import mongoose, { Document, Model } from 'mongoose';
 import path from 'path';
 import { AssignmentResponceModelType } from '../../services/types/assigmnment/assignment_responce.service.types';
 import { AssignmentModelType } from '../../services/types/assigmnment/assignments.service.types';
-import { UserDocument } from '../../square/models/user.model';
 import { IAssignmentForm } from '../../types/forms/assignments/assignment.interface';
 import { IAssignmentResponse } from '../../types/forms/assignments/assignments_response.interface';
 
