@@ -414,7 +414,7 @@ class ClasseService<T extends string> {
     res: Response,
   ): Promise<Response<any>> {
     try {
-      const { facilityId, classeId } = req.params;
+      const { scholarityConfigId, classeId } = req.params;
       
       const classeExists = await this.classeModel.exists({ _id: classeId });
       if (!classeExists) {
@@ -433,19 +433,16 @@ class ClasseService<T extends string> {
       if (!populatedClass) {
         return res.status(404).json({ success: false, message: 'Class not found' });
       }
-
-      const classObjectId = new Types.ObjectId(classeId);
-
-      const studentsWithoutClasse = await this.userModel
-        .find({
-          facility: new Types.ObjectId(facilityId),
-          classe: { $ne: classObjectId },
-          role: 'student',
-          etat: 'active',
-        })
-        .select('_id firstName lastName email imageUrl etat')
-        .sort({ firstName: 1 })
-        .lean();
+      const students = await this.userModel.find({ role: 'student' });
+  
+      const classes = await this.classeModel.find({ scholarityConfig: scholarityConfigId });
+  
+      const assignedStudentIds = new Set<string>();
+      classes.forEach(classe => {
+        classe.students.forEach(studentId => assignedStudentIds.add(studentId.toString()));
+      });
+  
+      const studentsWithoutClasse = students.filter(student => !assignedStudentIds.has(student._id.toString()));
 
       // Ensure no duplicates between studentsInClass and studentsWithoutClass
       const studentsInClass = populatedClass.students || [];
