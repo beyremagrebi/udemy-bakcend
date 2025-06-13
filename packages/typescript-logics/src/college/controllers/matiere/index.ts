@@ -7,9 +7,8 @@
 export {
   createLesson as createLessonCollege,
   deleteFilesOfLesson as deleteFilesOfLessonCollege,
-  deleteLesson as deleteLessonCollege,
-  getLessonsBySubjectTypePagination as getLessonsBySubjectTypeCollegePagination,
-  lockUnlockLesson as lockUnlockLessonCollege,
+  deleteLesson as deleteLessonCollege, getLessonByClass as getLessonByClassCollege, getLessonsBySubjectTypePagination as getLessonsBySubjectTypeCollegePagination, lockUnlockLesson as lockUnlockLessonCollege,
   updateLesson as updateLessonCollege,
-  updateStudyMaterial as updateStudyMaterialCollege,
+  updateStudyMaterial as updateStudyMaterialCollege
 } from './lesson.controller';
+
