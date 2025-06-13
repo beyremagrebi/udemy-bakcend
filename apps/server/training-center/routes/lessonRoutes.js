@@ -14,4 +14,6 @@ rm.patch("/lock-unlock-lesson/:id", controller.lockUnlockLesson)
 rm.delete("/delete-lesson/:id", controller.deleteLesson)
 rm.delete("/delete-files-from-lesson/:id", controller.deleteFilesOfLesson)
 rm.put('/update-study-material', controller.updateStudyMaterial)
+rm.get("/get-all-lessons-by-class/:classeId", controller.getAllLessonByClass)
+rm.get("/get-all-study-materials-by-subject/:subjectId", controller.getAllStudyMaterialBySubject)
 module.exports = rm

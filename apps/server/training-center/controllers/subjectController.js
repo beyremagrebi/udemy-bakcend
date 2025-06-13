@@ -268,28 +268,29 @@ module.exports = {
     }
   },
 
-  async getSubjectsByClasseAndStudent(req, res) {
-    const { classId, userId } = req.params;
+async getSubjectsByClasseAndStudent(req, res) {
+  const { classId, userId } = req.params;
 
-    try {
-      const classe = await Classe.findById(classId).populate({
-        path: 'subjects_instructors.subject',
-      });
+  try {
+    const classe = await Classe.findById(classId).populate({
+      path: 'subjects_instructors.subject',
+      populate: { path: 'instructors' }, // populate instructors inside each subject
+    });
 
-      if (!classe) {
-        return res.status(404).json({ message: 'Classe non trouvée' });
-      }
-
-      // Filter subjects where the user is not listed as a blocked student
-      const subjects = classe.subjects_instructors
-        .filter(item => !item.blockedStudents.some(student => student.equals(userId)))
-        .map(item => item.subject);
-
-      res.status(200).json(subjects);
-    } catch (error) {
-      res.status(500).json({ message: 'Internal server error', error: error.message });
+    if (!classe) {
+      return res.status(404).json({ message: 'Classe non trouvée' });
     }
-  },
+
+    // Filter subjects where the user is not listed as a blocked student
+    const subjects = classe.subjects_instructors
+      .filter(item => !item.blockedStudents.some(student => student.equals(userId)))
+      .map(item => item.subject);
+
+    res.status(200).json(subjects);
+  } catch (error) {
+    res.status(500).json({ message: 'Internal server error', error: error.message });
+  }
+},
 
 
   async getSubjectsByInstructor(req, res) {
