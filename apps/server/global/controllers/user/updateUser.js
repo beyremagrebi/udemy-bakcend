@@ -275,6 +275,94 @@ exports.updateUser = async (req, res) => {
   }
 };
 
+exports.updateUserMobile = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const updates = req.body;
+    const files = req.files;
+
+    const user = await User.findById(userId).populate("facility");
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const facility = await Facility.findById(user.facility?._id).populate("users");
+
+    const filesToDelete = JSON.parse(req.body.filesToDelete || "[]");
+    const imageUrlToDelete = updates["imageUrlToDelete"];
+
+    if (imageUrlToDelete) {
+      deleteFiles(path.join(process.env.UPLOADS_FOLDER, imageUrlToDelete));
+      deleteFiles(
+        path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility?.enterpriseId || user.enterprise}`, 'images', imageUrlToDelete)
+      );
+      user.imageUrl = "default-avatar-icon.jpg";
+      await user.save();
+    }
+
+    for (const filename of filesToDelete) {
+      user.files.pull(filename);
+      await user.save();
+    }
+
+    deleteFiles(filesToDelete.map((filename) =>
+      path.resolve(process.env.UPLOADS_FOLDER, filename)
+    ));
+    deleteFiles(filesToDelete.map((filename) =>
+      path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility?.enterpriseId || user.enterprise}`, 'storage', filename)
+    ));
+
+    if (files?.imageUrl) {
+      user.imageUrl = files.imageUrl[0].filename;
+
+      await user.save();
+      fs.copyFileSync(
+        path.join(process.env.UPLOADS_FOLDER, files.imageUrl[0].filename),
+        path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility?.enterpriseId || user.enterprise}`, 'images', files.imageUrl[0].filename)
+      );
+    }
+
+    if (files?.files) {
+      user.imageUrl = files.files[0].filename;
+      files.files.forEach((file) => {
+        user.files.push(file.filename);
+        fs.copyFileSync(
+          path.join(process.env.UPLOADS_FOLDER, file.filename),
+          path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility?.enterpriseId || user.enterprise}`, 'storage', file.filename)
+        );
+      });
+      await user.save();
+    }
+
+    for (const otherUser of facility.users) {
+      if (updates.email && updates.email.toLowerCase() !== user.email.toLowerCase() &&
+        otherUser.email.toLowerCase() === updates.email.toLowerCase() &&
+        otherUser._id.toString() !== userId) {
+        return res.status(400).json({ message: `Email ${updates.email} already exists` });
+      }
+
+      if (updates.cin && updates.cin !== user.cin &&
+        otherUser.cin === updates.cin &&
+        otherUser._id.toString() !== userId) {
+        return res.status(400).json({ message: "CIN already in use" });
+      }
+    }
+
+    Object.keys(updates).forEach((key) => {
+      if (key !== "files" && key !== "imageUrl" && key !== "imageUrlToDelete") {
+        user[key] = updates[key];
+      }
+    });
+
+    await user.save();
+
+    res.status(200).json({ message: "User updated successfully", user });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error", error: error.message });
+  }
+};
+
 exports.resetPasswordVerification = async (req, res) => {
   try {
     const { activation_Token } = req.params;

@@ -26,6 +26,7 @@ const { getOneUser } = require("./getOneUser");
 const {
   changeStatusUser,
   updateUser,
+  updateUserMobile,
   updateUserPassword,
   resetPasswordVerification,
   removeResponsableFromUser,
@@ -59,5 +60,6 @@ module.exports = {
   getStudentsWithResponsableAndWithout,
   removeResponsableFromUser,
   updateStudentResponsable,
-  revokeUser
+  revokeUser,
+  updateUserMobile
 };
