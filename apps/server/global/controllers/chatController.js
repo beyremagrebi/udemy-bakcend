@@ -493,9 +493,9 @@ exports.createGroupChatResponsable = async (req, res) =>{
       const {users,groupName} = req.body;
       const role = req.user.role;
 
-      if(role !='responsable'){
-        return res.status(401).send("you are not allowed to create group");
-      }
+      // if(role !='responsable'){
+      //   return res.status(401).send("you are not allowed to create group");
+      // }
       if(users.length<0){
         return res.status(400).send("can not create group without users");
       }
