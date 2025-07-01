@@ -262,38 +262,45 @@ exports.deleteSharedSubject = async (req, res) => {
  * @returns {Object} JSON response containing the list of shared subjects.
  */
 exports.getSharedSubjectsByIsPaid = async (req, res) => {
-    const { isPaid, scholarityConfigId } = req.query;
-
-    if (isPaid === undefined) {
-        return res.status(400).json({ message: '"isPaid" query parameter is required' });
+    const { isPaid, scholarityConfigId, limit, page } = req.query;
+  
+    if (typeof isPaid === 'undefined') {
+      return res.status(400).json({ message: '"isPaid" query parameter is required' });
     }
-
+  
     if (!scholarityConfigId) {
-        return res.status(400).json({ message: '"scholarityConfigId" query parameter is required' });
+      return res.status(400).json({ message: '"scholarityConfigId" query parameter is required' });
     }
-
+  
+    const parsedLimit = parseInt(limit, 10);
+    const parsedPage = parseInt(page, 10);
+  
     try {
-        /**
-         * Find shared subjects by their `isPaid` property and `scholarityConfigId`.
-         * @type {import('mongoose').Document[] & SharedSubject[]}
-         */
-        const sharedSubjects = await SharedSubject.find({
-            isPaid: isPaid === 'true',
-            scholarityConfigId
-        }, null, { lean: true }).populate('instructor', null, null, { lean: true });
-
-        if (!sharedSubjects) {
-            return res.status(404).json({ message: 'Shared subjects not found' });
-        }
-
-        return res.status(200).json(sharedSubjects);
+      const filter = {
+        isPaid: isPaid === 'true',
+        scholarityConfigId
+      };
+  
+      const sharedSubjects = await SharedSubject.find(filter)
+        .populate('instructor') // you can change fields as needed
+        .skip((parsedPage - 1) * parsedLimit)
+        .limit(parsedLimit)
+        .lean();
+  
+      const total = await SharedSubject.countDocuments(filter);
+  
+      return res.status(200).json({
+        message: "Shared subjects retrieved successfully!",
+        data: sharedSubjects,
+        totalPages: Math.ceil(total / parsedLimit),
+        currentPage: parsedPage,
+      });
     } catch (error) {
-        // Handle invalid ID error
-        if (error.name === 'CastError') {
-            return res.status(400).json({ message: 'Invalid ID' });
-        }
-
-        // Handle other errors
-        return res.status(500).json({ message: error?.message || 'Internal server error' });
+      if (error.name === 'CastError') {
+        return res.status(400).json({ message: 'Invalid ID format' });
+      }
+  
+      return res.status(500).json({ message: error?.message || 'Internal server error' });
     }
-};
+  };
+  
