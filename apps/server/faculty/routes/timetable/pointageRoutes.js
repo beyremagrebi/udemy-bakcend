@@ -1,4 +1,5 @@
 const rm = new (require("../../../utils/RouteManager"))()
+const paginationMiddleware = require("../../../middlewares/paginationMiddleware")
 const { createAttendance, updateAttendance, getAllAttendancebyBloc, updateAttendanceSpecificStatus, getAttendanceByClasseId } = require("../../controllers/timetable/BlocTable/AttendanceControler")
 const { generateTablefromBloc, generateTimetable } = require("../../controllers/timetable/BlocTable/generateBlocTable")
 const { play, stop, pause,
@@ -15,7 +16,7 @@ rm.put("/pause",pause)
 rm.put("/update-pointage-validation/:id",updatePointageValidation)
 
 // rm.put("/update-pointage-time/:id", updatePointageTime)
-rm.get("/get-all-pointage/:id",getAllPointages)
+rm.get("/get-all-pointage/:id",paginationMiddleware, getAllPointages)
 rm.get('/get-pointages-by-user-id/:userId',getPointagesByUserId)
 rm.get('/get-last-pointage-by-user-id',getLastPointagesByUserId)
 
