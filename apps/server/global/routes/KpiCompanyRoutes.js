@@ -1,11 +1,12 @@
 const rm = new (require("../../utils/RouteManager.js"))()
-const { countAdmin, countEditor, countInstructor, countStudent } = require("../controllers/KPICompany/countusers.js")
+const { countAdmin, countEditor, countInstructor, countStudent, countAllUsersByRole } = require("../controllers/KPICompany/countusers.js")
 
 const {
   getallGainCompanyAdmin,
   getALLGainMonthlyCompanyAdmin,
   getDailyGainsForSpecificMonth,
   getGainForYearlyCompanyAdmin,
+  getAllGainsCompanyAdmin,
 } = require("../controllers/KPICompany/Gain.js")
 const {
   getDailyChargesForSpecificMonth,
@@ -30,12 +31,14 @@ rm.get("/countstudents", countStudent)
 rm.get("/countinstructors", countInstructor)
 rm.get("/countadmins", countAdmin)
 rm.get("/counteditors", countEditor)
+rm.get("/count-all-users", countAllUsersByRole);
 
 //Gain
 rm.get("/get-all-gain-companyAdmin", getallGainCompanyAdmin)
 rm.get("/get-Permonth-gain-companyAdmin/:month", getDailyGainsForSpecificMonth)
 rm.get("/get-monthly-gain-companyAdmin", getALLGainMonthlyCompanyAdmin)
 rm.get("/get-each-month-gain-companyAdmin", getGainForYearlyCompanyAdmin)
+rm.get("/all-gains", getAllGainsCompanyAdmin);
 
 //Charge ;
 rm.get("/getChargeTotalForYear", ChargeYearlyCompanyAdmin)
