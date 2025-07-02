@@ -48,7 +48,9 @@ export class SessionService<T extends string> {
 
   async getMainPlanningByConfigId(req: Request, res: Response): Promise<Response> {
     const { configId } = req.params;
-
+    const { limit, page } = req.query
+    const parsedLimit = parseInt(limit as string) || 10;
+    const parsedPage = parseInt(page as string) || 1;
     try {
       const mainPlanning = await this.mainPlanningModel
         .find({
@@ -65,9 +67,18 @@ export class SessionService<T extends string> {
             select: '_id',
           },
           select: 'rate userId',
-        });
+        }).skip((parsedPage - 1) * parsedLimit)
+        .limit(parsedLimit);
 
-      return res.status(200).json(mainPlanning);
+      const totalMainPlannings = await this.mainPlanningModel.countDocuments({
+        ScholarityConfigId: configId,
+      });
+
+      return res.status(200).json({
+        data: mainPlanning,
+        totalPages: Math.ceil(totalMainPlannings / parsedLimit),
+        currentPage: parsedPage,
+      });
     } catch (error: any) {
       console.error('Error fetching main planning:', error);
       return res.status(500).json({
@@ -522,15 +533,15 @@ export class SessionService<T extends string> {
           status: statusForDate.length > 0 ? statusForDate : undefined,
           sessionDetails: attendance.session
             ? {
-                startTime: attendance.session.startTime,
-                endTime: attendance.session.endTime,
-                day: attendance.session.day,
-                subjectName: attendance.session.subject?.name || 'Unknown Subject',
-                instructorName: attendance.session.instructor
-                  ? `${attendance.session.instructor.firstName} ${attendance.session.instructor.lastName}`
-                  : 'Unknown Instructor',
-                className: attendance.session.class?.name || 'Unknown Class',
-              }
+              startTime: attendance.session.startTime,
+              endTime: attendance.session.endTime,
+              day: attendance.session.day,
+              subjectName: attendance.session.subject?.name || 'Unknown Subject',
+              instructorName: attendance.session.instructor
+                ? `${attendance.session.instructor.firstName} ${attendance.session.instructor.lastName}`
+                : 'Unknown Instructor',
+              className: attendance.session.class?.name || 'Unknown Class',
+            }
             : null,
         };
       });

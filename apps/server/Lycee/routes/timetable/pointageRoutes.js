@@ -1,3 +1,4 @@
+const paginationMiddleware = require("../../../middlewares/paginationMiddleware");
 const { play, stop, pause   ,createPointage,  updatePointageValidation,
        getPointagesByUserId, getLastPointagesByUserId,
         getAllPointages,} = require("../../controllers/timetable/pointageController");
@@ -10,7 +11,7 @@ rm.post("/play",play);
 rm.put("/stop",stop);
 rm.put("/pause",pause);
 
-rm.get("/get-all-pointage_Lycee/:id",getAllPointages);
+rm.get("/get-all-pointage_Lycee/:id",paginationMiddleware, getAllPointages);
 rm.get("/get-pointages-by-user-id_Lycee/:userId",getPointagesByUserId);
 rm.get("/get-last-pointage-by-user-id_Lycee",getLastPointagesByUserId);
 

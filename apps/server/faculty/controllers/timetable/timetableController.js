@@ -266,6 +266,7 @@ async function processGeneratedSessions(sessions, savedMainPlanning) {
 
 exports.getMainPlanningByConfigId = async (req, res) => {
   const { configId } = req.params
+  const {limit,page}=req.query
   try {
     const mainPlanning = await MainPlannig.find({
       ScholarityConfigId: configId,
@@ -284,9 +285,16 @@ exports.getMainPlanningByConfigId = async (req, res) => {
         select: "_id"
       },
       select: "rate userId"
-    });
-    
-    return res.status(200).json(mainPlanning)
+    }).skip((page - 1) * limit)
+    .limit(limit);
+    const totalMainPlannings = await MainPlannig.countDocuments({
+      ScholarityConfigId:configId
+    })
+    return res.status(200).json({
+      data:mainPlanning,
+      totalPages: Math.ceil(totalMainPlannings / limit),
+      currentPage: Number(page),
+    })
   } catch (error) {
     console.log(error)
     return res.status(500).json({ message: error.message })
