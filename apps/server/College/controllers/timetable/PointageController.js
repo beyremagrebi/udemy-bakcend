@@ -186,16 +186,22 @@ module.exports = {
     },
 
     async  getAllPointages (req,res){
+      const {limit, page}=req.query
         try {
             const {id} = req.params ;
             const pointages = await Pointage.find({ScholarityConfigId:id}).populate(
               "userId",
               "firstName lastName"
-            )
+            ).skip((page - 1) * limit)
+            .limit(limit);
+            const totalPointages = await Pointage.countDocuments({ScholarityConfigId:id});
+
 
             res.status(200).json({
               message: "Pointage records retrieved successfully!",
               data: pointages,
+              totalPages: Math.ceil(totalPointages / limit),
+              currentPage: Number(page),
             })
           } catch (error) {
             res.status(500).json({

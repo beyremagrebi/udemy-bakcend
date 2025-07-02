@@ -169,7 +169,7 @@ module.exports = {
   // Get all shared subjects for a specific scholarityConfigId, with optional isPaid filter
   async getSharedSubjectsByIsPaid(req, res) {
     const { isPaid } = req.query
-    const { scholarityConfigId } = req.query
+    const { scholarityConfigId , limit, page} = req.query
 
     // Check if isPaid and scholarityConfigId are provided
     if (isPaid === undefined) {
@@ -178,6 +178,9 @@ module.exports = {
         .json({ message: '"isPaid" query parameter is required' })
     }
 
+    const parsedLimit = parseInt(limit, 10);
+    const parsedPage = parseInt(page, 10);
+  
     if (!scholarityConfigId) {
       return res
         .status(400)
@@ -185,13 +188,24 @@ module.exports = {
     }
 
     try {
+      const filter = {
+        isPaid: isPaid === 'true',
+        scholarityConfigId
+      };
       // Fetch subjects based on isPaid value and scholarityConfigId
-      const sharedSubjects = await SharedSubject.find({
-        isPaid: isPaid === "true",
-        scholarityConfigId,
-      }).populate("instructor")
+      const sharedSubjects = await SharedSubject.find(filter)
+      .populate('instructor') // you can change fields as needed
+      .skip((parsedPage - 1) * parsedLimit)
+      .limit(parsedLimit)
+      .lean();
 
-      return res.status(200).json(sharedSubjects)
+      const total = await SharedSubject.countDocuments(filter);
+
+      return res.status(200).json({
+        data:sharedSubjects,
+        totalPages: Math.ceil(total / parsedLimit),
+        currentPage: parsedPage,
+      })
     } catch (error) {
       return res.status(500).json({ message: "Internal server error" })
     }

@@ -188,7 +188,7 @@ async deleteSharedSubject(req: Request, res: Response): Promise<Response> {
 };
 
 async getSharedSubjectsByIsPaid(req: Request, res: Response): Promise<Response> {
-    const { isPaid, scholarityConfigId } = req.query;
+    const { isPaid, scholarityConfigId, limit, page } = req.query;
 
     if (typeof isPaid !== 'string' || !['true','false'].includes(isPaid)) {
         return res.status(400).json({ message: 'Valid isPaid parameter required' });
@@ -197,14 +197,25 @@ async getSharedSubjectsByIsPaid(req: Request, res: Response): Promise<Response> 
     if (!scholarityConfigId) {
         return res.status(400).json({ message: 'scholarityConfigId parameter required' });
     }
-
+    const parsedLimit = parseInt(String(limit), 10);
+    const parsedPage = parseInt(String(page), 10);
+  
     try {
-        const sharedSubjects = await this.sharedSubjectModel.find({
+        const filter = {
             isPaid: isPaid === 'true',
             scholarityConfigId
-        }).populate('instructor').lean();
-
-        return res.status(200).json(sharedSubjects);
+          };
+        const sharedSubjects = await this.sharedSubjectModel.find(filter)
+        .populate('instructor') // you can change fields as needed
+        .skip((parsedPage - 1) * parsedLimit)
+        .limit(parsedLimit)
+        .lean();
+    const total = await this.sharedSubjectModel.countDocuments(filter)
+        return res.status(200).json({
+            data:sharedSubjects,
+            totalPages: Math.ceil(total / parsedLimit),
+            currentPage: parsedPage,
+        });
     } catch (error) {
         console.error("Error fetching sessions:", error);
         return res.status(500).json({ message: "Internal server error", error });
