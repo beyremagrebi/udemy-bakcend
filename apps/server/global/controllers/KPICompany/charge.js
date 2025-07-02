@@ -105,3 +105,65 @@ exports.getChargeForEveryMonthOfYear = async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 };
+exports.getAllChargesCompanyAdmin = async (req, res) => {
+    try {
+      const userId = req.user._id; // or req.user.facilityInfo.scholarityConfigId if needed
+      const { month } = req.query; // optional query param for daily charges month
+  
+      if (!mongoose.Types.ObjectId.isValid(userId)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+  
+      // 1. Yearly Charges (using your utility function)
+      const yearlyCharges = await calculeChargesYearly(userId);
+  
+      // 2. Monthly Charges (using your utility function)
+      const monthlyCharges = await calculeChargesMonthly(userId);
+  
+      // 3. Daily Charges for a Specific Month (default current month)
+      const currentYear = moment().year();
+      const selectedMonth = month ? parseInt(month) : moment().month() + 1;
+  
+      const startDate = moment(`${currentYear}-${selectedMonth}-01`).startOf("month");
+      const endDate = moment(startDate).endOf("month");
+      const daysInMonth = endDate.date();
+  
+      const dailyCharges = Array(daysInMonth).fill(0);
+  
+      const dailyChargesRecords = await Financier.find({
+        creerPar: userId,
+        createdAt: { $gte: startDate.toDate(), $lte: endDate.toDate() },
+      });
+  
+      dailyChargesRecords.forEach(({ createdAt, valeur }) => {
+        const dayIndex = moment(createdAt).date() - 1;
+        dailyCharges[dayIndex] += valeur;
+      });
+  
+      // 4. Charges per month for the current year (aggregate by month)
+      const chargesPerMonth = Array(12).fill(0);
+  
+      for (let m = 0; m < 12; m++) {
+        const monthStart = moment(`${currentYear}-${m + 1}-01`).startOf("month");
+        const monthEnd = moment(monthStart).endOf("month");
+  
+        const charges = await Financier.find({
+          creerPar: userId,
+          createdAt: { $gte: monthStart.toDate(), $lte: monthEnd.toDate() },
+        });
+  
+        chargesPerMonth[m] = charges.reduce((sum, { valeur }) => sum + valeur, 0);
+      }
+  
+      // Send all combined results
+      res.status(200).json({
+        yearlyCharges,
+        monthlyCharges,
+        dailyCharges,
+        chargesPerMonth,
+      });
+    } catch (err) {
+      console.error("Error in getAllChargesCompanyAdmin:", err);
+      res.status(500).json({ error: "Internal Server Error" });
+    }
+  };
