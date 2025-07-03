@@ -52,41 +52,46 @@ exports.getFacturesCountCurrentMonth = async (req, res) => {
 exports.getCountsFacturesAndDevis = async (req, res) => {
     try {
       const user = req.user;
+      const { facilityId } = req.query;
   
       if (!user) {
         return res.status(400).json({ message: "User not authenticated" });
       }
   
-      // Define time ranges
+      // Validate facilityId
+      if (!facilityId) {
+        return res.status(400).json({ message: "Missing facilityId in query params" });
+      }
+  
+      // Time ranges
       const startOfYear = moment().startOf("year").toDate();
       const endOfYear = moment().endOf("year").toDate();
       const startOfMonth = moment().startOf("month").toDate();
       const endOfMonth = moment().endOf("month").toDate();
   
-      // FACTURES COUNT
-      const [facturesYear, facturesMonth] = await Promise.all([
+      // Get counts concurrently
+      const [facturesYear, facturesMonth, devisYear, devisMonth] = await Promise.all([
         Facture.countDocuments({
           createdAt: { $gte: startOfYear, $lte: endOfYear },
+          facilityId,
           createdBy: user._id,
         }),
         Facture.countDocuments({
           createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+          facilityId,
           createdBy: user._id,
+        }),
+        Devis.countDocuments({
+          createdAt: { $gte: startOfYear, $lte: endOfYear },
+          facilityId,
+        }),
+        Devis.countDocuments({
+          createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+          facilityId,
         }),
       ]);
   
-        // DEVIS COUNT - More efficient query that filters in database
-    const [devisYear, devisMonth] = await Promise.all([
-        Devis.countDocuments({
-          createdAt: { $gte: startOfYear, $lte: endOfYear },
-          "enterpriseId._id": user.enterpriseId, // Match the nested _id field
-        }),
-        Devis.countDocuments({
-          createdAt: { $gte: startOfMonth, $lte: endOfMonth },
-          "enterpriseId._id": user.enterpriseId,
-        }),
-      ]);
-      // Send combined response
+      // Respond
       res.status(200).json({
         factures: {
           year: facturesYear,
