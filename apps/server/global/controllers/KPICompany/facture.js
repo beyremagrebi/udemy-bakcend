@@ -75,26 +75,17 @@ exports.getCountsFacturesAndDevis = async (req, res) => {
         }),
       ]);
   
-      // DEVIS COUNT
-      // We need to filter devis by user's enterpriseId, so first fetch those within year and month
-      const [devisYearAll, devisMonthAll] = await Promise.all([
-        Devis.find({
+        // DEVIS COUNT - More efficient query that filters in database
+    const [devisYear, devisMonth] = await Promise.all([
+        Devis.countDocuments({
           createdAt: { $gte: startOfYear, $lte: endOfYear },
-        }).populate("enterpriseId", "_id"),
-        Devis.find({
+          "enterpriseId._id": user.enterpriseId, // Match the nested _id field
+        }),
+        Devis.countDocuments({
           createdAt: { $gte: startOfMonth, $lte: endOfMonth },
-        }).populate("enterpriseId", "_id"),
+          "enterpriseId._id": user.enterpriseId,
+        }),
       ]);
-  
-      // Filter devis that belong to user's enterpriseId
-      const devisYear = devisYearAll.filter(
-        (d) => d.enterpriseId && d.enterpriseId._id.equals(user.enterpriseId)
-      ).length;
-  
-      const devisMonth = devisMonthAll.filter(
-        (d) => d.enterpriseId && d.enterpriseId._id.equals(user.enterpriseId)
-      ).length;
-  
       // Send combined response
       res.status(200).json({
         factures: {
