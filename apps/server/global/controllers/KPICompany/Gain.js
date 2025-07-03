@@ -102,76 +102,88 @@ exports.getGainForYearlyCompanyAdmin = async (req, res) => {
 };
 exports.getAllGainsCompanyAdmin = async (req, res) => {
     try {
-      const userId = req.user._id;
-      const { month } = req.query; // optional: default to current month
-  
-      if (!mongoose.Types.ObjectId.isValid(userId)) {
-        return res.status(400).json({ error: "Invalid user ID" });
-      }
-  
-      // 1. Yearly gain
-      const yearlyGain = await calculeGainCompanyadminYearly(userId);
-  
-      // 2. Monthly gain
-      const monthlyGain = await calculeGainCompanyadminMonthly(userId);
-  
-      // 3. Daily gains for a specific month
-      const currentYear = moment().utc().year();
-      const selectedMonth = month ? parseInt(month) : moment().utc().month() + 1;
-  
-      const startDate = moment.utc(`${currentYear}-${selectedMonth}-01`).startOf("month");
-      const endDate = moment.utc(startDate).endOf("month");
-      const gainsPerDay = Array(endDate.date()).fill(0);
-  
-      const dailyFactures = await Facture.find({
-        createdBy: userId,
-        createdAt: { $gte: startDate.toDate(), $lte: endDate.toDate() },
-      });
-  
-      dailyFactures.forEach((facture) => {
-        const day = moment.utc(facture.createdAt).date() - 1;
-        if (facture.total && facture.total.length > 0 && facture.total[0].value) {
-          const gainValue = parseFloat(facture.total[0].value.replace(/[^\d.-]/g, ""));
-          if (!isNaN(gainValue)) {
-            gainsPerDay[day] += gainValue;
-          }
+        const userId = req.user._id;
+        const { month } = req.query;
+    
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
+          return res.status(400).json({ error: "Invalid user ID" });
         }
-      });
-  
-      // 4. Gain per month in the current year
-      const gainsPerMonth = Array(12).fill(0);
-      for (let m = 0; m < 12; m++) {
-        const monthStart = moment(`${currentYear}-${m + 1}-01`).startOf("month");
-        const monthEnd = moment(monthStart).endOf("month");
-  
-        const monthlyFactures = await Facture.find({
+    
+        // 1. Yearly gain
+        const yearlyGain = await calculeGainCompanyadminYearly(userId);
+    
+        // 2. Monthly gain
+        const monthlyGain = await calculeGainCompanyadminMonthly(userId);
+    
+        // 3. Daily gains for a specific month
+        const currentYear = moment().utc().year();
+    
+        let selectedMonthIndex;
+        if (month) {
+          const parsed = moment().month(month); // supports "February" or "2"
+          if (!parsed.isValid()) {
+            return res.status(400).json({ error: "Invalid month format" });
+          }
+          selectedMonthIndex = parsed.month(); // 0-based
+        } else {
+          selectedMonthIndex = moment().utc().month(); // mois courant
+        }
+    
+        const startDate = moment.utc().year(currentYear).month(selectedMonthIndex).startOf("month");
+        const endDate = moment.utc(startDate).endOf("month");
+        const daysInMonth = endDate.date();
+    
+        const gainsPerDay = Array(daysInMonth).fill(0);
+    
+        const dailyFactures = await Facture.find({
           createdBy: userId,
-          createdAt: { $gte: monthStart.toDate(), $lte: monthEnd.toDate() },
+          createdAt: { $gte: startDate.toDate(), $lte: endDate.toDate() },
         });
-  
-        let totalGain = 0;
-        monthlyFactures.forEach((facture) => {
+    
+        dailyFactures.forEach((facture) => {
+          const day = moment.utc(facture.createdAt).date() - 1;
           if (facture.total && facture.total.length > 0 && facture.total[0].value) {
-            const gain = parseFloat(facture.total[0].value.replace(/[^\d.-]/g, ""));
-            if (!isNaN(gain)) {
-              totalGain += gain;
+            const gainValue = parseFloat(facture.total[0].value.replace(/[^\d.-]/g, ""));
+            if (!isNaN(gainValue)) {
+              gainsPerDay[day] += gainValue;
             }
           }
         });
-  
-        gainsPerMonth[m] = totalGain;
+    
+        // 4. Gains per month in the current year
+        const gainsPerMonth = Array(12).fill(0);
+        for (let m = 0; m < 12; m++) {
+          const monthStart = moment().utc().year(currentYear).month(m).startOf("month");
+          const monthEnd = moment(monthStart).endOf("month");
+    
+          const monthlyFactures = await Facture.find({
+            createdBy: userId,
+            createdAt: { $gte: monthStart.toDate(), $lte: monthEnd.toDate() },
+          });
+    
+          let totalGain = 0;
+          monthlyFactures.forEach((facture) => {
+            if (facture.total && facture.total.length > 0 && facture.total[0].value) {
+              const gain = parseFloat(facture.total[0].value.replace(/[^\d.-]/g, ""));
+              if (!isNaN(gain)) {
+                totalGain += gain;
+              }
+            }
+          });
+    
+          gainsPerMonth[m] = totalGain;
+        }
+    
+        // Final response
+        res.status(200).json({
+          yearlyGain,
+          monthlyGain,
+          gainsPerDay,
+          gainsPerMonth,
+        });
+      } catch (error) {
+        console.error("Error in getAllGainsCompanyAdmin:", error);
+        res.status(500).json({ error: "Internal Server Error" });
       }
-  
-      // Final response
-      res.status(200).json({
-        yearlyGain,
-        monthlyGain,
-        gainsPerDay,
-        gainsPerMonth,
-      });
-    } catch (error) {
-      console.error("Error in getAllGainsCompanyAdmin:", error);
-      res.status(500).json({ error: "Internal Server Error" });
-    }
   };
   
