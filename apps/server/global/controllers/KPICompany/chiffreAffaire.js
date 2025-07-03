@@ -62,6 +62,7 @@ exports.calculeChiffreAffaireMonthly = async (req, res) => {
 };
 
 const moment = require("moment");
+const { default: mongoose } = require("mongoose");
 
 // Helper function to convert French month name to month index
 function getMonthIndexFromName(monthName) {
@@ -148,109 +149,80 @@ exports.getChiffreAffaireForYear = async (req, res) => {
     }
 };
 exports.getAllChiffreAffaireData = async (req, res) => {
-    try {
-      const userId = req.user._id;
-      const { specificMonth } = req.query; // e.g. ?specificMonth=juin
-  
-      if (!userId) {
-        return res.status(400).json({ error: 'User ID missing' });
-      }
-  
-      // 1. Yearly chiffre d’affaires (current and previous years)
-      const {
-        totalGainCurrentYear: gainCurrentYear,
-        totalGainPreviousYear: gainPreviousYear,
-      } = await calculeGainCompanyadminYearly(userId);
-  
-      const {
-        totalChargesCurrentYear: chargeCurrentYear,
-        totalChargesPreviousYear: chargePreviousYear,
-      } = await calculeChargesYearly(userId);
-  
-      const chiffreAffaireCurrentYear = gainCurrentYear - chargeCurrentYear;
-      const chiffreAffairePreviousYear = gainPreviousYear - chargePreviousYear;
-  
-      // 2. Monthly chiffre d’affaires (current and previous months)
-      const {
-        totalGainCurrentMonth: gainCurrentMonth,
-        totalGainPreviousMonth: gainPreviousMonth,
-      } = await calculeGainCompanyadminMonthly(userId);
-  
-      const {
-        currentMonth: chargeCurrentMonth,
-        previousMonth: chargePreviousMonth,
-      } = await calculeChargesMonthly(userId);
-  
-      const chiffreAffaireCurrentMonth = gainCurrentMonth - chargeCurrentMonth;
-      const chiffreAffairePreviousMonth = gainPreviousMonth - chargePreviousMonth;
-      const diff = chiffreAffaireCurrentMonth - chiffreAffairePreviousMonth;
-      const percentageDiff = ((diff / Math.abs(chiffreAffairePreviousMonth || 1)) * 100).toFixed(2);
-      const percentageDifference = (diff >= 0 ? '+' : '-') + percentageDiff + '%';
-  
-      // 3. Chiffre d’affaires for specific month (optional)
-      let chiffreAffaireSpecificMonth = null;
-      if (specificMonth) {
-        const monthIndex = getMonthIndexFromName(specificMonth);
-        if (monthIndex === undefined) {
-          return res.status(400).json({ error: 'Invalid month name' });
-        }
-  
-        const { currentMonth: gainSpecificMonth } = await calculeGainCompanyadminMonthly(userId, monthIndex + 1);
-        const { currentMonth: chargeSpecificMonth } = await calculeChargesMonthly(userId, monthIndex + 1);
-  
-        chiffreAffaireSpecificMonth = gainSpecificMonth - chargeSpecificMonth;
-      }
-  
-      // 4. Chiffre d’affaires per month for the current year (array of 12)
-      const currentYear = moment().year();
-      const monthlyChiffreAffaire = [];
-  
-      for (let month = 0; month < 12; month++) {
-        const startDate = moment(`${currentYear}-${month + 1}-01`).startOf('month');
-        const endDate = moment(startDate).endOf('month');
-  
-        // Gains
-        const factures = await Facture.find({
-          createdBy: userId,
-          createdAt: { $gte: startDate.toDate(), $lte: endDate.toDate() }
-        });
-        const totalGainMonth = factures.reduce((acc, f) => acc + parseFloat(f.total[0]?.value || 0), 0);
-  
-        // Charges - Fixed
-        const fixedCharges = await Financier.find({
-          type: 'Fixed',
-          creerPar: userId,
-          createdAt: { $gte: startDate.toDate(), $lte: endDate.toDate() }
-        });
-  
-        // Charges - Variable
-        const variableCharges = await Financier.find({
-          type: 'Variable',
-          creerPar: userId,
-          date: { $gte: startDate.format('YYYY-MM-DD'), $lte: endDate.format('YYYY-MM-DD') }
-        });
-  
-        const totalChargeMonth =
-          fixedCharges.reduce((acc, c) => acc + c.valeur, 0) +
-          variableCharges.reduce((acc, c) => acc + c.valeur, 0);
-  
-        monthlyChiffreAffaire.push(totalGainMonth - totalChargeMonth);
-      }
-  
-      // Send combined response
-      res.status(200).json({
-        chiffreAffaireCurrentYear,
-        chiffreAffairePreviousYear,
-        chiffreAffaireCurrentMonth,
-        chiffreAffairePreviousMonth,
-        percentageDifference,
-        ...(chiffreAffaireSpecificMonth !== null && { chiffreAffaireSpecificMonth }),
-        monthlyChiffreAffaire,
-      });
-  
-    } catch (err) {
-      console.error('Error in getAllChiffreAffaireData:', err);
-      res.status(500).json({ error: 'Internal Server Error: ' + err.message });
+  try {
+    const userId = req.user._id;
+    const { month, facilityId } = req.query;
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
     }
+
+    if (!facilityId) {
+      return res.status(400).json({ error: "Missing facilityId" });
+    }
+
+    const yearlyGain = await calculeGainCompanyadminYearly(userId, facilityId);
+    const monthlyGain = await calculeGainCompanyadminMonthly(userId, facilityId);
+
+    const currentYear = moment().utc().year();
+
+    const selectedMonthIndex = month
+      ? moment().month(month).month()
+      : moment().utc().month();
+
+    const startDate = moment.utc().year(currentYear).month(selectedMonthIndex).startOf("month");
+    const endDate = moment.utc(startDate).endOf("month");
+    const daysInMonth = endDate.date();
+
+    const gainsPerDay = Array(daysInMonth).fill(0);
+
+    const dailyFactures = await Facture.find({
+      createdBy: userId,
+      facilityId,
+      createdAt: { $gte: startDate.toDate(), $lte: endDate.toDate() },
+    });
+
+    dailyFactures.forEach((facture) => {
+      const day = moment.utc(facture.createdAt).date() - 1;
+      if (facture.total?.[0]?.value) {
+        const gainValue = parseFloat(facture.total[0].value.replace(/[^\d.-]/g, ""));
+        if (!isNaN(gainValue)) {
+          gainsPerDay[day] += gainValue;
+        }
+      }
+    });
+
+    const gainsPerMonth = Array(12).fill(0);
+    for (let m = 0; m < 12; m++) {
+      const monthStart = moment().utc().year(currentYear).month(m).startOf("month");
+      const monthEnd = moment(monthStart).endOf("month");
+
+      const monthlyFactures = await Facture.find({
+        createdBy: userId,
+        facilityId,
+        createdAt: { $gte: monthStart.toDate(), $lte: monthEnd.toDate() },
+      });
+
+      let totalGain = 0;
+      monthlyFactures.forEach((facture) => {
+        if (facture.total?.[0]?.value) {
+          const gain = parseFloat(facture.total[0].value.replace(/[^\d.-]/g, ""));
+          if (!isNaN(gain)) totalGain += gain;
+        }
+      });
+
+      gainsPerMonth[m] = totalGain;
+    }
+
+    res.status(200).json({
+      yearlyGain,
+      monthlyGain,
+      gainsPerDay,
+      gainsPerMonth,
+    });
+  } catch (error) {
+    console.error("Error in getAllGainsCompanyAdmin:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
   };
   
