@@ -84,29 +84,59 @@ exports.getPaymentsStudents = async (req, res) => {
 
 
 exports.getPayementsInstructor = async (req, res) => {
-  const { page, limit } = req.pagination;
+  const { page = 1, limit = 10 } = req.pagination || {};
   const user = req.user;
+  const { payementType, status, search, price } = req.query;
 
   try {
     if (user.role !== "instructor") {
       return res.status(400).json({ message: "You are not allowed to make this action" });
     }
 
-    // Fetch all payments and populate related documents
-    const allPayements = await PayementSharedSubject.find()
-      .populate("sharedSubjectId studentId");
+    // Step 1: Find all shared subjects for this instructor (with optional filters)
+    const sharedSubjectFilter = { instructor: user._id };
 
-    // Filter payments in memory based on instructor
-    const filteredPayements = allPayements.filter(payement =>
-      payement.sharedSubjectId && payement.sharedSubjectId.instructor.equals(user._id)
-    );
+    if (search) {
+      sharedSubjectFilter.name = { $regex: search, $options: "i" };
+    }
+    if (price) {
+      sharedSubjectFilter.price = Number(price);
+    }
 
-    // Paginate the filtered results
-    const startIndex = (page - 1) * limit;
-    const paginatedPayements = filteredPayements.slice(startIndex, startIndex + limit);
+    const sharedSubjects = await SharedSubject.find(sharedSubjectFilter).select("_id");
+    const sharedSubjectIds = sharedSubjects.map(subject => subject._id);
+
+    if (sharedSubjectIds.length === 0) {
+      return res.status(200).json({
+        data: [],
+        totalPages: 0,
+        currentPage: page,
+      });
+    }
+
+    // Step 2: Build payment query using matched sharedSubjectIds
+    const paymentQuery = {
+      sharedSubjectId: { $in: sharedSubjectIds },
+    };
+
+    if (payementType) {
+      paymentQuery.payementType = payementType;
+    }
+
+    if (status) {
+      paymentQuery.status = status;
+    }
+
+    const total = await PayementSharedSubject.countDocuments(paymentQuery);
+
+    const payments = await PayementSharedSubject.find(paymentQuery)
+      .populate("sharedSubjectId studentId")
+      .skip((page - 1) * limit)
+      .limit(limit);
+
     res.status(200).json({
-      data: paginatedPayements,
-      totalPages: Math.ceil(filteredPayements.length / limit),
+      data: payments,
+      totalPages: Math.ceil(total / limit),
       currentPage: page,
     });
   } catch (error) {
@@ -114,7 +144,6 @@ exports.getPayementsInstructor = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 };
-
 
 exports.getPayementsUtilisateur = async (req, res) => {
   const { page = 1, limit = 10 } = req.pagination || {};
