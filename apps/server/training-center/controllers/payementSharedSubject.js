@@ -80,19 +80,40 @@ exports.getPayementsInstructor = async (req, res) => {
 
 
 exports.getPayementsUtilisateur = async (req, res) => {
-  const { page, limit } = req.pagination;
+  const { page = 1, limit = 10 } = req.pagination || {};
   const { scholarityConfigId } = req.params;
-  try {
-    // Fetch all payments and populate related documents
-    const allPayements = await PayementSharedSubject.find({ scholarityConfigId })
-      .populate("sharedSubjectId studentId");
+  const { payementType, status, search, price } = req.query;
 
-    // Paginate the filtered results
-    const startIndex = (page - 1) * limit;
-    const paginatedPayements = allPayements.slice(startIndex, startIndex + limit);
+  try {
+    const query = { scholarityConfigId };
+
+    if (payementType) query.payementType = payementType;
+    if (status) query.status = status;
+
+    // Filter sharedSubject by name or price if requested
+    let sharedSubjectFilter = {};
+    if (search) sharedSubjectFilter.name = { $regex: search, $options: "i" };
+    if (price) sharedSubjectFilter.price = Number(price);
+
+    if (Object.keys(sharedSubjectFilter).length > 0) {
+      const matchedSubjects = await SharedSubject.find(sharedSubjectFilter).select("_id");
+      const matchedIds = matchedSubjects.map(s => s._id);
+      if (matchedIds.length === 0) {
+        return res.status(200).json({ data: [], totalPages: 0, currentPage: page });
+      }
+      query.sharedSubjectId = { $in: matchedIds };
+    }
+
+    const total = await PayementSharedSubject.countDocuments(query);
+
+    const payments = await PayementSharedSubject.find(query)
+      .populate("sharedSubjectId studentId")
+      .skip((page - 1) * limit)
+      .limit(limit);
+
     res.status(200).json({
-      data: paginatedPayements,
-      totalPages: Math.ceil(allPayements.length / limit),
+      data: payments,
+      totalPages: Math.ceil(total / limit),
       currentPage: page,
     });
   } catch (error) {
@@ -100,6 +121,7 @@ exports.getPayementsUtilisateur = async (req, res) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
 
 exports.getDataForInstructor = async (req, res) => {
   const { page, limit } = req.pagination;
