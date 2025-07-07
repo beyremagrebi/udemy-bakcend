@@ -5,10 +5,8 @@ const { calculeChargesYearly, calculeChargesMonthly } = require("../../../utils/
 
 exports.ChargeYearlyCompanyAdmin = async (req, res) => {
     try {
-        console.log("fdfdfdfdfdf",req.user)
         const userId = req.user.facilityInfo.scholarityConfigId;
         const charges = await calculeChargesYearly(userId);
-        console.log("charges",charges)
         res.status(200).json(charges);
     } catch (err) {
         console.error("Error in ChargeYearlyCompanyAdmin:", err);
