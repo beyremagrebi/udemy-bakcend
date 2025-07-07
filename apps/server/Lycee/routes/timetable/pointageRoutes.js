@@ -15,7 +15,7 @@ rm.get("/get-all-pointage_Lycee/:id",paginationMiddleware, getAllPointages);
 rm.get("/get-pointages-by-user-id_Lycee/:userId",getPointagesByUserId);
 rm.get("/get-last-pointage-by-user-id_Lycee",getLastPointagesByUserId);
 
-// rm.put("/update-pointage-validation_Lycee/:id",updatePointageValidation);
+rm.put("/update-pointage-validation_Lycee/:id",updatePointageValidation);
 rm.put('/attendance/:attendanceId',updateAttendanceLycee);
 rm.get('/getAllAttendance/:blocId',getAllAttendancebyBlocLycee)
 rm.put('/updateAttendanceSpecificStatus/:attendanceId/:statusId',updateAttendanceSpecificStatusLycee)
