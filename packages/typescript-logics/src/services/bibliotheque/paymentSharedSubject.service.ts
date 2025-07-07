@@ -152,26 +152,59 @@ async getPayementsUtilisateur(req: PaginationRequest, res: Response): Promise<Re
     const page = req.pagination?.page ?? 1;
     const limit = req.pagination?.limit ?? 10;
     const { scholarityConfigId } = req.params;
-    
+    const { payementType, status, search, price } = req.query;
+  
     try {
-        const payments = await this.paymentSharedSubjectModel.find({ scholarityConfigId })
-            .populate("sharedSubjectId studentId")
-            .skip((page - 1) * limit)
-            .limit(limit);
-
-        const total = await this.paymentSharedSubjectModel.countDocuments({ scholarityConfigId });
-
-        return res.status(200).json({
-            data: payments,
-            totalPages: Math.ceil(total / limit),
-            currentPage: page,
-        });
+      const query: any = { scholarityConfigId };
+      let sharedSubjectFilter: any = {};
+  
+      if (search) {
+        sharedSubjectFilter.$or = [
+          { name: { $regex: search, $options: "i" } },
+          { code: { $regex: search, $options: "i" } }
+        ];
+      }
+  
+      if (price) {
+        sharedSubjectFilter.price = Number(price); // match exact price
+      }
+  
+      if (Object.keys(sharedSubjectFilter).length > 0) {
+        // Trouver les matières partagées filtrées
+        const sharedSubjects = await this.sharedSubjectModel.find(sharedSubjectFilter).select('_id');
+        const sharedSubjectIds = sharedSubjects.map((s) => s._id);
+        query.sharedSubjectId = { $in: sharedSubjectIds };
+      }
+  
+      if (payementType) {
+        query.payementType = payementType;
+      }
+  
+      if (status) {
+        query.status = status;
+      }
+  
+      const payments = await this.paymentSharedSubjectModel.find(query)
+        .populate("sharedSubjectId studentId")
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      const total = await this.paymentSharedSubjectModel.countDocuments(query);
+  
+      return res.status(200).json({
+        data: payments,
+        totalPages: Math.ceil(total / limit),
+        currentPage: page,
+      });
+  
     } catch (error) {
-        console.error("Utilisateur payments error:", error);
-        const message = error instanceof Error ? error.message : "Internal Server Error";
-        return res.status(500).json({ message });
+      console.error("Utilisateur payments error:", error);
+      const message = error instanceof Error ? error.message : "Internal Server Error";
+      return res.status(500).json({ message });
     }
-};
+  }
+  
+
 async getDataForInstructor(req: PaginationRequest, res: Response): Promise<Response> {
     const page = req.pagination?.page ?? 1; 
     const limit = req.pagination?.limit ?? 10; 
