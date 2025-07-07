@@ -30,21 +30,59 @@ exports.createPayement = async (req, res) => {
 }
 
 exports.getPaymentsStudents = async (req, res) => {
-  const { page, limit } = req.pagination;
+  const { page = 1, limit = 10 } = req.pagination || {};
   const user = req.user;
+  const { payementType, status, search, price } = req.query;
+
   try {
-    if (user.role !== "student") return res.status(400).json({ message: "You are not allowed to make this action" });
-    const payments = await PayementSharedSubject.find({ studentId: user._id }).populate("sharedSubjectId").skip((page - 1) * limit).limit(limit);
+    if (user.role !== "student") {
+      return res.status(400).json({ message: "You are not allowed to make this action" });
+    }
+
+    const query = { studentId: user._id };
+
+    if (payementType) query.payementType = payementType;
+    if (status) query.status = status;
+
+    // Build filter for SharedSubject
+    const sharedSubjectFilter = {};
+    if (search) sharedSubjectFilter.name = { $regex: search, $options: "i" };
+    if (price) sharedSubjectFilter.price = Number(price);
+
+    if (Object.keys(sharedSubjectFilter).length > 0) {
+      // Find matching sharedSubject IDs
+      const sharedSubjects = await SharedSubject.find(sharedSubjectFilter).select("_id");
+      const sharedSubjectIds = sharedSubjects.map(s => s._id);
+      if (sharedSubjectIds.length === 0) {
+        // No matching subjects => no payments
+        return res.status(200).json({
+          data: [],
+          totalPages: 0,
+          currentPage: page,
+        });
+      }
+      query.sharedSubjectId = { $in: sharedSubjectIds };
+    }
+
+    const total = await PayementSharedSubject.countDocuments(query);
+
+    const payments = await PayementSharedSubject.find(query)
+      .populate("sharedSubjectId")
+      .skip((page - 1) * limit)
+      .limit(limit);
+
     res.status(200).json({
       data: payments,
-      totalPages: Math.ceil(payments.length / limit),
+      totalPages: Math.ceil(total / limit),
       currentPage: page,
-    })
+    });
+
   } catch (error) {
-    console.log(error);
+    console.error(error);
     res.status(500).json({ message: "Internal Server Error" });
   }
-}
+};
+
 
 exports.getPayementsInstructor = async (req, res) => {
   const { page, limit } = req.pagination;
