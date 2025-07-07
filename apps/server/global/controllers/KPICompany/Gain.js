@@ -100,3 +100,82 @@ exports.getGainForYearlyCompanyAdmin = async (req, res) => {
         res.status(500).send("Internal Server Error");
     }
 };
+exports.getAllGainsCompanyAdmin = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { month, facilityId } = req.query;
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    if (!facilityId) {
+      return res.status(400).json({ error: "Missing facilityId" });
+    }
+
+    const yearlyGain = await calculeGainCompanyadminYearly(userId, facilityId);
+    const monthlyGain = await calculeGainCompanyadminMonthly(userId, facilityId);
+
+    const currentYear = moment().utc().year();
+
+    const selectedMonthIndex = month
+      ? moment().month(month).month()
+      : moment().utc().month();
+
+    const startDate = moment.utc().year(currentYear).month(selectedMonthIndex).startOf("month");
+    const endDate = moment.utc(startDate).endOf("month");
+    const daysInMonth = endDate.date();
+
+    const gainsPerDay = Array(daysInMonth).fill(0);
+
+    const dailyFactures = await Facture.find({
+      createdBy: userId,
+      facilityId,
+      createdAt: { $gte: startDate.toDate(), $lte: endDate.toDate() },
+    });
+
+    dailyFactures.forEach((facture) => {
+      const day = moment.utc(facture.createdAt).date() - 1;
+      if (facture.total?.[0]?.value) {
+        const gainValue = parseFloat(facture.total[0].value.replace(/[^\d.-]/g, ""));
+        if (!isNaN(gainValue)) {
+          gainsPerDay[day] += gainValue;
+        }
+      }
+    });
+
+    const gainsPerMonth = Array(12).fill(0);
+    for (let m = 0; m < 12; m++) {
+      const monthStart = moment().utc().year(currentYear).month(m).startOf("month");
+      const monthEnd = moment(monthStart).endOf("month");
+
+      const monthlyFactures = await Facture.find({
+        createdBy: userId,
+        facilityId,
+        createdAt: { $gte: monthStart.toDate(), $lte: monthEnd.toDate() },
+      });
+
+      let totalGain = 0;
+      monthlyFactures.forEach((facture) => {
+        if (facture.total?.[0]?.value) {
+          const gain = parseFloat(facture.total[0].value.replace(/[^\d.-]/g, ""));
+          if (!isNaN(gain)) totalGain += gain;
+        }
+      });
+
+      gainsPerMonth[m] = totalGain;
+    }
+
+    res.status(200).json({
+      yearlyGain,
+      monthlyGain,
+      gainsPerDay,
+      gainsPerMonth,
+    });
+  } catch (error) {
+    console.error("Error in getAllGainsCompanyAdmin:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+};
+
+  

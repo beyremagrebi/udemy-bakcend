@@ -147,3 +147,118 @@ exports.getChiffreAffaireForYear = async (req, res) => {
         res.status(500).send("Internal Server Error");
     }
 };
+exports.getAllChiffreAffaireData = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { specificMonth, facilityId } = req.query;
+
+    if (!userId) {
+      return res.status(400).json({ error: 'User ID missing' });
+    }
+
+    if (!facilityId) {
+      return res.status(400).json({ error: 'Missing facilityId' });
+    }
+
+    // 1. Yearly chiffre d’affaires
+    const {
+      totalGainCurrentYear: gainCurrentYear,
+      totalGainPreviousYear: gainPreviousYear,
+    } = await calculeGainCompanyadminYearly(userId, facilityId);
+
+    const {
+      totalChargesCurrentYear: chargeCurrentYear,
+      totalChargesPreviousYear: chargePreviousYear,
+    } = await calculeChargesYearly(userId, facilityId);
+
+    const chiffreAffaireCurrentYear = gainCurrentYear - chargeCurrentYear;
+    const chiffreAffairePreviousYear = gainPreviousYear - chargePreviousYear;
+
+    // 2. Monthly chiffre d’affaires
+    const {
+      totalGainCurrentMonth: gainCurrentMonth,
+      totalGainPreviousMonth: gainPreviousMonth,
+    } = await calculeGainCompanyadminMonthly(userId, facilityId);
+
+    const {
+      currentMonth: chargeCurrentMonth,
+      previousMonth: chargePreviousMonth,
+    } = await calculeChargesMonthly(userId, facilityId);
+
+    const chiffreAffaireCurrentMonth = gainCurrentMonth - chargeCurrentMonth;
+    const chiffreAffairePreviousMonth = gainPreviousMonth - chargePreviousMonth;
+    const diff = chiffreAffaireCurrentMonth - chiffreAffairePreviousMonth;
+    const percentageDiff = ((diff / Math.abs(chiffreAffairePreviousMonth || 1)) * 100).toFixed(2);
+    const percentageDifference = (diff >= 0 ? '+' : '-') + percentageDiff + '%';
+
+    // 3. Specific month chiffre d'affaires
+    let chiffreAffaireSpecificMonth = null;
+    if (specificMonth) {
+      const monthIndex = getMonthIndexFromName(specificMonth);
+      if (monthIndex === undefined) {
+        return res.status(400).json({ error: 'Invalid month name' });
+      }
+
+      const { currentMonth: gainSpecificMonth } = await calculeGainCompanyadminMonthly(userId, facilityId, monthIndex + 1);
+      const { currentMonth: chargeSpecificMonth } = await calculeChargesMonthly(userId, facilityId, monthIndex + 1);
+
+      chiffreAffaireSpecificMonth = gainSpecificMonth - chargeSpecificMonth;
+    }
+
+    // 4. Monthly chiffre d'affaires (per month in year)
+    const currentYear = moment().year();
+    const monthlyChiffreAffaire = [];
+
+    for (let month = 0; month < 12; month++) {
+      const startDate = moment(`${currentYear}-${month + 1}-01`).startOf('month');
+      const endDate = moment(startDate).endOf('month');
+
+      // Gains
+      const factures = await Facture.find({
+        createdBy: userId,
+        facilityId,
+        createdAt: { $gte: startDate.toDate(), $lte: endDate.toDate() },
+      });
+
+      const totalGainMonth = factures.reduce((acc, f) =>
+        acc + parseFloat(f.total?.[0]?.value || 0), 0);
+
+      // Charges
+      const fixedCharges = await Financier.find({
+        type: 'Fixed',
+        creerPar: userId,
+        facilityId,
+        createdAt: { $gte: startDate.toDate(), $lte: endDate.toDate() },
+      });
+
+      const variableCharges = await Financier.find({
+        type: 'Variable',
+        creerPar: userId,
+        facilityId,
+        date: { $gte: startDate.format('YYYY-MM-DD'), $lte: endDate.format('YYYY-MM-DD') },
+      });
+
+      const totalChargeMonth =
+        fixedCharges.reduce((acc, c) => acc + c.valeur, 0) +
+        variableCharges.reduce((acc, c) => acc + c.valeur, 0);
+
+      monthlyChiffreAffaire.push(totalGainMonth - totalChargeMonth);
+    }
+
+    res.status(200).json({
+      chiffreAffaireCurrentYear,
+      chiffreAffairePreviousYear,
+      chiffreAffaireCurrentMonth,
+      chiffreAffairePreviousMonth,
+      percentageDifference,
+      ...(chiffreAffaireSpecificMonth !== null && { chiffreAffaireSpecificMonth }),
+      monthlyChiffreAffaire,
+    });
+
+  } catch (err) {
+    console.error('Error in getAllChiffreAffaireData:', err);
+    res.status(500).json({ error: 'Internal Server Error: ' + err.message });
+  }
+};
+
+  

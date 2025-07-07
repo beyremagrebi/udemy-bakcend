@@ -5,10 +5,8 @@ const { calculeChargesYearly, calculeChargesMonthly } = require("../../../utils/
 
 exports.ChargeYearlyCompanyAdmin = async (req, res) => {
     try {
-        console.log("fdfdfdfdfdf",req.user)
         const userId = req.user.facilityInfo.scholarityConfigId;
         const charges = await calculeChargesYearly(userId);
-        console.log("charges",charges)
         res.status(200).json(charges);
     } catch (err) {
         console.error("Error in ChargeYearlyCompanyAdmin:", err);
@@ -105,3 +103,72 @@ exports.getChargeForEveryMonthOfYear = async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 };
+exports.getAllChargesCompanyAdmin = async (req, res) => {
+    try {
+      const { month, facilityId } = req.query;
+  
+      if (!mongoose.Types.ObjectId.isValid(facilityId)) {
+        return res.status(400).json({ error: "Invalid facility ID" });
+      }
+  
+      // 1. Yearly Charges
+      const yearlyCharges = await calculeChargesYearly(facilityId);
+  
+      // 2. Monthly Charges
+      const monthlyCharges = await calculeChargesMonthly(facilityId);
+  
+      // 3. Daily Charges for a specific month
+      const currentYear = moment().year();
+      let selectedMonthIndex;
+  
+      if (month) {
+        const m = moment().month(month);
+        if (!m.isValid()) {
+          return res.status(400).json({ error: "Invalid month format" });
+        }
+        selectedMonthIndex = m.month();
+      } else {
+        selectedMonthIndex = moment().month();
+      }
+  
+      const startDate = moment().year(currentYear).month(selectedMonthIndex).startOf("month");
+      const endDate = moment(startDate).endOf("month");
+      const daysInMonth = endDate.date();
+      const dailyCharges = Array(daysInMonth).fill(0);
+  
+      const dailyChargesRecords = await Financier.find({
+        facilityId,
+        createdAt: { $gte: startDate.toDate(), $lte: endDate.toDate() },
+      });
+  
+      dailyChargesRecords.forEach(({ createdAt, valeur }) => {
+        const dayIndex = moment(createdAt).date() - 1;
+        dailyCharges[dayIndex] += valeur;
+      });
+  
+      // 4. Charges per month for the current year
+      const chargesPerMonth = Array(12).fill(0);
+      for (let m = 0; m < 12; m++) {
+        const monthStart = moment().year(currentYear).month(m).startOf("month");
+        const monthEnd = moment(monthStart).endOf("month");
+  
+        const charges = await Financier.find({
+          facilityId,
+          createdAt: { $gte: monthStart.toDate(), $lte: monthEnd.toDate() },
+        });
+  
+        chargesPerMonth[m] = charges.reduce((sum, { valeur }) => sum + valeur, 0);
+      }
+  
+      res.status(200).json({
+        yearlyCharges,
+        monthlyCharges,
+        dailyCharges,
+        chargesPerMonth,
+      });
+    } catch (err) {
+      console.error("Error in getAllChargesCompanyAdmin:", err);
+      res.status(500).json({ error: "Internal Server Error" });
+    }
+  };
+  

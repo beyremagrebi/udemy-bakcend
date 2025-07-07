@@ -1,5 +1,6 @@
 const moment = require("moment");
 const Facture = require("../../models/Facture");
+const Devis = require("../../models/Devis");
 
 exports.getFacturesCountCurrentYear = async (req, res) => {
     try {
@@ -48,3 +49,61 @@ exports.getFacturesCountCurrentMonth = async (req, res) => {
         res.status(500).send({ message: "Internal Server Error", error: err.message });
     }
 };
+exports.getCountsFacturesAndDevis = async (req, res) => {
+    try {
+      const user = req.user;
+      const { facilityId } = req.query;
+  
+      if (!user) {
+        return res.status(400).json({ message: "User not authenticated" });
+      }
+  
+      // Validate facilityId
+      if (!facilityId) {
+        return res.status(400).json({ message: "Missing facilityId in query params" });
+      }
+  
+      // Time ranges
+      const startOfYear = moment().startOf("year").toDate();
+      const endOfYear = moment().endOf("year").toDate();
+      const startOfMonth = moment().startOf("month").toDate();
+      const endOfMonth = moment().endOf("month").toDate();
+  
+      // Get counts concurrently
+      const [facturesYear, facturesMonth, devisYear, devisMonth] = await Promise.all([
+        Facture.countDocuments({
+          createdAt: { $gte: startOfYear, $lte: endOfYear },
+          facilityId,
+          createdBy: user._id,
+        }),
+        Facture.countDocuments({
+          createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+          facilityId,
+          createdBy: user._id,
+        }),
+        Devis.countDocuments({
+          createdAt: { $gte: startOfYear, $lte: endOfYear },
+          facilityId,
+        }),
+        Devis.countDocuments({
+          createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+          facilityId,
+        }),
+      ]);
+  
+      // Respond
+      res.status(200).json({
+        factures: {
+          year: facturesYear,
+          month: facturesMonth,
+        },
+        devis: {
+          year: devisYear,
+          month: devisMonth,
+        },
+      });
+    } catch (error) {
+      console.error("Error in getCountsFacturesAndDevis:", error);
+      res.status(500).json({ message: "Internal Server Error", error: error.message });
+    }
+  };

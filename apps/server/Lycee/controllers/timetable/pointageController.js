@@ -241,7 +241,6 @@ module.exports = {
         try {
             const { id } = req.params
             const { validation } = req.body
-console.log(validation)
             const updatedPointage = await Pointage.findByIdAndUpdate(
               id,
               {
