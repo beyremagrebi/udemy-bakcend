@@ -81,7 +81,7 @@ const getDevisByEnterpriseId = async (req, res) => {
 const getDevisByFacilityId = async (req, res) => {
   try {
     const { facility } = req.params;
-    const { etat, numDevis, clientname, startDate, endDate } = req.query;
+    const { etat, numDevis, clientname, startDate, endDate, paymentModality, minAmount, maxAmount } = req.query;
 
     const { page, limit } = req.query; // default page and limit if not provided
 
@@ -96,6 +96,27 @@ const getDevisByFacilityId = async (req, res) => {
     if (clientname) query['recipient.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
     if (startDate) query['createdAt'] = { $gte: startDate };
     if (endDate) query['createdAt'] = { $lte: endDate };
+    // New filter: Payment Modality
+    if (paymentModality) {
+      query['conditions.modalityPayment'] = {
+        $regex: new RegExp(`^${paymentModality}$`, 'i')
+      };
+    }
+    if (minAmount || maxAmount) {
+      // Nous allons utiliser une expression d'agrégation pour filtrer
+      query.$expr = {};
+      
+      if (minAmount && maxAmount) {
+        query.$expr.$and = [
+          { $gte: [{ $sum: "$purshes.totalTTC" }, parseFloat(minAmount)] },
+          { $lte: [{ $sum: "$purshes.totalTTC" }, parseFloat(maxAmount)] }
+        ];
+      } else if (minAmount) {
+        query.$expr.$gte = [{ $sum: "$purshes.totalTTC" }, parseFloat(minAmount)];
+      } else if (maxAmount) {
+        query.$expr.$lte = [{ $sum: "$purshes.totalTTC" }, parseFloat(maxAmount)];
+      }
+    }
     // Add filtering by status if it's not 'tous'
     if (etat === 'Signés') {
       query['etat'] = 'Signé'; // Field name for signed status

@@ -79,7 +79,7 @@ const getFactureByIdMobile = async (req, res) => {
       message: "Document retrieved successfully",
       pdf_url: `${process.env.SERVER_URL?.replace(/\/?$/, '/')}${documentPdf}`
     });
-    
+
 
   } catch (error) {
     console.error(error.message);
@@ -127,7 +127,7 @@ const getFacturesByFacility = async (req, res) => {
 const getFacturesByFacilityPagination = async (req, res) => {
   try {
     const { facility } = req.params;
-    const { type, typeValue, numfacture, clientname, startDate, endDate } = req.query; // Capture type and typeValue from query params
+    const { type, typeValue, numfacture, clientname, startDate, endDate, paymentModality, minAmount, maxAmount } = req.query; // Capture type and typeValue from query params
     const { page, limit } = req.pagination;
 
     // Initialize variables
@@ -152,6 +152,20 @@ const getFacturesByFacilityPagination = async (req, res) => {
     if (clientname) query['recipient.name'] = { $regex: clientname, $options: 'i' }; // Apply client name filter
     if (startDate) query.datePayment = { $gte: startDate }; // Apply start date filter
     if (endDate) query.datePayment = { $lte: endDate }; // Apply end date filter
+
+    // New filter: Payment Modality
+    if (paymentModality) {
+      query['conditions.modalityPayment'] = {
+        $regex: new RegExp(`^${paymentModality}$`, 'i')
+      };
+    }
+    if (minAmount && maxAmount) {
+      query['purshes.totalTTC'] = { $gte: parseFloat(minAmount), $lte: parseFloat(maxAmount) };
+    } else if (minAmount) {
+      query['purshes.totalTTC'] = { $gte: parseFloat(minAmount) };
+    } else if (maxAmount) {
+      query['purshes.totalTTC'] = { $lte: parseFloat(montantMax) };
+    }
     // Check if type is 'insc' or 'pre-insc' and handle differently
     if (type === 'insc' || type === 'pre-insc') {
       // Build the query for Inscription
@@ -294,4 +308,4 @@ const getFacturesByRecipientEmail = async (req, res) => {
   }
 };
 
-module.exports = { getFactureById, getFacturesByFacilityPagination, getFacturesByEnterpriseId, getFactureByIdMobile,getFacturesByRecipientEmail, getFacturesByFacility };
+module.exports = { getFactureById, getFacturesByFacilityPagination, getFacturesByEnterpriseId, getFactureByIdMobile, getFacturesByRecipientEmail, getFacturesByFacility };
