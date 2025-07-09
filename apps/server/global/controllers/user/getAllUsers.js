@@ -5,6 +5,7 @@ const ClassFaculty = require("../../../faculty/models/Classe")
 const Subject = require("../../../faculty/models/Subject")
 const SubjectType = require("../../../faculty/models/SubjectType")
 const DayEnum = require("../../../enums/DayEnum")
+const Rules = require("../../models/Rules")
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 /**
@@ -88,7 +89,8 @@ exports.getAllUsersByRolePagination = async (req, res) => {
     search: searchQuery,
     status,
     dateDebut,
-    dateFin
+    dateFin,
+    permissionCategory
   } = req.query
   const { page, limit } = req.pagination
 
@@ -145,56 +147,74 @@ exports.getAllUsersByRolePagination = async (req, res) => {
         })
       }
     }
- // Process date range parameters
- let startDate, endDate;
- if (dateDebut) {
-   startDate = new Date(dateDebut);
-   startDate.setHours(0, 0, 0, 0); // Start of the day
- }
- if (dateFin) {
-   endDate = new Date(dateFin);
-   endDate.setHours(23, 59, 59, 999); // End of the day
- }
+    // Process date range parameters
+    let startDate, endDate;
+    if (dateDebut) {
+      startDate = new Date(dateDebut);
+      startDate.setHours(0, 0, 0, 0); // Start of the day
+    }
+    if (dateFin) {
+      endDate = new Date(dateFin);
+      endDate.setHours(23, 59, 59, 999); // End of the day
+    }
+    // Optimisation: Récupérer toutes les règles en une seule requête
+    const userIds = facility.users.map(user => user._id);
+    const rules = permissionCategory
+      ? await Rules.find({
+        user: { $in: userIds },
+        [`${permissionCategory}.read`]: true
+      })
+      : [];
+
+    const usersWithPermission = new Set(rules.map(rule => rule.user.toString()));
     // Define the condition function that takes a `user` object and returns true or false
     const condition = (user) => {
       let matchesRole = user.role && user.role.toLowerCase() === role
 
-     // Nouveau : Filtre combiné nom + email (searchQuery)
-     if (searchQuery) {
-      const searchRegex = new RegExp(`^.*${searchQuery}.*$`, "i");
-      const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
-      const reverseName = `${user.lastName} ${user.firstName}`.toLowerCase();
+      // Nouveau : Filtre combiné nom + email (searchQuery)
+      if (searchQuery) {
+        const searchRegex = new RegExp(`^.*${searchQuery}.*$`, "i");
+        const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
+        const reverseName = `${user.lastName} ${user.firstName}`.toLowerCase();
 
-      matchesRole = matchesRole && (
-        searchRegex.test(fullName) ||
-        searchRegex.test(reverseName) ||
-        searchRegex.test(user.email)
-      );
-    }
-    // Status filter - mapping between API filter and database values
-    if (status) {
-      if (status === "active") {
-        matchesRole = matchesRole && (user.etat === "active");
-      } else {
-        // "Inactif" includes both "desactive" and "enAttente" states
-        matchesRole = matchesRole && (user.etat === "desactive" || user.etat === "enAttente");
+        matchesRole = matchesRole && (
+          searchRegex.test(fullName) ||
+          searchRegex.test(reverseName) ||
+          searchRegex.test(user.email)
+        );
       }
-    }
-// Hiring date range filter
-if (startDate || endDate) {
-  const userCreationDate = new Date(user.createdAt);
+      // Status filter - mapping between API filter and database values
+      if (status) {
+        if (status === "active") {
+          matchesRole = matchesRole && (user.etat === "active");
+        } else {
+          // "Inactif" includes both "desactive" and "enAttente" states
+          matchesRole = matchesRole && (user.etat === "desactive" || user.etat === "enAttente");
+        }
+      }
+      // Hiring date range filter
+      if (startDate || endDate) {
+        const userCreationDate = new Date(user.createdAt);
 
-  if (startDate && endDate) {
-    // Both dates provided - check if creation date is within range
-    matchesRole = matchesRole && (userCreationDate >= startDate && userCreationDate <= endDate);
-  } else if (startDate) {
-    // Only start date provided - check if creation date is after start date
-    matchesRole = matchesRole && (userCreationDate >= startDate);
-  } else if (endDate) {
-    // Only end date provided - check if creation date is before end date
-    matchesRole = matchesRole && (userCreationDate <= endDate);
-  }
-}
+        if (startDate && endDate) {
+          // Both dates provided - check if creation date is within range
+          matchesRole = matchesRole && (userCreationDate >= startDate && userCreationDate <= endDate);
+        } else if (startDate) {
+          // Only start date provided - check if creation date is after start date
+          matchesRole = matchesRole && (userCreationDate >= startDate);
+        } else if (endDate) {
+          // Only end date provided - check if creation date is before end date
+          matchesRole = matchesRole && (userCreationDate <= endDate);
+        }
+      }
+
+      // Filtre pour permissionCategory (vérifie automatiquement read: true)
+      if (permissionCategory) {
+        if (!usersWithPermission.has(user._id.toString())) {
+          return false;
+        }
+      }
+
       return matchesRole
     }
 
