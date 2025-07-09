@@ -243,7 +243,7 @@ exports.getStudentsNameByConnection = async (req, res) => {
 exports.getEventsByConnectionPagination = async (req, res) => {
   try {
     const facilityId = req.params.facilityId;
-    const { type, selectedCategorie, dateDebut, datefin, name } = req.query;
+    const { type, selectedCategorie, dateDebut, datefin, name, isGratuit, lieu, prixMin, prixMax} = req.query;
     const { page, limit } = req.pagination;
 
     if (!mongoose.Types.ObjectId.isValid(req.user._id)) {
@@ -296,7 +296,18 @@ exports.getEventsByConnectionPagination = async (req, res) => {
     if (selectedCategorie) {
       query.categorie = selectedCategorie;
     }
-
+ // New filters
+ if (isGratuit !== undefined) {
+  query.estGratuit = isGratuit === 'true'; // Convert string to boolean
+}
+if (lieu) {
+  query.lieu = lieu;
+}
+if (prixMin !== undefined || prixMax !== undefined) {
+  query.prix = {};
+  if (prixMin !== undefined) query.prix.$gte = Number(prixMin);
+  if (prixMax !== undefined) query.prix.$lte = Number(prixMax);
+}
     const events = await DemandeEvent.find(query)
       .sort({ dateDebut: -1, heureDebut: -1 })
       .skip((page - 1) * limit)
