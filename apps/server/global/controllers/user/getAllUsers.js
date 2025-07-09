@@ -4,6 +4,7 @@ const Facility = require("../../models/Facility")
 const ClassFaculty = require("../../../faculty/models/Classe")
 const Subject = require("../../../faculty/models/Subject")
 const SubjectType = require("../../../faculty/models/SubjectType")
+const DayEnum = require("../../../enums/DayEnum")
 
 //------------------------------------------------------------------------------------------------------------------------------------GET /api/enterprise/users/:enterpriseId
 /**
@@ -414,33 +415,102 @@ exports.getResponsableByType = async (req, res) => {
 exports.getInstructorByTypesPagination = async (req, res) => {
   const instructorType = req.query.instructorType
   const { page, limit } = req.pagination
-  const name = req.query.name
-  const email = req.query.email
+  const {
+    search: searchQuery,
+    status,
+    availableDays: availableDaysParam,
+    dateDebut,
+    dateFin
+  } = req.query;
+
   try {
-    const facility = await Facility.findById(req.params.facilityId).populate(
-      "users"
-    )
+    const facility = await Facility.findById(req.params.facilityId).populate({
+      path: "users",
+      populate: {
+        path: "planning",
+        model: "InstructorPlanning"
+      }
+    });
     if (!facility)
       return res.status(404).json({ message: "Facility not found" })
+    // Process availableDays parameter
+    let availableDays = [];
+    if (availableDaysParam) {
+      if (Array.isArray(availableDaysParam)) {
+        availableDays = availableDaysParam;
+      } else if (typeof availableDaysParam === 'string') {
+        // Split by comma and remove duplicates
+        availableDays = [...new Set(availableDaysParam.split(','))];
+      }
+
+      // Validate days are in DayEnum
+      availableDays = availableDays.filter(day =>
+        Object.values(DayEnum).includes(day)
+      );
+    }
+    // Process date range parameters
+    let startDate, endDate;
+    if (dateDebut) {
+      startDate = new Date(dateDebut);
+      startDate.setHours(0, 0, 0, 0); // Start of the day
+    }
+    if (dateFin) {
+      endDate = new Date(dateFin);
+      endDate.setHours(23, 59, 59, 999); // End of the day
+    }
     const condition = (user) => {
       let matchesRole =
         user.instructorType && user.instructorType === instructorType
-      if (name) {
-        const lowerCaseName = name.toLowerCase()
-        // Create regex patterns for flexible matching
-        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i")
+      // Nouveau : Filtre combiné nom + email (searchQuery)
+      if (searchQuery) {
+        const searchRegex = new RegExp(`^.*${searchQuery}.*$`, "i");
+        const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
+        const reverseName = `${user.lastName} ${user.firstName}`.toLowerCase();
 
-        // Test the regex patterns against the user's first and last names
-        matchesRole =
-          matchesRole &&
-          (nameRegex.test(`${user.firstName} ${user.lastName}`) ||
-            nameRegex.test(`${user.lastName} ${user.firstName}`))
+        matchesRole = matchesRole && (
+          searchRegex.test(fullName) ||
+          searchRegex.test(reverseName) ||
+          searchRegex.test(user.email)
+        );
       }
-      if (email) {
-        const emailRegex = new RegExp(`^.*${email}.*$`, "i")
-        matchesRole = matchesRole && emailRegex.test(user.email)
+      // Status filter - mapping between API filter and database values
+      if (status) {
+        if (status === "active") {
+          matchesRole = matchesRole && (user.etat === "active");
+        } else {
+          // "Inactif" includes both "desactive" and "enAttente" states
+          matchesRole = matchesRole && (user.etat === "desactive" || user.etat === "enAttente");
+        }
       }
+      // Available days filter
+      if (availableDays.length > 0) {
+        if (!user.planning || !user.planning.workingDays) {
+          return false; // Skip if no planning or workingDays
+        }
 
+        // Check if user has all requested days in their workingDays
+        const userWorkingDays = user.planning.workingDays.map(wd => wd.day);
+        const hasAllDays = availableDays.every(day =>
+          userWorkingDays.includes(day)
+        );
+
+        matchesRole = matchesRole && hasAllDays;
+      }
+      // Hiring date range filter
+      if (startDate || endDate) {
+        const userCreationDate = new Date(user.createdAt);
+
+        if (startDate && endDate) {
+          // Both dates provided - check if creation date is within range
+          matchesRole = matchesRole && (userCreationDate >= startDate && userCreationDate <= endDate);
+        } else if (startDate) {
+          // Only start date provided - check if creation date is after start date
+          matchesRole = matchesRole && (userCreationDate >= startDate);
+        } else if (endDate) {
+          // Only end date provided - check if creation date is before end date
+          matchesRole = matchesRole && (userCreationDate <= endDate);
+        }
+      }
       return matchesRole
     }
 
@@ -467,9 +537,14 @@ exports.getResponsableByTypePagination = async (req, res) => {
   // Extract the responsableType from the query parameters
   const responsableType = req.query.responsableType.toUpperCase()
   const { page, limit } = req.pagination // Extract pagination parameters
-  const name = req.query.name
-  const email = req.query.email
-  const companyName = req.query.companyName
+  const {
+    search: searchQuery,
+    companyName,
+    status,
+    dateDebut,
+    dateFin
+  } = req.query;
+
 
   try {
     // Use the Facility model to find a facility by ID and populate its user data
@@ -481,33 +556,60 @@ exports.getResponsableByTypePagination = async (req, res) => {
     if (!facility) {
       return res.status(404).json({ message: "Facility not found" })
     }
+    // Process date range parameters
+    let startDate, endDate;
+    if (dateDebut) {
+      startDate = new Date(dateDebut);
+      startDate.setHours(0, 0, 0, 0); // Start of the day
+    }
+    if (dateFin) {
+      endDate = new Date(dateFin);
+      endDate.setHours(23, 59, 59, 999); // End of the day
+    }
     const condition = (user) => {
       let matchesRole =
         user.responsableType && user.responsableType === responsableType
 
-      // Check for `name` criteria if `name` is provided
-      if (name) {
-        const lowerCaseName = name.toLowerCase()
-        // Create regex patterns for flexible matching
-        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i")
+      // Nouveau : Filtre combiné nom + email (searchQuery)
+      if (searchQuery) {
+        const searchRegex = new RegExp(`^.*${searchQuery}.*$`, "i");
+        const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
+        const reverseName = `${user.lastName} ${user.firstName}`.toLowerCase();
 
-        // Test the regex patterns against the user's first and last names
-        matchesRole =
-          matchesRole &&
-          (nameRegex.test(`${user.firstName} ${user.lastName}`) ||
-            nameRegex.test(`${user.lastName} ${user.firstName}`))
+        matchesRole = matchesRole && (
+          searchRegex.test(fullName) ||
+          searchRegex.test(reverseName) ||
+          searchRegex.test(user.email)
+        );
       }
-
-      // Check for `email` criteria if `email` is provided
-      if (email) {
-        const emailRegex = new RegExp(`^.*${email}.*$`, "i")
-        matchesRole = matchesRole && emailRegex.test(user.email)
+      // Status filter - mapping between API filter and database values
+      if (status) {
+        if (status === "active") {
+          matchesRole = matchesRole && (user.etat === "active");
+        } else {
+          // "Inactif" includes both "desactive" and "enAttente" states
+          matchesRole = matchesRole && (user.etat === "desactive" || user.etat === "enAttente");
+        }
       }
       if (responsableType === "B2B" && companyName) {
         const companyNameRegex = new RegExp(`^.*${companyName}.*$`, "i")
         matchesRole = matchesRole && companyNameRegex.test(user.coporationName)
       }
+      // Hiring date range filter
+      if (startDate || endDate) {
+        const userCreationDate = new Date(user.createdAt);
 
+        if (startDate && endDate) {
+          // Both dates provided - check if creation date is within range
+          matchesRole = matchesRole && (userCreationDate >= startDate && userCreationDate <= endDate);
+        } else if (startDate) {
+          // Only start date provided - check if creation date is after start date
+          matchesRole = matchesRole && (userCreationDate >= startDate);
+        } else if (endDate) {
+          // Only end date provided - check if creation date is before end date
+          matchesRole = matchesRole && (userCreationDate <= endDate);
+        }
+      }
       return matchesRole
     }
     // Filter the facility's users array to include only those with a matching responsableType
@@ -617,7 +719,7 @@ exports.getStudentsByResponsableId = async (req, res) => {
       .json({ message: "Internal server error", error: error.message })
   }
 }
-exports.getStudentsByResponsableId2= async (req, res) => {
+exports.getStudentsByResponsableId2 = async (req, res) => {
   const { responsableId } = req.params
   try {
     const users = await User.find({ responsable: responsableId })
