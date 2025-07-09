@@ -83,9 +83,13 @@ exports.getAllUsersByRole = async (req, res) => {
 exports.getAllUsersByRolePagination = async (req, res) => {
   const facilityId = req.params.facilityId
   const role = req.query.role.toLowerCase()
-  const name = req.query.name
-  const email = req.query.email
-  const subjectId = req.query.subjectId
+  const {
+    subjectId,
+    search: searchQuery,
+    status,
+    dateDebut,
+    dateFin
+  } = req.query
   const { page, limit } = req.pagination
 
   try {
@@ -141,30 +145,56 @@ exports.getAllUsersByRolePagination = async (req, res) => {
         })
       }
     }
-
+ // Process date range parameters
+ let startDate, endDate;
+ if (dateDebut) {
+   startDate = new Date(dateDebut);
+   startDate.setHours(0, 0, 0, 0); // Start of the day
+ }
+ if (dateFin) {
+   endDate = new Date(dateFin);
+   endDate.setHours(23, 59, 59, 999); // End of the day
+ }
     // Define the condition function that takes a `user` object and returns true or false
     const condition = (user) => {
       let matchesRole = user.role && user.role.toLowerCase() === role
 
-      // Check for `name` criteria if `name` is provided
-      if (name) {
-        const lowerCaseName = name.toLowerCase()
-        // Create regex patterns for flexible matching
-        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i")
+     // Nouveau : Filtre combiné nom + email (searchQuery)
+     if (searchQuery) {
+      const searchRegex = new RegExp(`^.*${searchQuery}.*$`, "i");
+      const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
+      const reverseName = `${user.lastName} ${user.firstName}`.toLowerCase();
 
-        // Test the regex patterns against the user's first and last names
-        matchesRole =
-          matchesRole &&
-          (nameRegex.test(`${user.firstName} ${user.lastName}`) ||
-            nameRegex.test(`${user.lastName} ${user.firstName}`))
+      matchesRole = matchesRole && (
+        searchRegex.test(fullName) ||
+        searchRegex.test(reverseName) ||
+        searchRegex.test(user.email)
+      );
+    }
+    // Status filter - mapping between API filter and database values
+    if (status) {
+      if (status === "active") {
+        matchesRole = matchesRole && (user.etat === "active");
+      } else {
+        // "Inactif" includes both "desactive" and "enAttente" states
+        matchesRole = matchesRole && (user.etat === "desactive" || user.etat === "enAttente");
       }
+    }
+// Hiring date range filter
+if (startDate || endDate) {
+  const userCreationDate = new Date(user.createdAt);
 
-      // Check for `email` criteria if `email` is provided
-      if (email) {
-        const emailRegex = new RegExp(`^.*${email}.*$`, "i")
-        matchesRole = matchesRole && emailRegex.test(user.email)
-      }
-
+  if (startDate && endDate) {
+    // Both dates provided - check if creation date is within range
+    matchesRole = matchesRole && (userCreationDate >= startDate && userCreationDate <= endDate);
+  } else if (startDate) {
+    // Only start date provided - check if creation date is after start date
+    matchesRole = matchesRole && (userCreationDate >= startDate);
+  } else if (endDate) {
+    // Only end date provided - check if creation date is before end date
+    matchesRole = matchesRole && (userCreationDate <= endDate);
+  }
+}
       return matchesRole
     }
 
@@ -847,12 +877,166 @@ exports.getStudentsWithResponsableAndWithout = async (req, res) => {
     res.status(500).json({ message: "Internal server error" })
   }
 }
-
 exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
+  const { facilityId } = req.params;
+  const { page, limit } = req.pagination;
+  const { search: searchQuery, responsableId, classeId, parcourId, status, dateDebut, dateFin } = req.query;
+
+  try {
+    // Récupérer la facility avec les utilisateurs et leurs relations
+    const facility = await Facility.findById(facilityId).populate([
+      {
+        path: "users",
+        populate: [
+          { path: "responsable" },
+          { path: "parcour" },
+          {
+            path: "classe",
+            populate: [{ path: "periode" }],
+          },
+          { path: "classes" },
+        ],
+      },
+    ]);
+
+    if (!facility) {
+      return res.status(404).json({ message: "Facility not found" });
+    }
+
+    // Traiter les dates de début et fin si fournies
+    let startDate, endDate;
+    if (dateDebut) {
+      startDate = new Date(dateDebut);
+      startDate.setHours(0, 0, 0, 0);
+    }
+    if (dateFin) {
+      endDate = new Date(dateFin);
+      endDate.setHours(23, 59, 59, 999);
+    }
+
+    // Fonction pour vérifier les filtres communs : role, recherche, status, dates
+    const matchesCommonFilters = (user, { searchQuery, status, startDate, endDate }) => {
+      if (user.role !== "student") return false;
+
+      // Filtre recherche nom + email
+      if (searchQuery) {
+        const searchRegex = new RegExp(`^.*${searchQuery}.*$`, "i");
+        const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
+        const reverseName = `${user.lastName} ${user.firstName}`.toLowerCase();
+
+        if (
+          !(
+            searchRegex.test(fullName) ||
+            searchRegex.test(reverseName) ||
+            searchRegex.test(user.email)
+          )
+        ) {
+          return false;
+        }
+      }
+
+      // Filtre status
+      if (status) {
+        if (status === "active" && user.etat !== "active") return false;
+        if (
+          status !== "active" &&
+          !(user.etat === "desactive" || user.etat === "enAttente")
+        )
+          return false;
+      }
+
+      // Filtre date de création
+      if (startDate || endDate) {
+        const userCreationDate = new Date(user.createdAt);
+        if (startDate && endDate) {
+          if (!(userCreationDate >= startDate && userCreationDate <= endDate))
+            return false;
+        } else if (startDate) {
+          if (!(userCreationDate >= startDate)) return false;
+        } else if (endDate) {
+          if (!(userCreationDate <= endDate)) return false;
+        }
+      }
+
+      return true;
+    };
+
+    const filters = { searchQuery, status, startDate, endDate };
+
+    // Conditions spécifiques combinées avec les filtres communs
+
+    // Condition pour tous les étudiants (avec ou sans responsable)
+    const condition = (user) => {
+      if (!matchesCommonFilters(user, filters)) return false;
+      if (classeId && (!user.classe || user.classe._id != classeId)) return false;
+      return true;
+    };
+
+    // Condition pour étudiants avec responsable (filtrer aussi par responsableId)
+    const conditionResponsable = (user) => {
+      if (!matchesCommonFilters(user, filters)) return false;
+      if (classeId && (!user.classe || user.classe._id != classeId)) return false;
+      if (responsableId && (!user.responsable || user.responsable._id != responsableId))
+        return false;
+      return true;
+    };
+
+    // Condition pour étudiants sans classe mais avec filtrage par parcourId
+    const conditionWithoutClasse = (user) => {
+      if (!matchesCommonFilters(user, filters)) return false;
+      if (user.classe) return false; // Doit ne pas avoir de classe
+      if (parcourId && (!user.parcour || user.parcour._id != parcourId)) return false;
+      return true;
+    };
+
+    // Récupérer la liste des étudiants selon les conditions
+    const students = facility.users.filter(condition);
+    const studentsWithResponsable = facility.users.filter(conditionResponsable);
+    const studentsWithoutResponsable = students.filter(user => !user.responsable);
+    const studentsWithoutParcour = facility.users.filter(conditionWithoutClasse);
+
+    // Pagination
+    const startIndex = (page - 1) * limit;
+    const endIndex = page * limit;
+
+    const paginatedFilteredStudents = students.slice(startIndex, endIndex);
+    const paginatedStudentsWithoutResponsable = studentsWithoutResponsable.slice(startIndex, endIndex);
+    const paginatedStudentsWithResponsable = studentsWithResponsable.slice(startIndex, endIndex);
+    const paginatedStudentsWithoutParcour = studentsWithoutParcour.slice(startIndex, endIndex);
+
+    // Réponse JSON
+    res.status(200).json({
+      students: {
+        data: paginatedFilteredStudents,
+        totalPages: Math.ceil(students.length / limit),
+        currentPage: page,
+      },
+      studentsWithoutResponsable: {
+        data: paginatedStudentsWithoutResponsable,
+        totalPages: Math.ceil(studentsWithoutResponsable.length / limit),
+        currentPage: page,
+      },
+      studentsWithResponsable: {
+        data: paginatedStudentsWithResponsable,
+        totalPages: Math.ceil(studentsWithResponsable.length / limit),
+        currentPage: page,
+      },
+      studentsWithoutParcour: {
+        data: paginatedStudentsWithoutParcour,
+        totalPages: Math.ceil(studentsWithoutParcour.length / limit),
+        currentPage: page,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+/* exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
   const { facilityId } = req.params
   const { page, limit } = req.pagination
-  const search = req.query.search ? req.query.search.toLowerCase() : ""
-  const { name, email, responsableId, classeId, parcourId } = req.query
+  const { search: searchQuery, responsableId, classeId, parcourId, status,dateDebut, dateFin } = req.query
 
   try {
     // Get facility and populate user data, including parcour and periode from classe
@@ -876,28 +1060,56 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
     if (!facility) {
       return res.status(404).json({ message: "Facility not found" })
     }
-
+ // Process date range parameters
+ let startDate, endDate;
+ if (dateDebut) {
+   startDate = new Date(dateDebut);
+   startDate.setHours(0, 0, 0, 0); // Start of the day
+ }
+ if (dateFin) {
+   endDate = new Date(dateFin);
+   endDate.setHours(23, 59, 59, 999); // End of the day
+ }
     const condition = (user) => {
       let matchesRole = user.role && user.role === "student"
-      // Check for `name` criteria if `name` is provided
-      if (name) {
-        const lowerCaseName = name.toLowerCase()
-        // Create regex patterns for flexible matching
-        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i")
+      // Nouveau : Filtre combiné nom + email (searchQuery)
+      if (searchQuery) {
+        const searchRegex = new RegExp(`^.*${searchQuery}.*$`, "i");
+        const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
+        const reverseName = `${user.lastName} ${user.firstName}`.toLowerCase();
 
-        // Test the regex patterns against the user's first and last names
-        matchesRole =
-          matchesRole &&
-          (nameRegex.test(`${user.firstName} ${user.lastName}`) ||
-            nameRegex.test(`${user.lastName} ${user.firstName}`))
+        matchesRole = matchesRole && (
+          searchRegex.test(fullName) ||
+          searchRegex.test(reverseName) ||
+          searchRegex.test(user.email)
+        );
       }
-      // Check for `email` criteria if `email` is provided
-      if (email) {
-        const emailRegex = new RegExp(`^.*${email}.*$`, "i")
-        matchesRole = matchesRole && emailRegex.test(user.email)
+      // Status filter - mapping between API filter and database values
+      if (status) {
+        if (status === "active") {
+          matchesRole = matchesRole && (user.etat === "active");
+        } else {
+          // "Inactif" includes both "desactive" and "enAttente" states
+          matchesRole = matchesRole && (user.etat === "desactive" || user.etat === "enAttente");
+        }
       }
       if (classeId) {
         matchesRole = matchesRole && user.classe && user.classe._id == classeId
+      }
+       // Hiring date range filter
+       if (startDate || endDate) {
+        const userCreationDate = new Date(user.createdAt);
+
+        if (startDate && endDate) {
+          // Both dates provided - check if creation date is within range
+          matchesRole = matchesRole && (userCreationDate >= startDate && userCreationDate <= endDate);
+        } else if (startDate) {
+          // Only start date provided - check if creation date is after start date
+          matchesRole = matchesRole && (userCreationDate >= startDate);
+        } else if (endDate) {
+          // Only end date provided - check if creation date is before end date
+          matchesRole = matchesRole && (userCreationDate <= endDate);
+        }
       }
       return matchesRole
     }
@@ -909,24 +1121,27 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
       // console.log(user.responsable._id)
       let matchesRole = user.role && user.role === "student"
       // Check for `name` criteria if `name` is provided
-      if (name) {
-        const lowerCaseName = name.toLowerCase()
-        // Create regex patterns for flexible matching
-        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i")
+      // Nouveau : Filtre combiné nom + email (searchQuery)
+      if (searchQuery) {
+        const searchRegex = new RegExp(`^.*${searchQuery}.*$`, "i");
+        const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
+        const reverseName = `${user.lastName} ${user.firstName}`.toLowerCase();
 
-        // Test the regex patterns against the user's first and last names
-        matchesRole =
-          matchesRole &&
-          (nameRegex.test(`${user.firstName} ${user.lastName}`) ||
-            nameRegex.test(`${user.lastName} ${user.firstName}`))
+        matchesRole = matchesRole && (
+          searchRegex.test(fullName) ||
+          searchRegex.test(reverseName) ||
+          searchRegex.test(user.email)
+        );
       }
-
-      // Check for `email` criteria if `email` is provided
-      if (email) {
-        const emailRegex = new RegExp(`^.*${email}.*$`, "i")
-        matchesRole = matchesRole && emailRegex.test(user.email)
+      // Status filter - mapping between API filter and database values
+      if (status) {
+        if (status === "active") {
+          matchesRole = matchesRole && (user.etat === "active");
+        } else {
+          // "Inactif" includes both "desactive" and "enAttente" states
+          matchesRole = matchesRole && (user.etat === "desactive" || user.etat === "enAttente");
+        }
       }
-
       if (classeId) {
         matchesRole = matchesRole && user.classe && user.classe._id == classeId
       }
@@ -935,6 +1150,21 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
           matchesRole &&
           user.responsable &&
           user.responsable._id == responsableId
+      }
+       // Hiring date range filter
+       if (startDate || endDate) {
+        const userCreationDate = new Date(user.createdAt);
+
+        if (startDate && endDate) {
+          // Both dates provided - check if creation date is within range
+          matchesRole = matchesRole && (userCreationDate >= startDate && userCreationDate <= endDate);
+        } else if (startDate) {
+          // Only start date provided - check if creation date is after start date
+          matchesRole = matchesRole && (userCreationDate >= startDate);
+        } else if (endDate) {
+          // Only end date provided - check if creation date is before end date
+          matchesRole = matchesRole && (userCreationDate <= endDate);
+        }
       }
       return matchesRole
     }
@@ -950,24 +1180,45 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
     const conditionwithoutclasse = (user) => {
       let matchesRole = user.role && user.role === "student" && !user.classe
       // Check for `name` criteria if `name` is provided
-      if (name) {
-        const lowerCaseName = name.toLowerCase()
-        // Create regex patterns for flexible matching
-        const nameRegex = new RegExp(`^.*${lowerCaseName}.*$`, "i")
-        // Test the regex patterns against the user's first and last names
-        matchesRole =
-          matchesRole &&
-          (nameRegex.test(`${user.firstName} ${user.lastName}`) ||
-            nameRegex.test(`${user.lastName} ${user.firstName}`))
+      // Nouveau : Filtre combiné nom + email (searchQuery)
+      if (searchQuery) {
+        const searchRegex = new RegExp(`^.*${searchQuery}.*$`, "i");
+        const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
+        const reverseName = `${user.lastName} ${user.firstName}`.toLowerCase();
+
+        matchesRole = matchesRole && (
+          searchRegex.test(fullName) ||
+          searchRegex.test(reverseName) ||
+          searchRegex.test(user.email)
+        );
       }
-      // Check for `email` criteria if `email` is provided
-      if (email) {
-        const emailRegex = new RegExp(`^.*${email}.*$`, "i")
-        matchesRole = matchesRole && emailRegex.test(user.email)
+      // Status filter - mapping between API filter and database values
+      if (status) {
+        if (status === "active") {
+          matchesRole = matchesRole && (user.etat === "active");
+        } else {
+          // "Inactif" includes both "desactive" and "enAttente" states
+          matchesRole = matchesRole && (user.etat === "desactive" || user.etat === "enAttente");
+        }
       }
       if (parcourId) {
         matchesRole =
           matchesRole && user.parcour && user.parcour._id == parcourId
+      }
+       // Hiring date range filter
+       if (startDate || endDate) {
+        const userCreationDate = new Date(user.createdAt);
+
+        if (startDate && endDate) {
+          // Both dates provided - check if creation date is within range
+          matchesRole = matchesRole && (userCreationDate >= startDate && userCreationDate <= endDate);
+        } else if (startDate) {
+          // Only start date provided - check if creation date is after start date
+          matchesRole = matchesRole && (userCreationDate >= startDate);
+        } else if (endDate) {
+          // Only end date provided - check if creation date is before end date
+          matchesRole = matchesRole && (userCreationDate <= endDate);
+        }
       }
       return matchesRole
     }
@@ -1018,3 +1269,4 @@ exports.getStudentsWithResponsableAndWithoutPagination = async (req, res) => {
     res.status(500).json({ message: "Internal server error" })
   }
 }
+ */
