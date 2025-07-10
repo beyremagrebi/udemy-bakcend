@@ -227,10 +227,10 @@ module.exports = {
                 if (totalTime) {
                   query.totalTime = { $regex: totalTime, $options: "i" };
                 }
-                // Recherche par statut de validation
-                if (validation) {
-                  query.validation = { $regex: validation, $options: "i" };
-                }
+            // Recherche par statut de validation
+            if (validation && validation !== "all" && validation.trim()) {
+              query.validation = validation; // Exact match for "Valide" or "Non valide"
+            }
             const pointages = await Pointage.find(query).populate(
               "userId",
               "firstName lastName"

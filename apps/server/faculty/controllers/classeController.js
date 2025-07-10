@@ -805,7 +805,7 @@ module.exports = {
     const userId = req.user._id;
     const { scholarityConfigId } = req.params;
     const { page, limit } = req.pagination;
-    let { name, parcourId, moduleId, subjectId, instructorId } = req.query;
+    let { name, parcourId, moduleId, subjectId, instructorId, nbrStudents} = req.query;
 
     try {
       const user = await User.findById(userId);
@@ -820,6 +820,24 @@ module.exports = {
       }
       if (parcourId) {
         searchCriteria.parcour = parcourId;
+      }
+      if (nbrStudents) {
+        switch (nbrStudents) {
+          case 'less30':
+            searchCriteria.$expr = { $lt: [{ $size: "$students" }, 30] };
+            break;
+          case '30to50':
+            searchCriteria.$expr = { 
+              $and: [
+                { $gte: [{ $size: "$students" }, 30] },
+                { $lte: [{ $size: "$students" }, 50] }
+              ]
+            };
+            break;
+          case 'more50':
+            searchCriteria.$expr = { $gt: [{ $size: "$students" }, 50] };
+            break;
+        }
       }
 
       // Récupération des `teachingIds` en fonction de `subjectId` et `instructorId`
