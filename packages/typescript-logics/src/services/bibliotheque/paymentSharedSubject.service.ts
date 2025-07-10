@@ -79,99 +79,182 @@ export class PaymentSharedSubjectService<T extends string> {
       }
   }
   async getPaymentsStudents(req: PaginationRequest, res: Response): Promise<Response> {
-    const page = req.pagination?.page ?? 1; 
-    const limit = req.pagination?.limit ?? 10; 
+    const page = req.pagination?.page ?? 1;
+    const limit = req.pagination?.limit ?? 10;
     const user = req.user;
-    
+    const { payementType, status, search, price } = req.query;
+  
     try {
-        if (!user) {
-            return res.status(403).json({ message: "Authentication required" });
-        }
-        if (user.role !== "student") {
-            return res.status(403).json({ message: "Access forbidden" });
-        }
-
-        const payments = await this.paymentSharedSubjectModel.find({ studentId: user._id })
-            .populate("sharedSubjectId")
-            .skip((page - 1) * limit)
-            .limit(limit);
-
-        const total = await this.paymentSharedSubjectModel.countDocuments({ studentId: user._id });
-
-        return res.status(200).json({
-            data: payments,
-            totalPages: Math.ceil(total / limit),
+      if (!user) {
+        return res.status(403).json({ message: "Authentication required" });
+      }
+      if (user.role !== "student") {
+        return res.status(403).json({ message: "Access forbidden" });
+      }
+  
+      // Build query for payments
+      const query: any = { studentId: user._id };
+  
+      if (payementType) query.payementType = payementType;
+      if (status) query.status = status;
+  
+      // Build sharedSubject filter
+      const sharedSubjectFilter: any = {};
+      if (search) sharedSubjectFilter.name = { $regex: search, $options: "i" };
+      if (price) sharedSubjectFilter.price = Number(price);
+  
+      if (Object.keys(sharedSubjectFilter).length > 0) {
+        // Find matching sharedSubject IDs
+        const sharedSubjects = await this.sharedSubjectModel.find(sharedSubjectFilter).select("_id");
+        const sharedSubjectIds = sharedSubjects.map((s) => s._id);
+  
+        if (sharedSubjectIds.length === 0) {
+          // No matches => no payments
+          return res.status(200).json({
+            data: [],
+            totalPages: 0,
             currentPage: page,
-        });
+          });
+        }
+  
+        query.sharedSubjectId = { $in: sharedSubjectIds };
+      }
+  
+      const total = await this.paymentSharedSubjectModel.countDocuments(query);
+  
+      const payments = await this.paymentSharedSubjectModel.find(query)
+        .populate("sharedSubjectId")
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      return res.status(200).json({
+        data: payments,
+        totalPages: Math.ceil(total / limit),
+        currentPage: page,
+      });
     } catch (error) {
-        console.error("Payment student fetch error:", error);
-        const message = error instanceof Error ? error.message : "Internal Server Error";
-        return res.status(500).json({ message });
+      console.error("Payment student fetch error:", error);
+      const message = error instanceof Error ? error.message : "Internal Server Error";
+      return res.status(500).json({ message });
     }
-}
-async getPayementsInstructor(req: PaginationRequest, res: Response): Promise<Response> {
-    const page = req.pagination?.page ?? 1; 
-    const limit = req.pagination?.limit ?? 10; 
+  }
+  
+  async getPayementsInstructor(req: PaginationRequest, res: Response): Promise<Response> {
+    const page = req.pagination?.page ?? 1;
+    const limit = req.pagination?.limit ?? 10;
     const user = req.user;
-
+    const { payementType, status, search, price } = req.query;
+  
     try {
-        if (!user) {
-            return res.status(403).json({ message: "Authentication required" });
-        }
-        if (user.role !== "instructor") {
-            return res.status(403).json({ message: "Access forbidden" });
-        }
-
-        const results = await this.paymentSharedSubjectModel.find()
-            .populate<{ sharedSubjectId: { instructor: Types.ObjectId } }>("sharedSubjectId")
-            .skip((page - 1) * limit)
-            .limit(limit);
-
-        const total = await this.paymentSharedSubjectModel.countDocuments({
-            "sharedSubjectId.instructor": user._id
-        });
-
-        const filteredPayments = results.filter(p => 
-            p.sharedSubjectId && 
-            p.sharedSubjectId.instructor.equals(user._id)
-        );
-
+      if (!user) {
+        return res.status(403).json({ message: "Authentication required" });
+      }
+  
+      if (user.role !== "instructor") {
+        return res.status(403).json({ message: "Access forbidden" });
+      }
+  
+      // Build filter for SharedSubject
+      const sharedSubjectFilter: any = { instructor: user._id };
+  
+      if (search) sharedSubjectFilter.name = { $regex: search, $options: "i" };
+      if (price) sharedSubjectFilter.price = Number(price);
+  
+      // Find all sharedSubject IDs that belong to instructor + optional filters
+      const sharedSubjects = await this.sharedSubjectModel.find(sharedSubjectFilter).select("_id");
+      const sharedSubjectIds = sharedSubjects.map((s) => s._id);
+  
+      if (sharedSubjectIds.length === 0) {
         return res.status(200).json({
-            data: filteredPayments,
-            totalPages: Math.ceil(total / limit),
-            currentPage: page,
+          data: [],
+          totalPages: 0,
+          currentPage: page,
         });
+      }
+  
+      // Now filter payments that match these sharedSubject IDs
+      const paymentFilter: any = { sharedSubjectId: { $in: sharedSubjectIds } };
+  
+      if (payementType) paymentFilter.payementType = payementType;
+      if (status) paymentFilter.status = status;
+  
+      const total = await this.paymentSharedSubjectModel.countDocuments(paymentFilter);
+  
+      const payments = await this.paymentSharedSubjectModel.find(paymentFilter)
+        .populate("sharedSubjectId studentId")
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      return res.status(200).json({
+        data: payments,
+        totalPages: Math.ceil(total / limit),
+        currentPage: page,
+      });
     } catch (error) {
-        console.error("Instructor payments error:", error);
-        const message = error instanceof Error ? error.message : "Internal Server Error";
-        return res.status(500).json({ message });
+      console.error("Instructor payments error:", error);
+      const message = error instanceof Error ? error.message : "Internal Server Error";
+      return res.status(500).json({ message });
     }
-};
+  }
+  
   
 async getPayementsUtilisateur(req: PaginationRequest, res: Response): Promise<Response> {
     const page = req.pagination?.page ?? 1;
     const limit = req.pagination?.limit ?? 10;
     const { scholarityConfigId } = req.params;
-    
+    const { payementType, status, search, price } = req.query;
+  
     try {
-        const payments = await this.paymentSharedSubjectModel.find({ scholarityConfigId })
-            .populate("sharedSubjectId studentId")
-            .skip((page - 1) * limit)
-            .limit(limit);
-
-        const total = await this.paymentSharedSubjectModel.countDocuments({ scholarityConfigId });
-
-        return res.status(200).json({
-            data: payments,
-            totalPages: Math.ceil(total / limit),
-            currentPage: page,
-        });
+      const query: any = { scholarityConfigId };
+      let sharedSubjectFilter: any = {};
+  
+      if (search) {
+        sharedSubjectFilter.$or = [
+          { name: { $regex: search, $options: "i" } },
+          { code: { $regex: search, $options: "i" } }
+        ];
+      }
+  
+      if (price) {
+        sharedSubjectFilter.price = Number(price); // match exact price
+      }
+  
+      if (Object.keys(sharedSubjectFilter).length > 0) {
+        // Trouver les matières partagées filtrées
+        const sharedSubjects = await this.sharedSubjectModel.find(sharedSubjectFilter).select('_id');
+        const sharedSubjectIds = sharedSubjects.map((s) => s._id);
+        query.sharedSubjectId = { $in: sharedSubjectIds };
+      }
+  
+      if (payementType) {
+        query.payementType = payementType;
+      }
+  
+      if (status) {
+        query.status = status;
+      }
+  
+      const payments = await this.paymentSharedSubjectModel.find(query)
+        .populate("sharedSubjectId studentId")
+        .skip((page - 1) * limit)
+        .limit(limit);
+  
+      const total = await this.paymentSharedSubjectModel.countDocuments(query);
+  
+      return res.status(200).json({
+        data: payments,
+        totalPages: Math.ceil(total / limit),
+        currentPage: page,
+      });
+  
     } catch (error) {
-        console.error("Utilisateur payments error:", error);
-        const message = error instanceof Error ? error.message : "Internal Server Error";
-        return res.status(500).json({ message });
+      console.error("Utilisateur payments error:", error);
+      const message = error instanceof Error ? error.message : "Internal Server Error";
+      return res.status(500).json({ message });
     }
-};
+  }
+  
+
 async getDataForInstructor(req: PaginationRequest, res: Response): Promise<Response> {
     const page = req.pagination?.page ?? 1; 
     const limit = req.pagination?.limit ?? 10; 

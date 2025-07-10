@@ -805,7 +805,7 @@ module.exports = {
     const userId = req.user._id;
     const { scholarityConfigId } = req.params;
     const { page, limit } = req.pagination;
-    let { name, parcourId, moduleId, subjectId, instructorId } = req.query;
+    let { name, parcourId, moduleId, subjectId, instructorId, nbrStudents,coursesCount} = req.query;
 
     try {
       const user = await User.findById(userId);
@@ -821,7 +821,60 @@ module.exports = {
       if (parcourId) {
         searchCriteria.parcour = parcourId;
       }
+      if (nbrStudents) {
+        switch (nbrStudents) {
+          case 'less30':
+            searchCriteria.$expr = { $lt: [{ $size: "$students" }, 30] };
+            break;
+          case '30to50':
+            searchCriteria.$expr = { 
+              $and: [
+                { $gte: [{ $size: "$students" }, 30] },
+                { $lte: [{ $size: "$students" }, 50] }
+              ]
+            };
+            break;
+          case 'more50':
+            searchCriteria.$expr = { $gt: [{ $size: "$students" }, 50] };
+            break;
+        }
+      }
+// Course count filter - NEW IMPLEMENTATION
+if (coursesCount) {
+  // First get all classes that match other criteria
+  let baseQuery = Classe.find(searchCriteria);
 
+  // Then filter by course count in memory
+  let allClasses = await baseQuery.lean();
+  
+  const filteredClasses = allClasses.filter(classe => {
+      // Calculate total teachings across all sousPeriodes
+      let totalTeachings = 0;
+      if (classe.sousPeriodes && classe.sousPeriodes.length > 0) {
+          totalTeachings = classe.sousPeriodes.reduce((sum, sp) => {
+              return sum + (sp.teachings ? sp.teachings.length : 0);
+          }, 0);
+      }
+
+      // Apply filter based on coursesCount parameter
+      switch (coursesCount) {
+          case 'less5':
+              return totalTeachings < 5;
+          case '5to10':
+              return totalTeachings >= 5 && totalTeachings <= 10;
+          case 'more10':
+              return totalTeachings > 10;
+          default:
+              return true;
+      }
+  });
+
+  // Get just the IDs for pagination
+  const filteredClassIds = filteredClasses.map(c => c._id);
+  
+  // Update search criteria to only include these IDs
+  searchCriteria._id = { $in: filteredClassIds };
+}
       // Récupération des `teachingIds` en fonction de `subjectId` et `instructorId`
       let teachingIds = [];
       if (subjectId || instructorId) {
