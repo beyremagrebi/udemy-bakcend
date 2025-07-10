@@ -95,7 +95,15 @@ module.exports = {
       let filter = { scholarityConfigId };
       if (name) filter.name = { $regex: name, $options: 'i' };
       if (type) filter.type = type;
-      if (nbrNiveaux) filter.nbrNiveaux = nbrNiveaux;
+      // Handle interval for nbrNiveaux like `1,3`
+    if (nbrNiveaux) {
+      const [min, max] = nbrNiveaux.split(',').map(Number);
+      if (!isNaN(min) && !isNaN(max)) {
+        filter.nbrNiveaux = { $gte: min, $lte: max };
+      } else if (!isNaN(min)) {
+        filter.nbrNiveaux = min; // fallback to exact match if malformed
+      }
+    }
       const formations = await Formation.find(filter)
         .populate({
           path: 'filieres',
