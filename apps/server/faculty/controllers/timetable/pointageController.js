@@ -1,3 +1,4 @@
+const User = require("../../../global/models/User");
 const Pointage = require("../../models/timetable/Pointage")
 const moment = require('moment-timezone');
 
@@ -53,7 +54,7 @@ const updatePointageValidation = async (req, res) => {
 
 
 const play = async (req, res) => {
-  const {ScholarityConfigId} = req.body ;
+  const { ScholarityConfigId } = req.body;
 
   try {
     const now = moment().tz('Africa/Tunis'); // Use Tunisia time zone
@@ -208,15 +209,56 @@ const stop = async (req, res) => {
 };
 
 const getAllPointages = async (req, res) => {
-  const {limit, page}=req.query
+  const { limit, page, search, startTime, endTime, totalTime, validation } = req.query
   try {
-    const {id} = req.params ;
-    const pointages = await Pointage.find({ScholarityConfigId:id}).populate(
+    const { id } = req.params;
+    let query = { ScholarityConfigId: id };
+
+    // Recherche par nom complet
+    if (search) {
+      const users = await User.find({
+        $or: [
+          { firstName: { $regex: search, $options: "i" } },
+          { lastName: { $regex: search, $options: "i" } },
+          {
+            $expr: {
+              $regexMatch: {
+                input: { $concat: ["$firstName", " ", "$lastName"] },
+                regex: search,
+                options: "i"
+              }
+            }
+          }
+        ]
+      }).select("_id");
+
+      const userIds = users.map(u => u._id);
+      query.userId = { $in: userIds };
+    }
+    // Recherche par heure de début
+    if (startTime) {
+      query.arrivalTime = { $regex: startTime, $options: "i" };
+    }
+
+    // Recherche par heure de fin
+    if (endTime) {
+      query.endTime = { $regex: endTime, $options: "i" };
+    }
+
+    // Recherche par temps total
+    if (totalTime) {
+      query.totalTime = { $regex: totalTime, $options: "i" };
+    }
+      // Recherche par statut de validation
+    if (validation && validation !== "all" && validation.trim()) {
+        query.validation = validation; // Exact match for "Valide" or "Non valide"
+    }
+    const pointages = await Pointage.find(query).populate(
       "userId",
       "firstName lastName"
     ).skip((page - 1) * limit)
-    .limit(limit);
-    const totalPointages = await Pointage.countDocuments({ScholarityConfigId:id});
+      .limit(limit);
+    const totalPointages = await Pointage.countDocuments(query);
 
     res.status(200).json({
       message: "Pointage records retrieved successfully!",
