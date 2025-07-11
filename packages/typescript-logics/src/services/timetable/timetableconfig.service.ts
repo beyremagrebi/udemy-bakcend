@@ -101,11 +101,32 @@ class TimetableConfigService<T extends string> {
 
   async getByFacility(req: Request, res: Response): Promise<any> {
     try {
+      const { isNightClasses, day, search } = req.query;
       const facilityId = req.params.facilityId;
-      const timetableConfigs = await this.timetableConfigModel.find({
+      
+      const query = this.timetableConfigModel.find({
         ScholarityConfigId: facilityId,
       });
-
+  
+      if (search) {
+        query.where('name').regex(new RegExp(search as string, 'i')); // Case-insensitive search
+      }
+  
+      if (isNightClasses === 'true' || isNightClasses === 'false') {
+        query.where('isNightClasses').equals(isNightClasses === 'true');
+      }
+  
+      if (day) {
+        query.where('workingDays').elemMatch({
+          day,
+          $or: [
+            { morning: true },
+            { afternoon: true }
+          ]
+        });
+      }
+      const timetableConfigs = await query.exec();
+  
       return res.status(200).json(timetableConfigs);
     } catch (error: any) {
       return res.status(500).json({
