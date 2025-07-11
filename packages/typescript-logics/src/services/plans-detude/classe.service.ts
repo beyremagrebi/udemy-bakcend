@@ -252,17 +252,68 @@ class ClasseService<T extends string> {
   ): Promise<Response<any>> {
     const user = req.user;
     const pagination = req.pagination;
+    const { name, nbrStudents, coursesCount } = req.query;
     if (!pagination) {
       return res.status(400).json({ message: 'Pagination is required' });
     }
     const { scholarityConfigId } = req.params;
-    const { name } = req.query;
     const searchCriteria = this.classeHelper.buildSearchCriteria(
       scholarityConfigId,
       name as string,
     );
 
     try {
+       // Add number of students filter if provided
+    if (nbrStudents) {
+      switch (nbrStudents) {
+        case 'less20':
+          searchCriteria.$expr = { $lt: [{ $size: "$students" }, 20] };
+          break;
+        case '20to50':
+          searchCriteria.$expr = { 
+            $and: [
+              { $gte: [{ $size: "$students" }, 20] },
+              { $lte: [{ $size: "$students" }, 50] }
+            ]
+          };
+          break;
+        case 'more50':
+          searchCriteria.$expr = { $gt: [{ $size: "$students" }, 50] };
+          break;
+      }
+    }
+
+    // Add course count filter if provided
+    if (coursesCount) {
+      // First get all classes that match other criteria
+      let baseQuery = this.classeModel.find(searchCriteria);
+
+      // Then filter by course count in memory
+      let allClasses = await baseQuery.lean();
+      
+      const filteredClasses = allClasses.filter(classe => {
+          // Calculate total teachings (courses)
+          const totalCourses = classe.teachings?.length || 0;
+
+          // Apply filter based on coursesCount parameter
+          switch (coursesCount) {
+              case 'less5':
+                  return totalCourses < 5;
+              case '5to10':
+                  return totalCourses >= 5 && totalCourses <= 10;
+              case 'more10':
+                  return totalCourses > 10;
+              default:
+                  return true;
+          }
+      });
+
+      // Get just the IDs for pagination
+      const filteredClassIds = filteredClasses.map(c => c._id);
+      
+      // Update search criteria to only include these IDs
+      searchCriteria._id = { $in: filteredClassIds };
+    }
       let userFilter = {};
       if (user?.role === 'instructor') {
         const teachingIds = await this.teachingModel
@@ -310,7 +361,7 @@ class ClasseService<T extends string> {
   ): Promise<Response<IClasseForm[]>> {
     try {
       const { levelId } = req.params;
-      const { nbrStudents, coursesCount,name } = req.query; // Add new filter parameters
+      const { nbrStudents, coursesCount,search } = req.query; // Add new filter parameters
       
       if (!levelId) {
         return res.status(400).json({ message: 'levelId is required' });
@@ -319,8 +370,8 @@ class ClasseService<T extends string> {
       // Base query with initial filter
       let query = this.classeModel.find({ level: levelId });
       // Add name filter if provided
-    if (name && typeof name === 'string') {
-      query.where('name').regex(new RegExp(name, 'i')); // Case-insensitive regex search
+    if (search && typeof search === 'string') {
+      query.where('name').regex(new RegExp(search, 'i')); // Case-insensitive regex search
     }
 
       if (nbrStudents) {

@@ -57,11 +57,22 @@ class SectionService {
     async getAllSectionsPagination(req, res) {
         const { scholarityConfigId } = req.params;
         const { page, limit } = req.pagination;
+        const { search,parcour,level } = req.query;
         try {
-            const sections = await this.sectionModel.find({ scholarityConfigId })
+            let query={ scholarityConfigId }
+            if (search){
+                query.name = { $regex: search, $options: 'i' };
+            }
+            if(parcour){
+                query.parcours = parcour;
+            }
+            if(level){
+                query.levels = level;
+            }
+            const sections = await this.sectionModel.find(query)
                 .skip((page - 1) * limit)
                 .limit(limit);
-            const totalSections = await this.sectionModel.countDocuments({ scholarityConfigId });
+            const totalSections = await this.sectionModel.countDocuments(query);
             res.status(200).json({
                 data: sections,
                 totalPages: Math.ceil(totalSections / limit),

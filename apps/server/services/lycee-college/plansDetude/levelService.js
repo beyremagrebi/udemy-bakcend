@@ -63,11 +63,16 @@ class LevelService {
     async getAllLevelsPagination(req, res) {
         const { scholarityConfigId } = req.params;
         const { page, limit } = req.pagination;
+        const {search} = req.query
         try {
-            const levels = await this.levelModel.find({ scholarityConfigId })
+            let query= { scholarityConfigId }
+            if (search){
+                query.name = { $regex: search, $options: 'i' };
+            }
+            const levels = await this.levelModel.find(query)
                 .skip((page - 1) * limit)
                 .limit(limit);
-            const totalLevels = await this.levelModel.countDocuments({ scholarityConfigId });
+            const totalLevels = await this.levelModel.countDocuments(query);
             res.status(200).json({
                 data: levels,
                 totalPages: Math.ceil(totalLevels / limit),
