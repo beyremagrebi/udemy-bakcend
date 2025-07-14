@@ -105,7 +105,7 @@ app.get('/jitsi/:roomName', (req, res) => {
   const { userRole, userName, userEmail } = req.query; // Get from frontend request
 
   res.render('jitsi', {
-    jitsiDomain: 'meet.studiffy.com',
+    jitsiDomain: 'sadkbhwp62nt7x.studiffy.com/',
     roomName,
     userRole: userRole || "student",
     userName: userName || "Guest",
