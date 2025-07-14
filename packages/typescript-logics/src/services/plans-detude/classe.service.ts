@@ -377,25 +377,21 @@ class ClasseService<T extends string> {
     if (parcourId) {
      query.where('parcour').equals(parcourId);
     }
+    // Gestion des filtres complexes
+    if (subjectId || instructorId) {
+      const teachingFilter: any = {};
+      
+      if (subjectId) {
+        teachingFilter['subjectType.subject'] = subjectId;
+      }
+      
+      if (instructorId) {
+        teachingFilter['instructor'] = instructorId;
+      }
 
-// Récupération des `teachingIds` en fonction de `subjectId` et `instructorId`
-let teachingIds = [];
-if (subjectId || instructorId) {
-  const teachingQuery: any = {};
-  if (subjectId) {
-    teachingQuery.subjectType = subjectId;
-  }
-  if (instructorId) {
-    teachingQuery.instructor = instructorId;
-  }
-
-  const teachings = await this.teachingModel.find(teachingQuery).select("_id");
-  teachingIds = teachings.map((t) => t._id);
-
-  if (teachingIds.length) {
-    query.where('teachings').in(teachingIds);
-  }
-}
+      const teachings = await this.teachingModel.find(teachingFilter);
+      query.where('teachings').in(teachings.map(t => t._id));
+    }
 
       if (nbrStudents) {
         switch (nbrStudents) {
