@@ -2,9 +2,9 @@ const path = require("path");
 const bcrypt = require("bcryptjs");
 const nodemailer = require("nodemailer");
 const User = require("../../models/User");
-const { cacheHas, cacheUpdate } = require("../cacheController");
+const { cacheUpdate } = require("../cacheController");
 const { userValidatorDefinedValues } = require("../../../utils/inputValidators");
-const { deleteFiles } = require("../../../utils/fileUtils");
+const { deleteFiles, deleteFile } = require("../../../utils/fileUtils");
 const jwt = require("jsonwebtoken")
 const fs = require('fs');
 const Parcours = require("../../../faculty/models/Parcours");
@@ -275,6 +275,62 @@ exports.updateUser = async (req, res) => {
   }
 };
 
+exports.updateUserMobile = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const updates = req.body;
+    const files = req.files;
+
+    const user = await User.findById(userId).populate("facility");
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const facility = await Facility.findById(user.facility?._id).populate("users");
+
+    for (const otherUser of facility.users) {
+      if (updates.email && updates.email.toLowerCase() !== user.email.toLowerCase() &&
+        otherUser.email.toLowerCase() === updates.email.toLowerCase() &&
+        otherUser._id.toString() !== userId) {
+        return res.status(400).json({ message: `Email ${updates.email} already exists` });
+      }
+
+      if (updates.cin && updates.cin !== user.cin &&
+        otherUser.cin === updates.cin &&
+        otherUser._id.toString() !== userId) {
+        return res.status(400).json({ message: "CIN already in use" });
+      }
+    }
+    if (files?.files) {
+      const oldImage = user.imageUrl;
+      user.imageUrl = files.files[0].filename;
+      
+      if(oldImage.toString() !== 'default-avatar-icon'){
+        deleteFile(path.join(process.env.UPLOADS_FOLDER,oldImage))
+      }
+    
+      await user.save();
+    }else{
+    const oldImage = user.imageUrl;
+    deleteFile(path.join(process.env.UPLOADS_FOLDER,oldImage))
+      user.imageUrl =updates['imageUrl'];
+          await user.save();
+    }
+    Object.keys(updates).forEach((key) => {
+      if (key !== "files" && key !== "imageUrl") {
+        user[key] = updates[key];
+      }
+    });
+
+    await user.save();
+
+    res.status(200).json({ message: "User updated successfully", user });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error", error: error.message });
+  }
+};
+
 exports.resetPasswordVerification = async (req, res) => {
   try {
     const { activation_Token } = req.params;
@@ -382,7 +438,7 @@ exports.revokeUser = async (req, res) => {
   }
 }
 
-exports.revokeAllUsers = async (req, res) => {
+exports.revokeAllUsers = async (_req, res) => {
   try {
     const users = await User.find({ role: { $in: ["instructor", "student"] } });
     for (const user of users) {
