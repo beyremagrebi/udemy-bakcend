@@ -733,7 +733,7 @@ const sendSignInVerification = async (req, res) => {
     if (!user) return res.status(400).json({ message: "User not found" })
 
     let otp = generateRandomNumber(10000, 99999)
-
+    console.log(otp)
     // // Configure email options
     // const emailOptions = {
     //   service: "Gmail",

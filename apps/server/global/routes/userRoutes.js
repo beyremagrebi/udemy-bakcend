@@ -49,7 +49,7 @@ const paginationMiddleware = require("../../middlewares/paginationMiddleware.js"
 
 
 const controller = require("../controllers/user/userController.js")
-const { revokeAllUsers } = require("../controllers/user/updateUser.js")
+const { revokeAllUsers, updateUserMobile } = require("../controllers/user/updateUser.js")
 
 //----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
 rm.post(
@@ -151,6 +151,14 @@ rm.patch(
     { name: "files", maxCount: 15 },
   ]),
   updateUser
+)
+rm.patch(
+  "/update-profile/:userId",
+  upload.fields([
+    { name: "imageUrl", maxCount: 1 },
+    { name: "files", maxCount: 15 },
+  ]),
+  updateUserMobile,
 )
 
 //------------------------------------------------------------------------------------------------------------------------------------PUT /api/password/:id

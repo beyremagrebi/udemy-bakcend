@@ -39,3 +39,9 @@ export const updateStudyMaterial = async (req: Request, res: Response) => {
 export const getAllLessonsBySharedSubjectIdCollege = async (req: Request, res: Response) => {
   return await lessonService.getAllLessonsBySharedSubjectId(req, res); 
 }
+export const getLessonByClass = async (req: Request, res: Response) => {
+  return await lessonService.getLessonByClass(req, res); 
+}
+export const getAllStudyMaterialBySubject = async (req: Request, res: Response) => {
+  return await lessonService.getAllStudyMaterialBySubject(req, res);
+};

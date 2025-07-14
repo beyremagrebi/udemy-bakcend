@@ -2,7 +2,6 @@ import { Request, Response } from 'express';
 import fs from 'fs';
 import { Model, Types } from 'mongoose';
 import path from 'path';
-import { ILessonLycee, LessonLycee } from '../../lycee/models/lesson.model';
 import {
   ClasseModelType,
   ScholarityConfigModelType,
@@ -14,8 +13,6 @@ import {
 } from '../../square/models/subjectType.model';
 import { getUserModel, UserDocument } from '../../square/models/user.model';
 import { LessonModelType } from '../types/lesson.service.types';
-import mongoose from 'mongoose';
-import { ILessonCollege, LessonCollege } from '../../college/models/lesson.model';
 
 
 
@@ -508,6 +505,61 @@ export class LessonService<T extends string = string> {
         error: error instanceof Error ? error.message : 'Unknown error',
       });
     }
+  }
+    public async getLessonByClass(req: Request, res: Response): Promise<Response> {
+  
+    try {
+      const classeId= req.params.classeId
+           const lessons = await this.lessonModel.find({ classeId }).populate([
+    { path: 'sharedSubjectId' },
+    { path: 'instructorId' },
+    { path: 'classeId' },
+    { 
+        path: 'SubjectTypeId', 
+        populate: { path: 'subject' } // Nested population
+    }
+]);
+
+      return res.status(200).json(lessons);
+    } catch (error) {
+      console.error('Error fetching lessons:', error);
+      return res.status(500).json({
+        message: 'Internal server error',
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
+    }
+  }
+
+      public async getAllStudyMaterialBySubject(req: Request, res: Response): Promise<Response> {
+  
+try {
+  const subject = req.params.subjectId;
+  console.log(subject);
+
+  // Find all subject types for the subject
+  const subjectTypes = await this.subjectTypeModel.find({
+    subject: new Types.ObjectId(subject),
+  });
+
+  // Extract the IDs of the subject types
+  const subjectTypeIds = subjectTypes.map((type) => type._id);
+
+  // Find lessons that have at least one matching SubjectTypeId
+const lessons = await this.lessonModel.find({
+  $or: [
+    { SubjectTypeId: { $in: subjectTypeIds } }, // if SubjectTypeId is an array
+    { SubjectTypeId: { $in: subjectTypeIds.map(id => id.toString()) } } // if SubjectTypeId is stored as string
+  ]
+});
+
+  return res.status(200).json(lessons.flatMap(lesson => lesson.studyMaterials));
+} catch (error) {
+  console.error('Error fetching lessons:', error);
+  return res.status(500).json({
+    message: 'Internal server error',
+    error: error instanceof Error ? error.message : 'Unknown error',
+  });
+}
   }
 
 }

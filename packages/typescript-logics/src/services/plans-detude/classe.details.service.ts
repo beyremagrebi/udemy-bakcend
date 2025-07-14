@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { Model, Types } from 'mongoose';
 import { ClasseDetailsHelper } from '../../helper/classe.details.helper';
-import { UserDocument, getUserModel } from '../../square/models/user.model'; 
+import { UserDocument, getUserModel } from '../../square/models/user.model';
 import {
   ClasseModelType,
   ScholarityConfigModelType,
@@ -113,7 +113,10 @@ class ClasseDetailsService<T extends string> {
               populate: {
                 path: 'subject',
                 populate: {
-                path: 'types',
+                  path: 'types',
+                  populate:{
+                   path: 'profs'
+                   }
                 },
               },
             },

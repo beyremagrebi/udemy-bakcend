@@ -37,9 +37,9 @@ const lessonCollegeSchema = new Schema<ILessonCollege>(
         fileName: { type: String },
       },
     ],
-    SubjectTypeId: { type: Schema.Types.ObjectId, ref: 'SubjectTypeLycee' },
+    SubjectTypeId: { type: Schema.Types.ObjectId, ref: 'SubjectTypeCollege' },
     instructorId: { type: Schema.Types.ObjectId, ref: 'User' },
-    classeId: { type: Schema.Types.ObjectId, ref: 'ClasseLycee' },
+    classeId: { type: Schema.Types.ObjectId, ref: 'ClasseCollege' },
     sharedSubjectId: { type: Schema.Types.ObjectId, ref: 'SharedSubjectLycee' },
     //quizzes: [{ type: Types.ObjectId, ref: "QuizFaculty" }],
     meetCode: {

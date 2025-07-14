@@ -461,4 +461,29 @@ exports.lockUnlockLesson = async (req, res) => {
     // Respond with a 500 status code and an appropriate error message
     res.status(500).json({ message: "Internal Server Error" })
   }
+
+  
+
+}
+
+
+exports.getAllLessonByClass = async (req, res) => {
+  const { classeId } = req.params
+  try {
+    const lessons = await Lesson.find({classeId})
+    res.status(200).json(lessons)
+  } catch (error) {
+    // Respond with a 500 status code and an appropriate error message
+    res.status(500).json({ message: "Internal Server Error" })
+  }
+}
+
+exports.getAllStudyMaterialBySubject = async (req, res) => {
+  const { subjectId } = req.params
+  try {
+    const lessons = await Lesson.find({subjectId})
+    res.status(200).json(lessons.flatMap(lesson => lesson.studyMaterials))
+  } catch (error) {
+    res.status(500).json({ message: "Internal Server Error" })
+  }
 }
