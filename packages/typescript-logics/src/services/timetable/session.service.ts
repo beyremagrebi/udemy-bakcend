@@ -48,14 +48,40 @@ export class SessionService<T extends string> {
 
   async getMainPlanningByConfigId(req: Request, res: Response): Promise<Response> {
     const { configId } = req.params;
-    const { limit, page } = req.query
+    const { limit, page, vote, type, dateDebut, dateFin, periode} = req.query
     const parsedLimit = parseInt(limit as string) || 10;
     const parsedPage = parseInt(page as string) || 1;
     try {
+       // Build the base query
+       let query: Record<string, any> = { ScholarityConfigId: configId };
+
+    if (vote) {
+      query.vote = Number(vote);
+    }
+
+    if (type) {
+      query.type = type;
+    }
+      // Prepare timetable subquery for date range and sousPeriode
+      let timetableQuery: Record<string, any> = {};
+        if (dateDebut) {
+          timetableQuery.DateDebut = { $gte: new Date(dateDebut as string) };
+        }
+        if (dateFin) {
+          timetableQuery.DateFin = { $lte: new Date(dateFin as string) };
+        }
+        if (periode) {
+          timetableQuery.periodeId = periode;
+        }
+    
+        // If any timetable filters are applied, add them to the main query
+        if (Object.keys(timetableQuery).length > 0) {
+          query.TimeTables = {
+            $in: await this.timetableModel.find(timetableQuery).distinct('_id')
+          };
+        }
       const mainPlanning = await this.mainPlanningModel
-        .find({
-          ScholarityConfigId: configId,
-        })
+        .find(query)
         .populate({
           path: 'TimeTables',
           populate: [{ path: 'config' }, { path: 'class', select: 'name' }],
@@ -70,9 +96,7 @@ export class SessionService<T extends string> {
         }).skip((parsedPage - 1) * parsedLimit)
         .limit(parsedLimit);
 
-      const totalMainPlannings = await this.mainPlanningModel.countDocuments({
-        ScholarityConfigId: configId,
-      });
+      const totalMainPlannings = await this.mainPlanningModel.countDocuments(query);
 
       return res.status(200).json({
         data: mainPlanning,
