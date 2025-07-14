@@ -2,9 +2,9 @@ const path = require("path");
 const bcrypt = require("bcryptjs");
 const nodemailer = require("nodemailer");
 const User = require("../../models/User");
-const { cacheHas, cacheUpdate } = require("../cacheController");
+const { cacheUpdate } = require("../cacheController");
 const { userValidatorDefinedValues } = require("../../../utils/inputValidators");
-const { deleteFiles } = require("../../../utils/fileUtils");
+const { deleteFiles, deleteFile } = require("../../../utils/fileUtils");
 const jwt = require("jsonwebtoken")
 const fs = require('fs');
 const Parcours = require("../../../faculty/models/Parcours");
@@ -288,6 +288,7 @@ exports.updateUserMobile = async (req, res) => {
 
     const facility = await Facility.findById(user.facility?._id).populate("users");
 
+
     const filesToDelete = JSON.parse(req.body.filesToDelete || "[]");
     const imageUrlToDelete = updates["imageUrlToDelete"];
 
@@ -347,9 +348,23 @@ exports.updateUserMobile = async (req, res) => {
         return res.status(400).json({ message: "CIN already in use" });
       }
     }
-
+    if (files?.files) {
+      const oldImage = user.imageUrl;
+      user.imageUrl = files.files[0].filename;
+      
+      if(oldImage.toString() !== 'default-avatar-icon'){
+        deleteFile(path.join(process.env.UPLOADS_FOLDER,oldImage))
+      }
+    
+      await user.save();
+    }else{
+    const oldImage = user.imageUrl;
+    deleteFile(path.join(process.env.UPLOADS_FOLDER,oldImage))
+      user.imageUrl =updates['imageUrl'];
+          await user.save();
+    }
     Object.keys(updates).forEach((key) => {
-      if (key !== "files" && key !== "imageUrl" && key !== "imageUrlToDelete") {
+      if (key !== "files" && key !== "imageUrl") {
         user[key] = updates[key];
       }
     });
@@ -470,7 +485,7 @@ exports.revokeUser = async (req, res) => {
   }
 }
 
-exports.revokeAllUsers = async (req, res) => {
+exports.revokeAllUsers = async (_req, res) => {
   try {
     const users = await User.find({ role: { $in: ["instructor", "student"] } });
     for (const user of users) {

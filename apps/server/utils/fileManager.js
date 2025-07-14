@@ -23,7 +23,7 @@ exports.getEnterprisePath = async (user) => {
 }
 
 const storage = multer.diskStorage({
-  destination: async (req, file, cb) => {
+  destination: async (req, _file, cb) => {
     const user = req.user
     const { folder } = req.body
 
