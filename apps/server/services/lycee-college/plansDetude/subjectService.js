@@ -60,10 +60,14 @@ class SubjectService {
     async getAllSubjectsPagination(req, res) {
         const { scholarityConfigId } = req.params;
         const { page, limit } = req.pagination; 
-        const { name, instructorId } = req.query;
+        const { name, instructorId,parcourId,subejctTypeId } = req.query;
         try {
             let query = {scholarityConfigId}
             if (name) query.name = { $regex: name, $options: 'i' };
+            if(parcourId) {
+                query.parcour = parcourId;
+            }
+            if (subejctTypeId) query.types = subejctTypeId;
             if (instructorId) {
                 // Trouver tous les SubjectType qui ont cet instructeur
                 const subjectTypesWithInstructor = await this.subjectTypeModel.find({
