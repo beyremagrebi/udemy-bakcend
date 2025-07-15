@@ -6,13 +6,15 @@ const {
   updateEnterpriseById,
   deleteEnterpriseById,
 } = require("../controllers/enterprise/index.js")
-const { upload } = require("../../middlewares/multer.js")
+const { upload} = require("../../middlewares/multer.js")
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js")
 const getAllEntreprisesPagination = require("../controllers/enterprise/getAllEntreprisesPagination.js")
+const { uploadPreEnterprise } = require("../../middlewares/storage-limit.js")
 
 
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-entreprise
 rm.post("/add-enterprise",
+    uploadPreEnterprise,
   upload.fields([{ name: "company.logo", maxCount: 1 }, { name: "facility.logo", maxCount: 15 }, {
     name: "company.files",
     maxCount: 15,
@@ -32,6 +34,7 @@ rm.get("/get-enterprise/:id", getEnterpriseById)
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /update-enterprise/:id
 rm.patch(
   "/update-enterprise/:id",
+      uploadPreEnterprise,
   upload.fields([{ name: "company.logo", maxCount: 1 }, { name: "company.files", maxCount: 15 }, { name: "facility.logo", maxCount: 15 }]),
   updateEnterpriseById,
 )

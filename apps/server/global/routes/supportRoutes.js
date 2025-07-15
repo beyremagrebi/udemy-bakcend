@@ -10,8 +10,9 @@ const {
   updateSupport,
   deleteSupport,
 } = require("../controllers/supportController")
+const { uploadPreEnterprise } = require("../../middlewares/storage-limit")
 
-rm.post("/createSupport", upload.array("fichiers"), createSupport)
+rm.post("/createSupport",  uploadPreEnterprise, upload.array("fichiers"), createSupport)
 rm.get("/getAllSupports", getAllSupports)
 rm.get("/getSupportById/:id", getSupportById)
 rm.put("/updateSupport/:id", updateSupport)

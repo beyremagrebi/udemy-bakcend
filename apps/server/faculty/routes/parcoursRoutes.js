@@ -1,6 +1,7 @@
 const rm = new (require("../../utils/RouteManager.js"))()
 const { upload } = require("../../middlewares/multer.js");
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
+const { uploadPreEnterprise } = require("../../middlewares/storage-limit.js");
 
 const { GetPlan, GetPlanByParcours, GetPlanEtudeByUser } = require("../controllers/getPlan.js")
 const {
@@ -37,7 +38,7 @@ rm.get("/get-classes-by-parcours/:parcoursId", getClassesByParcour)
 rm.get("/all-parcours-pagination/:scholarityConfigId", paginationMiddleware, getAllParcoursPagination)
 rm.get("/get-parcours-by-filtrage-pagination/:scholarityConfigId", paginationMiddleware, GetAllParcoursByFiltragePagination)
 rm.get("/get-plan-by-user/:userId/:scholarityConfigId", GetPlanByUser)
-rm.put("/ADD-PlanEtude-Parcour", upload.single("file"), addFileToPlanEtude)
+rm.put("/ADD-PlanEtude-Parcour",   uploadPreEnterprise,upload.single("file"), addFileToPlanEtude)
 rm.get("/Dowload-PlanEtude/:ParcourId", downloadPlanEtudeFile)
 rm.get("/Dowload-PlanEtude-ForStudent/:StudentId", downloadPlanEtudeFileForStudent)
 

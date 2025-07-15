@@ -50,10 +50,12 @@ const paginationMiddleware = require("../../middlewares/paginationMiddleware.js"
 
 const controller = require("../controllers/user/userController.js")
 const { revokeAllUsers, updateUserMobile } = require("../controllers/user/updateUser.js")
+const { uploadPreEnterprise } = require("../../middlewares/storage-limit.js")
 
 //----------------------------------------------------------------------------------------------------------------------------------POST /api/add-One-user
 rm.post(
   "/add-One-user",
+  uploadPreEnterprise,
   upload.fields([
     { name: "imageUrl", maxCount: 1 },
     { name: "files", maxCount: 15 },
@@ -64,6 +66,7 @@ rm.post(
 
 rm.post(
   "/add-one-student-in-specific-responsable/:responsableId",
+    uploadPreEnterprise,
   upload.fields([
     { name: "imageUrl", maxCount: 1 },
     { name: "files", maxCount: 15 },
@@ -73,12 +76,14 @@ rm.post(
 //---------------------------------------add-student-in-specific-responsable
 rm.post(
   "/add-student-in-specific-responsable/:responsableId",
+    uploadPreEnterprise,
   upload.fields([{ name: "student.imageUrl" }, { name: "student.files" }]),
   addStudentInSpeceficResponsable
 )
 //------------------------------------------------------------------------------------------------------------------------------------POST /api/add-responsable
 rm.post(
   "/add-responsable",
+    uploadPreEnterprise,
   upload.fields([
     { name: "responsable.imageUrl", maxCount: 1 },
     {
@@ -146,6 +151,7 @@ rm.get("/get-students/:facilityId/classe/:classeId", getUsersByClasseId) // new
 //------------------------------------------------------------------------------------------------------------------------------------PATCH /api/enterprises/:enterpriseId/userUpdate/:userId
 rm.patch(
   "/userUpdate/:userId",
+    uploadPreEnterprise,
   upload.fields([
     { name: "imageUrl", maxCount: 1 },
     { name: "files", maxCount: 15 },
@@ -154,6 +160,7 @@ rm.patch(
 )
 rm.patch(
   "/update-profile/:userId",
+    uploadPreEnterprise,
   upload.fields([
     { name: "imageUrl", maxCount: 1 },
     { name: "files", maxCount: 15 },
@@ -194,6 +201,7 @@ rm.get(
 
 rm.post(
   "/create-users-from-excel",
+    uploadPreEnterprise,
   uploadMemory.single("file"),
   createUsersFromExcel
 )

@@ -29,7 +29,6 @@ exports.getOneUser = async (req, res) => {
       }
     ]);
 
-    console.log("here")
 
     // Execute query
     const user = await query.exec();
