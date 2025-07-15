@@ -226,6 +226,7 @@ app.use("/lycee", routers.lycee.level);
 app.use("/lycee", routers.lycee.parcour);
 app.use("/lycee", routers.lycee.section);
 app.use("/lycee", routers.lycee.subject);
+app.use("/lycee/subject-types", routers.lycee.subjectType)
 app.use("/lycee", routers.lycee.classe);
 app.use("/lycee", routers.lycee.lesson)
 app.use("/lycee/assignments", routers.lycee.assignment)
@@ -257,6 +258,7 @@ app.use("/college", routers.college.projet)
 app.use("/college", routers.college.tache)
 app.use("/college", routers.college.level);
 app.use("/college", routers.college.subject);
+app.use("/college/subject-types", routers.college.subjectType)
 app.use("/college", routers.college.classe);
 app.use("/college/timetable-configs",routers.college.timetableConfig)
 app.use("/college", routers.college.lesson)
