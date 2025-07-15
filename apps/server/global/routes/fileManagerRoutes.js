@@ -1,11 +1,12 @@
 const rm = new (require("../../utils/RouteManager"))()
+const { uploadPreEnterprise } = require("../../middlewares/storage-limit")
 const { FileManager } = require("../../utils/fileManager")
 const controller = require("../controllers/fileManagerController")
 
 
-rm.post("/create-initial-chunk", FileManager.single("chunk"), controller.createInitialChunk)
+rm.post("/create-initial-chunk",  uploadPreEnterprise, FileManager.single("chunk"), controller.createInitialChunk)
 
-rm.post("/upload-chunk", FileManager.single("chunk"), controller.uploadChunk)
+rm.post("/upload-chunk",  uploadPreEnterprise, FileManager.single("chunk"), controller.uploadChunk)
 
 rm.post("/combine-chunks", controller.combineChunks)
 

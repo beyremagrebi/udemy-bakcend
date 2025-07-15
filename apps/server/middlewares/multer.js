@@ -1,84 +1,51 @@
 const multer = require("multer");
 const path = require("path");
-const fs = require('fs');
+const fs = require("fs");
 
-const uploadFolder = path.join(process.env.UPLOADS_FOLDER);
-
-// Ensure destination folder exists, if not create it
-if (!fs.existsSync(uploadFolder)) {
-  fs.mkdirSync(uploadFolder, { recursive: true });
-}
+const uploadFolder = path.join(process.env.UPLOADS_FOLDER || "uploads");
+if (!fs.existsSync(uploadFolder)) fs.mkdirSync(uploadFolder, { recursive: true });
 
 const storage = multer.diskStorage({
-  // Set the destination for the uploaded file
-  /**
-   * Sets the destination folder for the uploaded file.
-   * @author Aziz guennichi
-   * @param {Object} _req - The request object.
-   * @param {Object} _file - The uploaded file object.
-   * @param {function} cb - The callback function.
-   * @returns {void}
-   */
   destination: function (_req, _file, cb) {
-    // Use the Node.js path module to join the current directory with the uploads folder
-    cb(null, path.join(process.env.UPLOADS_FOLDER));
+    cb(null, uploadFolder);
   },
-  /**
-   * Generates a unique filename for a given file based on its original name and the current time.
-   * @author Aziz guennichi
-   * @param {Object} _req - The request object.
-   * @param {Object} file - The file object.
-   * @param {function} cb - The callback function.
-   */
   filename: function (_req, file, cb) {
-    // Generate a unique suffix based on the current time and a random number.
-    const uniqueSuffix = Date.now() + "_" + Math.round(Math.random() * 1e9); // 1e9 = 1_000_000_000
-    // Get the original name of the file.
-    const originalName = file.originalname;
-    // Get the file extension of the original file.
-    const fileExtension = path.extname(originalName);
-    // Get the base name of the original file without its extension.
-    const filename = path.basename(originalName, fileExtension);
-    // Call the callback function with the generated filename.
-    cb(null, filename + "-" + uniqueSuffix + fileExtension);
+    const uniqueSuffix = `${Date.now()}_${Math.round(Math.random() * 1e9)}`;
+    const ext = path.extname(file.originalname);
+    const base = path.basename(file.originalname, ext);
+    cb(null, `${base}-${uniqueSuffix}${ext}`);
   },
 });
 
+const allowedMimeTypes = [
+  "image/",
+  "video/",
+  "audio/",
+  "application/octet-stream",
+  "application/pdf",
+  "application/msword",
+  "application/vnd.ms-excel",
+  "text/plain",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+];
 
-/**
- * Filters the uploaded file to only accept image and video types
- * @author Aziz guennichi
- * @param {Object} _req - The request object
- * @param {Object} file - The uploaded file object
- * @param {function} cb - The callback function
- */
-const fileFilter = (_req, file, cb) => { console.log("multer middleware file filter -----------------------------------", file.mimetype);
-  // Accept only image and video file types
-  if (
-    file.mimetype.startsWith("image/") ||
-    file.mimetype.startsWith("video/") ||
-    file.mimetype.startsWith("audio/") ||
-    file.mimetype.startsWith("application/octet-stream")||
-    file.mimetype.startsWith("application/pdf") ||
-    file.mimetype.startsWith("application/msword") ||
-    file.mimetype.startsWith("application/vnd.ms-excel") ||
-    file.mimetype.startsWith("application/msword") ||
-    file.mimetype.startsWith("text/plain") ||
-    file.mimetype.startsWith("application/vnd.openxmlformats-officedocument.wordprocessingml.document") ||
-    file.mimetype.startsWith("application/vnd.ms-powerpoint") ||
-    file.mimetype.startsWith("application/vnd.openxmlformats-officedocument.presentationml.presentation") ||
-    file.mimetype.startsWith("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") ||
-    file.mimetype.startsWith("application/vnd.openxmlformats-officedocument.wordprocessingml.document")
-  ) {
+function fileFilter(_req, file, cb) {
+  const isAllowed = allowedMimeTypes.some(type => file.mimetype.startsWith(type));
+  if (isAllowed) {
     cb(null, true);
   } else {
-    cb(new Error("Invalid file type " + file.mimetype), false);
+    cb(new Error(`Invalid file type: ${file.mimetype}`), false);
   }
-};
+}
 
-exports.upload = multer({ storage: storage, fileFilter: fileFilter });
-/*
-  limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit (in bytes)
-  },
-*/ 
+exports.upload = multer({ storage, fileFilter });
+
+
+
+
+
+
+

@@ -21,7 +21,7 @@ app.use(express.urlencoded({ limit: "Infinity", extended: true }))
 app.use(morgan("dev"))
 
 //---------------------------------------------------------------------------------------------------- CORS
-app.use((req, res, next) => {
+app.use((_req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*")
   res.setHeader("Access-Control-Allow-Headers", "*")
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE")
@@ -91,10 +91,10 @@ app.get("/video/:enterpriseId/:filename", (req, res) => {
 app.use("/", express.static(process.env.UPLOADS_FOLDER))
 app.use("/", express.static("public/static/img"))
 
-app.use("/world-countries-and-cities", (req, res) => {
+app.use("/world-countries-and-cities", (_req, res) => {
   res.status(200).json(require("./utils/world-countries-and-cities.json"))
 })
-app.use("/common-currency", (req, res) => {
+app.use("/common-currency", (_req, res) => {
   res.status(200).json(require("./utils/Common-Currency.json"))
 })
 const JITSI_DOMAIN = 'https://meet.studiffy.com';
@@ -306,6 +306,6 @@ mongoose
   })
 
 // Handle 404 errors
-app.use((req, res) => {
+app.use((_req, res) => {
   res.status(404).json({ message: "Route not found" })
 })

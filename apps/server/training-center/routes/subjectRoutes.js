@@ -21,6 +21,7 @@ const {
   shareSubject,
 } = require("../controllers/subjectController.js")
 const paginationMiddleware = require("../../middlewares/paginationMiddleware.js");
+const { uploadPreEnterprise } = require("../../middlewares/storage-limit.js");
 
 rm.post("/create-subject", createSubject)
 rm.get("/all-subjects/:scholarityConfigId", getAllSubjects)
@@ -38,7 +39,7 @@ rm.put("/add-blocked-students/:studentId/:classeId", addBlockedStudentsToSubject
 // route for getting subjects by class and role
 rm.get("/subjects-by-class-and-role/:classId/:userId", getSubjectsByClassByRole)
 
-rm.post("/upload-subjects", uploadMemory.single("file"), createSubjectsFromExcel)
+rm.post("/upload-subjects",  uploadPreEnterprise, uploadMemory.single("file"), createSubjectsFromExcel)
 rm.get("/check-subject-association/:id", checkSubjectAssociation);
 rm.get("/all-subjects-pagination/:scholarityConfigId", paginationMiddleware, getAllSubjectsPagination)
 rm.post('/subjects/:subjectId/share', shareSubject);

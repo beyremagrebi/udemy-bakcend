@@ -3,8 +3,10 @@ const path = require("path")
 const fs = require("fs")
 const Facility = require("../global/models/Facility")
 const Enterprise = require("../global/models/Enterprise")
+const Licence = require("../global/models/Licence")
 const LessonFaculty = require("../faculty/models/Lesson")
 const LessonTC = require("../training-center/models/Lesson")
+const { getFolderSizeInMB } = require("../../../scripts/storage-folder")
 
 exports.getEnterprisePath = async (user) => {
   let enterpriseId
@@ -22,6 +24,55 @@ exports.getEnterprisePath = async (user) => {
   return path.join(process.env.UPLOADS_FOLDER, "enterprise-" + enterpriseId.toString(), "storage")
 }
 
+exports.getEnterpriseRacinePath = async (user) => {
+  let enterpriseId
+
+  if (user.enterprise) {
+    enterpriseId = user.enterprise
+  } else {
+    const facility = await Facility.findById(user.facility)
+
+    if (!facility) throw new Error("Facility not found")
+
+    enterpriseId = facility.enterpriseId
+  }
+
+  return path.join(process.env.UPLOADS_FOLDER, "enterprise-" + enterpriseId.toString())
+}
+
+exports.updateEnterprise = async (_req, res) => {
+  
+    const folderPath = await this.getEnterpriseRacinePath(_req.user);
+    const sizeMB     = await getFolderSizeInMB(folderPath);    // used storage
+    const enterpriseId = _req.user.enterprise;
+    const licence      = await Licence.findOne({ enterpriseId });
+
+    if (!licence) {
+      console.warn('Licence not found for enterprise:', enterpriseId);
+      return res.status(404).json({ message: 'Licence not found' });
+    }
+
+if (Number(sizeMB) >= Number(licence.totalStorage)) {
+  return res
+    .status(413)
+    .json({ message: "Limite de stockage atteinte. Veuillez mettre à niveau votre offre." });
+}
+
+  
+    const remaining =  Number(licence.totalStorage) - Number(sizeMB);
+    licence.remainingDataSizeMb = remaining;
+
+    licence.history.push({
+      timestamp: Date.now(),
+      description: `Updated remaining storage to ${remaining} MB`,
+      action: 'updateStorage'
+    });
+
+    await licence.save();
+
+
+
+};
 const storage = multer.diskStorage({
   destination: async (req, _file, cb) => {
     const user = req.user
@@ -31,6 +82,8 @@ const storage = multer.diskStorage({
 
     if (folder) uploadDestination = path.join(uploadDestination, folder)
 
+      let racinePath = await this.getEnterpriseRacinePath(user)
+      console.log(racinePath);
     // create if not exist
     if (!fs.existsSync(uploadDestination)) {
       fs.mkdirSync(uploadDestination, { recursive: true })
