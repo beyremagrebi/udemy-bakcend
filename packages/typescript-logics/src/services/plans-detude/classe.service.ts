@@ -252,17 +252,68 @@ class ClasseService<T extends string> {
   ): Promise<Response<any>> {
     const user = req.user;
     const pagination = req.pagination;
+    const { name, nbrStudents, coursesCount } = req.query;
     if (!pagination) {
       return res.status(400).json({ message: 'Pagination is required' });
     }
     const { scholarityConfigId } = req.params;
-    const { name } = req.query;
     const searchCriteria = this.classeHelper.buildSearchCriteria(
       scholarityConfigId,
       name as string,
     );
 
     try {
+       // Add number of students filter if provided
+    if (nbrStudents) {
+      switch (nbrStudents) {
+        case 'less20':
+          searchCriteria.$expr = { $lt: [{ $size: "$students" }, 20] };
+          break;
+        case '20to50':
+          searchCriteria.$expr = { 
+            $and: [
+              { $gte: [{ $size: "$students" }, 20] },
+              { $lte: [{ $size: "$students" }, 50] }
+            ]
+          };
+          break;
+        case 'more50':
+          searchCriteria.$expr = { $gt: [{ $size: "$students" }, 50] };
+          break;
+      }
+    }
+
+    // Add course count filter if provided
+    if (coursesCount) {
+      // First get all classes that match other criteria
+      let baseQuery = this.classeModel.find(searchCriteria);
+
+      // Then filter by course count in memory
+      let allClasses = await baseQuery.lean();
+      
+      const filteredClasses = allClasses.filter(classe => {
+          // Calculate total teachings (courses)
+          const totalCourses = classe.teachings?.length || 0;
+
+          // Apply filter based on coursesCount parameter
+          switch (coursesCount) {
+              case 'less5':
+                  return totalCourses < 5;
+              case '5to10':
+                  return totalCourses >= 5 && totalCourses <= 10;
+              case 'more10':
+                  return totalCourses > 10;
+              default:
+                  return true;
+          }
+      });
+
+      // Get just the IDs for pagination
+      const filteredClassIds = filteredClasses.map(c => c._id);
+      
+      // Update search criteria to only include these IDs
+      searchCriteria._id = { $in: filteredClassIds };
+    }
       let userFilter = {};
       if (user?.role === 'instructor') {
         const teachingIds = await this.teachingModel
@@ -310,16 +361,104 @@ class ClasseService<T extends string> {
   ): Promise<Response<IClasseForm[]>> {
     try {
       const { levelId } = req.params;
+      const { nbrStudents, coursesCount,search, parcourId, subjectId, instructorId } = req.query; // Add new filter parameters
+      
       if (!levelId) {
         return res.status(400).json({ message: 'levelId is required' });
       }
+  
+      // Base query with initial filter
+      let query = this.classeModel.find({ level: levelId });
+      // Add name filter if provided
+    if (search && typeof search === 'string') {
+      query.where('name').regex(new RegExp(search, 'i')); // Case-insensitive regex search
+    }
+ // Add parcour filter if provided
+    if (parcourId) {
+     query.where('parcour').equals(parcourId);
+    }
+    // Gestion des filtres complexes
+    if (subjectId || instructorId) {
+      const teachingFilter: any = {};
+      
+      if (subjectId) {
+        teachingFilter['subjectType.subject'] = subjectId;
+      }
+      
+      if (instructorId) {
+        teachingFilter['instructor'] = instructorId;
+      }
 
-      // Base query for both college and lycee
-      const query = this.classeModel.find({ level: levelId });
+      const teachings = await this.teachingModel.find(teachingFilter);
+      query.where('teachings').in(teachings.map(t => t._id));
+    }
 
+      if (nbrStudents) {
+        switch (nbrStudents) {
+          case 'less20':
+            query.find({
+              $expr: { $lt: [{ $size: "$students" }, 20] }
+            });
+            break;
+          case '20to50':
+            query.find({
+              $expr: {
+                $and: [
+                  { $gte: [{ $size: "$students" }, 20] },
+                  { $lte: [{ $size: "$students" }, 50] }
+                ]
+              }
+            });
+            break;
+          case 'more50':
+            query.find({
+              $expr: { $gt: [{ $size: "$students" }, 50] }
+            });
+            break;
+        }
+      }
+      
+      // Execute initial query to get filtered classes
+      let classes = await query.lean().exec();
+  
+      // Apply coursesCount filter in memory if provided
+      if (coursesCount) {
+        classes = classes.filter(classe => {
+          // Calculate total courses based on scholarityConfigType
+          let totalCourses = 0;
+          
+          if (this.scholarityConfigType === 'college') {
+            // For college, count teachings
+            totalCourses = classe.teachings?.length || 0;
+          } else {
+            // For lycee, count teachings or use appropriate field
+            totalCourses = classe.teachings?.length || 0;
+            // If you have a different structure for lycee, adjust here
+          }
+  
+          // Apply filter based on coursesCount parameter
+          switch (coursesCount) {
+            case 'less5':
+              return totalCourses < 5;
+            case '5to10':
+              return totalCourses >= 5 && totalCourses <= 10;
+            case 'more10':
+              return totalCourses > 10;
+            default:
+              return true;
+          }
+        });
+      }
+  
+      // Now create a new query for the final filtered classes with population
+      const finalQuery = this.classeModel.find({ 
+        _id: { $in: classes.map(c => c._id) },
+        level: levelId 
+      });
+  
       // College-specific population
       if (this.scholarityConfigType === 'college') {
-        query
+        finalQuery
           .populate('periode')
           .populate('level')
           .populate('students')
@@ -337,7 +476,7 @@ class ClasseService<T extends string> {
       }
       // Lycee-specific population
       else {
-        query
+        finalQuery
           .populate('parcour')
           .populate('section')
           .populate('periode')
@@ -355,16 +494,16 @@ class ClasseService<T extends string> {
             ],
           });
       }
-
-      const classes = await query.exec();
-      return res.status(200).json(classes);
+  
+      const finalClasses = await finalQuery.exec();
+      return res.status(200).json(finalClasses);
+      
     } catch (error: unknown) {
       console.error('Error in getClassesByLevel:', error);
-
-      // Proper type checking for the error object
+  
       const errorMessage =
         error instanceof Error ? error.message : 'An unknown error occurred';
-
+  
       return res.status(500).json({
         message: 'Internal Server Error',
         error: errorMessage,

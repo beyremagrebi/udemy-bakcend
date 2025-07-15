@@ -65,14 +65,22 @@ class ParcourService {
     async getAllParcoursPagination(req, res) {
         const { scholarityConfigId } = req.params;
         const { page, limit } = req.pagination;
+        const {search, level} = req.query
         try {
+            let query={ scholarityConfigId }
+            if (search){
+                query.name = { $regex: search, $options: 'i' };
+            }
+            if (level) {
+                query.levels = { $in: [level] };
+            }
             const parcours = await this.parcourModel
-                .find({ scholarityConfigId })
+                .find(query)
                 .populate("levels") // Populate the levels field
                 .skip((page - 1) * limit)
                 .limit(limit);
 
-            const totalLevels = await this.parcourModel.countDocuments({ scholarityConfigId });
+            const totalLevels = await this.parcourModel.countDocuments(query);
             res.status(200).json({
                 data: parcours,
                 totalPages: Math.ceil(totalLevels / limit),

@@ -59,17 +59,28 @@ class SubjectService {
     }
     async getAllSubjectsPagination(req, res) {
         const { scholarityConfigId } = req.params;
-        const { page, limit } = req.pagination; // Destructure page and limit from req.pagination
+        const { page, limit } = req.pagination; 
+        const { name, instructorId } = req.query;
         try {
-
-            const subjects = await this.subjectModel.find({ scholarityConfigId })
+            let query = {scholarityConfigId}
+            if (name) query.name = { $regex: name, $options: 'i' };
+            if (instructorId) {
+                // Trouver tous les SubjectType qui ont cet instructeur
+                const subjectTypesWithInstructor = await this.subjectTypeModel.find({
+                    profs: instructorId
+                }).distinct('subject');
+                
+                // Filtrer les subjects qui ont au moins un type avec cet instructeur
+                query._id = { $in: subjectTypesWithInstructor };
+            }
+                const subjects = await this.subjectModel.find(query)
                 .populate({
                     path: "types",
                     populate: [{ path: "salles" }, { path: "profs" }, { path: "subject" }]
                 })
                 .skip((page - 1) * limit)
                 .limit(limit);
-            const totalSubjects = await this.subjectModel.countDocuments({ scholarityConfigId });
+            const totalSubjects = await this.subjectModel.countDocuments(query);
             res.status(200).json({
                 data: subjects,
                 totalPages: Math.ceil(totalSubjects / limit),

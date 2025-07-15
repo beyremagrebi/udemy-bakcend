@@ -234,7 +234,7 @@ async function getAvailableRooms(timetableList) {
       }
     }
   }
-  console.log("salleList",salleList)
+  console.log("salleList", salleList)
   return salleList;
 }
 
@@ -266,32 +266,57 @@ async function processGeneratedSessions(sessions, savedMainPlanning) {
 
 exports.getMainPlanningByConfigId = async (req, res) => {
   const { configId } = req.params
-  const {limit,page}=req.query
+  const { limit, page, vote, type, dateDebut, dateFin,sousPeriode } = req.query;
   try {
-    const mainPlanning = await MainPlannig.find({
-      ScholarityConfigId: configId,
-    })
-    .populate({
-      path: "TimeTables",
-      populate: [ 
-        { path: "config" },
-        { path: "class", select: "name" }
-      ],
-    })
-    .populate({
-      path: "revious",
-      populate: {
-        path: "userId",
-        select: "_id"
-      },
-      select: "rate userId"
-    }).skip((page - 1) * limit)
-    .limit(limit);
-    const totalMainPlannings = await MainPlannig.countDocuments({
-      ScholarityConfigId:configId
-    })
+    // Build the base query
+    let query = { ScholarityConfigId: configId };
+
+    if (vote) {
+      query.vote = Number(vote);
+    }
+
+    if (type) {
+      query.type = type;
+    }
+
+    // Prepare timetable subquery for date range and sousPeriode
+    let timetableQuery = {};
+    if (dateDebut) {
+      timetableQuery.DateDebut = { $gte: new Date(dateDebut) };
+    }
+    if (dateFin) {
+      timetableQuery.DateFin = { $lte: new Date(dateFin) };
+    }
+    if (sousPeriode) {
+      timetableQuery.sousPeriodeId = sousPeriode;
+    }
+
+    // If any timetable filters are applied, add them to the main query
+    if (Object.keys(timetableQuery).length > 0) {
+      query.TimeTables = {
+        $in: await Timetable.find(timetableQuery).distinct('_id')
+      };
+    }
+    const mainPlanning = await MainPlannig.find(query)
+      .populate({
+        path: "TimeTables",
+        populate: [
+          { path: "config" },
+          { path: "class", select: "name" }
+        ],
+      })
+      .populate({
+        path: "revious",
+        populate: {
+          path: "userId",
+          select: "_id"
+        },
+        select: "rate userId"
+      }).skip((page - 1) * limit)
+      .limit(limit);
+    const totalMainPlannings = await MainPlannig.countDocuments(query)
     return res.status(200).json({
-      data:mainPlanning,
+      data: mainPlanning,
       totalPages: Math.ceil(totalMainPlannings / limit),
       currentPage: Number(page),
     })
@@ -365,8 +390,8 @@ exports.voteMainPlaning = async (req, res) => {
   }
 }
 exports.updateValidate = async (req, res) => {
-  const { id } = req.params; 
-  const { validate } = req.body; 
+  const { id } = req.params;
+  const { validate } = req.body;
 
   try {
     const currentMainPlannig = await MainPlannig.findById(id);
@@ -461,24 +486,21 @@ exports.updateTimetableDatesByMainPlanning = async (req, res) => {
 
 
 exports.getValidatedMainPlannigs = async (req, res) => {
-  const { scholarityConfigId } = req.params; 
+  const { scholarityConfigId } = req.params;
 
   try {
-    const validatedMainPlannigs = await MainPlannig.find({ 
-      ScholarityConfigId: scholarityConfigId, 
-      validate: true 
+    const validatedMainPlannigs = await MainPlannig.find({
+      ScholarityConfigId: scholarityConfigId,
+      validate: true
     })
-    .populate({
-      path: "TimeTables",
-      populate: [
-        { path: "config", model: "TimetableConfigFaculty",},
-        { path: "class", model: "ClasseFaculty",select:"name"},
-        { path: "sessions", model: "SessionFaculty" }
-      ]
-    });
-    
-
-
+      .populate({
+        path: "TimeTables",
+        populate: [
+          { path: "config", model: "TimetableConfigFaculty", },
+          { path: "class", model: "ClasseFaculty", select: "name" },
+          { path: "sessions", model: "SessionFaculty" }
+        ]
+      });
     res.json({ data: validatedMainPlannigs });
   } catch (error) {
     console.error('Error fetching validated MainPlannigs:', error);
