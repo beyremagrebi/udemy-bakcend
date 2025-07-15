@@ -289,52 +289,6 @@ exports.updateUserMobile = async (req, res) => {
     const facility = await Facility.findById(user.facility?._id).populate("users");
 
 
-    const filesToDelete = JSON.parse(req.body.filesToDelete || "[]");
-    const imageUrlToDelete = updates["imageUrlToDelete"];
-
-    if (imageUrlToDelete) {
-      deleteFiles(path.join(process.env.UPLOADS_FOLDER, imageUrlToDelete));
-      deleteFiles(
-        path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility?.enterpriseId || user.enterprise}`, 'images', imageUrlToDelete)
-      );
-      user.imageUrl = "default-avatar-icon.jpg";
-      await user.save();
-    }
-
-    for (const filename of filesToDelete) {
-      user.files.pull(filename);
-      await user.save();
-    }
-
-    deleteFiles(filesToDelete.map((filename) =>
-      path.resolve(process.env.UPLOADS_FOLDER, filename)
-    ));
-    deleteFiles(filesToDelete.map((filename) =>
-      path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility?.enterpriseId || user.enterprise}`, 'storage', filename)
-    ));
-
-    if (files?.imageUrl) {
-      user.imageUrl = files.imageUrl[0].filename;
-
-      await user.save();
-      fs.copyFileSync(
-        path.join(process.env.UPLOADS_FOLDER, files.imageUrl[0].filename),
-        path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility?.enterpriseId || user.enterprise}`, 'images', files.imageUrl[0].filename)
-      );
-    }
-
-    if (files?.files) {
-      user.imageUrl = files.files[0].filename;
-      files.files.forEach((file) => {
-        user.files.push(file.filename);
-        fs.copyFileSync(
-          path.join(process.env.UPLOADS_FOLDER, file.filename),
-          path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility?.enterpriseId || user.enterprise}`, 'storage', file.filename)
-        );
-      });
-      await user.save();
-    }
-
     for (const otherUser of facility.users) {
       if (updates.email && updates.email.toLowerCase() !== user.email.toLowerCase() &&
         otherUser.email.toLowerCase() === updates.email.toLowerCase() &&
@@ -351,15 +305,17 @@ exports.updateUserMobile = async (req, res) => {
     if (files?.files) {
       const oldImage = user.imageUrl;
       user.imageUrl = files.files[0].filename;
-      
+       fs.copyFileSync(
+          path.join(process.env.UPLOADS_FOLDER, files.files[0].filename),
+          path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility ? user.facility.enterpriseId : user.enterprise}`, 'images', files.files[0].filename)
+        );
       if(oldImage.toString() !== 'default-avatar-icon'){
-        deleteFile(path.join(process.env.UPLOADS_FOLDER,oldImage))
+        deleteFiles([path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility ? user.facility.enterpriseId : user.enterprise}`, 'images',oldImage),path.join(process.env.UPLOADS_FOLDER,files.files[0].filename)])
       }
     
       await user.save();
     }else{
-    const oldImage = user.imageUrl;
-    deleteFile(path.join(process.env.UPLOADS_FOLDER,oldImage))
+
       user.imageUrl =updates['imageUrl'];
           await user.save();
     }
