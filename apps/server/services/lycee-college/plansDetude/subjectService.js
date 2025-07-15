@@ -65,7 +65,7 @@ class SubjectService {
             let query = {scholarityConfigId}
             if (name) query.name = { $regex: name, $options: 'i' };
             if(parcourId) {
-                query.parcourId = parcourId;
+                query.parcour = parcourId;
             }
             if (subejctTypeId) query.types = subejctTypeId;
             if (instructorId) {
