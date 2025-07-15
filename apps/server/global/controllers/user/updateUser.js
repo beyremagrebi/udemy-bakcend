@@ -315,7 +315,7 @@ exports.updateUserMobile = async (req, res) => {
     
       await user.save();
     }else{
-  deleteFile(path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility ? user.facility.enterpriseId : user.enterprise}`, 'images',oldImage))
+
       user.imageUrl =updates['imageUrl'];
           await user.save();
     }
