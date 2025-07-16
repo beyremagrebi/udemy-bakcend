@@ -129,7 +129,7 @@ module.exports = {
           classes: level.classes.filter(classe => 
             classe.parcour._id.toString() === parcourId
           )
-        }))
+        })).filter(level => level.classes.length > 0);
       }
       res.status(200).json(response);
     } catch (error) {
