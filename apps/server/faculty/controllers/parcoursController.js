@@ -216,14 +216,12 @@ module.exports = {
 
   async GetAllParcoursByFiltragePagination(req, res) {
     const { scholarityConfigId } = req.params;
-    const { page, limit, niveau, parcours } = req.query; // Default values for pagination
+    const { page, limit, niveauRange, parcours } = req.query; // Default values for pagination
 
     try {
       // Build the filter object
       let filter = { scholarityConfigId };
-      if (niveau) filter.niveau = niveau; // Filter by niveau
       if (parcours) filter.name = { $regex: new RegExp(parcours, 'i') }; // Filter by parcous name
-
       // Fetching filtered Parcours with pagination
       let parcoursData = await Parcours.find(filter)
         .populate({
@@ -264,13 +262,28 @@ module.exports = {
       });
 
       // Convert grouped data to an array and apply pagination
-      const groupedParcours = Object.entries(parcoursByDynamicPart).map(
+      let groupedParcours = Object.entries(parcoursByDynamicPart).map(
         ([dynamicPart, parcours]) => ({
           name: dynamicPart,
           parcours: parcours.map((p) => ({ ...p.toObject() })),
+          niveauCount: new Set(parcours.map(p => p.niveau?._id?.toString())).size
         })
       );
-
+      if (niveauRange) {
+        groupedParcours = groupedParcours.filter(group => {
+            const count = group.niveauCount;
+            switch(niveauRange) {
+                case '1-2':
+                    return count >= 1 && count <= 2;
+                case '3-5':
+                    return count >= 3 && count <= 5;
+                case '>5':
+                    return count > 5;
+                default:
+                    return true;
+            }
+        });
+    }
       // Calculate start and end indices for pagination
       const startIndex = (page - 1) * limit;
       const endIndex = page * limit;
