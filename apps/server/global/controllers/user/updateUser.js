@@ -155,7 +155,7 @@ exports.updateUser = async (req, res) => {
     if (user.role === "student" && (!user.facility || user.facility.type !== "centreDeFormation") && (!user.facility || user.facility.type !== "lycee") && (!user.facility || user.facility.type !== "college") && !parcour) {
       return res.status(400).json({ message: "Parcour est obligatoire" });
     }
-    if (user.role === "student" && !cin) {
+    if (user.role === "student" && !cin && facility.type !== "lycee" && facility.type !== "college") {
       return res.status(400).json({ message: "CIN est obligatoire" });
     }
 
