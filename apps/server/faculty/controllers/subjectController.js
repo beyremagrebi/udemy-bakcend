@@ -161,7 +161,6 @@ module.exports = {
           path: "formule",
           populate: [{ path: "formules", populate: [{ path: "examType" }] }],
         });
-        console.log("Subjects:", subjects); // Log the results
       res.status(200).json(subjects);
     } catch (error) {
       res.status(500).json({ message: "Internal Server Error" });

@@ -85,8 +85,14 @@ module.exports = {
   },
   async getAllLevelsAndClasses(req, res) {
     const { scholarityConfigId } = req.params;
+    const { search, parcourId } = req.query; 
     try {
-      const levels = await LevelAndFiliere.find({ scholarityConfigId }).populate({
+      const query = { scholarityConfigId };
+      if (search) {
+        query.name = { $regex: search, $options: 'i' }; // Case-insensitive search
+      }
+      
+      const levels = await LevelAndFiliere.find(query).populate({
         path: "parcours",
         populate: {
           path: "classes",
@@ -97,7 +103,7 @@ module.exports = {
         },
       });
       // Transform the data into the desired structure
-      const response = levels?.map((level) => ({
+      let response = levels?.map((level) => ({
         _id: level._id,
         name: level.name,
         classes: level?.parcours?.flatMap((parcours) =>
@@ -116,6 +122,15 @@ module.exports = {
           }))
         ),
       }));
+      // Apply parcourId filter if provided
+      if (parcourId) {
+        response = response.map(level => ({
+          ...level,
+          classes: level.classes.filter(classe => 
+            classe.parcour._id.toString() === parcourId
+          )
+        }))
+      }
       res.status(200).json(response);
     } catch (error) {
       console.error(error);
