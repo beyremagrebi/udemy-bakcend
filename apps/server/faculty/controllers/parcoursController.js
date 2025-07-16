@@ -216,12 +216,13 @@ module.exports = {
 
   async GetAllParcoursByFiltragePagination(req, res) {
     const { scholarityConfigId } = req.params;
-    const { page, limit, niveauRange, parcours } = req.query; // Default values for pagination
+    const { page, limit, niveauRange, parcours,niveauId } = req.query; // Default values for pagination
 
     try {
       // Build the filter object
       let filter = { scholarityConfigId };
       if (parcours) filter.name = { $regex: new RegExp(parcours, 'i') }; // Filter by parcous name
+      if (niveauId) filter.niveau = niveauId
       // Fetching filtered Parcours with pagination
       let parcoursData = await Parcours.find(filter)
         .populate({
