@@ -82,12 +82,12 @@ const updateLicence = async (req, res) => {
         // guard02.01
         if (value <= 0) return  res.status(400).json({ message: `value should be strictly positive ${value}`});
 
-        licence.remainingDataSizeMb += megaByteConverter[key](value);
+        licence.totalStorage += megaByteConverter[key](value);
         changesLog.push(
           {
             timestamp: Math.floor(Date.now() / 1000),
             action,
-            description: `Incrémentation du stockage avec ${megaByteConverter[key](value)} mega bytes, total: ${licence.remainingDataSizeMb}`,
+            description: `Incrémentation du stockage avec ${value} mega bytes, total: ${licence.totalStorage}`,
           }
         );
 
@@ -103,14 +103,14 @@ const updateLicence = async (req, res) => {
         value = megaByteConverter[key](value);
 
         // guard03
-        if (value > licence.remainingDataSizeMb) return res.status(400).json({ message: `storage decrementation process failed, the only remaining data size in mega bytes is ${licence.remainingDataSizeMb} and you want to decrement ${value} MB`});
+        // if (value > licence.remainingDataSizeMb) return res.status(400).json({ message: `storage decrementation process failed, the only remaining data size in mega bytes is ${licence.remainingDataSizeMb} and you want to decrement ${value} MB`});
 
-        licence.remainingDataSizeMb -= value;
+        licence.totalStorage -= value;
         changesLog.push(
           {
             timestamp: Math.floor(Date.now() / 1000),
             action,
-            description: `Decrémentation du stockage avec ${value} mega bytes, total: ${licence.remainingDataSizeMb}`,
+            description: `Decrémentation du stockage avec ${value} mega bytes, total: ${licence.totalStorage}`,
           }
         );
 
