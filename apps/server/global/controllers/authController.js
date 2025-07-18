@@ -16,7 +16,7 @@ const Licence = require("../models/Licence.js");
 const { v4: uuidv4 } = require("uuid");
 const Rules = require("../models/Rules.js");
 const { checkOverduePayments } = require("./invoices/checkpayment.js");
-const {sendNotif } = require("./notifController.js");
+const { sendNotif } = require("./notifController.js");
 
 
 const checkUserForTheFacilities = async (req, res) => {
@@ -60,13 +60,37 @@ const checkUserForTheFacilities = async (req, res) => {
 //------------------------------------------------------------------------------------------------------------------------------------------POST /api/login
 const login = async (req, res) => {
   const { email, password, sessionId, facilityId } = req.body;
-  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }, { barcode: false }).populate({
+  let existingUser = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } }, {
+    barcode: false,
+    __v: false,
+    occupation: false,
+    zipCode: false,
+    comment: false,
+    siteWeb: false,
+    passeport: false,
+    rib: false,
+    createdAt: false,
+    updatedAt: false,
+    secondaryPhoneNumber: false,
+    address: false,
+    country: false,
+    city: false,
+    bank: false,
+    cin: false,
+    phoneNumber: false,
+    cnssNumber: false,
+    files: false,
+    sessions: false,
+    events: false,
+    avaibility: false,
+    birthday: false,
+    type: false
+  }).populate({
     path: 'responsableFor',
     select: '_id firstName lastName parcour classe'
   })
-  .populate('rule');
+    .populate('rule');
   const users = await User.find({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
-
 
   if (facilityId !== null && facilityId !== undefined && facilityId !== "") {
     const facility = await Facility.findById(facilityId).populate("users");
@@ -259,11 +283,10 @@ const login = async (req, res) => {
   ) {
     const licenceInfo = await Licence.findOne({
       enterpriseId: existingUser.enterprise,
-    });
+    }).select('-history -createdAt -updatedAt');
     existingUser._doc.licenceInfo = licenceInfo;
   }
   const { accessToken, refreshToken } = await generateTokens(existingUser);
-
 
   res.status(200).json({
     accessToken,
@@ -434,11 +457,35 @@ const refreshAccessToken = (req, res) => {
           password: false,
           barcode: false,
           __v: false,
+          occupation: false,
+          zipCode: false,
+          comment: false,
+          siteWeb: false,
+          passeport: false,
+          rib: false,
+          createdAt: false,
+          updatedAt: false,
+          secondaryPhoneNumber: false,
+          address: false,
+          country: false,
+          city: false,
+          bank: false,
+          cnssNumber: false,
+          bank: false,
+          cin: false,
+          phoneNumber: false,
+          cnssNumber: false,
+          files: false,
+          sessions: false,
+          events: false,
+          avaibility: false,
+          birthday: false,
+          type: false
         }).populate({
           path: 'responsableFor',
           select: 'id firstName lastName parcour classe'
         })
-        .populate('rule');
+          .populate('rule');
         if (!existingUser) {
           // id does not exist in the database
           return res.status(401).json({
@@ -465,9 +512,7 @@ const refreshAccessToken = (req, res) => {
         }
         if (existingUser.role === "student" || existingUser.role === "responsable") {
           const response = await checkOverduePayments();
-          console.log(response);
           if (!response.success && response.overduePurchases.length > 0) {
-            console.log("fail", response.overduePurchases)
             const overdueUser = response.overduePurchases.find(tranche => tranche.email === existingUser.email);
             if (overdueUser) {
               existingUser.etat = "desactive";
@@ -488,7 +533,6 @@ const refreshAccessToken = (req, res) => {
 
           } else if (response.success && response.successPurchases.length > 0) {
             const overdueUser = response.successPurchases.find(tranche => tranche.email === existingUser.email);
-            console.log("succcess", overdueUser)
             if (overdueUser) {
               existingUser._doc.purchases = response.successPurchases;
             }
@@ -523,9 +567,8 @@ const refreshAccessToken = (req, res) => {
           existingUser.role === "utilisateur" ||
           existingUser.role === "utilisateur"
         ) {
-          const licence = await Licence.findOne({
-            enterpriseId: existingUser.enterprise,
-          });
+          const licence = await Licence.findOne({ enterpriseId: existingUser.enterprise })
+            .select('-history -createdAt -updatedAt');
           existingUser._doc.licenceInfo = licence;
         }
 
@@ -598,7 +641,6 @@ const resetPasswordRequest = async (req, res) => {
   try {
     const { email, facilityId } = req.body;
     let user = await User.findOne({ email: { $regex: new RegExp('^' + email.toLowerCase() + '$', 'i') } });
-    console.log("facility", facilityId);
     if (facilityId !== null && facilityId !== undefined && facilityId !== "") {
       const facility = await Facility.findById(facilityId).populate("users");
       if (!facility) return res.status(404).json({ message: "Facility not found" });
@@ -639,7 +681,6 @@ const resetPasswordRequest = async (req, res) => {
     //   html: `<h3> flow this link for reseting your password: <a href="${link}"> ${link} </a> </h3>`,
     // };
     // await sendEmail(emailConfigs);
-    console.log(link);
     res.status(200).json({
       message: "password reset link sent to your email account",
     });
@@ -706,12 +747,12 @@ const checkIsFirstLogin = async (req, res) => {
     if (existingUser) {
       return res.status(200).json({
         userExist: true,
-        isFristLogin:existingUser.firstLogin ===0,
+        isFristLogin: existingUser.firstLogin === 0,
         hasPassword:
           existingUser.password !== "" && existingUser.password !== null,
       });
     } else {
-      return res.status(200).json({ userExist: false,     isFristLogin:false, hasPassword: false });
+      return res.status(200).json({ userExist: false, isFristLogin: false, hasPassword: false });
     }
   } catch (error) {
     console.log(error);
@@ -724,7 +765,7 @@ const checkIsFirstLogin = async (req, res) => {
 
 const sendSignInVerification = async (req, res) => {
   const { email } = req.body
-  const {fcm} = req.query;
+  const { fcm } = req.query;
 
   try {
     // Lookup user by EMAIL
@@ -733,7 +774,6 @@ const sendSignInVerification = async (req, res) => {
     if (!user) return res.status(400).json({ message: "User not found" })
 
     let otp = generateRandomNumber(10000, 99999)
-    console.log(otp)
     // // Configure email options
     // const emailOptions = {
     //   service: "Gmail",
@@ -755,7 +795,7 @@ const sendSignInVerification = async (req, res) => {
     // await sendNotif('verfication otp',otp.toString(),process.env.STUDIFFY_CHANNEL_ID,fcm,'');
 
     return res.status(200).json({
-      data: { otp ,email },
+      data: { otp, email },
       message: "Email sent successfully",
     })
   } catch (error) {
