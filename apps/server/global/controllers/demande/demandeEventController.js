@@ -308,7 +308,7 @@ if (prixMin !== undefined || prixMax !== undefined) {
   if (prixMin !== undefined) query.prix.$gte = Number(prixMin);
   if (prixMax !== undefined) query.prix.$lte = Number(prixMax);
 }
-    const events = await DemandeEvent.find(query)
+    const events = await DemandeEvent.find(query) 
       .sort({ dateDebut: -1, heureDebut: -1 })
       .skip((page - 1) * limit)
       .limit(parseInt(limit));

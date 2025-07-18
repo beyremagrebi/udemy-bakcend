@@ -522,7 +522,7 @@ exports.addOneUser = async (req, res) => {
     }
 
     // Update user with barcode
-    savedUser.barcode = barcodeBase64;
+    savedUser.barcode = "";
     await savedUser.save();
 
     // cache sync...
@@ -905,6 +905,7 @@ exports.addOneStudentInSpecificResponsable = async (req, res) => {
       cin: cin,
       facility: facilityId,
       responsable: responsable._id,
+      enterprise: facility && facility.enterpriseId,
       password: "",
       plainPassword: "",
       //uniqueNumber,

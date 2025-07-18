@@ -41,37 +41,35 @@ exports.getEnterpriseRacinePath = async (user) => {
 }
 
 exports.updateEnterprise = async (_req, res) => {
-  
-    const folderPath = await this.getEnterpriseRacinePath(_req.user);
-    const sizeMB     = await getFolderSizeInMB(folderPath);    // used storage
-    const enterpriseId = _req.user.enterprise;
-    const licence      = await Licence.findOne({ enterpriseId });
+  if(_req.user.role.toString() != 'super-admin'){
+      const folderPath = await this.getEnterpriseRacinePath(_req.user);
+      const sizeMB     = await getFolderSizeInMB(folderPath);    // used storage
+      const enterpriseId = _req.user.enterprise;
+      const licence      = await Licence.findOne({ enterpriseId });
 
-    if (!licence) {
-      console.warn('Licence not found for enterprise:', enterpriseId);
-      return res.status(404).json({ message: 'Licence not found' });
-    }
+      if (!licence) {
+        console.warn('Licence not found for enterprise:', enterpriseId);
+        return res.status(404).json({ message: 'Licence not found' });
+      }
 
-if (Number(sizeMB) >= Number(licence.totalStorage)) {
-  return res
-    .status(413)
-    .json({ message: "Limite de stockage atteinte. Veuillez mettre à niveau votre offre." });
-}
+  if (Number(sizeMB) >= Number(licence.totalStorage)) {
+    return res
+      .status(413)
+      .json({ message: "Limite de stockage atteinte. Veuillez mettre à niveau votre offre." });
+  }
 
-  
-    const remaining =  Number(licence.totalStorage) - Number(sizeMB);
-    licence.remainingDataSizeMb = remaining;
+    
+      const remaining =  Number(licence.totalStorage) - Number(sizeMB);
+      licence.remainingDataSizeMb = remaining;
 
-    licence.history.push({
-      timestamp: Date.now(),
-      description: `Updated remaining storage to ${remaining} MB`,
-      action: 'updateStorage'
-    });
+      licence.history.push({
+        timestamp: Date.now(),
+        description: `Updated remaining storage to ${remaining} MB`,
+        action: 'updateStorage'
+      });
 
     await licence.save();
-
-
-
+  }
 };
 const storage = multer.diskStorage({
   destination: async (req, _file, cb) => {
