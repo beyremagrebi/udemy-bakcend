@@ -52,43 +52,37 @@ class ClasseDetailsService<T extends string> {
         return res.status(404).json({ success: false, message: 'Class not found' });
       }
   
-        console.log("this.scholarityConfigType",this.scholarityConfigType)
-      const isCollege = this.scholarityConfigType === 'college';
-          
-      // Add students to class and update their 'classe' field
+      // Add students to class
       if (studentsToAdd.length > 0) {
-        for (const studentId of studentsToAdd) {
-          const student = await this.userModel.findById(studentId);
-          if (student) {
-            if (isCollege && student.classe) {
-              // If it's a college and the student is already in a class, skip
-              continue;
-            }
-            student.classe = classeId;
-            await student.save();
-            classe.students.push(new Types.ObjectId(studentId));
-          }
-        }
+        await this.classeModel.findByIdAndUpdate(classeId, {
+          $addToSet: { students: { $each: studentsToAdd.map(id => new Types.ObjectId(id)) } }
+        });
+  
+        await this.userModel.updateMany(
+          { _id: { $in: studentsToAdd } },
+          { $set: { classe: classeId } }
+        );
       }
   
-      // Remove students from class and clear their 'classe' field
+      // Remove students from class
       if (studentsToDelete.length > 0) {
+        await this.classeModel.findByIdAndUpdate(classeId, {
+          $pull: { students: { $in: studentsToDelete.map(id => new Types.ObjectId(id)) } }
+        });
+  
         await this.userModel.updateMany(
           { _id: { $in: studentsToDelete } },
-          { $unset: { classe: 1 } } // Remove classe reference
-        );
-        classe.students = classe.students.filter(
-          id => !studentsToDelete.includes(id.toString())
+          { $set: { classe: null } }
         );
       }
   
-      await classe.save();
       return res.status(200).json({ success: true, message: 'Students updated successfully' });
     } catch (error) {
       console.error('Error updating students in class:', error);
       return res.status(500).json({ success: false, message: 'Failed to update students' });
     }
   }
+  
 
   public async getSubjectsByClassByRole(
     req: Request,

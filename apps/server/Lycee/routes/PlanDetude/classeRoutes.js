@@ -1,4 +1,4 @@
-const { addClasse, deleteClasse, getAllClasses, getClassesByRolePagination, getAllClassesPagination, getOneClasse, updateClasse ,getClassesByLevel,getStudentsByClasse,getUsersByClasseId, getStudentsWithoutClasse} = require("typescript-logics/lycee/controllers/plans-detude/classe.controller.js");
+const { addClasse, deleteClasse, getAllClasses, getClassesByRolePagination, getAllClassesPagination, getOneClasse, updateClasse ,getClassesByLevel,getStudentsByClasse,getUsersByClasseId, getStudentsWithoutClasse,getStudentsByClasseId} = require("typescript-logics/lycee/controllers/plans-detude/classe.controller.js");
 const { updateStudentInClasse } = require("typescript-logics/lycee/controllers/plans-detude/classe.details.controller.js");
 const rm = new (require("../../../utils/RouteManager"))();
 const paginationMiddleware = require("../../../middlewares/paginationMiddleware");
@@ -13,6 +13,7 @@ rm.delete("/delete-classe/:id", deleteClasse);
 rm.get("/classes/by-level/:levelId", getClassesByLevel);
 rm.get("/classes/:id/students", getStudentsByClasse);
 rm.get("/get-students/:facilityId/class/:classeId", getUsersByClasseId);
+rm.get("/get-all-students/:facilityId/class/:classeId", getStudentsByClasseId)
 rm.get("/get-students-without-classe/:facilityId", getStudentsWithoutClasse)
 // details routes:
 rm.patch("/add-students-to-classe/:classeId", updateStudentInClasse);
