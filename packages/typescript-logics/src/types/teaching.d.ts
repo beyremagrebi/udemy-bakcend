@@ -60,3 +60,4 @@ declare module 'square/global/models/User' {
   const UserModel: Model<IUser> = mongoose.model('User', UserSchema);
   export { IUser, UserModel, UserSchema };
 }
+

@@ -16,6 +16,7 @@ import {
   ClasseModelType,
   ScholarityConfigModelType,
 } from '../types/classe.service.types';
+import { FacilityDocument, getFacilityModel } from '../../square/models/facility.model';
 
 class ClasseService<T extends string> {
   private readonly classeHelper: ClasseHelper<T>;
@@ -24,6 +25,7 @@ class ClasseService<T extends string> {
   private readonly scholarityConfigType: T;
   private readonly teachingModel: Model<TeachingDocument>;
   private readonly userModel: Model<UserDocument>;
+  private readonly facilityModel: Model<FacilityDocument>;
 
   constructor({
     classeModel,
@@ -44,6 +46,7 @@ class ClasseService<T extends string> {
     this.scholarityConfigModel = scholarityConfigModel;
     this.teachingModel = getTeachingModel(this.scholarityConfigType);
     this.userModel = getUserModel();
+    this.facilityModel = getFacilityModel();
   }
   public async createClasse(
     req: Request,
@@ -605,7 +608,62 @@ class ClasseService<T extends string> {
       });
     }
   }
-
+  
+  public async getStudentsByClasseId(
+    req: Request,
+    res: Response,
+  ): Promise<Response<any>> {
+    try {
+      const { classeId, facilityId } = req.params;
+  
+      if (!facilityId) {
+        return res.status(400).json({ success: false, message: 'Facility ID is required' });
+      }
+  
+      const facility = await this.facilityModel.findById(facilityId);
+      if (!facility || !facility.users || facility.users.length === 0) {
+        return res.status(404).json({ success: false, message: 'Facility or users not found' });
+      }
+  
+      const classe = await this.classeModel.findById(classeId);
+      if (!classe) {
+        return res.status(404).json({ success: false, message: 'Classe not found' });
+      }
+  
+      // Charger les utilisateurs complets
+      const users = await this.userModel.find({ _id: { $in: facility.users } });
+  
+      // Ici on fixe 'student' comme rôle cible. Modifie si besoin
+      const targetRole = 'student';
+  
+      const studentsInClasse = users.filter((user) => {
+        return (
+          user.role === targetRole &&
+          user.classe &&
+          user.classe.toString() === classe._id.toString()
+        );
+      });
+  
+      const studentsNotInClasse = users.filter((user) => {
+        return (
+          user.role === targetRole &&
+          (!user.classe || user.classe.toString() !== classe._id.toString())
+        );
+      });
+  
+      return res.status(200).json({
+        studentInSpecificClasse: studentsInClasse,
+        studentsWithoutClasse: studentsNotInClasse,
+      });
+    } catch (error) {
+      console.error('Error in getUsersByClasseId:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to fetch users',
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
+    }
+  }
   public async getSubjectTypesByClassAndInstructor(
     req: Request,
     res: Response,
