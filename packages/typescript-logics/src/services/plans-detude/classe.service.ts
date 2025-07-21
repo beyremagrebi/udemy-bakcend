@@ -1,6 +1,6 @@
 // src/college/services/ClasseService.ts
 import { Request, Response } from 'express';
-import { Model, Types } from 'mongoose';
+import mongoose, { Model, Types } from 'mongoose';
 import { IClasseCollege } from '../../college/models/classe.model';
 import { ClasseHelper } from '../../helper/classe.helper';
 import { IClasseLycee } from '../../lycee/models/classe.model';
@@ -254,6 +254,7 @@ class ClasseService<T extends string> {
     res: Response,
   ): Promise<Response<any>> {
     const user = req.user;
+
     const pagination = req.pagination;
     const { name, nbrStudents, coursesCount } = req.query;
     if (!pagination) {
@@ -319,13 +320,19 @@ class ClasseService<T extends string> {
     }
       let userFilter = {};
       if (user?.role === 'instructor') {
+        // Make sure teachingModel is the correct model (TeachingCollege in this case)
         const teachingIds = await this.teachingModel
-          .find({ instructor: user._id })
-          .distinct('_id');
+          .find({ instructor: new mongoose.Types.ObjectId(user._id) })
+          .distinct('_id')
+          .exec();
+      
         userFilter = {
-          $or: [{ instructors: user._id }, { teachings: { $in: teachingIds } }],
+          $or: [
+            { instructors: new mongoose.Types.ObjectId(user._id) },
+            { teachings: { $in: teachingIds } }
+          ]
         };
-      } else if (user?.role === 'student') {
+      }else if (user?.role === 'student') {
         userFilter = { students: user._id };
       }
 
