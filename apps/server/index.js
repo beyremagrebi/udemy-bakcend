@@ -273,8 +273,10 @@ app.use("/college", routers.college.result);
 
 
 
-/// LMS 
+/// --------- LMS ROUTES --------- ///
 app.use('/LMS',routers.lms.class);
+app.use('/LMS',routers.lms.course);
+app.use('/LMS',routers.lms.module);
 
 
 // -------- download Multer
