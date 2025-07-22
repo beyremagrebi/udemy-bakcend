@@ -165,6 +165,16 @@ module.exports = async (req, res) => {
           newFacility.scholarityConfigId = scholarityConfig._id
           await newFacility.save()
         }
+      if (facilityResult.type === "lms") {
+          //create scholarity config
+          const scholarityConfig = new ScholarityConfigModels.lmsConfig({
+            facilityId: facilityResult._id,
+            enterpriseId: newEnterprise._id,
+          })
+          await scholarityConfig.save()
+          newFacility.scholarityConfigId = scholarityConfig._id
+          await newFacility.save()
+        }
         if (facilityResult.type === "college") {
           //create scholarity config
           const scholarityConfig = new ScholarityConfigModels.CollegeConfig({

@@ -13,6 +13,7 @@ const facilitySchema = new mongoose.Schema({
       "lycee",
       "faculty",
       "centreDeFormation",
+      "lms"
     ],
   },
   phone: { type: String },

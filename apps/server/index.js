@@ -97,7 +97,6 @@ app.use("/world-countries-and-cities", (_req, res) => {
 app.use("/common-currency", (_req, res) => {
   res.status(200).json(require("./utils/Common-Currency.json"))
 })
-const JITSI_DOMAIN = 'https://meet.studiffy.com';
 app.set('view engine', 'ejs');
 
 app.get('/jitsi/:roomName', (req, res) => {
@@ -271,6 +270,11 @@ app.use("/college", routers.college.payementSharedSubject);
 app.use("/college", routers.college.sharedSubject);
 app.use("/college", routers.college.quiz);
 app.use("/college", routers.college.result);
+
+
+
+/// LMS 
+app.use('/LMS',routers.lms.class);
 
 
 // -------- download Multer
