@@ -63,6 +63,17 @@ exports.getCourseLmsByClass = async (_req, _res) => {
 };
 
 
+exports.getAllCoursesLms = async (_req, _res) => {
+  try {
+    const courses = await CourseLms.find();
+    return _res.status(200).send(courses);
+  } catch (err) {
+    console.error(err);
+    return _res.status(500).send({ message: "Internal Server Error" });
+  }
+};
+
+
 exports.deleteCourseLms = async (_req, _res) => {
     try {
         const role = _req.user.role;
