@@ -184,4 +184,7 @@ exports.routers = {
 
 
   },
+  lms:{
+    class:require('./lms/routes/class-routes.js').getRouter()
+  }
 }

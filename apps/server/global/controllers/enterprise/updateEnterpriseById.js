@@ -174,6 +174,15 @@ module.exports = async (req, res) => {
               newFacility.scholarityConfigId = scholarityConfig._id
               await newFacility.save()
             }
+            if (facilityResult.type === "lms") {
+              const scholarityConfig = new ScholarityConfigModels.lmsConfig({
+                facilityId: facilityResult._id,
+                enterpriseId: enterprise._id,
+              })
+              await scholarityConfig.save()
+              newFacility.scholarityConfigId = scholarityConfig._id
+              await newFacility.save()
+            }
             if (facilityResult.type === "college") {
               const scholarityConfig = new ScholarityConfigModels.CollegeConfig({
                 facilityId: facilityResult._id,
@@ -244,6 +253,15 @@ module.exports = async (req, res) => {
       }
       if (facilityResult.type === "college") {
         const scholarityConfig = new ScholarityConfigModels.CollegeConfig({
+          facilityId: facilityResult._id,
+          enterpriseId: enterprise._id,
+        })
+        await scholarityConfig.save()
+        facilityToAdd.scholarityConfigId = scholarityConfig._id
+        await facilityToAdd.save()
+      }
+      if (facilityResult.type === "lms") {
+        const scholarityConfig = new ScholarityConfigModels.lmsConfig({
           facilityId: facilityResult._id,
           enterpriseId: enterprise._id,
         })

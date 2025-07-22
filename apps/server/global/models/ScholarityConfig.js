@@ -97,10 +97,18 @@ const CollegeConfig = ScholarityConfig.discriminator('college', new Schema({
 }));
 
 
+const lmsConfig = ScholarityConfig.discriminator('lms', new Schema({
+
+
+
+}));
+
+
 module.exports = {
   ScholarityConfig,
   UniversityScholarityConfig,
   CenterFormationConfig,
   LyceeConfig,
-  CollegeConfig
+  CollegeConfig,
+  lmsConfig
 };
