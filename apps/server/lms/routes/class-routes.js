@@ -1,9 +1,10 @@
-const { addClassLms, getAllClassLms, deleteClassLms } = require("../controller/class-controller");
+const { addClassLms, getClassesByRole, deleteClassLms, updateClass } = require("../controller/class-controller");
 
 
 const rm = new (require("../../utils/RouteManager"))()
 
 rm.post("/add-class", addClassLms)
-rm.get("/get-all-class", getAllClassLms)
-rm.delete("/delete-class", deleteClassLms)
+rm.put("/update-class/:classId", updateClass)
+rm.get("/get-classes-by-role", getClassesByRole)
+rm.delete("/delete-class/:classId", deleteClassLms)
 module.exports = rm;
