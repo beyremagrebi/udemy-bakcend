@@ -4,7 +4,7 @@ const classSchema = new mongoose.Schema({
     name: { type: String, required: true },
     students: [{ type: mongoose.Types.ObjectId, ref: "User" }],
     instructors: [{ type: mongoose.Types.ObjectId, ref: "User" }],
-    modules: [{ type: mongoose.Types.ObjectId, ref: "ModuleLMS" }],
+    courses: [{ type: mongoose.Types.ObjectId, ref: "CourseLMS" }],
     scholarityConfigId: {
         type: mongoose.Types.ObjectId,
         ref: "ScholarityConfig",

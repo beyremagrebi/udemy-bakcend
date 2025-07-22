@@ -1,5 +1,5 @@
 const ModuleLms = require("../model/module-lms");
-const ClassLMS = require("../model/class-lms"); // required for getModuleByClass
+const CourseLms = require("../model/course-lms");
 
 
 exports.addModuleLms = async (_req, _res) => {
@@ -45,17 +45,17 @@ exports.updateModuleLms = async (_req, _res) => {
 };
 
 
-exports.getModuleByClass = async (_req, _res) => {
+exports.getModuleByCourses = async (_req, _res) => {
     try {
-        const classId = _req.params.classId;
+        const courseId = _req.params.courseId;
 
-        const foundClass = await ClassLMS.findById(classId).populate("modules");
+        const foundCourses = await CourseLms.findById(courseId).populate("modules");
 
-        if (!foundClass) {
-            return _res.status(404).send({ message: "Class not found" });
+        if (!foundCourses) {
+            return _res.status(404).send({ message: "courses not found" });
         }
 
-        return _res.status(200).send(foundClass.modules);
+        return _res.status(200).send(foundCourses.modules);
     } catch (err) {
         console.error(err);
         return _res.status(500).send({ message: "Internal Server Error" });
@@ -75,7 +75,10 @@ exports.deleteModuleLms = async (_req, _res) => {
         if (!deletedModule) {
             return _res.status(404).send({ message: "Module not found" });
         }
-
+        await CourseLms.updateMany(
+            { modules: _req.params.moduleId },
+            { $pull: { modules: _req.params.moduleId } }
+        );
         return _res.status(200).send({
             message: "Module deleted successfully",
             module: deletedModule

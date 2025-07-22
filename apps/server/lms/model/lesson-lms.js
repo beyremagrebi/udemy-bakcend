@@ -1,17 +1,16 @@
 const { default: mongoose } = require("mongoose");
 
-const CoursSchema = new mongoose.Schema({
+const lessonSchema = new mongoose.Schema({
     name: { type: String, required: true },
-    description :{ type: String,},
-    files:[],
+    files:[{type:String}],
     creator: { type: mongoose.Types.ObjectId, ref: "User" },
 }, { timestamps: true  , strict: false },
 );
 
-const CoursLms = mongoose.model(
-    "CoursLMS",
-    CoursSchema,
-    "cours-lms",
+const lessonLms = mongoose.model(
+    "lessonLMS",
+    lessonSchema,
+    "lesson-lms",
 
 );
-module.exports = CoursLms;
+module.exports = lessonLms;

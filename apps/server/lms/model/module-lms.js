@@ -2,8 +2,7 @@ const { default: mongoose } = require("mongoose");
 
 const ModuleSchema = new mongoose.Schema({
     name: { type: String, required: true },
-    courses:[{ type: mongoose.Types.ObjectId, ref: "CoursLMS" }]
-
+    lessons:[{ type: mongoose.Types.ObjectId, ref: "lessonLMS" }]
 }, { timestamps: true  , strict: false },
 );
 
