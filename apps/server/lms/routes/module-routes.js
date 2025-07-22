@@ -1,4 +1,4 @@
-const { addModuleLms, updateModuleLms, deleteModuleLms, getModuleByCourses } = require("../controller/module-controller");
+const { addModuleLms, updateModuleLms, deleteModuleLms, getModuleByCourses, getAllModules } = require("../controller/module-controller");
 
 const rm = new (require("../../utils/RouteManager"))()
 

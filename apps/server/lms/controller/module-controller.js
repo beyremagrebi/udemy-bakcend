@@ -63,7 +63,7 @@ exports.getModuleByCourses = async (_req, _res) => {
 };
 
 
-exports.getModuleByCourses = async (_req, _res) => {
+exports.getAllModules = async (_req, _res) => {
     try {
         const foundModules = await ModuleLms.find();
         return _res.status(200).send(foundModules);
