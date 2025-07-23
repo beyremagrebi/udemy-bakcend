@@ -8,6 +8,7 @@ const classSchema = new mongoose.Schema({
     scholarityConfigId: {
         type: mongoose.Types.ObjectId,
         ref: "ScholarityConfig",
+        required: true
     },
 }, { timestamps: true  , strict: false },
 );

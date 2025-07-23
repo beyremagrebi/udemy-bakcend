@@ -279,6 +279,9 @@ app.use('/LMS',routers.lms.course);
 app.use('/LMS',routers.lms.module);
 app.use('/LMS',routers.lms.lesson);
 app.use('/LMS',routers.lms.categorie);
+app.use('/LMS',routers.lms.quiz);
+app.use('/LMS',routers.lms.responseQuiz);
+app.use('/LMS',routers.lms.lessonProgress);
 
 
 // -------- download Multer

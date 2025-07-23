@@ -3,6 +3,7 @@ const lessonLms = require("../model/lesson-lms");
 const ModuleLms = require("../model/module-lms");
 const fs = require("fs");
 const path = require("path");
+const { isLessonPassed } = require("../utils/progress-update");
 
 exports.addLessonLms = async (_req, _res) => {
     try {
@@ -24,13 +25,13 @@ exports.addLessonLms = async (_req, _res) => {
         }
 
         const files = (_req.files || []).map(file => file.filename);
-
+        const existingLessons = await lessonLms.find({ moduleId, courseId }).sort({ order: -1 });
+        const lastOrder = existingLessons.length > 0 ? existingLessons[0].order : 0;
         const lesson = await lessonLms.create({
-            name,
-            courseId,
-            moduleId,
+        ..._req.body,
             creator: userId,
-            files
+            files,
+            order: lastOrder + 1,
         });
 
         return _res.status(201).send(lesson);
@@ -71,10 +72,10 @@ exports.updateLessonLms = async (_req, _res) => {
         existingLesson.files = existingLesson.files.filter(f => !filesToDelete.includes(f));
 
         const newFileNames = Array.isArray(_req.files)
-        ? _req.files
-            .filter(file => file && file.filename && file.filename.trim() !== "")
-            .map(file => file.filename)
-        : [];
+            ? _req.files
+                .filter(file => file && file.filename && file.filename.trim() !== "")
+                .map(file => file.filename)
+            : [];
 
 
         if (newFileNames.length > 0) {
@@ -98,34 +99,52 @@ exports.updateLessonLms = async (_req, _res) => {
 
 
 exports.getLessonLmsByModuleCourse = async (_req, _res) => {
+  try {
+    const { courseId, moduleId } = _req.params;
+    const userId = _req.user._id;
+
+    if (!courseId || !moduleId) {
+      return _res.status(400).send({ message: "courseId and moduleId are required" });
+    }
+
+    const lessons = await lessonLms.find({ courseId, moduleId }).sort({ order: 1 });
+
+    const userLessons = [];
+
+    for (let i = 0; i < lessons.length; i++) {
+      const lesson = lessons[i];
+
+      const passed = await isLessonPassed(lesson, userId);
+      const previousLessonUnlocked = i === 0 || userLessons[i - 1].unlocked;
+
+      const unlocked = passed && previousLessonUnlocked;
+
+      userLessons.push({
+        _id: lesson._id,
+        name: lesson.name,
+        unlocked,
+        files: unlocked ? lesson.files : undefined,
+        order: lesson.order
+      });
+    }
+
+    return _res.status(200).send(userLessons);
+  } catch (err) {
+    console.error(err);
+    return _res.status(500).send({ message: "Internal Server Error" });
+  }
+};
+
+
+
+exports.getAllLessons = async (_req, _res) => {
     try {
-        const { courseId, moduleId } = _req.params;
-
-        if (!courseId || !moduleId) {
-            return _res.status(400).send({ message: "courseId and moduleId are required" });
-        }
-
-        const lessons = await lessonLms.find({
-            courseId,
-            moduleId
-        });
-
+        const lessons = await lessonLms.find();
         return _res.status(200).send(lessons);
     } catch (err) {
         console.error(err);
         return _res.status(500).send({ message: "Internal Server Error" });
     }
-};
-
-
-exports.getAllLessons = async (_req, _res) => {
-  try {
-    const lessons = await lessonLms.find();
-    return _res.status(200).send(lessons);
-  } catch (err) {
-    console.error(err);
-    return _res.status(500).send({ message: "Internal Server Error" });
-  }
 };
 
 exports.deleteLessonLms = async (_req, _res) => {
@@ -171,3 +190,4 @@ exports.deleteLessonLms = async (_req, _res) => {
         return _res.status(500).send({ message: "Internal Server Error" });
     }
 };
+
