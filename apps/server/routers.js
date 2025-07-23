@@ -189,5 +189,6 @@ exports.routers = {
     course:require('./lms/routes/course-routes.js').getRouter(),
     module:require('./lms/routes/module-routes.js').getRouter(),
     lesson:require('./lms/routes/lesson-routes.js').getRouter(),
+    categorie:require('./lms/routes/categorie-routes.js').getRouter(),
   }
 }
