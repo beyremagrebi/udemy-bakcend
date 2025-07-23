@@ -190,5 +190,8 @@ exports.routers = {
     module:require('./lms/routes/module-routes.js').getRouter(),
     lesson:require('./lms/routes/lesson-routes.js').getRouter(),
     categorie:require('./lms/routes/categorie-routes.js').getRouter(),
+    quiz:require('./lms/routes/quiz-routes.js').getRouter(),
+    responseQuiz:require('./lms/routes/quiz-response-routes.js').getRouter(),
+    lessonProgress:require('./lms/routes/lesson-progress-routes.js').getRouter(),
   }
 }

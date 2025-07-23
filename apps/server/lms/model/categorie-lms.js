@@ -2,6 +2,11 @@ const { default: mongoose } = require("mongoose");
 
 const CategoreSchema = new mongoose.Schema({
     name: { type: String, required: true },
+    scholarityConfigId: {
+        type: mongoose.Types.ObjectId,
+        ref: "ScholarityConfig",
+        required: true
+    },
 }, { timestamps: true });
 
 
