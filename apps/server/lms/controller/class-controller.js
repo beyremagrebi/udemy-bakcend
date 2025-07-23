@@ -58,13 +58,27 @@ exports.getClassesByRole = async (_req, _res) => {
             return _res.status(200).send([]);
         }
 
-        const savedClass = await ClassLMS.find(filter);
-        _res.status(200).send(savedClass);
+        const classes = await ClassLMS.find(filter);
+        _res.status(200).send(classes);
     } catch (err) {
         console.error(err);
         return _res.status(500).send({ message: "Internal Server Error" });
     }
 };
+
+exports.getClassById = async (_req, _res) => {
+    try {
+        const classe = await ClassLMS.findById(_req.params.classId);
+        if(!classe){
+            return _res.status(404).send("Class not found");
+        }
+        _res.status(200).send(classe);
+    } catch (err) {
+        console.error(err);
+        return _res.status(500).send({ message: "Internal Server Error" });
+    }
+};
+
 
 
 exports.deleteClassLms = async (_req, _res) => {
