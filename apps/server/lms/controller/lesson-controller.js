@@ -54,6 +54,7 @@ exports.addLessonLms = async (_req, _res) => {
 };
 
 
+
 exports.updateLessonLms = async (_req, _res) => {
   try {
     const role = _req.user.role;
@@ -68,8 +69,25 @@ exports.updateLessonLms = async (_req, _res) => {
     }
 
     const enterpriseId = _req.user.enterprise || "unknown";
-    const filesToDelete = Array.isArray(_req.body.filesToDelete) ? _req.body.filesToDelete : [];
-    const filesMeta = Array.isArray(_req.body.filesMeta) ? _req.body.filesMeta : [];
+
+    const filesToDeleteRaw = _req.body.filesToDelete;
+    const filesToDelete = Array.isArray(filesToDeleteRaw)
+      ? filesToDeleteRaw
+      : filesToDeleteRaw
+      ? [filesToDeleteRaw]
+      : [];
+
+    let filesMeta = [];
+    try {
+      const filesMetaRaw = _req.body.filesMeta;
+      filesMeta = Array.isArray(filesMetaRaw)
+        ? filesMetaRaw.map(item => JSON.parse(item))
+        : filesMetaRaw
+        ? [JSON.parse(filesMetaRaw)]
+        : [];
+    } catch (e) {
+      console.warn("Invalid filesMeta JSON:", e.message);
+    }
 
     const filesWithPaths = filesToDelete.map(filename =>
       path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, "storage", "lms", "lesson", filename)
@@ -77,37 +95,38 @@ exports.updateLessonLms = async (_req, _res) => {
     deleteFiles(filesWithPaths);
 
     existingLesson.files = existingLesson.files.filter(f => !filesToDelete.includes(f.filename));
-
     const newFiles = Array.isArray(_req.files)
-      ? _req.files.filter(file => file && file.filename).map(file => {
-          const meta = filesMeta.find(m => m.filename === file.filename);
-          return {
-            filename: file.filename,
-            requiredTimeToPass: meta?.requiredTimeToPass || 60
-          };
-        })
+      ? _req.files
+          .filter(file => file && file.filename)
+          .map(file => {
+            const meta = filesMeta.find(m => m.filename === file.filename);
+            return {
+              filename: file.filename,
+              requiredTimeToPass: meta?.requiredTimeToPass || 60,
+            };
+          })
       : [];
 
     if (newFiles.length > 0) {
       existingLesson.files.push(...newFiles);
     }
 
-    // Clean any corrupt file entries
     existingLesson.files = existingLesson.files.filter(f => f.filename && typeof f.filename === "string");
-
     const otherFields = { ..._req.body };
     delete otherFields.filesToDelete;
     delete otherFields.filesMeta;
+
     Object.assign(existingLesson, otherFields);
 
     await existingLesson.save();
 
     return _res.status(200).send(existingLesson);
   } catch (err) {
-    console.error(err);
+    console.error("Error updating lesson:", err);
     return _res.status(500).send({ message: "Internal Server Error" });
   }
 };
+
 
 
 exports.getLessonLmsByModuleCourse = async (_req, _res) => {
