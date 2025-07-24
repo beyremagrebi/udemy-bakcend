@@ -1,43 +1,55 @@
 const CategorieLms = require("../model/categorie-lms");
 exports.addCategories = async (req, res) => {
     try {
-        const { names, scholarityConfigId } = req.body;
+        const categories = req.body;
+        console.log(categories)
 
-        if (!scholarityConfigId) {
-            return res.status(400).json({ message: "`scholarityConfigId` is required." });
+        if (!Array.isArray(categories) || categories.length === 0) {
+            return res.status(400).json({ message: "An array of category objects is required." });
         }
 
-        if (!Array.isArray(names) || names.length === 0) {
-            return res.status(400).json({ message: "An array of category names is required." });
+        // Validate input and clean names
+        const validCategories = categories
+            .map(item => ({
+                name: item.name?.trim(),
+                scholarityConfigId: item.scholarityConfigId,
+            }))
+            .filter(item => item.name && item.scholarityConfigId);
+
+        if (validCategories.length === 0) {
+            return res.status(400).json({ message: "All provided categories are missing name or scholarityConfigId." });
         }
 
-        const cleanedNames = names.map(name => name?.trim()).filter(Boolean);
-
-        const existingCategories = await CategorieLms.find({
-            name: { $in: cleanedNames },
-            scholarityConfigId,
+        // Check for existing categories
+        const existing = await CategorieLms.find({
+            $or: validCategories.map(cat => ({
+                name: cat.name,
+                scholarityConfigId: cat.scholarityConfigId,
+            })),
         });
-        const existingNames = existingCategories.map(cat => cat.name);
 
-        const newNames = cleanedNames.filter(name => !existingNames.includes(name));
+        const existingSet = new Set(existing.map(e => `${e.name}_${e.scholarityConfigId.toString()}`));
 
-        if (newNames.length === 0) {
-            return res.status(409).json({ message: "All categories already exist for this scholarityConfigId." });
+        const newCategories = validCategories.filter(cat => {
+            const key = `${cat.name}_${cat.scholarityConfigId}`;
+            return !existingSet.has(key);
+        });
+
+        if (newCategories.length === 0) {
+            return res.status(409).json({ message: "All categories already exist." });
         }
 
-        const newCategories = newNames.map(name => ({
-            name,
-            scholarityConfigId,
-        }));
+        const inserted = await CategorieLms.insertMany(newCategories);
 
-        const insertedCategories = await CategorieLms.insertMany(newCategories);
-
-        return res.status(201).json(insertedCategories);
+        return res.status(201).json(
+            inserted
+        );
     } catch (err) {
         console.error("Error adding categories:", err);
         return res.status(500).json({ message: "Internal server error" });
     }
 };
+
 
 
 exports.updateCategorie = async (req, res) => {
