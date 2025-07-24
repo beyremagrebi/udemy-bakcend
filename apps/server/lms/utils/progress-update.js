@@ -33,6 +33,7 @@ exports.isLessonPassed =async (lesson, userId)=> {
   if (!progress) return false;
 
   if (lesson.type === "quiz") {
+    console.log("hello");
     const passedQuizzes = new Set((progress.completedQuizzes || []).map(q => q.toString()));
     return lesson.quizzes.every(qid => passedQuizzes.has(qid.toString()));
   }

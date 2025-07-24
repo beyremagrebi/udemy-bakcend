@@ -6,95 +6,107 @@ const path = require("path");
 const { isLessonPassed } = require("../utils/progress-update");
 
 exports.addLessonLms = async (_req, _res) => {
-    try {
-        const role = _req.user.role;
-        const userId = _req.user._id;
+  try {
+    const role = _req.user.role;
+    const userId = _req.user._id;
+    const { name, courseId, moduleId, filesMeta = [] } = _req.body;
 
-        const { name, courseId, moduleId } = _req.body;
-
-        if (role === "student" || role === "responsable") {
-            return _res.status(403).send({ message: "Access denied: insufficient permissions" });
-        }
-
-        if (!courseId || !moduleId || !name) {
-            return _res.status(400).send({ message: "Missing required fields: name, courseId, moduleId" });
-        }
-        const module = await ModuleLms.findById(moduleId);
-        if (!module) {
-            return _res.status(400).send({ message: "Invalid module ID" });
-        }
-
-        const files = (_req.files || []).map(file => file.filename);
-        const existingLessons = await lessonLms.find({ moduleId, courseId }).sort({ order: -1 });
-        const lastOrder = existingLessons.length > 0 ? existingLessons[0].order : 0;
-        const lesson = await lessonLms.create({
-        ..._req.body,
-            creator: userId,
-            files,
-            order: lastOrder + 1,
-        });
-
-        return _res.status(201).send(lesson);
-    } catch (err) {
-        console.error("Error adding lesson:", err);
-        return _res.status(500).send({ message: "Internal Server Error" });
+    if (role === "student" || role === "responsable") {
+      return _res.status(403).send({ message: "Access denied: insufficient permissions" });
     }
+
+    if (!courseId || !moduleId || !name) {
+      return _res.status(400).send({ message: "Missing required fields" });
+    }
+
+    const module = await ModuleLms.findById(moduleId);
+    if (!module) {
+      return _res.status(400).send({ message: "Invalid module ID" });
+    }
+
+    const uploadedFiles = (_req.files || []).map(file => file.filename);
+
+    const files = uploadedFiles.map(filename => {
+      const matched = Array.isArray(filesMeta)
+        ? filesMeta.find(meta => meta.filename === filename)
+        : null;
+      return {
+        filename,
+        requiredTimeToPass: matched?.requiredTimeToPass || 60
+      };
+    });
+
+    const existingLessons = await lessonLms.find({ moduleId, courseId }).sort({ order: -1 });
+    const lastOrder = existingLessons.length > 0 ? existingLessons[0].order : 0;
+
+    const lesson = await lessonLms.create({
+      ..._req.body,
+      files,
+      creator: userId,
+      order: lastOrder + 1,
+    });
+
+    return _res.status(201).send(lesson);
+  } catch (err) {
+    console.error("Error adding lesson:", err);
+    return _res.status(500).send({ message: "Internal Server Error" });
+  }
 };
 
+
 exports.updateLessonLms = async (_req, _res) => {
-    try {
-        const role = _req.user.role;
-        if (role === "student" || role === "responsable") {
-            return _res.status(403).send({ message: "Access denied: insufficient permissions" });
-        }
-
-        const lessonId = _req.params.lessonId;
-        const existingLesson = await lessonLms.findById(lessonId);
-        if (!existingLesson) {
-            return _res.status(404).send({ message: "Lesson not found" });
-        }
-
-        const enterpriseId = _req.user.enterprise || "unknown";
-        const filesToDelete = Array.isArray(_req.body.filesToDelete) ? _req.body.filesToDelete : [];
-
-        const filesWithPaths = filesToDelete.map(filename =>
-            path.join(
-                process.env.UPLOADS_FOLDER,
-                `enterprise-${enterpriseId}`,
-                "storage",
-                "lms",
-                "lesson",
-                filename
-            )
-        );
-
-        deleteFiles(filesWithPaths);
-        existingLesson.files = existingLesson.files.filter(f => !filesToDelete.includes(f));
-
-        const newFileNames = Array.isArray(_req.files)
-            ? _req.files
-                .filter(file => file && file.filename && file.filename.trim() !== "")
-                .map(file => file.filename)
-            : [];
-
-
-        if (newFileNames.length > 0) {
-            existingLesson.files.push(...newFileNames);
-        }
-
-        existingLesson.files = existingLesson.files.filter(f => typeof f === "string" && f.trim() !== "");
-
-        const otherFields = { ..._req.body };
-        delete otherFields.filesToDelete;
-        Object.assign(existingLesson, otherFields);
-
-        await existingLesson.save();
-
-        return _res.status(200).send(existingLesson);
-    } catch (err) {
-        console.error(err);
-        return _res.status(500).send({ message: "Internal Server Error" });
+  try {
+    const role = _req.user.role;
+    if (role === "student" || role === "responsable") {
+      return _res.status(403).send({ message: "Access denied: insufficient permissions" });
     }
+
+    const lessonId = _req.params.lessonId;
+    const existingLesson = await lessonLms.findById(lessonId);
+    if (!existingLesson) {
+      return _res.status(404).send({ message: "Lesson not found" });
+    }
+
+    const enterpriseId = _req.user.enterprise || "unknown";
+    const filesToDelete = Array.isArray(_req.body.filesToDelete) ? _req.body.filesToDelete : [];
+    const filesMeta = Array.isArray(_req.body.filesMeta) ? _req.body.filesMeta : [];
+
+    const filesWithPaths = filesToDelete.map(filename =>
+      path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, "storage", "lms", "lesson", filename)
+    );
+    deleteFiles(filesWithPaths);
+
+    existingLesson.files = existingLesson.files.filter(f => !filesToDelete.includes(f.filename));
+
+    const newFiles = Array.isArray(_req.files)
+      ? _req.files.filter(file => file && file.filename).map(file => {
+          const meta = filesMeta.find(m => m.filename === file.filename);
+          return {
+            filename: file.filename,
+            requiredTimeToPass: meta?.requiredTimeToPass || 60
+          };
+        })
+      : [];
+
+    if (newFiles.length > 0) {
+      existingLesson.files.push(...newFiles);
+    }
+
+    // Clean any corrupt file entries
+    existingLesson.files = existingLesson.files.filter(f => f.filename && typeof f.filename === "string");
+
+    const otherFields = { ..._req.body };
+    delete otherFields.filesToDelete;
+    delete otherFields.filesMeta;
+    Object.assign(existingLesson, otherFields);
+
+    await existingLesson.save();
+
+    return _res.status(200).send(existingLesson);
+  } catch (err) {
+    console.error(err);
+    return _res.status(500).send({ message: "Internal Server Error" });
+  }
 };
 
 
@@ -111,21 +123,27 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
 
     const userLessons = [];
 
+    let previousLessonPassed = true;
+
     for (let i = 0; i < lessons.length; i++) {
       const lesson = lessons[i];
+      const isPassed = lesson.conditional ==true ?  await isLessonPassed(lesson, userId) : true;
 
-      const passed = await isLessonPassed(lesson, userId);
-      const previousLessonUnlocked = i === 0 || userLessons[i - 1].unlocked;
-
-      const unlocked = passed && previousLessonUnlocked;
+      const unlocked = previousLessonPassed;
 
       userLessons.push({
         _id: lesson._id,
         name: lesson.name,
         unlocked,
+        type: lesson.type,
+        order: lesson.order,
         files: unlocked ? lesson.files : undefined,
-        order: lesson.order
+        quizzes: unlocked ? lesson.quizzes : undefined,
+        passed: isPassed
       });
+
+      // update previousLessonPassed for the next iteration
+      previousLessonPassed = isPassed;
     }
 
     return _res.status(200).send(userLessons);

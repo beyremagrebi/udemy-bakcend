@@ -74,10 +74,10 @@ exports.getOneCategorie = async (req, res) => {
 exports.deleteCategorie = async (req, res) => {
     try {
         const { categorieId } = req.params;
-        const role = _req.user.role;
+        const role = req.user.role;
 
         if (role === "student" || role === "responsable") {
-            return _res.status(403).send({ message: "Access denied: insufficient permissions" });
+            return res.status(403).send({ message: "Access denied: insufficient permissions" });
         }
 
         const deleted = await CategorieLms.findByIdAndDelete(categorieId);
