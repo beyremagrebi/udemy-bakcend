@@ -9,7 +9,6 @@ const { convertToImageIfNeeded } = require("../../utils/convert-utils")
 exports.createInitialChunk = async (req, res) => {
   try {
     if (req.file) {
-      console.log(req.file)
       res.status(200).json({
         message: "Initial chunk created successfully",
         data: {
