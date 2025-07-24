@@ -127,7 +127,9 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
 
     for (let i = 0; i < lessons.length; i++) {
       const lesson = lessons[i];
-      const isPassed = lesson.conditional ==true ?  await isLessonPassed(lesson, userId) : true;
+  const isPassed = Boolean(lesson.conditional) === true 
+  ? await isLessonPassed(lesson, userId) 
+  : true;
 
       const unlocked = previousLessonPassed;
 
