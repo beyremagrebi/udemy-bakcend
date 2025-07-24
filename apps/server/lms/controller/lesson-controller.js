@@ -157,15 +157,23 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
 
 
 
-exports.getAllLessons = async (_req, _res) => {
+exports.getAllLessons = async (req, res) => {
     try {
-        const lessons = await lessonLms.find();
-        return _res.status(200).send(lessons);
+        const { scholarityConfigId } = req.query;
+
+        if (!scholarityConfigId) {
+            return res.status(400).json({ message: "`scholarityConfigId` query parameter is required." });
+        }
+
+        const lessons = await lessonLms.find({ scholarityConfigId }).sort({ createdAt: -1 });
+
+        return res.status(200).json(lessons);
     } catch (err) {
-        console.error(err);
-        return _res.status(500).send({ message: "Internal Server Error" });
+        console.error("Error fetching lessons:", err);
+        return res.status(500).json({ message: "Internal Server Error" });
     }
 };
+
 
 exports.deleteLessonLms = async (_req, _res) => {
     try {
