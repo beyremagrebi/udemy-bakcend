@@ -1,51 +1,68 @@
 const lessonLms = require("../model/lesson-lms");
 const LessonProgressLMS = require("../model/lesson-progress-lms");
 
-exports.startFileLesson = async (req, res) => {
-  const { lessonId } = req.params;
+exports.startFileReading = async (req, res) => {
+  const { lessonId, filename } = req.params;
   const userId = req.user._id;
 
-  await LessonProgressLMS.findOneAndUpdate(
+  const progress = await LessonProgressLMS.findOneAndUpdate(
     { userId, lessonId },
     {
-      $setOnInsert: {
-        startedAt: new Date(),
-      },
-      lastViewedAt: new Date(),
+      $setOnInsert: { startedAt: new Date() },
+      lastViewedAt: new Date()
     },
     { upsert: true, new: true }
   );
 
-  res.json({ message: "File lesson started or resumed" });
+  if (!progress.fileProgress.some(fp => fp.filename === filename)) {
+    progress.fileProgress.push({ filename });
+    await progress.save();
+  }
+
+  res.json({ message: "Started reading file" });
 };
 
-exports.endFileLesson = async (req, res) => {
-  const { lessonId } = req.params;
+
+exports.endFileReading = async (req, res) => {
+  const { lessonId, filename } = req.params;
   const userId = req.user._id;
 
   const lesson = await lessonLms.findById(lessonId);
   if (!lesson) return res.status(404).json({ message: "Lesson not found" });
 
+  const fileConfig = lesson.files.find(f => f.filename === filename);
+  if (!fileConfig) return res.status(400).json({ message: "File not part of lesson" });
+
   const progress = await LessonProgressLMS.findOne({ userId, lessonId });
-  if (!progress || !progress.startedAt) {
-    return res.status(400).json({ message: "Lesson not started yet" });
-  }
+  if (!progress) return res.status(400).json({ message: "Lesson not started" });
 
   const now = new Date();
-  const sessionTime = Math.floor((now - progress.lastViewedAt) / 1000);
+  const lastViewed = progress.lastViewedAt || new Date();
+  const sessionTime = Math.floor((now - lastViewed) / 1000);
 
-  const total = (progress.totalTimeSpent || 0) + sessionTime;
-  const passed = total >= lesson.requiredTimeToPass;
+  let fileProgress = progress.fileProgress.find(fp => fp.filename === filename);
+  if (!fileProgress) {
+    fileProgress = { filename, totalTimeSpent: 0, isCompleted: false };
+    progress.fileProgress.push(fileProgress);
+  }
 
-  progress.totalTimeSpent = total;
+  fileProgress.totalTimeSpent += sessionTime;
+  fileProgress.isCompleted = fileProgress.totalTimeSpent >= fileConfig.requiredTimeToPass;
+
   progress.lastViewedAt = now;
-  progress.isCompleted = passed;
 
+  // Check if all files are completed
+  const allFilesPassed = lesson.files.every(file => {
+    const prog = progress.fileProgress.find(fp => fp.filename === file.filename);
+    return prog && prog.isCompleted;
+  });
+
+  progress.isCompleted = allFilesPassed;
   await progress.save();
 
   res.json({
-    message: passed ? "Lesson completed" : "Progress updated",
-    isCompleted: passed,
-    totalTimeSpent: total,
+    message: fileProgress.isCompleted ? "File completed" : "File reading updated",
+    fileCompleted: fileProgress.isCompleted,
+    lessonCompleted: allFilesPassed
   });
 };

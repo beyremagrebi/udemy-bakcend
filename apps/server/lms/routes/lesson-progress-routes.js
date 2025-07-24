@@ -1,7 +1,8 @@
-const { startFileLesson, endFileLesson } = require("../controller/lesson-progress-controller");
+const { startFileReading, endFileReading } = require("../controller/lesson-progress-controller");
+
 
 const rm = new (require("../../utils/RouteManager"))()
 
-rm.post('/start-file/:lessonId',startFileLesson )
-rm.post('/end-file/:lessonId',endFileLesson )
+rm.post('/start-file/:lessonId/:filename',startFileReading )
+rm.post('/end-file/:lessonId/:filename',endFileReading )
 module.exports = rm;
