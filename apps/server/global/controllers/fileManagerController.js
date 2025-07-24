@@ -1,6 +1,7 @@
 const fs = require("fs")
 const path = require("path")
 const FileManager = require("../../utils/fileManager")
+const { convertToImageIfNeeded } = require("../../utils/convert-utils")
 
 /**
  * @author Jamel Bouassida
@@ -8,10 +9,11 @@ const FileManager = require("../../utils/fileManager")
 exports.createInitialChunk = async (req, res) => {
   try {
     if (req.file) {
+      console.log(req.file)
       res.status(200).json({
         message: "Initial chunk created successfully",
         data: {
-          filename: req.filename,
+          filename:req.file ,
         },
       })
     } else {
@@ -48,40 +50,53 @@ exports.uploadChunk = async (req, res) => {
  */
 exports.combineChunks = async (req, res) => {
   try {
-    const { folder, filename, chunkCount } = req.body
+    const { folder, filename, chunkCount } = req.body;
 
-    let uploadDirectory = await FileManager.getEnterprisePath(req.user)
-
+    let uploadDirectory = await FileManager.getEnterprisePath(req.user);
     if (folder) {
-      uploadDirectory = path.join(uploadDirectory, folder)
+      console.log(folder);
+      uploadDirectory = path.join(uploadDirectory, folder);
     }
 
-    const finalFilePath = path.join(uploadDirectory, filename)
-
-    const writeStream = fs.createWriteStream(finalFilePath)
+    const finalFilePath = path.join(uploadDirectory, filename);
+    const writeStream = fs.createWriteStream(finalFilePath);
 
     for (let i = 0; i < chunkCount; i++) {
-      const chunkPath = path.join(uploadDirectory, `${filename}.part${i}`)
-      const data = fs.readFileSync(chunkPath)
-      writeStream.write(data)
-      fs.unlinkSync(chunkPath)
+      const chunkPath = path.join(uploadDirectory, `${filename}.part${i}`);
+      const data = fs.readFileSync(chunkPath);
+      writeStream.write(data);
+      fs.unlinkSync(chunkPath);
     }
 
-    writeStream.end()
+    writeStream.end();
 
-    writeStream.on("finish", () => {
-      res.json({ message: "File uploaded successfully" })
-    })
+    writeStream.on("finish", async () => {
+      try {
+        // Generate preview if the file is convertible (e.g. PDF)
+        const imagePaths = await convertToImageIfNeeded(finalFilePath, uploadDirectory);
+
+        res.json({
+          message: "File uploaded and preview generated successfully",
+          previewImages: imagePaths, // Array of generated preview image paths
+        });
+      } catch (previewErr) {
+        console.error("Preview generation failed:", previewErr);
+        res.json({
+          message: "File uploaded but preview generation failed",
+          error: previewErr.message,
+        });
+      }
+    });
 
     writeStream.on("error", (err) => {
-      console.error(err)
-      res.status(500).json({ message: "Error when trying to combine chunks into final file" })
-    })
+      console.error("Write stream error:", err);
+      res.status(500).json({ message: "Error when combining chunks" });
+    });
   } catch (error) {
-    console.error(error)
-    res.status(500).json({ message: error.message })
+    console.error("combineChunks error:", error);
+    res.status(500).json({ message: error.message });
   }
-}
+};
 
 /**
  * @author Jamel Bouassida

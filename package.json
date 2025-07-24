@@ -13,6 +13,9 @@
   "dependencies": {
     "bwip-js": "^4.5.3",
     "dotenv": "^16.5.0",
+    "exceljs": "^4.4.0",
+    "pdf2pic": "^3.2.0",
+    "puppeteer": "^24.15.0",
     "root": "file:"
   },
   "devDependencies": {
