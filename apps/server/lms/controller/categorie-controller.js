@@ -62,15 +62,23 @@ exports.updateCategorie = async (req, res) => {
     }
 };
 
-exports.getAllCategorie = async (_req, res) => {
+exports.getAllCategorie = async (req, res) => {
     try {
-        const categories = await CategorieLms.find().sort({ createdAt: -1 });
+        const { scholarityConfigId } = req.query;
+
+        if (!scholarityConfigId) {
+            return res.status(400).json({ message: "`scholarityConfigId` query parameter is required." });
+        }
+
+        const categories = await CategorieLms.find({ scholarityConfigId }).sort({ createdAt: -1 });
+
         return res.status(200).json(categories);
     } catch (err) {
         console.error("Error fetching categories:", err);
         return res.status(500).json({ message: "Internal server error" });
     }
 };
+
 
 exports.getOneCategorie = async (req, res) => {
     try {
