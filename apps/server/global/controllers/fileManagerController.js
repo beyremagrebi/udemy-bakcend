@@ -2,6 +2,7 @@ const fs = require("fs")
 const path = require("path")
 const FileManager = require("../../utils/fileManager")
 const { convertToImageIfNeeded } = require("../../utils/convert-utils")
+const { console } = require("inspector")
 
 /**
  * @author Jamel Bouassida
@@ -12,7 +13,7 @@ exports.createInitialChunk = async (req, res) => {
       res.status(200).json({
         message: "Initial chunk created successfully",
         data: {
-          filename:req.file ,
+          filename:req.filename ,
         },
       })
     } else {
@@ -53,7 +54,6 @@ exports.combineChunks = async (req, res) => {
 
     let uploadDirectory = await FileManager.getEnterprisePath(req.user);
     if (folder) {
-      console.log(folder);
       uploadDirectory = path.join(uploadDirectory, folder);
     }
 
@@ -76,7 +76,7 @@ exports.combineChunks = async (req, res) => {
 
         res.json({
           message: "File uploaded and preview generated successfully",
-          previewImages: imagePaths, // Array of generated preview image paths
+          previewImages: imagePaths,
         });
       } catch (previewErr) {
         console.error("Preview generation failed:", previewErr);
@@ -144,16 +144,72 @@ function deleteFileAndChunks(uploadDirectory, filename) {
 
     let filePath = path.join(uploadDirectory, existingFilename)
 
-    // Check if the file path is not a folder
+
     if (fs.statSync(filePath).isDirectory()) {
       console.log(`File path is a directory: ${filePath}, skipping`)
       continue
     }
 
-    // Delete anything starting with {filename}.part or the filename itself
+
     if (existingFilename.startsWith(`${filename}.part`) || existingFilename === filename) {
       console.log(`Deleting file with path: ${filePath}`)
       fs.unlinkSync(filePath)
     }
+  }
+}
+
+
+exports.getConvertedFiles = async (req, res) => {
+  try {
+    const { enterpriseId, filename } = req.params;
+    const page = parseInt(req.query.page) || 100;
+    const limit = parseInt(req.query.limit) || 100;
+ 
+    const filenameWithoutExt = path.parse(filename).name;
+
+    const previewDir = path.join(
+      process.env.UPLOADS_FOLDER,
+      `enterprise-${enterpriseId}`,
+      "storage",
+      "lesson",
+      filenameWithoutExt
+    );
+    console.log(previewDir)
+  console.log("files")
+    if (!fs.existsSync(previewDir)) {
+      return res.status(404).json({ message: "Preview not found" });
+    }
+  console.log("xx")
+    let files = fs.readdirSync(previewDir)
+      .filter(file => /\.(png|jpg|jpeg)$/i.test(file))
+      .sort((a, b) => {
+        const aNum = parseInt(a.match(/page\.(\d+)/)?.[1] || 0);
+        const bNum = parseInt(b.match(/page\.(\d+)/)?.[1] || 0);
+        return aNum - bNum;
+      });
+
+      console.log("files" , files)
+
+    const total = files.length;
+    const start = (page - 1) * limit;
+    const end = start + limit;
+    const paginatedFiles = files.slice(start, end);
+    // server url
+    const fullUrls = paginatedFiles.map(file => {
+   
+      return   `${process.env.SERVER_URL}/enterprise-${enterpriseId}/storage/lesson/${filenameWithoutExt}/${file}`;
+    }
+    
+    );
+
+    res.status(200).json({
+      total,
+      page,
+      limit,
+      images: fullUrls,
+    });
+  } catch (error) {
+    console.error("Error fetching files:", error);
+    res.status(500).json({ message: "Error fetching files", error: error.message });
   }
 }

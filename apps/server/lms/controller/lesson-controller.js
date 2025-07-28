@@ -1,4 +1,4 @@
-const { deleteFiles } = require("../../utils/fileUtils");
+const { deleteFiles, deleteFile } = require("../../utils/fileUtils");
 const lessonLms = require("../model/lesson-lms");
 const ModuleLms = require("../model/module-lms");
 const fs = require("fs");
@@ -9,7 +9,7 @@ exports.addLessonLms = async (_req, _res) => {
   try {
     const role = _req.user.role;
     const userId = _req.user._id;
-    const { name, courseId, moduleId, filesMeta = [] } = _req.body;
+    const { name, courseId, moduleId } = _req.body;
 
     if (role === "student" || role === "responsable") {
       return _res.status(403).send({ message: "Access denied: insufficient permissions" });
@@ -24,24 +24,11 @@ exports.addLessonLms = async (_req, _res) => {
       return _res.status(400).send({ message: "Invalid module ID" });
     }
 
-    const uploadedFiles = (_req.files || []).map(file => file.filename);
-
-    const files = uploadedFiles.map(filename => {
-      const matched = Array.isArray(filesMeta)
-        ? filesMeta.find(meta => meta.filename === filename)
-        : null;
-      return {
-        filename,
-        requiredTimeToPass: matched?.requiredTimeToPass || 60
-      };
-    });
-
     const existingLessons = await lessonLms.find({ moduleId, courseId }).sort({ order: -1 });
     const lastOrder = existingLessons.length > 0 ? existingLessons[0].order : 0;
 
     const lesson = await lessonLms.create({
       ..._req.body,
-      files,
       creator: userId,
       order: lastOrder + 1,
     });
@@ -70,42 +57,27 @@ exports.updateLessonLms = async (_req, _res) => {
 
     const enterpriseId = _req.user.enterprise || "unknown";
 
-    const filesToDeleteRaw = _req.body.filesToDelete;
-    const filesToDelete = Array.isArray(filesToDeleteRaw)
-      ? filesToDeleteRaw
-      : filesToDeleteRaw
-      ? [filesToDeleteRaw]
-      : [];
+    const filesToDelete =  _req.body.filesToDelete;
 
-    let filesMeta = [];
-    try {
-      const filesMetaRaw = _req.body.filesMeta;
-      filesMeta = Array.isArray(filesMetaRaw)
-        ? filesMetaRaw.map(item => JSON.parse(item))
-        : filesMetaRaw
-        ? [JSON.parse(filesMetaRaw)]
-        : [];
-    } catch (e) {
-      console.warn("Invalid filesMeta JSON:", e.message);
-    }
-
-    const filesWithPaths = filesToDelete.map(filename =>
-      path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, "storage", "lms", "lesson", filename)
-    );
+    const filesWithPaths = filesToDelete.map(filename => {
+      const folderName = path.parse(filename).name;
+      deleteFile(process.env.UPLOADS_FOLDER,
+        `enterprise-${enterpriseId}`,
+        "storage",
+        "lesson", filename);
+      return path.join(
+        process.env.UPLOADS_FOLDER,
+        `enterprise-${enterpriseId}`,
+        "storage",
+        "lesson",
+        folderName,
+        filename
+      );
+    });
     deleteFiles(filesWithPaths);
 
     existingLesson.files = existingLesson.files.filter(f => !filesToDelete.includes(f.filename));
-    const newFiles = Array.isArray(_req.files)
-      ? _req.files
-          .filter(file => file && file.filename)
-          .map(file => {
-            const meta = filesMeta.find(m => m.filename === file.filename);
-            return {
-              filename: file.filename,
-              requiredTimeToPass: meta?.requiredTimeToPass || 60,
-            };
-          })
-      : [];
+    const newFiles = _req.body.files
 
     if (newFiles.length > 0) {
       existingLesson.files.push(...newFiles);
