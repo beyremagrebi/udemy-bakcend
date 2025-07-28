@@ -14,4 +14,6 @@ rm.delete("/delete", controller.deleteChunksOrFile)
 
 rm.get("/clean", controller.cleanOrphanFiles)
 
+rm.get("/file-preview/:enterpriseId/:filename", controller.getConvertedFiles);
+
 module.exports = rm
