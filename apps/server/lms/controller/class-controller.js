@@ -74,21 +74,28 @@ exports.getClassesByRole = async (_req, _res) => {
 };
 
 exports.getClassById = async (_req, _res) => {
-    try {
-        const classe = await ClassLMS.findById(_req.params.classId).populate({
-            path: "courses",
-            populate:
-                { path: "modules" }
-        });
-        if (!classe) {
-            return _res.status(404).send("Class not found");
-        }
-        _res.status(200).send(classe);
-    } catch (err) {
-        console.error(err);
-        return _res.status(500).send({ message: "Internal Server Error" });
+  try {
+    const classe = await ClassLMS.findById(_req.params.classId).populate([
+      {
+        path: "courses",
+        populate: { path: "modules" }
+      },
+      {
+        path: "students"
+      }
+    ]);
+
+    if (!classe) {
+      return _res.status(404).send("Class not found");
     }
+
+    _res.status(200).send(classe);
+  } catch (err) {
+    console.error("Error fetching class:", err);
+    return _res.status(500).send({ message: "Internal Server Error" });
+  }
 };
+
 
 
 
