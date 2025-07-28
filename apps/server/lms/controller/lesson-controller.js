@@ -123,7 +123,8 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
         order: lesson.order,
         files: unlocked ? lesson.files : undefined,
         quizzes: unlocked ? lesson.quizzes : undefined,
-        passed: isPassed
+        passed: isPassed,
+        conditional: lesson.conditional
       });
 
       // update previousLessonPassed for the next iteration
