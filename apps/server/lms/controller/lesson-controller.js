@@ -1,9 +1,10 @@
-const { deleteFiles, deleteFile } = require("../../utils/fileUtils");
+const { deleteFiles } = require("../../utils/fileUtils");
 const lessonLms = require("../model/lesson-lms");
 const ModuleLms = require("../model/module-lms");
 const fs = require("fs");
 const path = require("path");
 const { isLessonPassed } = require("../utils/progress-update");
+require("console");
 
 exports.addLessonLms = async (_req, _res) => {
   try {
@@ -45,61 +46,57 @@ exports.addLessonLms = async (_req, _res) => {
 exports.updateLessonLms = async (_req, _res) => {
   try {
     const role = _req.user.role;
+    const { lessonId } = _req.params;
+    const { 
+      filesToDelete = [],  // Array of filenames to remove
+      filesToAdd = [],    // Array of new file objects to add
+      ...updateData       // Other fields (name, type, etc.)
+    } = _req.body;
+
     if (role === "student" || role === "responsable") {
       return _res.status(403).send({ message: "Access denied: insufficient permissions" });
     }
 
-    const lessonId = _req.params.lessonId;
+    if (!lessonId) {
+      return _res.status(400).send({ message: "Lesson ID is required" });
+    }
+
     const existingLesson = await lessonLms.findById(lessonId);
     if (!existingLesson) {
       return _res.status(404).send({ message: "Lesson not found" });
     }
 
-    const enterpriseId = _req.user.enterprise || "unknown";
+    // 1. Prepare the update operation (avoid modifying `files` directly in updateData)
 
-    const filesToDelete =  _req.body.filesToDelete;
+    // 2. Handle file deletions (if any)
+if (filesToDelete.length > 0) {
+  await lessonLms.updateOne(
+    { _id: lessonId },
+    { $pull: { files: { filename: { $in: filesToDelete } } } }
+  );
+}
+    // 3. Handle file additions (if any)
+if (filesToAdd.length > 0) {
+  await lessonLms.updateOne(
+    { _id: lessonId },
+    { $push: { files: { $each: filesToAdd } } }
+  );
+}
 
-    const filesWithPaths = filesToDelete.map(filename => {
-      const folderName = path.parse(filename).name;
-      deleteFile(process.env.UPLOADS_FOLDER,
-        `enterprise-${enterpriseId}`,
-        "storage",
-        "lesson", filename);
-      return path.join(
-        process.env.UPLOADS_FOLDER,
-        `enterprise-${enterpriseId}`,
-        "storage",
-        "lesson",
-        folderName,
-        filename
-      );
-    });
-    deleteFiles(filesWithPaths);
+    // 4. Apply the update (atomic operation)
+const updatedLesson = await lessonLms.findByIdAndUpdate(
+  lessonId,
+  updateData,
+  { new: true }
+);
 
-    existingLesson.files = existingLesson.files.filter(f => !filesToDelete.includes(f.filename));
-    const newFiles = _req.body.files
+    return _res.status(200).send(updatedLesson);
 
-    if (newFiles.length > 0) {
-      existingLesson.files.push(...newFiles);
-    }
-
-    existingLesson.files = existingLesson.files.filter(f => f.filename && typeof f.filename === "string");
-    const otherFields = { ..._req.body };
-    delete otherFields.filesToDelete;
-    delete otherFields.filesMeta;
-
-    Object.assign(existingLesson, otherFields);
-
-    await existingLesson.save();
-
-    return _res.status(200).send(existingLesson);
   } catch (err) {
     console.error("Error updating lesson:", err);
     return _res.status(500).send({ message: "Internal Server Error" });
   }
 };
-
-
 
 exports.getLessonLmsByModuleCourse = async (_req, _res) => {
   try {

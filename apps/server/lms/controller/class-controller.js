@@ -45,25 +45,32 @@ exports.updateClass = async (_req, _res) => {
 
 
 exports.getClassesByRole = async (_req, _res) => {
-    try {
-        const role = _req.user.role;
-        const userId = _req.user._id;
-        let filter = {};
-        if (role === "student") {
-            filter = { students: userId };
-        } else if (role === "instructor") {
-            filter = { instructors: userId };
-        }
-        else if (role === "responsable") {
-            return _res.status(200).send([]);
-        }
+  try {
+    const role = _req.user.role;
+    const userId = _req.user._id;
+    const { scholarityConfigId } = _req.query;
 
-        const classes = await ClassLMS.find(filter);
-        _res.status(200).send(classes);
-    } catch (err) {
-        console.error(err);
-        return _res.status(500).send({ message: "Internal Server Error" });
+    if (!scholarityConfigId) {
+      return _res.status(400).send({ message: "scholarityConfigId is required in query parameters." });
     }
+
+    let filter = { scholarityConfigId };
+
+
+    if (role === "student") {
+      filter.students = userId;
+    } else if (role === "instructor") {
+      filter.instructors = userId;
+    } else if (role === "responsable") {
+      return _res.status(200).send([]);
+    }
+
+    const classes = await ClassLMS.find(filter);
+    return _res.status(200).send(classes);
+  } catch (err) {
+    console.error("Error fetching classes:", err);
+    return _res.status(500).send({ message: "Internal Server Error" });
+  }
 };
 
 exports.getClassById = async (_req, _res) => {
