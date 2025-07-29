@@ -118,7 +118,7 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
       userLessons.push({
         _id: lesson._id,
         name: lesson.name,
-        unlocked,
+        unlocked :isPassed ,
         type: lesson.type,
         order: lesson.order,
         files: isPassed ? lesson.files : undefined,
