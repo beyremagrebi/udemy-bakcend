@@ -104,21 +104,27 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
     const lessons = await lessonLms.find({ courseId, moduleId }).sort({ order: 1 });
 
     const userLessons = [];
-
-    // let previousLessonPassed = true;
+    let previousConditionalPassed = true;
 
     for (let i = 0; i < lessons.length; i++) {
       const lesson = lessons[i];
-      const isPassed = Boolean(lesson.conditional) === true
-        ? await isLessonPassed(lesson, userId)
-        : true;
 
-      // const unlocked = previousLessonPassed;
+      let isPassed = true;
+      let unlocked = true;
+
+      if (lesson.conditional) {
+        isPassed = await isLessonPassed(lesson, userId);
+        unlocked = i === 0 || previousConditionalPassed;
+        previousConditionalPassed = isPassed;
+      } else {
+        unlocked = true;
+        isPassed = true;
+      }
 
       userLessons.push({
         _id: lesson._id,
         name: lesson.name,
-        unlocked :isPassed ,
+        unlocked,
         type: lesson.type,
         order: lesson.order,
         files: isPassed ? lesson.files : undefined,
@@ -126,16 +132,15 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
         passed: isPassed,
         conditional: lesson.conditional
       });
-
-      // previousLessonPassed = isPassed;
     }
 
     return _res.status(200).send(userLessons);
   } catch (err) {
-    console.error(err);
+    console.error("getLessonLmsByModuleCourse error:", err);
     return _res.status(500).send({ message: "Internal Server Error" });
   }
 };
+
 
 
 
