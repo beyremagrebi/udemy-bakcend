@@ -105,7 +105,7 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
 
     const userLessons = [];
 
-    let previousLessonPassed = true;
+    // let previousLessonPassed = true;
 
     for (let i = 0; i < lessons.length; i++) {
       const lesson = lessons[i];
@@ -113,7 +113,7 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
         ? await isLessonPassed(lesson, userId)
         : true;
 
-      const unlocked = previousLessonPassed;
+      // const unlocked = previousLessonPassed;
 
       userLessons.push({
         _id: lesson._id,
@@ -121,14 +121,13 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
         unlocked,
         type: lesson.type,
         order: lesson.order,
-        files: unlocked ? lesson.files : undefined,
-        quizzes: unlocked ? lesson.quizzes : undefined,
+        files: isPassed ? lesson.files : undefined,
+        quizzes: isPassed ? lesson.quizzes : undefined,
         passed: isPassed,
         conditional: lesson.conditional
       });
 
-      // update previousLessonPassed for the next iteration
-      previousLessonPassed = isPassed;
+      // previousLessonPassed = isPassed;
     }
 
     return _res.status(200).send(userLessons);
