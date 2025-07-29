@@ -19,5 +19,20 @@ exports.swapAccount = async (req, res) => {
 }
 
 exports.getById = async (req, res) => {
-  return res.json(new SuccessResponse(await User.findById(req.query._id)))
-}
+  try {
+    const user = await User.findById(req.query._id)
+      .populate({
+        path: "facility",
+        select: "name type logoUrl"
+      });
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.json(new SuccessResponse(user));
+  } catch (error) {
+    console.error("Error in getById:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
