@@ -152,7 +152,7 @@ exports.getAllLessons = async (req, res) => {
       return res.status(400).json({ message: "`scholarityConfigId` query parameter is required." });
     }
 
-    const lessons = await lessonLms.find({ scholarityConfigId }).sort({ createdAt: -1 });
+    const lessons = await lessonLms.find({ scholarityConfigId }).sort({ order: -1 });
 
     return res.status(200).json(lessons);
   } catch (err) {
