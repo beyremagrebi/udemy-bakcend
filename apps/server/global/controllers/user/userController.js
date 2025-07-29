@@ -23,7 +23,7 @@ exports.getById = async (req, res) => {
     const user = await User.findById(req.query._id)
       .populate({
         path: "ownedFacilities",
-        select: "name type logoUrl"
+        select: "_id name type logoUrl"
       });
 
     if (!user) {
