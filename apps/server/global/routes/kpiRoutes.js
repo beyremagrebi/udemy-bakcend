@@ -22,7 +22,7 @@ const {
   getChiffreAffaireSuperAdminPerMonth,
   getChiffreAffairePerDayForSpecificMonth,
 } = require("../controllers/KPI/chiffreAffaire")
-const { getEspaceStockageRestant } = require("../controllers/KPI/espaceStockage")
+const { getEspaceStockageRestant, getEspaceStockageRestantByEnterprise } = require("../controllers/KPI/espaceStockage")
 const { getFacturesCountCurrentYear, getFacturesCountCurrentMonth } = require("../controllers/KPI/facture")
 const { getDevisCountCurrentYear, getDevisCountCurrentMonth } = require("../controllers/KPI/devis")
 const { getEntreprisesContacterCountPerCommercial } = require("../controllers/KPI/nbEntreprisesContacterDeCommercial")
@@ -52,6 +52,7 @@ rm.get("/get-chiffre-affaires-super-admin-per-month", getChiffreAffaireSuperAdmi
 rm.get("/get-chiffre-affaires-super-admin-per-day/:month", getChiffreAffairePerDayForSpecificMonth)
 
 rm.get("/get-espace-stockage-restant", getEspaceStockageRestant)
+rm.get("/storage/:enterpriseId", getEspaceStockageRestantByEnterprise)
 
 rm.get("/get-facture-current-year-count", getFacturesCountCurrentYear)
 rm.get("/get-facture-current-month-count", getFacturesCountCurrentMonth)

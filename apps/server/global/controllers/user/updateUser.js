@@ -181,6 +181,9 @@ exports.updateUser = async (req, res) => {
       user.imageUrl = files.imageUrl && files.imageUrl[0].filename;
       await user.save();
       fs.copyFileSync(path.join(process.env.UPLOADS_FOLDER, files.imageUrl[0].filename), path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility ? user.facility.enterpriseId : user.enterprise}`, 'images', files.imageUrl[0].filename));
+      if(user.role != 'super-admin'){
+      deleteFile(path.join(process.env.UPLOADS_FOLDER, files.imageUrl[0].filename));
+      }
     }
 
     // Check if files were uploaded
@@ -191,6 +194,10 @@ exports.updateUser = async (req, res) => {
           path.join(process.env.UPLOADS_FOLDER, file.filename),
           path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility ? user.facility.enterpriseId : user.enterprise}`, 'storage', file.filename)
         );
+            if(user.role != 'super-admin'){
+              deleteFile( path.join(process.env.UPLOADS_FOLDER, file.filename),)
+            }
+     
       });
       // Handle any additional operations related to the uploaded files
       // For example, resizing the images or performing any required processing

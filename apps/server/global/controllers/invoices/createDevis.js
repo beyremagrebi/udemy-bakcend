@@ -40,6 +40,8 @@ const createDevis = async (req, res) => {
     //   name: enterprise.logoUrl 
     // };
 
+    console.log(facilityInfo.logoUrl)
+
     let image;
     (req.user.role === "super-admin" || req.user.role === "commercial") ? 
     image = {
@@ -108,7 +110,7 @@ const createDevis = async (req, res) => {
     res.status(200).json(result);
   } catch (error) {
     // clean up work
-    console.log(error.message);
+    console.log(error);
     res.status(500).json({ message: 'Internal Server Error' });
   }
 
