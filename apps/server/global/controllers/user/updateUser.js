@@ -292,105 +292,96 @@ exports.updateUserMobile = async (req, res) => {
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
+    const updateObj = { ...updates };
     
-    let facilities = [];
-
-    if (user.facility) {
-      const facility = await Facility.findById(user.facility._id).populate("users");
-      if (!facility) {
-        return res.status(404).json({ message: "Facility not found" });
-      }
-      facilities.push(facility);
-    } else if (user.ownedFacilities && user.ownedFacilities.length > 0) {
-      facilities = await Facility.find({
-        _id: { $in: user.ownedFacilities },
-      }).populate("users");
-    } else {
-      return res.status(400).json({ message: "User has no associated facilities" });
+    if (updateObj.ownedFacilities) {
+      updateObj.ownedFacilities = updateObj.ownedFacilities.map(facility => 
+        facility._id ? facility._id : facility
+      );
     }
 
-    for (const facility of facilities) {
-      for (const otherUser of facility.users) {
-        const isDifferentUser = otherUser._id.toString() !== userId;
+    let facilitiesToCheck = [];
+    if (['company-admin', 'super-admin'].includes(user.role)) {
+      const ownedFacilitiesIds = updateObj.ownedFacilities || user.ownedFacilities;
+      const ownedFacilities = await Facility.find({ _id: { $in: ownedFacilitiesIds } }).populate("users");
+      facilitiesToCheck = ownedFacilities;
+    } else if (user.facility) {
+      const facility = await Facility.findById(user.facility._id).populate("users");
+      if (facility) {
+        facilitiesToCheck.push(facility);
+      }
+    }
 
-        if (
-          updates.email &&
-          updates.email.toLowerCase() !== user.email.toLowerCase() &&
-          isDifferentUser &&
-          otherUser.email?.toLowerCase() === updates.email.toLowerCase()
-        ) {
+    for (const facility of facilitiesToCheck) {
+      for (const otherUser of facility.users) {
+        if (updates.email && updates.email.toLowerCase() !== user.email.toLowerCase() &&
+          otherUser.email.toLowerCase() === updates.email.toLowerCase() &&
+          otherUser._id.toString() !== userId) {
           return res.status(400).json({ message: `Email ${updates.email} already exists` });
         }
 
-        if (
-          updates.cin &&
-          updates.cin !== user.cin &&
-          isDifferentUser &&
-          otherUser.cin === updates.cin
-        ) {
+        if (updates.cin && updates.cin !== user.cin &&
+          otherUser.cin === updates.cin &&
+          otherUser._id.toString() !== userId) {
           return res.status(400).json({ message: "CIN already in use" });
         }
       }
     }
 
     if (files?.files) {
-      const uploadedFile = files.files[0];
       const oldImage = user.imageUrl;
-      const newFileName = uploadedFile.filename;
+      updateObj.imageUrl = files.files[0].filename;
+      
+      let enterpriseId;
+      if (user.facility) {
+        enterpriseId = user.facility.enterpriseId;
+      } else if (user.ownedFacilities && user.ownedFacilities.length > 0) {
+        const firstFacility = await Facility.findById(user.ownedFacilities[0]);
+        enterpriseId = firstFacility?.enterpriseId || user.enterprise;
+      } else {
+        enterpriseId = user.enterprise;
+      }
 
-      user.imageUrl = newFileName;
-
-      const enterpriseId = user.facility
-        ? user.facility.enterpriseId
-        : user.enterprise;
-
-      const imagePath = path.join(
-        process.env.UPLOADS_FOLDER,
-        `enterprise-${enterpriseId}`,
-        "images",
-        newFileName
-      );
+      const destDir = path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images');
+      if (!fs.existsSync(destDir)) {
+        fs.mkdirSync(destDir, { recursive: true });
+      }
 
       fs.copyFileSync(
-        path.join(process.env.UPLOADS_FOLDER, newFileName),
-        imagePath
+        path.join(process.env.UPLOADS_FOLDER, files.files[0].filename),
+        path.join(destDir, files.files[0].filename)
       );
 
-      if (oldImage && oldImage.toString() !== "default-avatar-icon") {
-        deleteFiles([
-          path.join(
-            process.env.UPLOADS_FOLDER,
-            `enterprise-${enterpriseId}`,
-            "images",
-            oldImage
-          ),
-          path.join(process.env.UPLOADS_FOLDER, newFileName), 
-        ]);
+      if (oldImage && oldImage.toString() !== 'default-avatar-icon') {
+        try {
+          deleteFiles([
+            path.join(process.env.UPLOADS_FOLDER, `enterprise-${enterpriseId}`, 'images', oldImage),
+            path.join(process.env.UPLOADS_FOLDER, files.files[0].filename)
+          ]);
+        } catch (deleteError) {
+          console.error("Error deleting old image:", deleteError);
+        }
       }
-
-      await user.save();
     } else if (updates.imageUrl) {
-      user.imageUrl = updates.imageUrl;
-      await user.save();
+      updateObj.imageUrl = updates.imageUrl;
     }
 
-    Object.keys(updates).forEach((key) => {
-      if (key !== "files" && key !== "imageUrl") {
-        user[key] = updates[key];
-      }
-    });
+    delete updateObj.files;
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      updateObj,
+      { new: true, runValidators: true }
+    ).populate({
+  path: "ownedFacilities",
+  select: "_id name type logoUrl" // Adjust fields as needed
+});
 
-    await user.save();
-
-    return res.status(200).json({ message: "User updated successfully", user });
+    res.status(200).json({ message: "User updated successfully", user: updatedUser });
   } catch (error) {
     console.error(error);
-    return res
-      .status(500)
-      .json({ message: "Internal server error", error: error.message });
+    res.status(500).json({ message: "Internal server error", error: error.message });
   }
 };
-
 exports.resetPasswordVerification = async (req, res) => {
   try {
     const { activation_Token } = req.params;
