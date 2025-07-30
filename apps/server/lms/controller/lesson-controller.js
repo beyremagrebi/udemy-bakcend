@@ -96,12 +96,29 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
   try {
     const { courseId, moduleId } = _req.params;
     const userId = _req.user._id;
+    const userRole = _req.user.role;
 
     if (!courseId || !moduleId) {
       return _res.status(400).send({ message: "courseId and moduleId are required" });
     }
 
     const lessons = await lessonLms.find({ courseId, moduleId }).sort({ order: 1 });
+        const isPrivilegedUser = ["company-admin", "instructor","utilisateur"].includes(userRole);
+
+    if (isPrivilegedUser) {
+      const adminLessons = lessons.map(lesson => ({
+        _id: lesson._id,
+        name: lesson.name,
+        unlocked: true,
+        type: lesson.type,
+        order: lesson.order,
+        files: lesson.files,
+        quizzes: lesson.quizzes,
+        passed: true,
+        conditional: lesson.conditional
+      }));
+      return _res.status(200).send(adminLessons);
+    }
 
     const userLessons = [];
     let previousConditionalPassed = true;
@@ -109,13 +126,18 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
     for (let i = 0; i < lessons.length; i++) {
       const lesson = lessons[i];
 
-      let isPassed = true;
-      let unlocked = true;
+      let isPassed = false;
+      let unlocked = false;
 
       if (lesson.conditional) {
-        isPassed = await isLessonPassed(lesson, userId);
         unlocked = i === 0 || previousConditionalPassed;
-        previousConditionalPassed = isPassed;
+        if (unlocked) {
+          isPassed = await isLessonPassed(lesson, userId);
+          previousConditionalPassed = isPassed;
+        } else {
+          isPassed = false;
+          previousConditionalPassed = false;
+        }
       } else {
         unlocked = true;
         isPassed = true;
@@ -140,6 +162,7 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
     return _res.status(500).send({ message: "Internal Server Error" });
   }
 };
+
 
 
 
