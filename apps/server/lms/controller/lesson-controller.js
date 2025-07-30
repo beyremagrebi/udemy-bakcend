@@ -94,7 +94,7 @@ exports.updateLessonLms = async (_req, _res) => {
 
 exports.getLessonLmsByModuleCourse = async (_req, _res) => {
   try {
-    const { courseId, moduleId } = _req.params;
+    const { courseId, moduleId ,classId} = _req.params;
     const userId = _req.user._id;
     const userRole = _req.user.role;
 
@@ -102,7 +102,7 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
       return _res.status(400).send({ message: "courseId and moduleId are required" });
     }
 
-    const lessons = await lessonLms.find({ courseId, moduleId }).populate({
+    const lessons = await lessonLms.find({ courseId, moduleId , classId }).populate({
       path: 'quizzes',
       select: '-questions'
     }).sort({ order: 1 });

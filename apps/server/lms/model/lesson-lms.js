@@ -14,6 +14,7 @@ const lessonSchema = new mongoose.Schema({
     requiredTimeToPass: { type: Number, default: 5 },
     courseId: { type: mongoose.Types.ObjectId, ref: "CourseLMS", required: true },
     moduleId: { type: mongoose.Types.ObjectId, ref: "ModuleLMS", required: true },
+    classId: { type: mongoose.Types.ObjectId, ref: "ClasseLMS", required: true },
     creator: { type: mongoose.Types.ObjectId, ref: "User" },
     order: { type: Number, required: true },
     quizzes: [{ type: mongoose.Types.ObjectId, ref: "quizLms" }],

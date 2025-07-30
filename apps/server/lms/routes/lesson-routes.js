@@ -4,7 +4,7 @@ const rm = new (require("../../utils/RouteManager"))()
 
 rm.post("/add-lesson", addLessonLms)
 rm.put("/update-lesson/:lessonId", updateLessonLms)
-rm.get("/get-lesson-by-module-courses/:moduleId/:courseId",getLessonLmsByModuleCourse )
+rm.get("/get-lesson-by-module-courses/:classId/:moduleId/:courseId",getLessonLmsByModuleCourse )
 rm.get("/get-all-lessons",getAllLessons )
 
 rm.delete("/delete-lesson/:lessonId", deleteLessonLms)

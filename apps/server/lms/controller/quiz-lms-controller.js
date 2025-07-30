@@ -3,6 +3,10 @@ const QuizResponseLms = require("../model/quiz-response-lms");
 
 exports.createQuiz = async (req, res) => {
     try {
+        const role = req.user.role;
+        if (role === "student" || role === "responsable") {
+            return res.status(403).send({ message: "Access denied: insufficient permissions" });
+        }
         const { title, description, questions, duration, scholarityConfigId } = req.body;
 
         if (!title || !questions || !Array.isArray(questions) || questions.length === 0 || !duration || !scholarityConfigId) {
@@ -59,6 +63,7 @@ exports.updateQuiz = async (req, res) => {
         if (description !== undefined) quiz.description = description;
         if (Array.isArray(questions) && questions.length > 0) quiz.questions = questions;
         if (duration !== undefined) quiz.duration = duration;
+        quiz.totalQuestion = questions.length;
 
         await quiz.save();
 
