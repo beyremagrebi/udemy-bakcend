@@ -292,40 +292,88 @@ exports.updateUserMobile = async (req, res) => {
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
-
-    const facility = await Facility.findById(user.facility?._id).populate("users");
-
-
-    for (const otherUser of facility.users) {
-      if (updates.email && updates.email.toLowerCase() !== user.email.toLowerCase() &&
-        otherUser.email.toLowerCase() === updates.email.toLowerCase() &&
-        otherUser._id.toString() !== userId) {
-        return res.status(400).json({ message: `Email ${updates.email} already exists` });
-      }
-
-      if (updates.cin && updates.cin !== user.cin &&
-        otherUser.cin === updates.cin &&
-        otherUser._id.toString() !== userId) {
-        return res.status(400).json({ message: "CIN already in use" });
-      }
-    }
-    if (files?.files) {
-      const oldImage = user.imageUrl;
-      user.imageUrl = files.files[0].filename;
-       fs.copyFileSync(
-          path.join(process.env.UPLOADS_FOLDER, files.files[0].filename),
-          path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility ? user.facility.enterpriseId : user.enterprise}`, 'images', files.files[0].filename)
-        );
-      if(oldImage.toString() !== 'default-avatar-icon'){
-        deleteFiles([path.join(process.env.UPLOADS_FOLDER, `enterprise-${user.facility ? user.facility.enterpriseId : user.enterprise}`, 'images',oldImage),path.join(process.env.UPLOADS_FOLDER,files.files[0].filename)])
-      }
     
-      await user.save();
-    }else{
+    let facilities = [];
 
-      user.imageUrl =updates['imageUrl'];
-          await user.save();
+    if (user.facility) {
+      const facility = await Facility.findById(user.facility._id).populate("users");
+      if (!facility) {
+        return res.status(404).json({ message: "Facility not found" });
+      }
+      facilities.push(facility);
+    } else if (user.ownedFacilities && user.ownedFacilities.length > 0) {
+      facilities = await Facility.find({
+        _id: { $in: user.ownedFacilities },
+      }).populate("users");
+    } else {
+      return res.status(400).json({ message: "User has no associated facilities" });
     }
+
+    for (const facility of facilities) {
+      for (const otherUser of facility.users) {
+        const isDifferentUser = otherUser._id.toString() !== userId;
+
+        if (
+          updates.email &&
+          updates.email.toLowerCase() !== user.email.toLowerCase() &&
+          isDifferentUser &&
+          otherUser.email?.toLowerCase() === updates.email.toLowerCase()
+        ) {
+          return res.status(400).json({ message: `Email ${updates.email} already exists` });
+        }
+
+        if (
+          updates.cin &&
+          updates.cin !== user.cin &&
+          isDifferentUser &&
+          otherUser.cin === updates.cin
+        ) {
+          return res.status(400).json({ message: "CIN already in use" });
+        }
+      }
+    }
+
+    if (files?.files) {
+      const uploadedFile = files.files[0];
+      const oldImage = user.imageUrl;
+      const newFileName = uploadedFile.filename;
+
+      user.imageUrl = newFileName;
+
+      const enterpriseId = user.facility
+        ? user.facility.enterpriseId
+        : user.enterprise;
+
+      const imagePath = path.join(
+        process.env.UPLOADS_FOLDER,
+        `enterprise-${enterpriseId}`,
+        "images",
+        newFileName
+      );
+
+      fs.copyFileSync(
+        path.join(process.env.UPLOADS_FOLDER, newFileName),
+        imagePath
+      );
+
+      if (oldImage && oldImage.toString() !== "default-avatar-icon") {
+        deleteFiles([
+          path.join(
+            process.env.UPLOADS_FOLDER,
+            `enterprise-${enterpriseId}`,
+            "images",
+            oldImage
+          ),
+          path.join(process.env.UPLOADS_FOLDER, newFileName), 
+        ]);
+      }
+
+      await user.save();
+    } else if (updates.imageUrl) {
+      user.imageUrl = updates.imageUrl;
+      await user.save();
+    }
+
     Object.keys(updates).forEach((key) => {
       if (key !== "files" && key !== "imageUrl") {
         user[key] = updates[key];
@@ -334,10 +382,12 @@ exports.updateUserMobile = async (req, res) => {
 
     await user.save();
 
-    res.status(200).json({ message: "User updated successfully", user });
+    return res.status(200).json({ message: "User updated successfully", user });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Internal server error", error: error.message });
+    return res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
 };
 
