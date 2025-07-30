@@ -152,6 +152,8 @@ exports.getLessonLmsByModuleCourseAndClass = async (_req, _res) => {
         unlocked,
         type: lesson.type,
         order: lesson.order,
+        totalFiles:lesson.files.length,
+        totalQuizzes:lesson.quizzes.length,
         files: isPassed ? lesson.files : undefined,
         quizzes: isPassed ? lesson.quizzes : undefined,
         passed: isPassed,
