@@ -71,7 +71,7 @@ exports.getAllCoursesLms = async (req, res) => {
       return res.status(400).json({ message: "`scholarityConfigId` query parameter is required." });
     }
 
-    const courses = await CourseLms.find({ scholarityConfigId }).sort({ createdAt: -1 });
+    const courses = await CourseLms.find({ scholarityConfigId }).sort({ createdAt: -1 }).populate('modules');;
 
     return res.status(200).json(courses);
   } catch (err) {
