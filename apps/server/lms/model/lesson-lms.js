@@ -16,7 +16,7 @@ const lessonSchema = new mongoose.Schema({
     moduleId: { type: mongoose.Types.ObjectId, ref: "ModuleLMS", required: true },
     creator: { type: mongoose.Types.ObjectId, ref: "User" },
     order: { type: Number, required: true },
-    quizzes: [{ type: mongoose.Types.ObjectId, ref: "QuizLMs" }],
+    quizzes: [{ type: mongoose.Types.ObjectId, ref: "quizLms" }],
     scholarityConfigId: {
         type: mongoose.Types.ObjectId,
         ref: "ScholarityConfig",

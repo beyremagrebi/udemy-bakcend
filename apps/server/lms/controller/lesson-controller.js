@@ -49,8 +49,8 @@ exports.updateLessonLms = async (_req, _res) => {
     const { lessonId } = _req.params;
     const {
       filesToDelete = [],
-      filesToAdd = [],   
-      ...updateData     
+      filesToAdd = [],
+      ...updateData
     } = _req.body;
 
     if (role === "student" || role === "responsable") {
@@ -102,8 +102,11 @@ exports.getLessonLmsByModuleCourse = async (_req, _res) => {
       return _res.status(400).send({ message: "courseId and moduleId are required" });
     }
 
-    const lessons = await lessonLms.find({ courseId, moduleId }).sort({ order: 1 });
-        const isPrivilegedUser = ["company-admin", "instructor","utilisateur"].includes(userRole);
+    const lessons = await lessonLms.find({ courseId, moduleId }).populate({
+      path: 'quizzes',
+      select: '-questions'
+    }).sort({ order: 1 });
+    const isPrivilegedUser = ["company-admin", "instructor", "utilisateur"].includes(userRole);
 
     if (isPrivilegedUser) {
       const adminLessons = lessons.map(lesson => ({

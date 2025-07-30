@@ -3,16 +3,21 @@ const QuizResponseLms = require("../model/quiz-response-lms");
 
 exports.createQuiz = async (req, res) => {
     try {
-        const { title, description, questions, duration } = req.body;
+        const { title, description, questions, duration, scholarityConfigId } = req.body;
 
-        if (!title || !questions || !Array.isArray(questions) || questions.length === 0 || !duration) {
-            return res.status(400).json({ message: 'Title, questions, and duration are required' });
+        if (!title || !questions || !Array.isArray(questions) || questions.length === 0 || !duration || !scholarityConfigId) {
+            return res.status(400).json({ message: 'Title, questions, duration, and scholarityConfigId are required' });
         }
+
+        const totalQuestion = questions.length;
+
         const quiz = new QuizLMs({
             title,
             description,
             questions,
             duration,
+            scholarityConfigId,
+            totalQuestion
         });
 
         await quiz.save();

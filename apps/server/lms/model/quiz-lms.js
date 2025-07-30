@@ -25,6 +25,9 @@ const quizSchema = new mongoose.Schema({
         ref: "ScholarityConfig",
         required: true
     },
+    totalQuestion:{
+        type:Number
+    },
     createdAt: { type: Date, default: Date.now },
 });
 
