@@ -92,7 +92,7 @@ exports.updateLessonLms = async (_req, _res) => {
   }
 };
 
-exports.getLessonLmsByModuleCourse = async (_req, _res) => {
+exports.getLessonLmsByModuleCourseAndClass = async (_req, _res) => {
   try {
     const { courseId, moduleId ,classId} = _req.params;
     const userId = _req.user._id;

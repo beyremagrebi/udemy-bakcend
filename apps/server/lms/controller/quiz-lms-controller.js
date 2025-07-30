@@ -63,7 +63,7 @@ exports.updateQuiz = async (req, res) => {
         if (description !== undefined) quiz.description = description;
         if (Array.isArray(questions) && questions.length > 0) quiz.questions = questions;
         if (duration !== undefined) quiz.duration = duration;
-        quiz.totalQuestion = questions.length;
+        quiz.totalQuestion = quiz.questions.length;
 
         await quiz.save();
 
