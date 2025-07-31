@@ -7,7 +7,7 @@ exports.createQuiz = async (req, res) => {
         if (role === "student" || role === "responsable") {
             return res.status(403).send({ message: "Access denied: insufficient permissions" });
         }
-        const { title, description, questions, duration, scholarityConfigId } = req.body;
+        const { title, description, questions, duration, scholarityConfigId , maxAttempts} = req.body;
 
         if (!title || !questions || !Array.isArray(questions) || questions.length === 0 || !duration || !scholarityConfigId) {
             return res.status(400).json({ message: 'Title, questions, duration, and scholarityConfigId are required' });
@@ -21,7 +21,8 @@ exports.createQuiz = async (req, res) => {
             questions,
             duration,
             scholarityConfigId,
-            totalQuestion
+            totalQuestion,
+            maxAttempts
         });
 
         await quiz.save();
