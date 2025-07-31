@@ -61,12 +61,13 @@ exports.updateQuiz = async (req, res) => {
             return res.status(403).send({ message: "Access denied: insufficient permissions" });
         }
         const { quizId } = req.params;
-        const { title, description, questions, duration } = req.body;
+        const { title, description, questions, duration ,maxAttempts } = req.body;
 
         const quiz = await QuizLMs.findById(quizId);
         if (!quiz) return res.status(404).json({ message: 'Quiz not found' });
 
         if (title !== undefined) quiz.title = title;
+        if (maxAttempts !== undefined) quiz.maxAttempts = maxAttempts;
         if (description !== undefined) quiz.description = description;
         if (Array.isArray(questions) && questions.length > 0) quiz.questions = questions;
         if (duration !== undefined) quiz.duration = duration;
