@@ -36,7 +36,13 @@ exports.createQuiz = async (req, res) => {
 
 exports.getAllQuizzes = async (_req, res) => {
     try {
-        const quizzes = await QuizLMs.find().select('title description createdAt');
+        const { scholarityConfigId } = _req.query;
+
+        if (!scholarityConfigId) {
+            return res.status(400).send({ message: "scholarityConfigId is required in query parameters." });
+        }
+
+        const quizzes = await QuizLMs.find({ scholarityConfigId: scholarityConfigId }).select('title description createdAt');
 
         res.status(200).send(quizzes)
     } catch (error) {
