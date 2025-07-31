@@ -52,6 +52,21 @@ exports.getAllQuizzes = async (_req, res) => {
     }
 };
 
+exports.getQuizById = async (req, res) => {
+    try {
+        const { quizId } = req.params;
+
+        const quiz = await QuizLMs.findById(quizId);
+        if (!quiz) {
+            return res.status(404).json({ message: 'Quiz not found' });
+        }
+
+        res.status(200).json(quiz);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
 
 
 exports.updateQuiz = async (req, res) => {
