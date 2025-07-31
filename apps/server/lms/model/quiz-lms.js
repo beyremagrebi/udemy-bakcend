@@ -20,6 +20,7 @@ const quizSchema = new mongoose.Schema({
         type: Number,
         required: true,
     },
+    maxAttempts: { type: Number, default: 1 }, 
     scholarityConfigId: {
         type: mongoose.Types.ObjectId,
         ref: "ScholarityConfig",

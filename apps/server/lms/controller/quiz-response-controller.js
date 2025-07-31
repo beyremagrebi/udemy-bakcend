@@ -24,21 +24,34 @@ exports.getQuizResponsesByUser = async (req, res) => {
 exports.startQuiz = async (req, res) => {
     try {
         const { quizId } = req.params;
+        const userId = req.user._id;
 
         const quiz = await QuizLMs.findById(quizId);
         if (!quiz) return res.status(404).json({ message: 'Quiz not found' });
 
-        const existingAttempt = await QuizResponseLms.findOne({ userId: req.user._id, quizId });
+        // Count previous attempts
+        const attemptCount = await QuizResponseLms.countDocuments({ userId, quizId });
+
+        if (attemptCount >= quiz.maxAttempts) {
+            return res.status(403).json({ message: `Maximum attempts (${quiz.maxAttempts}) reached.` });
+        }
+
+        // Check if there's an ongoing attempt (not yet submitted)
+        const existingAttempt = await QuizResponseLms.findOne({
+            userId,
+            quizId,
+            scorePercent: null
+        });
 
         if (existingAttempt) {
-            return res.status(400).json({ message: 'Quiz already started or submitted' });
+            return res.status(400).json({ message: 'You already have an ongoing quiz attempt.' });
         }
 
         const startTime = new Date();
         const endTime = new Date(startTime.getTime() + quiz.duration * 1000);
 
         const attempt = new QuizResponseLms({
-            userId: req.user._id,
+            userId,
             quizId,
             startTime,
             endTime,
@@ -48,7 +61,12 @@ exports.startQuiz = async (req, res) => {
 
         await attempt.save();
 
-        res.status(200).json({ startTime, endTime, duration: quiz.duration, quiz: quiz });
+        res.status(200).json({
+            startTime,
+            endTime,
+            duration: quiz.duration,
+            quiz
+        });
     } catch (err) {
         console.error(err);
         res.status(500).json({ message: 'Server error' });
