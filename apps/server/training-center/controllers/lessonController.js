@@ -228,8 +228,7 @@ exports.createLesson = async (req, res) => {
           image: "",
           type: 'Lesson',
         })
-        const savedNotif = await newNotif.save()
-        notifController.sendNotif("new lesson was created", lesson.title, process.env.STUDIFFY_CHANNEL_ID, student.fcmToken);
+        notifController.sendNotif("new lesson was created", lesson.title, process.env.CHANNEL_COURSES_KEY, student.fcmToken);
       }
     }
     res.status(201).json({ message: "Lesson added successfully", savedLesson })
