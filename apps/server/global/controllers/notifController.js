@@ -248,7 +248,7 @@ exports.sendNotif = async (title,body,channelId,fcmToken,imageUrl,data) => {
     const formattedServerUrl = serverUrl.endsWith('/') ? serverUrl : serverUrl + '/';
     const image = formattedServerUrl + imageUrl;
     
-    console.log(image)
+
     const message = {
       android:{
         notification: {
@@ -257,7 +257,7 @@ exports.sendNotif = async (title,body,channelId,fcmToken,imageUrl,data) => {
          
         },
         data: {
-          chatId: data,
+          chatId: String(data),
         },
         
       },
