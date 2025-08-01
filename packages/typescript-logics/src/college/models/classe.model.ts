@@ -7,6 +7,7 @@ export interface IClasseCollege extends IBaseClasse {
   level: Schema.Types.ObjectId;
 }
 
+
 // Define the schema for Lycee
 const classeCollegeSchema = new Schema<IClasseCollege>({
   name: { type: String, required: true },

@@ -1,0 +1,13 @@
+{
+    "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+    "client_email": "firebase-adminsdk-fbsvc@erudaxis.iam.gserviceaccount.com",
+    "client_id": "114305963797749204840",
+    "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40erudaxis.iam.gserviceaccount.com",
+    "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCmIcKzOYZD3zYu\nfqowFcnmroNuIUtJBCNJByCv9yoO8KXT2NfhLG1Bex0wJIWVE69UFu2Yl3eGVxcP\nunjXVKGM+2fDB3Nyl0egLUNBTi/TsaLoeisHrWvAMgXBmJKF22hdDUZriVUEHI3R\nvgzyXm3oBuH8703nEN5NME2tHpcN/BW4n0rnUgp0rAL9xSatZuFauYKwlgQsmZeX\nEihvjKtstKQtkphTwwccn+3rKH9FuMTbNtGKoY4k4tHIcDl+VJan+xKEyF7j48Nd\nyL5/V/zdIXxml5/xKWl+27/3edfchspdb8z2X7n7IqRmX/qrm5yE0F9kzte6Kr3M\nhThZL91bAgMBAAECggEABIEr11I6+sIlpPMYSD9+/vtCYw0SDoPHNSa1UzAfetI5\nnNnnWJqsx7a/3ttOp/ElsuEARj/tJL5dyLZkqmoIC1uRv68HCVdiwMwZY77r+xB4\n+1a8rfOc1VRF5a7uYiTF2qgOfcH2hSsFCWfez/+ReVYecI5IjXhenrctlAEdVWqy\nNro+Uea4Ljeu8yNCuGG0LJZfeoz2gfe0pEPYelqPX0W00I1qxxFW7mMOChqzLgNG\n7LYdvm6uyk373bsiwfN0CehaIpBmlwA1WjRABGAP7k2kym86UlRkDVDlfrYAvvn2\ngHJ3Mq4nPrhZJN9OA/Lj84ywo1vmlEZP8/SGHhsXOQKBgQDWueKOn5kMhmMEoa4E\n1ghm/bF1+6vzphy+bi8dGwoUkCdepoMfeMt7s1gj9C2Rt5d1lr17U0uLaZO0HmOG\npRXgevBi4SAz+fHFnyunj7N6G3Aj4INk/1M3xli1xqkUM0nBSipAQgXXE7e4P+hE\nK5KDizUyz/DBGiHM0h8dJH6ipQKBgQDGEK3j4Gx7kBZnQ2zewms4Mk9Z73v984M+\nS9LyPAOQsOOyZuanmyFSsJf4eWUPvVElx2vfksEpV6Zkunj2sJa8UZPT9IsLc0Qz\nRs9602UUNSYF9uCw2huT3rIs92gb1KSxI0RywIu+L6bfTADgh683c/eitMWbSCwP\nVj4L2Cx//wKBgQCEh+K/6N3MDz4aY7hGn9w7xSW9DoMJNWPUXamSq1fDbV3/W4Le\n7+2YAg/K0TE3GTvQhiOZdMXR3G4f5AnF1yrzjK3GOfFoY0LImP+WwmkiWsESQ8aV\nlcnFSRUDzQQaxbUmKiJ92sJEB5WDkV5IhSQ/MLK7FAEjDoACLUaq9BV9SQKBgACX\npC1+SlTERYzhgr3XzwJIBDy8np5P0CCrkWHwFAKmxMePzzjJGfxpUssHcenuIwP9\n6LCue61n+bNra1kxhgHiLJMBtDjAi3+rwosXfsHktsxlxJ5CyLpUfCvuQX1z0VpG\nRLojIUfcVJ9uVsJVJY0A58iwybaBLMCO/XiDmP55AoGADP+cpNZIv/W2lsDj462R\nhua5IHcNTmiivwWC2BPwk66/PaAzb+aktpzX+Ymz9z3Ja31Kj0BLIkwhaHTCreB9\n3580ggUv8gvQlWDRhfjObe9Czhn10OhiJncx2uBPFx2hg6OtmpLoeuGs3bQ81L4l\nbaJOUMzD+9OSA45BlIDF7F4=\n-----END PRIVATE KEY-----\n",
+    "private_key_id": "d509e719da12057ce2eaf29de91a2254be034403",
+    "project_id": "erudaxis",
+    "token_uri": "https://oauth2.googleapis.com/token",
+    "type": "service_account",
+    "universe_domain": "googleapis.com"
+}

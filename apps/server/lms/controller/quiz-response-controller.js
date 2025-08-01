@@ -28,14 +28,12 @@ exports.startQuiz = async (req, res) => {
     const quiz = await QuizLMs.findById(quizId);
     if (!quiz) return res.status(404).json({ message: 'Quiz not found' });
 
-    // Count submitted attempts (scorePercent != null)
     const submittedAttemptsCount = await QuizResponseLms.countDocuments({
       userId,
       quizId,
       scorePercent: { $ne: null },
     });
 
-    // Check for ongoing attempt (scorePercent == null)
     const ongoingAttempt = await QuizResponseLms.findOne({
       userId,
       quizId,
@@ -153,7 +151,6 @@ exports.submitQuiz = async (req, res) => {
     const quiz = await QuizLMs.findById(quizId);
     if (!quiz) return res.status(404).json({ message: 'Quiz not found' });
 
-    // Find ongoing attempt only
     const quizResponse = await QuizResponseLms.findOne({
       userId: req.user._id,
       quizId,

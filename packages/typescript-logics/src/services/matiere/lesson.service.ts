@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import fs from 'fs';
 import { Model, Types } from 'mongoose';
 import path from 'path';
+import { sendNotif } from '../../notification/notif-controller';
 import {
   ClasseModelType,
   ScholarityConfigModelType,
@@ -14,7 +15,11 @@ import {
 import { getUserModel, UserDocument } from '../../square/models/user.model';
 import { LessonModelType } from '../types/lesson.service.types';
 
+type StudentPopulated = {
+  _id: Types.ObjectId;
+  fcmToken?: string;
 
+};
 
 export class LessonService<T extends string = string> {
   private readonly subjectModel: Model<SubjectDocument>;
@@ -106,9 +111,16 @@ export class LessonService<T extends string = string> {
   
       let classe = null;
       if (classeId) {
-        classe = await this.classeModel.findById(classeId);
+        classe = await this.classeModel.findById(classeId).populate('students');
         if (!classe) return res.status(404).json({ error: 'Class not found' });
       }
+      const students = (classe?.students ?? []) as StudentPopulated[];
+      for (const student of students) {
+            if (student.fcmToken) {
+       
+             sendNotif("new lesson was created", title, String(process.env.CHANNEL_COURSES_KEY), student.fcmToken , null,'');
+            }
+          }
   
       const existingLesson = await this.lessonModel.findOne({
         SubjectTypeId: matchingType?._id,
