@@ -43,6 +43,24 @@ exports.getQuizResponseByQuizId = async (req, res) => {
   }
 };
 
+exports.getQuizResponseById = async (_req, res) => {
+  try {
+
+    const { responseId } = req.params;
+    const response = await QuizResponseLms.findById(responseId).populate('quizId', 'title description duration');
+
+    if (!response) {
+      return res.status(404).json({ message: 'Quiz response not found' });
+    }
+
+    res.status(200).json({
+      response,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
 
 exports.startQuiz = async (req, res) => {
   try {
