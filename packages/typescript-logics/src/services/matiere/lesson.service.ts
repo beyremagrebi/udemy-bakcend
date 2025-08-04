@@ -114,13 +114,7 @@ export class LessonService<T extends string = string> {
         classe = await this.classeModel.findById(classeId).populate('students');
         if (!classe) return res.status(404).json({ error: 'Class not found' });
       }
-      const students = (classe?.students ?? []) as StudentPopulated[];
-      for (const student of students) {
-            if (student.fcmToken) {
-       
-             sendNotif("new lesson was created", title, String(process.env.CHANNEL_COURSES_KEY), student.fcmToken , null,'');
-            }
-          }
+
   
       const existingLesson = await this.lessonModel.findOne({
         SubjectTypeId: matchingType?._id,
@@ -133,7 +127,6 @@ export class LessonService<T extends string = string> {
           message: `The lesson title '${title}' already exists for this subject and class`,
         });
       }
-      console.log("sharedSubjectId",sharedSubjectId)
       const newLesson = new this.lessonModel({
         title,
         description: description || '',
@@ -148,7 +141,13 @@ export class LessonService<T extends string = string> {
       });
   
       const savedLesson = await newLesson.save();
-  
+        const students = (classe?.students ?? []) as StudentPopulated[];
+      for (const student of students) {
+            if (student.fcmToken) {
+       
+             sendNotif("new lesson was created", title, String(process.env.CHANNEL_COURSES_KEY), student.fcmToken , null,'');
+            }
+          }
       return res.status(201).json({
         message: 'Lesson added successfully',
         savedLesson,
