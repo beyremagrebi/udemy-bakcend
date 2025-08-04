@@ -35,7 +35,7 @@ async function getFolderSize(folderPath) {
 
   return totalSize;
 }
-
+// test
 function formatBytes(bytes) {
   if (bytes === 0) return "0 Bytes";
   const k     = 1024;
