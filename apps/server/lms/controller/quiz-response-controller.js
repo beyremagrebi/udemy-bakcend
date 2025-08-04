@@ -19,6 +19,30 @@ exports.getQuizResponsesByUser = async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 };
+exports.getQuizResponseByQuizId = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { quizId } = req.params;
+
+    const response = await QuizResponseLms.findOne({
+      userId,
+      quizId,
+      scorePercent: { $ne: null }, 
+    }).populate('quizId', 'title description duration');
+
+    if (!response) {
+      return res.status(404).json({ message: 'Quiz response not found' });
+    }
+
+    res.status(200).json({
+      response,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
 
 exports.startQuiz = async (req, res) => {
   try {

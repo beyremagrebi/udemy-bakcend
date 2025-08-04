@@ -4,6 +4,7 @@ import mongoose, { Model, Types } from 'mongoose';
 import { IClasseCollege } from '../../college/models/classe.model';
 import { ClasseHelper } from '../../helper/classe.helper';
 import { IClasseLycee } from '../../lycee/models/classe.model';
+import { FacilityDocument, getFacilityModel } from '../../square/models/facility.model';
 import {
   getTeachingModel,
   TeachingDocument,
@@ -16,7 +17,6 @@ import {
   ClasseModelType,
   ScholarityConfigModelType,
 } from '../types/classe.service.types';
-import { FacilityDocument, getFacilityModel } from '../../square/models/facility.model';
 
 class ClasseService<T extends string> {
   private readonly classeHelper: ClasseHelper<T>;
@@ -532,7 +532,7 @@ class ClasseService<T extends string> {
       }
       const classe = await this.classeModel.findById(id).populate({
         path: 'students',
-        select: '_id firstName lastName email etat',
+        select: '_id firstName lastName email etat imageUrl role',
         options: { sort: { firstName: 1 } },
       });
 
